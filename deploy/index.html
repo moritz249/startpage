@@ -91,8 +91,6 @@
   .tround:hover { box-shadow: inset 0 0 0 1px var(--fg); }
   .tround.ghost { background: none; color: var(--muted); }
   #tInfo { font-size: 13px; color: var(--fg); font-weight: 600; margin-top: 10px; }
-  .timerSet { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 14px; }
-  .timerSet input { width: 64px; margin: 0 4px; padding: 6px 8px; font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
   #settingsBtn { width: 38px; height: 38px; display: inline-grid; place-items: center; color: var(--muted); border-radius: 50%; flex: none; }
   #settingsBtn:hover { color: var(--fg); background: var(--card); }
   #settingsBtn svg { width: 20px; height: 20px; }
@@ -101,7 +99,7 @@
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .overlay.open { display: flex; }
   .panel { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 480px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); max-height: 88vh; display: flex; flex-direction: column; }
-  #setOv .panel { overflow-y: auto; }
+  #setOv .panel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .panel h2 { margin: 0 0 4px; font-size: 18px; font-weight: 500; }
   .phead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
   .phead h2 { margin: 0; }
@@ -157,34 +155,40 @@
   .mini.muted:hover { color: var(--fg); box-shadow: none; }
   .dragTip { font-size: 13px; color: var(--muted); }
   /* Theme-Auswahl */
-  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-  .themeTile { flex: 1; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); text-align: left; display: flex; flex-direction: column; gap: 8px; }
-  .themeTile.active { border-color: var(--fg); background: var(--card); }
-  .themeTile .dots { display: flex; gap: 5px; }
-  .themeTile .dots i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
-  .themeTile .nm { font-size: 14px; font-weight: 600; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  .themeTile { padding: 0; text-align: left; display: flex; flex-direction: column; gap: 6px; }
+  .themeTile .sw { display: flex; align-items: flex-end; gap: 4px; height: 54px; padding: 8px 9px; border-radius: 11px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.25); transition: box-shadow .15s; }
+  .themeTile .sw b { font-size: 17px; font-weight: 600; line-height: 1; margin-right: auto; }
+  .themeTile .sw i { width: 12px; height: 12px; border-radius: 50%; }
+  .themeTile:hover .sw { box-shadow: inset 0 0 0 1px rgba(128,128,128,.25), 0 0 0 2px var(--line); }
+  .themeTile.active .sw { box-shadow: inset 0 0 0 1px rgba(128,128,128,.25), 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
+  .themeTile .nm { font-size: 13px; color: var(--muted); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .themeTile.active .nm { color: var(--fg); font-weight: 600; }
 
   /* ===== Themes mit Akzentfarben (alle außer Standard) ===== */
   body[data-accent] .panel { background: var(--panel); }
   body[data-accent] :is(#done, .mini:not(.muted), #undoBtn) { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
   body[data-accent] :is(#boardBtn, #settingsBtn, .round, #next, .tround:not(.ghost)) { background: var(--accent2); color: var(--accent2-fg); border-color: transparent; }
-  body[data-accent] :is(.fonts button.active, .posgrid button.active, .themeTile.active) { background: var(--accent2); color: var(--accent2-fg); border-color: transparent; }
-  body[data-accent] .posgrid button.active::after { background: var(--accent2-fg); }
+  body[data-accent] .seg button.active { background: var(--accent2); color: var(--accent2-fg); }
+  body[data-accent] .posgrid button.active::after { background: var(--accent2); }
+  body[data-accent] .themeTile.active .sw { box-shadow: inset 0 0 0 1px rgba(128,128,128,.25), 0 0 0 2px var(--panel), 0 0 0 4px var(--accent2); }
+  body[data-accent] .switch:checked { background: var(--accent2); }
+  body[data-accent] .switch:checked::after { background: #fff; }
   body[data-accent] .rowi .tag { background: var(--accent2); color: var(--accent2-fg); }
   body[data-accent] #pause span { background: var(--accent2); }
   body[data-accent] .acts button.danger { color: var(--danger); }
   body[data-accent] #toast { background: var(--panel); color: var(--fg); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
-  body[data-accent] .panel input[type=text], body[data-accent] .timerSet input { background: var(--tint); }
-  body[data-accent] input[type=range], body[data-accent] .toggle input { accent-color: var(--accent2); }
+  body[data-accent] .panel input[type=text] { background: var(--tint); }
+  body[data-accent] input[type=range] { accent-color: var(--accent2); }
   /* ===== Theme „anksbanks“: Mint, Lavendel, Limette – wie eine verspielte Tastatur ===== */
   body[data-theme=anksbanks] { --key: #f7f6fa; --lav: #cbb6ee; --lav-d: #8f6fcf; --lime: #e1e65a; --keyshadow: 0 3px 0 rgba(70,60,100,.18); }
   body[data-theme=anksbanks] .panel { background: #e3f5ef; border-color: rgba(70,60,100,.12); box-shadow: 0 24px 60px rgba(70,60,100,.22); }
   body[data-theme=anksbanks] .overlay { background: rgba(60,80,75,.25); }
   /* Knöpfe als Tastenkappen */
-  body[data-theme=anksbanks] :is(.pill, .mini, .arrow, .round, #done, #next, #settingsBtn, .fonts button, .acts button, .posgrid button) {
+  body[data-theme=anksbanks] :is(.pill, .mini, .arrow, .round, #done, #next, #settingsBtn, .acts button) {
     background: var(--key); border: 0; box-shadow: var(--keyshadow); transition: transform .06s, box-shadow .06s;
   }
-  body[data-theme=anksbanks] :is(.pill, .mini, .arrow, .round, #done, #next, #settingsBtn, .fonts button, .acts button, .posgrid button):active {
+  body[data-theme=anksbanks] :is(.pill, .mini, .arrow, .round, #done, #next, #settingsBtn, .acts button):active {
     transform: translateY(2px); box-shadow: 0 1px 0 rgba(70,60,100,.18);
   }
   body[data-theme=anksbanks] :is(#done, .mini:not(.muted)) { background: var(--lime); color: #3b3550; }
@@ -192,11 +196,13 @@
   body[data-theme=anksbanks] #timer { background: #ffffff8c; }
   body[data-theme=anksbanks] .tround:not(.ghost) { background: var(--lav); color: #3b3550; box-shadow: var(--keyshadow); }
   body[data-theme=anksbanks] .tround:not(.ghost):active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(70,60,100,.18); }
-  body[data-theme=anksbanks] .timerSet input { background: #fff; border-color: transparent; }
   body[data-theme=anksbanks] :is(#boardBtn, #settingsBtn, .round, #next) { background: var(--lav); color: #3b3550; }
   body[data-theme=anksbanks] .mini.muted { background: none; box-shadow: none; }
-  body[data-theme=anksbanks] :is(.fonts button.active, .posgrid button.active, .themeTile.active) { background: var(--lav); }
-  body[data-theme=anksbanks] .themeTile { background: var(--key); border-color: transparent; box-shadow: var(--keyshadow); }
+  body[data-theme=anksbanks] .card { background: #ffffffb3; }
+  body[data-theme=anksbanks] :is(.seg, .posgrid, .num input) { background: rgba(59,53,80,.07); border-color: transparent; }
+  body[data-theme=anksbanks] .seg button.active { background: var(--lav); color: #3b3550; box-shadow: var(--keyshadow); }
+  body[data-theme=anksbanks] .posgrid button.active::after { background: var(--lav-d); }
+  body[data-theme=anksbanks] .switch:checked { background: var(--lav-d); }
   body[data-theme=anksbanks] .group { background: #ffffffcc; }
   body[data-theme=anksbanks] .rowi .tag { background: var(--lav-d); color: #fff; }
   body[data-theme=anksbanks] .acts button.danger { color: #c4513e; }
@@ -223,21 +229,40 @@
   .bfoot button { font-size: 14px; color: var(--muted); white-space: nowrap; }
   .bfoot button:hover { color: #e0705c; }
 
-  .panel .label { margin: 20px 0 10px; }
-  .panel .label:first-of-type { margin-top: 12px; }
-  .fonts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .fonts button { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 15px; }
-  .fonts button.active { border-color: var(--fg); background: var(--card); }
+  /* ===== Einstellungen: Gruppen als Karten (iOS-Stil) ===== */
+  .sec { margin-top: 22px; }
+  .sec:first-of-type { margin-top: 14px; }
+  .secT { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 4px 8px; }
+  .card { background: var(--tint, var(--card)); border-radius: 16px; padding: 0 16px; }
+  .card > * + * { border-top: 1px solid var(--line); }
+  .field { padding: 14px 0 16px; }
+  .fl { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 12px; }
+  .fl output, .flsub { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+  .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 0; font-size: 15px; cursor: pointer; }
+  .note { font-size: 13px; color: var(--muted); margin: 8px 4px 0; line-height: 1.45; }
+  .off { opacity: .4; pointer-events: none; transition: opacity .2s; }
+  /* Schalter */
+  .switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: background .2s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+  .switch:checked { background: var(--fg); }
+  .switch:checked::after { transform: translateX(18px); background: var(--bg); }
+  .switch:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  /* Segment-Auswahl */
+  .seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
+  .seg button { flex: 1 1 auto; padding: 8px 10px; border-radius: 9px; font-size: 14px; color: var(--muted); white-space: nowrap; transition: background .15s, color .15s; }
+  .seg button:hover { color: var(--fg); }
+  .seg button.active { background: var(--tint2, var(--card)); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .seg2 { display: grid; grid-template-columns: 1fr 1fr; }
+  .num { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+  .num input { width: 64px; padding: 7px 8px; font: inherit; font-size: 15px; text-align: center; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
   input[type=range] { width: 100%; margin: 0; accent-color: var(--fg); }
-  .posgrid { display: grid; grid-template-columns: repeat(3, 36px); gap: 6px; }
-  .posgrid button { height: 28px; border: 1px solid var(--line); border-radius: 6px; display: grid; place-items: center; }
-  .posgrid button::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
-  .posgrid button.active { border-color: var(--fg); background: var(--card); }
-  .posgrid button.active::after { background: var(--fg); }
-  .posgroups { display: flex; gap: 32px; }
-  .panel .sub { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-  .toggle { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
-  .toggle input { width: 18px; height: 18px; accent-color: var(--fg); margin: 0; }
+  /* Position: Mini-Bildschirm mit 9 Feldern */
+  .posgroups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .posgrid { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 3px; aspect-ratio: 16 / 10; padding: 5px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+  .posgrid button { border-radius: 6px; display: grid; place-items: center; min-height: 0; }
+  .posgrid button::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); opacity: .5; transition: width .15s; }
+  .posgrid button:hover { background: var(--tint, var(--card)); }
+  .posgrid button.active::after { width: 55%; height: 6px; border-radius: 3px; opacity: 1; background: var(--fg); }
   /* ===== Smartphone / iPhone ===== */
   @media (max-width: 600px) {
     /* Uhr und Aufgabe immer in der Mitte, nur oben/mitte/unten zählt (Positionen links/rechts werden in JS auf die Mitte gelegt) */
@@ -360,32 +385,41 @@
   <div class="overlay" id="setOv">
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2>Einstellungen</h2></div>
-      <div class="label">Theme</div>
-      <div class="themes" id="themes"></div>
-      <div class="label">Schriftart</div>
-      <div class="fonts" id="fonts"></div>
-      <div class="label">Uhr</div>
-      <label class="toggle"><input type="checkbox" id="showClock"> Uhr und Datum anzeigen</label>
-      <div class="sub" style="margin-top:14px">Größe</div>
-      <input type="range" id="clockSize" min="0.5" max="1.6" step="0.05">
-      <div class="label">Aufgabe</div>
-      <div class="sub">Größe</div>
-      <input type="range" id="taskSize" min="0.6" max="2.5" step="0.05">
-      <div class="label">Timer (Pomodoro)</div>
-      <label class="toggle"><input type="checkbox" id="timerOn"> Timer unter der Aufgabe anzeigen</label>
-      <div class="timerSet">
-        <label>Fokus <input type="number" id="focusMin" min="1" max="120" inputmode="numeric"> Min.</label>
-        <label>Pause <input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> Min.</label>
-      </div>
-      <div class="sub" style="margin-top:8px">Nach der Fokuszeit ertönt ein kurzes Signal und die Pause ist bereit – starten tust du sie selbst.</div>
-      <div class="label">Position</div>
-      <div class="sub">Knöpfe (Erledigt · + · Board · Einstellungen)</div>
-      <div class="fonts" id="btnPos" style="margin-bottom:14px"></div>
-      <div class="posgroups">
-        <div><div class="sub">Uhr</div><div class="posgrid" id="posClock"></div></div>
-        <div><div class="sub">Aufgabe</div><div class="posgrid" id="posTask"></div></div>
-      </div>
-      <p class="mobileOnly sub" style="margin-top:10px">Auf dem Handy stehen Uhr und Aufgabe immer mittig – hier zählt nur oben, mitte oder unten.</p>
+      <section class="sec">
+        <div class="secT">Aussehen</div>
+        <div class="card">
+          <div class="field"><div class="fl">Theme</div><div class="themes" id="themes"></div></div>
+          <div class="field"><div class="fl">Schriftart</div><div class="seg" id="fonts"></div></div>
+        </div>
+      </section>
+      <section class="sec">
+        <div class="secT">Uhr &amp; Aufgabe</div>
+        <div class="card">
+          <label class="line"><span>Uhr und Datum anzeigen</span><input type="checkbox" class="switch" id="showClock"></label>
+          <div class="field" data-dep="clock"><div class="fl">Größe der Uhr <output id="clockVal"></output></div><input type="range" id="clockSize" min="0.5" max="1.6" step="0.05"></div>
+          <div class="field"><div class="fl">Größe der Aufgabe <output id="taskVal"></output></div><input type="range" id="taskSize" min="0.6" max="2.5" step="0.05"></div>
+        </div>
+      </section>
+      <section class="sec">
+        <div class="secT">Timer (Pomodoro)</div>
+        <div class="card">
+          <label class="line"><span>Timer unter der Aufgabe anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
+          <label class="line" data-dep="timer"><span>Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="120" inputmode="numeric"> Min.</span></label>
+          <label class="line" data-dep="timer"><span>Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> Min.</span></label>
+        </div>
+        <p class="note">Nach der Fokuszeit ertönt ein kurzes Signal und die Pause ist bereit – starten tust du sie selbst.</p>
+      </section>
+      <section class="sec">
+        <div class="secT">Anordnung</div>
+        <div class="card">
+          <div class="field"><div class="fl">Knöpfe <span class="flsub">Erledigt · + · Board · Einstellungen</span></div><div class="seg seg2" id="btnPos"></div></div>
+          <div class="field"><div class="posgroups">
+            <div data-dep="clock"><div class="fl">Uhr</div><div class="posgrid" id="posClock"></div></div>
+            <div><div class="fl">Aufgabe</div><div class="posgrid" id="posTask"></div></div>
+          </div></div>
+        </div>
+        <p class="note mobileOnly">Auf dem Handy stehen Uhr und Aufgabe immer mittig – hier zählt nur oben, mitte oder unten.</p>
+      </section>
     </div>
   </div>
 
@@ -477,7 +511,8 @@ function renderThemes() {
   Object.entries(THEMES).forEach(([id, th]) => {
     const b = document.createElement('button'); b.type = 'button';
     b.className = 'themeTile' + (state.theme === id ? ' active' : '');
-    b.innerHTML = '<span class="dots">' + th.dots.map(c => `<i style="background:${c}"></i>`).join('') + '</span>';
+    const v = th.vars;   // Mini-Vorschau: Hintergrund, Schrift und die beiden Akzentfarben des Themes
+    b.innerHTML = `<span class="sw" style="background:${v['--bg']};color:${v['--fg']}"><b>Aa</b><i style="background:${v['--accent2']}"></i><i style="background:${v['--accent']}"></i></span>`;
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = th.name; b.appendChild(nm);
     b.onclick = () => { state.theme = id; save(); applyTheme(); };
     box.appendChild(b);
@@ -491,19 +526,19 @@ function applyFont(name) {
   document.querySelectorAll('#fonts button').forEach(el => el.classList.toggle('active', el.dataset.f === name));
 }
 Object.keys(FONTS).forEach(name => {
-  const b = document.createElement('button');
+  const b = document.createElement('button'); b.type = 'button';
   b.textContent = name; b.dataset.f = name; b.style.fontFamily = FONTS[name];
   b.onclick = () => { state.font = name; save(); applyFont(name); };
   $('fonts').appendChild(b);
 });
 function applyClock(v) {
   document.documentElement.style.setProperty('--clock', v);
-  $('clockSize').value = v;
+  $('clockSize').value = v; $('clockVal').textContent = Math.round(v * 100) + ' %';
 }
 $('clockSize').oninput = e => { state.clock = +e.target.value; save(); applyClock(state.clock); };
 function applyTaskSize(v) {
   document.documentElement.style.setProperty('--taskScale', v);
-  $('taskSize').value = v;
+  $('taskSize').value = v; $('taskVal').textContent = Math.round(v * 100) + ' %';
 }
 $('taskSize').oninput = e => { state.taskSize = +e.target.value; save(); applyTaskSize(state.taskSize); };
 
@@ -511,6 +546,7 @@ $('taskSize').oninput = e => { state.taskSize = +e.target.value; save(); applyTa
 function applyShowClock(on) {
   $('clock').hidden = !on;
   $('showClock').checked = on;
+  document.querySelectorAll('[data-dep=clock]').forEach(el => el.classList.toggle('off', !on));
 }
 $('showClock').onchange = e => { state.showClock = e.target.checked; save(); applyShowClock(state.showClock); };
 
@@ -537,7 +573,7 @@ function applyPos() {
 }
 ['Clock', 'Task'].forEach(k => 'tmb'.split('').forEach(v => 'lmr'.split('').forEach(h => {
   const b = document.createElement('button');
-  b.dataset.p = v + h; b.title = `${V_NAME[v]} ${H_NAME[h]}`;
+  b.type = 'button'; b.dataset.p = v + h; b.title = `${V_NAME[v]} ${H_NAME[h]}`; b.setAttribute('aria-label', `${k === 'Clock' ? 'Uhr' : 'Aufgabe'} ${b.title}`);
   b.onclick = () => { state['pos' + k] = v + h; save(); applyPos(); };
   $('pos' + k).appendChild(b);
 })));
@@ -686,8 +722,9 @@ function beep() {
 function applyTimerSettings() {
   $('timerOn').checked = state.timerOn;
   $('focusMin').value = state.focusMin; $('breakMin').value = state.breakMin;
+  document.querySelectorAll('[data-dep=timer]').forEach(el => el.classList.toggle('off', !state.timerOn));
 }
-$('timerOn').onchange = e => { state.timerOn = e.target.checked; if (!state.timerOn) resetTimer(); save(); renderTimer(); };
+$('timerOn').onchange = e => { state.timerOn = e.target.checked; if (!state.timerOn) resetTimer(); save(); renderTimer(); applyTimerSettings(); };
 [['focusMin', 1, 120], ['breakMin', 1, 60]].forEach(([id, min, max]) => {
   $(id).onchange = e => {
     const v = Math.round(+e.target.value);
