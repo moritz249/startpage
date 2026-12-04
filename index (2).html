@@ -2,17 +2,23 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c7ebe1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#282A36">
+<meta name="description" content="Jetzt – eine Aufgabe nach der anderen.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Startseite">
-<title>Startseite</title>
+<meta name="apple-mobile-web-app-title" content="Jetzt">
+<title>Jetzt</title>
 <style>
   :root { --bg: #1f2a30; --fg: #f3f1ea; --muted: rgba(243,241,234,.55); --line: rgba(243,241,234,.18); --card: rgba(0,0,0,.18); }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
+  /* Fühlt sich an wie eine App: kein Doppeltipp-Zoom, keine Schriftvergrößerung durch iOS */
+  html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     background: var(--bg); color: var(--fg);
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -122,7 +128,10 @@
   /* Board: drei Spalten nebeneinander, Stil angelehnt an iOS Health (Label, große Zahl, gruppierte Liste) */
   #boardOv .panel { max-width: 1120px; height: min(86vh, 860px); padding: 18px 22px 20px; border-radius: 28px; }
   .bhead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 12px; }
-  .bhr { display: flex; align-items: center; gap: 12px; justify-self: end; }
+  .bhr { display: flex; align-items: center; gap: 10px; justify-self: end; }
+  .bhr .round { width: 30px; height: 30px; }
+  .bhr .round svg { width: 15px; height: 15px; }
+  @media (pointer: coarse) { .bhr :is(.round, .xbtn) { width: 38px; height: 38px; } }
   .bhead h2 { text-align: center; font-size: 20px; font-weight: 600; margin: 0; }
   .round { width: 44px; height: 44px; border-radius: 50%; background: var(--tint); border: 1px solid var(--line); display: grid; place-items: center; }
   .round:hover { background: var(--tint2); }
@@ -176,6 +185,28 @@
   .dragGhost { position: fixed; z-index: 40; pointer-events: none; margin: 0; padding-left: 16px; border-radius: 14px; border: 0;
            background: var(--panel, var(--bg)); box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 1px var(--line); transform: rotate(1.5deg) scale(1.02); }
   body.dragActive, body.dragActive * { cursor: grabbing !important; }
+  /* Erledigt-Liste */
+  .histBtn { justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: 999px;
+             background: var(--tint, var(--card)); color: var(--muted); font-size: 14px; }
+  .histBtn:hover { color: var(--fg); }
+  .histBtn svg { width: 15px; height: 15px; }
+  .histBtn b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .histBtn b:empty { display: none; }
+  @media (pointer: coarse) { .histBtn { height: 38px; } }
+  @media (max-width: 420px) { .histBtn span { display: none; } }   /* schmal: nur Haken + Zahl */
+  #histOv .panel { overflow: hidden; }
+  .histList { overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+  .histList.isEmpty { min-height: 56px; border: 1.5px dashed var(--line); border-radius: 16px; }
+  .hrow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .hrow:last-child { border-bottom: 0; }
+  .hrow .t { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+  .hrow time { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* Vorschläge beim Hinzufügen */
+  #addSugg { display: flex; flex-direction: column; margin-top: 6px; padding: 4px; border-radius: 12px; background: var(--tint, var(--card)); }
+  #addSugg[hidden] { display: none; }
+  #addSugg button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; text-align: left; font-size: 15px; }
+  #addSugg button::before { content: "↺"; color: var(--muted); }
+  #addSugg button:hover, #addSugg button.hi { background: var(--tint2, var(--card)); }
   /* Aktionsmenü */
   #rowMenu { position: fixed; z-index: 45; min-width: 220px; padding: 6px; border-radius: 14px; background: var(--panel, var(--bg)); color: var(--fg);
              border: 1px solid var(--line); box-shadow: 0 16px 48px rgba(0,0,0,.35); }
@@ -291,7 +322,7 @@
   .seg button.active { background: var(--tint2, var(--card)); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
   .seg2 { display: grid; grid-template-columns: 1fr 1fr; }
   .num { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
-  .num input { width: 64px; padding: 7px 8px; font: inherit; font-size: 15px; text-align: center; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
+  .num input { width: 64px; padding: 7px 8px; font: inherit; font-size: 16px; text-align: center; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
   input[type=range] { width: 100%; margin: 0; accent-color: var(--fg); }
   /* Position: Mini-Bildschirm mit 9 Feldern */
   .posgroups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -380,7 +411,8 @@
     <form class="panel" id="addForm">
       <div class="phead"><button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2>Neue Aufgabe</h2><button type="button" class="info" id="addInfo" aria-label="Info">i</button></div>
       <p class="hint" id="addHint" role="status"></p>
-      <input type="text" id="addInput" placeholder="Was steht an?" autocomplete="off" maxlength="200">
+      <input type="text" id="addInput" placeholder="Was steht an?" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
+      <div id="addSugg" role="listbox" aria-label="Bekannte Aufgaben" hidden></div>
       <div class="row">
         <button type="submit" class="pill">Hinzufügen</button>
       </div>
@@ -391,7 +423,7 @@
   <div class="overlay" id="boardOv">
     <div class="panel">
       <header class="bhead">
-        <span></span>
+        <button type="button" class="histBtn" id="histBtn" title="Erledigte Aufgaben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Erledigt</span><b id="histCount"></b></button>
         <h2>Board</h2>
         <div class="bhr">
         <button type="button" class="round" id="boardAdd" aria-label="Neue Aufgabe" title="Neue Aufgabe">
@@ -422,6 +454,15 @@ E  erledigen · F  als Fokus
 Enter  Menü · Entf  löschen
 N  neue Aufgabe
 Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll" hidden>Backlog leeren</button></div>
+    </div>
+  </div>
+
+  <!-- Erledigt: einfache Liste, Aufgaben lassen sich zurückholen -->
+  <div class="overlay" id="histOv">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2>Erledigt</h2><button type="button" class="info" aria-label="Info" data-tip="Hier landen erledigte Aufgaben (die letzten 300).
+↺ holt eine Aufgabe zurück – ist Current leer, wird sie dein Fokus, sonst landet sie im Backlog.">i</button></div>
+      <div class="histList" id="histList"></div>
     </div>
   </div>
 
@@ -485,7 +526,10 @@ const FONTS = {
   'Elegant':  '"Palatino Linotype", Palatino, serif',
   'Mono':     'Consolas, "Courier New", monospace'
 };
-let state = Object.assign({ colors: {}, now: [], backlog: [], later: [], doneText: null, timerOn: true, focusMin: 25, breakMin: 5, theme: 'anksbanks', btnPos: 'task', bg: COLORS[0], lastDay: null, font: 'Standard', clock: 1, taskSize: 1, showClock: true, posClock: null, posTask: null }, load());
+const saved = load(), isNew = !Object.keys(saved).length;
+// Neue Nutzer: Dracula, ohne Uhr – nur die Aufgabe steht in der Mitte
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, focusMin: 25, breakMin: 5, theme: 'dracula', btnPos: 'task', bg: COLORS[0], lastDay: null, font: 'Standard', clock: 1, taskSize: 1, showClock: false, posClock: null, posTask: null }, saved);
+if (isNew) state.v = 2;
 // ältere Version hatte eine gemeinsame Position 'pos'
 if (!state.posClock) state.posClock = state.pos || 'mm';
 if (!state.posTask) state.posTask = state.pos || 'mm';
@@ -546,7 +590,7 @@ const THEMES = {
     accent: '#a3be8c', accentFg: '#2e3440', accent2: '#88c0d0', accent2Fg: '#2e3440', danger: '#bf616a' })
 };
 function applyTheme() {
-  if (!THEMES[state.theme]) state.theme = 'anksbanks';
+  if (!THEMES[state.theme]) state.theme = 'dracula';
   const th = THEMES[state.theme], s = document.documentElement.style;
   document.body.dataset.theme = state.theme;
   if (th.accent) document.body.dataset.accent = ''; else delete document.body.dataset.accent;
@@ -683,7 +727,7 @@ function stopPause() {
 function finishTask() {
   if (pausing || !state.now.length) return;
   undoable(`„${state.now[0]}“ erledigt`);
-  state.doneText = state.now.shift(); resetTimer(); save();
+  state.doneText = state.now.shift(); logDone(state.doneText); resetTimer(); save();
   pausing = true;
   const bar = $('pause'); bar.hidden = false;
   bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
@@ -694,7 +738,7 @@ function finishTask() {
 /* ---------- Rückgängig: vor jeder Lösch-/Erledigt-Aktion Stand merken ---------- */
 let undoSnap = null, toastTimer = null;
 function undoable(msg) {
-  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText });
+  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history });
   $('toastMsg').textContent = msg;
   $('toast').classList.add('show');
   clearTimeout(toastTimer);
@@ -707,6 +751,92 @@ $('undoBtn').onclick = () => {
   Object.assign(state, JSON.parse(undoSnap)); save();
   hideToast(); render();
 };
+/* ---------- Erledigt-Liste ---------- */
+const HISTORY_MAX = 300;
+function logDone(text) {
+  state.history = state.history.filter(h => h.t !== text);   // gleiche Aufgabe nur einmal, neueste oben
+  state.history.unshift({ t: text, at: Date.now() });
+  state.history.length = Math.min(state.history.length, HISTORY_MAX);
+}
+// Neue oder zurückgeholte Aufgabe: ist Current leer, wird sie Fokus – sonst Backlog
+function addTask(text) {
+  const toFocus = !state.now.length;
+  (toFocus ? state.now : state.backlog).push(text);
+  state.history = state.history.filter(h => h.t !== text);
+  save(); render();
+  return toFocus;
+}
+function whenText(ts) {
+  const d = new Date(ts), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const days = Math.round((t0 - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
+  if (days === 0) return 'heute';
+  if (days === 1) return 'gestern';
+  return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', ...(d.getFullYear() !== t0.getFullYear() && { year: 'numeric' }) });
+}
+function renderHistory() {
+  $('histCount').textContent = state.history.length || '';
+  const list = $('histList'); list.innerHTML = '';
+  list.classList.toggle('isEmpty', !state.history.length);
+  list.title = state.history.length ? '' : 'Noch nichts erledigt.';
+  state.history.forEach(h => {
+    const row = document.createElement('div'); row.className = 'hrow';
+    const t = document.createElement('span'); t.className = 't'; t.textContent = h.t;
+    const when = document.createElement('time'); when.dateTime = new Date(h.at).toISOString(); when.textContent = whenText(h.at);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'more';
+    b.title = 'Wieder aktivieren'; b.setAttribute('aria-label', `„${h.t}“ wieder aktivieren`);
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>';
+    b.onclick = () => {
+      undoable(`„${h.t}“ zurückgeholt`);
+      const toFocus = addTask(h.t);
+      $('toastMsg').textContent = toFocus ? `„${h.t}“ ist jetzt dein Fokus` : `„${h.t}“ zurück im Backlog`;
+    };
+    row.append(t, when, b); list.appendChild(row);
+  });
+}
+$('histBtn').onclick = () => { renderHistory(); open('histOv'); };
+
+/* ---------- Vorschläge beim Hinzufügen: bekannte (erledigte) Aufgaben ---------- */
+let suggHi = -1;
+function suggestions(q) {
+  const active = new Set([...state.now, ...state.backlog, ...state.later]);
+  const known = state.history.map(h => h.t).filter(t => !active.has(t));
+  q = q.trim().toLowerCase();
+  if (!q) return known.slice(0, 5);
+  const starts = known.filter(t => t.toLowerCase().startsWith(q));
+  const contains = known.filter(t => !t.toLowerCase().startsWith(q) && t.toLowerCase().includes(q));
+  return [...starts, ...contains].filter(t => t.toLowerCase() !== q).slice(0, 5);
+}
+function renderSugg() {
+  const box = $('addSugg'), list = suggestions($('addInput').value);
+  box.innerHTML = ''; suggHi = Math.min(suggHi, list.length - 1);
+  list.forEach((t, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'option'); b.textContent = t;
+    if (i === suggHi) { b.classList.add('hi'); b.setAttribute('aria-selected', 'true'); }
+    b.onmousedown = e => e.preventDefault();   // Fokus bleibt im Feld
+    b.onclick = () => pickSugg(t);
+    box.appendChild(b);
+  });
+  box.hidden = !list.length;
+}
+function pickSugg(t) {
+  const toFocus = addTask(t);
+  $('addInput').value = ''; suggHi = -1;
+  $('addHint').textContent = toFocus ? `✓ „${t}“ ist jetzt dein Fokus.` : `✓ „${t}“ im Backlog notiert.`;
+  renderSugg(); $('addInput').focus();
+}
+$('addInput').addEventListener('input', () => { suggHi = -1; renderSugg(); });
+$('addInput').addEventListener('keydown', e => {
+  const n = $('addSugg').children.length;
+  if (!n) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    suggHi = e.key === 'ArrowDown' ? (suggHi + 1) % n : (suggHi <= 0 ? n - 1 : suggHi - 1);
+    renderSugg();
+  } else if (e.key === 'Enter' && suggHi >= 0) {
+    e.preventDefault(); pickSugg($('addSugg').children[suggHi].textContent);
+  }
+});
+
 function clearDone() { state.doneText = null; save(); render(); }
 $('next').onclick = clearDone;
 
@@ -845,6 +975,8 @@ function renderBoard() {
   if (sel && !state[sel.col][sel.i]) sel = state[sel.col].length ? { col: sel.col, i: state[sel.col].length - 1 } : null;
   COLS.forEach(renderCol);
   $('clearAll').hidden = !state.backlog.length;
+  $('histCount').textContent = state.history.length || '';
+  if ($('histOv').classList.contains('open')) renderHistory();
   document.querySelector('.rowi.sel')?.scrollIntoView({ block: 'nearest' });
 }
 function renderCol(col) {
@@ -972,7 +1104,7 @@ function moveTo(from, i, to, at) {
 function completeAt(i) {
   if (i === 0 && !state.doneText) { finishTask(); return; }   // Fokus erledigt → Startseite hält inne
   undoable(`„${state.now[i]}“ erledigt`);
-  state.now.splice(i, 1); save(); render();
+  logDone(state.now[i]); state.now.splice(i, 1); save(); render();
 }
 function setFocus(i) {
   const [t] = state.now.splice(i, 1);
@@ -1140,9 +1272,9 @@ document.addEventListener('keydown', e => {
   if (editing) return;                     // beim Bearbeiten der Aufgabe keine Kürzel
   if (e.key === 'Escape' && menuFor) { const a = menuFor.anchor; closeMenu(); a?.focus(); return; }
   if (e.key === 'Escape' && pd) { endDrag(false); return; }
-  if (e.key === 'Escape') { document.querySelectorAll('.overlay.open').forEach(o => close(o.id)); return; }
+  if (e.key === 'Escape') { const top = [...document.querySelectorAll('.overlay.open')].pop(); if (top) close(top.id); return; }
   if (menuFor) return;
-  if ($('boardOv').classList.contains('open') && !$('addOv').classList.contains('open') && boardKey(e)) { e.preventDefault(); return; }
+  if ($('boardOv').classList.contains('open') && !$('addOv').classList.contains('open') && !$('histOv').classList.contains('open') && boardKey(e)) { e.preventDefault(); return; }
   // Einfach lostippen: jede Buchstaben-/Zahlentaste öffnet die Eingabe mit diesem Zeichen
   if (e.key.length === 1 && e.key !== ' ' && !document.querySelector('.overlay.open') && !e.ctrlKey && !e.metaKey && !e.altKey) {
     e.preventDefault(); openAdd(e.key);
@@ -1156,6 +1288,7 @@ function openAdd(first) {
   const inp = $('addInput');
   inp.value = typeof first === 'string' ? first : '';
   $('addHint').textContent = '';
+  suggHi = -1; renderSugg();
   open('addOv');
   inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
 }
@@ -1164,10 +1297,8 @@ $('addForm').onsubmit = e => {
   e.preventDefault();
   const v = $('addInput').value.trim();
   if (!v) { close('addOv'); return; }      // leeres Enter = fertig
-  // Ist Current leer, wird die neue Aufgabe direkt Fokus – sonst Backlog
-  const toFocus = !state.now.length;
-  (toFocus ? state.now : state.backlog).push(v); save(); render();
-  $('addInput').value = '';                // offen lassen für den nächsten Gedanken
+  const toFocus = addTask(v);
+  $('addInput').value = ''; suggHi = -1; renderSugg();   // offen lassen für den nächsten Gedanken
   $('addHint').textContent = toFocus ? `✓ „${v}“ ist jetzt dein Fokus.` : `✓ „${v}“ im Backlog notiert.`;
 };
 $('boardBtn').onclick = () => openBoard();
@@ -1178,6 +1309,12 @@ $('clearAll').onclick = () => {
   undoable(`Backlog geleert (${state.backlog.length})`);
   state.backlog = []; save(); render();
 };
+
+/* ---------- App-Gefühl: Speicher dauerhaft, offline, kein Zoom ---------- */
+navigator.storage?.persist?.().catch(() => {});        // Browser soll die Daten nicht von selbst löschen
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// iOS Safari ignoriert user-scalable=no – Pinch-Zoom hier abfangen
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 
 /* ---------- Start ---------- */
 applyTheme();
