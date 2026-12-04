@@ -16,38 +16,31 @@
 <style>
   :root { --bg: #1f2a30; --fg: #f3f1ea; --muted: rgba(243,241,234,.55); --line: rgba(243,241,234,.18); --card: rgba(0,0,0,.18); }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
+  html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
   /* Fühlt sich an wie eine App: kein Doppeltipp-Zoom, keine Schriftvergrößerung durch iOS */
   html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     background: var(--bg); color: var(--fg);
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     transition: background .3s, color .3s;
+    /* App-Gefühl: kein Markieren, kein iOS-Kontextmenü – Eingaben bleiben markierbar */
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
-  /* 3×3-Raster: Uhr und Aufgabe werden jeweils in eine Zelle gesetzt */
-  #stage { position: fixed; inset: 0; overflow-y: auto; padding: 64px 48px 96px; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+  input, textarea, [contenteditable=true] { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+  #stage, .panel, .board, .histList { overscroll-behavior: contain; }
+  /* Feste Anordnung: Timer, Aufgabe und Knöpfe als Spalte in der Mitte */
+  #stage { position: fixed; inset: 0; overflow-y: auto; padding: 64px 48px 96px; display: flex; flex-direction: column; align-items: center; justify-content: safe center; text-align: center; }
   button, input, .rowi { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .mobileOnly { display: none; }
 
-  .cell { display: flex; flex-direction: column; min-width: 0; pointer-events: none; }
-  /* leere Zellen dürfen keine Klicks schlucken, wenn Inhalt in sie hineinragt – nur der Inhalt selbst ist klickbar */
-  .cell > * { pointer-events: auto; }
-  .cell[data-v=t] { justify-content: flex-start; } .cell[data-v=m] { justify-content: safe center; } .cell[data-v=b] { justify-content: safe flex-end; }
-  .cell[data-h=l] { align-items: flex-start; text-align: left; }
-  .cell[data-h=m] { align-items: center; text-align: center; }
-  .cell[data-h=r] { align-items: flex-end; text-align: right; }
-  .cell > #clock:not([hidden]) + #current { margin-top: 64px; }
   [hidden] { display: none !important; }
-  #clock { display: flex; flex-direction: column; align-items: inherit; white-space: nowrap; pointer-events: none; }   /* Uhr ist nur Anzeige – ragt sie über Knöpfe, gehen Klicks durch */
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
-  #time { font-size: calc(clamp(64px, 14vw, 160px) * var(--clock, 1)); font-weight: 200; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-  #date { font-size: clamp(16px, 2.2vw, 22px); color: var(--muted); margin-top: 10px; }
 
   #current { min-height: 80px; width: max-content; max-width: min(720px, 90vw); }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); margin-bottom: 12px; }
-  #task { font-size: calc(clamp(30px, 5vw, 60px) * var(--taskScale, 1)); font-weight: 400; overflow-wrap: anywhere; }
-  #task.empty { color: var(--muted); font-style: italic; font-size: calc(24px * var(--taskScale, 1)); }
+  #task { font-size: clamp(30px, 5vw, 60px); font-weight: 400; overflow-wrap: anywhere; }
+  #task.empty { color: var(--muted); font-style: italic; font-size: 24px; }
   #done { font-size: 14px; border-radius: 999px; }
   #next { padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); }
   #next:hover { color: var(--fg); border-color: var(--fg); }
@@ -80,16 +73,7 @@
   /* Knopfgruppe Erledigt · + · Board · Einstellungen */
   #actionsHome { margin-top: 20px; }
   #actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 100%; }
-  /* andere Positionen: Gruppe schwebt fest am Rand */
-  body[data-btnpos=dock] #actions, body[data-btnpos=tr] #actions, body[data-btnpos=br] #actions {
-    position: fixed; z-index: 5; flex-wrap: nowrap; padding: 6px; border-radius: 999px;
-    background: var(--panel, var(--bg)); box-shadow: 0 10px 30px rgba(0,0,0,.16); border: 1px solid var(--line); }
-  body[data-btnpos=dock] #actions { left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(18px + env(safe-area-inset-bottom)); }
   #actions > button { white-space: nowrap; }
-  body[data-btnpos=tr] #actions { top: calc(14px + env(safe-area-inset-top)); right: calc(70px + env(safe-area-inset-right)); }   /* links neben dem Zahnrad */
-  body[data-btnpos=br] #actions { bottom: calc(18px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right)); }
-  body:is([data-btnpos=dock], [data-btnpos=br]) #stage { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
-  body:is([data-btnpos=dock], [data-btnpos=br]) #toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
   /* Pomodoro-Timer */
   #timerWrap { margin-bottom: 36px; }
   #timer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: 999px; background: var(--tint, var(--card)); }
@@ -242,7 +226,6 @@
   body[data-accent] :is(#add, #addGo, #undoBtn) { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
   body[data-accent] :is(.round, #next, .tround:not(.ghost)) { background: var(--accent2); color: var(--accent2-fg); border-color: transparent; }
   body[data-accent] .seg button.active { background: var(--accent2); color: var(--accent2-fg); }
-  body[data-accent] .posgrid button.active::after { background: var(--accent2); }
   body[data-accent] .themeTile.active .sw { box-shadow: inset 0 0 0 1px rgba(128,128,128,.25), 0 0 0 2px var(--panel), 0 0 0 4px var(--accent2); }
   body[data-accent] .switch:checked { background: var(--accent2); }
   body[data-accent] .switch:checked::after { background: #fff; }
@@ -270,9 +253,8 @@
   body[data-theme=anksbanks] .tround:not(.ghost):active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(70,60,100,.18); }
   body[data-theme=anksbanks] :is(.round, #next) { background: var(--lav); color: #3b3550; }
   body[data-theme=anksbanks] .card { background: #ffffffb3; }
-  body[data-theme=anksbanks] :is(.seg, .posgrid, .num input) { background: rgba(59,53,80,.07); border-color: transparent; }
+  body[data-theme=anksbanks] :is(.seg, .num input) { background: rgba(59,53,80,.07); border-color: transparent; }
   body[data-theme=anksbanks] .seg button.active { background: var(--lav); color: #3b3550; box-shadow: var(--keyshadow); }
-  body[data-theme=anksbanks] .posgrid button.active::after { background: var(--lav-d); }
   body[data-theme=anksbanks] .switch:checked { background: var(--lav-d); }
   body[data-theme=anksbanks] .group:not(.isEmpty) { background: #ffffffcc; }
   body[data-theme=anksbanks] .rowi .tag { background: var(--lav-d); color: #fff; }
@@ -300,8 +282,6 @@
   /* ===== Einstellungen: Gruppen als Karten (iOS-Stil) ===== */
   .sec { margin-top: 22px; }
   .sec:first-of-type { margin-top: 14px; }
-  .mobileInfo { display: none; }
-  @media (max-width: 600px) { .mobileInfo { display: inline-grid; } }
   .secT { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 4px 8px; }
   .card { background: var(--tint, var(--card)); border-radius: 16px; padding: 0 16px; }
   .card > * + * { border-top: 1px solid var(--line); }
@@ -321,23 +301,12 @@
   .seg button { flex: 1 1 auto; padding: 8px 10px; border-radius: 9px; font-size: 14px; color: var(--muted); white-space: nowrap; transition: background .15s, color .15s; }
   .seg button:hover { color: var(--fg); }
   .seg button.active { background: var(--tint2, var(--card)); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
-  .seg2 { display: grid; grid-template-columns: 1fr 1fr; }
   .num { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
   .num input { width: 64px; padding: 7px 8px; font: inherit; font-size: 16px; text-align: center; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
   input[type=range] { width: 100%; margin: 0; accent-color: var(--fg); }
-  /* Position: Mini-Bildschirm mit 9 Feldern */
-  .posgroups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .posgrid { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 3px; aspect-ratio: 16 / 10; padding: 5px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
-  .posgrid button { border-radius: 6px; display: grid; place-items: center; min-height: 0; }
-  .posgrid button::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); opacity: .5; transition: width .15s; }
-  .posgrid button:hover { background: var(--tint, var(--card)); }
-  .posgrid button.active::after { width: 55%; height: 6px; border-radius: 3px; opacity: 1; background: var(--fg); }
   /* ===== Smartphone / iPhone ===== */
   @media (max-width: 600px) {
-    /* Uhr und Aufgabe immer in der Mitte, nur oben/mitte/unten zählt (Positionen links/rechts werden in JS auf die Mitte gelegt) */
-    #stage { padding: calc(64px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
-             grid-template-columns: 0 minmax(0, 1fr) 0; }
-    .cell > #clock:not([hidden]) + #current { margin-top: 40px; }
+    #stage { padding: calc(64px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
     #current { max-width: 100%; }
     .pill { padding: 12px 20px; }
     #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -361,22 +330,34 @@
   }
   @media (max-width: 760px) { .statSub { min-height: 0; } .group { overflow: visible; flex: none; } .board { align-content: start; grid-auto-rows: max-content; } .col { min-height: auto; flex: none; } }
   @media (max-width: 600px) { #setOv .phead { top: -20px; margin: -20px -16px 0; padding: 20px 16px 8px; } }
+  /* iOS: etwas mehr Luft zu Notch, Home-Leiste und Rand */
+  .ios #settingsBtn { top: calc(22px + env(safe-area-inset-top)); }
+  @media (max-width: 600px) {
+    .ios #stage { padding: calc(80px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom)); }
+    .ios .panel { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+    .ios #boardOv .panel { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .ios #addOv .panel { padding-bottom: 24px; }
+    .ios #toast { bottom: calc(100px + env(safe-area-inset-bottom)); }
+  }
+  /* Hinweis auf neue Version */
+  #upd { position: fixed; z-index: 31; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+         padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--panel, var(--bg)); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 8px 30px rgba(0,0,0,.25); font-size: 14px; white-space: nowrap; }
+  #upd button { padding: 6px 14px; border-radius: 999px; font-weight: 600; background: var(--accent, var(--fg)); color: var(--accent-fg, var(--bg)); }
+  #updRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 0; }
+  #updBtn { flex: none; white-space: nowrap; }
+  #updMsg { font-size: 13px; color: var(--muted); text-align: right; }
 </style>
 </head>
 <body>
 
-  <main id="stage"></main>
 
   <!-- Einstellungen: immer oben rechts -->
   <button id="settingsBtn" title="Einstellungen" aria-label="Einstellungen">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
 
-  <!-- werden per JS in die gewählte Zelle gesetzt -->
-  <div id="clock">
-    <div id="time">--:--</div>
-    <div id="date"></div>
-  </div>
+  <!-- Feste Anordnung: Timer, Aufgabe, Knöpfe -->
+  <main id="stage">
   <div id="current">
     <!-- Timer: ruhige Kapsel über der Aufgabe -->
     <div id="timerWrap" hidden>
@@ -397,7 +378,7 @@
     <div id="taskRow">
       <div id="task"></div>
     </div>
-    <!-- Knopfgruppe: Erledigt · Neue Aufgabe · Board (Position in den Einstellungen wählbar) -->
+    <!-- Knopfgruppe: Erledigt · Neue Aufgabe · Board -->
     <div id="actionsHome"><div id="actions">
       <button id="done" hidden>✓ Erledigt</button><button id="next" class="ghost" hidden>Nächste Aufgabe →</button>
       <button class="pill" id="add" title="Neue Aufgabe (oder einfach lostippen)" aria-label="Neue Aufgabe">
@@ -407,6 +388,7 @@
     </div></div>
     <div><div id="pause" hidden><span></span></div></div>
   </div>
+  </main>
 
 
 
@@ -483,14 +465,6 @@ Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll"
         </div>
       </section>
       <section class="sec">
-        <div class="secT">Uhr &amp; Aufgabe</div>
-        <div class="card">
-          <label class="line"><span>Uhr und Datum anzeigen</span><input type="checkbox" class="switch" id="showClock"></label>
-          <div class="field" data-dep="clock"><div class="fl">Größe der Uhr <output id="clockVal"></output></div><input type="range" id="clockSize" min="0.5" max="1.6" step="0.05"></div>
-          <div class="field"><div class="fl">Größe der Aufgabe <output id="taskVal"></output></div><input type="range" id="taskSize" min="0.6" max="2.5" step="0.05"></div>
-        </div>
-      </section>
-      <section class="sec">
         <div class="secT">Timer (Pomodoro)<button type="button" class="info" aria-label="Info zum Timer" data-tip="Nach der Fokuszeit ertönt ein kurzes Signal und die Pause ist bereit – starten tust du sie selbst.">i</button></div>
         <div class="card">
           <label class="line"><span>Timer über der Aufgabe anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
@@ -499,13 +473,10 @@ Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll"
         </div>
       </section>
       <section class="sec">
-        <div class="secT">Anordnung<button type="button" class="info mobileInfo" aria-label="Info zur Anordnung" data-tip="Auf dem Handy stehen Uhr und Aufgabe immer mittig – hier zählt nur oben, mitte oder unten.">i</button></div>
+        <div class="secT">App</div>
         <div class="card">
-          <div class="field"><div class="fl">Knöpfe <span class="flsub">Erledigt · Neue Aufgabe · Board</span></div><div class="seg seg2" id="btnPos"></div></div>
-          <div class="field"><div class="posgroups">
-            <div data-dep="clock"><div class="fl">Uhr</div><div class="posgrid" id="posClock"></div></div>
-            <div><div class="fl">Aufgabe</div><div class="posgrid" id="posTask"></div></div>
-          </div></div>
+          <div class="line"><span>Version</span><span class="flsub" id="appVer">–</span></div>
+          <div id="updRow"><button type="button" class="pill" id="updBtn">Nach Update suchen</button><span id="updMsg" role="status"></span></div>
         </div>
       </section>
     </div>
@@ -515,11 +486,11 @@ Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll"
   <div id="rowMenu" role="menu" hidden></div>
 
   <!-- Rückgängig -->
+  <div id="upd" role="status" hidden><span>Neue Version verfügbar</span><button type="button" id="updReload">Aktualisieren</button></div>
   <div id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undoBtn">Rückgängig</button></div>
 
 <script>
 const KEY = 'startpage-v1';
-const COLORS = ['#1f2a30', '#111111', '#2b2d42', '#3a2e39', '#2f3e2f', '#5b3a29', '#f3f1ea', '#e9e4d8', '#dfe7ec', '#f6e7e1', '#e3ecdf'];
 
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
@@ -532,13 +503,11 @@ const FONTS = {
   'Mono':     'Consolas, "Courier New", monospace'
 };
 const saved = load(), isNew = !Object.keys(saved).length;
-// Neue Nutzer: Dracula, ohne Uhr – nur die Aufgabe steht in der Mitte
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, focusMin: 25, breakMin: 5, theme: 'dracula', btnPos: 'task', bg: COLORS[0], lastDay: null, font: 'Standard', clock: 1, taskSize: 1, showClock: false, posClock: null, posTask: null }, saved);
+// Neue Nutzer: Dracula
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, focusMin: 25, breakMin: 5, theme: 'dracula', lastDay: null, font: 'Standard' }, saved);
 if (isNew) state.v = 2;
-// ältere Version hatte eine gemeinsame Position 'pos'
-if (!state.posClock) state.posClock = state.pos || 'mm';
-if (!state.posTask) state.posTask = state.pos || 'mm';
-delete state.pos;
+// Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
+['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
 // ältere Version hatte nur eine einzelne aktuelle Aufgabe 'current'
 if (state.current && !state.now.includes(state.current)) state.now.unshift(state.current);
 delete state.current;
@@ -554,11 +523,8 @@ function save() {
 const $ = id => document.getElementById(id);
 const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
 
-/* ---------- Uhr ---------- */
+/* ---------- Sekundentakt: Tageswechsel und Timer ---------- */
 function tick() {
-  const d = new Date();
-  $('time').textContent = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  $('date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   checkNewDay();
   renderTimer();
 }
@@ -617,7 +583,7 @@ function renderThemes() {
   });
 }
 
-/* ---------- Schrift & Uhrgröße ---------- */
+/* ---------- Schrift ---------- */
 function applyFont(name) {
   if (!FONTS[name]) name = 'Standard';
   document.body.style.fontFamily = FONTS[name];
@@ -629,69 +595,7 @@ Object.keys(FONTS).forEach(name => {
   b.onclick = () => { state.font = name; save(); applyFont(name); };
   $('fonts').appendChild(b);
 });
-function applyClock(v) {
-  document.documentElement.style.setProperty('--clock', v);
-  $('clockSize').value = v; $('clockVal').textContent = Math.round(v * 100) + ' %';
-}
-$('clockSize').oninput = e => { state.clock = +e.target.value; save(); applyClock(state.clock); };
-function applyTaskSize(v) {
-  document.documentElement.style.setProperty('--taskScale', v);
-  $('taskSize').value = v; $('taskVal').textContent = Math.round(v * 100) + ' %';
-}
-$('taskSize').oninput = e => { state.taskSize = +e.target.value; save(); applyTaskSize(state.taskSize); };
-
-/* ---------- Uhr an/aus ---------- */
-function applyShowClock(on) {
-  $('clock').hidden = !on;
-  $('showClock').checked = on;
-  document.querySelectorAll('[data-dep=clock]').forEach(el => el.classList.toggle('off', !on));
-}
-$('showClock').onchange = e => { state.showClock = e.target.checked; save(); applyShowClock(state.showClock); };
-
-/* ---------- Position: Uhr und Aufgabe getrennt im 3×3-Raster ---------- */
-const V_NAME = { t: 'oben', m: 'mitte', b: 'unten' }, H_NAME = { l: 'links', m: 'mitte', r: 'rechts' };
-const valid = p => /^[tmb][lmr]$/.test(p) ? p : 'mm';
-const cells = {};
-'tmb'.split('').forEach(v => 'lmr'.split('').forEach(h => {
-  const c = document.createElement('div');
-  c.className = 'cell'; c.dataset.v = v; c.dataset.h = h;
-  $('stage').appendChild(c); cells[v + h] = c;
-}));
-const narrow = matchMedia('(max-width: 600px)');
 const touch = matchMedia('(pointer: coarse)').matches;
-function applyPos() {
-  state.posClock = valid(state.posClock); state.posTask = valid(state.posTask);
-  // Auf dem Handy nur oben/mitte/unten – horizontal immer mittig
-  const cell = p => cells[narrow.matches ? p[0] + 'm' : p];
-  // Reihenfolge: Uhr zuerst, damit sie bei gleicher Zelle über der Aufgabe steht
-  cell(state.posClock).prepend($('clock'));
-  cell(state.posTask).appendChild($('current'));
-  ['Clock', 'Task'].forEach(k => document.querySelectorAll(`#pos${k} button`)
-    .forEach(el => el.classList.toggle('active', el.dataset.p === state['pos' + k])));
-}
-['Clock', 'Task'].forEach(k => 'tmb'.split('').forEach(v => 'lmr'.split('').forEach(h => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.dataset.p = v + h; b.title = `${V_NAME[v]} ${H_NAME[h]}`; b.setAttribute('aria-label', `${k === 'Clock' ? 'Uhr' : 'Aufgabe'} ${b.title}`);
-  b.onclick = () => { state['pos' + k] = v + h; save(); applyPos(); };
-  $('pos' + k).appendChild(b);
-})));
-narrow.addEventListener('change', applyPos);
-
-/* ---------- Position der Knopfgruppe ---------- */
-const BTN_POS = { task: 'Unter der Aufgabe', dock: 'Unten mittig', tr: 'Oben rechts', br: 'Unten rechts' };
-function applyBtnPos() {
-  if (!BTN_POS[state.btnPos]) state.btnPos = 'task';
-  document.body.dataset.btnpos = state.btnPos;
-  // unter der Aufgabe: Gruppe wandert mit der Aufgabe; sonst schwebt sie fest am Rand
-  (state.btnPos === 'task' ? $('actionsHome') : document.body).appendChild($('actions'));
-  document.querySelectorAll('#btnPos button').forEach(b => b.classList.toggle('active', b.dataset.p === state.btnPos));
-}
-Object.entries(BTN_POS).forEach(([id, name]) => {
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.dataset.p = id;
-  b.onclick = () => { state.btnPos = id; save(); applyBtnPos(); };
-  $('btnPos').appendChild(b);
-});
-
 /* ---------- Rendern ---------- */
 let pausing = false, editing = false;
 function render() {
@@ -1348,19 +1252,59 @@ $('clearAll').onclick = () => {
 
 /* ---------- App-Gefühl: Speicher dauerhaft, offline, kein Zoom ---------- */
 navigator.storage?.persist?.().catch(() => {});        // Browser soll die Daten nicht von selbst löschen
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // iOS Safari ignoriert user-scalable=no – Pinch-Zoom hier abfangen
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+// Doppeltipp neben Bedienelementen schlucken (sonst zoomt/markiert iOS)
+let lastTap = 0;
+document.addEventListener('touchend', e => {
+  const t = Date.now(), ctl = e.target.closest('button, input, textarea, select, a, label, [contenteditable=true], .rowi');
+  if (!ctl && t - lastTap < 320) e.preventDefault();
+  lastTap = t;
+}, { passive: false });
+// iOS erkennen (iPadOS meldet sich als Mac mit Touch)
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
+
+/* ---------- Updates (Service Worker, wie bei smkfree) ---------- */
+// Bei jeder Änderung VERSION in sw.js hochzählen.
+let swReg = null, wantReload = false, shownAt = Date.now();
+function swVersion() {
+  const c = navigator.serviceWorker?.controller;
+  if (!c) { $('appVer').textContent = 'lokal'; return; }
+  const ch = new MessageChannel();
+  ch.port1.onmessage = e => { $('appVer').textContent = String(e.data); };
+  c.postMessage('version', [ch.port2]);
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const firstInstall = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (firstInstall && !wantReload) { swVersion(); return; }
+    const calm = !document.querySelector('.overlay.open') && !editing;
+    const fresh = document.hidden || Date.now() - shownAt < 10000;
+    if (wantReload || (calm && fresh)) location.reload();
+    else $('upd').hidden = false;
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { shownAt = Date.now(); swReg?.update().catch(() => {}); }
+  });
+  setInterval(() => swReg?.update().catch(() => {}), 3600000);
+}
+$('updReload').onclick = () => location.reload();
+$('updBtn').onclick = async () => {
+  if (!swReg) { $('updMsg').textContent = 'Nur in der Online-Version.'; return; }
+  $('updMsg').textContent = 'Suche …';
+  try { await swReg.update(); } catch { $('updMsg').textContent = 'Keine Verbindung.'; return; }
+  if (swReg.installing || swReg.waiting) { wantReload = true; $('updMsg').textContent = 'Neue Version wird geladen …'; }
+  else $('updMsg').textContent = 'Du hast die neueste Version.';
+};
+$('settingsBtn').addEventListener('click', () => { $('updMsg').textContent = ''; swVersion(); });
 
 /* ---------- Start ---------- */
 applyTheme();
 applyFont(state.font);
-applyClock(state.clock);
-applyTaskSize(state.taskSize);
 applyTimerSettings();
-applyShowClock(state.showClock);
-applyPos();
-applyBtnPos();
+save();
 render();
 tick();
 setInterval(tick, 1000);
