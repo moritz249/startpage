@@ -9,7 +9,7 @@ Was sie aktuell kann:
 - Bereich "Jetzt": zeigt NUR die Fokus-Aufgabe (oberste in Current), groß und mittig. Darunter eine Knopfgruppe: "✓ Erledigt" · "+ Neue Aufgabe" (Hauptaktion, gefüllt in Akzentfarbe) · "Board" (Erledigt und Board nur als Umriss). Das Zahnrad (Einstellungen) steht immer fest oben rechts. Position der Gruppe in den Einstellungen wählbar: Unter der Aufgabe (Standard, wandert mit), Unten mittig (Dock), Oben rechts (links neben dem Zahnrad), Unten rechts
 - Klick auf den Aufgabentext = direkt bearbeiten (Enter/Klick daneben speichert, Esc verwirft)
 - "✓ Erledigt" darunter: 5 Sekunden "Innehalten" (Aufgabe ausgegraut + durchgestrichen, schmaler Balken), danach bleibt sie mit "Aufgabe erledigt" stehen – es kommt NICHT automatisch die nächste. Erst "Nächste Aufgabe →" oder ein Fokus im Board holt die nächste
-- Pomodoro-Timer als eigene, ruhige Kapsel über der Aufgabe (über "Jetzt"): "FOKUS 25:00 ▶ ↺". Play/Pause und Zurücksetzen als runde Symbolknöpfe (mit Tooltip). Nach der Fokuszeit kurzes Signal + Hinweis, Pause wird selbst gestartet, danach wieder Fokus. Restzeit steht im Browser-Tab. Wechselt oder erledigt man die Fokus-Aufgabe, startet der Timer von vorn (Umbenennen nicht). Läuft über Neuladen weiter. In den Einstellungen abschaltbar, Dauer einstellbar (Standard 25/5 Min.)
+- Pomodoro-Timer als eigene, ruhige Kapsel über der Aufgabe (über "Jetzt"): "FOKUS 25:00 ▶ ↺". Play/Pause, Überspringen (⏭, nur während er läuft: springt sofort in die nächste Phase, die gleich weiterläuft) und Zurücksetzen als runde Symbolknöpfe (mit Tooltip). Nach der Fokuszeit kurzes Signal + Hinweis, Pause wird selbst gestartet, danach wieder Fokus. Restzeit steht im Browser-Tab. Wechselt oder erledigt man die Fokus-Aufgabe, startet der Timer von vorn (Umbenennen nicht). Läuft über Neuladen weiter. In den Einstellungen abschaltbar, Dauer einstellbar (Standard 25/5 Min.)
 - Keine eigene untere Leiste – alles außer dem Zahnrad steckt in der Knopfgruppe
 - Neue Aufgabe: "+" oder auf der Seite einfach lostippen (erste Taste landet im Feld). Enter (oder „Hinzufügen“) fügt hinzu und schließt: ist „Jetzt“ leer, wird die Aufgabe Fokus und der Timer startet (wenn eingeschaltet), sonst landet sie in „Demnächst“ (Hinweis unten mit Rückgängig). Shift+Enter oder „+ Weitere“ fügt hinzu und lässt das Feld offen für die nächste. Esc, leeres Enter oder × schließt. Vorschläge aus der Erledigt-Liste verhalten sich genauso. Ziel: Aufgaben schnell aus dem Kopf bekommen
 
@@ -440,6 +440,9 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
         <span id="tMode">Fokus</span>
         <span id="tTime">25:00</span>
         <button type="button" class="tround" id="tStart"></button>
+        <button type="button" class="tround ghost" id="tSkip" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l8 6-8 6z"/><path d="M18 6v12"/></svg>
+        </button>
         <button type="button" class="tround ghost" id="tReset" title="Zurücksetzen" aria-label="Timer zurücksetzen" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
         </button>
@@ -937,6 +940,9 @@ function renderTimer() {
   $('tStart').title = label; $('tStart').setAttribute('aria-label', label);
   $('tStart').innerHTML = T().running ? ICON_PAUSE : ICON_PLAY;
   $('tReset').hidden = fresh && focus;
+  $('tSkip').hidden = !T().running;          // nur während er läuft: Phase überspringen
+  const skip = focus ? 'Fokuszeit überspringen – zur Pause' : 'Pause überspringen – weiter mit Fokus';
+  $('tSkip').title = skip; $('tSkip').setAttribute('aria-label', skip);
   $('tInfo').hidden = !tAlert;               // nur Hinweise am Phasenende – sonst bleibt es ruhig
   $('tInfo').textContent = tAlert;
 }
@@ -944,6 +950,11 @@ const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
 $('tStart').onclick = () => T().running ? holdTimer() : startTimer();
 $('tReset').onclick = () => { resetTimer(); renderTimer(); };
+// Überspringen: sofort in die nächste Phase, die gleich weiterläuft (ohne Ton)
+$('tSkip').onclick = () => {
+  Object.assign(state.timer, { mode: T().mode === 'focus' ? 'break' : 'focus', running: false, left: null });
+  startTimer();
+};
 
 // kurzes Signal am Ende einer Phase (ohne Audiodatei)
 let actx = null;

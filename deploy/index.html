@@ -384,6 +384,9 @@
         <span id="tMode">Fokus</span>
         <span id="tTime">25:00</span>
         <button type="button" class="tround" id="tStart"></button>
+        <button type="button" class="tround ghost" id="tSkip" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l8 6-8 6z"/><path d="M18 6v12"/></svg>
+        </button>
         <button type="button" class="tround ghost" id="tReset" title="Zurücksetzen" aria-label="Timer zurücksetzen" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
         </button>
@@ -881,6 +884,9 @@ function renderTimer() {
   $('tStart').title = label; $('tStart').setAttribute('aria-label', label);
   $('tStart').innerHTML = T().running ? ICON_PAUSE : ICON_PLAY;
   $('tReset').hidden = fresh && focus;
+  $('tSkip').hidden = !T().running;          // nur während er läuft: Phase überspringen
+  const skip = focus ? 'Fokuszeit überspringen – zur Pause' : 'Pause überspringen – weiter mit Fokus';
+  $('tSkip').title = skip; $('tSkip').setAttribute('aria-label', skip);
   $('tInfo').hidden = !tAlert;               // nur Hinweise am Phasenende – sonst bleibt es ruhig
   $('tInfo').textContent = tAlert;
 }
@@ -888,6 +894,11 @@ const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
 $('tStart').onclick = () => T().running ? holdTimer() : startTimer();
 $('tReset').onclick = () => { resetTimer(); renderTimer(); };
+// Überspringen: sofort in die nächste Phase, die gleich weiterläuft (ohne Ton)
+$('tSkip').onclick = () => {
+  Object.assign(state.timer, { mode: T().mode === 'focus' ? 'break' : 'focus', running: false, left: null });
+  startTimer();
+};
 
 // kurzes Signal am Ende einer Phase (ohne Audiodatei)
 let actx = null;
