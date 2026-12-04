@@ -38,7 +38,8 @@ Was sie aktuell kann:
 Wichtig für mich: schlicht halten, keine komplexen Systeme, keine neuen Features ohne Nachfrage.
 
 Offen bzw. Ideen:
-- Online zeigen: Ordner deploy/ (index.html) per Netlify Drop hochladen
+- Online: https://moritz249.github.io/startpage/ (GitHub Pages, Repo öffentlich; jeder Push auf main veröffentlicht deploy/ automatisch per .github/workflows/pages.yml)
+- Daten liegen pro Gerät/Browser im localStorage – kein Abgleich zwischen Geräten (Optionen: Export/Import, privates Gist, Sync-Dienst mit Login)
 - Als Neuer-Tab-Seite nutzen (bräuchte eine kleine Browser-Erweiterung für Chrome/Edge)
 - Auf einem echten iPhone testen (Notch-Abstände, Touch, Signalton)
 - (Erledigt: über lokalen Webserver getestet – Daten, Theme, Einstellungen und laufender Timer bleiben nach Neuladen erhalten)
