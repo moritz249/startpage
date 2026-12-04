@@ -11,7 +11,7 @@ Was sie aktuell kann:
 - "✓ Erledigt" darunter: 5 Sekunden "Innehalten" (Aufgabe ausgegraut + durchgestrichen, schmaler Balken), danach bleibt sie mit "Aufgabe erledigt" stehen – es kommt NICHT automatisch die nächste. Erst "Nächste Aufgabe →" oder ein Fokus im Board holt die nächste
 - Pomodoro-Timer als eigene, ruhige Kapsel über der Aufgabe (über "Jetzt"): "FOKUS 25:00 ▶ ↺". Play/Pause und Zurücksetzen als runde Symbolknöpfe (mit Tooltip). Nach der Fokuszeit kurzes Signal + Hinweis, Pause wird selbst gestartet, danach wieder Fokus. Restzeit steht im Browser-Tab. Wechselt oder erledigt man die Fokus-Aufgabe, startet der Timer von vorn (Umbenennen nicht). Läuft über Neuladen weiter. In den Einstellungen abschaltbar, Dauer einstellbar (Standard 25/5 Min.)
 - Keine eigene untere Leiste – alles außer dem Zahnrad steckt in der Knopfgruppe
-- Neue Aufgabe: "+" oder auf der Seite einfach lostippen (erste Taste landet im Feld). Enter fügt hinzu und lässt das Feld offen für den nächsten Gedanken; Esc, leeres Enter oder × schließt. Ist Current leer, wird die neue Aufgabe direkt Fokus, sonst landet sie im Backlog; die Zeile im Fenster bestätigt, wo sie gelandet ist. Ziel: Aufgaben schnell aus dem Kopf bekommen
+- Neue Aufgabe: "+" oder auf der Seite einfach lostippen (erste Taste landet im Feld). Enter (oder „Hinzufügen“) fügt hinzu und schließt: ist „Jetzt“ leer, wird die Aufgabe Fokus und der Timer startet (wenn eingeschaltet), sonst landet sie in „Demnächst“ (Hinweis unten mit Rückgängig). Shift+Enter oder „+ Weitere“ fügt hinzu und lässt das Feld offen für die nächste. Esc, leeres Enter oder × schließt. Vorschläge aus der Erledigt-Liste verhalten sich genauso. Ziel: Aufgaben schnell aus dem Kopf bekommen
 
 **Board** (Kanban, öffnet per "Board")
 - 3 Spalten nebeneinander (auf schmalen Bildschirmen untereinander): Jetzt (max. 3, oberste = FOKUS), Demnächst, Später (bis Dez. 2026 hießen sie Current, Backlog, Later; die Datenschlüssel now/backlog/later bleiben). Stil angelehnt an iOS Health: Label, große Zahl ("2 / 3"), abgerundete Liste. Kein Erklärtext mehr – Erklärung nur über ein kleines i-Symbol neben dem Spaltennamen (Hover/Antippen); leere Spalten als gestrichelte Fläche
@@ -124,7 +124,8 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   .pill:hover { border-color: var(--fg); }
   /* Neue Aufgabe = Hauptaktion: gefüllt, mit Text */
   #add { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px 10px 16px; font-weight: 600; background: var(--fg); color: var(--bg); border-color: transparent; flex: none; }
-  #add:hover { opacity: .9; }
+  #add:hover, #addGo:hover { opacity: .9; }
+  #addGo { font-weight: 600; background: var(--fg); color: var(--bg); border-color: transparent; }
   #add svg { width: 16px; height: 16px; }
   /* Erledigt und Board: zurückhaltend, nur Umriss */
   #done, #actions .pill#boardBtn { padding: 10px 18px; background: none; border: 1px solid var(--line); color: var(--fg); }
@@ -294,7 +295,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
 
   /* ===== Themes mit Akzentfarben (alle außer Standard) ===== */
   body[data-accent] .panel { background: var(--panel); }
-  body[data-accent] :is(#add, #undoBtn) { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+  body[data-accent] :is(#add, #addGo, #undoBtn) { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
   body[data-accent] :is(.round, #next, .tround:not(.ghost)) { background: var(--accent2); color: var(--accent2-fg); border-color: transparent; }
   body[data-accent] .seg button.active { background: var(--accent2); color: var(--accent2-fg); }
   body[data-accent] .posgrid button.active::after { background: var(--accent2); }
@@ -317,7 +318,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   body[data-theme=anksbanks] :is(.pill, .round, #done, #next, #settingsBtn):active {
     transform: translateY(2px); box-shadow: 0 1px 0 rgba(70,60,100,.18);
   }
-  body[data-theme=anksbanks] #add { background: var(--lime); color: #3b3550; }
+  body[data-theme=anksbanks] :is(#add, #addGo) { background: var(--lime); color: #3b3550; }
   body[data-theme=anksbanks] #actions :is(#done, #boardBtn) { background: var(--key); color: #3b3550; border-color: transparent; }
   body[data-theme=anksbanks] #settingsBtn { background: none; box-shadow: none; }
   body[data-theme=anksbanks] #timer { background: #ffffff8c; }
@@ -470,7 +471,8 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
       <input type="text" id="addInput" placeholder="Was steht an?" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
       <div id="addSugg" role="listbox" aria-label="Bekannte Aufgaben" hidden></div>
       <div class="row">
-        <button type="submit" class="pill">Hinzufügen</button>
+        <button type="button" class="pill" id="addMore" title="Hinzufügen und gleich die nächste eintippen (Shift+Enter)">+ Weitere</button>
+        <button type="submit" class="pill" id="addGo" title="Hinzufügen (Enter)">Hinzufügen</button>
       </div>
     </form>
   </div>
@@ -869,17 +871,12 @@ function renderSugg() {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'option'); b.textContent = t;
     if (i === suggHi) { b.classList.add('hi'); b.setAttribute('aria-selected', 'true'); }
     b.onmousedown = e => e.preventDefault();   // Fokus bleibt im Feld
-    b.onclick = () => pickSugg(t);
+    b.onclick = e => pickSugg(t, e.shiftKey);
     box.appendChild(b);
   });
   box.hidden = !list.length;
 }
-function pickSugg(t) {
-  const toFocus = addTask(t);
-  $('addInput').value = ''; suggHi = -1;
-  $('addHint').textContent = toFocus ? `✓ „${t}“ ist jetzt dein Fokus.` : `✓ „${t}“ in „Demnächst“ notiert.`;
-  renderSugg(); $('addInput').focus();
-}
+function pickSugg(t, more) { submitAdd(t, more); }
 $('addInput').addEventListener('input', () => { suggHi = -1; renderSugg(); });
 $('addInput').addEventListener('keydown', e => {
   const n = $('addSugg').children.length;
@@ -889,8 +886,15 @@ $('addInput').addEventListener('keydown', e => {
     suggHi = e.key === 'ArrowDown' ? (suggHi + 1) % n : (suggHi <= 0 ? n - 1 : suggHi - 1);
     renderSugg();
   } else if (e.key === 'Enter' && suggHi >= 0) {
-    e.preventDefault(); pickSugg($('addSugg').children[suggHi].textContent);
+    e.preventDefault(); pickSugg($('addSugg').children[suggHi].textContent, e.shiftKey);
   }
+});
+// Shift+Enter = hinzufügen und Feld offen lassen für die nächste
+$('addInput').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.shiftKey || e.defaultPrevented) return;
+  e.preventDefault();
+  const v = $('addInput').value.trim();
+  if (v) submitAdd(v, true);
 });
 
 function clearDone() { state.doneText = null; save(); render(); }
@@ -1337,8 +1341,8 @@ document.addEventListener('keydown', e => {
   }
 });
 
-const ADD_HINT = 'Ist „Jetzt“ leer, wird die neue Aufgabe direkt dein Fokus – sonst landet sie in „Demnächst“.\n'
-  + (matchMedia('(pointer: coarse)').matches ? 'Nach „Hinzufügen“ kannst du gleich die nächste eintippen.' : 'Enter = nächste, Esc = schließen.');
+const ADD_HINT = 'Ist „Jetzt“ leer, wird die neue Aufgabe dein Fokus und der Timer startet – sonst landet sie in „Demnächst“.\n'
+  + (matchMedia('(pointer: coarse)').matches ? '„+ Weitere“ fügt hinzu und lässt das Feld offen für die nächste.' : 'Enter = hinzufügen, Shift+Enter = noch eine, Esc = schließen.');
 $('addInfo').dataset.tip = ADD_HINT;
 function openAdd(first) {
   const inp = $('addInput');
@@ -1349,13 +1353,34 @@ function openAdd(first) {
   inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
 }
 $('add').onclick = () => openAdd();
+// Enter: hinzufügen und schließen – ist „Jetzt“ leer, wird sie Fokus und der Timer läuft los.
+// more (Shift+Enter / „+ Weitere“): hinzufügen, Feld bleibt offen für die nächste.
+function submitAdd(v, more) {
+  if (more) {
+    const toFocus = addTask(v);
+    $('addInput').value = ''; suggHi = -1; renderSugg(); $('addInput').focus();
+    $('addHint').textContent = toFocus ? `✓ „${v}“ ist jetzt dein Fokus.` : `✓ „${v}“ in „Demnächst“ notiert.`;
+    return;
+  }
+  const toFocus = !state.now.length;
+  if (!toFocus) undoable(`„${v}“ in „Demnächst“ notiert`);
+  addTask(v);
+  close('addOv');
+  if (toFocus) {
+    if (state.doneText) clearDone();
+    if (state.timerOn) startTimer();
+  }
+}
 $('addForm').onsubmit = e => {
   e.preventDefault();
   const v = $('addInput').value.trim();
   if (!v) { close('addOv'); return; }      // leeres Enter = fertig
-  const toFocus = addTask(v);
-  $('addInput').value = ''; suggHi = -1; renderSugg();   // offen lassen für den nächsten Gedanken
-  $('addHint').textContent = toFocus ? `✓ „${v}“ ist jetzt dein Fokus.` : `✓ „${v}“ in „Demnächst“ notiert.`;
+  submitAdd(v, false);
+};
+$('addMore').onmousedown = e => e.preventDefault();   // Tastatur bleibt offen (Touch)
+$('addMore').onclick = () => {
+  const v = $('addInput').value.trim();
+  if (v) submitAdd(v, true); else $('addInput').focus();
 };
 $('boardBtn').onclick = () => openBoard();
 $('settingsBtn').onclick = () => open('setOv');
