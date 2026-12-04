@@ -42,8 +42,7 @@
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); margin-bottom: 12px; }
   #task { font-size: calc(clamp(30px, 5vw, 60px) * var(--taskScale, 1)); font-weight: 400; overflow-wrap: anywhere; }
   #task.empty { color: var(--muted); font-style: italic; font-size: calc(24px * var(--taskScale, 1)); }
-  #done { padding: 8px 18px; font-size: 15px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
-  #done:hover { color: var(--fg); border-color: var(--fg); }
+  #done { font-size: 14px; border-radius: 999px; }
   #next { padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); }
   #next:hover { color: var(--fg); border-color: var(--fg); }
   /* Aufgabe direkt bearbeiten */
@@ -61,27 +60,31 @@
 
   .pill { padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; background: var(--card); }
   .pill:hover { border-color: var(--fg); }
-  #add { width: 38px; height: 38px; padding: 0; display: inline-grid; place-items: center; flex: none; }
+  /* Neue Aufgabe = Hauptaktion: gefüllt, mit Text */
+  #add { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px 10px 16px; font-weight: 600; background: var(--fg); color: var(--bg); border-color: transparent; flex: none; }
+  #add:hover { opacity: .9; }
   #add svg { width: 16px; height: 16px; }
+  /* Erledigt und Board: zurückhaltend, nur Umriss */
+  #done, #actions .pill#boardBtn { padding: 10px 18px; background: none; border: 1px solid var(--line); color: var(--fg); }
+  :is(#done, #boardBtn):hover { border-color: var(--fg); }
   /* + steht direkt rechts neben der Aufgabe */
   #taskRow { display: inline-flex; align-items: center; gap: 16px; max-width: 100%; text-align: inherit; }
   #taskRow #task { min-width: 0; }
   /* Knopfgruppe Erledigt · + · Board · Einstellungen */
   #actionsHome { margin-top: 20px; }
   #actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 100%; }
-  #actions .pill#boardBtn { padding: 8px 16px; }
   /* andere Positionen: Gruppe schwebt fest am Rand */
   body[data-btnpos=dock] #actions, body[data-btnpos=tr] #actions, body[data-btnpos=br] #actions {
     position: fixed; z-index: 5; flex-wrap: nowrap; padding: 6px; border-radius: 999px;
     background: var(--panel, var(--bg)); box-shadow: 0 10px 30px rgba(0,0,0,.16); border: 1px solid var(--line); }
   body[data-btnpos=dock] #actions { left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(18px + env(safe-area-inset-bottom)); }
   #actions > button { white-space: nowrap; }
-  body[data-btnpos=tr] #actions { top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); }
+  body[data-btnpos=tr] #actions { top: calc(14px + env(safe-area-inset-top)); right: calc(70px + env(safe-area-inset-right)); }   /* links neben dem Zahnrad */
   body[data-btnpos=br] #actions { bottom: calc(18px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right)); }
   body:is([data-btnpos=dock], [data-btnpos=br]) #stage { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
   body:is([data-btnpos=dock], [data-btnpos=br]) #toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
   /* Pomodoro-Timer */
-  #timerWrap { margin-top: 44px; }
+  #timerWrap { margin-bottom: 36px; }
   #timer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: 999px; background: var(--tint, var(--card)); }
   #tMode { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   #tTime { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 3.2em; text-align: left; }
@@ -91,9 +94,10 @@
   .tround:hover { box-shadow: inset 0 0 0 1px var(--fg); }
   .tround.ghost { background: none; color: var(--muted); }
   #tInfo { font-size: 13px; color: var(--fg); font-weight: 600; margin-top: 10px; }
-  #settingsBtn { width: 38px; height: 38px; display: inline-grid; place-items: center; color: var(--muted); border-radius: 50%; flex: none; }
+  #settingsBtn { position: fixed; z-index: 5; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
+                 width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: 50%; }
   #settingsBtn:hover { color: var(--fg); background: var(--card); }
-  #settingsBtn svg { width: 20px; height: 20px; }
+  #settingsBtn svg { width: 22px; height: 22px; }
 
   /* panels */
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
@@ -108,7 +112,10 @@
   .xbtn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--tint, var(--card)); color: var(--muted); }
   .xbtn:hover { color: var(--fg); }
   .xbtn svg { width: 14px; height: 14px; pointer-events: none; }
-  .panel p.hint { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .panel p.hint { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .panel p.hint:empty { display: none; }
+  .phead { margin-bottom: 16px; }
+  #setOv .phead { margin-bottom: 0; }
   .panel input[type=text] { width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; outline: none; }
   .panel input[type=text]:focus { border-color: var(--fg); }
   .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
@@ -127,8 +134,6 @@
     .board { grid-template-columns: 1fr; overflow-y: auto; gap: 8px; -webkit-overflow-scrolling: touch; }
     .col { min-height: auto; } .group { overflow: visible; }
     .statSub { min-height: 0; }
-    /* Spalten stehen untereinander → Pfeile zeigen nach oben/unten */
-    .arrow svg { transform: rotate(90deg); }
     .bhead { margin-bottom: 6px; }
   }
   .col { display: flex; flex-direction: column; min-height: 0; border-radius: 22px; padding: 4px; transition: box-shadow .15s; }
@@ -150,29 +155,45 @@
                  font: 400 13px/1.45 system-ui, sans-serif; white-space: pre-line; text-align: left; opacity: 0; pointer-events: none; transition: opacity .12s; }
   .info:hover::after, .info:focus::after { opacity: 1; }
   .info.keys { width: 30px; height: 30px; font: 16px system-ui, sans-serif; }
+  .info.keys.touchHelp { font: italic 600 14px Georgia, serif; }
   .info.keys::after { top: auto; bottom: calc(100% + 8px); font-family: inherit; }
-  @media (pointer: coarse) { .info.keys { display: none; } }
   .statSub.warn { color: #e0705c; }
   .group { flex: 0 1 auto; min-height: 56px; overflow-y: auto; background: var(--tint); border-radius: 20px; padding-left: 16px; }
-  .rowi { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line); cursor: grab; }
+  .rowi { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line); cursor: grab;
+          user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   /* Griff zum Ziehen erscheint beim Drüberfahren */
-  .rowi[draggable=true]::before { content: "⠿"; position: absolute; left: -13px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); opacity: 0; transition: opacity .12s; }
-  .rowi[draggable=true]:hover::before { opacity: 1; }
+  .rowi::before { content: "⠿"; position: absolute; left: -13px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); opacity: 0; transition: opacity .12s; }
+  @media (hover: hover) { .rowi:hover::before { opacity: 1; } }
   /* per Tastatur ausgewählte Zeile */
   .rowi.sel { background: var(--tint2); margin-left: -16px; padding-left: 16px; border-radius: 12px; border-bottom-color: transparent; box-shadow: inset 3px 0 0 var(--accent2, var(--fg)); }
-  .rowi .t { flex: 1 1 120px; font-size: 16px; overflow-wrap: anywhere; }
+  .rowi .t { flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; padding: 6px 0; }
+  .rowi .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  /* ⋯ = Aktionen (wie in iOS/macOS): einziger Knopf pro Zeile */
+  .more { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+  .more:hover, .more[aria-expanded=true] { color: var(--fg); background: var(--tint2); }
+  .more svg { width: 18px; height: 18px; pointer-events: none; }
+  /* Gezogene Zeile folgt dem Zeiger */
+  .dragGhost { position: fixed; z-index: 40; pointer-events: none; margin: 0; padding-left: 16px; border-radius: 14px; border: 0;
+           background: var(--panel, var(--bg)); box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 1px var(--line); transform: rotate(1.5deg) scale(1.02); }
+  body.dragActive, body.dragActive * { cursor: grabbing !important; }
+  /* Aktionsmenü */
+  #rowMenu { position: fixed; z-index: 45; min-width: 220px; padding: 6px; border-radius: 14px; background: var(--panel, var(--bg)); color: var(--fg);
+             border: 1px solid var(--line); box-shadow: 0 16px 48px rgba(0,0,0,.35); }
+  #rowMenu button.mi { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 9px; font-size: 15px; text-align: left; }
+  #rowMenu button.mi:hover, #rowMenu button.mi:focus-visible { background: var(--tint2, var(--card)); outline: none; }
+  #rowMenu .mi kbd { margin-left: auto; font: 12px system-ui, sans-serif; color: var(--muted); }
+  #rowMenu .mi.danger { color: var(--danger, #e0705c); }
+  #rowMenu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+  #rowMenu .mlabel { font-size: 12px; color: var(--muted); padding: 6px 12px 4px; }
+  #rowMenu .swatches { display: flex; gap: 8px; padding: 6px 12px 8px; }
+  #rowMenu .swatches button { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
+  #rowMenu .swatches button.on { box-shadow: 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
+  #rowMenu .swatches .none { color: var(--muted); font-size: 14px; }
+  /* Farbpunkt vor „Jetzt“ auf der Startseite */
+  #taskLabel[data-color]::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); margin-right: 8px; vertical-align: 1px; }
   .rowi.focus .t { font-weight: 600; }
-  .rowi.pick { cursor: pointer; }
   .rowi.dragging { opacity: .35; }
   .rowi .tag { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 10px; font-weight: 600; letter-spacing: .08em; padding: 2px 8px; border-radius: 999px; background: var(--fg); color: var(--bg); }
-  .rowi .ra { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: none; }
-  .arrow { width: 34px; height: 34px; border-radius: 50%; background: var(--tint2); display: grid; place-items: center; flex: none; }
-  .arrow svg { width: 16px; height: 16px; pointer-events: none; }
-  .arrow:hover { box-shadow: inset 0 0 0 1px var(--fg); }
-  .mini { flex: none; padding: 6px 12px; border-radius: 999px; background: var(--tint2); font-size: 14px; white-space: nowrap; }
-  .mini:hover { box-shadow: inset 0 0 0 1px var(--fg); }
-  .mini.muted { background: none; color: var(--muted); padding: 6px 8px; }
-  .mini.muted:hover { color: var(--fg); box-shadow: none; }
   /* Theme-Auswahl */
   .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
   .themeTile { padding: 0; text-align: left; display: flex; flex-direction: column; gap: 6px; }
@@ -186,8 +207,8 @@
 
   /* ===== Themes mit Akzentfarben (alle außer Standard) ===== */
   body[data-accent] .panel { background: var(--panel); }
-  body[data-accent] :is(#done, .mini:not(.muted), #undoBtn) { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
-  body[data-accent] :is(#boardBtn, #settingsBtn, .round, #next, .tround:not(.ghost)) { background: var(--accent2); color: var(--accent2-fg); border-color: transparent; }
+  body[data-accent] :is(#add, #undoBtn) { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+  body[data-accent] :is(.round, #next, .tround:not(.ghost)) { background: var(--accent2); color: var(--accent2-fg); border-color: transparent; }
   body[data-accent] .seg button.active { background: var(--accent2); color: var(--accent2-fg); }
   body[data-accent] .posgrid button.active::after { background: var(--accent2); }
   body[data-accent] .themeTile.active .sw { box-shadow: inset 0 0 0 1px rgba(128,128,128,.25), 0 0 0 2px var(--panel), 0 0 0 4px var(--accent2); }
@@ -195,7 +216,6 @@
   body[data-accent] .switch:checked::after { background: #fff; }
   body[data-accent] .rowi .tag { background: var(--accent2); color: var(--accent2-fg); }
   body[data-accent] #pause span { background: var(--accent2); }
-  body[data-accent] .acts button.danger { color: var(--danger); }
   body[data-accent] #toast { background: var(--panel); color: var(--fg); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
   body[data-accent] .panel input[type=text] { background: var(--tint); }
   body[data-accent] input[type=range] { accent-color: var(--accent2); }
@@ -204,19 +224,19 @@
   body[data-theme=anksbanks] .panel { background: #e3f5ef; border-color: rgba(70,60,100,.12); box-shadow: 0 24px 60px rgba(70,60,100,.22); }
   body[data-theme=anksbanks] .overlay { background: rgba(60,80,75,.25); }
   /* Knöpfe als Tastenkappen */
-  body[data-theme=anksbanks] :is(.pill, .mini, .arrow, .round, #done, #next, #settingsBtn, .acts button) {
+  body[data-theme=anksbanks] :is(.pill, .round, #done, #next, #settingsBtn) {
     background: var(--key); border: 0; box-shadow: var(--keyshadow); transition: transform .06s, box-shadow .06s;
   }
-  body[data-theme=anksbanks] :is(.pill, .mini, .arrow, .round, #done, #next, #settingsBtn, .acts button):active {
+  body[data-theme=anksbanks] :is(.pill, .round, #done, #next, #settingsBtn):active {
     transform: translateY(2px); box-shadow: 0 1px 0 rgba(70,60,100,.18);
   }
-  body[data-theme=anksbanks] :is(#done, .mini:not(.muted)) { background: var(--lime); color: #3b3550; }
-  body[data-theme=anksbanks] #add { width: 38px; height: 38px; background: var(--key); color: #3b3550; }
+  body[data-theme=anksbanks] #add { background: var(--lime); color: #3b3550; }
+  body[data-theme=anksbanks] #actions :is(#done, #boardBtn) { background: var(--key); color: #3b3550; border-color: transparent; }
+  body[data-theme=anksbanks] #settingsBtn { background: none; box-shadow: none; }
   body[data-theme=anksbanks] #timer { background: #ffffff8c; }
   body[data-theme=anksbanks] .tround:not(.ghost) { background: var(--lav); color: #3b3550; box-shadow: var(--keyshadow); }
   body[data-theme=anksbanks] .tround:not(.ghost):active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(70,60,100,.18); }
-  body[data-theme=anksbanks] :is(#boardBtn, #settingsBtn, .round, #next) { background: var(--lav); color: #3b3550; }
-  body[data-theme=anksbanks] .mini.muted { background: none; box-shadow: none; }
+  body[data-theme=anksbanks] :is(.round, #next) { background: var(--lav); color: #3b3550; }
   body[data-theme=anksbanks] .card { background: #ffffffb3; }
   body[data-theme=anksbanks] :is(.seg, .posgrid, .num input) { background: rgba(59,53,80,.07); border-color: transparent; }
   body[data-theme=anksbanks] .seg button.active { background: var(--lav); color: #3b3550; box-shadow: var(--keyshadow); }
@@ -224,7 +244,7 @@
   body[data-theme=anksbanks] .switch:checked { background: var(--lav-d); }
   body[data-theme=anksbanks] .group:not(.isEmpty) { background: #ffffffcc; }
   body[data-theme=anksbanks] .rowi .tag { background: var(--lav-d); color: #fff; }
-  body[data-theme=anksbanks] .acts button.danger { color: #c4513e; }
+  body[data-theme=anksbanks] #rowMenu { background: #fff; }
   body[data-theme=anksbanks] #pause span { background: var(--lav-d); }
   body[data-theme=anksbanks] #toast { background: #3b3550; color: #fff; }
   body[data-theme=anksbanks] #undoBtn { background: var(--lime); color: #3b3550; }
@@ -237,10 +257,6 @@
   #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   #toastMsg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #undoBtn { padding: 6px 14px; border-radius: 999px; background: var(--bg); color: var(--fg); font-weight: 600; flex: none; }
-  .acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 14px 0; border-bottom: 1px solid var(--line); }
-  .acts button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; }
-  .acts button:hover { border-color: var(--fg); }
-  .acts button.danger { color: #e0705c; }
   .group > :last-child { border-bottom: 0; }
   .dropline { height: 2px; margin-right: 12px; background: var(--fg); border-radius: 2px; }
   .emptyRow { height: 52px; }
@@ -252,14 +268,15 @@
   /* ===== Einstellungen: Gruppen als Karten (iOS-Stil) ===== */
   .sec { margin-top: 22px; }
   .sec:first-of-type { margin-top: 14px; }
-  .secT { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 4px 8px; }
+  .mobileInfo { display: none; }
+  @media (max-width: 600px) { .mobileInfo { display: inline-grid; } }
+  .secT { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 4px 8px; }
   .card { background: var(--tint, var(--card)); border-radius: 16px; padding: 0 16px; }
   .card > * + * { border-top: 1px solid var(--line); }
   .field { padding: 14px 0 16px; }
   .fl { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 12px; }
   .fl output, .flsub { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
   .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 0; font-size: 15px; cursor: pointer; }
-  .note { font-size: 13px; color: var(--muted); margin: 8px 4px 0; line-height: 1.45; }
   .off { opacity: .4; pointer-events: none; transition: opacity .2s; }
   /* Schalter */
   .switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: background .2s; }
@@ -291,7 +308,6 @@
     .cell > #clock:not([hidden]) + #current { margin-top: 40px; }
     #current { max-width: 100%; }
     .pill { padding: 12px 20px; }
-    #add { width: 42px; height: 42px; }
     #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
     .mobileOnly { display: block; }
 
@@ -308,8 +324,8 @@
   /* Touch-Geräte: kein Ziehen, Tipp-Hinweis ausblenden, größere Tippflächen */
   @media (pointer: coarse) {
     .rowi { cursor: default; }
-    .mini { padding: 8px 14px; }
-    .arrow { width: 38px; height: 38px; }
+    .more { width: 44px; height: 44px; }
+    .rowi::before { display: none; }
   }
   @media (max-width: 760px) { .statSub { min-height: 0; } .group { overflow: visible; flex: none; } .board { align-content: start; grid-auto-rows: max-content; } .col { min-height: auto; flex: none; } }
   @media (max-width: 600px) { #setOv .phead { top: -20px; margin: -20px -16px 0; padding: 20px 16px 8px; } }
@@ -319,29 +335,18 @@
 
   <main id="stage"></main>
 
+  <!-- Einstellungen: immer oben rechts -->
+  <button id="settingsBtn" title="Einstellungen" aria-label="Einstellungen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+
   <!-- werden per JS in die gewählte Zelle gesetzt -->
   <div id="clock">
     <div id="time">--:--</div>
     <div id="date"></div>
   </div>
   <div id="current">
-    <div class="label" id="taskLabel">Jetzt</div>
-    <div id="taskRow">
-      <div id="task"></div>
-    </div>
-    <!-- Knopfgruppe: Erledigt · + · Board · Einstellungen (Position in den Einstellungen wählbar) -->
-    <div id="actionsHome"><div id="actions">
-      <button id="done" hidden>✓ Erledigt</button><button id="next" class="ghost" hidden>Nächste Aufgabe →</button>
-      <button class="pill" id="add" title="Neue Aufgabe (oder einfach lostippen)" aria-label="Neue Aufgabe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>
-      </button>
-      <button class="pill" id="boardBtn" title="Alle Aufgaben: Current, Backlog, Later">Board</button>
-      <button id="settingsBtn" title="Einstellungen" aria-label="Einstellungen">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
-    </div></div>
-    <div><div id="pause" hidden><span></span></div></div>
-    <!-- Timer: eigene, ruhige Kapsel mit Abstand zur Aufgabe -->
+    <!-- Timer: ruhige Kapsel über der Aufgabe -->
     <div id="timerWrap" hidden>
       <div id="timer">
         <span id="tMode">Fokus</span>
@@ -353,6 +358,19 @@
       </div>
       <div id="tInfo" hidden></div>
     </div>
+    <div class="label" id="taskLabel">Jetzt</div>
+    <div id="taskRow">
+      <div id="task"></div>
+    </div>
+    <!-- Knopfgruppe: Erledigt · Neue Aufgabe · Board (Position in den Einstellungen wählbar) -->
+    <div id="actionsHome"><div id="actions">
+      <button id="done" hidden>✓ Erledigt</button><button id="next" class="ghost" hidden>Nächste Aufgabe →</button>
+      <button class="pill" id="add" title="Neue Aufgabe (oder einfach lostippen)" aria-label="Neue Aufgabe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Neue Aufgabe</span>
+      </button>
+      <button class="pill" id="boardBtn" title="Alle Aufgaben: Current, Backlog, Later">Board</button>
+    </div></div>
+    <div><div id="pause" hidden><span></span></div></div>
   </div>
 
 
@@ -360,8 +378,8 @@
   <!-- Neue Aufgabe -->
   <div class="overlay" id="addOv">
     <form class="panel" id="addForm">
-      <div class="phead"><button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2>Neue Aufgabe</h2></div>
-      <p class="hint" id="addHint">Landet im Backlog.</p>
+      <div class="phead"><button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2>Neue Aufgabe</h2><button type="button" class="info" id="addInfo" aria-label="Info">i</button></div>
+      <p class="hint" id="addHint" role="status"></p>
       <input type="text" id="addInput" placeholder="Was steht an?" autocomplete="off" maxlength="200">
       <div class="row">
         <button type="submit" class="pill">Hinzufügen</button>
@@ -400,8 +418,10 @@
       <div class="bfoot"><button type="button" class="info keys" id="keysInfo" aria-label="Tastenkürzel" data-tip="↑ ↓ ← →  auswählen
 ⇧ + Pfeil  verschieben
 E  erledigen · F  als Fokus
-Entf  löschen · N  neue Aufgabe
-Ziehen mit der Maus geht auch.">⌨</button><button type="button" id="clearAll" hidden>Backlog leeren</button></div>
+1–6  Farbe · 0  keine Farbe
+Enter  Menü · Entf  löschen
+N  neue Aufgabe
+Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll" hidden>Backlog leeren</button></div>
     </div>
   </div>
 
@@ -425,27 +445,28 @@ Ziehen mit der Maus geht auch.">⌨</button><button type="button" id="clearAll" 
         </div>
       </section>
       <section class="sec">
-        <div class="secT">Timer (Pomodoro)</div>
+        <div class="secT">Timer (Pomodoro)<button type="button" class="info" aria-label="Info zum Timer" data-tip="Nach der Fokuszeit ertönt ein kurzes Signal und die Pause ist bereit – starten tust du sie selbst.">i</button></div>
         <div class="card">
-          <label class="line"><span>Timer unter der Aufgabe anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
+          <label class="line"><span>Timer über der Aufgabe anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
           <label class="line" data-dep="timer"><span>Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="120" inputmode="numeric"> Min.</span></label>
           <label class="line" data-dep="timer"><span>Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> Min.</span></label>
         </div>
-        <p class="note">Nach der Fokuszeit ertönt ein kurzes Signal und die Pause ist bereit – starten tust du sie selbst.</p>
       </section>
       <section class="sec">
-        <div class="secT">Anordnung</div>
+        <div class="secT">Anordnung<button type="button" class="info mobileInfo" aria-label="Info zur Anordnung" data-tip="Auf dem Handy stehen Uhr und Aufgabe immer mittig – hier zählt nur oben, mitte oder unten.">i</button></div>
         <div class="card">
-          <div class="field"><div class="fl">Knöpfe <span class="flsub">Erledigt · + · Board · Einstellungen</span></div><div class="seg seg2" id="btnPos"></div></div>
+          <div class="field"><div class="fl">Knöpfe <span class="flsub">Erledigt · Neue Aufgabe · Board</span></div><div class="seg seg2" id="btnPos"></div></div>
           <div class="field"><div class="posgroups">
             <div data-dep="clock"><div class="fl">Uhr</div><div class="posgrid" id="posClock"></div></div>
             <div><div class="fl">Aufgabe</div><div class="posgrid" id="posTask"></div></div>
           </div></div>
         </div>
-        <p class="note mobileOnly">Auf dem Handy stehen Uhr und Aufgabe immer mittig – hier zählt nur oben, mitte oder unten.</p>
       </section>
     </div>
   </div>
+
+  <!-- Aktionsmenü einer Aufgabe im Board (⋯ oder Rechtsklick) -->
+  <div id="rowMenu" role="menu" hidden></div>
 
   <!-- Rückgängig -->
   <div id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undoBtn">Rückgängig</button></div>
@@ -464,7 +485,7 @@ const FONTS = {
   'Elegant':  '"Palatino Linotype", Palatino, serif',
   'Mono':     'Consolas, "Courier New", monospace'
 };
-let state = Object.assign({ now: [], backlog: [], later: [], doneText: null, timerOn: true, focusMin: 25, breakMin: 5, theme: 'anksbanks', btnPos: 'task', bg: COLORS[0], lastDay: null, font: 'Standard', clock: 1, taskSize: 1, showClock: true, posClock: null, posTask: null }, load());
+let state = Object.assign({ colors: {}, now: [], backlog: [], later: [], doneText: null, timerOn: true, focusMin: 25, breakMin: 5, theme: 'anksbanks', btnPos: 'task', bg: COLORS[0], lastDay: null, font: 'Standard', clock: 1, taskSize: 1, showClock: true, posClock: null, posTask: null }, load());
 // ältere Version hatte eine gemeinsame Position 'pos'
 if (!state.posClock) state.posClock = state.pos || 'mm';
 if (!state.posTask) state.posTask = state.pos || 'mm';
@@ -475,7 +496,11 @@ delete state.current;
 // Version 2: anksbanks wird Standard – auch für bereits gespeicherte Daten einmalig umstellen
 if ((state.v || 0) < 2) { state.theme = 'anksbanks'; state.v = 2; }
 state.timer = Object.assign({ mode: 'focus', running: false, endsAt: 0, left: null, task: null }, state.timer);
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+function save() {
+  // Farben gehören zum Aufgabentext – verwaiste Einträge aufräumen
+  const all = new Set([...state.now, ...state.backlog, ...state.later, state.doneText]);
+  Object.keys(state.colors).forEach(t => { if (!all.has(t)) delete state.colors[t]; });
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
 
 const $ = id => document.getElementById(id);
 const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
@@ -629,18 +654,21 @@ function render() {
   $('next').hidden = true;
   if (state.doneText) {
     // erledigte Aufgabe bleibt ausgegraut stehen – die nächste kommt erst auf Klick
-    $('taskLabel').textContent = pausing ? 'Innehalten' : 'Aufgabe erledigt';
+    $('taskLabel').textContent = pausing ? 'Innehalten' : 'Aufgabe erledigt'; delete $('taskLabel').dataset.color;
     t.textContent = state.doneText; t.classList.remove('empty', 'editable'); t.title = '';
     $('done').hidden = true;
     $('next').hidden = pausing || !state.now.length;
     return;
   }
   $('taskLabel').textContent = 'Jetzt';
+  const tc = state.now.length && TASK_COLORS[state.colors[state.now[0]]];
+  if (tc) { $('taskLabel').dataset.color = ''; $('taskLabel').style.setProperty('--tc', tc.c); }
+  else delete $('taskLabel').dataset.color;
   if (state.now.length) {
     t.textContent = state.now[0]; t.classList.remove('empty'); t.classList.add('editable');
     t.title = 'Klicken zum Bearbeiten'; $('done').hidden = false;
   } else {
-    t.textContent = (state.backlog.length || state.later.length) ? 'Nichts im Fokus – öffne das Board und hol dir eine Aufgabe.' : 'Nichts zu tun. Tipp einfach los, um eine Aufgabe zu notieren.';
+    t.textContent = (state.backlog.length || state.later.length) ? 'Nichts im Fokus – hol dir eine Aufgabe im Board.' : 'Nichts zu tun.';
     t.classList.add('empty'); t.classList.remove('editable'); t.title = ''; $('done').hidden = true;
   }
 }
@@ -774,6 +802,8 @@ function endEdit(keep) {
   const v = t.textContent.replace(/\s+/g, ' ').trim();
   if (keep && v && state.now.length) {
     if (state.timer.task === state.now[0]) state.timer.task = v;   // Umbenennen setzt den Timer nicht zurück
+    const c = state.colors[state.now[0]];
+    if (c) { delete state.colors[state.now[0]]; state.colors[v] = c; }
     state.now[0] = v; save();
   }
   render();
@@ -796,16 +826,19 @@ const MAX_NOW = 3;
 const COLS = ['now', 'backlog', 'later'];
 const COL = {
   now:     { name: 'Current', sub: 'Höchstens 3. Die oberste steht als Fokus auf der Startseite.',
-             empty: 'Noch nichts in Arbeit. Hol dir eine Aufgabe aus dem Backlog mit dem Pfeil ←.' },
-  backlog: { name: 'Backlog', sub: 'Alles Neue landet hier. Hol dir von hier, was du angehen willst.',
-             empty: 'Leer. Neue Aufgaben: auf der Startseite einfach lostippen oder oben auf + tippen.' },
+             empty: 'Leer – zieh eine Aufgabe aus dem Backlog hierher.' },
+  backlog: { name: 'Backlog', sub: 'Neue Aufgaben landen hier (ist Current leer, wird die neue direkt dein Fokus). Hol dir von hier, was du angehen willst.',
+             empty: 'Leer – neue Aufgaben mit + anlegen.' },
   later:   { name: 'Later',   sub: 'Was warten kann. Bleibt hier, bis du es zurückholst.',
-             empty: 'Leer. Schiebe Aufgaben hierher, die warten können – mit dem Pfeil → im Backlog.' }
+             empty: 'Leer – zieh Aufgaben hierher, die warten können.' }
 };
-let openRow = null;     // { col, i } – Zeile mit aufgeklappten Aktionen
+// Farben für Aufgaben (Taste 1–6, 0 = keine)
+const TASK_COLORS = {
+  red: { name: 'Rot', c: '#e5484d' }, orange: { name: 'Orange', c: '#f76b15' }, yellow: { name: 'Gelb', c: '#e8b800' },
+  green: { name: 'Grün', c: '#30a46c' }, blue: { name: 'Blau', c: '#3e8ed0' }, purple: { name: 'Lila', c: '#8e4ec6' }
+};
+const COLOR_KEYS = Object.keys(TASK_COLORS);
 let sel = null;         // { col, i } – per Tastatur ausgewählte Zeile
-let drag = null;        // { col, i } – gezogene Zeile
-let dropIdx = 0;
 let warnTimer = null;
 
 function renderBoard() {
@@ -829,65 +862,101 @@ function renderCol(col) {
   }
   state[col].forEach((text, i) => {
     const row = document.createElement('div');
-    row.className = 'rowi' + (sel && sel.col === col && sel.i === i ? ' sel' : ''); row.draggable = !touch;   // Touch: kein Ziehen (stört beim Scrollen), dafür Pfeile
+    row.className = 'rowi' + (sel && sel.col === col && sel.i === i ? ' sel' : '');
+    row.dataset.col = col; row.dataset.i = i;
+    const color = TASK_COLORS[state.colors[text]];
+    if (color) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
     const span = document.createElement('span'); span.className = 't'; span.textContent = text;
     row.appendChild(span);
-    const isFocus = col === 'now' && i === 0 && !state.doneText;
-    if (isFocus) {
+    if (col === 'now' && i === 0 && !state.doneText) {
       row.classList.add('focus');
       const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'FOKUS';
       tag.title = 'Steht auf der Startseite';
-      span.append(" ", tag);
+      span.append(' ', tag);
     }
-    // Aktionen: Erledigt (nur Current), Pfeile = eine Spalte nach links/rechts, Mehr
-    const ra = document.createElement('span'); ra.className = 'ra';
-    if (col === 'now') ra.appendChild(miniBtn('✓ Erledigt', () => completeAt(i)));
-    const ci = COLS.indexOf(col), left = COLS[ci - 1], right = COLS[ci + 1];
-    if (left) ra.appendChild(arrowBtn('left', left === 'now' && state.now.length >= MAX_NOW
-      ? 'Nach Current (voll – erst eine erledigen)' : 'Nach ' + COL[left].name, () => moveTo(col, i, left)));
-    if (right) ra.appendChild(arrowBtn('right', 'Nach ' + COL[right].name, () => moveTo(col, i, right)));
-    const isOpen = openRow && openRow.col === col && openRow.i === i;
-    const more = miniBtn(isOpen ? 'Weniger' : 'Mehr', () => { openRow = isOpen ? null : { col, i }; renderBoard(); });
-    more.classList.add('muted'); ra.appendChild(more); row.appendChild(ra);
-
-    row.addEventListener('dragstart', e => {
-      drag = { col, i }; openRow = null;
-      e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', text);
-      setTimeout(() => row.classList.add('dragging'), 0);
+    const more = document.createElement('button'); more.type = 'button'; more.className = 'more';
+    more.title = 'Aktionen'; more.setAttribute('aria-label', 'Aktionen für „' + text + '“'); more.setAttribute('aria-haspopup', 'menu');
+    more.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+    more.onclick = e => { e.stopPropagation(); openMenu(col, i, more); };
+    row.appendChild(more);
+    row.addEventListener('contextmenu', e => {   // Rechtsklick öffnet dasselbe Menü (nicht bei langem Drücken auf Touch)
+      e.preventDefault();
+      if (lastPointer !== 'mouse') return;
+      openMenu(col, i, null, e.clientX, e.clientY);
     });
-    row.addEventListener('dragend', () => { drag = null; clearDrop(); renderBoard(); });
+    row.addEventListener('pointerdown', e => dragDown(e, col, i, row));
     list.appendChild(row);
-
-    if (isOpen) {   // Aktionen wie ein kleines Aktionsblatt unter der Zeile
-      const acts = document.createElement('div'); acts.className = 'acts';
-      if (col === 'now' && !isFocus) acts.appendChild(pillBtn('Als Fokus setzen', () => setFocus(i)));
-      // Sprung über zwei Spalten (Current ↔ Later), den die Pfeile nicht in einem Schritt schaffen
-      if (col === 'now') acts.appendChild(pillBtn('Direkt nach Later', () => moveTo(col, i, 'later')));
-      if (col === 'later') acts.appendChild(pillBtn('Direkt nach Current', () => moveTo(col, i, 'now')));
-      acts.appendChild(pillBtn('Löschen', () => {
-        undoable(`„${text}“ gelöscht`);
-        state[col].splice(i, 1); openRow = null; save(); render();
-      }, 'danger'));
-      list.appendChild(acts);
-    }
   });
 }
-function miniBtn(txt, fn, title) {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'mini';
-  b.textContent = txt; b.onclick = fn; if (title) b.title = title; return b;
+
+/* ---------- Aktionsmenü (⋯ / Rechtsklick / Enter) ---------- */
+let menuFor = null;
+function openMenu(col, i, anchor, x, y) {
+  closeMenu();
+  const text = state[col][i]; if (text == null) return;
+  menuFor = { col, i, anchor };
+  const m = $('rowMenu'); m.innerHTML = '';
+  const item = (label, key, fn, cls) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mi' + (cls ? ' ' + cls : ''); b.setAttribute('role', 'menuitem');
+    b.textContent = label;
+    if (key) { const k = document.createElement('kbd'); k.textContent = key; b.appendChild(k); }
+    b.onclick = () => { closeMenu(); fn(); };
+    m.appendChild(b);
+  };
+  const isFocus = col === 'now' && i === 0 && !state.doneText;
+  if (col === 'now') item('✓ Erledigt', touch ? '' : 'E', () => completeAt(i));
+  if (col === 'now' && !isFocus) item('Als Fokus setzen', touch ? '' : 'F', () => setFocus(i));
+  if (col === 'now') m.appendChild(document.createElement('hr'));
+  COLS.filter(c => c !== col).forEach(c => item('Nach ' + COL[c].name + ' verschieben', '', () => moveTo(col, i, c)));
+  m.appendChild(document.createElement('hr'));
+  const lbl = document.createElement('div'); lbl.className = 'mlabel'; lbl.textContent = 'Farbe'; m.appendChild(lbl);
+  const sw = document.createElement('div'); sw.className = 'swatches';
+  const cur = state.colors[text];
+  const swatch = (key, title) => {
+    const b = document.createElement('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', 'Farbe: ' + title);
+    if (key) b.style.background = TASK_COLORS[key].c; else { b.className = 'none'; b.textContent = '×'; }
+    if ((cur || null) === key) b.classList.add('on');
+    b.onclick = () => { closeMenu(); setColor(text, key); };
+    sw.appendChild(b);
+  };
+  COLOR_KEYS.forEach((k, n) => swatch(k, TASK_COLORS[k].name + (touch ? '' : ` (${n + 1})`)));
+  swatch(null, 'Keine Farbe' + (touch ? '' : ' (0)'));
+  m.appendChild(sw);
+  m.appendChild(document.createElement('hr'));
+  item('Löschen', touch ? '' : 'Entf', () => deleteAt(col, i), 'danger');
+
+  m.hidden = false;
+  if (anchor) { anchor.setAttribute('aria-expanded', 'true'); const r = anchor.getBoundingClientRect(); x = r.right; y = r.bottom + 6; }
+  const w = m.offsetWidth, h = m.offsetHeight;
+  // rechtsbündig unter dem ⋯, aber immer im Bildschirm
+  let left = anchor ? x - w : x, top = y;
+  if (top + h > innerHeight - 8) top = Math.max(8, (anchor ? anchor.getBoundingClientRect().top - 6 : y) - h);
+  m.style.left = Math.min(Math.max(8, left), innerWidth - w - 8) + 'px';
+  m.style.top = top + 'px';
+  m.querySelector('button').focus({ preventScroll: true });
 }
-function arrowBtn(dir, title, fn) {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'arrow';
-  b.title = title; b.setAttribute('aria-label', title); b.onclick = fn;
-  b.innerHTML = dir === 'left'
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  return b;
+function closeMenu() {
+  if (!menuFor) return;
+  menuFor.anchor?.setAttribute('aria-expanded', 'false');
+  menuFor = null; $('rowMenu').hidden = true;
 }
-function pillBtn(txt, fn, cls) {
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = fn;
-  if (cls) b.className = cls; return b;
+document.addEventListener('pointerdown', e => { if (menuFor && !e.target.closest('#rowMenu, .more')) closeMenu(); }, true);
+$('rowMenu').addEventListener('keydown', e => {   // Pfeiltasten im Menü
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault(); e.stopPropagation();
+  const items = [...$('rowMenu').querySelectorAll('button')];
+  const j = items.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+  items[(j + items.length) % items.length].focus();
+});
+function setColor(text, key) {
+  if (key) state.colors[text] = key; else delete state.colors[text];
+  save(); render();
 }
+function deleteAt(col, i) {
+  undoable(`„${state[col][i]}“ gelöscht`);
+  state[col].splice(i, 1); save(); render();
+}
+
 function warn(msg) {
   clearTimeout(warnTimer);
   $('sub-now').textContent = msg; $('sub-now').classList.add('warn');
@@ -898,7 +967,7 @@ function moveTo(from, i, to, at) {
   if (!canAdd(to, from)) { warn('Current ist voll – erst eine erledigen oder verschieben.'); return false; }
   const [item] = state[from].splice(i, 1);
   state[to].splice(at ?? state[to].length, 0, item);
-  openRow = null; save(); render(); return true;
+  save(); render(); return true;
 }
 function completeAt(i) {
   if (i === 0 && !state.doneText) { finishTask(); return; }   // Fokus erledigt → Startseite hält inne
@@ -909,41 +978,102 @@ function setFocus(i) {
   const [t] = state.now.splice(i, 1);
   state.now.unshift(t);
   state.doneText = null;                   // bewusst gewählt → Erledigt-Anzeige weg
-  openRow = null; save(); render();
+  save(); render();
 }
 
-/* Ziehen: innerhalb einer Spalte sortieren oder in eine andere Spalte verschieben */
+/* ---------- Ziehen: Maus sofort, Touch nach kurzem Halten (sonst wird gescrollt) ---------- */
+let lastPointer = 'mouse';
+let pd = null;   // { col, i, row, x, y, id, active, timer, ghost, dx, dy, to, at }
+addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
+function dragDown(e, col, i, row) {
+  if (e.button !== 0 || e.target.closest('button')) return;
+  closeMenu();
+  pd = { col, i, row, x: e.clientX, y: e.clientY, id: e.pointerId, active: false, type: e.pointerType, to: null, at: 0 };
+  if (e.pointerType !== 'mouse') pd.timer = setTimeout(() => pd && startDrag(pd.x, pd.y), 300);
+}
+function startDrag(x, y) {
+  const r = pd.row.getBoundingClientRect();
+  pd.active = true; pd.dx = x - r.left; pd.dy = y - r.top;
+  sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel');
+  const g = pd.row.cloneNode(true); g.classList.add('dragGhost'); g.classList.remove('sel');
+  g.style.width = r.width + 'px'; document.body.appendChild(g); pd.ghost = g;
+  pd.row.classList.add('dragging'); document.body.classList.add('dragActive');
+  if (navigator.vibrate && pd.type === 'touch' && navigator.userActivation?.hasBeenActive) navigator.vibrate(10);
+  dragMove(x, y);
+  autoScroll();
+}
+function dragMove(x, y) {
+  pd.cx = x; pd.cy = y;
+  pd.ghost.style.left = (x - pd.dx) + 'px'; pd.ghost.style.top = (y - pd.dy) + 'px';
+  clearDrop(); pd.to = null; pd.reject = false;
+  const colEl = [...document.querySelectorAll('#boardOv .col')].find(c => { const b = c.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
+  if (!colEl) return;
+  const col = colEl.dataset.col, list = $('list-' + col);
+  if (!canAdd(col, pd.col)) { colEl.classList.add('reject'); pd.reject = true; return; }
+  colEl.classList.add('over');
+  const rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
+  let at = rows.findIndex(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+  if (at === -1) at = rows.length;
+  const line = document.createElement('div'); line.className = 'dropline';
+  if (rows[at]) list.insertBefore(line, rows[at]); else list.appendChild(line);
+  // Index im Datenmodell (die gezogene Zeile selbst zählt in ihrer Spalte nicht mit)
+  pd.to = col; pd.at = at;
+}
+function autoScroll() {   // am oberen/unteren Rand der Liste mitscrollen
+  if (!pd || !pd.active) return;
+  const under = document.elementFromPoint(pd.cx, pd.cy);
+  const boxes = [under?.closest('.group'), document.querySelector('#boardOv .board')].filter(el => el && el.scrollHeight > el.clientHeight + 2);
+  const box = boxes[0];
+  if (box) {
+    const b = box.getBoundingClientRect(), edge = 48;
+    const v = pd.cy < b.top + edge ? -10 : pd.cy > b.bottom - edge ? 10 : 0;
+    if (v) { box.scrollTop += v; dragMove(pd.cx, pd.cy); }
+  }
+  requestAnimationFrame(autoScroll);
+}
 function clearDrop() {
   document.querySelectorAll('.dropline').forEach(el => el.remove());
   document.querySelectorAll('.col').forEach(c => c.classList.remove('over', 'reject'));
 }
-document.querySelectorAll('.col').forEach(colEl => {
-  const col = colEl.dataset.col, list = $('list-' + col);
-  colEl.addEventListener('dragover', e => {
-    if (!drag) return;
-    e.preventDefault();
-    if (!canAdd(col, drag.col)) { e.dataTransfer.dropEffect = 'none'; colEl.classList.add('reject'); return; }
-    colEl.classList.add('over');
-    const rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
-    dropIdx = rows.findIndex(r => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
-    if (dropIdx === -1) dropIdx = rows.length;
-    let line = list.querySelector('.dropline');
-    if (!line) { line = document.createElement('div'); line.className = 'dropline'; }
-    if (rows[dropIdx]) list.insertBefore(line, rows[dropIdx]); else list.appendChild(line);
-  });
-  colEl.addEventListener('dragleave', e => {
-    if (!colEl.contains(e.relatedTarget)) { colEl.classList.remove('over', 'reject'); list.querySelector('.dropline')?.remove(); }
-  });
-  colEl.addEventListener('drop', e => {
-    e.preventDefault();
-    if (!drag) return;
-    const d = drag; drag = null; clearDrop();
-    moveTo(d.col, d.i, col, dropIdx);
-  });
+function endDrag(drop) {
+  if (!pd) return;
+  clearTimeout(pd.timer);
+  const d = pd; pd = null;
+  if (!d.active) return;
+  d.ghost.remove(); d.row.classList.remove('dragging'); document.body.classList.remove('dragActive'); clearDrop();
+  if (drop && d.to) {
+    if (d.to === d.col) {   // innerhalb der Spalte sortieren
+      const list = state[d.col], [item] = list.splice(d.i, 1);
+      list.splice(d.at, 0, item);
+      if (d.col === 'now' && (d.i === 0 || d.at === 0)) state.doneText = null;
+      save(); render();
+    } else moveTo(d.col, d.i, d.to, d.at);
+  } else if (drop && d.reject) warn('Current ist voll – erst eine erledigen oder verschieben.');
+  else renderBoard();
+}
+addEventListener('pointermove', e => {
+  if (!pd || e.pointerId !== pd.id) return;
+  if (!pd.active) {
+    const dist = Math.hypot(e.clientX - pd.x, e.clientY - pd.y);
+    if (pd.type === 'mouse') { if (dist > 5) startDrag(pd.x, pd.y); }
+    else if (dist > 10) { clearTimeout(pd.timer); pd = null; }   // Finger bewegt sich vor dem Halten → Scrollen
+    return;
+  }
+  dragMove(e.clientX, e.clientY);
 });
+addEventListener('pointerup', e => { if (pd && e.pointerId === pd.id) endDrag(true); });
+addEventListener('pointercancel', () => endDrag(false));
+// Während des Ziehens auf Touch das Scrollen der Seite unterbinden
+addEventListener('touchmove', e => { if (pd && pd.active) e.preventDefault(); }, { passive: false });
 
 $('boardAdd').onclick = () => { close('boardOv'); openAdd(); };
-$('boardOv').addEventListener('mousedown', e => { if (sel && !e.target.closest('.info')) { sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel'); } });
+if (touch) {   // auf Touch keine Tastenkürzel – dafür erklären, wie man verschiebt
+  $('keysInfo').textContent = 'i';
+  $('keysInfo').classList.add('touchHelp');   // Tooltip öffnet weiter nach oben
+  $('keysInfo').setAttribute('aria-label', 'Hilfe');
+  $('keysInfo').dataset.tip = 'Aufgabe kurz gedrückt halten und ziehen, um sie zu verschieben.\n⋯ zeigt alle Aktionen: Erledigt, Verschieben, Farbe, Löschen.';
+}
+$('boardOv').addEventListener('mousedown', e => { if (sel && !e.target.closest('.info, #rowMenu')) { sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel'); } });
 
 /* Tastenkürzel im Board: Pfeile wählen aus, ⇧+Pfeil verschiebt, E erledigt, F Fokus, Entf löscht, N neu */
 function boardKey(e) {
@@ -980,15 +1110,14 @@ function boardKey(e) {
   }
   if ((k === 'e' || k === 'E') && col === 'now') { completeAt(i); renderBoard(); return true; }
   if ((k === 'f' || k === 'F') && col === 'now') { setFocus(i); sel = { col, i: 0 }; renderBoard(); return true; }
-  if (k === 'Delete' || k === 'Backspace') {
-    undoable(`„${list[i]}“ gelöscht`);
-    list.splice(i, 1); openRow = null; save(); render(); return true;
-  }
+  if (k === 'Delete' || k === 'Backspace') { deleteAt(col, i); return true; }
+  if (/^[0-6]$/.test(k)) { setColor(list[i], k === '0' ? null : COLOR_KEYS[+k - 1]); return true; }
+  if (k === 'Enter') { const row = document.querySelector('.rowi.sel'); openMenu(col, i, row?.querySelector('.more')); return true; }
   return false;
 }
 function openBoard(hint) {
   $('boardHint').textContent = hint || '';
-  openRow = null; sel = null;
+  sel = null;
   renderBoard(); open('boardOv');
 }
 
@@ -1009,7 +1138,10 @@ document.querySelectorAll('.overlay').forEach(ov => {
 });
 document.addEventListener('keydown', e => {
   if (editing) return;                     // beim Bearbeiten der Aufgabe keine Kürzel
+  if (e.key === 'Escape' && menuFor) { const a = menuFor.anchor; closeMenu(); a?.focus(); return; }
+  if (e.key === 'Escape' && pd) { endDrag(false); return; }
   if (e.key === 'Escape') { document.querySelectorAll('.overlay.open').forEach(o => close(o.id)); return; }
+  if (menuFor) return;
   if ($('boardOv').classList.contains('open') && !$('addOv').classList.contains('open') && boardKey(e)) { e.preventDefault(); return; }
   // Einfach lostippen: jede Buchstaben-/Zahlentaste öffnet die Eingabe mit diesem Zeichen
   if (e.key.length === 1 && e.key !== ' ' && !document.querySelector('.overlay.open') && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -1017,13 +1149,13 @@ document.addEventListener('keydown', e => {
   }
 });
 
-const ADD_HINT = matchMedia('(pointer: coarse)').matches
-  ? 'Landet im Backlog. Nach „Hinzufügen“ kannst du gleich die nächste eintippen.'
-  : 'Landet im Backlog. Enter = nächste, Esc = schließen.';
+const ADD_HINT = 'Ist Current leer, wird die neue Aufgabe direkt dein Fokus – sonst landet sie im Backlog.\n'
+  + (matchMedia('(pointer: coarse)').matches ? 'Nach „Hinzufügen“ kannst du gleich die nächste eintippen.' : 'Enter = nächste, Esc = schließen.');
+$('addInfo').dataset.tip = ADD_HINT;
 function openAdd(first) {
   const inp = $('addInput');
   inp.value = typeof first === 'string' ? first : '';
-  $('addHint').textContent = ADD_HINT;
+  $('addHint').textContent = '';
   open('addOv');
   inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
 }
@@ -1032,9 +1164,11 @@ $('addForm').onsubmit = e => {
   e.preventDefault();
   const v = $('addInput').value.trim();
   if (!v) { close('addOv'); return; }      // leeres Enter = fertig
-  state.backlog.push(v); save(); render();
+  // Ist Current leer, wird die neue Aufgabe direkt Fokus – sonst Backlog
+  const toFocus = !state.now.length;
+  (toFocus ? state.now : state.backlog).push(v); save(); render();
   $('addInput').value = '';                // offen lassen für den nächsten Gedanken
-  $('addHint').textContent = `✓ „${v}“ notiert. Weiter tippen oder Esc.`;
+  $('addHint').textContent = toFocus ? `✓ „${v}“ ist jetzt dein Fokus.` : `✓ „${v}“ im Backlog notiert.`;
 };
 $('boardBtn').onclick = () => openBoard();
 $('settingsBtn').onclick = () => open('setOv');
