@@ -14,7 +14,7 @@ Was sie aktuell kann:
 - Neue Aufgabe: "+" oder auf der Seite einfach lostippen (erste Taste landet im Feld). Enter fügt hinzu und lässt das Feld offen für den nächsten Gedanken; Esc, leeres Enter oder × schließt. Ist Current leer, wird die neue Aufgabe direkt Fokus, sonst landet sie im Backlog; die Zeile im Fenster bestätigt, wo sie gelandet ist. Ziel: Aufgaben schnell aus dem Kopf bekommen
 
 **Board** (Kanban, öffnet per "Board")
-- 3 Spalten nebeneinander (auf schmalen Bildschirmen untereinander): Current (max. 3, oberste = FOKUS), Backlog, Later. Stil angelehnt an iOS Health: Label, große Zahl ("2 / 3"), abgerundete Liste. Kein Erklärtext mehr – Erklärung nur über ein kleines i-Symbol neben dem Spaltennamen (Hover/Antippen); leere Spalten als gestrichelte Fläche
+- 3 Spalten nebeneinander (auf schmalen Bildschirmen untereinander): Jetzt (max. 3, oberste = FOKUS), Demnächst, Später (bis Dez. 2026 hießen sie Current, Backlog, Later; die Datenschlüssel now/backlog/later bleiben). Stil angelehnt an iOS Health: Label, große Zahl ("2 / 3"), abgerundete Liste. Kein Erklärtext mehr – Erklärung nur über ein kleines i-Symbol neben dem Spaltennamen (Hover/Antippen); leere Spalten als gestrichelte Fläche
 - Pro Zeile nur Text, ggf. Farbpunkt und FOKUS-Plakette sowie ein ⋯-Knopf (auch Rechtsklick / Enter): Menü mit Erledigt, Als Fokus setzen, Nach … verschieben, Farbe (6 Farben + keine), Löschen
 - Verschieben vor allem per Ziehen: Maus sofort, Touch nach kurzem Halten (sonst scrollt man), Ghost-Zeile + Einfügelinie, Auto-Scroll am Rand; volle Current-Spalte → roter Hinweis. Tastenkürzel: Pfeile wählen aus, ⇧+Pfeil verschiebt (Spalte wechseln / sortieren), E erledigt, F als Fokus, 1–6 Farbe, 0 keine Farbe, Enter Menü, Entf löscht (mit Rückgängig), N neue Aufgabe. Hilfe über ⌨ unten links (auf Touch: i mit Hinweis zum Gedrückthalten)
 - Kopf: oben rechts runder + (neue Aufgabe) und kleines × (schließen)
@@ -455,7 +455,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
       <button class="pill" id="add" title="Neue Aufgabe (oder einfach lostippen)" aria-label="Neue Aufgabe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Neue Aufgabe</span>
       </button>
-      <button class="pill" id="boardBtn" title="Alle Aufgaben: Current, Backlog, Later">Board</button>
+      <button class="pill" id="boardBtn" title="Alle Aufgaben: Jetzt, Demnächst, Später">Board</button>
     </div></div>
     <div><div id="pause" hidden><span></span></div></div>
   </div>
@@ -491,15 +491,15 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
       <p id="boardHint"></p>
       <div class="board">
         <section class="col" data-col="now">
-          <div class="stat"><div class="statLabel">Current<button type="button" class="info" id="info-now" aria-label="Info zu Current">i</button></div><div class="statNum"><span id="num-now"></span><small id="unit-now"></small></div><div class="statSub" id="sub-now"></div></div>
+          <div class="stat"><div class="statLabel">Jetzt<button type="button" class="info" id="info-now" aria-label="Info zu Jetzt">i</button></div><div class="statNum"><span id="num-now"></span><small id="unit-now"></small></div><div class="statSub" id="sub-now"></div></div>
           <div class="group" id="list-now"></div>
         </section>
         <section class="col" data-col="backlog">
-          <div class="stat"><div class="statLabel">Backlog<button type="button" class="info" id="info-backlog" aria-label="Info zu Backlog">i</button></div><div class="statNum"><span id="num-backlog"></span><small id="unit-backlog"></small></div><div class="statSub" id="sub-backlog"></div></div>
+          <div class="stat"><div class="statLabel">Demnächst<button type="button" class="info" id="info-backlog" aria-label="Info zu Demnächst">i</button></div><div class="statNum"><span id="num-backlog"></span><small id="unit-backlog"></small></div><div class="statSub" id="sub-backlog"></div></div>
           <div class="group" id="list-backlog"></div>
         </section>
         <section class="col" data-col="later">
-          <div class="stat"><div class="statLabel">Later<button type="button" class="info" id="info-later" aria-label="Info zu Later">i</button></div><div class="statNum"><span id="num-later"></span><small id="unit-later"></small></div><div class="statSub" id="sub-later"></div></div>
+          <div class="stat"><div class="statLabel">Später<button type="button" class="info" id="info-later" aria-label="Info zu Später">i</button></div><div class="statNum"><span id="num-later"></span><small id="unit-later"></small></div><div class="statSub" id="sub-later"></div></div>
           <div class="group" id="list-later"></div>
         </section>
       </div>
@@ -509,7 +509,7 @@ E  erledigen · F  als Fokus
 1–6  Farbe · 0  keine Farbe
 Enter  Menü · Entf  löschen
 N  neue Aufgabe
-Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll" hidden>Backlog leeren</button></div>
+Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll" hidden>Demnächst leeren</button></div>
     </div>
   </div>
 
@@ -517,7 +517,7 @@ Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll"
   <div class="overlay" id="histOv">
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2>Erledigt</h2><button type="button" class="info" aria-label="Info" data-tip="Hier landen erledigte Aufgaben (die letzten 300).
-↺ holt eine Aufgabe zurück – ist Current leer, wird sie dein Fokus, sonst landet sie im Backlog.">i</button></div>
+↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Demnächst“.">i</button></div>
       <div class="histList" id="histList"></div>
     </div>
   </div>
@@ -844,7 +844,7 @@ function renderHistory() {
     b.onclick = () => {
       undoable(`„${h.t}“ zurückgeholt`);
       const toFocus = addTask(h.t);
-      $('toastMsg').textContent = toFocus ? `„${h.t}“ ist jetzt dein Fokus` : `„${h.t}“ zurück im Backlog`;
+      $('toastMsg').textContent = toFocus ? `„${h.t}“ ist jetzt dein Fokus` : `„${h.t}“ zurück in „Demnächst“`;
     };
     row.append(t, when, b); list.appendChild(row);
   });
@@ -877,7 +877,7 @@ function renderSugg() {
 function pickSugg(t) {
   const toFocus = addTask(t);
   $('addInput').value = ''; suggHi = -1;
-  $('addHint').textContent = toFocus ? `✓ „${t}“ ist jetzt dein Fokus.` : `✓ „${t}“ im Backlog notiert.`;
+  $('addHint').textContent = toFocus ? `✓ „${t}“ ist jetzt dein Fokus.` : `✓ „${t}“ in „Demnächst“ notiert.`;
   renderSugg(); $('addInput').focus();
 }
 $('addInput').addEventListener('input', () => { suggHi = -1; renderSugg(); });
@@ -1011,11 +1011,11 @@ $('task').addEventListener('paste', e => {   // nur reinen Text einfügen
 const MAX_NOW = 3;
 const COLS = ['now', 'backlog', 'later'];
 const COL = {
-  now:     { name: 'Current', sub: 'Höchstens 3. Die oberste steht als Fokus auf der Startseite.',
-             empty: 'Leer – zieh eine Aufgabe aus dem Backlog hierher.' },
-  backlog: { name: 'Backlog', sub: 'Neue Aufgaben landen hier (ist Current leer, wird die neue direkt dein Fokus). Hol dir von hier, was du angehen willst.',
+  now:     { name: 'Jetzt', sub: 'Höchstens 3. Die oberste steht als Fokus auf der Startseite.',
+             empty: 'Leer – zieh eine Aufgabe aus „Demnächst“ hierher.' },
+  backlog: { name: 'Demnächst', sub: 'Neue Aufgaben landen hier (ist „Jetzt“ leer, wird die neue direkt dein Fokus). Hol dir von hier, was du angehen willst.',
              empty: 'Leer – neue Aufgaben mit + anlegen.' },
-  later:   { name: 'Later',   sub: 'Was warten kann. Bleibt hier, bis du es zurückholst.',
+  later:   { name: 'Später',  sub: 'Was warten kann. Bleibt hier, bis du es zurückholst.',
              empty: 'Leer – zieh Aufgaben hierher, die warten können.' }
 };
 // Farben für Aufgaben (Taste 1–6, 0 = keine)
@@ -1152,7 +1152,7 @@ function warn(msg) {
 }
 function canAdd(to, from) { return !(to === 'now' && from !== 'now' && state.now.length >= MAX_NOW); }
 function moveTo(from, i, to, at) {
-  if (!canAdd(to, from)) { warn('Current ist voll – erst eine erledigen oder verschieben.'); return false; }
+  if (!canAdd(to, from)) { warn('„Jetzt“ ist voll – erst eine erledigen oder verschieben.'); return false; }
   const [item] = state[from].splice(i, 1);
   state[to].splice(at ?? state[to].length, 0, item);
   save(); render(); return true;
@@ -1236,7 +1236,7 @@ function endDrag(drop) {
       if (d.col === 'now' && (d.i === 0 || d.at === 0)) state.doneText = null;
       save(); render();
     } else moveTo(d.col, d.i, d.to, d.at);
-  } else if (drop && d.reject) warn('Current ist voll – erst eine erledigen oder verschieben.');
+  } else if (drop && d.reject) warn('„Jetzt“ ist voll – erst eine erledigen oder verschieben.');
   else renderBoard();
 }
 addEventListener('pointermove', e => {
@@ -1337,7 +1337,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-const ADD_HINT = 'Ist Current leer, wird die neue Aufgabe direkt dein Fokus – sonst landet sie im Backlog.\n'
+const ADD_HINT = 'Ist „Jetzt“ leer, wird die neue Aufgabe direkt dein Fokus – sonst landet sie in „Demnächst“.\n'
   + (matchMedia('(pointer: coarse)').matches ? 'Nach „Hinzufügen“ kannst du gleich die nächste eintippen.' : 'Enter = nächste, Esc = schließen.');
 $('addInfo').dataset.tip = ADD_HINT;
 function openAdd(first) {
@@ -1355,14 +1355,14 @@ $('addForm').onsubmit = e => {
   if (!v) { close('addOv'); return; }      // leeres Enter = fertig
   const toFocus = addTask(v);
   $('addInput').value = ''; suggHi = -1; renderSugg();   // offen lassen für den nächsten Gedanken
-  $('addHint').textContent = toFocus ? `✓ „${v}“ ist jetzt dein Fokus.` : `✓ „${v}“ im Backlog notiert.`;
+  $('addHint').textContent = toFocus ? `✓ „${v}“ ist jetzt dein Fokus.` : `✓ „${v}“ in „Demnächst“ notiert.`;
 };
 $('boardBtn').onclick = () => openBoard();
 $('settingsBtn').onclick = () => open('setOv');
 $('done').onclick = finishTask;   // danach rückt die nächste in Current in den Fokus
 $('clearAll').onclick = () => {
   if (!state.backlog.length) return;
-  undoable(`Backlog geleert (${state.backlog.length})`);
+  undoable(`Demnächst geleert (${state.backlog.length})`);
   state.backlog = []; save(); render();
 };
 

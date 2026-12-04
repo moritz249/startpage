@@ -1,6 +1,6 @@
 // Offline-Cache: erst Netz (immer aktuell), ohne Netz die zuletzt geladene Version.
 // Bei Änderungen an ausgelieferten Dateien CACHE hochzählen.
-const CACHE = 'jetzt-v2';
+const CACHE = 'jetzt-v3';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
