@@ -922,7 +922,7 @@ function renderTimer() {
   if (T().running && remaining() === 0) phaseEnd();
   const show = timerVisible();
   $('timerWrap').hidden = !show;
-  document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : 'Pause'}` : 'Startseite';
+  document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : 'Pause'}` : 'Jetzt';
   if (!show) return;
   const fresh = !T().running && (T().left === null || T().left >= phaseMs());
   const focus = T().mode === 'focus';
