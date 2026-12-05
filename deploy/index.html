@@ -37,10 +37,16 @@
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
 
-  #current { min-height: 80px; width: max-content; max-width: min(720px, 90vw); }
+  #current { min-height: 80px; width: max-content; max-width: min(1000px, 100%); }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); margin-bottom: 12px; }
-  #task { font-size: clamp(30px, 5vw, 60px); font-weight: 400; overflow-wrap: anywhere; }
-  #task.empty { color: var(--muted); font-style: italic; font-size: 24px; }
+  #taskLabel { font-size: 13px; letter-spacing: .22em; margin-bottom: 18px; }
+  /* Die Aufgabe ist der Star: groß, kräftig, ausgewogen umbrochen */
+  #task { font-size: clamp(40px, 7vw, 96px); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+  #task.empty { color: var(--muted); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(26px, 3.2vw, 38px); }
+  /* Während die Fokuszeit läuft, treten Knöpfe und Zahnrad zurück (bei Hover/Tastatur wieder voll da) */
+  #actions, #settingsBtn { transition: opacity .4s; }
+  body.focusing :is(#actions, #settingsBtn) { opacity: .28; }
+  body.focusing :is(#actions, #settingsBtn):is(:hover, :focus-within) { opacity: 1; }
   #done { font-size: 14px; border-radius: 999px; }
   #next { padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); }
   #next:hover { color: var(--fg); border-color: var(--fg); }
@@ -71,7 +77,7 @@
   #taskRow { display: inline-flex; align-items: center; gap: 16px; max-width: 100%; text-align: inherit; }
   #taskRow #task { min-width: 0; }
   /* Knopfgruppe Erledigt · + · Board · Einstellungen */
-  #actionsHome { margin-top: 20px; }
+  #actionsHome { margin-top: 36px; }
   #actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 100%; }
   #actions > button { white-space: nowrap; }
   /* Pomodoro-Timer */
@@ -465,11 +471,12 @@ Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll"
         </div>
       </section>
       <section class="sec">
-        <div class="secT">Timer (Pomodoro)<button type="button" class="info" aria-label="Info zum Timer" data-tip="Nach der Fokuszeit ertönt ein kurzes Signal und die Pause ist bereit – starten tust du sie selbst.">i</button></div>
+        <div class="secT">Timer (Pomodoro)<button type="button" class="info" aria-label="Info zum Timer" data-tip="Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.">i</button></div>
         <div class="card">
           <label class="line"><span>Timer über der Aufgabe anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
           <label class="line" data-dep="timer"><span>Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="120" inputmode="numeric"> Min.</span></label>
           <label class="line" data-dep="timer"><span>Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> Min.</span></label>
+          <label class="line" data-dep="timer" id="notifyRow"><span>Benachrichtigung, wenn die Zeit um ist<span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn"></label>
         </div>
       </section>
       <section class="sec">
@@ -504,7 +511,7 @@ const FONTS = {
 };
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Dracula
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, focusMin: 25, breakMin: 5, theme: 'dracula', lastDay: null, font: 'Standard' }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: 'dracula', lastDay: null, font: 'Standard' }, saved);
 if (isNew) state.v = 2;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -758,25 +765,72 @@ const remaining = () => T().running ? Math.max(0, T().endsAt - Date.now()) : (T(
 const fmt = ms => { const s = Math.ceil(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 let tAlert = '';
 function timerVisible() { return state.timerOn && state.now.length && !state.doneText && !pausing; }
-function resetTimer() { Object.assign(state.timer, { mode: 'focus', running: false, endsAt: 0, left: null, task: null }); tAlert = ''; save(); }
+function resetTimer() { Object.assign(state.timer, { mode: 'focus', running: false, endsAt: 0, left: null, task: null }); tAlert = ''; save(); scheduleEnd(); }
 function startTimer() {
-  unlockAudio();
+  unlockAudio(); askNotify();
   Object.assign(state.timer, { endsAt: Date.now() + remaining(), running: true, left: null, task: state.now[0] });
-  tAlert = ''; save(); renderTimer();
+  tAlert = ''; save(); renderTimer(); scheduleEnd();
 }
-function holdTimer() { Object.assign(state.timer, { left: remaining(), running: false }); save(); renderTimer(); }
+function holdTimer() { Object.assign(state.timer, { left: remaining(), running: false }); save(); renderTimer(); scheduleEnd(); }
+// Eigener Wecker genau aufs Ende: der Sekundentakt wird in Hintergrund-Tabs gebremst (Chrome bis zu 1 Min.)
+let endTimer = null;
+function scheduleEnd() {
+  clearTimeout(endTimer);
+  if (T().running) endTimer = setTimeout(tick, remaining() + 50);
+}
 function phaseEnd() {
   const wasFocus = T().mode === 'focus';
   Object.assign(state.timer, { mode: wasFocus ? 'break' : 'focus', running: false, left: null });
   tAlert = wasFocus ? `Fokuszeit vorbei – Zeit für ${state.breakMin} Min. Pause.` : 'Pause vorbei – weiter geht’s.';
   save(); beep();
+  notify(wasFocus ? 'Fokuszeit vorbei' : 'Pause vorbei',
+    wasFocus ? `„${state.now[0] || ''}“ – Zeit für ${state.breakMin} Min. Pause.` : `Weiter mit „${state.now[0] || ''}“.`);
 }
+
+/* ---------- Benachrichtigung, wenn der Timer abläuft (Chrome, Firefox, Edge) ---------- */
+const canNotify = 'Notification' in window;
+// Erlaubnis nur nach einem Klick fragen (Firefox verlangt das) – beim ersten Timer-Start oder über den Schalter
+function askNotify() {
+  if (!canNotify || !state.notify || Notification.permission !== 'default') return;
+  Notification.requestPermission().then(applyNotifySetting).catch(() => {});
+}
+let lastNote = null;
+function notify(title, body) {
+  if (!canNotify || !state.notify || Notification.permission !== 'granted') return;
+  if (document.visibilityState === 'visible' && document.hasFocus()) return;   // Seite ist im Blick – Ton und Hinweis reichen
+  const opts = { body, tag: 'jetzt-timer', renotify: true, requireInteraction: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
+  // Mit Service Worker (installierte App, Android) über ihn, sonst direkt
+  if (swReg?.showNotification) { swReg.showNotification(title, opts).catch(() => {}); return; }
+  try {
+    lastNote = new Notification(title, opts);
+    lastNote.onclick = () => { window.focus(); lastNote.close(); };
+  } catch {}
+}
+// Zurück auf der Seite → offene Hinweise wegräumen
+function clearNotes() {
+  lastNote?.close(); lastNote = null;
+  swReg?.getNotifications?.({ tag: 'jetzt-timer' }).then(ns => ns.forEach(n => n.close())).catch(() => {});
+}
+window.addEventListener('focus', clearNotes);
+function applyNotifySetting() {
+  if (!canNotify) { $('notifyRow').hidden = true; return; }
+  const p = Notification.permission;
+  $('notifyOn').checked = state.notify && p !== 'denied';
+  $('notifyMsg').textContent = p === 'denied' ? 'Im Browser blockiert – über das Symbol links in der Adressleiste erlauben.'
+    : state.notify && p === 'default' ? 'Der Browser fragt beim nächsten Timer-Start.' : '';
+}
+$('notifyOn').onchange = e => {
+  state.notify = e.target.checked; save();
+  if (state.notify && Notification.permission === 'default') Notification.requestPermission().then(applyNotifySetting).catch(() => {});
+  applyNotifySetting();
+};
 function renderTimer() {
   // Fokus-Aufgabe gewechselt (erledigt, verschoben, anderer Fokus) → Timer zurück auf Anfang
   if (T().task && T().task !== state.now[0]) resetTimer();
   if (T().running && remaining() === 0) phaseEnd();
   const show = timerVisible();
   $('timerWrap').hidden = !show;
+  document.body.classList.toggle('focusing', !!(show && T().running && T().mode === 'focus'));
   document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : 'Pause'}` : 'Jetzt';
   if (!show) return;
   const fresh = !T().running && (T().left === null || T().left >= phaseMs());
@@ -1298,15 +1352,17 @@ $('updBtn').onclick = async () => {
   if (swReg.installing || swReg.waiting) { wantReload = true; $('updMsg').textContent = 'Neue Version wird geladen …'; }
   else $('updMsg').textContent = 'Du hast die neueste Version.';
 };
-$('settingsBtn').addEventListener('click', () => { $('updMsg').textContent = ''; swVersion(); });
+$('settingsBtn').addEventListener('click', () => { $('updMsg').textContent = ''; swVersion(); applyNotifySetting(); });
 
 /* ---------- Start ---------- */
 applyTheme();
 applyFont(state.font);
 applyTimerSettings();
+applyNotifySetting();
 save();
 render();
 tick();
+scheduleEnd();
 setInterval(tick, 1000);
 </script>
 </body>

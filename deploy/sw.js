@@ -1,6 +1,6 @@
 // Offline-Cache und Updates (wie bei smkfree): erst Netz, ohne Netz die zuletzt geladene Version.
 // Bei JEDER Änderung an ausgelieferten Dateien VERSION hochzählen – daran erkennt die App das Update.
-const VERSION = 6;
+const VERSION = 7;
 const CACHE = 'jetzt-v' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -23,6 +23,14 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined)))
   );
+});
+// Klick auf die Timer-Benachrichtigung: offenes Fenster nach vorn holen, sonst die App öffnen
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const c = list.find(w => new URL(w.url).origin === location.origin);
+    return c ? c.focus() : self.clients.openWindow('./');
+  }));
 });
 // Die Seite fragt per MessagePort nach der Versionsnummer
 self.addEventListener('message', e => {
