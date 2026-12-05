@@ -59,6 +59,9 @@
   #pause { width: 160px; height: 2px; background: var(--line); border-radius: 2px; margin-top: 22px; overflow: hidden; display: inline-block; }
   #pause span { display: block; height: 100%; background: var(--fg); width: 100%; transform-origin: left; }
   #pause.run span { animation: shrink 5s linear forwards; }
+  /* Fortschritt der Fokuszeit: dünne Linie direkt unter der Aufgabe */
+  #tBar { width: 160px; height: 2px; background: var(--line); border-radius: 2px; margin-top: 22px; overflow: hidden; display: inline-block; }
+  #tBar span { display: block; height: 100%; background: var(--fg); transform-origin: left; transform: scaleX(0); transition: transform 1s linear; }
   @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
   /* bottom bar */
@@ -236,6 +239,7 @@
   body[data-accent] .switch:checked { background: var(--accent2); }
   body[data-accent] .switch:checked::after { background: #fff; }
   body[data-accent] .rowi .tag { background: var(--accent2); color: var(--accent2-fg); }
+  body[data-accent] #tBar span { background: var(--accent2); }
   body[data-accent] #pause span { background: var(--accent2); }
   body[data-accent] #toast { background: var(--panel); color: var(--fg); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
   body[data-accent] .panel input[type=text] { background: var(--tint); }
@@ -265,6 +269,7 @@
   body[data-theme=anksbanks] .group:not(.isEmpty) { background: #ffffffcc; }
   body[data-theme=anksbanks] .rowi .tag { background: var(--lav-d); color: #fff; }
   body[data-theme=anksbanks] #rowMenu { background: #fff; }
+  body[data-theme=anksbanks] #tBar span { background: var(--lav-d); }
   body[data-theme=anksbanks] #pause span { background: var(--lav-d); }
   body[data-theme=anksbanks] #toast { background: #3b3550; color: #fff; }
   body[data-theme=anksbanks] #undoBtn { background: var(--lime); color: #3b3550; }
@@ -384,13 +389,14 @@
     <div id="taskRow">
       <div id="task"></div>
     </div>
+    <div><div id="tBar" hidden aria-hidden="true"><span></span></div></div>
     <!-- Knopfgruppe: Erledigt · Neue Aufgabe · Board -->
     <div id="actionsHome"><div id="actions">
-      <button id="done" hidden>✓ Erledigt</button><button id="next" class="ghost" hidden>Nächste Aufgabe →</button>
+      <button id="done" hidden title="Erledigt (Strg+Enter)">✓ Erledigt</button><button id="next" class="ghost" hidden title="Nächste Aufgabe (Strg+Enter)">Nächste Aufgabe →</button>
       <button class="pill" id="add" title="Neue Aufgabe (oder einfach lostippen)" aria-label="Neue Aufgabe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Neue Aufgabe</span>
       </button>
-      <button class="pill" id="boardBtn" title="Alle Aufgaben: Jetzt, Demnächst, Später">Board</button>
+      <button class="pill" id="boardBtn" title="Alle Aufgaben: Jetzt, Demnächst, Später (Taste B)">Board</button>
     </div></div>
     <div><div id="pause" hidden><span></span></div></div>
   </div>
@@ -830,6 +836,10 @@ function renderTimer() {
   if (T().running && remaining() === 0) phaseEnd();
   const show = timerVisible();
   $('timerWrap').hidden = !show;
+  // Fortschrittslinie unter der Aufgabe: nur in der Fokuszeit, sobald sie begonnen hat
+  const started = T().running || (T().left !== null && T().left < phaseMs());
+  $('tBar').hidden = !(show && T().mode === 'focus' && started);
+  if (!$('tBar').hidden) $('tBar').firstChild.style.transform = `scaleX(${1 - remaining() / phaseMs()})`;
   document.body.classList.toggle('focusing', !!(show && T().running && T().mode === 'focus'));
   document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : 'Pause'}` : 'Jetzt';
   if (!show) return;
@@ -1247,6 +1257,15 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && pd) { endDrag(false); return; }
   if (e.key === 'Escape') { const top = [...document.querySelectorAll('.overlay.open')].pop(); if (top) close(top.id); return; }
   if (menuFor) return;
+  // Startseite: Strg/⌘+Enter = Erledigt (bzw. Nächste Aufgabe), B = Board
+  if (!document.querySelector('.overlay.open')) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      if (!$('done').hidden) finishTask(); else if (!$('next').hidden) clearDone();
+      return;
+    }
+    if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openBoard(); return; }
+  }
   if ($('boardOv').classList.contains('open') && !$('addOv').classList.contains('open') && !$('histOv').classList.contains('open') && boardKey(e)) { e.preventDefault(); return; }
   // Einfach lostippen: jede Buchstaben-/Zahlentaste öffnet die Eingabe mit diesem Zeichen
   if (e.key.length === 1 && e.key !== ' ' && !document.querySelector('.overlay.open') && !e.ctrlKey && !e.metaKey && !e.altKey) {
