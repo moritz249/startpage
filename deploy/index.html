@@ -59,9 +59,13 @@
   #actions, #settingsBtn { transition: opacity .4s; }
   body.focusing :is(#actions, #settingsBtn) { opacity: .28; }
   body.focusing :is(#actions, #settingsBtn):is(:hover, :focus-within) { opacity: 1; }
-  #done { font-size: 14px; border-radius: 999px; }
+  /* Ecken der Knöpfe: kantig statt Pille – je Theme etwas anders (Atelier weicher, Glut knapper, Papier/Kiosk/Taktik eigene Werte) */
+  body { --br: 10px; --brs: 8px; }
+  body[data-style=atelier] { --br: 14px; --brs: 10px; }
+  body[data-style=glut] { --br: 8px; --brs: 6px; }
+  #done { font-size: 14px; border-radius: var(--br); }
   #done::before { content: "✓"; font-weight: 700; }
-  #next { padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); }
+  #next { padding: 6px 16px; border: 1px solid var(--line); border-radius: var(--br); font-size: 14px; color: var(--muted); }
   #next:hover { color: var(--fg); border-color: var(--fg); }
   /* Aufgabe direkt bearbeiten */
   #task.editable { cursor: text; border-radius: 6px; }
@@ -78,7 +82,7 @@
 
   /* bottom bar */
 
-  .pill { padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; background: var(--card); }
+  .pill { padding: 10px 18px; border: 1px solid var(--line); border-radius: var(--br); font-size: 14px; background: var(--card); }
   .pill:hover { border-color: var(--fg); }
   /* Neue Aufgabe = Hauptaktion: gefüllt, mit Text */
   #add { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px 10px 16px; font-weight: 600; background: var(--fg); color: var(--bg); border-color: transparent; flex: none; }
@@ -99,17 +103,17 @@
   #actions > button { white-space: nowrap; }
   /* Pomodoro-Timer */
   #timerWrap { margin-bottom: 36px; }
-  #timer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: 999px; background: var(--tint, var(--card)); }
+  #timer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: calc(var(--br) + 2px); background: var(--tint, var(--card)); }
   #tMode { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   #tTime { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 3.2em; text-align: left; }
   #timer.running #tTime { color: var(--fg); }
-  .tround { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--tint2, var(--card)); flex: none; }
+  .tround { width: 34px; height: 34px; border-radius: var(--brs); display: grid; place-items: center; background: var(--tint2, var(--card)); flex: none; }
   .tround svg { width: 15px; height: 15px; pointer-events: none; }
   .tround:hover { box-shadow: inset 0 0 0 1px var(--fg); }
   .tround.ghost { background: none; color: var(--muted); }
   #tInfo { font-size: 13px; color: var(--fg); font-weight: 600; margin-top: 10px; }
   #settingsBtn { position: fixed; z-index: 5; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
-                 width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: 50%; }
+                 width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: var(--br); }
   #settingsBtn:hover { color: var(--fg); background: var(--card); }
   #settingsBtn svg { width: 22px; height: 22px; }
 
@@ -127,7 +131,7 @@
   .phead .info::after { left: 0; right: 0; top: calc(100% + 4px); width: auto; max-width: none; }
   .phead .xbtn { order: 2; margin-left: auto; }   /* Schließen immer oben rechts */
   #setOv .phead { position: sticky; top: -22px; z-index: 2; margin: -22px -22px 0; padding: 22px 22px 8px; background: inherit; border-radius: inherit; }
-  .xbtn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--tint, var(--card)); color: var(--muted); }
+  .xbtn { width: 30px; height: 30px; border-radius: var(--brs); display: grid; place-items: center; flex: none; background: var(--tint, var(--card)); color: var(--muted); }
   .xbtn:hover { color: var(--fg); }
   .xbtn svg { width: 14px; height: 14px; pointer-events: none; }
   .panel p.hint { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
@@ -145,7 +149,7 @@
   .bhr .round svg { width: 15px; height: 15px; }
   @media (pointer: coarse) { .bhr :is(.round, .xbtn) { width: 38px; height: 38px; } }
   .bhead h2 { text-align: center; font-size: 20px; font-weight: 600; margin: 0; font-family: var(--tf, inherit); }
-  .round { width: 44px; height: 44px; border-radius: 50%; background: var(--tint); border: 1px solid var(--line); display: grid; place-items: center; }
+  .round { width: 44px; height: 44px; border-radius: var(--br); background: var(--tint); border: 1px solid var(--line); display: grid; place-items: center; }
   .round:hover { background: var(--tint2); }
   .round svg { width: 20px; height: 20px; }
   #boardHint { margin: 0 4px 10px; color: var(--muted); font-size: 14px; text-align: center; }
@@ -191,7 +195,7 @@
   .rowi .dur { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .rowi .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   /* ⋯ = Aktionen (wie in iOS/macOS): einziger Knopf pro Zeile */
-  .more { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+  .more { width: 36px; height: 36px; flex: none; border-radius: var(--brs); display: grid; place-items: center; color: var(--muted); }
   .more:hover, .more[aria-expanded=true] { color: var(--fg); background: var(--tint2); }
   .more svg { width: 18px; height: 18px; pointer-events: none; }
   /* Gezogene Zeile folgt dem Zeiger */
@@ -199,7 +203,7 @@
            background: var(--panel, var(--bg)); box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 1px var(--line); transform: rotate(1.5deg) scale(1.02); }
   body.dragActive, body.dragActive * { cursor: grabbing !important; }
   /* Erledigt-Liste */
-  .histBtn { justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: 999px;
+  .histBtn { justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: var(--brs);
              background: var(--tint, var(--card)); color: var(--muted); font-size: 14px; }
   .histBtn:hover { color: var(--fg); }
   .histBtn svg { width: 15px; height: 15px; }
@@ -237,7 +241,7 @@
   #taskLabel[data-color]::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); margin-right: 8px; vertical-align: 1px; }
   .rowi.focus .t { font-weight: 600; }
   .rowi.dragging { opacity: .35; }
-  .rowi .tag { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 10px; font-weight: 600; letter-spacing: .08em; padding: 2px 8px; border-radius: 999px; background: var(--fg); color: var(--bg); }
+  .rowi .tag { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 10px; font-weight: 600; letter-spacing: .08em; padding: 2px 8px; border-radius: 5px; background: var(--fg); color: var(--bg); }
   /* Theme-Auswahl */
   .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
   .themeTile { padding: 0; text-align: left; display: flex; flex-direction: column; gap: 6px; }
@@ -361,9 +365,9 @@
   body[data-style=glut] { background: linear-gradient(180deg, #c8401a 0%, #9e2a10 45%, #2a0603 100%) fixed; }
   body[data-style=glut] :is(#taskLabel, #tMode, #tTime, .statLabel, .secT, .pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn, .tag) { font-family: "Space Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
   body[data-style=glut] :is(.pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn) { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; font-weight: 500; }
-  body[data-style=glut] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo) { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; }
+  body[data-style=glut] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo) { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.55); border-radius: var(--br); }
   body[data-style=glut] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo):hover { background: rgba(255,255,255,.24); }
-  body[data-style=glut] :is(#add, #addGo) { background: #fff; color: #000; border: 1px solid #fff; border-radius: 999px; }
+  body[data-style=glut] :is(#add, #addGo) { background: #fff; color: #000; border: 1px solid #fff; border-radius: var(--br); }
   body[data-style=glut] .overlay { background: rgba(20,2,0,.55); }
   body[data-style=glut] .panel { --accent2: #ffffff; --accent2-fg: #000000; }
   body[data-style=glut] .panel, body[data-style=glut] :is(#boardOv, #setOv, #addOv, #histOv) .panel { background: #000; border: 1px solid rgba(255,255,255,.18); border-radius: 4px; }
@@ -407,6 +411,22 @@
   body[data-style=atelier] .overlay { background: rgba(0,6,60,.45); }
   body[data-style=atelier] #task { letter-spacing: -.03em; }
   body[data-style=atelier] :is(#taskLabel, #tMode, .statLabel, .secT) { letter-spacing: .14em; }
+
+  /* ===== Board als eine Liste von oben nach unten: Jetzt (max. 2) · Als Nächstes · Irgendwann (einklappbar) ===== */
+  #boardOv .panel { max-width: 600px; height: auto; max-height: min(86vh, 860px); }
+  .board { display: flex; flex-direction: column; flex: 0 1 auto; gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .col { flex: none; min-height: auto; padding: 2px 6px 8px; }
+  .group { overflow: visible; flex: none; }
+  .stat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 6px; }
+  .statNum { font-size: 13px; font-weight: 600; line-height: 1; color: var(--muted); }
+  .statNum small { font-size: 13px; font-weight: 600; margin-left: 2px; }
+  .statSub { flex-basis: 100%; }
+  .fold { margin-left: auto; width: 28px; height: 28px; border-radius: var(--brs); display: grid; place-items: center; color: var(--muted); }
+  .fold:hover { color: var(--fg); background: var(--tint); }
+  .fold svg { width: 16px; height: 16px; transition: transform .15s; }
+  .fold[aria-expanded=true] svg { transform: rotate(180deg); }
+  .col.folded .group { display: none; }
+  .board .info:not(:hover, :focus)::after { display: none; }   /* unsichtbare Tooltips würden die Liste sonst scrollbar machen */
 
   /* ===== Board: jede Spalte mit eigenem Symbol und Gewicht – Jetzt hervorgehoben, Später zurückgenommen ===== */
   .col .statLabel > span:first-child::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 7px; vertical-align: -1px;
@@ -461,11 +481,11 @@
 
   /* Rückgängig-Hinweis */
   #toast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-           display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: 999px;
+           display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: calc(var(--br) + 2px);
            background: var(--fg); color: var(--bg); font-size: 14px; z-index: 30; transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px); }
   #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   #toastMsg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #undoBtn { padding: 6px 14px; border-radius: 999px; background: var(--bg); color: var(--fg); font-weight: 600; flex: none; }
+  #undoBtn { padding: 6px 14px; border-radius: var(--brs); background: var(--bg); color: var(--fg); font-weight: 600; flex: none; }
   .group > :last-child { border-bottom: 0; }
   .dropline { height: 2px; margin-right: 12px; background: var(--fg); border-radius: 2px; }
   .emptyRow { height: 52px; }
@@ -486,14 +506,14 @@
   #tour[hidden] { display: none; }
   #tour .tf { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   #tour .tn { font-size: 12px; opacity: .65; margin-right: auto; }
-  #tour button { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--bg); color: var(--fg); }
+  #tour button { padding: 6px 12px; border-radius: var(--brs); font-size: 13px; font-weight: 600; background: var(--bg); color: var(--fg); }
   #tour button.tx { background: none; color: var(--bg); padding: 4px 6px; opacity: .7; }
   #tour::after { content: ""; position: absolute; left: var(--ax, 50%); transform: translateX(-50%); border: 7px solid transparent; }
   #tour.below::after { bottom: 100%; border-bottom-color: var(--fg); }
   #tour.above::after { top: 100%; border-top-color: var(--fg); }
   .tourOn { outline: 2px solid var(--fg) !important; outline-offset: 4px; }
   #boardTip::after { content: ""; position: absolute; left: 10px; top: 100%; border: 6px solid transparent; border-top-color: var(--fg); }
-  #boardTip button { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--bg); color: var(--fg); }
+  #boardTip button { flex: none; padding: 6px 12px; border-radius: var(--brs); font-size: 13px; font-weight: 600; background: var(--bg); color: var(--fg); }
 
   /* ===== Einstellungen: Gruppen als Karten (iOS-Stil) ===== */
   .sec { margin-top: 22px; }
@@ -567,8 +587,8 @@
   }
   /* Hinweis auf neue Version */
   #upd { position: fixed; z-index: 31; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
-         padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--panel, var(--bg)); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 8px 30px rgba(0,0,0,.25); font-size: 14px; white-space: nowrap; }
-  #upd button { padding: 6px 14px; border-radius: 999px; font-weight: 600; background: var(--accent, var(--fg)); color: var(--accent-fg, var(--bg)); }
+         padding: 8px 8px 8px 16px; border-radius: calc(var(--br) + 2px); background: var(--panel, var(--bg)); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 8px 30px rgba(0,0,0,.25); font-size: 14px; white-space: nowrap; }
+  #upd button { padding: 6px 14px; border-radius: var(--brs); font-weight: 600; background: var(--accent, var(--fg)); color: var(--accent-fg, var(--bg)); }
   #updRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 0; }
   #updBtn { flex: none; white-space: nowrap; }
   #updMsg { font-size: 13px; color: var(--muted); text-align: right; }
@@ -653,15 +673,15 @@
           <div class="group" id="list-now"></div>
         </section>
         <section class="col" data-col="backlog">
-          <div class="stat"><div class="statLabel"><span data-t="backlog">Demnächst</span><button type="button" class="info" id="info-backlog" data-t-aria="infoBacklog">i</button></div><div class="statNum"><span id="num-backlog"></span><small id="unit-backlog"></small></div><div class="statSub" id="sub-backlog"></div></div>
+          <div class="stat"><div class="statLabel"><span data-t="backlog">Als Nächstes</span><button type="button" class="info" id="info-backlog" data-t-aria="infoBacklog">i</button></div><div class="statNum"><span id="num-backlog"></span><small id="unit-backlog"></small></div><div class="statSub" id="sub-backlog"></div></div>
           <div class="group" id="list-backlog"></div>
         </section>
         <section class="col" data-col="later">
-          <div class="stat"><div class="statLabel"><span data-t="later">Später</span><button type="button" class="info" id="info-later" data-t-aria="infoLater">i</button></div><div class="statNum"><span id="num-later"></span><small id="unit-later"></small></div><div class="statSub" id="sub-later"></div></div>
+          <div class="stat"><div class="statLabel"><span data-t="later">Irgendwann</span><button type="button" class="info" id="info-later" data-t-aria="infoLater">i</button></div><div class="statNum"><span id="num-later"></span><small id="unit-later"></small></div><button type="button" class="fold" id="foldLater" aria-controls="list-later"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="statSub" id="sub-later"></div></div>
           <div class="group" id="list-later"></div>
         </section>
       </div>
-      <div class="bfoot"><button type="button" class="info keys" id="keysInfo" data-t-aria="keysAria" data-t-tip="keysTip">⌨</button><span id="selKeys" aria-live="polite"></span><button type="button" id="clearAll" data-t="clearBacklog" hidden>Demnächst leeren</button>
+      <div class="bfoot"><button type="button" class="info keys" id="keysInfo" data-t-aria="keysAria" data-t-tip="keysTip">⌨</button><span id="selKeys" aria-live="polite"></span><button type="button" id="clearAll" data-t="clearBacklog" hidden>Als Nächstes leeren</button>
         <div id="boardTip" role="dialog" data-t-aria="tip" hidden><span data-t="boardTipText">Tipp: Aufgabe anklicken – dann geht alles per Taste. Alle Kürzel stehen unter ⌨.</span><button type="button" id="boardTipOk" data-t="gotIt">Verstanden</button></div>
       </div>
     </div>
@@ -739,7 +759,7 @@ const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grot
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Papier – hell oder dunkel, je nach Systemeinstellung
 const defaultTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'papierDunkel' : 'papier';
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, laterOpen: false, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 3;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -766,18 +786,18 @@ const q = s => lang === 'de' ? `„${s}“` : `“${s}”`;   // Anführungszeic
 const I18N = {
   de: {
     settings: 'Einstellungen', focus: 'Fokus', reset: 'Zurücksetzen', resetTimer: 'Timer zurücksetzen',
-    now: 'Jetzt', backlog: 'Demnächst', later: 'Später',
+    now: 'Jetzt', backlog: 'Als Nächstes', later: 'Irgendwann',
     doneBtn: 'Erledigt', doneTitle: 'Erledigt (Strg+Enter)', nextBtn: 'Nächste Aufgabe →', nextTitle: 'Nächste Aufgabe (Strg+Enter)',
     newTask: 'Neue Aufgabe', newTaskTitle: 'Neue Aufgabe (oder einfach lostippen)', board: 'Board',
-    boardTitle: 'Alle Aufgaben: Jetzt, Demnächst, Später (Taste B)',
+    boardTitle: 'Alle Aufgaben: Jetzt, Als Nächstes, Irgendwann (Taste B)',
     close: 'Schließen', closeTitle: 'Schließen (Esc)', info: 'Info', addPh: 'Was steht an?', knownTasks: 'Bekannte Aufgaben',
     addMore: '+ Weitere', addMoreTitle: 'Hinzufügen und gleich die nächste eintippen (Shift+Enter)', add: 'Hinzufügen', addTitle: 'Hinzufügen (Enter)',
     doneList: 'Erledigt', doneListTitle: 'Erledigte Aufgaben',
-    infoNow: 'Info zu Jetzt', infoBacklog: 'Info zu Demnächst', infoLater: 'Info zu Später',
+    infoNow: 'Info zu Jetzt', infoBacklog: 'Info zu Als Nächstes', infoLater: 'Info zu Irgendwann',
     keysAria: 'Tastenkürzel',
-    keysTip: 'Aufgabe anklicken oder ↑ ↓ ← →  auswählen\n⇧ + Pfeil  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
-    clearBacklog: 'Demnächst leeren', tip: 'Tipp', boardTipText: 'Tipp: Aufgabe anklicken – dann geht alles per Taste. Alle Kürzel stehen unter ⌨.', gotIt: 'Verstanden',
-    histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Demnächst“.',
+    keysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
+    clearBacklog: 'Als Nächstes leeren', tip: 'Tipp', boardTipText: 'Tipp: Aufgabe anklicken – dann geht alles per Taste. Alle Kürzel stehen unter ⌨.', gotIt: 'Verstanden',
+    histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Als Nächstes“.',
     appearance: 'Aussehen', theme: 'Theme', highlight: 'Highlight-Farbe', hlInfoAria: 'Info zur Highlight-Farbe',
     hlTip: 'Färbt die kleinen Akzente: Timer-Knopf, Fortschrittslinie, FOKUS-Plakette, ausgewählte Zeile, Schalter und Regler. Nur bei Papier und Kiosk.',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze' },
@@ -793,47 +813,47 @@ const I18N = {
     pausing: 'Innehalten', taskDone: 'Aufgabe erledigt', clickToEdit: 'Klicken zum Bearbeiten',
     nothingFocus: 'Nichts im Fokus.', nothing: 'Nichts zu tun – leg eine neue Aufgabe an.', pullNext: x => `Weiter mit ${q(x)} →`,
     tour1: 'Hier legst du Aufgaben an – oder tipp einfach los. Die erste wird sofort dein Fokus.',
-    tour2: 'Im Board siehst du alles: Jetzt, Demnächst, Später. Taste B öffnet es.',
+    tour2: 'Im Board siehst du alles: Jetzt, Als Nächstes, Irgendwann. Taste B öffnet es.',
     tour3: 'Der Timer gibt dir 25 Minuten Fokus, dann 5 Minuten Pause. Einstellbar über das Zahnrad.',
     tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen',
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
     lt1: '< 1 Min.', mins: m => `${m} Min.`, hours: h => `${h} Std.`,
     histEmpty: 'Noch nichts erledigt.', durTitle: 'Fokuszeit · erledigt', durSoFar: 'Fokuszeit bisher', restore: 'Wieder aktivieren', restoreAria: x => `${q(x)} wieder aktivieren`,
-    restored: x => `${q(x)} zurückgeholt`, isFocus: x => `${q(x)} ist jetzt dein Fokus`, backInBacklog: x => `${q(x)} zurück in ${q('Demnächst')}`,
+    restored: x => `${q(x)} zurückgeholt`, isFocus: x => `${q(x)} ist jetzt dein Fokus`, backInBacklog: x => `${q(x)} zurück in ${q('Als Nächstes')}`,
     alertFocusEnd: n => `Fokuszeit vorbei – Zeit für ${n} Min. Pause.`, alertBreakEnd: 'Pause vorbei – weiter geht’s.',
     notifFocusTitle: 'Fokuszeit vorbei', notifBreakTitle: 'Pause vorbei',
     notifFocusBody: (x, n) => `${q(x)} – Zeit für ${n} Min. Pause.`, notifBreakBody: x => `Weiter mit ${q(x)}.`,
     notifyBlocked: 'Im Browser blockiert – über das Symbol links in der Adressleiste erlauben.', notifyAsk: 'Der Browser fragt beim nächsten Timer-Start.',
     breakTitle: 'Pause', breakMode: 'Pause', hold: 'Anhalten', resume: 'Weiter', startFocus: 'Fokuszeit starten', startBreak: 'Pause starten',
     skipFocus: 'Fokuszeit überspringen – zur Pause', skipBreak: 'Pause überspringen – weiter mit Fokus',
-    subNow: 'Höchstens 3. Die oberste steht als Fokus auf der Startseite.', emptyNow: 'Leer – zieh eine Aufgabe aus „Demnächst“ hierher.',
+    subNow: 'Höchstens 2. Die oberste steht als Fokus auf der Startseite.', emptyNow: 'Leer – zieh eine Aufgabe aus „Als Nächstes“ hierher.',
     subBacklog: 'Neue Aufgaben landen hier (ist „Jetzt“ leer, wird die neue direkt dein Fokus). Hol dir von hier, was du angehen willst.', emptyBacklog: 'Leer – neue Aufgaben mit + anlegen.',
-    subLater: 'Was warten kann. Bleibt hier, bis du es zurückholst.', emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
+    subLater: 'Unwichtiges und alles, was warten kann. Bleibt eingeklappt, bis du es brauchst.', emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     task1: 'Aufgabe', tasksN: 'Aufgaben',
-    kDone: 'erledigen', kFocus: 'Fokus', kArrow: '⇧ + Pfeil', kMove: 'verschieben', kColor: 'Farbe', kMenu: 'Menü', kDel: 'Entf', kDelete: 'löschen',
+    kDone: 'erledigen', kFocus: 'Fokus', kArrow: '⇧ + ↑↓', kMove: 'verschieben', kColor: 'Farbe', kMenu: 'Menü', kDel: 'Entf', kDelete: 'löschen',
     focusTag: 'FOKUS', focusTagTitle: 'Steht auf der Startseite', actions: 'Aktionen', actionsFor: x => `Aktionen für ${q(x)}`,
     mDone: '✓ Erledigt', mSetFocus: 'Als Fokus setzen', mMoveTo: c => `Nach ${c} verschieben`, mColor: 'Farbe', mColorAria: c => `Farbe: ${c}`, mNoColor: 'Keine Farbe', mDelete: 'Löschen',
     deleted: x => `${q(x)} gelöscht`, full: '„Jetzt“ ist voll – erst eine erledigen oder verschieben.',
-    help: 'Hilfe', touchTip: 'Aufgabe kurz gedrückt halten und ziehen, um sie zu verschieben.\n⋯ zeigt alle Aktionen: Erledigt, Verschieben, Farbe, Löschen.',
+    help: 'Hilfe', foldShow: 'Aufklappen', foldHide: 'Einklappen', touchTip: 'Aufgabe kurz gedrückt halten und ziehen, um sie zu verschieben.\n⋯ zeigt alle Aktionen: Erledigt, Verschieben, Farbe, Löschen.',
     newDay: 'Neuer Tag. Was bleibt, was kann weg, was kommt später?',
-    addHint: 'Ist „Jetzt“ leer, wird die neue Aufgabe dein Fokus und der Timer startet – sonst landet sie in „Demnächst“.',
+    addHint: 'Ist „Jetzt“ leer, wird die neue Aufgabe dein Fokus und der Timer startet – sonst landet sie in „Als Nächstes“.',
     addHintTouch: '„+ Weitere“ fügt hinzu und lässt das Feld offen für die nächste.', addHintKeys: 'Enter = hinzufügen, Shift+Enter = noch eine, Esc = schließen.',
-    dup: (x, c) => `${q(x)} steht schon in ${q(c)}.`, addedFocus: x => `✓ ${q(x)} ist jetzt dein Fokus.`, addedBacklog: x => `✓ ${q(x)} in ${q('Demnächst')} notiert.`,
-    notedBacklog: x => `${q(x)} in ${q('Demnächst')} notiert`, cleared: n => `Demnächst geleert (${n})`,
+    dup: (x, c) => `${q(x)} steht schon in ${q(c)}.`, addedFocus: x => `✓ ${q(x)} ist jetzt dein Fokus.`, addedBacklog: x => `✓ ${q(x)} in ${q('Als Nächstes')} notiert.`,
+    notedBacklog: x => `${q(x)} in ${q('Als Nächstes')} notiert`, cleared: n => `Als Nächstes geleert (${n})`,
     local: 'lokal', onlineOnly: 'Nur in der Online-Version.', searching: 'Suche …', noConn: 'Keine Verbindung.', loadingNew: 'Neue Version wird geladen …', latest: 'Du hast die neueste Version.'
   },
   en: {
     settings: 'Settings', focus: 'Focus', reset: 'Reset', resetTimer: 'Reset timer',
-    now: 'Now', backlog: 'Next', later: 'Later',
+    now: 'Now', backlog: 'Next', later: 'Someday',
     doneBtn: 'Done', doneTitle: 'Done (Ctrl+Enter)', nextBtn: 'Next task →', nextTitle: 'Next task (Ctrl+Enter)',
     newTask: 'New task', newTaskTitle: 'New task (or just start typing)', board: 'Board',
-    boardTitle: 'All tasks: Now, Next, Later (key B)',
+    boardTitle: 'All tasks: Now, Next, Someday (key B)',
     close: 'Close', closeTitle: 'Close (Esc)', info: 'Info', addPh: 'What needs doing?', knownTasks: 'Known tasks',
     addMore: '+ Another', addMoreTitle: 'Add and type the next one right away (Shift+Enter)', add: 'Add', addTitle: 'Add (Enter)',
     doneList: 'Done', doneListTitle: 'Completed tasks',
-    infoNow: 'About Now', infoBacklog: 'About Next', infoLater: 'About Later',
+    infoNow: 'About Now', infoBacklog: 'About Next', infoLater: 'About Someday',
     keysAria: 'Keyboard shortcuts',
-    keysTip: 'Click a task or use ↑ ↓ ← →  to select\n⇧ + Arrow  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
+    keysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
     clearBacklog: 'Clear Next', tip: 'Tip', boardTipText: 'Tip: click a task – then everything works with the keyboard. All shortcuts are under ⌨.', gotIt: 'Got it',
     histTip: 'Completed tasks end up here (the last 300).\nThe minutes show how long the focus timer ran for the task.\n↺ brings a task back – if “Now” is empty it becomes your focus, otherwise it goes to “Next”.',
     appearance: 'Appearance', theme: 'Theme', highlight: 'Highlight color', hlInfoAria: 'About the highlight color',
@@ -851,7 +871,7 @@ const I18N = {
     pausing: 'Take a breath', taskDone: 'Task done', clickToEdit: 'Click to edit',
     nothingFocus: 'Nothing in focus.', nothing: 'Nothing to do – add a new task.', pullNext: x => `Continue with ${q(x)} →`,
     tour1: 'Add tasks here – or just start typing. The first one becomes your focus right away.',
-    tour2: 'The board shows everything: Now, Next, Later. Press B to open it.',
+    tour2: 'The board shows everything: Now, Next, Someday. Press B to open it.',
     tour3: 'The timer gives you 25 minutes of focus, then a 5-minute break. Adjust it via the gear.',
     tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
@@ -864,15 +884,15 @@ const I18N = {
     notifyBlocked: 'Blocked in the browser – allow it via the icon left of the address bar.', notifyAsk: 'The browser will ask the next time the timer starts.',
     breakTitle: 'Break', breakMode: 'Break', hold: 'Pause', resume: 'Resume', startFocus: 'Start focus', startBreak: 'Start break',
     skipFocus: 'Skip focus – go to break', skipBreak: 'Skip break – back to focus',
-    subNow: 'At most 3. The top one is your focus on the start page.', emptyNow: 'Empty – drag a task here from “Next”.',
+    subNow: 'At most 2. The top one is your focus on the start page.', emptyNow: 'Empty – drag a task here from “Next”.',
     subBacklog: 'New tasks land here (if “Now” is empty, the new one becomes your focus right away). Pick what you want to tackle.', emptyBacklog: 'Empty – add new tasks with +.',
-    subLater: 'What can wait. Stays here until you bring it back.', emptyLater: 'Empty – drag tasks here that can wait.',
+    subLater: 'Unimportant things and anything that can wait. Stays folded away until you need it.', emptyLater: 'Empty – drag tasks here that can wait.',
     task1: 'task', tasksN: 'tasks',
-    kDone: 'done', kFocus: 'focus', kArrow: '⇧ + Arrow', kMove: 'move', kColor: 'color', kMenu: 'menu', kDel: 'Del', kDelete: 'delete',
+    kDone: 'done', kFocus: 'focus', kArrow: '⇧ + ↑↓', kMove: 'move', kColor: 'color', kMenu: 'menu', kDel: 'Del', kDelete: 'delete',
     focusTag: 'FOCUS', focusTagTitle: 'Shown on the start page', actions: 'Actions', actionsFor: x => `Actions for ${q(x)}`,
     mDone: '✓ Done', mSetFocus: 'Set as focus', mMoveTo: c => `Move to ${c}`, mColor: 'Color', mColorAria: c => `Color: ${c}`, mNoColor: 'No color', mDelete: 'Delete',
     deleted: x => `${q(x)} deleted`, full: '“Now” is full – finish or move one first.',
-    help: 'Help', touchTip: 'Press and hold a task, then drag to move it.\n⋯ shows all actions: done, move, color, delete.',
+    help: 'Help', foldShow: 'Show', foldHide: 'Hide', touchTip: 'Press and hold a task, then drag to move it.\n⋯ shows all actions: done, move, color, delete.',
     newDay: 'New day. What stays, what goes, what can wait?',
     addHint: 'If “Now” is empty, the new task becomes your focus and the timer starts – otherwise it goes to “Next”.',
     addHintTouch: '“+ Another” adds it and keeps the field open for the next one.', addHintKeys: 'Enter = add, Shift+Enter = add another, Esc = close.',
@@ -1437,7 +1457,7 @@ $('task').addEventListener('paste', e => {   // nur reinen Text einfügen
 });
 
 /* ---------- Board: Current (max. 3, oberste = Fokus) · Backlog · Later – nebeneinander ---------- */
-const MAX_NOW = 3;
+const MAX_NOW = 2;
 const COLS = ['now', 'backlog', 'later'];
 const COL = {
   now:     { name: tr('now'), sub: tr('subNow'), empty: tr('emptyNow') },
@@ -1450,6 +1470,10 @@ const TASK_COLORS = {
   green: { name: tr('colorNames').green, c: '#30a46c' }, blue: { name: tr('colorNames').blue, c: '#3e8ed0' }, purple: { name: tr('colorNames').purple, c: '#8e4ec6' }
 };
 const COLOR_KEYS = Object.keys(TASK_COLORS);
+// Früher waren 3 im Fokus erlaubt – was darüber liegt, rückt an den Anfang von „Als Nächstes“
+if (state.now.length > MAX_NOW) { state.backlog.unshift(...state.now.splice(MAX_NOW)); save(); }
+const shown = c => c !== 'later' || state.laterOpen;   // Irgendwann ist eingeklappt, bis man es aufklappt
+$('foldLater').onclick = () => { state.laterOpen = !state.laterOpen; save(); if (sel?.col === 'later' && !state.laterOpen) sel = null; renderBoard(); };
 let sel = null;         // { col, i } – per Tastatur ausgewählte Zeile
 let warnTimer = null;
 
@@ -1483,7 +1507,12 @@ $('boardTipOk').onclick = dismissBoardTip;
 function renderCol(col) {
   const n = state[col].length;
   $('num-' + col).textContent = n;
-  $('unit-' + col).textContent = col === 'now' ? `/ ${MAX_NOW}` : (n === 1 ? tr('task1') : tr('tasksN'));
+  $('unit-' + col).textContent = col === 'now' ? `/ ${MAX_NOW}` : '';
+  if (col === 'later') {
+    document.querySelector('.col[data-col=later]').classList.toggle('folded', !state.laterOpen);
+    $('foldLater').setAttribute('aria-expanded', !!state.laterOpen);
+    $('foldLater').title = tr(state.laterOpen ? 'foldHide' : 'foldShow'); $('foldLater').setAttribute('aria-label', $('foldLater').title);
+  }
   if (!(col === 'now' && warnTimer)) { $('sub-' + col).textContent = ''; $('sub-' + col).classList.remove('warn'); }
   $('info-' + col).dataset.tip = COL[col].sub;
 
@@ -1723,27 +1752,41 @@ function boardKey(e) {
   const arrows = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
   if (!sel) {   // erste Taste wählt die oberste Aufgabe der ersten nicht leeren Spalte
     if (!arrows.includes(k)) return false;
-    const c = COLS.find(c => state[c].length);
+    const c = COLS.find(c => shown(c) && state[c].length);
     if (c) { sel = { col: c, i: 0 }; renderBoard(); }
     return true;
   }
   const { col, i } = sel, list = state[col], ci = COLS.indexOf(col);
   // Spalten stehen auf schmalen Bildschirmen untereinander – dort gilt ← → trotzdem als Spaltenwechsel
   if (k === 'ArrowUp' || k === 'ArrowDown') {
-    const j = i + (k === 'ArrowUp' ? -1 : 1);
-    if (j < 0 || j >= list.length) return true;
-    if (shift) { [list[i], list[j]] = [list[j], list[i]]; if (col === 'now') state.doneText = null; save(); sel = { col, i: j }; render(); }
-    else { sel = { col, i: j }; renderBoard(); }
+    const up = k === 'ArrowUp', j = i + (up ? -1 : 1);
+    if (j >= 0 && j < list.length) {
+      if (shift) { [list[i], list[j]] = [list[j], list[i]]; if (col === 'now') state.doneText = null; save(); sel = { col, i: j }; render(); }
+      else { sel = { col, i: j }; renderBoard(); }
+      return true;
+    }
+    const to = COLS[ci + (up ? -1 : 1)]; if (!to) return true;
+    if (shift) {   // über die Grenze: ans Ende des Abschnitts darüber bzw. an den Anfang des Abschnitts darunter
+      if (moveTo(col, i, to, up ? state[to].length : 0)) {
+        sel = shown(to) ? { col: to, i: up ? state[to].length - 1 : 0 } : (state[col].length ? { col, i: Math.min(i, state[col].length - 1) } : null);
+        renderBoard();
+      }
+    } else {       // zum nächsten sichtbaren, nicht leeren Abschnitt
+      for (let c = ci + (up ? -1 : 1); c >= 0 && c < COLS.length; c += up ? -1 : 1) {
+        const cc = COLS[c];
+        if (shown(cc) && state[cc].length) { sel = { col: cc, i: up ? state[cc].length - 1 : 0 }; renderBoard(); break; }
+      }
+    }
     return true;
   }
   if (k === 'ArrowLeft' || k === 'ArrowRight') {
     const step = k === 'ArrowLeft' ? -1 : 1;
     if (shift) {
       const to = COLS[ci + step]; if (!to) return true;
-      if (moveTo(col, i, to)) { sel = { col: to, i: state[to].length - 1 }; renderBoard(); }
+      if (moveTo(col, i, to)) { sel = shown(to) ? { col: to, i: state[to].length - 1 } : (state[col].length ? { col, i: Math.min(i, state[col].length - 1) } : null); renderBoard(); }
     } else {   // zur nächsten nicht leeren Spalte in dieser Richtung
       for (let c = ci + step; c >= 0 && c < COLS.length; c += step) {
-        if (state[COLS[c]].length) { sel = { col: COLS[c], i: Math.min(i, state[COLS[c]].length - 1) }; renderBoard(); break; }
+        if (shown(COLS[c]) && state[COLS[c]].length) { sel = { col: COLS[c], i: Math.min(i, state[COLS[c]].length - 1) }; renderBoard(); break; }
       }
     }
     return true;
