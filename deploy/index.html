@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#282A36">
+<meta name="theme-color" content="#fafaf9">
 <meta name="description" content="Jetzt – eine Aufgabe nach der anderen.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -279,6 +279,67 @@
   body[data-theme=anksbanks] #undoBtn { background: var(--lime); color: #3b3550; }
   body[data-theme=anksbanks] .panel input[type=text] { background: #fff; border-color: transparent; box-shadow: inset 0 2px 0 rgba(70,60,100,.08); }
 
+  /* ===== Theme „Papier“: Off-White, Haarlinien, kleine Ecken, schwarz als einzige Akzentfarbe ===== */
+  body[data-theme=papier] { --surface: #ffffff; --seg: #f2f2f0; --lineh: #c8c8c6; --scrim: rgba(10,10,10,.18); }
+  body[data-theme=papierDunkel] { --surface: #141414; --seg: #1c1c1c; --lineh: #3a3a3a; --scrim: rgba(0,0,0,.55); }
+  body[data-style=papier] :is(.pill, #done, #boardBtn, #add, #addGo, #next, #undoBtn, #upd button, #boardTip button, .histBtn, .xbtn, .round, .tround, .more) { border-radius: 6px; }
+  body[data-style=papier] :is(.pill, #done, #next):not(#add, #addGo) { background: var(--surface); color: var(--fg); border: 1px solid var(--line); font-weight: 500; }
+  body[data-style=papier] :is(.pill, #done, #next):not(#add, #addGo):hover { border-color: var(--lineh); }
+  body[data-style=papier] :is(#add, #addGo) { background: var(--fg); color: var(--bg); border: 1px solid var(--fg); font-weight: 500; }
+  body[data-style=papier] #task { font-weight: 400; letter-spacing: -.035em; }
+  body[data-style=papier] #timer { border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  body[data-style=papier] #tTime { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-size: 16px; }
+  body[data-style=papier] .overlay { background: var(--scrim); }
+  body[data-style=papier] .col { border-radius: 10px; }
+  body[data-style=papier] .group:not(.isEmpty) { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+  body[data-style=papier] .group.isEmpty { border-radius: 8px; }
+  body[data-style=papier] .rowi.sel { border-radius: 6px; }
+  body[data-style=papier] .card { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+  body[data-style=papier] .seg { border-radius: 8px; background: var(--seg); }
+  body[data-style=papier] .seg button { border-radius: 6px; }
+  body[data-style=papier] .seg button.active { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.06); }
+  body[data-style=papier] .themeTile .sw { border-radius: 8px; }
+  body[data-style=papier] .panel input[type=text], body[data-style=papier] .num input { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+  body[data-style=papier] .panel input[type=text]:focus { border-color: var(--fg); }
+  body[data-style=papier] #toast { border-radius: 8px; background: var(--fg); color: var(--bg); }
+  body[data-style=papier] #undoBtn { background: var(--bg); color: var(--fg); }
+  body[data-style=papier] #rowMenu { border-radius: 8px; background: var(--surface); }
+  body[data-style=papier] #rowMenu button.mi { border-radius: 6px; }
+  body[data-style=papier] #addSugg { border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  body[data-style=papier] #boardTip { border-radius: 8px; }
+  body[data-style=papier] .info::after { border-radius: 6px; }
+  /* Highlight-Farbe (nur Papier) */
+  .hls { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hls button { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
+  .hls button.on { box-shadow: 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
+
+  /* ===== Papier im Retro-Look: Körnung, Fenster mit Streifen-Titelleiste und hartem Schatten ===== */
+  body[data-theme=papier] { --hard: #0a0a0a; --outline: #0a0a0a;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  body[data-theme=papierDunkel] { --hard: #000000; --outline: #3a3a3a;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .18 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  body[data-style=papier] { background-image: var(--grain); }
+  body[data-style=papier] .panel { --pbg: var(--panel); background-color: var(--pbg); border: 1.5px solid var(--outline); border-radius: 4px; box-shadow: 6px 6px 0 var(--hard); }
+  body[data-style=papier] :is(#boardOv, #setOv) .panel { --pbg: var(--bg); }
+  body[data-style=papier] :is(#boardOv, #setOv, #addOv, #histOv) .panel { border-radius: 4px; }
+  /* Titelleiste: feine Querstreifen hinter dem Titel */
+  body[data-style=papier] :is(.phead, .bhead) { position: relative; isolation: isolate; }
+  body[data-style=papier] :is(.phead, .bhead)::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 50%; height: 9px; transform: translateY(-50%);
+    background: repeating-linear-gradient(to bottom, var(--outline) 0 1px, transparent 1px 3px); pointer-events: none; }
+  body[data-style=papier] #setOv .phead { position: sticky; }
+  body[data-style=papier] #setOv .phead::before { left: 22px; right: 22px; top: calc(50% + 7px); }
+  body[data-style=papier] :is(.phead h2, .bhead h2, .phead .info) { background: var(--pbg); padding: 0 10px; }
+  body[data-style=papier] .phead .info { padding: 0; box-shadow: 0 0 0 4px var(--pbg); }
+  body[data-style=papier] .phead h2 { margin-left: -10px; }
+  body[data-style=papier] :is(.xbtn, .histBtn, .bhr .round) { box-shadow: 0 0 0 4px var(--pbg); }
+  body[data-style=papier] .bhr { background: var(--pbg); padding-left: 8px; }
+  body[data-style=papier] .xbtn { background: var(--pbg); border: 1.5px solid var(--outline); border-radius: 2px; }
+  body[data-style=papier] #rowMenu { border: 1.5px solid var(--outline); border-radius: 4px; box-shadow: 4px 4px 0 var(--hard); }
+  @media (max-width: 600px) {   /* Bottom-Sheets: Schatten nach oben statt zur Seite */
+    body[data-style=papier] :is(#boardOv, #setOv, #histOv) .panel { box-shadow: 0 -4px 0 var(--hard); border-radius: 6px 6px 0 0; }
+    body[data-style=papier] #addOv .panel { box-shadow: 4px 4px 0 var(--hard); border-radius: 4px; border-bottom: 1.5px solid var(--outline); }
+  }
+
   /* Rückgängig-Hinweis */
   #toast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
            display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: 999px;
@@ -499,6 +560,7 @@ Die Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.
         <div class="secT">Aussehen</div>
         <div class="card">
           <div class="field"><div class="fl">Theme</div><div class="themes" id="themes"></div></div>
+          <div class="field" id="hlRow"><div class="fl"><span class="secT" style="margin:0;font:inherit;letter-spacing:0;text-transform:none;color:inherit">Highlight-Farbe<button type="button" class="info" aria-label="Info zur Highlight-Farbe" data-tip="Färbt die kleinen Akzente: Timer-Knopf, Fortschrittslinie, FOKUS-Plakette, ausgewählte Zeile, Schalter und Regler. Nur bei Papier.">i</button></span></div><div class="hls" id="hls"></div></div>
           <div class="field"><div class="fl">Schriftart</div><div class="seg" id="fonts"></div></div>
           <div class="field"><div class="fl">Größe der Aufgabe<output id="taskScaleOut"></output></div><input type="range" id="taskScale" min="60" max="160" step="5"></div>
         </div>
@@ -543,8 +605,9 @@ const FONTS = {
   'Mono':     'Consolas, "Courier New", monospace'
 };
 const saved = load(), isNew = !Object.keys(saved).length;
-// Neue Nutzer: Dracula
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: 'dracula', lastDay: null, font: 'Standard', taskScale: 100, spent: {}, boardTip: false }, saved);
+// Neue Nutzer: Papier – hell oder dunkel, je nach Systemeinstellung
+const defaultTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'papierDunkel' : 'papier';
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Standard', highlight: null, taskScale: 100, spent: {}, boardTip: false }, saved);
 if (isNew) state.v = 2;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -568,6 +631,7 @@ const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
 function tick() {
   checkNewDay();
   renderTimer();
+  tickBoardDur();
 }
 
 /* ---------- Themes ---------- */
@@ -582,10 +646,15 @@ function mkTheme(name, t) {
       '--accent': t.accent || t.tint2, '--accent-fg': t.accentFg || t.fg,
       '--accent2': t.accent2 || t.tint2, '--accent2-fg': t.accent2Fg || t.fg, '--danger': t.danger || '#e0705c'
     },
-    accent: !!t.accent
+    accent: !!t.accent, style: t.style || ''
   };
 }
 const THEMES = {
+  // Papier (hell/dunkel): Off-White bzw. fast Schwarz, Haarlinien, kleine Ecken, keine Akzentfarben
+  papier: mkTheme('Papier', { style: 'papier', bg: '#fafaf9', fg: '#0a0a0a', muted: '#6b6b6b', line: '#e5e5e5', panel: '#ffffff', tint: '#ffffff', tint2: '#f2f2f0',
+    accent: '#0a0a0a', accentFg: '#fafaf9', accent2: '#0a0a0a', accent2Fg: '#fafaf9', danger: '#b42318' }),
+  papierDunkel: mkTheme('Papier dunkel', { style: 'papier', bg: '#0a0a0a', fg: '#fafaf9', muted: '#a1a1a1', line: '#262626', panel: '#141414', tint: '#141414', tint2: '#1f1f1f',
+    accent: '#fafaf9', accentFg: '#0a0a0a', accent2: '#fafaf9', accent2Fg: '#0a0a0a', danger: '#f97066' }),
   anksbanks: mkTheme('anksbanks', { bg: '#c7ebe1', fg: '#3b3550', muted: 'rgba(59,53,80,.78)', line: 'rgba(59,53,80,.14)', panel: '#e3f5ef',
     tint: 'rgba(255,255,255,.55)', tint2: '#ffffff', accent: '#e1e65a', accentFg: '#3b3550', accent2: '#cbb6ee', accent2Fg: '#3b3550', danger: '#c4513e' }),
   standard: mkTheme('Standard', { bg: '#1f2a30', fg: '#f3f1ea', panel: '#1f2a30', tint: 'rgba(255,255,255,.06)', tint2: 'rgba(255,255,255,.14)' }),
@@ -602,14 +671,49 @@ const THEMES = {
     accent: '#a3be8c', accentFg: '#2e3440', accent2: '#88c0d0', accent2Fg: '#2e3440', danger: '#eba3a9' })
 };
 function applyTheme() {
-  if (!THEMES[state.theme]) state.theme = 'dracula';
+  if (!THEMES[state.theme]) state.theme = defaultTheme();
   const th = THEMES[state.theme], s = document.documentElement.style;
   document.body.dataset.theme = state.theme;
+  document.body.dataset.style = th.style;
   if (th.accent) document.body.dataset.accent = ''; else delete document.body.dataset.accent;
   Object.entries(th.vars).forEach(([k, v]) => s.setProperty(k, v));
+  // Papier: wählbare Highlight-Farbe für die kleinen Akzente (Play, Fortschritt, FOKUS, Auswahl, Schalter)
+  const hl = th.style === 'papier' && HIGHLIGHTS[state.highlight];
+  if (hl) {
+    const c = hl[state.theme === 'papierDunkel' ? 'dark' : 'light'];
+    s.setProperty('--accent2', c); s.setProperty('--accent2-fg', readableOn(c));
+  }
   const tc = document.querySelector('meta[name=theme-color]');   // Farbe der Browser-Leiste am Handy
   if (tc) tc.content = th.vars['--bg'];
   renderThemes();
+  renderHighlights();
+}
+// Highlight-Farben je für helles und dunkles Papier (dunkel etwas heller, damit sie auf Schwarz sichtbar bleiben)
+const HIGHLIGHTS = {
+  flieder:   { name: 'Flieder',   light: '#9b7fd4', dark: '#c4b0f0' },
+  dunkelrot: { name: 'Dunkelrot', light: '#8f1d2c', dark: '#e0707f' },
+  hellgelb:  { name: 'Hellgelb',  light: '#e6c229', dark: '#f5e36b' },
+  salbei:    { name: 'Salbei',    light: '#4f7a52', dark: '#9cc49a' },
+  blau:      { name: 'Blau',      light: '#2f5fd0', dark: '#86a8f0' }
+};
+// Schrift auf der Farbe: dunkel auf hellen, hell auf dunklen Farben
+function readableOn(hex) {
+  const n = parseInt(hex.slice(1), 16), l = [n >> 16, (n >> 8) & 255, n & 255]
+    .map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; })
+    .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+  return l > .3 ? '#0a0a0a' : '#fafaf9';
+}
+function renderHighlights() {
+  const th = THEMES[state.theme], box = $('hls');
+  $('hlRow').hidden = th.style !== 'papier';
+  box.innerHTML = '';
+  [[null, 'Keine'], ...Object.entries(HIGHLIGHTS).map(([k, h]) => [k, h.name])].forEach(([key, name]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.title = name; b.setAttribute('aria-label', 'Highlight: ' + name);
+    b.style.background = key ? HIGHLIGHTS[key][state.theme === 'papierDunkel' ? 'dark' : 'light'] : th.vars['--fg'];
+    if ((state.highlight || null) === key) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+    b.onclick = () => { state.highlight = key; save(); applyTheme(); };
+    box.appendChild(b);
+  });
 }
 function renderThemes() {
   const box = $('themes'); box.innerHTML = '';
@@ -725,10 +829,10 @@ function whenText(ts) {
   if (days === 1) return 'gestern';
   return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', ...(d.getFullYear() !== t0.getFullYear() && { year: 'numeric' }) });
 }
-// Fokuszeit lesbar: „25 Min.“, „1 Std. 5 Min.“ – unter einer Minute nichts
-function durText(ms) {
-  const m = Math.round((ms || 0) / 60000);
-  if (m < 1) return '';
+// Fokuszeit lesbar: „25 Min.“, „1 Std. 5 Min.“ – unter einer Minute nichts (läuft der Timer gerade: „< 1 Min.“)
+function durText(ms, live) {
+  const m = Math.floor((ms || 0) / 60000);
+  if (m < 1) return live ? '< 1 Min.' : '';
   return m < 60 ? `${m} Min.` : `${Math.floor(m / 60)} Std.` + (m % 60 ? ` ${m % 60} Min.` : '');
 }
 function renderHistory() {
@@ -817,6 +921,14 @@ function creditFocus() {
   const now = Math.min(Date.now(), t.endsAt);
   if (now > t.runFrom) state.spent[t.task] = (state.spent[t.task] || 0) + (now - t.runFrom);
   t.runFrom = now;
+}
+function focusRunning(text) { const t = T(); return !!(t.running && t.mode === 'focus' && t.task === text && t.runFrom); }
+// Offenes Board: Zeit der laufenden Fokus-Aufgabe mitzählen (Text ändert sich nur einmal pro Minute)
+function tickBoardDur() {
+  const d = document.querySelector('#boardOv.open .rowi[data-live] .dur');
+  if (!d) return;
+  const v = durText(spentNow(T().task), focusRunning(T().task));
+  if (d.textContent !== v) d.textContent = v;
 }
 // Fokuszeit einer Aufgabe inkl. der gerade laufenden Fokusphase
 function spentNow(text) {
@@ -1071,8 +1183,10 @@ function renderCol(col) {
       tag.title = 'Steht auf der Startseite';
       span.append(' ', tag);
     }
-    const dur = durText(spentNow(text));   // bisherige Fokuszeit, klein vor dem ⋯
+    const live = focusRunning(text);        // Fokus-Timer läuft gerade für diese Aufgabe
+    const dur = durText(spentNow(text), live);   // bisherige Fokuszeit, klein vor dem ⋯
     if (dur) { const d = document.createElement('span'); d.className = 'dur'; d.textContent = dur; d.title = 'Fokuszeit bisher'; row.appendChild(d); }
+    if (live) row.dataset.live = '';
     const more = document.createElement('button'); more.type = 'button'; more.className = 'more';
     more.title = 'Aktionen'; more.setAttribute('aria-label', 'Aktionen für „' + text + '“'); more.setAttribute('aria-haspopup', 'menu');
     more.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
