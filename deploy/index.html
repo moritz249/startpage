@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fafaf9">
 <meta name="description" content="Jetzt – eine Aufgabe nach der anderen.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -42,6 +42,8 @@
   #taskLabel { font-size: 13px; letter-spacing: .22em; margin-bottom: 18px; }
   /* Die Aufgabe ist der Star: groß, kräftig, ausgewogen umbrochen */
   #task { font-size: calc(clamp(48px, 9vw, 128px) * var(--ts, 1)); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+  #task:focus-visible:not([contenteditable=true]) { outline: 2px solid var(--fg); outline-offset: 10px; border-radius: 6px; }
+  .panel:focus { outline: none; }
   #task.empty { color: var(--muted); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(26px, 3.2vw, 38px); }
   /* Während die Fokuszeit läuft, treten Knöpfe und Zahnrad zurück (bei Hover/Tastatur wieder voll da) */
   #actions, #settingsBtn { transition: opacity .4s; }
@@ -438,6 +440,18 @@
   /* Einmaliger Tipp über ⌨ */
   #boardTip { position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 6; display: flex; align-items: center; gap: 12px; max-width: min(460px, 100%);
               padding: 10px 10px 10px 14px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+  /* Tour beim ersten Start: kleine Sprechblase am jeweiligen Knopf */
+  #tour { position: fixed; z-index: 9; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 10px;
+    background: var(--fg); color: var(--bg); font-size: 14px; line-height: 1.45; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  #tour[hidden] { display: none; }
+  #tour .tf { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  #tour .tn { font-size: 12px; opacity: .65; margin-right: auto; }
+  #tour button { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--bg); color: var(--fg); }
+  #tour button.tx { background: none; color: var(--bg); padding: 4px 6px; opacity: .7; }
+  #tour::after { content: ""; position: absolute; left: var(--ax, 50%); transform: translateX(-50%); border: 7px solid transparent; }
+  #tour.below::after { bottom: 100%; border-bottom-color: var(--fg); }
+  #tour.above::after { top: 100%; border-top-color: var(--fg); }
+  .tourOn { outline: 2px solid var(--fg) !important; outline-offset: 4px; }
   #boardTip::after { content: ""; position: absolute; left: 10px; top: 100%; border: 6px solid transparent; border-top-color: var(--fg); }
   #boardTip button { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--bg); color: var(--fg); }
 
@@ -678,7 +692,7 @@ const FONTS = {
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Papier – hell oder dunkel, je nach Systemeinstellung
 const defaultTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'papierDunkel' : 'papier';
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Standard', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, lang: null }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Standard', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 2;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -728,7 +742,11 @@ const I18N = {
     hlNames: { none: 'Keine', flieder: 'Flieder', dunkelrot: 'Dunkelrot', hellgelb: 'Hellgelb', salbei: 'Salbei', blau: 'Blau' },
     colorNames: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', blue: 'Blau', purple: 'Lila' },
     pausing: 'Innehalten', taskDone: 'Aufgabe erledigt', clickToEdit: 'Klicken zum Bearbeiten',
-    nothingFocus: 'Nichts im Fokus – hol dir eine Aufgabe im Board.', nothing: 'Nichts zu tun.',
+    nothingFocus: 'Nichts im Fokus.', nothing: 'Nichts zu tun – leg eine neue Aufgabe an.', pullNext: x => `Weiter mit ${q(x)} →`,
+    tour1: 'Hier legst du Aufgaben an – oder tipp einfach los. Die erste wird sofort dein Fokus.',
+    tour2: 'Im Board siehst du alles: Jetzt, Demnächst, Später. Taste B öffnet es.',
+    tour3: 'Der Timer gibt dir 25 Minuten Fokus, dann 5 Minuten Pause. Einstellbar über das Zahnrad.',
+    tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen',
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
     lt1: '< 1 Min.', mins: m => `${m} Min.`, hours: h => `${h} Std.`,
     histEmpty: 'Noch nichts erledigt.', durTitle: 'Fokuszeit · erledigt', durSoFar: 'Fokuszeit bisher', restore: 'Wieder aktivieren', restoreAria: x => `${q(x)} wieder aktivieren`,
@@ -782,7 +800,11 @@ const I18N = {
     hlNames: { none: 'None', flieder: 'Lilac', dunkelrot: 'Dark red', hellgelb: 'Light yellow', salbei: 'Sage', blau: 'Blue' },
     colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' },
     pausing: 'Take a breath', taskDone: 'Task done', clickToEdit: 'Click to edit',
-    nothingFocus: 'Nothing in focus – pick a task from the board.', nothing: 'Nothing to do.',
+    nothingFocus: 'Nothing in focus.', nothing: 'Nothing to do – add a new task.', pullNext: x => `Continue with ${q(x)} →`,
+    tour1: 'Add tasks here – or just start typing. The first one becomes your focus right away.',
+    tour2: 'The board shows everything: Now, Next, Later. Press B to open it.',
+    tour3: 'The timer gives you 25 minutes of focus, then a 5-minute break. Adjust it via the gear.',
+    tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
     lt1: '< 1 min', mins: m => `${m} min`, hours: h => `${h} h`,
     histEmpty: 'Nothing done yet.', durTitle: 'Focus time · completed', durSoFar: 'Focus time so far', restore: 'Restore', restoreAria: x => `Restore ${q(x)}`,
@@ -984,7 +1006,7 @@ function render() {
   if (editing) return;                    // Startseite während Bearbeiten nicht überschreiben
   const t = $('task');
   t.classList.toggle('paused', !!state.doneText);
-  $('next').hidden = true;
+  $('next').hidden = true; $('next').textContent = tr('nextBtn');
   if (state.doneText) {
     // erledigte Aufgabe bleibt ausgegraut stehen – die nächste kommt erst auf Klick
     $('taskLabel').textContent = pausing ? tr('pausing') : tr('taskDone'); delete $('taskLabel').dataset.color;
@@ -1003,7 +1025,12 @@ function render() {
   } else {
     t.textContent = (state.backlog.length || state.later.length) ? tr('nothingFocus') : tr('nothing');
     t.classList.add('empty'); t.classList.remove('editable'); t.title = ''; $('done').hidden = true;
+    const src = pullSource();
+    if (src && !pausing) { $('next').textContent = tr('pullNext', state[src][0]); $('next').hidden = false; }
   }
+  t.tabIndex = t.classList.contains('editable') ? 0 : -1;
+  setTimeout(() => window.tourCheck?.());
+  t.setAttribute('role', t.tabIndex === 0 ? 'button' : 'heading');
 }
 
 /* ---------- Erledigt → 5 Sekunden innehalten ---------- */
@@ -1140,7 +1167,13 @@ $('addInput').addEventListener('keydown', e => {
 });
 
 function clearDone() { state.doneText = null; save(); render(); }
-$('next').onclick = clearDone;
+// Ohne Fokus: nächste Aufgabe aus Demnächst, sonst aus Später holen
+function pullSource() { return state.backlog.length ? 'backlog' : state.later.length ? 'later' : null; }
+$('next').onclick = () => {
+  if (state.doneText) { clearDone(); return; }
+  const src = pullSource();
+  if (src && !state.now.length) { moveTo(src, 0, 'now', 0); if (state.timerOn && !T().running) startTimer(); }
+};
 
 /* ---------- Pomodoro-Timer für die Fokus-Aufgabe ---------- */
 const T = () => state.timer;
@@ -1333,7 +1366,7 @@ function endEdit(keep) {
 }
 $('task').addEventListener('click', startEdit);
 $('task').addEventListener('keydown', e => {
-  if (!editing) return;
+  if (!editing) { if ((e.key === 'Enter' && !e.ctrlKey && !e.metaKey) || e.key === 'F2') { e.preventDefault(); e.stopPropagation(); startEdit(); } return; }
   if (e.key === 'Enter') { e.preventDefault(); endEdit(true); }
   if (e.key === 'Escape') { e.preventDefault(); endEdit(false); }
 });
@@ -1680,8 +1713,34 @@ function checkNewDay() {
 }
 
 /* ---------- Overlays ---------- */
-function open(id) { $(id).classList.add('open'); }
-function close(id) { $(id).classList.remove('open'); }
+const FOCUSABLE = 'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])';
+const lastFocus = {};
+document.querySelectorAll('.overlay').forEach(ov => {
+  const p = ov.querySelector('.panel'); if (!p) return;
+  p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.tabIndex = -1;
+  const h = p.querySelector('h2'); if (h) { h.id = h.id || ov.id + 'Title'; p.setAttribute('aria-labelledby', h.id); }
+});
+function open(id) {
+  if (!$(id).classList.contains('open')) lastFocus[id] = document.activeElement;
+  $(id).classList.add('open');
+  const p = $(id).querySelector('.panel');
+  if (p && !p.contains(document.activeElement)) p.focus({ preventScroll: true });
+}
+function close(id) {
+  $(id).classList.remove('open'); setTimeout(() => window.tourCheck?.());
+  const back = lastFocus[id]; delete lastFocus[id];
+  if (back && document.contains(back) && !back.closest('.overlay:not(.open)')) back.focus({ preventScroll: true });
+}
+// Tab bleibt im obersten offenen Fenster
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const top = [...document.querySelectorAll('.overlay.open')].pop(); if (!top) return;
+  const els = [...top.querySelectorAll(FOCUSABLE)].filter(el => !el.disabled && el.offsetParent !== null && !el.closest('[hidden]'));
+  if (!els.length) return;
+  const first = els[0], last = els[els.length - 1], a = document.activeElement;
+  if (e.shiftKey && (a === first || !top.contains(a) || a.classList.contains('panel'))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (a === last || !top.contains(a))) { e.preventDefault(); first.focus(); }
+});
 document.querySelectorAll('.overlay').forEach(ov => {
   ov.addEventListener('click', e => { if (e.target === ov || e.target.hasAttribute('data-close')) close(ov.id); });
 });
@@ -1695,7 +1754,7 @@ document.addEventListener('keydown', e => {
   if (!document.querySelector('.overlay.open')) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
-      if (!$('done').hidden) finishTask(); else if (!$('next').hidden) clearDone();
+      if (!$('done').hidden) finishTask(); else if (!$('next').hidden) $('next').click();
       return;
     }
     if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openBoard(); return; }
@@ -1759,11 +1818,48 @@ $('clearAll').onclick = () => {
   state.backlog = []; save(); render();
 };
 
-/* ---------- App-Gefühl: Speicher dauerhaft, offline, kein Zoom ---------- */
+/* ---------- Tour beim allerersten Start: drei Hinweise, jederzeit beendbar, kommt danach nie wieder ---------- */
+const TOUR = [['add', 'tour1'], ['boardBtn', 'tour2'], ['timer', 'tour3']];
+const tourBox = document.createElement('div'); tourBox.id = 'tour'; tourBox.hidden = true; tourBox.setAttribute('role', 'dialog');
+document.body.appendChild(tourBox);
+function tourVisible(el) { return el && !el.hidden && el.offsetParent !== null && el.getBoundingClientRect().width > 0; }
+function endTour() {
+  state.tour = TOUR.length; save();
+  tourBox.hidden = true; document.querySelectorAll('.tourOn').forEach(el => el.classList.remove('tourOn'));
+}
+function showTour() {
+  document.querySelectorAll('.tourOn').forEach(el => el.classList.remove('tourOn'));
+  if (state.tour >= TOUR.length) { endTour(); return; }
+  const [id, key] = TOUR[state.tour], el = $(id), last = state.tour === TOUR.length - 1;
+  if (!tourVisible(el) || document.querySelector('.overlay.open')) { tourBox.hidden = true; return; }   // z. B. Timer erst mit der ersten Aufgabe
+  el.classList.add('tourOn');
+  tourBox.innerHTML = '';
+  const p = document.createElement('div'); p.textContent = tr(key); tourBox.appendChild(p);
+  const foot = document.createElement('div'); foot.className = 'tf';
+  const n = document.createElement('span'); n.className = 'tn'; n.textContent = `${state.tour + 1}/${TOUR.length}`;
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'tx'; x.textContent = tr('tourSkip'); x.onclick = endTour;
+  const go = document.createElement('button'); go.type = 'button'; go.textContent = last ? tr('tourDone') : tr('tourNext');
+  go.onclick = () => { state.tour++; save(); showTour(); };
+  foot.append(n, x, go); tourBox.appendChild(foot);
+  tourBox.hidden = false; placeTour();
+}
+function placeTour() {
+  if (tourBox.hidden || state.tour >= TOUR.length) return;
+  const el = $(TOUR[state.tour][0]); if (!tourVisible(el)) { showTour(); return; }
+  const r = el.getBoundingClientRect(), b = tourBox.getBoundingClientRect(), gap = 14;
+  const below = r.bottom + gap + b.height < innerHeight - 8;
+  const left = Math.min(innerWidth - b.width - 12, Math.max(12, r.left + r.width / 2 - b.width / 2));
+  tourBox.style.left = left + 'px';
+  tourBox.style.top = (below ? r.bottom + gap : r.top - gap - b.height) + 'px';
+  tourBox.style.setProperty('--ax', Math.min(b.width - 16, Math.max(16, r.left + r.width / 2 - left)) + 'px');
+  tourBox.classList.toggle('below', below); tourBox.classList.toggle('above', !below);
+}
+addEventListener('resize', placeTour);
+window.tourCheck = () => { if (state.tour < TOUR.length && tourBox.hidden) showTour(); };
+if (state.tour < TOUR.length) setTimeout(showTour, 600);
+
+/* ---------- App-Gefühl: Speicher dauerhaft, offline; Zoomen mit zwei Fingern bleibt erlaubt ---------- */
 navigator.storage?.persist?.().catch(() => {});        // Browser soll die Daten nicht von selbst löschen
-// iOS Safari ignoriert user-scalable=no – Pinch-Zoom hier abfangen
-['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
-document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 // Doppeltipp neben Bedienelementen schlucken (sonst zoomt/markiert iOS)
 let lastTap = 0;
 document.addEventListener('touchend', e => {
