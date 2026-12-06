@@ -627,8 +627,11 @@
   html body .switch:checked { background: var(--fg) !important; }
   html body .switch:checked::after { background: var(--bg) !important; }
   html body input[type=range] { accent-color: var(--fg); }
-  .shareBtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .shareBtns .pill { padding: 7px 14px; font-size: 13px; }
+  #shareBtn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; font-size: 13px; }
+  #shareIco svg { width: 15px; height: 15px; display: block; }
+  .shareMenu { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 0 0 12px; }
+  .shareMenu[hidden] { display: none; }
+  .shareMenu .pill { padding: 7px 14px; font-size: 13px; color: var(--fg); text-decoration: none; }
 </style>
 </head>
 <body>
@@ -761,7 +764,13 @@
           <div class="field"><div class="fl" data-t="language">Sprache</div><div class="seg" id="langs"></div></div>
           <div class="line"><span data-t="version">Version</span><span class="flsub" id="appVer">–</span></div>
           <div id="updRow"><button type="button" class="pill" id="updBtn" data-t="checkUpdate">Nach Update suchen</button><span id="updMsg" role="status"></span></div>
-          <div class="line"><span data-t="shareApp">App teilen</span><span class="shareBtns"><button type="button" class="pill" id="shareWa">WhatsApp</button><button type="button" class="pill" id="shareSys" data-t="shareMore" hidden>Teilen …</button></span></div>
+          <div class="line"><span data-t="shareApp">App teilen</span><button type="button" class="pill" id="shareBtn" aria-haspopup="true" aria-expanded="false"><span id="shareIco" aria-hidden="true"></span><span data-t="share">Teilen</span></button></div>
+          <div class="shareMenu" id="shareMenu" hidden>
+            <button type="button" class="pill" id="shareCopy" data-t="copyLink">Link kopieren</button>
+            <a class="pill" id="shareWa" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="pill" id="shareTg" target="_blank" rel="noopener">Telegram</a>
+            <a class="pill" id="shareMail" data-t="email">E-Mail</a>
+          </div>
         </div>
       </section>
     </div>
@@ -842,7 +851,7 @@ const I18N = {
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
-    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', shareMore: 'Teilen …', shareText: 'Jetzt – eine Aufgabe nach der anderen. Fokus-Timer und Board, kostenlos und ohne Konto:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', share: 'Teilen', copyLink: 'Link kopieren', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Jetzt – eine Aufgabe nach der anderen. Fokus-Timer und Board, kostenlos und ohne Konto:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     themeNames: { papier: 'Papier', papierDunkel: 'Papier dunkel', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard' },
     kioskNames: { gruen: 'Neongrün', orange: 'Orange', lila: 'Lila', pink: 'Pink', blau: 'Blau' },
@@ -900,7 +909,7 @@ const I18N = {
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself.',
     timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
-    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', shareMore: 'Share …', shareText: 'Jetzt – one task at a time. Focus timer and board, free and no account needed:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', share: 'Share', copyLink: 'Copy link', copied: '✓ Copied', email: 'Email', shareText: 'Jetzt – one task at a time. Focus timer and board, free and no account needed:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     themeNames: { papier: 'Paper', papierDunkel: 'Paper dark', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate' },
     kioskNames: { gruen: 'Neon green', orange: 'Orange', lila: 'Purple', pink: 'Pink', blau: 'Blue' },
@@ -2024,11 +2033,30 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 
 /* ---------- App teilen: WhatsApp direkt, sonst das Teilen-Menü des Systems ---------- */
 const APP_URL = 'https://moritz249.github.io/startpage/';
-$('shareWa').onclick = () => open('https://wa.me/?text=' + encodeURIComponent(tr('shareText') + ' ' + APP_URL), '_blank', 'noopener');
-if (navigator.share) {
-  $('shareSys').hidden = false;
-  $('shareSys').onclick = () => navigator.share({ title: 'Jetzt', text: tr('shareText'), url: APP_URL }).catch(() => {});
-}
+const shareData = () => ({ title: 'Jetzt', text: tr('shareText'), url: APP_URL });
+// Symbol wie auf dem Gerät gewohnt: Apple Kästchen mit Pfeil, sonst die drei verbundenen Punkte
+const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+$('shareIco').innerHTML = apple
+  ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>'
+  : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
+// Ersatz-Menü: Link kopieren, WhatsApp, Telegram, E-Mail
+const msg = () => tr('shareText') + ' ' + APP_URL;
+$('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg());
+$('shareTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(APP_URL) + '&text=' + encodeURIComponent(tr('shareText'));
+$('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Jetzt') + '&body=' + encodeURIComponent(msg());
+function shareMenu(show) { $('shareMenu').hidden = !show; $('shareBtn').setAttribute('aria-expanded', show); }
+$('shareBtn').onclick = () => {
+  const d = shareData();
+  if (navigator.share && (!navigator.canShare || navigator.canShare(d))) {
+    navigator.share(d).catch(e => { if (e.name !== 'AbortError') shareMenu(true); });   // abgebrochen = nichts tun
+  } else shareMenu($('shareMenu').hidden);
+};
+$('shareCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(APP_URL); }
+  catch { const t = document.createElement('textarea'); t.value = APP_URL; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  $('shareCopy').textContent = tr('copied');
+  setTimeout(() => { $('shareCopy').textContent = tr('copyLink'); }, 2000);
+};
 
 /* ---------- Updates (Service Worker, wie bei smkfree) ---------- */
 // Bei jeder Änderung VERSION in sw.js hochzählen.
