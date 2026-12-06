@@ -12,7 +12,7 @@ Was sie aktuell kann:
 - Fortschrittslinie: Sobald die Fokuszeit begonnen hat, füllt sich eine dünne Linie (160 px, wie der Innehalten-Balken) direkt unter der Aufgabe. Nur in der Fokusphase, nicht in der Pause
 - Tastenkürzel auf der Startseite: Strg/⌘+Enter = Erledigt (in „Aufgabe erledigt“: Nächste Aufgabe), B = Board öffnen (B öffnet daher nicht mehr die Eingabe; alle anderen Tasten weiterhin schon). Steht auch im Tooltip der Knöpfe
 - Keine eigene untere Leiste – alles außer dem Zahnrad steckt in der Knopfgruppe
-- Neue Aufgabe: "+" oder auf der Seite einfach lostippen (erste Taste landet im Feld). Enter (oder „Hinzufügen“) fügt hinzu und schließt: ist „Jetzt“ leer, wird die Aufgabe Fokus und der Timer startet (wenn eingeschaltet), sonst landet sie in „Demnächst“ (Hinweis unten mit Rückgängig). Shift+Enter oder „+ Weitere“ fügt hinzu und lässt das Feld offen für die nächste. Esc, leeres Enter oder × schließt. Vorschläge aus der Erledigt-Liste verhalten sich genauso. Ziel: Aufgaben schnell aus dem Kopf bekommen
+- Neue Aufgabe: "+" oder auf der Seite einfach lostippen (erste Taste landet im Feld). Enter (oder „Hinzufügen“) fügt hinzu und schließt: ist „Jetzt“ leer, wird die Aufgabe Fokus und der Timer startet (wenn eingeschaltet), sonst landet sie in „Demnächst“ (Hinweis unten mit Rückgängig). Shift+Enter oder „+ Weitere“ fügt hinzu und lässt das Feld offen für die nächste. Esc, leeres Enter oder × schließt. Steht die Aufgabe schon in einer Spalte, wird sie nicht doppelt angelegt (Hinweis im Fenster). Vorschläge aus der Erledigt-Liste verhalten sich genauso. Ziel: Aufgaben schnell aus dem Kopf bekommen
 
 **Board** (Kanban, öffnet per "Board")
 - 3 Spalten nebeneinander (auf schmalen Bildschirmen untereinander): Jetzt (max. 3, oberste = FOKUS), Demnächst, Später (bis Dez. 2026 hießen sie Current, Backlog, Later; die Datenschlüssel now/backlog/later bleiben). Stil angelehnt an iOS Health: Label, große Zahl ("2 / 3"), abgerundete Liste. Kein Erklärtext mehr – Erklärung nur über ein kleines i-Symbol neben dem Spaltennamen (Hover/Antippen); leere Spalten als gestrichelte Fläche
@@ -27,7 +27,7 @@ Was sie aktuell kann:
 - Erklärtexte stehen immer hinter einem kleinen i (Hover/Antippen), nie als Fließtext
 - Aufgaben-Farben: state.colors { Aufgabentext: Farbschlüssel }, Farbpunkt im Board und vor „Jetzt“
 - Alle Fenster schließen über ein kleines × oben rechts (oder Esc / Klick daneben), keine "Fertig"-Knöpfe
-- Rückgängig: Nach Löschen, Erledigen und Backlog-Leeren erscheint 7 Sekunden ein Hinweis mit "Rückgängig". Keine Bestätigungs-Dialoge
+- Rückgängig: Nach Löschen, Erledigen und Backlog-Leeren erscheint 7 Sekunden ein Hinweis mit "Rückgängig" (stellt auch die Farben wieder her). Keine Bestätigungs-Dialoge
 - Tageswechsel: Beim ersten Öffnen an einem neuen Tag mit nicht leerem Backlog öffnet sich das Board mit "Neuer Tag…" (nichts wird automatisch gelöscht)
 
 **Einstellungen**

@@ -107,6 +107,10 @@
   .panel h2 { margin: 0 0 4px; font-size: 18px; font-weight: 500; }
   .phead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
   .phead h2 { margin: 0; }
+  /* Info-Text neben dem Fenstertitel bleibt innerhalb des Fensters */
+  .phead { position: relative; }
+  .phead .info { position: static; }
+  .phead .info::after { left: 0; right: 0; top: calc(100% + 4px); width: auto; max-width: none; }
   .phead .xbtn { order: 2; margin-left: auto; }   /* Schließen immer oben rechts */
   #setOv .phead { position: sticky; top: -22px; z-index: 2; margin: -22px -22px 0; padding: 22px 22px 8px; background: inherit; border-radius: inherit; }
   .xbtn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--tint, var(--card)); color: var(--muted); }
@@ -293,6 +297,10 @@
   /* ===== Einstellungen: Gruppen als Karten (iOS-Stil) ===== */
   .sec { margin-top: 22px; }
   .sec:first-of-type { margin-top: 14px; }
+  /* Info-Text im Abschnittstitel bleibt innerhalb des Fensters */
+  .sec { position: relative; }
+  .secT .info { position: static; }
+  .secT .info::after { left: 0; right: 0; top: 24px; width: auto; max-width: none; }
   .secT { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 4px 8px; }
   .card { background: var(--tint, var(--card)); border-radius: 16px; padding: 0 16px; }
   .card > * + * { border-top: 1px solid var(--line); }
@@ -338,6 +346,12 @@
     .rowi { cursor: default; }
     .more { width: 44px; height: 44px; }
     .rowi::before { display: none; }
+  }
+  /* Untereinander: Info-Text der Spalte bleibt innerhalb der Spalte (sonst ragt er rechts raus und das Board scrollt seitlich) */
+  @media (max-width: 760px) {
+    .stat { position: relative; }
+    .statLabel .info { position: static; }
+    .statLabel .info::after { left: 0; right: 0; top: 26px; width: auto; max-width: none; }
   }
   @media (max-width: 760px) { .statSub { min-height: 0; } .group { overflow: visible; flex: none; } .board { align-content: start; grid-auto-rows: max-content; } .col { min-height: auto; flex: none; } }
   @media (max-width: 600px) { #setOv .phead { top: -20px; margin: -20px -16px 0; padding: 20px 16px 8px; } }
@@ -559,7 +573,7 @@ function mkTheme(name, t) {
   };
 }
 const THEMES = {
-  anksbanks: mkTheme('anksbanks', { bg: '#c7ebe1', fg: '#3b3550', muted: 'rgba(59,53,80,.62)', line: 'rgba(59,53,80,.14)', panel: '#e3f5ef',
+  anksbanks: mkTheme('anksbanks', { bg: '#c7ebe1', fg: '#3b3550', muted: 'rgba(59,53,80,.78)', line: 'rgba(59,53,80,.14)', panel: '#e3f5ef',
     tint: 'rgba(255,255,255,.55)', tint2: '#ffffff', accent: '#e1e65a', accentFg: '#3b3550', accent2: '#cbb6ee', accent2Fg: '#3b3550', danger: '#c4513e' }),
   standard: mkTheme('Standard', { bg: '#1f2a30', fg: '#f3f1ea', panel: '#1f2a30', tint: 'rgba(255,255,255,.06)', tint2: 'rgba(255,255,255,.14)' }),
   // Farben nach draculatheme.com/spec
@@ -570,9 +584,9 @@ const THEMES = {
   mocha: mkTheme('Catppuccin Mocha', { bg: '#1e1e2e', fg: '#cdd6f4', muted: '#a6adc8', line: '#45475a', panel: '#181825', tint: '#313244', tint2: '#45475a',
     accent: '#a6e3a1', accentFg: '#1e1e2e', accent2: '#cba6f7', accent2Fg: '#1e1e2e', danger: '#f38ba8' }),
   latte: mkTheme('Catppuccin Latte', { bg: '#eff1f5', fg: '#4c4f69', muted: '#6c6f85', line: '#ccd0da', panel: '#e6e9ef', tint: '#eff1f5', tint2: '#ccd0da',
-    accent: '#40a02b', accentFg: '#eff1f5', accent2: '#8839ef', accent2Fg: '#eff1f5', danger: '#d20f39' }),
+    accent: '#40a02b', accentFg: '#1e1e2e', accent2: '#8839ef', accent2Fg: '#eff1f5', danger: '#d20f39' }),
   nord: mkTheme('Nord', { bg: '#2e3440', fg: '#eceff4', muted: 'rgba(216,222,233,.7)', line: '#4c566a', panel: '#3b4252', tint: '#434c5e', tint2: '#4c566a',
-    accent: '#a3be8c', accentFg: '#2e3440', accent2: '#88c0d0', accent2Fg: '#2e3440', danger: '#bf616a' })
+    accent: '#a3be8c', accentFg: '#2e3440', accent2: '#88c0d0', accent2Fg: '#2e3440', danger: '#eba3a9' })
 };
 function applyTheme() {
   if (!THEMES[state.theme]) state.theme = 'dracula';
@@ -661,7 +675,7 @@ function finishTask() {
 /* ---------- Rückgängig: vor jeder Lösch-/Erledigt-Aktion Stand merken ---------- */
 let undoSnap = null, toastTimer = null;
 function undoable(msg) {
-  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history });
+  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors });
   $('toastMsg').textContent = msg;
   $('toast').classList.add('show');
   clearTimeout(toastTimer);
@@ -1295,6 +1309,9 @@ $('add').onclick = () => openAdd();
 // Enter: hinzufügen und schließen – ist „Jetzt“ leer, wird sie Fokus und der Timer läuft los.
 // more (Shift+Enter / „+ Weitere“): hinzufügen, Feld bleibt offen für die nächste.
 function submitAdd(v, more) {
+  // Gleiche Aufgabe nicht doppelt anlegen
+  const dup = COLS.find(c => state[c].includes(v));
+  if (dup) { $('addHint').textContent = `„${v}“ steht schon in „${COL[dup].name}“.`; $('addInput').focus(); return; }
   if (more) {
     const toFocus = addTask(v);
     $('addInput').value = ''; suggHi = -1; renderSugg(); $('addInput').focus();
