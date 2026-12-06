@@ -13,6 +13,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Jetzt">
 <title>Jetzt</title>
+<!-- Vorschau beim Teilen (WhatsApp, iMessage, Telegram …): Titel, Text und Banner 1200×630 -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://moritz249.github.io/startpage/">
+<meta property="og:title" content="Jetzt – eine Aufgabe nach der anderen">
+<meta property="og:description" content="Minimale Aufgaben-App mit Fokus-Timer und Board. Kostenlos, ohne Konto, funktioniert offline.">
+<meta property="og:image" content="https://moritz249.github.io/startpage/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   /* Eigene Schriften (SIL Open Font License, siehe fonts/LICENSE.md) – liegen in der App, laden offline, nichts von Google */
   @font-face { font-family: "Fraunces"; src: url(fonts/fraunces.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
@@ -592,6 +602,33 @@
   #updRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 0; }
   #updBtn { flex: none; white-space: nowrap; }
   #updMsg { font-size: 13px; color: var(--muted); text-align: right; }
+  /* ===== Farbe als Wegweiser: farbig ist immer genau ein Ding – der nächste Schritt (.isStep, gesetzt von updateStep) =====
+     Alles andere bleibt neutral. !important, weil die Themes #add, Play und FOKUS sonst selbst einfärben. */
+  body { --step: var(--fg); --step-fg: var(--bg); }
+  body[data-accent] { --step: var(--accent); --step-fg: var(--accent-fg); }
+  body[data-style=papier], body[data-style=kiosk] { --step: var(--accent2); --step-fg: var(--accent2-fg); }
+  body[data-style=glut] { --step: #ffffff; --step-fg: #000000; }
+  /* Neue Aufgabe ist nur farbig, wenn sie dran ist – sonst sieht sie aus wie Erledigt und Board im jeweiligen Theme */
+  html body #actions #add:not(.isStep) { background: color-mix(in srgb, var(--fg) 9%, transparent) !important; color: var(--fg) !important; border-color: transparent !important; font-weight: 500; }
+  html body[data-style=papier] #actions #add:not(.isStep) { background: color-mix(in srgb, var(--fg) 7%, var(--surface)) !important; }
+  html body[data-style=kiosk] #actions #add:not(.isStep) { background: var(--kbtn) !important; color: #111 !important; }
+  html body[data-style=glut] #actions #add:not(.isStep) { background: rgba(255,255,255,.14) !important; border-color: rgba(255,255,255,.55) !important; }
+  html body[data-style=taktik] #actions #add:not(.isStep) { background: #1c1c19 !important; border-color: #3a3a34 !important; }
+  html body[data-theme=anksbanks] #actions #add:not(.isStep) { background: var(--key) !important; color: #3b3550 !important; }
+  html body #tStart:not(.isStep) { background: color-mix(in srgb, var(--fg) 12%, transparent) !important; color: var(--fg) !important; }
+  html body #boardAdd { background: var(--tint) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+  /* der nächste Schritt */
+  html body .isStep { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
+  html body #actions .isStep { box-shadow: 0 0 0 4px color-mix(in srgb, var(--step) 22%, transparent); }
+  /* Board: nur die FOKUS-Plakette und der Abschnitt „Jetzt“ */
+  html body .rowi .tag { background: var(--step) !important; color: var(--step-fg) !important; }
+  .col[data-col=now] { background: color-mix(in srgb, var(--step) 8%, transparent); }
+  /* Einstellungen: Schalter und Regler neutral – dort gibt es keinen nächsten Schritt */
+  html body .switch:checked { background: var(--fg) !important; }
+  html body .switch:checked::after { background: var(--bg) !important; }
+  html body input[type=range] { accent-color: var(--fg); }
+  .shareBtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .shareBtns .pill { padding: 7px 14px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -724,6 +761,7 @@
           <div class="field"><div class="fl" data-t="language">Sprache</div><div class="seg" id="langs"></div></div>
           <div class="line"><span data-t="version">Version</span><span class="flsub" id="appVer">–</span></div>
           <div id="updRow"><button type="button" class="pill" id="updBtn" data-t="checkUpdate">Nach Update suchen</button><span id="updMsg" role="status"></span></div>
+          <div class="line"><span data-t="shareApp">App teilen</span><span class="shareBtns"><button type="button" class="pill" id="shareWa">WhatsApp</button><button type="button" class="pill" id="shareSys" data-t="shareMore" hidden>Teilen …</button></span></div>
         </div>
       </section>
     </div>
@@ -799,12 +837,12 @@ const I18N = {
     clearBacklog: 'Als Nächstes leeren', tip: 'Tipp', boardTipText: 'Tipp: Aufgabe anklicken – dann geht alles per Taste. Alle Kürzel stehen unter ⌨.', gotIt: 'Verstanden',
     histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Als Nächstes“.',
     appearance: 'Aussehen', theme: 'Theme', highlight: 'Highlight-Farbe', hlInfoAria: 'Info zur Highlight-Farbe',
-    hlTip: 'Färbt die kleinen Akzente: Timer-Knopf, Fortschrittslinie, FOKUS-Plakette, ausgewählte Zeile, Schalter und Regler. Nur bei Papier und Kiosk.',
+    hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Nur bei Papier und Kiosk.',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze' },
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
-    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', shareMore: 'Teilen …', shareText: 'Jetzt – eine Aufgabe nach der anderen. Fokus-Timer und Board, kostenlos und ohne Konto:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     themeNames: { papier: 'Papier', papierDunkel: 'Papier dunkel', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard' },
     kioskNames: { gruen: 'Neongrün', orange: 'Orange', lila: 'Lila', pink: 'Pink', blau: 'Blau' },
@@ -857,12 +895,12 @@ const I18N = {
     clearBacklog: 'Clear Next', tip: 'Tip', boardTipText: 'Tip: click a task – then everything works with the keyboard. All shortcuts are under ⌨.', gotIt: 'Got it',
     histTip: 'Completed tasks end up here (the last 300).\nThe minutes show how long the focus timer ran for the task.\n↺ brings a task back – if “Now” is empty it becomes your focus, otherwise it goes to “Next”.',
     appearance: 'Appearance', theme: 'Theme', highlight: 'Highlight color', hlInfoAria: 'About the highlight color',
-    hlTip: 'Colors the small accents: timer button, progress line, FOCUS badge, selected row, switches and slider. Paper and Kiosk themes only.',
+    hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. Paper and Kiosk themes only.',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses' },
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself.',
     timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
-    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', shareMore: 'Share …', shareText: 'Jetzt – one task at a time. Focus timer and board, free and no account needed:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     themeNames: { papier: 'Paper', papierDunkel: 'Paper dark', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate' },
     kioskNames: { gruen: 'Neon green', orange: 'Orange', lila: 'Purple', pink: 'Pink', blau: 'Blue' },
@@ -1080,6 +1118,7 @@ const touch = matchMedia('(pointer: coarse)').matches;
 /* ---------- Rendern ---------- */
 let pausing = false, editing = false;
 function render() {
+  queueMicrotask(updateStep);
   renderBoard();
   renderTimer();
   if (editing) return;                    // Startseite während Bearbeiten nicht überschreiben
@@ -1343,7 +1382,18 @@ $('notifyOn').onchange = e => {
   if (state.notify && Notification.permission === 'default') Notification.requestPermission().then(applyNotifySetting).catch(() => {});
   applyNotifySetting();
 };
+// Welcher Knopf ist gerade der nächste Schritt? Genau der wird farbig.
+function updateStep() {
+  let el = null;
+  if (state.doneText) el = $('next').hidden ? null : $('next');                       // gerade erledigt → Nächste Aufgabe
+  else if (!state.now.length) el = $('next').hidden ? $('add') : $('next');           // nichts im Fokus → Weiter mit … / Neue Aufgabe
+  else if (timerVisible()) el = T().running ? (T().mode === 'focus' ? $('done') : null) : $('tStart');   // Timer starten, dann erledigen
+  else el = $('done');
+  document.querySelectorAll('.isStep').forEach(x => { if (x !== el) x.classList.remove('isStep'); });
+  el?.classList.add('isStep');
+}
 function renderTimer() {
+  queueMicrotask(updateStep);
   // Fokus-Aufgabe gewechselt (erledigt, verschoben, anderer Fokus) → Timer zurück auf Anfang
   if (T().task && T().task !== state.now[0]) resetTimer();
   if (T().running && remaining() === 0) phaseEnd();
@@ -1971,6 +2021,14 @@ document.addEventListener('touchend', e => {
 }, { passive: false });
 // iOS erkennen (iPadOS meldet sich als Mac mit Touch)
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
+
+/* ---------- App teilen: WhatsApp direkt, sonst das Teilen-Menü des Systems ---------- */
+const APP_URL = 'https://moritz249.github.io/startpage/';
+$('shareWa').onclick = () => open('https://wa.me/?text=' + encodeURIComponent(tr('shareText') + ' ' + APP_URL), '_blank', 'noopener');
+if (navigator.share) {
+  $('shareSys').hidden = false;
+  $('shareSys').onclick = () => navigator.share({ title: 'Jetzt', text: tr('shareText'), url: APP_URL }).catch(() => {});
+}
 
 /* ---------- Updates (Service Worker, wie bei smkfree) ---------- */
 // Bei jeder Änderung VERSION in sw.js hochzählen.
