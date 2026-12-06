@@ -48,6 +48,7 @@
   body.focusing :is(#actions, #settingsBtn) { opacity: .28; }
   body.focusing :is(#actions, #settingsBtn):is(:hover, :focus-within) { opacity: 1; }
   #done { font-size: 14px; border-radius: 999px; }
+  #done::before { content: "✓ "; }
   #next { padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); }
   #next:hover { color: var(--fg); border-color: var(--fg); }
   /* Aufgabe direkt bearbeiten */
@@ -313,12 +314,88 @@
   .hls button { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
   .hls button.on { box-shadow: 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
 
+  /* ===== Theme „Kiosk“: hellgrau, graue Knöpfe mit Emoji, kleine Ecken, eine knallige Akzentfarbe ===== */
+  body[data-style=kiosk] { --kbtn: #e3e3e3; --kbtnh: #d4d4d4; }
+  body[data-style=kiosk] :is(.pill, #done, #boardBtn, #add, #addGo, #next, #undoBtn, #upd button, #boardTip button, .histBtn, .xbtn, .round, .tround, .more, .seg button) {
+    border-radius: 6px; font-family: Arial, Helvetica, sans-serif; }
+  body[data-style=kiosk] :is(.pill, #done, #next, #add, #actions .pill#boardBtn):not(#addGo) { background: var(--kbtn); color: #111; border: 1px solid transparent; font-weight: 400; }
+  body[data-style=kiosk] :is(.pill, #done, #next, #add, #actions .pill#boardBtn):not(#addGo):hover { background: var(--kbtnh); }
+  body[data-style=kiosk] #addGo { background: var(--accent2); color: var(--accent2-fg); border: 1px solid transparent; }
+  body[data-style=kiosk] #add svg { display: none; }
+  body[data-style=kiosk] #add::before { content: "➕"; }
+  body[data-style=kiosk] #boardBtn::before { content: "🗂️"; margin-right: 6px; }
+  body[data-style=kiosk] #done::before { content: "✅"; margin-right: 6px; }
+  body[data-style=kiosk] #timer { border-radius: 6px; background: var(--kbtn); }
+  body[data-style=kiosk] .panel { border-radius: 6px; border: 1px solid #cfcfcf; box-shadow: 0 12px 32px rgba(0,0,0,.12); }
+  body[data-style=kiosk] :is(#boardOv, #setOv, #addOv, #histOv) .panel { border-radius: 6px; }
+  body[data-style=kiosk] :is(.col, .group, .card, .seg, #toast, #rowMenu, #addSugg, #boardTip, .themeTile .sw, .info::after) { border-radius: 6px; }
+  body[data-style=kiosk] .group:not(.isEmpty) { box-shadow: inset 0 0 0 1px var(--line); }
+  body[data-style=kiosk] .seg button.active { background: #fff; color: #111; }
+  body[data-style=kiosk] .panel input[type=text], body[data-style=kiosk] .num input { background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+  body[data-style=kiosk] #toast { background: #111; color: #f1f1f1; }
+
   /* ===== Papier im Retro-Look: Körnung, Fenster mit Streifen-Titelleiste und hartem Schatten ===== */
   body[data-theme=papier] { --hard: #0a0a0a; --outline: #0a0a0a;
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   body[data-theme=papierDunkel] { --hard: #000000; --outline: #3a3a3a;
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .18 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   body[data-style=papier] { background-image: var(--grain); }
+
+  /* ===== Theme „Glut“: Verlauf Orange-Rot → fast Schwarz, schwarze Karten, Mono in Großbuchstaben, umrandete Knöpfe ===== */
+  body[data-style=glut] { background: linear-gradient(180deg, #c8401a 0%, #9e2a10 45%, #2a0603 100%) fixed; }
+  body[data-style=glut] :is(#taskLabel, #tMode, #tTime, .statLabel, .secT, .pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn, .tag) { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
+  body[data-style=glut] :is(.pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn) { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; font-weight: 500; }
+  body[data-style=glut] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo) { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.85); border-radius: 999px; }
+  body[data-style=glut] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo):hover { background: rgba(255,255,255,.12); }
+  body[data-style=glut] :is(#add, #addGo) { background: #fff; color: #000; border: 1px solid #fff; border-radius: 999px; }
+  body[data-style=glut] .overlay { background: rgba(20,2,0,.55); }
+  body[data-style=glut] .panel { --accent2: #ffffff; --accent2-fg: #000000; }
+  body[data-style=glut] .panel, body[data-style=glut] :is(#boardOv, #setOv, #addOv, #histOv) .panel { background: #000; border: 1px solid rgba(255,255,255,.18); border-radius: 4px; }
+  body[data-style=glut] :is(.col, .group, .card, .seg, #rowMenu, #toast, #boardTip, .info::after) { border-radius: 4px; }
+
+  /* ===== Theme „Taktik“: tiefschwarz, Khaki/Oliv, Mono, eckig, Sucher-Ecken am Bildschirm und an Fenstern ===== */
+  body[data-style=taktik] :is(#taskLabel, #tMode, #tTime, .statLabel, .secT, .pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn, .tag, .seg button) { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
+  body[data-style=taktik] :is(.pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn) { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 500; }
+  body[data-style=taktik] :is(.pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn, #upd button, #boardTip button, .histBtn, .xbtn, .round, .tround, .more, .seg, .seg button, #timer,
+    .col, .group, .card, #rowMenu, #toast, #boardTip, #addSugg, .themeTile .sw, .info::after, .panel input[type=text], .num input) { border-radius: 2px; }
+  body[data-style=taktik] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo) { background: #1c1c19; color: var(--fg); border: 1px solid #3a3a34; }
+  body[data-style=taktik] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo):hover { border-color: var(--accent); }
+  body[data-style=taktik] :is(#add, #addGo) { background: var(--accent); color: #0a0a0a; border: 1px solid var(--accent); }
+  body[data-style=taktik]::after { content: ""; position: fixed; inset: 14px; z-index: -1; pointer-events: none;
+    background: linear-gradient(rgba(242,242,238,.75), rgba(242,242,238,.75)) 0 0 / 16px 1.5px no-repeat,
+      linear-gradient(rgba(242,242,238,.75), rgba(242,242,238,.75)) 0 0 / 1.5px 16px no-repeat,
+      linear-gradient(rgba(242,242,238,.75), rgba(242,242,238,.75)) 100% 0 / 16px 1.5px no-repeat,
+      linear-gradient(rgba(242,242,238,.75), rgba(242,242,238,.75)) 100% 0 / 1.5px 16px no-repeat,
+      linear-gradient(rgba(242,242,238,.75), rgba(242,242,238,.75)) 0 100% / 16px 1.5px no-repeat,
+      linear-gradient(rgba(242,242,238,.75), rgba(242,242,238,.75)) 0 100% / 1.5px 16px no-repeat,
+      linear-gradient(rgba(242,242,238,.75), rgba(242,242,238,.75)) 100% 100% / 16px 1.5px no-repeat,
+      linear-gradient(rgba(242,242,238,.75), rgba(242,242,238,.75)) 100% 100% / 1.5px 16px no-repeat; }
+  body[data-style=taktik] .panel, body[data-style=taktik] :is(#boardOv, #setOv, #addOv, #histOv) .panel { border-radius: 0; border-color: #24241f;
+    background: linear-gradient(#c8bf8a, #c8bf8a) 0 0 / 16px 1.5px no-repeat,
+      linear-gradient(#c8bf8a, #c8bf8a) 0 0 / 1.5px 16px no-repeat,
+      linear-gradient(#c8bf8a, #c8bf8a) 100% 0 / 16px 1.5px no-repeat,
+      linear-gradient(#c8bf8a, #c8bf8a) 100% 0 / 1.5px 16px no-repeat,
+      linear-gradient(#c8bf8a, #c8bf8a) 0 100% / 16px 1.5px no-repeat,
+      linear-gradient(#c8bf8a, #c8bf8a) 0 100% / 1.5px 16px no-repeat,
+      linear-gradient(#c8bf8a, #c8bf8a) 100% 100% / 16px 1.5px no-repeat,
+      linear-gradient(#c8bf8a, #c8bf8a) 100% 100% / 1.5px 16px no-repeat, #0a0a0a; }
+
+  /* ===== Wallpaper: abstrakte Muster in den Farben des Themes, als Ebene hinter allem ===== */
+  body { --wpc: color-mix(in srgb, var(--accent2) 26%, transparent); --wpf: color-mix(in srgb, var(--fg) 14%, transparent); }
+  body[data-wp]::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .wpt .sw { position: relative; overflow: hidden; background: var(--bg); }
+  .wpp { position: absolute; inset: 0; }
+  body[data-wp=verlauf]::before, .wpp[data-wp=verlauf] { background: linear-gradient(165deg, var(--wpc), transparent 70%); }
+  body[data-wp=flecken]::before, .wpp[data-wp=flecken] { background:
+    radial-gradient(at 12% 18%, color-mix(in srgb, var(--accent2) 32%, transparent), transparent 42%),
+    radial-gradient(at 88% 28%, var(--wpf), transparent 40%),
+    radial-gradient(at 55% 96%, color-mix(in srgb, var(--accent2) 22%, transparent), transparent 45%); }
+  body[data-wp=wellen]::before, .wpp[data-wp=wellen] { background: var(--wpc);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 560C240 480 480 640 720 560S1200 480 1440 560V900H0Z' fill-opacity='.5'/%3E%3Cpath d='M0 700C300 640 520 780 820 700S1240 640 1440 700V900H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 560C240 480 480 640 720 560S1200 480 1440 560V900H0Z' fill-opacity='.5'/%3E%3Cpath d='M0 700C300 640 520 780 820 700S1240 640 1440 700V900H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  body[data-wp=punkte]::before, .wpp[data-wp=punkte] { background: radial-gradient(var(--wpf) 1.2px, transparent 1.7px) 0 0 / 22px 22px; }
+  body[data-wp=formen]::before, .wpp[data-wp=formen] { background:
+    radial-gradient(circle at 86% 14%, var(--wpc) 0 24%, transparent 24.3%),
+    radial-gradient(circle at 6% 96%, var(--wpf) 0 34%, transparent 34.3%); }
   body[data-style=papier] .panel { --pbg: var(--panel); background-color: var(--pbg); border: 1.5px solid var(--outline); border-radius: 4px; box-shadow: 6px 6px 0 var(--hard); }
   body[data-style=papier] :is(#boardOv, #setOv) .panel { --pbg: var(--bg); }
   body[data-style=papier] :is(#boardOv, #setOv, #addOv, #histOv) .panel { border-radius: 4px; }
@@ -447,7 +524,7 @@
 
 
   <!-- Einstellungen: immer oben rechts -->
-  <button id="settingsBtn" title="Einstellungen" aria-label="Einstellungen">
+  <button id="settingsBtn" data-t-title="settings" data-t-aria="settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
 
@@ -457,30 +534,30 @@
     <!-- Timer: ruhige Kapsel über der Aufgabe -->
     <div id="timerWrap" hidden>
       <div id="timer">
-        <span id="tMode">Fokus</span>
+        <span id="tMode" data-t="focus">Fokus</span>
         <span id="tTime">25:00</span>
         <button type="button" class="tround" id="tStart"></button>
         <button type="button" class="tround ghost" id="tSkip" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l8 6-8 6z"/><path d="M18 6v12"/></svg>
         </button>
-        <button type="button" class="tround ghost" id="tReset" title="Zurücksetzen" aria-label="Timer zurücksetzen" hidden>
+        <button type="button" class="tround ghost" id="tReset" data-t-title="reset" data-t-aria="resetTimer" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
         </button>
       </div>
       <div id="tInfo" hidden></div>
     </div>
-    <div class="label" id="taskLabel">Jetzt</div>
+    <div class="label" id="taskLabel" data-t="now">Jetzt</div>
     <div id="taskRow">
       <div id="task"></div>
     </div>
     <div><div id="tBar" hidden aria-hidden="true"><span></span></div></div>
     <!-- Knopfgruppe: Erledigt · Neue Aufgabe · Board -->
     <div id="actionsHome"><div id="actions">
-      <button id="done" hidden title="Erledigt (Strg+Enter)">✓ Erledigt</button><button id="next" class="ghost" hidden title="Nächste Aufgabe (Strg+Enter)">Nächste Aufgabe →</button>
-      <button class="pill" id="add" title="Neue Aufgabe (oder einfach lostippen)" aria-label="Neue Aufgabe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Neue Aufgabe</span>
+      <button id="done" hidden data-t="doneBtn" data-t-title="doneTitle">Erledigt</button><button id="next" class="ghost" hidden data-t="nextBtn" data-t-title="nextTitle">Nächste Aufgabe →</button>
+      <button class="pill" id="add" data-t-title="newTaskTitle" data-t-aria="newTask">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="newTask">Neue Aufgabe</span>
       </button>
-      <button class="pill" id="boardBtn" title="Alle Aufgaben: Jetzt, Demnächst, Später (Taste B)">Board</button>
+      <button class="pill" id="boardBtn" data-t="board" data-t-title="boardTitle">Board</button>
     </div></div>
     <div><div id="pause" hidden><span></span></div></div>
   </div>
@@ -491,13 +568,13 @@
   <!-- Neue Aufgabe -->
   <div class="overlay" id="addOv">
     <form class="panel" id="addForm">
-      <div class="phead"><button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2>Neue Aufgabe</h2><button type="button" class="info" id="addInfo" aria-label="Info">i</button></div>
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="newTask">Neue Aufgabe</h2><button type="button" class="info" id="addInfo" data-t-aria="info">i</button></div>
       <p class="hint" id="addHint" role="status"></p>
-      <input type="text" id="addInput" placeholder="Was steht an?" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
-      <div id="addSugg" role="listbox" aria-label="Bekannte Aufgaben" hidden></div>
+      <input type="text" id="addInput" data-t-ph="addPh" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
+      <div id="addSugg" role="listbox" data-t-aria="knownTasks" hidden></div>
       <div class="row">
-        <button type="button" class="pill" id="addMore" title="Hinzufügen und gleich die nächste eintippen (Shift+Enter)">+ Weitere</button>
-        <button type="submit" class="pill" id="addGo" title="Hinzufügen (Enter)">Hinzufügen</button>
+        <button type="button" class="pill" id="addMore" data-t="addMore" data-t-title="addMoreTitle">+ Weitere</button>
+        <button type="submit" class="pill" id="addGo" data-t="add" data-t-title="addTitle">Hinzufügen</button>
       </div>
     </form>
   </div>
@@ -506,38 +583,32 @@
   <div class="overlay" id="boardOv">
     <div class="panel">
       <header class="bhead">
-        <button type="button" class="histBtn" id="histBtn" title="Erledigte Aufgaben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Erledigt</span><b id="histCount"></b></button>
-        <h2>Board</h2>
+        <button type="button" class="histBtn" id="histBtn" data-t-title="doneListTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-t="doneList">Erledigt</span><b id="histCount"></b></button>
+        <h2 data-t="board">Board</h2>
         <div class="bhr">
-        <button type="button" class="round" id="boardAdd" aria-label="Neue Aufgabe" title="Neue Aufgabe">
+        <button type="button" class="round" id="boardAdd" data-t-aria="newTask" data-t-title="newTask">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-          <button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+          <button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
         </div>
       </header>
       <p id="boardHint"></p>
       <div class="board">
         <section class="col" data-col="now">
-          <div class="stat"><div class="statLabel">Jetzt<button type="button" class="info" id="info-now" aria-label="Info zu Jetzt">i</button></div><div class="statNum"><span id="num-now"></span><small id="unit-now"></small></div><div class="statSub" id="sub-now"></div></div>
+          <div class="stat"><div class="statLabel"><span data-t="now">Jetzt</span><button type="button" class="info" id="info-now" data-t-aria="infoNow">i</button></div><div class="statNum"><span id="num-now"></span><small id="unit-now"></small></div><div class="statSub" id="sub-now"></div></div>
           <div class="group" id="list-now"></div>
         </section>
         <section class="col" data-col="backlog">
-          <div class="stat"><div class="statLabel">Demnächst<button type="button" class="info" id="info-backlog" aria-label="Info zu Demnächst">i</button></div><div class="statNum"><span id="num-backlog"></span><small id="unit-backlog"></small></div><div class="statSub" id="sub-backlog"></div></div>
+          <div class="stat"><div class="statLabel"><span data-t="backlog">Demnächst</span><button type="button" class="info" id="info-backlog" data-t-aria="infoBacklog">i</button></div><div class="statNum"><span id="num-backlog"></span><small id="unit-backlog"></small></div><div class="statSub" id="sub-backlog"></div></div>
           <div class="group" id="list-backlog"></div>
         </section>
         <section class="col" data-col="later">
-          <div class="stat"><div class="statLabel">Später<button type="button" class="info" id="info-later" aria-label="Info zu Später">i</button></div><div class="statNum"><span id="num-later"></span><small id="unit-later"></small></div><div class="statSub" id="sub-later"></div></div>
+          <div class="stat"><div class="statLabel"><span data-t="later">Später</span><button type="button" class="info" id="info-later" data-t-aria="infoLater">i</button></div><div class="statNum"><span id="num-later"></span><small id="unit-later"></small></div><div class="statSub" id="sub-later"></div></div>
           <div class="group" id="list-later"></div>
         </section>
       </div>
-      <div class="bfoot"><button type="button" class="info keys" id="keysInfo" aria-label="Tastenkürzel" data-tip="Aufgabe anklicken oder ↑ ↓ ← →  auswählen
-⇧ + Pfeil  verschieben
-E  erledigen · F  als Fokus
-1–6  Farbe · 0  keine Farbe
-Enter  Menü · Entf  löschen
-N  neue Aufgabe
-Zeilen lassen sich auch ziehen.">⌨</button><span id="selKeys" aria-live="polite"></span><button type="button" id="clearAll" hidden>Demnächst leeren</button>
-        <div id="boardTip" role="dialog" aria-label="Tipp" hidden><span>Tipp: Aufgabe anklicken – dann geht alles per Taste. Alle Kürzel stehen unter ⌨.</span><button type="button" id="boardTipOk">Verstanden</button></div>
+      <div class="bfoot"><button type="button" class="info keys" id="keysInfo" data-t-aria="keysAria" data-t-tip="keysTip">⌨</button><span id="selKeys" aria-live="polite"></span><button type="button" id="clearAll" data-t="clearBacklog" hidden>Demnächst leeren</button>
+        <div id="boardTip" role="dialog" data-t-aria="tip" hidden><span data-t="boardTipText">Tipp: Aufgabe anklicken – dann geht alles per Taste. Alle Kürzel stehen unter ⌨.</span><button type="button" id="boardTipOk" data-t="gotIt">Verstanden</button></div>
       </div>
     </div>
   </div>
@@ -545,9 +616,7 @@ Zeilen lassen sich auch ziehen.">⌨</button><span id="selKeys" aria-live="polit
   <!-- Erledigt: einfache Liste, Aufgaben lassen sich zurückholen -->
   <div class="overlay" id="histOv">
     <div class="panel">
-      <div class="phead"><button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2>Erledigt</h2><button type="button" class="info" aria-label="Info" data-tip="Hier landen erledigte Aufgaben (die letzten 300).
-Die Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.
-↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Demnächst“.">i</button></div>
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="doneList">Erledigt</h2><button type="button" class="info" data-t-aria="info" data-t-tip="histTip">i</button></div>
       <div class="histList" id="histList"></div>
     </div>
   </div>
@@ -555,30 +624,32 @@ Die Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.
   <!-- Einstellungen -->
   <div class="overlay" id="setOv">
     <div class="panel">
-      <div class="phead"><button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2>Einstellungen</h2></div>
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="settings">Einstellungen</h2></div>
       <section class="sec">
-        <div class="secT">Aussehen</div>
+        <div class="secT" data-t="appearance">Aussehen</div>
         <div class="card">
-          <div class="field"><div class="fl">Theme</div><div class="themes" id="themes"></div></div>
-          <div class="field" id="hlRow"><div class="fl"><span class="secT" style="margin:0;font:inherit;letter-spacing:0;text-transform:none;color:inherit">Highlight-Farbe<button type="button" class="info" aria-label="Info zur Highlight-Farbe" data-tip="Färbt die kleinen Akzente: Timer-Knopf, Fortschrittslinie, FOKUS-Plakette, ausgewählte Zeile, Schalter und Regler. Nur bei Papier.">i</button></span></div><div class="hls" id="hls"></div></div>
-          <div class="field"><div class="fl">Schriftart</div><div class="seg" id="fonts"></div></div>
-          <div class="field"><div class="fl">Größe der Aufgabe<output id="taskScaleOut"></output></div><input type="range" id="taskScale" min="60" max="160" step="5"></div>
+          <div class="field"><div class="fl" data-t="theme">Theme</div><div class="themes" id="themes"></div></div>
+          <div class="field" id="hlRow"><div class="fl"><span class="secT" style="margin:0;font:inherit;letter-spacing:0;text-transform:none;color:inherit"><span data-t="highlight">Highlight-Farbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></span></div><div class="hls" id="hls"></div></div>
+          <div class="field"><div class="fl" data-t="wallpaper">Wallpaper</div><div class="themes" id="wps"></div></div>
+          <div class="field"><div class="fl" data-t="font">Schriftart</div><div class="seg" id="fonts"></div></div>
+          <div class="field"><div class="fl"><span data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut"></output></div><input type="range" id="taskScale" min="60" max="160" step="5"></div>
         </div>
       </section>
       <section class="sec">
-        <div class="secT">Timer (Pomodoro)<button type="button" class="info" aria-label="Info zum Timer" data-tip="Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.">i</button></div>
+        <div class="secT"><span data-t="timerSec">Timer (Pomodoro)</span><button type="button" class="info" data-t-aria="timerInfoAria" data-t-tip="timerTip">i</button></div>
         <div class="card">
-          <label class="line"><span>Timer über der Aufgabe anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
-          <label class="line" data-dep="timer"><span>Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="120" inputmode="numeric"> Min.</span></label>
-          <label class="line" data-dep="timer"><span>Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> Min.</span></label>
-          <label class="line" data-dep="timer" id="notifyRow"><span>Benachrichtigung, wenn die Zeit um ist<span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn"></label>
+          <label class="line"><span data-t="timerShow">Timer über der Aufgabe anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
+          <label class="line" data-dep="timer"><span data-t="focus">Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="120" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
+          <label class="line" data-dep="timer"><span data-t="breakLbl">Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
+          <label class="line" data-dep="timer" id="notifyRow"><span><span data-t="notifyLbl">Benachrichtigung, wenn die Zeit um ist</span><span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn"></label>
         </div>
       </section>
       <section class="sec">
-        <div class="secT">App</div>
+        <div class="secT" data-t="app">App</div>
         <div class="card">
-          <div class="line"><span>Version</span><span class="flsub" id="appVer">–</span></div>
-          <div id="updRow"><button type="button" class="pill" id="updBtn">Nach Update suchen</button><span id="updMsg" role="status"></span></div>
+          <div class="field"><div class="fl" data-t="language">Sprache</div><div class="seg" id="langs"></div></div>
+          <div class="line"><span data-t="version">Version</span><span class="flsub" id="appVer">–</span></div>
+          <div id="updRow"><button type="button" class="pill" id="updBtn" data-t="checkUpdate">Nach Update suchen</button><span id="updMsg" role="status"></span></div>
         </div>
       </section>
     </div>
@@ -588,8 +659,8 @@ Die Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.
   <div id="rowMenu" role="menu" hidden></div>
 
   <!-- Rückgängig -->
-  <div id="upd" role="status" hidden><span>Neue Version verfügbar</span><button type="button" id="updReload">Aktualisieren</button></div>
-  <div id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undoBtn">Rückgängig</button></div>
+  <div id="upd" role="status" hidden><span data-t="updAvail">Neue Version verfügbar</span><button type="button" id="updReload" data-t="reload">Aktualisieren</button></div>
+  <div id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undoBtn" data-t="undo">Rückgängig</button></div>
 
 <script>
 const KEY = 'startpage-v1';
@@ -607,7 +678,7 @@ const FONTS = {
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Papier – hell oder dunkel, je nach Systemeinstellung
 const defaultTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'papierDunkel' : 'papier';
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Standard', highlight: null, taskScale: 100, spent: {}, boardTip: false }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Standard', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, lang: null }, saved);
 if (isNew) state.v = 2;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -625,6 +696,138 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
 
 const $ = id => document.getElementById(id);
+
+/* ---------- Sprache: Deutsch / Englisch (Start: Sprache des Browsers, umschaltbar in den Einstellungen) ---------- */
+const lang = state.lang === 'en' || state.lang === 'de' ? state.lang : ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
+const q = s => lang === 'de' ? `„${s}“` : `“${s}”`;   // Anführungszeichen je Sprache
+const I18N = {
+  de: {
+    settings: 'Einstellungen', focus: 'Fokus', reset: 'Zurücksetzen', resetTimer: 'Timer zurücksetzen',
+    now: 'Jetzt', backlog: 'Demnächst', later: 'Später',
+    doneBtn: 'Erledigt', doneTitle: 'Erledigt (Strg+Enter)', nextBtn: 'Nächste Aufgabe →', nextTitle: 'Nächste Aufgabe (Strg+Enter)',
+    newTask: 'Neue Aufgabe', newTaskTitle: 'Neue Aufgabe (oder einfach lostippen)', board: 'Board',
+    boardTitle: 'Alle Aufgaben: Jetzt, Demnächst, Später (Taste B)',
+    close: 'Schließen', closeTitle: 'Schließen (Esc)', info: 'Info', addPh: 'Was steht an?', knownTasks: 'Bekannte Aufgaben',
+    addMore: '+ Weitere', addMoreTitle: 'Hinzufügen und gleich die nächste eintippen (Shift+Enter)', add: 'Hinzufügen', addTitle: 'Hinzufügen (Enter)',
+    doneList: 'Erledigt', doneListTitle: 'Erledigte Aufgaben',
+    infoNow: 'Info zu Jetzt', infoBacklog: 'Info zu Demnächst', infoLater: 'Info zu Später',
+    keysAria: 'Tastenkürzel',
+    keysTip: 'Aufgabe anklicken oder ↑ ↓ ← →  auswählen\n⇧ + Pfeil  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
+    clearBacklog: 'Demnächst leeren', tip: 'Tipp', boardTipText: 'Tipp: Aufgabe anklicken – dann geht alles per Taste. Alle Kürzel stehen unter ⌨.', gotIt: 'Verstanden',
+    histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Demnächst“.',
+    appearance: 'Aussehen', theme: 'Theme', highlight: 'Highlight-Farbe', hlInfoAria: 'Info zur Highlight-Farbe',
+    hlTip: 'Färbt die kleinen Akzente: Timer-Knopf, Fortschrittslinie, FOKUS-Plakette, ausgewählte Zeile, Schalter und Regler. Nur bei Papier und Kiosk.',
+    wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', formen: 'Formen' },
+    font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
+    timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.',
+    timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
+    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    fontNames: { Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
+    themeNames: { papier: 'Papier', papierDunkel: 'Papier dunkel', kiosk: 'Kiosk', glut: 'Glut', taktik: 'Taktik', standard: 'Standard' },
+    kioskNames: { gruen: 'Neongrün', orange: 'Orange', lila: 'Lila', pink: 'Pink', blau: 'Blau' },
+    hlNames: { none: 'Keine', flieder: 'Flieder', dunkelrot: 'Dunkelrot', hellgelb: 'Hellgelb', salbei: 'Salbei', blau: 'Blau' },
+    colorNames: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', blue: 'Blau', purple: 'Lila' },
+    pausing: 'Innehalten', taskDone: 'Aufgabe erledigt', clickToEdit: 'Klicken zum Bearbeiten',
+    nothingFocus: 'Nichts im Fokus – hol dir eine Aufgabe im Board.', nothing: 'Nichts zu tun.',
+    toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
+    lt1: '< 1 Min.', mins: m => `${m} Min.`, hours: h => `${h} Std.`,
+    histEmpty: 'Noch nichts erledigt.', durTitle: 'Fokuszeit · erledigt', durSoFar: 'Fokuszeit bisher', restore: 'Wieder aktivieren', restoreAria: x => `${q(x)} wieder aktivieren`,
+    restored: x => `${q(x)} zurückgeholt`, isFocus: x => `${q(x)} ist jetzt dein Fokus`, backInBacklog: x => `${q(x)} zurück in ${q('Demnächst')}`,
+    alertFocusEnd: n => `Fokuszeit vorbei – Zeit für ${n} Min. Pause.`, alertBreakEnd: 'Pause vorbei – weiter geht’s.',
+    notifFocusTitle: 'Fokuszeit vorbei', notifBreakTitle: 'Pause vorbei',
+    notifFocusBody: (x, n) => `${q(x)} – Zeit für ${n} Min. Pause.`, notifBreakBody: x => `Weiter mit ${q(x)}.`,
+    notifyBlocked: 'Im Browser blockiert – über das Symbol links in der Adressleiste erlauben.', notifyAsk: 'Der Browser fragt beim nächsten Timer-Start.',
+    breakTitle: 'Pause', breakMode: 'Pause', hold: 'Anhalten', resume: 'Weiter', startFocus: 'Fokuszeit starten', startBreak: 'Pause starten',
+    skipFocus: 'Fokuszeit überspringen – zur Pause', skipBreak: 'Pause überspringen – weiter mit Fokus',
+    subNow: 'Höchstens 3. Die oberste steht als Fokus auf der Startseite.', emptyNow: 'Leer – zieh eine Aufgabe aus „Demnächst“ hierher.',
+    subBacklog: 'Neue Aufgaben landen hier (ist „Jetzt“ leer, wird die neue direkt dein Fokus). Hol dir von hier, was du angehen willst.', emptyBacklog: 'Leer – neue Aufgaben mit + anlegen.',
+    subLater: 'Was warten kann. Bleibt hier, bis du es zurückholst.', emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
+    task1: 'Aufgabe', tasksN: 'Aufgaben',
+    kDone: 'erledigen', kFocus: 'Fokus', kArrow: '⇧ + Pfeil', kMove: 'verschieben', kColor: 'Farbe', kMenu: 'Menü', kDel: 'Entf', kDelete: 'löschen',
+    focusTag: 'FOKUS', focusTagTitle: 'Steht auf der Startseite', actions: 'Aktionen', actionsFor: x => `Aktionen für ${q(x)}`,
+    mDone: '✓ Erledigt', mSetFocus: 'Als Fokus setzen', mMoveTo: c => `Nach ${c} verschieben`, mColor: 'Farbe', mColorAria: c => `Farbe: ${c}`, mNoColor: 'Keine Farbe', mDelete: 'Löschen',
+    deleted: x => `${q(x)} gelöscht`, full: '„Jetzt“ ist voll – erst eine erledigen oder verschieben.',
+    help: 'Hilfe', touchTip: 'Aufgabe kurz gedrückt halten und ziehen, um sie zu verschieben.\n⋯ zeigt alle Aktionen: Erledigt, Verschieben, Farbe, Löschen.',
+    newDay: 'Neuer Tag. Was bleibt, was kann weg, was kommt später?',
+    addHint: 'Ist „Jetzt“ leer, wird die neue Aufgabe dein Fokus und der Timer startet – sonst landet sie in „Demnächst“.',
+    addHintTouch: '„+ Weitere“ fügt hinzu und lässt das Feld offen für die nächste.', addHintKeys: 'Enter = hinzufügen, Shift+Enter = noch eine, Esc = schließen.',
+    dup: (x, c) => `${q(x)} steht schon in ${q(c)}.`, addedFocus: x => `✓ ${q(x)} ist jetzt dein Fokus.`, addedBacklog: x => `✓ ${q(x)} in ${q('Demnächst')} notiert.`,
+    notedBacklog: x => `${q(x)} in ${q('Demnächst')} notiert`, cleared: n => `Demnächst geleert (${n})`,
+    local: 'lokal', onlineOnly: 'Nur in der Online-Version.', searching: 'Suche …', noConn: 'Keine Verbindung.', loadingNew: 'Neue Version wird geladen …', latest: 'Du hast die neueste Version.'
+  },
+  en: {
+    settings: 'Settings', focus: 'Focus', reset: 'Reset', resetTimer: 'Reset timer',
+    now: 'Now', backlog: 'Next', later: 'Later',
+    doneBtn: 'Done', doneTitle: 'Done (Ctrl+Enter)', nextBtn: 'Next task →', nextTitle: 'Next task (Ctrl+Enter)',
+    newTask: 'New task', newTaskTitle: 'New task (or just start typing)', board: 'Board',
+    boardTitle: 'All tasks: Now, Next, Later (key B)',
+    close: 'Close', closeTitle: 'Close (Esc)', info: 'Info', addPh: 'What needs doing?', knownTasks: 'Known tasks',
+    addMore: '+ Another', addMoreTitle: 'Add and type the next one right away (Shift+Enter)', add: 'Add', addTitle: 'Add (Enter)',
+    doneList: 'Done', doneListTitle: 'Completed tasks',
+    infoNow: 'About Now', infoBacklog: 'About Next', infoLater: 'About Later',
+    keysAria: 'Keyboard shortcuts',
+    keysTip: 'Click a task or use ↑ ↓ ← →  to select\n⇧ + Arrow  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
+    clearBacklog: 'Clear Next', tip: 'Tip', boardTipText: 'Tip: click a task – then everything works with the keyboard. All shortcuts are under ⌨.', gotIt: 'Got it',
+    histTip: 'Completed tasks end up here (the last 300).\nThe minutes show how long the focus timer ran for the task.\n↺ brings a task back – if “Now” is empty it becomes your focus, otherwise it goes to “Next”.',
+    appearance: 'Appearance', theme: 'Theme', highlight: 'Highlight color', hlInfoAria: 'About the highlight color',
+    hlTip: 'Colors the small accents: timer button, progress line, FOCUS badge, selected row, switches and slider. Paper and Kiosk themes only.',
+    wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', formen: 'Shapes' },
+    font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
+    timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself.',
+    timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
+    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    fontNames: { Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
+    themeNames: { papier: 'Paper', papierDunkel: 'Paper dark', kiosk: 'Kiosk', glut: 'Ember', taktik: 'Tactical', standard: 'Slate' },
+    kioskNames: { gruen: 'Neon green', orange: 'Orange', lila: 'Purple', pink: 'Pink', blau: 'Blue' },
+    hlNames: { none: 'None', flieder: 'Lilac', dunkelrot: 'Dark red', hellgelb: 'Light yellow', salbei: 'Sage', blau: 'Blue' },
+    colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' },
+    pausing: 'Take a breath', taskDone: 'Task done', clickToEdit: 'Click to edit',
+    nothingFocus: 'Nothing in focus – pick a task from the board.', nothing: 'Nothing to do.',
+    toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
+    lt1: '< 1 min', mins: m => `${m} min`, hours: h => `${h} h`,
+    histEmpty: 'Nothing done yet.', durTitle: 'Focus time · completed', durSoFar: 'Focus time so far', restore: 'Restore', restoreAria: x => `Restore ${q(x)}`,
+    restored: x => `${q(x)} restored`, isFocus: x => `${q(x)} is now your focus`, backInBacklog: x => `${q(x)} back in ${q('Next')}`,
+    alertFocusEnd: n => `Focus time’s up – take a ${n}-minute break.`, alertBreakEnd: 'Break’s over – let’s go.',
+    notifFocusTitle: 'Focus time’s up', notifBreakTitle: 'Break’s over',
+    notifFocusBody: (x, n) => `${q(x)} – take a ${n}-minute break.`, notifBreakBody: x => `Back to ${q(x)}.`,
+    notifyBlocked: 'Blocked in the browser – allow it via the icon left of the address bar.', notifyAsk: 'The browser will ask the next time the timer starts.',
+    breakTitle: 'Break', breakMode: 'Break', hold: 'Pause', resume: 'Resume', startFocus: 'Start focus', startBreak: 'Start break',
+    skipFocus: 'Skip focus – go to break', skipBreak: 'Skip break – back to focus',
+    subNow: 'At most 3. The top one is your focus on the start page.', emptyNow: 'Empty – drag a task here from “Next”.',
+    subBacklog: 'New tasks land here (if “Now” is empty, the new one becomes your focus right away). Pick what you want to tackle.', emptyBacklog: 'Empty – add new tasks with +.',
+    subLater: 'What can wait. Stays here until you bring it back.', emptyLater: 'Empty – drag tasks here that can wait.',
+    task1: 'task', tasksN: 'tasks',
+    kDone: 'done', kFocus: 'focus', kArrow: '⇧ + Arrow', kMove: 'move', kColor: 'color', kMenu: 'menu', kDel: 'Del', kDelete: 'delete',
+    focusTag: 'FOCUS', focusTagTitle: 'Shown on the start page', actions: 'Actions', actionsFor: x => `Actions for ${q(x)}`,
+    mDone: '✓ Done', mSetFocus: 'Set as focus', mMoveTo: c => `Move to ${c}`, mColor: 'Color', mColorAria: c => `Color: ${c}`, mNoColor: 'No color', mDelete: 'Delete',
+    deleted: x => `${q(x)} deleted`, full: '“Now” is full – finish or move one first.',
+    help: 'Help', touchTip: 'Press and hold a task, then drag to move it.\n⋯ shows all actions: done, move, color, delete.',
+    newDay: 'New day. What stays, what goes, what can wait?',
+    addHint: 'If “Now” is empty, the new task becomes your focus and the timer starts – otherwise it goes to “Next”.',
+    addHintTouch: '“+ Another” adds it and keeps the field open for the next one.', addHintKeys: 'Enter = add, Shift+Enter = add another, Esc = close.',
+    dup: (x, c) => `${q(x)} is already in ${q(c)}.`, addedFocus: x => `✓ ${q(x)} is now your focus.`, addedBacklog: x => `✓ ${q(x)} added to ${q('Next')}.`,
+    notedBacklog: x => `${q(x)} added to ${q('Next')}`, cleared: n => `Next cleared (${n})`,
+    local: 'local', onlineOnly: 'Only in the online version.', searching: 'Checking …', noConn: 'No connection.', loadingNew: 'Loading new version …', latest: 'You’re up to date.'
+  }
+};
+// Text holen; Funktionen bekommen die Werte (z. B. Aufgabentext) übergeben
+function tr(key, ...a) { const v = I18N[lang][key] ?? I18N.de[key] ?? key; return typeof v === 'function' ? v(...a) : v; }
+// Feste Texte im HTML: data-t (Text), data-t-title, data-t-aria, data-t-tip, data-t-ph
+function applyStaticTexts() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
+  document.querySelectorAll('[data-t-title]').forEach(el => { el.title = tr(el.dataset.tTitle); });
+  document.querySelectorAll('[data-t-aria]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.tAria)); });
+  document.querySelectorAll('[data-t-tip]').forEach(el => { el.dataset.tip = tr(el.dataset.tTip); });
+  document.querySelectorAll('[data-t-ph]').forEach(el => { el.placeholder = tr(el.dataset.tPh); });
+}
+applyStaticTexts();
+[['de', 'Deutsch'], ['en', 'English']].forEach(([code, name]) => {
+  const b = document.createElement('button'); b.textContent = name; b.lang = code;
+  if (code === lang) b.className = 'active';
+  b.onclick = () => { if (code === lang) return; state.lang = code; save(); location.reload(); };
+  $('langs').appendChild(b);
+});
 const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
 
 /* ---------- Sekundentakt: Tageswechsel und Timer ---------- */
@@ -655,6 +858,15 @@ const THEMES = {
     accent: '#0a0a0a', accentFg: '#fafaf9', accent2: '#0a0a0a', accent2Fg: '#fafaf9', danger: '#b42318' }),
   papierDunkel: mkTheme('Papier dunkel', { style: 'papier', bg: '#0a0a0a', fg: '#fafaf9', muted: '#a1a1a1', line: '#262626', panel: '#141414', tint: '#141414', tint2: '#1f1f1f',
     accent: '#fafaf9', accentFg: '#0a0a0a', accent2: '#fafaf9', accent2Fg: '#0a0a0a', danger: '#f97066' }),
+  // Kiosk: hellgrau wie ein alter Desktop, graue Knöpfe mit Emoji, eine knallige Akzentfarbe (wählbar)
+  kiosk: mkTheme('Kiosk', { style: 'kiosk', bg: '#f1f1f1', fg: '#111111', muted: '#5e5e5e', line: '#d9d9d9', panel: '#f7f7f7', tint: '#ffffff', tint2: '#e3e3e3',
+    accent: '#e3e3e3', accentFg: '#111111', accent2: '#55f23e', accent2Fg: '#111111', danger: '#c8321e' }),
+  // Glut: Verlauf von Orange-Rot zu fast Schwarz, weiße Schrift, schwarze Karten
+  glut: mkTheme('Glut', { style: 'glut', bg: '#9e2a10', fg: '#ffffff', muted: 'rgba(255,255,255,.78)', line: 'rgba(255,255,255,.28)', panel: '#000000',
+    tint: 'rgba(0,0,0,.28)', tint2: 'rgba(255,255,255,.16)', accent: '#ffffff', accentFg: '#000000', accent2: '#000000', accent2Fg: '#ffffff', danger: '#ffb59e' }),
+  // Taktik: tiefschwarz, Khaki und Oliv, eckig, Sucher-Ecken
+  taktik: mkTheme('Taktik', { style: 'taktik', bg: '#000000', fg: '#f2f2ee', muted: '#a3a39a', line: '#2e2e2a', panel: '#0a0a0a', tint: '#111110', tint2: '#1c1c19',
+    accent: '#c8bf8a', accentFg: '#0a0a0a', accent2: '#8a8650', accent2Fg: '#0a0a0a', danger: '#e5484d' }),
   anksbanks: mkTheme('anksbanks', { bg: '#c7ebe1', fg: '#3b3550', muted: 'rgba(59,53,80,.78)', line: 'rgba(59,53,80,.14)', panel: '#e3f5ef',
     tint: 'rgba(255,255,255,.55)', tint2: '#ffffff', accent: '#e1e65a', accentFg: '#3b3550', accent2: '#cbb6ee', accent2Fg: '#3b3550', danger: '#c4513e' }),
   standard: mkTheme('Standard', { bg: '#1f2a30', fg: '#f3f1ea', panel: '#1f2a30', tint: 'rgba(255,255,255,.06)', tint2: 'rgba(255,255,255,.14)' }),
@@ -683,10 +895,27 @@ function applyTheme() {
     const c = hl[state.theme === 'papierDunkel' ? 'dark' : 'light'];
     s.setProperty('--accent2', c); s.setProperty('--accent2-fg', readableOn(c));
   }
+  if (th.style === 'kiosk') { const c = KIOSK_COLORS[kioskColor()]; s.setProperty('--accent2', c); s.setProperty('--accent2-fg', readableOn(c)); }
   const tc = document.querySelector('meta[name=theme-color]');   // Farbe der Browser-Leiste am Handy
   if (tc) tc.content = th.vars['--bg'];
   renderThemes();
   renderHighlights();
+  renderWallpapers();
+}
+// Wallpaper: Keins oder eines der Muster (reines CSS, Farben kommen vom Theme)
+const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'formen'];
+function renderWallpapers() {
+  const wp = WALLPAPERS.includes(state.wallpaper) ? state.wallpaper : null, box = $('wps');
+  if (wp) document.body.dataset.wp = wp; else delete document.body.dataset.wp;
+  box.innerHTML = '';
+  [null, ...WALLPAPERS].forEach(key => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'themeTile wpt' + (wp === key ? ' active' : '');
+    b.innerHTML = `<span class="sw">${key ? `<span class="wpp" data-wp="${key}"></span>` : ''}</span>`;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = tr('wpNames')[key || 'none']; b.appendChild(nm);
+    b.onclick = () => { state.wallpaper = key; save(); renderWallpapers(); };
+    box.appendChild(b);
+  });
 }
 // Highlight-Farben je für helles und dunkles Papier (dunkel etwas heller, damit sie auf Schwarz sichtbar bleiben)
 const HIGHLIGHTS = {
@@ -696,6 +925,9 @@ const HIGHLIGHTS = {
   salbei:    { name: 'Salbei',    light: '#4f7a52', dark: '#9cc49a' },
   blau:      { name: 'Blau',      light: '#2f5fd0', dark: '#86a8f0' }
 };
+// Kiosk: knallige Akzentfarben, eine ist immer gewählt
+const KIOSK_COLORS = { gruen: '#55f23e', orange: '#f05a28', lila: '#8b5cf6', pink: '#ff4fa3', blau: '#2f6bff' };
+const kioskColor = () => KIOSK_COLORS[state.kioskColor] ? state.kioskColor : 'gruen';
 // Schrift auf der Farbe: dunkel auf hellen, hell auf dunklen Farben
 function readableOn(hex) {
   const n = parseInt(hex.slice(1), 16), l = [n >> 16, (n >> 8) & 255, n & 255]
@@ -705,13 +937,16 @@ function readableOn(hex) {
 }
 function renderHighlights() {
   const th = THEMES[state.theme], box = $('hls');
-  $('hlRow').hidden = th.style !== 'papier';
+  const kiosk = th.style === 'kiosk';
+  $('hlRow').hidden = th.style !== 'papier' && !kiosk;
   box.innerHTML = '';
-  [[null, 'Keine'], ...Object.entries(HIGHLIGHTS).map(([k, h]) => [k, h.name])].forEach(([key, name]) => {
+  const opts = kiosk ? Object.keys(KIOSK_COLORS).map(k => [k, tr('kioskNames')[k]])
+    : [[null, tr('hlNames').none], ...Object.keys(HIGHLIGHTS).map(k => [k, tr('hlNames')[k]])];
+  opts.forEach(([key, name]) => {
     const b = document.createElement('button'); b.type = 'button'; b.title = name; b.setAttribute('aria-label', 'Highlight: ' + name);
-    b.style.background = key ? HIGHLIGHTS[key][state.theme === 'papierDunkel' ? 'dark' : 'light'] : th.vars['--fg'];
-    if ((state.highlight || null) === key) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
-    b.onclick = () => { state.highlight = key; save(); applyTheme(); };
+    b.style.background = kiosk ? KIOSK_COLORS[key] : key ? HIGHLIGHTS[key][state.theme === 'papierDunkel' ? 'dark' : 'light'] : th.vars['--fg'];
+    if (kiosk ? kioskColor() === key : (state.highlight || null) === key) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+    b.onclick = () => { if (kiosk) state.kioskColor = key; else state.highlight = key; save(); applyTheme(); };
     box.appendChild(b);
   });
 }
@@ -722,7 +957,7 @@ function renderThemes() {
     b.className = 'themeTile' + (state.theme === id ? ' active' : '');
     const v = th.vars;   // Mini-Vorschau: Hintergrund, Schrift und die beiden Akzentfarben des Themes
     b.innerHTML = `<span class="sw" style="background:${v['--bg']};color:${v['--fg']}"><b>Aa</b><i style="background:${v['--accent2']}"></i><i style="background:${v['--accent']}"></i></span>`;
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = th.name; b.appendChild(nm);
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = tr('themeNames')[id] || th.name; b.appendChild(nm);
     b.onclick = () => { state.theme = id; save(); applyTheme(); };
     box.appendChild(b);
   });
@@ -736,7 +971,7 @@ function applyFont(name) {
 }
 Object.keys(FONTS).forEach(name => {
   const b = document.createElement('button'); b.type = 'button';
-  b.textContent = name; b.dataset.f = name; b.style.fontFamily = FONTS[name];
+  b.textContent = tr('fontNames')[name] || name; b.dataset.f = name; b.style.fontFamily = FONTS[name];
   b.onclick = () => { state.font = name; save(); applyFont(name); };
   $('fonts').appendChild(b);
 });
@@ -752,21 +987,21 @@ function render() {
   $('next').hidden = true;
   if (state.doneText) {
     // erledigte Aufgabe bleibt ausgegraut stehen – die nächste kommt erst auf Klick
-    $('taskLabel').textContent = pausing ? 'Innehalten' : 'Aufgabe erledigt'; delete $('taskLabel').dataset.color;
+    $('taskLabel').textContent = pausing ? tr('pausing') : tr('taskDone'); delete $('taskLabel').dataset.color;
     t.textContent = state.doneText; t.classList.remove('empty', 'editable'); t.title = '';
     $('done').hidden = true;
     $('next').hidden = pausing || !state.now.length;
     return;
   }
-  $('taskLabel').textContent = 'Jetzt';
+  $('taskLabel').textContent = tr('now');
   const tc = state.now.length && TASK_COLORS[state.colors[state.now[0]]];
   if (tc) { $('taskLabel').dataset.color = ''; $('taskLabel').style.setProperty('--tc', tc.c); }
   else delete $('taskLabel').dataset.color;
   if (state.now.length) {
     t.textContent = state.now[0]; t.classList.remove('empty'); t.classList.add('editable');
-    t.title = 'Klicken zum Bearbeiten'; $('done').hidden = false;
+    t.title = tr('clickToEdit'); $('done').hidden = false;
   } else {
-    t.textContent = (state.backlog.length || state.later.length) ? 'Nichts im Fokus – hol dir eine Aufgabe im Board.' : 'Nichts zu tun.';
+    t.textContent = (state.backlog.length || state.later.length) ? tr('nothingFocus') : tr('nothing');
     t.classList.add('empty'); t.classList.remove('editable'); t.title = ''; $('done').hidden = true;
   }
 }
@@ -781,7 +1016,7 @@ function stopPause() {
 function finishTask() {
   if (pausing || !state.now.length) return;
   creditFocus();                                     // vor dem Merken, damit Rückgängig die Zeit behält
-  undoable(`„${state.now[0]}“ erledigt`);
+  undoable(tr('toastDone', state.now[0]));
   state.doneText = state.now.shift(); logDone(state.doneText); resetTimer(); save();
   pausing = true;
   const bar = $('pause'); bar.hidden = false;
@@ -825,35 +1060,35 @@ function addTask(text) {
 function whenText(ts) {
   const d = new Date(ts), t0 = new Date(); t0.setHours(0, 0, 0, 0);
   const days = Math.round((t0 - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
-  if (days === 0) return 'heute';
-  if (days === 1) return 'gestern';
-  return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', ...(d.getFullYear() !== t0.getFullYear() && { year: 'numeric' }) });
+  if (days === 0) return tr('today');
+  if (days === 1) return tr('yesterday');
+  return d.toLocaleDateString(tr('locale'), { day: 'numeric', month: 'short', ...(d.getFullYear() !== t0.getFullYear() && { year: 'numeric' }) });
 }
 // Fokuszeit lesbar: „25 Min.“, „1 Std. 5 Min.“ – unter einer Minute nichts (läuft der Timer gerade: „< 1 Min.“)
 function durText(ms, live) {
   const m = Math.floor((ms || 0) / 60000);
-  if (m < 1) return live ? '< 1 Min.' : '';
-  return m < 60 ? `${m} Min.` : `${Math.floor(m / 60)} Std.` + (m % 60 ? ` ${m % 60} Min.` : '');
+  if (m < 1) return live ? tr('lt1') : '';
+  return m < 60 ? tr('mins', m) : tr('hours', Math.floor(m / 60)) + (m % 60 ? ' ' + tr('mins', m % 60) : '');
 }
 function renderHistory() {
   $('histCount').textContent = state.history.length || '';
   const list = $('histList'); list.innerHTML = '';
   list.classList.toggle('isEmpty', !state.history.length);
-  list.title = state.history.length ? '' : 'Noch nichts erledigt.';
+  list.title = state.history.length ? '' : tr('histEmpty');
   state.history.forEach(h => {
     const row = document.createElement('div'); row.className = 'hrow';
     const t = document.createElement('span'); t.className = 't'; t.textContent = h.t;
     const when = document.createElement('time'); when.dateTime = new Date(h.at).toISOString(); when.textContent = whenText(h.at);
     const dur = durText(h.ms);
-    if (dur) { when.textContent = dur + ' · ' + when.textContent; when.title = 'Fokuszeit · erledigt'; }
+    if (dur) { when.textContent = dur + ' · ' + when.textContent; when.title = tr('durTitle'); }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'more';
-    b.title = 'Wieder aktivieren'; b.setAttribute('aria-label', `„${h.t}“ wieder aktivieren`);
+    b.title = tr('restore'); b.setAttribute('aria-label', tr('restoreAria', h.t));
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>';
     b.onclick = () => {
-      undoable(`„${h.t}“ zurückgeholt`);
+      undoable(tr('restored', h.t));
       if (h.ms) state.spent[h.t] = h.ms;   // bisherige Fokuszeit zählt weiter
       const toFocus = addTask(h.t);
-      $('toastMsg').textContent = toFocus ? `„${h.t}“ ist jetzt dein Fokus` : `„${h.t}“ zurück in „Demnächst“`;
+      $('toastMsg').textContent = toFocus ? tr('isFocus', h.t) : tr('backInBacklog', h.t);
     };
     row.append(t, when, b); list.appendChild(row);
   });
@@ -953,10 +1188,10 @@ function phaseEnd() {
   const wasFocus = T().mode === 'focus';
   creditFocus();
   Object.assign(state.timer, { mode: wasFocus ? 'break' : 'focus', running: false, left: null });
-  tAlert = wasFocus ? `Fokuszeit vorbei – Zeit für ${state.breakMin} Min. Pause.` : 'Pause vorbei – weiter geht’s.';
+  tAlert = wasFocus ? tr('alertFocusEnd', state.breakMin) : tr('alertBreakEnd');
   save(); beep();
-  notify(wasFocus ? 'Fokuszeit vorbei' : 'Pause vorbei',
-    wasFocus ? `„${state.now[0] || ''}“ – Zeit für ${state.breakMin} Min. Pause.` : `Weiter mit „${state.now[0] || ''}“.`);
+  notify(wasFocus ? tr('notifFocusTitle') : tr('notifBreakTitle'),
+    wasFocus ? tr('notifFocusBody', state.now[0] || '', state.breakMin) : tr('notifBreakBody', state.now[0] || ''));
 }
 
 /* ---------- Benachrichtigung, wenn der Timer abläuft (Chrome, Firefox, Edge) ---------- */
@@ -988,8 +1223,8 @@ function applyNotifySetting() {
   if (!canNotify) { $('notifyRow').hidden = true; return; }
   const p = Notification.permission;
   $('notifyOn').checked = state.notify && p !== 'denied';
-  $('notifyMsg').textContent = p === 'denied' ? 'Im Browser blockiert – über das Symbol links in der Adressleiste erlauben.'
-    : state.notify && p === 'default' ? 'Der Browser fragt beim nächsten Timer-Start.' : '';
+  $('notifyMsg').textContent = p === 'denied' ? tr('notifyBlocked')
+    : state.notify && p === 'default' ? tr('notifyAsk') : '';
 }
 $('notifyOn').onchange = e => {
   state.notify = e.target.checked; save();
@@ -1007,19 +1242,19 @@ function renderTimer() {
   $('tBar').hidden = !(show && T().mode === 'focus' && started);
   if (!$('tBar').hidden) $('tBar').firstChild.style.transform = `scaleX(${1 - remaining() / phaseMs()})`;
   document.body.classList.toggle('focusing', !!(show && T().running && T().mode === 'focus'));
-  document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : 'Pause'}` : 'Jetzt';
+  document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : tr('breakTitle')}` : 'Jetzt';
   if (!show) return;
   const fresh = !T().running && (T().left === null || T().left >= phaseMs());
   const focus = T().mode === 'focus';
   $('timer').classList.toggle('running', T().running);
-  $('tMode').textContent = focus ? 'Fokus' : 'Pause';
+  $('tMode').textContent = focus ? tr('focus') : tr('breakMode');
   $('tTime').textContent = fmt(remaining());
-  const label = T().running ? 'Anhalten' : !fresh ? 'Weiter' : focus ? 'Fokuszeit starten' : 'Pause starten';
+  const label = T().running ? tr('hold') : !fresh ? tr('resume') : focus ? tr('startFocus') : tr('startBreak');
   $('tStart').title = label; $('tStart').setAttribute('aria-label', label);
   $('tStart').innerHTML = T().running ? ICON_PAUSE : ICON_PLAY;
   $('tReset').hidden = fresh && focus;
   $('tSkip').hidden = !T().running;          // nur während er läuft: Phase überspringen
-  const skip = focus ? 'Fokuszeit überspringen – zur Pause' : 'Pause überspringen – weiter mit Fokus';
+  const skip = focus ? tr('skipFocus') : tr('skipBreak');
   $('tSkip').title = skip; $('tSkip').setAttribute('aria-label', skip);
   $('tInfo').hidden = !tAlert;               // nur Hinweise am Phasenende – sonst bleibt es ruhig
   $('tInfo').textContent = tAlert;
@@ -1113,17 +1348,14 @@ $('task').addEventListener('paste', e => {   // nur reinen Text einfügen
 const MAX_NOW = 3;
 const COLS = ['now', 'backlog', 'later'];
 const COL = {
-  now:     { name: 'Jetzt', sub: 'Höchstens 3. Die oberste steht als Fokus auf der Startseite.',
-             empty: 'Leer – zieh eine Aufgabe aus „Demnächst“ hierher.' },
-  backlog: { name: 'Demnächst', sub: 'Neue Aufgaben landen hier (ist „Jetzt“ leer, wird die neue direkt dein Fokus). Hol dir von hier, was du angehen willst.',
-             empty: 'Leer – neue Aufgaben mit + anlegen.' },
-  later:   { name: 'Später',  sub: 'Was warten kann. Bleibt hier, bis du es zurückholst.',
-             empty: 'Leer – zieh Aufgaben hierher, die warten können.' }
+  now:     { name: tr('now'), sub: tr('subNow'), empty: tr('emptyNow') },
+  backlog: { name: tr('backlog'), sub: tr('subBacklog'), empty: tr('emptyBacklog') },
+  later:   { name: tr('later'), sub: tr('subLater'), empty: tr('emptyLater') }
 };
 // Farben für Aufgaben (Taste 1–6, 0 = keine)
 const TASK_COLORS = {
-  red: { name: 'Rot', c: '#e5484d' }, orange: { name: 'Orange', c: '#f76b15' }, yellow: { name: 'Gelb', c: '#e8b800' },
-  green: { name: 'Grün', c: '#30a46c' }, blue: { name: 'Blau', c: '#3e8ed0' }, purple: { name: 'Lila', c: '#8e4ec6' }
+  red: { name: tr('colorNames').red, c: '#e5484d' }, orange: { name: tr('colorNames').orange, c: '#f76b15' }, yellow: { name: tr('colorNames').yellow, c: '#e8b800' },
+  green: { name: tr('colorNames').green, c: '#30a46c' }, blue: { name: tr('colorNames').blue, c: '#3e8ed0' }, purple: { name: tr('colorNames').purple, c: '#8e4ec6' }
 };
 const COLOR_KEYS = Object.keys(TASK_COLORS);
 let sel = null;         // { col, i } – per Tastatur ausgewählte Zeile
@@ -1145,9 +1377,9 @@ function renderSelKeys() {
   dismissBoardTip();   // wer auswählt, hat es verstanden
   const k = (key, what) => `<kbd>${key}</kbd>${what}`;
   box.innerHTML = [
-    sel.col === 'now' && k('E', 'erledigen'),
-    sel.col === 'now' && sel.i > 0 && k('F', 'Fokus'),
-    k('⇧ + Pfeil', 'verschieben'), k('1–6', 'Farbe'), k('Enter', 'Menü'), k('Entf', 'löschen')
+    sel.col === 'now' && k('E', tr('kDone')),
+    sel.col === 'now' && sel.i > 0 && k('F', tr('kFocus')),
+    k(tr('kArrow'), tr('kMove')), k('1–6', tr('kColor')), k('Enter', tr('kMenu')), k(tr('kDel'), tr('kDelete'))
   ].filter(Boolean).join(' · ');
 }
 // Einmaliger Tipp beim ersten Öffnen des Boards (nicht auf Touch)
@@ -1159,7 +1391,7 @@ $('boardTipOk').onclick = dismissBoardTip;
 function renderCol(col) {
   const n = state[col].length;
   $('num-' + col).textContent = n;
-  $('unit-' + col).textContent = col === 'now' ? `/ ${MAX_NOW}` : (n === 1 ? 'Aufgabe' : 'Aufgaben');
+  $('unit-' + col).textContent = col === 'now' ? `/ ${MAX_NOW}` : (n === 1 ? tr('task1') : tr('tasksN'));
   if (!(col === 'now' && warnTimer)) { $('sub-' + col).textContent = ''; $('sub-' + col).classList.remove('warn'); }
   $('info-' + col).dataset.tip = COL[col].sub;
 
@@ -1179,16 +1411,16 @@ function renderCol(col) {
     row.appendChild(span);
     if (col === 'now' && i === 0 && !state.doneText) {
       row.classList.add('focus');
-      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'FOKUS';
-      tag.title = 'Steht auf der Startseite';
+      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = tr('focusTag');
+      tag.title = tr('focusTagTitle');
       span.append(' ', tag);
     }
     const live = focusRunning(text);        // Fokus-Timer läuft gerade für diese Aufgabe
     const dur = durText(spentNow(text), live);   // bisherige Fokuszeit, klein vor dem ⋯
-    if (dur) { const d = document.createElement('span'); d.className = 'dur'; d.textContent = dur; d.title = 'Fokuszeit bisher'; row.appendChild(d); }
+    if (dur) { const d = document.createElement('span'); d.className = 'dur'; d.textContent = dur; d.title = tr('durSoFar'); row.appendChild(d); }
     if (live) row.dataset.live = '';
     const more = document.createElement('button'); more.type = 'button'; more.className = 'more';
-    more.title = 'Aktionen'; more.setAttribute('aria-label', 'Aktionen für „' + text + '“'); more.setAttribute('aria-haspopup', 'menu');
+    more.title = tr('actions'); more.setAttribute('aria-label', tr('actionsFor', text)); more.setAttribute('aria-haspopup', 'menu');
     more.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
     more.onclick = e => { e.stopPropagation(); openMenu(col, i, more); };
     row.appendChild(more);
@@ -1217,26 +1449,26 @@ function openMenu(col, i, anchor, x, y) {
     m.appendChild(b);
   };
   const isFocus = col === 'now' && i === 0 && !state.doneText;
-  if (col === 'now') item('✓ Erledigt', touch ? '' : 'E', () => completeAt(i));
-  if (col === 'now' && !isFocus) item('Als Fokus setzen', touch ? '' : 'F', () => setFocus(i));
+  if (col === 'now') item(tr('mDone'), touch ? '' : 'E', () => completeAt(i));
+  if (col === 'now' && !isFocus) item(tr('mSetFocus'), touch ? '' : 'F', () => setFocus(i));
   if (col === 'now') m.appendChild(document.createElement('hr'));
-  COLS.filter(c => c !== col).forEach(c => item('Nach ' + COL[c].name + ' verschieben', '', () => moveTo(col, i, c)));
+  COLS.filter(c => c !== col).forEach(c => item(tr('mMoveTo', COL[c].name), '', () => moveTo(col, i, c)));
   m.appendChild(document.createElement('hr'));
-  const lbl = document.createElement('div'); lbl.className = 'mlabel'; lbl.textContent = 'Farbe'; m.appendChild(lbl);
+  const lbl = document.createElement('div'); lbl.className = 'mlabel'; lbl.textContent = tr('mColor'); m.appendChild(lbl);
   const sw = document.createElement('div'); sw.className = 'swatches';
   const cur = state.colors[text];
   const swatch = (key, title) => {
-    const b = document.createElement('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', 'Farbe: ' + title);
+    const b = document.createElement('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', tr('mColorAria', title));
     if (key) b.style.background = TASK_COLORS[key].c; else { b.className = 'none'; b.textContent = '×'; }
     if ((cur || null) === key) b.classList.add('on');
     b.onclick = () => { closeMenu(); setColor(text, key); };
     sw.appendChild(b);
   };
   COLOR_KEYS.forEach((k, n) => swatch(k, TASK_COLORS[k].name + (touch ? '' : ` (${n + 1})`)));
-  swatch(null, 'Keine Farbe' + (touch ? '' : ' (0)'));
+  swatch(null, tr('mNoColor') + (touch ? '' : ' (0)'));
   m.appendChild(sw);
   m.appendChild(document.createElement('hr'));
-  item('Löschen', touch ? '' : 'Entf', () => deleteAt(col, i), 'danger');
+  item(tr('mDelete'), touch ? '' : tr('kDel'), () => deleteAt(col, i), 'danger');
 
   m.hidden = false;
   if (anchor) { anchor.setAttribute('aria-expanded', 'true'); const r = anchor.getBoundingClientRect(); x = r.right; y = r.bottom + 6; }
@@ -1266,7 +1498,7 @@ function setColor(text, key) {
   save(); render();
 }
 function deleteAt(col, i) {
-  undoable(`„${state[col][i]}“ gelöscht`);
+  undoable(tr('deleted', state[col][i]));
   state[col].splice(i, 1); save(); render();
 }
 
@@ -1277,14 +1509,14 @@ function warn(msg) {
 }
 function canAdd(to, from) { return !(to === 'now' && from !== 'now' && state.now.length >= MAX_NOW); }
 function moveTo(from, i, to, at) {
-  if (!canAdd(to, from)) { warn('„Jetzt“ ist voll – erst eine erledigen oder verschieben.'); return false; }
+  if (!canAdd(to, from)) { warn(tr('full')); return false; }
   const [item] = state[from].splice(i, 1);
   state[to].splice(at ?? state[to].length, 0, item);
   save(); render(); return true;
 }
 function completeAt(i) {
   if (i === 0 && !state.doneText) { finishTask(); return; }   // Fokus erledigt → Startseite hält inne
-  undoable(`„${state.now[i]}“ erledigt`);
+  undoable(tr('toastDone', state.now[i]));
   logDone(state.now[i]); state.now.splice(i, 1); save(); render();
 }
 function setFocus(i) {
@@ -1364,7 +1596,7 @@ function endDrag(drop) {
       if (d.col === 'now' && (d.i === 0 || d.at === 0)) state.doneText = null;
       save(); render();
     } else moveTo(d.col, d.i, d.to, d.at);
-  } else if (drop && d.reject) warn('„Jetzt“ ist voll – erst eine erledigen oder verschieben.');
+  } else if (drop && d.reject) warn(tr('full'));
   else renderBoard();
 }
 addEventListener('pointermove', e => {
@@ -1386,8 +1618,8 @@ $('boardAdd').onclick = () => { close('boardOv'); openAdd(); };
 if (touch) {   // auf Touch keine Tastenkürzel – dafür erklären, wie man verschiebt
   $('keysInfo').textContent = 'i';
   $('keysInfo').classList.add('touchHelp');   // Tooltip öffnet weiter nach oben
-  $('keysInfo').setAttribute('aria-label', 'Hilfe');
-  $('keysInfo').dataset.tip = 'Aufgabe kurz gedrückt halten und ziehen, um sie zu verschieben.\n⋯ zeigt alle Aktionen: Erledigt, Verschieben, Farbe, Löschen.';
+  $('keysInfo').setAttribute('aria-label', tr('help'));
+  $('keysInfo').dataset.tip = tr('touchTip');
 }
 $('boardOv').addEventListener('mousedown', e => { if (sel && !e.target.closest('.info, #rowMenu, #selKeys')) { sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel'); renderSelKeys(); } });
 
@@ -1444,7 +1676,7 @@ function checkNewDay() {
   if (state.lastDay === d) return;
   const isNewDay = state.lastDay !== null;
   state.lastDay = d; save();
-  if (isNewDay && state.backlog.length) openBoard('Neuer Tag. Was bleibt, was kann weg, was kommt später?');
+  if (isNewDay && state.backlog.length) openBoard(tr('newDay'));
 }
 
 /* ---------- Overlays ---------- */
@@ -1475,8 +1707,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-const ADD_HINT = 'Ist „Jetzt“ leer, wird die neue Aufgabe dein Fokus und der Timer startet – sonst landet sie in „Demnächst“.\n'
-  + (matchMedia('(pointer: coarse)').matches ? '„+ Weitere“ fügt hinzu und lässt das Feld offen für die nächste.' : 'Enter = hinzufügen, Shift+Enter = noch eine, Esc = schließen.');
+const ADD_HINT = tr('addHint') + '\n' + (matchMedia('(pointer: coarse)').matches ? tr('addHintTouch') : tr('addHintKeys'));
 $('addInfo').dataset.tip = ADD_HINT;
 function openAdd(first) {
   const inp = $('addInput');
@@ -1492,15 +1723,15 @@ $('add').onclick = () => openAdd();
 function submitAdd(v, more) {
   // Gleiche Aufgabe nicht doppelt anlegen
   const dup = COLS.find(c => state[c].includes(v));
-  if (dup) { $('addHint').textContent = `„${v}“ steht schon in „${COL[dup].name}“.`; $('addInput').focus(); return; }
+  if (dup) { $('addHint').textContent = tr('dup', v, COL[dup].name); $('addInput').focus(); return; }
   if (more) {
     const toFocus = addTask(v);
     $('addInput').value = ''; suggHi = -1; renderSugg(); $('addInput').focus();
-    $('addHint').textContent = toFocus ? `✓ „${v}“ ist jetzt dein Fokus.` : `✓ „${v}“ in „Demnächst“ notiert.`;
+    $('addHint').textContent = toFocus ? tr('addedFocus', v) : tr('addedBacklog', v);
     return;
   }
   const toFocus = !state.now.length;
-  if (!toFocus) undoable(`„${v}“ in „Demnächst“ notiert`);
+  if (!toFocus) undoable(tr('notedBacklog', v));
   addTask(v);
   close('addOv');
   if (toFocus) {
@@ -1524,7 +1755,7 @@ $('settingsBtn').onclick = () => open('setOv');
 $('done').onclick = finishTask;   // danach rückt die nächste in Current in den Fokus
 $('clearAll').onclick = () => {
   if (!state.backlog.length) return;
-  undoable(`Demnächst geleert (${state.backlog.length})`);
+  undoable(tr('cleared', state.backlog.length));
   state.backlog = []; save(); render();
 };
 
@@ -1548,7 +1779,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 let swReg = null, wantReload = false, shownAt = Date.now();
 function swVersion() {
   const c = navigator.serviceWorker?.controller;
-  if (!c) { $('appVer').textContent = 'lokal'; return; }
+  if (!c) { $('appVer').textContent = tr('local'); return; }
   const ch = new MessageChannel();
   ch.port1.onmessage = e => { $('appVer').textContent = String(e.data); };
   c.postMessage('version', [ch.port2]);
@@ -1570,11 +1801,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 $('updReload').onclick = () => location.reload();
 $('updBtn').onclick = async () => {
-  if (!swReg) { $('updMsg').textContent = 'Nur in der Online-Version.'; return; }
-  $('updMsg').textContent = 'Suche …';
-  try { await swReg.update(); } catch { $('updMsg').textContent = 'Keine Verbindung.'; return; }
-  if (swReg.installing || swReg.waiting) { wantReload = true; $('updMsg').textContent = 'Neue Version wird geladen …'; }
-  else $('updMsg').textContent = 'Du hast die neueste Version.';
+  if (!swReg) { $('updMsg').textContent = tr('onlineOnly'); return; }
+  $('updMsg').textContent = tr('searching');
+  try { await swReg.update(); } catch { $('updMsg').textContent = tr('noConn'); return; }
+  if (swReg.installing || swReg.waiting) { wantReload = true; $('updMsg').textContent = tr('loadingNew'); }
+  else $('updMsg').textContent = tr('latest');
 };
 $('settingsBtn').addEventListener('click', () => { $('updMsg').textContent = ''; swVersion(); applyNotifySetting(); });
 
