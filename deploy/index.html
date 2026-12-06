@@ -14,6 +14,15 @@
 <meta name="apple-mobile-web-app-title" content="Jetzt">
 <title>Jetzt</title>
 <style>
+  /* Eigene Schriften (SIL Open Font License, siehe fonts/LICENSE.md) – liegen in der App, laden offline, nichts von Google */
+  @font-face { font-family: "Fraunces"; src: url(fonts/fraunces.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
+  @font-face { font-family: "Instrument Serif"; src: url(fonts/instrument-serif.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Instrument Serif"; src: url(fonts/instrument-serif-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: "Space Grotesk"; src: url(fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "Syne"; src: url(fonts/syne.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+  @font-face { font-family: "Space Mono"; src: url(fonts/space-mono.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Space Mono"; src: url(fonts/space-mono-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Basteleur"; src: url(fonts/basteleur-bold.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
   :root { --bg: #1f2a30; --fg: #f3f1ea; --muted: rgba(243,241,234,.55); --line: rgba(243,241,234,.18); --card: rgba(0,0,0,.18); }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
@@ -44,13 +53,14 @@
   #task { font-size: calc(clamp(48px, 9vw, 128px) * var(--ts, 1)); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
   #task:focus-visible:not([contenteditable=true]) { outline: 2px solid var(--fg); outline-offset: 10px; border-radius: 6px; }
   .panel:focus { outline: none; }
+  #task { font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
   #task.empty { color: var(--muted); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(26px, 3.2vw, 38px); }
   /* Während die Fokuszeit läuft, treten Knöpfe und Zahnrad zurück (bei Hover/Tastatur wieder voll da) */
   #actions, #settingsBtn { transition: opacity .4s; }
   body.focusing :is(#actions, #settingsBtn) { opacity: .28; }
   body.focusing :is(#actions, #settingsBtn):is(:hover, :focus-within) { opacity: 1; }
   #done { font-size: 14px; border-radius: 999px; }
-  #done::before { content: "✓ "; }
+  #done::before { content: "✓"; font-weight: 700; }
   #next { padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); }
   #next:hover { color: var(--fg); border-color: var(--fg); }
   /* Aufgabe direkt bearbeiten */
@@ -75,9 +85,11 @@
   #add:hover, #addGo:hover { opacity: .9; }
   #addGo { font-weight: 600; background: var(--fg); color: var(--bg); border-color: transparent; }
   #add svg { width: 16px; height: 16px; }
-  /* Erledigt und Board: zurückhaltend, nur Umriss */
-  #done, #actions .pill#boardBtn { padding: 10px 18px; background: none; border: 1px solid var(--line); color: var(--fg); }
-  :is(#done, #boardBtn):hover { border-color: var(--fg); }
+  /* Erledigt und Board: gefüllte, leicht getönte Fläche mit Symbol – klar als Knopf erkennbar */
+  #done, #actions .pill#boardBtn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; background: color-mix(in srgb, var(--fg) 9%, transparent); border: 1px solid transparent; color: var(--fg); }
+  :is(#done, #boardBtn):hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
+  #boardBtn::before { content: ""; flex: none; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='4' height='14' rx='1'/%3E%3Crect x='6' y='1' width='4' height='10' rx='1'/%3E%3Crect x='11' y='1' width='4' height='7' rx='1'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='4' height='14' rx='1'/%3E%3Crect x='6' y='1' width='4' height='10' rx='1'/%3E%3Crect x='11' y='1' width='4' height='7' rx='1'/%3E%3C/svg%3E") center / contain no-repeat; }
   /* + steht direkt rechts neben der Aufgabe */
   #taskRow { display: inline-flex; align-items: center; gap: 16px; max-width: 100%; text-align: inherit; }
   #taskRow #task { min-width: 0; }
@@ -108,7 +120,7 @@
   #setOv .panel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .panel h2 { margin: 0 0 4px; font-size: 18px; font-weight: 500; }
   .phead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-  .phead h2 { margin: 0; }
+  .phead h2 { margin: 0; font-family: var(--tf, inherit); }
   /* Info-Text neben dem Fenstertitel bleibt innerhalb des Fensters */
   .phead { position: relative; }
   .phead .info { position: static; }
@@ -132,7 +144,7 @@
   .bhr .round { width: 30px; height: 30px; }
   .bhr .round svg { width: 15px; height: 15px; }
   @media (pointer: coarse) { .bhr :is(.round, .xbtn) { width: 38px; height: 38px; } }
-  .bhead h2 { text-align: center; font-size: 20px; font-weight: 600; margin: 0; }
+  .bhead h2 { text-align: center; font-size: 20px; font-weight: 600; margin: 0; font-family: var(--tf, inherit); }
   .round { width: 44px; height: 44px; border-radius: 50%; background: var(--tint); border: 1px solid var(--line); display: grid; place-items: center; }
   .round:hover { background: var(--tint2); }
   .round svg { width: 20px; height: 20px; }
@@ -288,8 +300,10 @@
   body[data-style=papier] :is(.pill, #done, #boardBtn, #add, #addGo, #next, #undoBtn, #upd button, #boardTip button, .histBtn, .xbtn, .round, .tround, .more) { border-radius: 6px; }
   body[data-style=papier] :is(.pill, #done, #next):not(#add, #addGo) { background: var(--surface); color: var(--fg); border: 1px solid var(--line); font-weight: 500; }
   body[data-style=papier] :is(.pill, #done, #next):not(#add, #addGo):hover { border-color: var(--lineh); }
+  body[data-style=papier] #actions :is(#done, #boardBtn) { background: color-mix(in srgb, var(--fg) 7%, var(--surface)); border-color: transparent; }
+  body[data-style=papier] #actions :is(#done, #boardBtn):hover { background: color-mix(in srgb, var(--fg) 12%, var(--surface)); }
   body[data-style=papier] :is(#add, #addGo) { background: var(--fg); color: var(--bg); border: 1px solid var(--fg); font-weight: 500; }
-  body[data-style=papier] #task { font-weight: 400; letter-spacing: -.035em; }
+  body[data-style=papier] #task { letter-spacing: -.035em; }
   body[data-style=papier] #timer { border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
   body[data-style=papier] #tTime { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-size: 16px; }
   body[data-style=papier] .overlay { background: var(--scrim); }
@@ -325,8 +339,8 @@
   body[data-style=kiosk] #addGo { background: var(--accent2); color: var(--accent2-fg); border: 1px solid transparent; }
   body[data-style=kiosk] #add svg { display: none; }
   body[data-style=kiosk] #add::before { content: "➕"; }
-  body[data-style=kiosk] #boardBtn::before { content: "🗂️"; margin-right: 6px; }
-  body[data-style=kiosk] #done::before { content: "✅"; margin-right: 6px; }
+  body[data-style=kiosk] #boardBtn::before { content: "🗂️"; width: auto; height: auto; background: none; -webkit-mask: none; mask: none; }
+  body[data-style=kiosk] #done::before { content: "✅"; font-weight: 400; }
   body[data-style=kiosk] #timer { border-radius: 6px; background: var(--kbtn); }
   body[data-style=kiosk] .panel { border-radius: 6px; border: 1px solid #cfcfcf; box-shadow: 0 12px 32px rgba(0,0,0,.12); }
   body[data-style=kiosk] :is(#boardOv, #setOv, #addOv, #histOv) .panel { border-radius: 6px; }
@@ -345,10 +359,10 @@
 
   /* ===== Theme „Glut“: Verlauf Orange-Rot → fast Schwarz, schwarze Karten, Mono in Großbuchstaben, umrandete Knöpfe ===== */
   body[data-style=glut] { background: linear-gradient(180deg, #c8401a 0%, #9e2a10 45%, #2a0603 100%) fixed; }
-  body[data-style=glut] :is(#taskLabel, #tMode, #tTime, .statLabel, .secT, .pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn, .tag) { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
+  body[data-style=glut] :is(#taskLabel, #tMode, #tTime, .statLabel, .secT, .pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn, .tag) { font-family: "Space Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
   body[data-style=glut] :is(.pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn) { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; font-weight: 500; }
-  body[data-style=glut] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo) { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.85); border-radius: 999px; }
-  body[data-style=glut] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo):hover { background: rgba(255,255,255,.12); }
+  body[data-style=glut] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo) { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; }
+  body[data-style=glut] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo):hover { background: rgba(255,255,255,.24); }
   body[data-style=glut] :is(#add, #addGo) { background: #fff; color: #000; border: 1px solid #fff; border-radius: 999px; }
   body[data-style=glut] .overlay { background: rgba(20,2,0,.55); }
   body[data-style=glut] .panel { --accent2: #ffffff; --accent2-fg: #000000; }
@@ -356,7 +370,8 @@
   body[data-style=glut] :is(.col, .group, .card, .seg, #rowMenu, #toast, #boardTip, .info::after) { border-radius: 4px; }
 
   /* ===== Theme „Taktik“: tiefschwarz, Khaki/Oliv, Mono, eckig, Sucher-Ecken am Bildschirm und an Fenstern ===== */
-  body[data-style=taktik] :is(#taskLabel, #tMode, #tTime, .statLabel, .secT, .pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn, .tag, .seg button) { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
+  body[data-style=taktik] :is(#taskLabel, #tMode, #tTime, .statLabel, .secT, .pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn, .tag, .seg button) { font-family: "Space Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
+  body[data-style=taktik] #task { text-transform: uppercase; letter-spacing: .01em; }
   body[data-style=taktik] :is(.pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn) { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 500; }
   body[data-style=taktik] :is(.pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn, #upd button, #boardTip button, .histBtn, .xbtn, .round, .tround, .more, .seg, .seg button, #timer,
     .col, .group, .card, #rowMenu, #toast, #boardTip, #addSugg, .themeTile .sw, .info::after, .panel input[type=text], .num input) { border-radius: 2px; }
@@ -382,6 +397,30 @@
       linear-gradient(#c8bf8a, #c8bf8a) 100% 100% / 16px 1.5px no-repeat,
       linear-gradient(#c8bf8a, #c8bf8a) 100% 100% / 1.5px 16px no-repeat, #0a0a0a; }
 
+  /* ===== Theme „Atelier“: Ultramarin mit Raster, weiße Sprechblasen-Fenster, Mintgrün ===== */
+  body[data-style=atelier] { background:
+    linear-gradient(rgba(255,255,255,.13) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(255,255,255,.13) 1px, transparent 1px) 0 0 / 56px 56px, #0a1eaa; background-attachment: fixed; }
+  body[data-style=atelier] .panel { --bg: #ffffff; --panel: #ffffff; --fg: #0a1240; --muted: #4b5488; --line: rgba(10,30,170,.14);
+    --card: #f1f3ff; --tint: #f1f3ff; --tint2: #e2e6ff; --danger: #c8321e; border: none; box-shadow: 0 18px 50px rgba(0,8,80,.35); }
+  body[data-style=atelier] .panel, body[data-style=atelier] :is(#boardOv, #setOv, #addOv, #histOv) .panel { border-radius: 28px; }
+  body[data-style=atelier] .overlay { background: rgba(0,6,60,.45); }
+  body[data-style=atelier] #task { letter-spacing: -.03em; }
+  body[data-style=atelier] :is(#taskLabel, #tMode, .statLabel, .secT) { letter-spacing: .14em; }
+
+  /* ===== Board: jede Spalte mit eigenem Symbol und Gewicht – Jetzt hervorgehoben, Später zurückgenommen ===== */
+  .col .statLabel > span:first-child::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 7px; vertical-align: -1px;
+    background: currentColor; -webkit-mask: var(--ci) center / contain no-repeat; mask: var(--ci) center / contain no-repeat; }
+  .col[data-col=now] { --ci: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%278%27%20r%3D%276.3%27%2F%3E%3Ccircle%20cx%3D%278%27%20cy%3D%278%27%20r%3D%272.6%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E"); background: color-mix(in srgb, var(--accent2) 8%, transparent); }
+  .col[data-col=now] .statLabel { color: var(--fg); }
+  .col[data-col=backlog] { --ci: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2%208h11M9%204l4%204-4%204%27%2F%3E%3C%2Fsvg%3E"); }
+  .col[data-col=later] { --ci: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M13.5%2010.2A6%206%200%200%201%205.8%202.5a6%206%200%201%200%207.7%207.7z%27%2F%3E%3C%2Fsvg%3E"); }
+  .col[data-col=later] .rowi { color: var(--muted); }
+  body[data-style=kiosk] .col .statLabel > span:first-child::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; vertical-align: 0; }
+  body[data-style=kiosk] .col[data-col=now] .statLabel > span:first-child::before { content: "🎯"; }
+  body[data-style=kiosk] .col[data-col=backlog] .statLabel > span:first-child::before { content: "⏭️"; }
+  body[data-style=kiosk] .col[data-col=later] .statLabel > span:first-child::before { content: "💤"; }
+
   /* ===== Wallpaper: abstrakte Muster in den Farben des Themes, als Ebene hinter allem ===== */
   body { --wpc: color-mix(in srgb, var(--accent2) 26%, transparent); --wpf: color-mix(in srgb, var(--fg) 14%, transparent); }
   body[data-wp]::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
@@ -395,9 +434,10 @@
   body[data-wp=wellen]::before, .wpp[data-wp=wellen] { background: var(--wpc);
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 560C240 480 480 640 720 560S1200 480 1440 560V900H0Z' fill-opacity='.5'/%3E%3Cpath d='M0 700C300 640 520 780 820 700S1240 640 1440 700V900H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 560C240 480 480 640 720 560S1200 480 1440 560V900H0Z' fill-opacity='.5'/%3E%3Cpath d='M0 700C300 640 520 780 820 700S1240 640 1440 700V900H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
   body[data-wp=punkte]::before, .wpp[data-wp=punkte] { background: radial-gradient(var(--wpf) 1.2px, transparent 1.7px) 0 0 / 22px 22px; }
-  body[data-wp=formen]::before, .wpp[data-wp=formen] { background:
-    radial-gradient(circle at 86% 14%, var(--wpc) 0 24%, transparent 24.3%),
-    radial-gradient(circle at 6% 96%, var(--wpf) 0 34%, transparent 34.3%); }
+  body[data-wp=ringe]::before, .wpp[data-wp=ringe] { background: repeating-radial-gradient(circle at 88% 12%, transparent 0 21px, var(--wpc) 21px 22.5px); }
+  body[data-wp=halbton]::before, .wpp[data-wp=halbton] { background: radial-gradient(var(--wpc) 2.4px, transparent 2.9px) 0 0 / 12px 12px;
+    -webkit-mask: linear-gradient(135deg, #000, transparent 65%); mask: linear-gradient(135deg, #000, transparent 65%); }
+  body[data-wp=kreuze]::before, .wpp[data-wp=kreuze] { background: var(--wpf); -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2728%27%20height%3D%2728%27%3E%3Cpath%20d%3D%27M14%2010v8M10%2014h8%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fsvg%3E") 0 0 / 28px 28px; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2728%27%20height%3D%2728%27%3E%3Cpath%20d%3D%27M14%2010v8M10%2014h8%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fsvg%3E") 0 0 / 28px 28px; }
   body[data-style=papier] .panel { --pbg: var(--panel); background-color: var(--pbg); border: 1.5px solid var(--outline); border-radius: 4px; box-shadow: 6px 6px 0 var(--hard); }
   body[data-style=papier] :is(#boardOv, #setOv) .panel { --pbg: var(--bg); }
   body[data-style=papier] :is(#boardOv, #setOv, #addOv, #histOv) .panel { border-radius: 4px; }
@@ -683,17 +723,24 @@ function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 }
 const FONTS = {
+  'Theme':    null,                                       // nimmt die Schrift des Themes
   'Standard': '"Segoe UI", system-ui, -apple-system, sans-serif',
   'Schmal':   'Bahnschrift, "Arial Narrow", sans-serif',
   'Serif':    'Georgia, "Times New Roman", serif',
   'Elegant':  '"Palatino Linotype", Palatino, serif',
-  'Mono':     'Consolas, "Courier New", monospace'
+  'Mono':     'Consolas, "Courier New", monospace',
+  'Grotesk':  '"Space Grotesk", "Segoe UI", sans-serif',
+  'Fraunces': 'Fraunces, Georgia, serif',
+  'Instrument': '"Instrument Serif", Georgia, serif',
+  'Syne':     'Syne, "Segoe UI", sans-serif',
+  'Basteleur': 'Basteleur, Georgia, serif'
 };
+const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grotesk: 600 };   // Stärke der Aufgabe je Schrift
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Papier – hell oder dunkel, je nach Systemeinstellung
 const defaultTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'papierDunkel' : 'papier';
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Standard', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, lang: null, tour: isNew ? 0 : 3 }, saved);
-if (isNew) state.v = 2;
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, lang: null, tour: isNew ? 0 : 3 }, saved);
+if (isNew) state.v = 3;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
 // ältere Version hatte nur eine einzelne aktuelle Aufgabe 'current'
@@ -701,6 +748,8 @@ if (state.current && !state.now.includes(state.current)) state.now.unshift(state
 delete state.current;
 // Version 2: anksbanks wird Standard – auch für bereits gespeicherte Daten einmalig umstellen
 if ((state.v || 0) < 2) { state.theme = 'anksbanks'; state.v = 2; }
+// Version 3: Schrift „Theme“ wird Standard – wer noch die alte Standardschrift hatte, bekommt einmalig die Theme-Schrift
+if ((state.v || 0) < 3) { if (state.font === 'Standard') state.font = 'Theme'; state.v = 3; }
 state.timer = Object.assign({ mode: 'focus', running: false, endsAt: 0, left: null, task: null }, state.timer);
 function save() {
   // Farben gehören zum Aufgabentext – verwaiste Einträge aufräumen
@@ -731,13 +780,13 @@ const I18N = {
     histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Demnächst“.',
     appearance: 'Aussehen', theme: 'Theme', highlight: 'Highlight-Farbe', hlInfoAria: 'Info zur Highlight-Farbe',
     hlTip: 'Färbt die kleinen Akzente: Timer-Knopf, Fortschrittslinie, FOKUS-Plakette, ausgewählte Zeile, Schalter und Regler. Nur bei Papier und Kiosk.',
-    wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', formen: 'Formen' },
+    wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze' },
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
-    fontNames: { Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
-    themeNames: { papier: 'Papier', papierDunkel: 'Papier dunkel', kiosk: 'Kiosk', glut: 'Glut', taktik: 'Taktik', standard: 'Standard' },
+    fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
+    themeNames: { papier: 'Papier', papierDunkel: 'Papier dunkel', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard' },
     kioskNames: { gruen: 'Neongrün', orange: 'Orange', lila: 'Lila', pink: 'Pink', blau: 'Blau' },
     hlNames: { none: 'Keine', flieder: 'Flieder', dunkelrot: 'Dunkelrot', hellgelb: 'Hellgelb', salbei: 'Salbei', blau: 'Blau' },
     colorNames: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', blue: 'Blau', purple: 'Lila' },
@@ -789,13 +838,13 @@ const I18N = {
     histTip: 'Completed tasks end up here (the last 300).\nThe minutes show how long the focus timer ran for the task.\n↺ brings a task back – if “Now” is empty it becomes your focus, otherwise it goes to “Next”.',
     appearance: 'Appearance', theme: 'Theme', highlight: 'Highlight color', hlInfoAria: 'About the highlight color',
     hlTip: 'Colors the small accents: timer button, progress line, FOCUS badge, selected row, switches and slider. Paper and Kiosk themes only.',
-    wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', formen: 'Shapes' },
+    wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses' },
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself.',
     timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
-    fontNames: { Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
-    themeNames: { papier: 'Paper', papierDunkel: 'Paper dark', kiosk: 'Kiosk', glut: 'Ember', taktik: 'Tactical', standard: 'Slate' },
+    fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
+    themeNames: { papier: 'Paper', papierDunkel: 'Paper dark', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate' },
     kioskNames: { gruen: 'Neon green', orange: 'Orange', lila: 'Purple', pink: 'Pink', blau: 'Blue' },
     hlNames: { none: 'None', flieder: 'Lilac', dunkelrot: 'Dark red', hellgelb: 'Light yellow', salbei: 'Sage', blau: 'Blue' },
     colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' },
@@ -871,23 +920,26 @@ function mkTheme(name, t) {
       '--accent': t.accent || t.tint2, '--accent-fg': t.accentFg || t.fg,
       '--accent2': t.accent2 || t.tint2, '--accent2-fg': t.accent2Fg || t.fg, '--danger': t.danger || '#e0705c'
     },
-    accent: !!t.accent, style: t.style || ''
+    accent: !!t.accent, style: t.style || '', display: t.display || null
   };
 }
 const THEMES = {
   // Papier (hell/dunkel): Off-White bzw. fast Schwarz, Haarlinien, kleine Ecken, keine Akzentfarben
-  papier: mkTheme('Papier', { style: 'papier', bg: '#fafaf9', fg: '#0a0a0a', muted: '#6b6b6b', line: '#e5e5e5', panel: '#ffffff', tint: '#ffffff', tint2: '#f2f2f0',
+  papier: mkTheme('Papier', { style: 'papier', display: 'Grotesk', bg: '#fafaf9', fg: '#0a0a0a', muted: '#6b6b6b', line: '#e5e5e5', panel: '#ffffff', tint: '#ffffff', tint2: '#f2f2f0',
     accent: '#0a0a0a', accentFg: '#fafaf9', accent2: '#0a0a0a', accent2Fg: '#fafaf9', danger: '#b42318' }),
-  papierDunkel: mkTheme('Papier dunkel', { style: 'papier', bg: '#0a0a0a', fg: '#fafaf9', muted: '#a1a1a1', line: '#262626', panel: '#141414', tint: '#141414', tint2: '#1f1f1f',
+  papierDunkel: mkTheme('Papier dunkel', { style: 'papier', display: 'Grotesk', bg: '#0a0a0a', fg: '#fafaf9', muted: '#a1a1a1', line: '#262626', panel: '#141414', tint: '#141414', tint2: '#1f1f1f',
     accent: '#fafaf9', accentFg: '#0a0a0a', accent2: '#fafaf9', accent2Fg: '#0a0a0a', danger: '#f97066' }),
   // Kiosk: hellgrau wie ein alter Desktop, graue Knöpfe mit Emoji, eine knallige Akzentfarbe (wählbar)
-  kiosk: mkTheme('Kiosk', { style: 'kiosk', bg: '#f1f1f1', fg: '#111111', muted: '#5e5e5e', line: '#d9d9d9', panel: '#f7f7f7', tint: '#ffffff', tint2: '#e3e3e3',
+  kiosk: mkTheme('Kiosk', { style: 'kiosk', display: 'Instrument', bg: '#f1f1f1', fg: '#111111', muted: '#5e5e5e', line: '#d9d9d9', panel: '#f7f7f7', tint: '#ffffff', tint2: '#e3e3e3',
     accent: '#e3e3e3', accentFg: '#111111', accent2: '#55f23e', accent2Fg: '#111111', danger: '#c8321e' }),
+  // Atelier: Ultramarin mit feinem Raster, weiße Sprechblasen-Fenster, Mintgrün als Akzent, ausdrucksstarke Serifenschrift
+  atelier: mkTheme('Atelier', { style: 'atelier', display: 'Fraunces', bg: '#0a1eaa', fg: '#ffffff', muted: 'rgba(255,255,255,.8)', line: 'rgba(255,255,255,.25)', panel: '#ffffff',
+    tint: 'rgba(255,255,255,.1)', tint2: 'rgba(255,255,255,.2)', accent: '#5ff48f', accentFg: '#0a1240', accent2: '#5ff48f', accent2Fg: '#0a1240', danger: '#ffd0c2' }),
   // Glut: Verlauf von Orange-Rot zu fast Schwarz, weiße Schrift, schwarze Karten
-  glut: mkTheme('Glut', { style: 'glut', bg: '#9e2a10', fg: '#ffffff', muted: 'rgba(255,255,255,.78)', line: 'rgba(255,255,255,.28)', panel: '#000000',
+  glut: mkTheme('Glut', { style: 'glut', display: 'Instrument', bg: '#9e2a10', fg: '#ffffff', muted: 'rgba(255,255,255,.78)', line: 'rgba(255,255,255,.28)', panel: '#000000',
     tint: 'rgba(0,0,0,.28)', tint2: 'rgba(255,255,255,.16)', accent: '#ffffff', accentFg: '#000000', accent2: '#000000', accent2Fg: '#ffffff', danger: '#ffb59e' }),
   // Taktik: tiefschwarz, Khaki und Oliv, eckig, Sucher-Ecken
-  taktik: mkTheme('Taktik', { style: 'taktik', bg: '#000000', fg: '#f2f2ee', muted: '#a3a39a', line: '#2e2e2a', panel: '#0a0a0a', tint: '#111110', tint2: '#1c1c19',
+  taktik: mkTheme('Taktik', { style: 'taktik', display: 'Syne', bg: '#000000', fg: '#f2f2ee', muted: '#a3a39a', line: '#2e2e2a', panel: '#0a0a0a', tint: '#111110', tint2: '#1c1c19',
     accent: '#c8bf8a', accentFg: '#0a0a0a', accent2: '#8a8650', accent2Fg: '#0a0a0a', danger: '#e5484d' }),
   anksbanks: mkTheme('anksbanks', { bg: '#c7ebe1', fg: '#3b3550', muted: 'rgba(59,53,80,.78)', line: 'rgba(59,53,80,.14)', panel: '#e3f5ef',
     tint: 'rgba(255,255,255,.55)', tint2: '#ffffff', accent: '#e1e65a', accentFg: '#3b3550', accent2: '#cbb6ee', accent2Fg: '#3b3550', danger: '#c4513e' }),
@@ -923,9 +975,11 @@ function applyTheme() {
   renderThemes();
   renderHighlights();
   renderWallpapers();
+  if (typeof FONT_W !== 'undefined' && document.querySelector('#fonts button')) applyFont(state.font);
 }
 // Wallpaper: Keins oder eines der Muster (reines CSS, Farben kommen vom Theme)
-const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'formen'];
+const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'ringe', 'halbton', 'kreuze'];
+if (state.wallpaper === 'formen') state.wallpaper = 'ringe';   // „Formen“ gibt es nicht mehr
 function renderWallpapers() {
   const wp = WALLPAPERS.includes(state.wallpaper) ? state.wallpaper : null, box = $('wps');
   if (wp) document.body.dataset.wp = wp; else delete document.body.dataset.wp;
@@ -987,13 +1041,18 @@ function renderThemes() {
 
 /* ---------- Schrift ---------- */
 function applyFont(name) {
-  if (!FONTS[name]) name = 'Standard';
-  document.body.style.fontFamily = FONTS[name];
-  document.querySelectorAll('#fonts button').forEach(el => el.classList.toggle('active', el.dataset.f === name));
+  if (!(name in FONTS)) name = 'Theme';
+  const key = name === 'Theme' ? (THEMES[state.theme]?.display || 'Standard') : name, s = document.documentElement.style;
+  document.body.style.fontFamily = name === 'Theme' ? FONTS.Standard : FONTS[name];   // Theme: Bedienung schlicht, Aufgabe in der Theme-Schrift
+  s.setProperty('--tf', FONTS[key]); s.setProperty('--tw', FONT_W[key] || 600);
+  document.querySelectorAll('#fonts button').forEach(el => {
+    el.classList.toggle('active', el.dataset.f === name);
+    if (el.dataset.f === 'Theme') el.style.fontFamily = FONTS[key];
+  });
 }
 Object.keys(FONTS).forEach(name => {
   const b = document.createElement('button'); b.type = 'button';
-  b.textContent = tr('fontNames')[name] || name; b.dataset.f = name; b.style.fontFamily = FONTS[name];
+  b.textContent = tr('fontNames')[name] || name; b.dataset.f = name; if (FONTS[name]) b.style.fontFamily = FONTS[name];
   b.onclick = () => { state.font = name; save(); applyFont(name); };
   $('fonts').appendChild(b);
 });

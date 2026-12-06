@@ -1,8 +1,10 @@
 // Offline-Cache und Updates (wie bei smkfree): erst Netz, ohne Netz die zuletzt geladene Version.
 // Bei JEDER Änderung an ausgelieferten Dateien VERSION hochzählen – daran erkennt die App das Update.
-const VERSION = 22;
+const VERSION = 24;
 const CACHE = 'jetzt-v' + VERSION;
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'fonts/fraunces.woff2', 'fonts/instrument-serif.woff2', 'fonts/instrument-serif-italic.woff2', 'fonts/space-grotesk.woff2',
+  'fonts/syne.woff2', 'fonts/space-mono.woff2', 'fonts/space-mono-bold.woff2', 'fonts/basteleur-bold.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
