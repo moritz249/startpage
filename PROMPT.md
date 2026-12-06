@@ -22,7 +22,7 @@ Was sie aktuell kann:
 
 **Bedienung allgemein**
 - App-Name: „Jetzt“. Installierbar (manifest.webmanifest, icons/, sw.js mit Offline-Cache). **Bei jeder Änderung VERSION in deploy/sw.js hochzählen** – daran erkennen installierte Apps das Update (Prüfung beim Zurückkehren in die App und stündlich; lädt von selbst neu, wenn gerade nichts offen ist, sonst Hinweis „Neue Version verfügbar · Aktualisieren“). Speicher als dauerhaft angefordert. App-Gefühl: kein Zoom (Pinch/Doppeltipp, Felder ≥ 16px), kein Gummiband-Scrollen der Seite, kein Markieren außer in Eingaben
-- Feste Anordnung: Timer, Aufgabe und Knopfgruppe als Spalte in der Mitte, Zahnrad fest oben rechts (keine Uhr, keine Größen- oder Positions-Einstellungen mehr). Standard-Theme für neue Nutzer: Dracula
+- Feste Anordnung: Timer, Aufgabe und Knopfgruppe als Spalte in der Mitte, Zahnrad fest oben rechts (keine Uhr, keine Positions-Einstellungen; nur die Größe der Aufgabe ist per Regler einstellbar). Standard-Theme für neue Nutzer: Dracula
 - Erledigt-Liste (state.history, max. 300, neueste oben): Knopf „✓ Erledigt n“ links im Board-Kopf, ↺ holt eine Aufgabe zurück (Fokus wenn Current leer, sonst Backlog). Beim Hinzufügen werden bekannte erledigte Aufgaben vorgeschlagen (↑↓ + Enter oder antippen)
 - Erklärtexte stehen immer hinter einem kleinen i (Hover/Antippen), nie als Fließtext
 - Aufgaben-Farben: state.colors { Aufgabentext: Farbschlüssel }, Farbpunkt im Board und vor „Jetzt“
@@ -32,7 +32,7 @@ Was sie aktuell kann:
 
 **Einstellungen**
 - Themes (statt einzelner Hintergrundfarben): anksbanks (Standard – Mint, Lavendel, Limette im Tastenkappen-Look), Standard (dunkles Schiefer), Dracula und Alucard (Farben nach draculatheme.com/spec), Catppuccin Mocha, Catppuccin Latte, Nord. Jedes Theme bringt Hintergrund, Schrift, Fensterfarbe und zwei Akzentfarben mit (Hauptaktion z. B. Erledigt; Navigation/Fokus z. B. Board, Plakette)
-- Schriftart (Standard, Schmal, Serif, Elegant, Mono – nur System-Schriften), Timer an/aus + Dauer. Bereich „App“: Versionsnummer (vom aktiven Service Worker) und Knopf „Nach Update suchen“
+- Schriftart (Standard, Schmal, Serif, Elegant, Mono – nur System-Schriften), Größe der Aufgabe (Regler 60–160 %, Standard 100 % = clamp(48px, 9vw, 128px)), Timer an/aus + Dauer. Bereich „App“: Versionsnummer (vom aktiven Service Worker) und Knopf „Nach Update suchen“
 
 **Smartphone/iPhone**
 - Abstände für Notch und Home-Leiste (auf iOS – Klasse .ios am html-Element – etwas mehr), Fenster als Bottom-Sheet, Eingabe oben (Tastatur verdeckt nichts), größere Tippflächen, Browser-Leiste in Theme-Farbe, als Web-App auf den Home-Bildschirm

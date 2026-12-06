@@ -37,11 +37,11 @@
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
 
-  #current { min-height: 80px; width: max-content; max-width: min(1000px, 100%); }
+  #current { min-height: 80px; width: max-content; max-width: min(1300px, 100%); }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); margin-bottom: 12px; }
   #taskLabel { font-size: 13px; letter-spacing: .22em; margin-bottom: 18px; }
   /* Die Aufgabe ist der Star: groß, kräftig, ausgewogen umbrochen */
-  #task { font-size: clamp(40px, 7vw, 96px); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+  #task { font-size: calc(clamp(48px, 9vw, 128px) * var(--ts, 1)); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
   #task.empty { color: var(--muted); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(26px, 3.2vw, 38px); }
   /* Während die Fokuszeit läuft, treten Knöpfe und Zahnrad zurück (bei Hover/Tastatur wieder voll da) */
   #actions, #settingsBtn { transition: opacity .4s; }
@@ -474,6 +474,7 @@ Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll"
         <div class="card">
           <div class="field"><div class="fl">Theme</div><div class="themes" id="themes"></div></div>
           <div class="field"><div class="fl">Schriftart</div><div class="seg" id="fonts"></div></div>
+          <div class="field"><div class="fl">Größe der Aufgabe<output id="taskScaleOut"></output></div><input type="range" id="taskScale" min="60" max="160" step="5"></div>
         </div>
       </section>
       <section class="sec">
@@ -517,7 +518,7 @@ const FONTS = {
 };
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Dracula
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: 'dracula', lastDay: null, font: 'Standard' }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: 'dracula', lastDay: null, font: 'Standard', taskScale: 100 }, saved);
 if (isNew) state.v = 2;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -884,6 +885,12 @@ function beep() {
 }
 
 // Einstellungen
+function applyTaskScale() {
+  document.body.style.setProperty('--ts', state.taskScale / 100);
+  $('taskScale').value = state.taskScale; $('taskScaleOut').textContent = state.taskScale + ' %';
+}
+$('taskScale').oninput = e => { state.taskScale = +e.target.value; applyTaskScale(); };
+$('taskScale').onchange = () => save();
 function applyTimerSettings() {
   $('timerOn').checked = state.timerOn;
   $('focusMin').value = state.focusMin; $('breakMin').value = state.breakMin;
@@ -1377,6 +1384,7 @@ $('settingsBtn').addEventListener('click', () => { $('updMsg').textContent = '';
 applyTheme();
 applyFont(state.font);
 applyTimerSettings();
+applyTaskScale();
 applyNotifySetting();
 save();
 render();
