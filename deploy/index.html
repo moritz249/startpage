@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fafaf9">
-<meta name="description" content="Jetzt – eine Aufgabe nach der anderen.">
+<meta name="description" content="Mono – eine Aufgabe nach der anderen.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Jetzt">
-<title>Jetzt</title>
+<meta name="apple-mobile-web-app-title" content="Mono">
+<title>Mono</title>
 <!-- Vorschau beim Teilen (WhatsApp, iMessage, Telegram …): Titel, Text und Banner 1200×630 -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://moritz249.github.io/startpage/">
-<meta property="og:title" content="Jetzt – eine Aufgabe nach der anderen">
+<meta property="og:title" content="Mono – eine Aufgabe nach der anderen">
 <meta property="og:description" content="Minimale Aufgaben-App mit Fokus-Timer und Board. Kostenlos, ohne Konto, funktioniert offline.">
 <meta property="og:image" content="https://moritz249.github.io/startpage/og.png">
 <meta property="og:image:width" content="1200">
@@ -851,7 +851,7 @@ const I18N = {
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
-    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', share: 'Teilen', copyLink: 'Link kopieren', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Jetzt – eine Aufgabe nach der anderen. Fokus-Timer und Board, kostenlos und ohne Konto:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', share: 'Teilen', copyLink: 'Link kopieren', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     themeNames: { papier: 'Papier', papierDunkel: 'Papier dunkel', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard' },
     kioskNames: { gruen: 'Neongrün', orange: 'Orange', lila: 'Lila', pink: 'Pink', blau: 'Blau' },
@@ -909,7 +909,7 @@ const I18N = {
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself.',
     timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
-    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', share: 'Share', copyLink: 'Copy link', copied: '✓ Copied', email: 'Email', shareText: 'Jetzt – one task at a time. Focus timer and board, free and no account needed:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', share: 'Share', copyLink: 'Copy link', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     themeNames: { papier: 'Paper', papierDunkel: 'Paper dark', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate' },
     kioskNames: { gruen: 'Neon green', orange: 'Orange', lila: 'Purple', pink: 'Pink', blau: 'Blue' },
@@ -1413,7 +1413,7 @@ function renderTimer() {
   $('tBar').hidden = !(show && T().mode === 'focus' && started);
   if (!$('tBar').hidden) $('tBar').firstChild.style.transform = `scaleX(${1 - remaining() / phaseMs()})`;
   document.body.classList.toggle('focusing', !!(show && T().running && T().mode === 'focus'));
-  document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : tr('breakTitle')}` : 'Jetzt';
+  document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : tr('breakTitle')}` : 'Mono';
   if (!show) return;
   const fresh = !T().running && (T().left === null || T().left >= phaseMs());
   const focus = T().mode === 'focus';
@@ -2033,7 +2033,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 
 /* ---------- App teilen: WhatsApp direkt, sonst das Teilen-Menü des Systems ---------- */
 const APP_URL = 'https://moritz249.github.io/startpage/';
-const shareData = () => ({ title: 'Jetzt', text: tr('shareText'), url: APP_URL });
+const shareData = () => ({ title: 'Mono', text: tr('shareText'), url: APP_URL });
 // Symbol wie auf dem Gerät gewohnt: Apple Kästchen mit Pfeil, sonst die drei verbundenen Punkte
 const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 $('shareIco').innerHTML = apple
@@ -2043,7 +2043,7 @@ $('shareIco').innerHTML = apple
 const msg = () => tr('shareText') + ' ' + APP_URL;
 $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg());
 $('shareTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(APP_URL) + '&text=' + encodeURIComponent(tr('shareText'));
-$('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Jetzt') + '&body=' + encodeURIComponent(msg());
+$('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Mono') + '&body=' + encodeURIComponent(msg());
 function shareMenu(show) { $('shareMenu').hidden = !show; $('shareBtn').setAttribute('aria-expanded', show); }
 $('shareBtn').onclick = () => {
   const d = shareData();
