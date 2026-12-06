@@ -173,6 +173,7 @@
   /* per Tastatur ausgewählte Zeile */
   .rowi.sel { background: var(--tint2); margin-left: -16px; padding-left: 16px; border-radius: 12px; border-bottom-color: transparent; box-shadow: inset 3px 0 0 var(--accent2, var(--fg)); }
   .rowi .t { flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; padding: 6px 0; }
+  .rowi .dur { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .rowi .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   /* ⋯ = Aktionen (wie in iOS/macOS): einziger Knopf pro Zeile */
   .more { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
@@ -291,7 +292,16 @@
   .group.isEmpty { background: none; border: 1.5px dashed var(--line); }
   .bfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding-top: 12px; min-height: 20px; }
   .bfoot button { font-size: 14px; color: var(--muted); white-space: nowrap; }
-  .bfoot button:hover { color: #e0705c; }
+  #clearAll:hover { color: #e0705c; }
+  .bfoot { position: relative; }
+  /* Kürzel für die ausgewählte Zeile – nur solange eine ausgewählt ist */
+  #selKeys { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #selKeys kbd { font: 600 12px system-ui, sans-serif; color: var(--fg); padding: 1px 6px; border-radius: 5px; background: var(--tint2, var(--card)); margin-right: 4px; }
+  /* Einmaliger Tipp über ⌨ */
+  #boardTip { position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 6; display: flex; align-items: center; gap: 12px; max-width: min(460px, 100%);
+              padding: 10px 10px 10px 14px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+  #boardTip::after { content: ""; position: absolute; left: 10px; top: 100%; border: 6px solid transparent; border-top-color: var(--fg); }
+  #boardTip button { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--bg); color: var(--fg); }
 
   /* ===== Einstellungen: Gruppen als Karten (iOS-Stil) ===== */
   .sec { margin-top: 22px; }
@@ -459,13 +469,15 @@
           <div class="group" id="list-later"></div>
         </section>
       </div>
-      <div class="bfoot"><button type="button" class="info keys" id="keysInfo" aria-label="Tastenkürzel" data-tip="↑ ↓ ← →  auswählen
+      <div class="bfoot"><button type="button" class="info keys" id="keysInfo" aria-label="Tastenkürzel" data-tip="Aufgabe anklicken oder ↑ ↓ ← →  auswählen
 ⇧ + Pfeil  verschieben
 E  erledigen · F  als Fokus
 1–6  Farbe · 0  keine Farbe
 Enter  Menü · Entf  löschen
 N  neue Aufgabe
-Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll" hidden>Demnächst leeren</button></div>
+Zeilen lassen sich auch ziehen.">⌨</button><span id="selKeys" aria-live="polite"></span><button type="button" id="clearAll" hidden>Demnächst leeren</button>
+        <div id="boardTip" role="dialog" aria-label="Tipp" hidden><span>Tipp: Aufgabe anklicken – dann geht alles per Taste. Alle Kürzel stehen unter ⌨.</span><button type="button" id="boardTipOk">Verstanden</button></div>
+      </div>
     </div>
   </div>
 
@@ -473,6 +485,7 @@ Zeilen lassen sich auch ziehen.">⌨</button><button type="button" id="clearAll"
   <div class="overlay" id="histOv">
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2>Erledigt</h2><button type="button" class="info" aria-label="Info" data-tip="Hier landen erledigte Aufgaben (die letzten 300).
+Die Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.
 ↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Demnächst“.">i</button></div>
       <div class="histList" id="histList"></div>
     </div>
@@ -531,7 +544,7 @@ const FONTS = {
 };
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Dracula
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: 'dracula', lastDay: null, font: 'Standard', taskScale: 100 }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: 'dracula', lastDay: null, font: 'Standard', taskScale: 100, spent: {}, boardTip: false }, saved);
 if (isNew) state.v = 2;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -545,6 +558,7 @@ function save() {
   // Farben gehören zum Aufgabentext – verwaiste Einträge aufräumen
   const all = new Set([...state.now, ...state.backlog, ...state.later, state.doneText]);
   Object.keys(state.colors).forEach(t => { if (!all.has(t)) delete state.colors[t]; });
+  Object.keys(state.spent).forEach(t => { if (!all.has(t)) delete state.spent[t]; });   // Fokuszeit offener Aufgaben
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
 
 const $ = id => document.getElementById(id);
@@ -662,6 +676,7 @@ function stopPause() {
 }
 function finishTask() {
   if (pausing || !state.now.length) return;
+  creditFocus();                                     // vor dem Merken, damit Rückgängig die Zeit behält
   undoable(`„${state.now[0]}“ erledigt`);
   state.doneText = state.now.shift(); logDone(state.doneText); resetTimer(); save();
   pausing = true;
@@ -674,7 +689,7 @@ function finishTask() {
 /* ---------- Rückgängig: vor jeder Lösch-/Erledigt-Aktion Stand merken ---------- */
 let undoSnap = null, toastTimer = null;
 function undoable(msg) {
-  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors });
+  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent });
   $('toastMsg').textContent = msg;
   $('toast').classList.add('show');
   clearTimeout(toastTimer);
@@ -691,7 +706,8 @@ $('undoBtn').onclick = () => {
 const HISTORY_MAX = 300;
 function logDone(text) {
   state.history = state.history.filter(h => h.t !== text);   // gleiche Aufgabe nur einmal, neueste oben
-  state.history.unshift({ t: text, at: Date.now() });
+  const ms = state.spent[text] || 0; delete state.spent[text];   // gelaufene Fokuszeit wandert mit in die Liste
+  state.history.unshift({ t: text, at: Date.now(), ...(ms && { ms }) });
   state.history.length = Math.min(state.history.length, HISTORY_MAX);
 }
 // Neue oder zurückgeholte Aufgabe: ist Current leer, wird sie Fokus – sonst Backlog
@@ -709,6 +725,12 @@ function whenText(ts) {
   if (days === 1) return 'gestern';
   return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', ...(d.getFullYear() !== t0.getFullYear() && { year: 'numeric' }) });
 }
+// Fokuszeit lesbar: „25 Min.“, „1 Std. 5 Min.“ – unter einer Minute nichts
+function durText(ms) {
+  const m = Math.round((ms || 0) / 60000);
+  if (m < 1) return '';
+  return m < 60 ? `${m} Min.` : `${Math.floor(m / 60)} Std.` + (m % 60 ? ` ${m % 60} Min.` : '');
+}
 function renderHistory() {
   $('histCount').textContent = state.history.length || '';
   const list = $('histList'); list.innerHTML = '';
@@ -718,11 +740,14 @@ function renderHistory() {
     const row = document.createElement('div'); row.className = 'hrow';
     const t = document.createElement('span'); t.className = 't'; t.textContent = h.t;
     const when = document.createElement('time'); when.dateTime = new Date(h.at).toISOString(); when.textContent = whenText(h.at);
+    const dur = durText(h.ms);
+    if (dur) { when.textContent = dur + ' · ' + when.textContent; when.title = 'Fokuszeit · erledigt'; }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'more';
     b.title = 'Wieder aktivieren'; b.setAttribute('aria-label', `„${h.t}“ wieder aktivieren`);
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>';
     b.onclick = () => {
       undoable(`„${h.t}“ zurückgeholt`);
+      if (h.ms) state.spent[h.t] = h.ms;   // bisherige Fokuszeit zählt weiter
       const toFocus = addTask(h.t);
       $('toastMsg').textContent = toFocus ? `„${h.t}“ ist jetzt dein Fokus` : `„${h.t}“ zurück in „Demnächst“`;
     };
@@ -785,13 +810,27 @@ const remaining = () => T().running ? Math.max(0, T().endsAt - Date.now()) : (T(
 const fmt = ms => { const s = Math.ceil(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 let tAlert = '';
 function timerVisible() { return state.timerOn && state.now.length && !state.doneText && !pausing; }
-function resetTimer() { Object.assign(state.timer, { mode: 'focus', running: false, endsAt: 0, left: null, task: null }); tAlert = ''; save(); scheduleEnd(); }
+// Gelaufene Fokuszeit der Aufgabe gutschreiben (bei Anhalten, Phasenende, Überspringen, Zurücksetzen)
+function creditFocus() {
+  const t = T();
+  if (!t.running || t.mode !== 'focus' || !t.task || !t.runFrom) return;
+  const now = Math.min(Date.now(), t.endsAt);
+  if (now > t.runFrom) state.spent[t.task] = (state.spent[t.task] || 0) + (now - t.runFrom);
+  t.runFrom = now;
+}
+// Fokuszeit einer Aufgabe inkl. der gerade laufenden Fokusphase
+function spentNow(text) {
+  const t = T(); let ms = state.spent[text] || 0;
+  if (t.running && t.mode === 'focus' && t.task === text && t.runFrom) ms += Math.max(0, Math.min(Date.now(), t.endsAt) - t.runFrom);
+  return ms;
+}
+function resetTimer() { creditFocus(); Object.assign(state.timer, { mode: 'focus', running: false, endsAt: 0, left: null, task: null, runFrom: 0 }); tAlert = ''; save(); scheduleEnd(); }
 function startTimer() {
   unlockAudio(); askNotify();
-  Object.assign(state.timer, { endsAt: Date.now() + remaining(), running: true, left: null, task: state.now[0] });
+  Object.assign(state.timer, { endsAt: Date.now() + remaining(), running: true, left: null, task: state.now[0], runFrom: Date.now() });
   tAlert = ''; save(); renderTimer(); scheduleEnd();
 }
-function holdTimer() { Object.assign(state.timer, { left: remaining(), running: false }); save(); renderTimer(); scheduleEnd(); }
+function holdTimer() { creditFocus(); Object.assign(state.timer, { left: remaining(), running: false }); save(); renderTimer(); scheduleEnd(); }
 // Eigener Wecker genau aufs Ende: der Sekundentakt wird in Hintergrund-Tabs gebremst (Chrome bis zu 1 Min.)
 let endTimer = null;
 function scheduleEnd() {
@@ -800,6 +839,7 @@ function scheduleEnd() {
 }
 function phaseEnd() {
   const wasFocus = T().mode === 'focus';
+  creditFocus();
   Object.assign(state.timer, { mode: wasFocus ? 'break' : 'focus', running: false, left: null });
   tAlert = wasFocus ? `Fokuszeit vorbei – Zeit für ${state.breakMin} Min. Pause.` : 'Pause vorbei – weiter geht’s.';
   save(); beep();
@@ -878,6 +918,7 @@ $('tStart').onclick = () => T().running ? holdTimer() : startTimer();
 $('tReset').onclick = () => { resetTimer(); renderTimer(); };
 // Überspringen: sofort in die nächste Phase, die gleich weiterläuft (ohne Ton)
 $('tSkip').onclick = () => {
+  creditFocus();
   Object.assign(state.timer, { mode: T().mode === 'focus' ? 'break' : 'focus', running: false, left: null });
   startTimer();
 };
@@ -937,6 +978,8 @@ function endEdit(keep) {
     if (state.timer.task === state.now[0]) state.timer.task = v;   // Umbenennen setzt den Timer nicht zurück
     const c = state.colors[state.now[0]];
     if (c) { delete state.colors[state.now[0]]; state.colors[v] = c; }
+    const ms = state.spent[state.now[0]];                           // Fokuszeit wandert mit
+    if (ms) { delete state.spent[state.now[0]]; state.spent[v] = ms; }
     state.now[0] = v; save();
   }
   render();
@@ -981,7 +1024,26 @@ function renderBoard() {
   $('histCount').textContent = state.history.length || '';
   if ($('histOv').classList.contains('open')) renderHistory();
   document.querySelector('.rowi.sel')?.scrollIntoView({ block: 'nearest' });
+  renderSelKeys();
 }
+// Unten im Board: die Kürzel, die für die ausgewählte Zeile gelten (nur mit Tastatur/Maus)
+function renderSelKeys() {
+  const box = $('selKeys');
+  if (!sel || touch) { box.textContent = ''; return; }
+  dismissBoardTip();   // wer auswählt, hat es verstanden
+  const k = (key, what) => `<kbd>${key}</kbd>${what}`;
+  box.innerHTML = [
+    sel.col === 'now' && k('E', 'erledigen'),
+    sel.col === 'now' && sel.i > 0 && k('F', 'Fokus'),
+    k('⇧ + Pfeil', 'verschieben'), k('1–6', 'Farbe'), k('Enter', 'Menü'), k('Entf', 'löschen')
+  ].filter(Boolean).join(' · ');
+}
+// Einmaliger Tipp beim ersten Öffnen des Boards (nicht auf Touch)
+function dismissBoardTip() {
+  $('boardTip').hidden = true;
+  if (!state.boardTip) { state.boardTip = true; save(); }
+}
+$('boardTipOk').onclick = dismissBoardTip;
 function renderCol(col) {
   const n = state[col].length;
   $('num-' + col).textContent = n;
@@ -1009,6 +1071,8 @@ function renderCol(col) {
       tag.title = 'Steht auf der Startseite';
       span.append(' ', tag);
     }
+    const dur = durText(spentNow(text));   // bisherige Fokuszeit, klein vor dem ⋯
+    if (dur) { const d = document.createElement('span'); d.className = 'dur'; d.textContent = dur; d.title = 'Fokuszeit bisher'; row.appendChild(d); }
     const more = document.createElement('button'); more.type = 'button'; more.className = 'more';
     more.title = 'Aktionen'; more.setAttribute('aria-label', 'Aktionen für „' + text + '“'); more.setAttribute('aria-haspopup', 'menu');
     more.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
@@ -1174,7 +1238,10 @@ function endDrag(drop) {
   if (!pd) return;
   clearTimeout(pd.timer);
   const d = pd; pd = null;
-  if (!d.active) return;
+  if (!d.active) {   // Mausklick ohne Ziehen: Zeile auswählen – danach geht alles per Taste
+    if (drop && d.type === 'mouse') { sel = { col: d.col, i: d.i }; renderBoard(); dismissBoardTip(); }
+    return;
+  }
   d.ghost.remove(); d.row.classList.remove('dragging'); document.body.classList.remove('dragActive'); clearDrop();
   if (drop && d.to) {
     if (d.to === d.col) {   // innerhalb der Spalte sortieren
@@ -1208,7 +1275,7 @@ if (touch) {   // auf Touch keine Tastenkürzel – dafür erklären, wie man ve
   $('keysInfo').setAttribute('aria-label', 'Hilfe');
   $('keysInfo').dataset.tip = 'Aufgabe kurz gedrückt halten und ziehen, um sie zu verschieben.\n⋯ zeigt alle Aktionen: Erledigt, Verschieben, Farbe, Löschen.';
 }
-$('boardOv').addEventListener('mousedown', e => { if (sel && !e.target.closest('.info, #rowMenu')) { sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel'); } });
+$('boardOv').addEventListener('mousedown', e => { if (sel && !e.target.closest('.info, #rowMenu, #selKeys')) { sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel'); renderSelKeys(); } });
 
 /* Tastenkürzel im Board: Pfeile wählen aus, ⇧+Pfeil verschiebt, E erledigt, F Fokus, Entf löscht, N neu */
 function boardKey(e) {
@@ -1254,6 +1321,7 @@ function openBoard(hint) {
   $('boardHint').textContent = hint || '';
   sel = null;
   renderBoard(); open('boardOv');
+  $('boardTip').hidden = touch || state.boardTip || !COLS.some(c => state[c].length);
 }
 
 /* ---------- Tageswechsel: Board zum Aufräumen öffnen ---------- */

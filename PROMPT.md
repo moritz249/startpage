@@ -18,16 +18,19 @@ Was sie aktuell kann:
 - 3 Spalten nebeneinander (auf schmalen Bildschirmen untereinander): Jetzt (max. 3, oberste = FOKUS), Demnächst, Später (bis Dez. 2026 hießen sie Current, Backlog, Later; die Datenschlüssel now/backlog/later bleiben). Stil angelehnt an iOS Health: Label, große Zahl ("2 / 3"), abgerundete Liste. Kein Erklärtext mehr – Erklärung nur über ein kleines i-Symbol neben dem Spaltennamen (Hover/Antippen); leere Spalten als gestrichelte Fläche
 - Pro Zeile nur Text, ggf. Farbpunkt und FOKUS-Plakette sowie ein ⋯-Knopf (auch Rechtsklick / Enter): Menü mit Erledigt, Als Fokus setzen, Nach … verschieben, Farbe (6 Farben + keine), Löschen
 - Verschieben vor allem per Ziehen: Maus sofort, Touch nach kurzem Halten (sonst scrollt man), Ghost-Zeile + Einfügelinie, Auto-Scroll am Rand; volle Current-Spalte → roter Hinweis. Tastenkürzel: Pfeile wählen aus, ⇧+Pfeil verschiebt (Spalte wechseln / sortieren), E erledigt, F als Fokus, 1–6 Farbe, 0 keine Farbe, Enter Menü, Entf löscht (mit Rückgängig), N neue Aufgabe. Hilfe über ⌨ unten links (auf Touch: i mit Hinweis zum Gedrückthalten)
+- Auswählen per Maus: Klick auf eine Zeile (ohne Ziehen) wählt sie aus, danach gehen alle Kürzel; Klick daneben wählt ab. Solange eine Zeile ausgewählt ist, steht unten mittig in der Fußzeile, welche Kürzel für sie gelten (E/F nur in „Jetzt“). Nur mit Maus/Tastatur, nicht auf Touch
+- Einmaliger Tipp (state.boardTip): Beim ersten Öffnen des Boards (nicht Touch, nicht bei leerem Board) Sprechblase über ⌨ „Tipp: Aufgabe anklicken – dann geht alles per Taste. Alle Kürzel stehen unter ⌨.“ mit „Verstanden“. Verschwindet für immer nach „Verstanden“ oder der ersten Auswahl
 - Kopf: oben rechts runder + (neue Aufgabe) und kleines × (schließen)
 
 **Bedienung allgemein**
 - App-Name: „Jetzt“. Installierbar (manifest.webmanifest, icons/, sw.js mit Offline-Cache). **Bei jeder Änderung VERSION in deploy/sw.js hochzählen** – daran erkennen installierte Apps das Update (Prüfung beim Zurückkehren in die App und stündlich; lädt von selbst neu, wenn gerade nichts offen ist, sonst Hinweis „Neue Version verfügbar · Aktualisieren“). Speicher als dauerhaft angefordert. App-Gefühl: kein Zoom (Pinch/Doppeltipp, Felder ≥ 16px), kein Gummiband-Scrollen der Seite, kein Markieren außer in Eingaben
 - Feste Anordnung: Timer, Aufgabe und Knopfgruppe als Spalte in der Mitte, Zahnrad fest oben rechts (keine Uhr, keine Positions-Einstellungen; nur die Größe der Aufgabe ist per Regler einstellbar). Standard-Theme für neue Nutzer: Dracula
 - Erledigt-Liste (state.history, max. 300, neueste oben): Knopf „✓ Erledigt n“ links im Board-Kopf, ↺ holt eine Aufgabe zurück (Fokus wenn Current leer, sonst Backlog). Beim Hinzufügen werden bekannte erledigte Aufgaben vorgeschlagen (↑↓ + Enter oder antippen)
+- Fokuszeit pro Aufgabe: Gezählt wird nur, wie lange der Fokus-Timer für die Aufgabe wirklich gelaufen ist (keine Pausen; Gutschrift beim Anhalten, Phasenende, Überspringen, Zurücksetzen, Erledigen; abgelaufene Phase zählt höchstens bis zu ihrem Ende). Offene Aufgaben: state.spent { Aufgabentext: ms }, wandert beim Umbenennen mit. Beim Erledigen geht die Zeit als ms in den Verlaufseintrag, ↺ holt sie wieder zurück. Sichtbar in der Erledigt-Liste neben dem Datum („25 Min. · heute“, „1 Std. 5 Min.“) und im Board klein und grau vor dem ⋯ jeder Zeile (bei der Fokus-Aufgabe inkl. der gerade laufenden Fokusphase, Stand beim Rendern – tickt nicht live). Unter 1 Min. nichts. Nicht auf der Startseite, keine Summen, keine Statistik-Ansicht
 - Erklärtexte stehen immer hinter einem kleinen i (Hover/Antippen), nie als Fließtext
 - Aufgaben-Farben: state.colors { Aufgabentext: Farbschlüssel }, Farbpunkt im Board und vor „Jetzt“
 - Alle Fenster schließen über ein kleines × oben rechts (oder Esc / Klick daneben), keine "Fertig"-Knöpfe
-- Rückgängig: Nach Löschen, Erledigen und Backlog-Leeren erscheint 7 Sekunden ein Hinweis mit "Rückgängig" (stellt auch die Farben wieder her). Keine Bestätigungs-Dialoge
+- Rückgängig: Nach Löschen, Erledigen und Backlog-Leeren erscheint 7 Sekunden ein Hinweis mit "Rückgängig" (stellt auch Farben und Fokuszeit wieder her). Keine Bestätigungs-Dialoge
 - Tageswechsel: Beim ersten Öffnen an einem neuen Tag mit nicht leerem Backlog öffnet sich das Board mit "Neuer Tag…" (nichts wird automatisch gelöscht)
 
 **Einstellungen**
@@ -37,7 +40,7 @@ Was sie aktuell kann:
 **Smartphone/iPhone**
 - Abstände für Notch und Home-Leiste (auf iOS – Klasse .ios am html-Element – etwas mehr), Fenster als Bottom-Sheet, Eingabe oben (Tastatur verdeckt nichts), größere Tippflächen, Browser-Leiste in Theme-Farbe, als Web-App auf den Home-Bildschirm
 
-**Speicher**: localStorage, Schlüssel 'startpage-v1': { v, now[], backlog[], later[], doneText, timerOn, focusMin, breakMin, timer{}, theme, lastDay, font, colors, history }. Alte Schlüssel (btnPos, bg, clock, taskSize, showClock, posClock, posTask, pos) werden beim Laden gelöscht.
+**Speicher**: localStorage, Schlüssel 'startpage-v1': { v, now[], backlog[], later[], doneText, timerOn, focusMin, breakMin, timer{}, theme, lastDay, font, taskScale, colors, spent, boardTip, history[{ t, at, ms? }] }. Alte Schlüssel (btnPos, bg, clock, taskSize, showClock, posClock, posTask, pos) werden beim Laden gelöscht.
 
 Wichtig für mich: schlicht halten, keine komplexen Systeme, keine neuen Features ohne Nachfrage.
 
