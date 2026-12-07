@@ -213,7 +213,8 @@
   .info::after { content: attr(data-tip); position: absolute; left: -8px; top: calc(100% + 8px); z-index: 5; width: max-content; max-width: 260px;
                  padding: 8px 12px; border-radius: 10px; background: var(--fg); color: var(--bg); box-shadow: 0 6px 20px rgba(0,0,0,.25);
                  font: 400 13px/1.45 system-ui, sans-serif; white-space: pre-line; text-align: left; opacity: 0; pointer-events: none; transition: opacity .12s; }
-  .info:hover::after, .info:focus::after { opacity: 1; }
+  .info:hover::after, .info:focus-visible::after, .info.tipOpen::after { opacity: 1; }   /* nicht :focus – sonst bleibt der Text nach einem Klick stehen */
+  @media (hover: none) { .info:hover:not(.tipOpen)::after { opacity: 0; } }   /* Touch: nur antippen öffnet, kein „klebendes“ Hover */
   .info.keys { width: 30px; height: 30px; font: 16px system-ui, sans-serif; }
   .info.keys.touchHelp { font: italic 600 14px Georgia, serif; }
   .info.keys::after { top: auto; bottom: calc(100% + 8px); font-family: inherit; }
@@ -745,6 +746,13 @@
   .syncJoin input[type=text] { flex: 1; min-width: 0; font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
   .syncJoin input[aria-invalid=true] { border-color: #e0705c; }
   .syncBox { display: flex; gap: 16px; align-items: center; padding: 16px 0 12px; }
+  #moveQr svg { width: 136px; height: 136px; display: block; border-radius: 6px; flex: none; background: #fff; }
+  #moveQr:empty { display: none; }
+  .moveRow { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 0 12px; }
+  #welcome .panel { max-width: 360px; width: 100%; text-align: center; padding: 40px 28px 28px; }
+  #welcome h2 { font-size: 48px; line-height: 1; letter-spacing: -.04em; margin: 0 0 10px; }
+  #welcome p { color: var(--muted); margin: 0 0 26px; font-size: 16px; line-height: 1.45; }
+  #welcomeGo { min-width: 160px; justify-content: center; background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
   #syncQr svg { width: 136px; height: 136px; display: block; border-radius: 6px; flex: none; }
   #syncCode { display: block; margin: 6px 0; font: 600 14px ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; color: var(--fg); overflow-wrap: anywhere; }
   .syncBox .flsub { text-align: left; }
@@ -768,6 +776,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.3" r=".7" fill="currentColor"/></svg>
   </button>
 
+  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="panel"><h2 id="welcomeT">mono</h2><p data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button></div></div>
   <!-- Danach: nächste Aufgabe, unten rechts -->
   <button type="button" id="upNext" hidden><small data-t="upNext">Danach</small><span id="upNextT"></span></button>
 
@@ -914,6 +923,14 @@
         </div>
       </section>
       <section class="sec">
+        <div class="secT"><span data-t="moveSec">Auf anderem Gerät weitermachen</span><button type="button" class="info" data-t-aria="info" data-t-tip="moveTip">i</button></div>
+        <div class="card">
+          <div class="line"><span data-t="moveLbl">Aufgaben mitnehmen</span><button type="button" class="pill" id="moveBtn" data-t="moveBtn" aria-expanded="false" aria-controls="movePanel">Übertragen</button></div>
+          <div id="movePanel" hidden>
+            <div class="syncBox"><div id="moveQr"></div><div class="flsub" id="moveHint" role="status"></div></div>
+            <div class="moveRow"><button type="button" class="pill" id="moveShare" data-t="moveShare">Link senden</button><button type="button" class="pill" id="moveCopy" data-t="copyLink">Link kopieren</button></div>
+          </div>
+        </div>
         <div class="secT" data-t="app">App</div>
         <div class="card">
           <div class="field"><div class="fl" data-t="language">Sprache</div><div class="seg" id="langs"></div></div>
@@ -1017,7 +1034,10 @@ const I18N = {
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
-    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', share: 'Teilen', copyLink: 'Link kopieren', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben mitnehmen', moveBtn: 'Übertragen', moveShare: 'Link senden',
+    moveTip: 'Scanne den Code mit der Kamera des anderen Geräts oder schick dir den Link. Dort werden die Aufgaben übernommen (mit Rückgängig). Einmalig, ohne Konto und ohne Server – die Aufgaben stehen nur im Link.',
+    moveScan: 'Mit der Kamera des anderen Geräts scannen.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben – nimm „Link senden“.',
+    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { papier: 'Papier', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -1082,7 +1102,10 @@ const I18N = {
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself.',
     timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
-    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', share: 'Share', copyLink: 'Copy link', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Take your tasks along', moveBtn: 'Transfer', moveShare: 'Send link',
+    moveTip: 'Scan the code with the other device’s camera or send yourself the link. Your tasks are taken over there (with undo). One-time, no account and no server – the tasks live only in the link.',
+    moveScan: 'Scan with the other device’s camera.', moveTooBig: 'Too many tasks for a QR code – use “Send link”.',
+    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { papier: 'Paper', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -1449,13 +1472,23 @@ function finishTask() {
 let undoSnap = null, toastTimer = null;
 function undoable(msg) {
   undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent });
-  $('toastMsg').textContent = msg;
+  $('toastMsg').textContent = msg; $('undoBtn').hidden = false;
   $('toast').classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, 7000);
 }
 ['pointerenter', 'focusin'].forEach(ev => $('toast').addEventListener(ev, () => clearTimeout(toastTimer)));   // nicht verschwinden, solange man dran ist
 ['pointerleave', 'focusout'].forEach(ev => $('toast').addEventListener(ev, () => { if (!$('toast').classList.contains('show')) return; clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 4000); }));
+// i-Texte: Antippen öffnet/schließt, Tippen daneben oder Esc schließt
+document.addEventListener('click', e => {
+  const i = e.target.closest('.info');
+  document.querySelectorAll('.info.tipOpen').forEach(x => { if (x !== i) x.classList.remove('tipOpen'); });
+  if (i) { i.classList.toggle('tipOpen'); if (!i.classList.contains('tipOpen')) i.blur(); }
+});
+addEventListener('keydown', e => {
+  const open = document.querySelector('.info.tipOpen, .info:focus-visible');
+  if (e.key === 'Escape' && open) { open.classList.remove('tipOpen'); open.blur(); e.stopImmediatePropagation(); e.preventDefault(); }
+}, true);
 function hideToast() { $('toast').classList.remove('show'); undoSnap = null; }
 $('undoBtn').onclick = () => {
   if (!undoSnap) return;
@@ -2329,7 +2362,10 @@ function placeTour() {
 }
 addEventListener('resize', placeTour);
 window.tourCheck = () => { if (state.tour < TOUR.length && tourBox.hidden) showTour(); };
-if (state.tour < TOUR.length) setTimeout(showTour, 600);
+if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // erstes Öffnen: kurz begrüßen, dann die Tour
+  $('welcome').classList.add('open'); setTimeout(() => $('welcomeGo').focus(), 50);
+  $('welcomeGo').onclick = () => { $('welcome').classList.remove('open'); state.welcomed = true; save(); setTimeout(showTour, 300); };
+} else if (state.tour < TOUR.length) setTimeout(showTour, 600);
 
 /* ---------- App-Gefühl: Speicher dauerhaft, offline; Zoomen mit zwei Fingern bleibt erlaubt ---------- */
 navigator.storage?.persist?.().catch(() => {});        // Browser soll die Daten nicht von selbst löschen
@@ -2356,6 +2392,56 @@ const msg = () => tr('shareText') + ' ' + APP_URL;
 $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg());
 $('shareTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(APP_URL) + '&text=' + encodeURIComponent(tr('shareText'));
 $('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Mono') + '&body=' + encodeURIComponent(msg());
+// ===== Auf anderem Gerät weitermachen: Aufgaben komprimiert im Link (#take=…), ohne Server. Der Teil nach # wird nie an GitHub geschickt. =====
+const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function packTasks() {
+  const json = JSON.stringify({ v: 1, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, colors: state.colors });
+  const raw = new TextEncoder().encode(json);
+  if (!window.CompressionStream) return 'j' + b64u(raw);
+  const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  return 'z' + b64u(z);
+}
+async function unpackTasks(code) {
+  let bytes = unb64u(code.slice(1));
+  if (code[0] === 'z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  const d = JSON.parse(new TextDecoder().decode(bytes));
+  const list = a => Array.isArray(a) ? a.filter(t => typeof t === 'string').map(t => t.slice(0, 200)) : [];
+  return { now: list(d.now), backlog: list(d.backlog), later: list(d.later), doneText: typeof d.doneText === 'string' ? d.doneText : null, colors: d.colors && typeof d.colors === 'object' ? d.colors : {} };
+}
+let moveLink = '';
+$('moveBtn').onclick = async () => {
+  const open = $('movePanel').hidden;
+  $('movePanel').hidden = !open; $('moveBtn').setAttribute('aria-expanded', open);
+  if (!open) return;
+  moveLink = APP_URL + '#take=' + await packTasks();
+  try { $('moveQr').innerHTML = qrSvg(moveLink); $('moveHint').textContent = tr('moveScan'); }
+  catch { $('moveQr').innerHTML = ''; $('moveHint').textContent = tr('moveTooBig'); }
+};
+$('moveShare').onclick = () => {
+  const d = { title: 'Mono', url: moveLink };
+  if (navigator.share && (!navigator.canShare || navigator.canShare(d))) navigator.share(d).catch(() => {});
+  else location.href = 'mailto:?subject=Mono&body=' + encodeURIComponent(moveLink);
+};
+$('moveCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(moveLink); }
+  catch { const t = document.createElement('textarea'); t.value = moveLink; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  $('moveCopy').textContent = tr('copied');
+  setTimeout(() => { $('moveCopy').textContent = tr('copyLink'); }, 2000);
+};
+async function takeFromHash() {
+  const m = location.hash.match(/^#take=([A-Za-z0-9_-]+)/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);   // Daten sofort aus der Adresszeile
+  try {
+    const d = await unpackTasks(m[1]);
+    const n = d.now.length + d.backlog.length + d.later.length;
+    undoable(tr('takeDone', n));   // merkt den alten Stand → Rückgängig
+    Object.assign(state, d); state.welcomed = true; save(); render(); updateStep();
+  } catch { $('toastMsg').textContent = tr('takeBad'); $('undoBtn').hidden = true; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 5000); }
+}
+takeFromHash();
+addEventListener('hashchange', takeFromHash);
 function shareMenu(show) { $('shareMenu').hidden = !show; $('shareBtn').setAttribute('aria-expanded', show); }
 $('shareBtn').onclick = () => {
   const d = shareData();

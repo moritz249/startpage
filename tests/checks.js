@@ -79,6 +79,15 @@
     const small = [...document.querySelectorAll('#stage button, #settingsBtn, #helpBtn, #upNext')].filter(b => b.offsetParent).filter(b => { const r = b.getBoundingClientRect(); return r.width < 24 || r.height < 24; });
     check('TC10 Tippflächen ≥ 24 px', small.length === 0, small.map(b => b.id).join(', '));
 
+    // TC12 Übertragen: packen und entpacken ergibt dieselben Aufgaben
+    const packed = await packTasks(), back = await unpackTasks(packed);
+    check('TC12 Übertragen per Link verlustfrei', JSON.stringify([back.now, back.backlog, back.later]) === JSON.stringify([state.now, state.backlog, state.later]), packed.length + ' Zeichen');
+
+    // TC13 i-Text bleibt nach Klick nicht stehen: zweiter Klick schließt ihn
+    const inf = $('gridRow').querySelector('.info'); inf.classList.remove('tipOpen');
+    inf.click(); const opened = inf.classList.contains('tipOpen'); document.body.click();
+    check('TC13 i-Text schließt beim Tippen daneben', opened && !inf.classList.contains('tipOpen'));
+
     // TC11 Sprache des Dokuments passt zur Oberfläche
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
