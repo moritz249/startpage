@@ -1,5 +1,7 @@
 # Mono-Sync einrichten (einmalig, ca. 10 Minuten)
 
+**Eingerichtet am 07.12.2026:** https://mono-sync.info249.workers.dev (KV-Namespace MONO, Cloudflare-Konto des Besitzers). Änderungen am Worker: im Ordner `sync-worker` `npx.cmd wrangler deploy` (unter PowerShell `npx.cmd` statt `npx`, weil Skripte gesperrt sind).
+
 Der Sync-Server ist ein Cloudflare Worker mit KV-Speicher. Der kostenlose Tarif reicht für dich und ein paar Freunde locker
 (KV: 100 000 Lesezugriffe und 1 000 Schreibzugriffe pro Tag).
 

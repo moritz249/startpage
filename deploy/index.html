@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#fafaf9">
 <meta name="description" content="Mono – eine Aufgabe nach der anderen.">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2568,7 +2569,7 @@ function qrSvg(text) {
    Der Code (128 Bit) bleibt auf dem Gerät. Der Server bekommt nur SHA-256('mono-id:'+Code) als ID und mit AES-GCM
    verschlüsselte Daten (Schlüssel = SHA-256('mono-key:'+Code)). Synchronisiert werden nur die Aufgaben, nicht die Einstellungen.
    Server: siehe sync-worker/ im Projekt. Ist SYNC_URL leer, ist der ganze Bereich ausgeblendet. */
-const SYNC_URL = SYNC_DEV_URL() || '';   // nach dem Einrichten des Workers hier die Adresse eintragen
+const SYNC_URL = SYNC_DEV_URL() || 'https://mono-sync.info249.workers.dev';   // Cloudflare Worker (sync-worker/)
 function SYNC_DEV_URL() { try { return localStorage.getItem('startpage-sync-url'); } catch { return null; } }   // zum Testen ohne Code-Änderung
 const SKEY = 'startpage-sync';
 const B32 = '0123456789abcdefghjkmnpqrstvwxyz';
