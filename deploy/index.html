@@ -59,6 +59,8 @@
   #current { min-height: 80px; width: max-content; max-width: min(1300px, 100%); }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); margin-bottom: 12px; }
   #taskLabel { font-size: 13px; letter-spacing: .22em; margin-bottom: 18px; }
+  #taskLabel:empty:not([data-color]) { display: none; }
+  #taskLabel[data-color]:empty::before { margin-right: 0; }
   /* Die Aufgabe ist der Star: groß, kräftig, ausgewogen umbrochen */
   #task { font-size: calc(clamp(48px, 9vw, 128px) * var(--ts, 1)); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
   #task:focus-visible:not([contenteditable=true]) { outline: 2px solid var(--fg); outline-offset: 10px; border-radius: 6px; }
@@ -66,9 +68,9 @@
   #task { font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
   #task.empty { color: var(--muted); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(26px, 3.2vw, 38px); }
   /* Während die Fokuszeit läuft, treten Knöpfe und Zahnrad zurück (bei Hover/Tastatur wieder voll da) */
-  #actions, #settingsBtn { transition: opacity .4s; }
-  body.focusing :is(#actions, #settingsBtn) { opacity: .28; }
-  body.focusing :is(#actions, #settingsBtn):is(:hover, :focus-within) { opacity: 1; }
+  #actions, #settingsBtn, #helpBtn { transition: opacity .4s; }
+  body.focusing :is(#actions, #settingsBtn, #helpBtn) { opacity: .28; }
+  body.focusing :is(#actions, #settingsBtn, #helpBtn):is(:hover, :focus-within) { opacity: 1; }
   /* Ecken der Knöpfe: kantig statt Pille – je Theme etwas anders (Atelier weicher, Glut knapper, Papier/Kiosk/Taktik eigene Werte) */
   body { --br: 10px; --brs: 8px; }
   body[data-style=atelier] { --br: 14px; --brs: 10px; }
@@ -109,8 +111,14 @@
   #taskRow #task { min-width: 0; }
   /* Knopfgruppe Erledigt · + · Board · Einstellungen */
   #actionsHome { margin-top: 36px; }
+  #actions { zoom: var(--bs, 1); }
+  #timer { zoom: var(--tms, 1); }
   #actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 100%; }
   #actions > button { white-space: nowrap; }
+  /* Anordnung: Erledigt (bzw. Nächste Aufgabe) groß allein oben, darunter Neue Aufgabe und Board */
+  #actions .brk { flex-basis: 100%; height: 0; display: none; }
+  #actions:has(> #done:not([hidden]), > #next:not([hidden])) .brk { display: block; }
+  #actions #done, #actions #next { padding: 12px 34px; font-size: 15px; }
   /* Pomodoro-Timer */
   #timerWrap { margin-bottom: 36px; }
   #timer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: calc(var(--br) + 2px); background: var(--tint, var(--card)); }
@@ -126,6 +134,20 @@
                  width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: var(--br); }
   #settingsBtn:hover { color: var(--fg); background: var(--card); }
   #settingsBtn svg { width: 22px; height: 22px; }
+  /* Hilfe: wie das Zahnrad, aber unten rechts */
+  #helpBtn { position: fixed; z-index: 5; bottom: calc(14px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right));
+             width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: var(--br); }
+  #helpBtn:hover { color: var(--fg); background: var(--card); }
+  #helpBtn svg { width: 22px; height: 22px; }
+  #helpBody { overflow-y: auto; font-size: 14px; line-height: 1.55; scrollbar-width: thin; }
+  #helpBody h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 0 8px; }
+  #helpBody h3:first-child { margin-top: 4px; }
+  #helpBody ul { margin: 0; padding-left: 18px; }
+  #helpBody li { margin: 3px 0; }
+  #helpBody table { width: 100%; border-collapse: collapse; }
+  #helpBody td { padding: 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  #helpBody td:first-child { white-space: nowrap; padding-right: 16px; width: 1%; }
+  #helpBody kbd { font: 600 12px system-ui, sans-serif; padding: 1px 6px; border-radius: 5px; background: var(--tint2, var(--card)); }
 
   /* panels */
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
@@ -282,15 +304,15 @@
   body[data-theme=anksbanks] .panel { background: #e3f5ef; border-color: rgba(70,60,100,.12); box-shadow: 0 24px 60px rgba(70,60,100,.22); }
   body[data-theme=anksbanks] .overlay { background: rgba(60,80,75,.25); }
   /* Knöpfe als Tastenkappen */
-  body[data-theme=anksbanks] :is(.pill, .round, #done, #next, #settingsBtn) {
+  body[data-theme=anksbanks] :is(.pill, .round, #done, #next, #settingsBtn, #helpBtn) {
     background: var(--key); border: 0; box-shadow: var(--keyshadow); transition: transform .06s, box-shadow .06s;
   }
-  body[data-theme=anksbanks] :is(.pill, .round, #done, #next, #settingsBtn):active {
+  body[data-theme=anksbanks] :is(.pill, .round, #done, #next, #settingsBtn, #helpBtn):active {
     transform: translateY(2px); box-shadow: 0 1px 0 rgba(70,60,100,.18);
   }
   body[data-theme=anksbanks] :is(#add, #addGo) { background: var(--lime); color: #3b3550; }
   body[data-theme=anksbanks] #actions :is(#done, #boardBtn) { background: var(--key); color: #3b3550; border-color: transparent; }
-  body[data-theme=anksbanks] #settingsBtn { background: none; box-shadow: none; }
+  body[data-theme=anksbanks] :is(#settingsBtn, #helpBtn) { background: none; box-shadow: none; }
   body[data-theme=anksbanks] #timer { background: #ffffff8c; }
   body[data-theme=anksbanks] .tround:not(.ghost) { background: var(--lav); color: #3b3550; box-shadow: var(--keyshadow); }
   body[data-theme=anksbanks] .tround:not(.ghost):active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(70,60,100,.18); }
@@ -502,7 +524,7 @@
   .group.isEmpty { background: none; border: 1.5px dashed var(--line); }
   .bfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding-top: 12px; min-height: 20px; }
   .bfoot button { font-size: 14px; color: var(--muted); white-space: nowrap; }
-  #clearAll:hover { color: #e0705c; }
+  #clearAll { padding: 6px 12px; border-radius: var(--brs); font-size: 13px; }
   .bfoot { position: relative; }
   /* Kürzel für die ausgewählte Zeile – nur solange eine ausgewählt ist */
   #selKeys { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -588,6 +610,7 @@
   @media (max-width: 600px) { #setOv .phead { top: -20px; margin: -20px -16px 0; padding: 20px 16px 8px; } }
   /* iOS: etwas mehr Luft zu Notch, Home-Leiste und Rand */
   .ios #settingsBtn { top: calc(22px + env(safe-area-inset-top)); }
+  .ios #helpBtn { bottom: calc(22px + env(safe-area-inset-bottom)); }
   @media (max-width: 600px) {
     .ios #stage { padding: calc(80px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom)); }
     .ios .panel { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
@@ -616,7 +639,13 @@
   html body[data-style=taktik] #actions #add:not(.isStep) { background: #1c1c19 !important; border-color: #3a3a34 !important; }
   html body[data-theme=anksbanks] #actions #add:not(.isStep) { background: var(--key) !important; color: #3b3550 !important; }
   html body #tStart:not(.isStep) { background: color-mix(in srgb, var(--fg) 12%, transparent) !important; color: var(--fg) !important; }
-  html body #boardAdd { background: var(--tint) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+  /* leichte Tönung in der Akzentfarbe: Erledigt auf der Startseite, Erledigt-Liste und Leeren im Board */
+  html body #actions #done:not(.isStep), html body .histBtn, html body #clearAll { background: color-mix(in srgb, var(--step) 18%, transparent) !important; color: color-mix(in srgb, var(--step) 35%, var(--fg)) !important; border-color: transparent !important; }
+  html body #actions #done:not(.isStep):hover, html body .histBtn:hover, html body #clearAll:hover { background: color-mix(in srgb, var(--step) 28%, transparent) !important; }
+  /* Neue Aufgabe im Board: Akzentfarbe */
+  html body #boardAdd { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; }
+  /* Titelleiste: Querstreifen in der Akzentfarbe */
+  html body[data-style=papier] :is(.phead, .bhead)::before { background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--step) 75%, transparent) 0 1px, transparent 1px 3px); }
   /* der nächste Schritt */
   html body .isStep { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
   html body #actions .isStep { box-shadow: 0 0 0 4px color-mix(in srgb, var(--step) 22%, transparent); }
@@ -641,6 +670,11 @@
   <button id="settingsBtn" data-t-title="settings" data-t-aria="settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
+
+  <!-- Hilfe: immer unten rechts -->
+  <button id="helpBtn" data-t-title="help" data-t-aria="help">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+  </button>
 
   <!-- Feste Anordnung: Timer, Aufgabe, Knöpfe -->
   <main id="stage">
@@ -667,7 +701,7 @@
     <div><div id="tBar" hidden aria-hidden="true"><span></span></div></div>
     <!-- Knopfgruppe: Erledigt · Neue Aufgabe · Board -->
     <div id="actionsHome"><div id="actions">
-      <button id="done" hidden data-t="doneBtn" data-t-title="doneTitle">Erledigt</button><button id="next" class="ghost" hidden data-t="nextBtn" data-t-title="nextTitle">Nächste Aufgabe →</button>
+      <button id="done" hidden data-t="doneBtn" data-t-title="doneTitle">Erledigt</button><button id="next" class="ghost" hidden data-t="nextBtn" data-t-title="nextTitle">Nächste Aufgabe →</button><span class="brk" aria-hidden="true"></span>
       <button class="pill" id="add" data-t-title="newTaskTitle" data-t-aria="newTask">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="newTask">Neue Aufgabe</span>
       </button>
@@ -735,6 +769,14 @@
     </div>
   </div>
 
+  <!-- Hilfe: Kurzanleitung und Tastenkürzel -->
+  <div class="overlay" id="helpOv">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="help">Hilfe</h2></div>
+      <div id="helpBody"></div>
+    </div>
+  </div>
+
   <!-- Einstellungen -->
   <div class="overlay" id="setOv">
     <div class="panel">
@@ -747,6 +789,8 @@
           <div class="field"><div class="fl" data-t="wallpaper">Wallpaper</div><div class="themes" id="wps"></div></div>
           <div class="field"><div class="fl" data-t="font">Schriftart</div><div class="seg" id="fonts"></div></div>
           <div class="field"><div class="fl"><span data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut"></output></div><input type="range" id="taskScale" min="60" max="160" step="5"></div>
+          <div class="field"><div class="fl"><span data-t="btnSize">Größe der Knöpfe</span><output id="btnScaleOut"></output></div><input type="range" id="btnScale" min="70" max="160" step="5"></div>
+          <div class="field"><div class="fl"><span data-t="timerSize">Größe des Timers</span><output id="timerScaleOut"></output></div><input type="range" id="timerScale" min="70" max="200" step="5"></div>
         </div>
       </section>
       <section class="sec">
@@ -762,6 +806,7 @@
         <div class="secT" data-t="app">App</div>
         <div class="card">
           <div class="field"><div class="fl" data-t="language">Sprache</div><div class="seg" id="langs"></div></div>
+          <div class="line"><span data-t="manual">Anleitung &amp; Kürzel</span><button type="button" class="pill" id="helpOpen" data-t="open">Öffnen</button></div>
           <div class="line"><span data-t="version">Version</span><span class="flsub" id="appVer">–</span></div>
           <div id="updRow"><button type="button" class="pill" id="updBtn" data-t="checkUpdate">Nach Update suchen</button><span id="updMsg" role="status"></span></div>
           <div class="line"><span data-t="shareApp">App teilen</span><button type="button" class="pill" id="shareBtn" aria-haspopup="true" aria-expanded="false"><span id="shareIco" aria-hidden="true"></span><span data-t="share">Teilen</span></button></div>
@@ -806,8 +851,8 @@ const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grot
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Papier – hell oder dunkel, je nach Systemeinstellung
 const defaultTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'papierDunkel' : 'papier';
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, laterOpen: false, lang: null, tour: isNew ? 0 : 3 }, saved);
-if (isNew) state.v = 3;
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, lang: null, tour: isNew ? 0 : 3 }, saved);
+if (isNew) state.v = 4;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
 // ältere Version hatte nur eine einzelne aktuelle Aufgabe 'current'
@@ -817,6 +862,8 @@ delete state.current;
 if ((state.v || 0) < 2) { state.theme = 'anksbanks'; state.v = 2; }
 // Version 3: Schrift „Theme“ wird Standard – wer noch die alte Standardschrift hatte, bekommt einmalig die Theme-Schrift
 if ((state.v || 0) < 3) { if (state.font === 'Standard') state.font = 'Theme'; state.v = 3; }
+// Version 4: Irgendwann ist im Board standardmäßig aufgeklappt
+if (state.v < 4) { state.laterOpen = true; state.v = 4; }
 state.timer = Object.assign({ mode: 'focus', running: false, endsAt: 0, left: null, task: null }, state.timer);
 function save() {
   // Farben gehören zum Aufgabentext – verwaiste Einträge aufräumen
@@ -848,6 +895,8 @@ const I18N = {
     appearance: 'Aussehen', theme: 'Theme', highlight: 'Highlight-Farbe', hlInfoAria: 'Info zur Highlight-Farbe',
     hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Nur bei Papier und Kiosk.',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze' },
+    btnSize: 'Größe der Knöpfe', timerSize: 'Größe des Timers', manual: 'Anleitung & Kürzel', open: 'Öffnen',
+    helpHtml: '<h3>So geht’s</h3><ul><li>Oben steht immer nur <b>eine</b> Aufgabe – die, an der du gerade bist.</li><li>Neue Aufgabe: einfach lostippen oder <b>+</b>. Enter fügt hinzu.</li><li>▶ startet den Fokus-Timer. Ist die Zeit um, kommt eine kurze Pause.</li><li><b>Erledigt</b>, wenn du fertig bist – dann holst du dir die nächste.</li><li>Im <b>Board</b> sortierst du: Jetzt (max. 2), Als Nächstes, Irgendwann. Zeilen lassen sich ziehen.</li><li>Farbig ist immer der nächste Schritt.</li><li>Aufgabentext anklicken, um ihn zu ändern.</li></ul><h3>Startseite</h3><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Nächste Aufgabe</td></tr><tr><td><kbd>B</kbd></td><td>Board öffnen</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten (wenn ausgewählt)</td></tr><tr><td><kbd>Esc</kbd></td><td>Fenster schließen</td></tr></table><h3>Neue Aufgabe</h3><table><tr><td><kbd>Enter</kbd></td><td>Hinzufügen und schließen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Aufgabe auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd></td><td>Erledigt</td></tr><tr><td><kbd>F</kbd></td><td>Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine Farbe</td></tr><tr><td><kbd>Enter</kbd></td><td>Menü</td></tr><tr><td><kbd>Entf</kbd></td><td>Löschen (mit Rückgängig)</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table>',
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
@@ -906,6 +955,8 @@ const I18N = {
     appearance: 'Appearance', theme: 'Theme', highlight: 'Highlight color', hlInfoAria: 'About the highlight color',
     hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. Paper and Kiosk themes only.',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses' },
+    btnSize: 'Button size', timerSize: 'Timer size', manual: 'Guide & shortcuts', open: 'Open',
+    helpHtml: '<h3>How it works</h3><ul><li>The page shows just <b>one</b> task – the one you’re on right now.</li><li>New task: start typing or press <b>+</b>. Enter adds it.</li><li>▶ starts the focus timer. When it’s up, take a short break.</li><li>Hit <b>Done</b> when you’re finished – then pull in the next one.</li><li>In the <b>Board</b> you sort: Now (max. 2), Next, Someday. Rows can be dragged.</li><li>The colored button is always your next step.</li><li>Click the task text to edit it.</li></ul><h3>Home</h3><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Next task</td></tr><tr><td><kbd>B</kbd></td><td>Open board</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task (when selected)</td></tr><tr><td><kbd>Esc</kbd></td><td>Close window</td></tr></table><h3>New task</h3><table><tr><td><kbd>Enter</kbd></td><td>Add and close</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd></td><td>Done</td></tr><tr><td><kbd>F</kbd></td><td>Set as focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · no color</td></tr><tr><td><kbd>Enter</kbd></td><td>Menu</td></tr><tr><td><kbd>Del</kbd></td><td>Delete (with undo)</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table>',
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself.',
     timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
@@ -1142,7 +1193,7 @@ function render() {
     $('next').hidden = pausing || !state.now.length;
     return;
   }
-  $('taskLabel').textContent = tr('now');
+  $('taskLabel').textContent = '';
   const tc = state.now.length && TASK_COLORS[state.colors[state.now[0]]];
   if (tc) { $('taskLabel').dataset.color = ''; $('taskLabel').style.setProperty('--tc', tc.c); }
   else delete $('taskLabel').dataset.color;
@@ -1463,6 +1514,13 @@ function applyTaskScale() {
 }
 $('taskScale').oninput = e => { state.taskScale = +e.target.value; applyTaskScale(); };
 $('taskScale').onchange = () => save();
+// Größe der Knöpfe und des Timers – wie die Aufgabe per Regler
+[['btnScale', '--bs'], ['timerScale', '--tms']].forEach(([k, v]) => {
+  const apply = () => { document.body.style.setProperty(v, state[k] / 100); $(k).value = state[k]; $(k + 'Out').textContent = state[k] + ' %'; };
+  $(k).oninput = e => { state[k] = +e.target.value; apply(); };
+  $(k).onchange = () => save();
+  apply();
+});
 function applyTimerSettings() {
   $('timerOn').checked = state.timerOn;
   $('focusMin').value = state.focusMin; $('breakMin').value = state.breakMin;
@@ -1972,6 +2030,8 @@ $('addMore').onclick = () => {
 };
 $('boardBtn').onclick = () => openBoard();
 $('settingsBtn').onclick = () => open('setOv');
+$('helpBtn').onclick = () => { $('helpBody').innerHTML = tr('helpHtml'); open('helpOv'); };
+$('helpOpen').onclick = () => { $('helpBody').innerHTML = tr('helpHtml'); open('helpOv'); };
 $('done').onclick = finishTask;   // danach rückt die nächste in Current in den Fokus
 $('clearAll').onclick = () => {
   if (!state.backlog.length) return;
