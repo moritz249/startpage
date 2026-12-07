@@ -7,6 +7,7 @@ Was sie aktuell kann:
 **Startseite**
 - Bereich "Jetzt": zeigt NUR die Fokus-Aufgabe (oberste in Current), groß und mittig. Kein „Jetzt“-Label mehr über der Aufgabe (nur noch der Farbpunkt, falls die Aufgabe eine Farbe hat; „Aufgabe erledigt“ erscheint weiterhin). Darunter die Knöpfe in zwei Reihen: oben groß allein „✓ Erledigt“ (bzw. „Nächste Aufgabe →“), darunter „+ Neue Aufgabe“ · „Board“ mit Spalten-Symbol (Umbruch über span.brk, nur sichtbar wenn Erledigt/Nächste da ist). Erledigt ist immer leicht in der Akzentfarbe getönt (--step 18 %), Neue Aufgabe und Board neutral; Symbole per CSS ::before, Kiosk ersetzt sie durch Emojis. Das Zahnrad (Einstellungen) steht immer fest oben rechts, der Hilfe-Knopf (i im Kreis, #helpBtn) fest unten rechts: Fenster #helpOv mit Kurzanleitung und allen Tastenkürzeln (Text in tr('helpHtml')), auch erreichbar über Einstellungen → App → „Anleitung & Kürzel“.
 - App-Symbole: icons/icon-180, -192, -512 (Mint, gelber Kreis, dunkler Haken); icon-512 war beschädigt und wurde im Dez. 2026 neu gezeichnet
+- Schalter unter Einstellungen → Aussehen, für jedes Theme: „Links ausrichten (Raster)“ (state.grid, body.grid – die Anordnung des Themes Raster, dort ausgeblendet) und „Formen statt Symbole ● ▲ ■“ (state.shapes, body.shapes – Bauhaus-Formen: ● Erledigt, ▲ Neue Aufgabe, ■ Board)
 - „Danach“ (#upNext, alle Themes): klein unten rechts neben dem Hilfe-Knopf die nächste Aufgabe – zweite in Jetzt, sonst oberste aus Als Nächstes, nach Erledigt die neue Fokus-Aufgabe; Klick öffnet das Board; tritt beim Fokus mit zurück
 - Lange Wörter: Silbentrennung (hyphens: auto) und fitTask() – passt das längste Wort nicht in die Breite, wird die Schrift per --fit verkleinert, nie Bruch mitten im Wort
 - Während die Fokuszeit läuft, treten Zahnrad, Hilfe und alle Knöpfe zurück – außer dem nächsten Schritt (.isStep bleibt voll sichtbar)
@@ -38,7 +39,7 @@ Was sie aktuell kann:
 - Tageswechsel: Beim ersten Öffnen an einem neuen Tag mit nicht leerem Backlog öffnet sich das Board mit "Neuer Tag…" (nichts wird automatisch gelöscht)
 
 **Einstellungen**
-- Themes (statt einzelner Hintergrundfarben; Kacheln für Theme und Wallpaper auf dem Handy in drei Spalten): Papier und Papier dunkel (Standard – angelehnt an den schlichten Look von trychroma.com: Off-White bzw. fast Schwarz, Haarlinien, kleine Ecken mit 6 px, Hauptknopf schwarz bzw. weiß, Nebenknöpfe mit feinem Rand, Aufgabe in normaler Schriftstärke, Timer-Zeit in Monospace; ohne Logo/Marke; Stil-Regeln über body[data-style=papier], Unterschiede über --surface, --seg, --lineh, --scrim. Dazu ein dezenter Retro-Look: feine Körnung im Hintergrund (SVG-Rauschen, --grain), Fenster mit dünner Kontur, Querstreifen in der Titelleiste und hartem versetztem Schatten (--hard, --outline), auf dem Handy Schatten nach oben. Highlight-Farbe (state.highlight, nur bei Papier): Keine, Flieder, Dunkelrot, Hellgelb, Salbei, Blau – je ein heller und dunkler Farbton, färbt --accent2: Timer-Knopf, Fortschrittslinie, FOKUS-Plakette, Auswahl, Schalter, Regler; Erklärung hinter dem i), Kiosk (hellgrau #f1f1f1 wie ein alter Desktop, angelehnt an den Stil von hallointer.net ohne Name/Inhalte: graue Knöpfe mit Emoji – ✅ Erledigt, ➕ Neue Aufgabe, 🗂️ Board – per CSS ::before, Ecken 6 px, Knopf-Schrift Arial; eine knallige Akzentfarbe state.kioskColor: Neongrün (Standard), Orange, Lila, Pink, Blau – gleiche Zeile wie die Highlight-Farbe; der Haken vor „Erledigt“ kommt bei allen Themes aus CSS), Atelier (Stil angelehnt an vooo.space, ohne Name/Inhalte: Ultramarin #0a1eaa mit feinem weißem Raster, weiße Sprechblasen-Fenster mit 28 px Rundung, Mintgrün #5ff48f für Neue Aufgabe, Play und FOKUS), Glut (Stil angelehnt an hemstacks.antikythera.org: Verlauf Orange-Rot → fast Schwarz, weiße Schrift, schwarze Fenster mit weißem Akzent, Beschriftung und Knöpfe in Mono-Großbuchstaben, umrandete Pillen-Knöpfe), Taktik (Stil angelehnt an das ACRNM-Laptop-Design, ohne Marken/Logos: tiefschwarz, Khaki #c8bf8a und Oliv #8a8650, Mono-Großbuchstaben, Ecken 2 px, Sucher-Ecken am Bildschirmrand per body::after und an Fenstern), anksbanks (Mint, Lavendel, Limette im Tastenkappen-Look), Standard (dunkles Schiefer), Dracula und Alucard (Farben nach draculatheme.com/spec), Catppuccin Mocha, Catppuccin Latte, Nord, dazu zwei Themes nach dem „Handbuch Grafikdesign“ (Theo Inglis): Raster (Neue Typografie: Off-White, Schwarz, ein Rot #d6402b, alles asymmetrisch linksbündig, roter Balken am linken Rand per body::after, Timer ohne Kapsel, Nebenknöpfe nur mit Haarlinie, eckig; „Danach“ siehe Startseite) und Quadrat (Suprematismus: Weiß, Schwarz, ein Rot, kleines schwarzes Quadrat oben links, Fortschritt und Innehalten als schräger roter Strich, Neue Aufgabe und Board nur als Text, eckig). Jedes Theme bringt Hintergrund, Schrift, Fensterfarbe und zwei Akzentfarben mit (Hauptaktion z. B. Erledigt; Navigation/Fokus z. B. Board, Plakette)
+- Themes (statt einzelner Hintergrundfarben; Kacheln für Theme und Wallpaper auf dem Handy in drei Spalten): Papier und Papier dunkel (Standard – angelehnt an den schlichten Look von trychroma.com: Off-White bzw. fast Schwarz, Haarlinien, kleine Ecken mit 6 px, Hauptknopf schwarz bzw. weiß, Nebenknöpfe mit feinem Rand, Aufgabe in normaler Schriftstärke, Timer-Zeit in Monospace; ohne Logo/Marke; Stil-Regeln über body[data-style=papier], Unterschiede über --surface, --seg, --lineh, --scrim. Dazu ein dezenter Retro-Look: feine Körnung im Hintergrund (SVG-Rauschen, --grain), Fenster mit dünner Kontur, Querstreifen in der Titelleiste und hartem versetztem Schatten (--hard, --outline), auf dem Handy Schatten nach oben. Highlight-Farbe (state.highlight, nur bei Papier): Keine, Flieder, Dunkelrot, Hellgelb, Salbei, Blau – je ein heller und dunkler Farbton, färbt --accent2: Timer-Knopf, Fortschrittslinie, FOKUS-Plakette, Auswahl, Schalter, Regler; Erklärung hinter dem i), Kiosk (hellgrau #f1f1f1 wie ein alter Desktop, angelehnt an den Stil von hallointer.net ohne Name/Inhalte: graue Knöpfe mit Emoji – ✅ Erledigt, ➕ Neue Aufgabe, 🗂️ Board – per CSS ::before, Ecken 6 px, Knopf-Schrift Arial; eine knallige Akzentfarbe state.kioskColor: Neongrün (Standard), Orange, Lila, Pink, Blau – gleiche Zeile wie die Highlight-Farbe; der Haken vor „Erledigt“ kommt bei allen Themes aus CSS), Atelier (Stil angelehnt an vooo.space, ohne Name/Inhalte: Ultramarin #0a1eaa mit feinem weißem Raster, weiße Sprechblasen-Fenster mit 28 px Rundung, Mintgrün #5ff48f für Neue Aufgabe, Play und FOKUS), Glut (Stil angelehnt an hemstacks.antikythera.org: Verlauf Orange-Rot → fast Schwarz, weiße Schrift, schwarze Fenster mit weißem Akzent, Beschriftung und Knöpfe in Mono-Großbuchstaben, umrandete Pillen-Knöpfe), Taktik (Stil angelehnt an das ACRNM-Laptop-Design, ohne Marken/Logos: tiefschwarz, Khaki #c8bf8a und Oliv #8a8650, Mono-Großbuchstaben, Ecken 2 px, Sucher-Ecken am Bildschirmrand per body::after und an Fenstern), anksbanks (Mint, Lavendel, Limette im Tastenkappen-Look), Standard (dunkles Schiefer), Dracula und Alucard (Farben nach draculatheme.com/spec), Catppuccin Mocha, Catppuccin Latte, Nord, dazu zwei Themes nach dem „Handbuch Grafikdesign“ (Theo Inglis): Raster (Neue Typografie: Off-White, Schwarz, ein Rot #d6402b, alles asymmetrisch linksbündig, roter Balken am linken Rand per body::after, Timer ohne Kapsel, Nebenknöpfe nur mit Haarlinie, eckig; „Danach“ siehe Startseite) und Quadrat (Suprematismus: Weiß, Schwarz, ein Rot, kleines schwarzes Quadrat oben links, Fortschritt und Innehalten als schräger roter Strich, Neue Aufgabe und Board nur als Text, eckig) und Stijl (De Stijl: Weiß, schwarze Balken am Rand mit roter, blauer und gelber Fläche per body::after, Knöpfe als Farbflächen mit dickem schwarzem Rand – Neue Aufgabe gelb, Board blau, nächster Schritt rot; Fortschritt als gelber Balken, eckig). Jedes Theme bringt Hintergrund, Schrift, Fensterfarbe und zwei Akzentfarben mit (Hauptaktion z. B. Erledigt; Navigation/Fokus z. B. Board, Plakette)
 - Board-Spalten mit Symbol vor dem Namen (Jetzt Zielscheibe, Als Nächstes Pfeil, Irgendwann Mond – Linien-Symbole per CSS-Maske, bei Kiosk 🎯 ⏭️ 💤); Jetzt leicht in der Akzentfarbe getönt, Aufgaben in Irgendwann blasser
 - Farbe als Wegweiser: farbig ist immer genau ein Ding – der nächste Schritt (Klasse .isStep, gesetzt von updateStep() nach render/renderTimer): nichts im Fokus → „Weiter mit …“ bzw. Neue Aufgabe; Aufgabe da, Timer steht → Play; Fokuszeit läuft → Erledigt; Pause läuft → nichts; gerade erledigt → Nächste Aufgabe; Timer aus → Erledigt. Farbe --step je Theme (Akzent, bei Papier/Kiosk die Highlight-/Kiosk-Farbe, Glut Weiß). Alles andere neutral (Neue Aufgabe sieht dann aus wie Erledigt/Board), im Board nur FOKUS-Plakette und Abschnitt Jetzt, Schalter und Regler in den Einstellungen neutral. Regeln mit !important am Ende des CSS, weil die Themes die Knöpfe sonst selbst einfärben
 - Knopf-Ecken: kantig statt Pille, über --br (10 px) und --brs (8 px, kleine Knöpfe); Atelier 14/10, Glut 8/6, Papier und Kiosk 6, Taktik 2; runde Elemente bleiben nur Farbpunkte, Schalter und das i
@@ -736,10 +737,10 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   /* ===== Raster (angelehnt an die Neue Typografie der 1920er): asymmetrisch links auf einem Raster, viel Leerraum, ein roter Balken ===== */
   body[data-style=raster] { --br: 0px; --brs: 0px; }
   body[data-style=raster]::after { content: ""; position: fixed; left: 0; top: 0; bottom: 0; width: 6px; background: var(--accent); pointer-events: none; z-index: 1; }
-  body[data-style=raster] #stage { align-items: flex-start; text-align: left; padding-left: clamp(32px, 10vw, 180px); padding-right: clamp(24px, 6vw, 96px); }
-  body[data-style=raster] #current { width: min(1100px, 100%); }
-  body[data-style=raster] #task { letter-spacing: -.045em; line-height: .98; text-wrap: pretty; }
-  body[data-style=raster] #actions { justify-content: flex-start; }
+  body:is([data-style=raster], .grid) #stage { align-items: flex-start; text-align: left; padding-left: clamp(32px, 10vw, 180px); padding-right: clamp(24px, 6vw, 96px); }
+  body:is([data-style=raster], .grid) #current { width: min(1100px, 100%); }
+  body:is([data-style=raster], .grid) #task { letter-spacing: -.045em; line-height: .98; text-wrap: pretty; }
+  body:is([data-style=raster], .grid) #actions { justify-content: flex-start; }
   body[data-style=raster] #timer { background: none; padding: 0; gap: 8px; }
   body[data-style=raster] #tMode { letter-spacing: .16em; }
   body[data-style=raster] #tBar { width: 240px; }
@@ -757,7 +758,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   body.focusing #upNext { opacity: .28; }
   @media (max-width: 600px) {
     body[data-style=raster]::after { width: 4px; }
-    body[data-style=raster] #stage { padding-left: 28px; padding-right: 20px; }
+    body:is([data-style=raster], .grid) #stage { padding-left: 28px; padding-right: 20px; }
   }
 
   /* ===== Quadrat (angelehnt an den Suprematismus): fast nur Weiß, eine Farbe, Fortschritt als schräger Strich ===== */
@@ -770,6 +771,36 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   body[data-style=quadrat] :is(.panel, #rowMenu) { border-radius: 0; box-shadow: 10px 10px 0 color-mix(in srgb, var(--fg) 8%, transparent); }
   html body[data-style=quadrat] #actions :is(#add, #boardBtn):not(.isStep) { background: transparent !important; border-color: transparent !important; color: var(--muted) !important; padding-left: 10px; padding-right: 10px; }
   html body[data-style=quadrat] #actions :is(#add, #boardBtn):not(.isStep):hover { color: var(--fg) !important; }
+  /* ===== Formen (angelehnt ans Bauhaus): ● Erledigt, ▲ Neue Aufgabe, ■ Board – die Form lernt man schneller als das Wort ===== */
+  html body.shapes #add svg { display: none; }
+  html body.shapes :is(#done, #add, #boardBtn)::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; font-weight: 400; line-height: 1; font-family: Arial, sans-serif; }
+  html body.shapes #done::before { content: "●"; font-size: 1.15em; }
+  html body.shapes #add::before { content: "▲"; font-size: .95em; }
+  html body.shapes #boardBtn::before { content: "■"; font-size: 1.1em; }
+
+  /* ===== Stijl (angelehnt an De Stijl): schwarze Balken, Rot, Gelb, Blau – die Knöpfe sind große Farbflächen ===== */
+  body[data-style=stijl] { --br: 0px; --brs: 0px; --sy: #f3c51c; --sb: #1f4fa8; --sl: 88px; --sw: 8px; }
+  body[data-style=stijl]::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(#111, #111) left var(--sl) top 0 / var(--sw) 100% no-repeat,
+      linear-gradient(#111, #111) right var(--sl) top 0 / var(--sw) 100% no-repeat,
+      linear-gradient(#111, #111) 0 80% / 100% var(--sw) no-repeat,
+      linear-gradient(#111, #111) 0 28% / var(--sl) var(--sw) no-repeat,
+      linear-gradient(#d62f22, #d62f22) 0 0 / var(--sl) 28% no-repeat,
+      linear-gradient(var(--sb), var(--sb)) 0 100% / var(--sl) 20% no-repeat,
+      linear-gradient(var(--sy), var(--sy)) 100% 100% / var(--sl) 20% no-repeat; }
+  body[data-style=stijl] #stage { padding-left: calc(var(--sl) + 32px); padding-right: calc(var(--sl) + 32px); }
+  body[data-style=stijl] #task { letter-spacing: -.04em; }
+  body[data-style=stijl] #upNext { right: max(calc(72px + env(safe-area-inset-right)), calc(var(--sl) + var(--sw) + 20px)); }
+  body[data-style=stijl] #timer { background: none; padding: 0; }
+  body[data-style=stijl] #tBar { height: 6px; border-radius: 0; background: #111; }
+  body[data-style=stijl] #tBar span { background: var(--sy); }
+  html body[data-style=stijl] #actions :is(#done, #add, #boardBtn) { border: 3px solid #111 !important; border-radius: 0 !important; font-weight: 700; padding-top: 14px; padding-bottom: 14px; }
+  html body[data-style=stijl] #actions #add:not(.isStep) { background: var(--sy) !important; color: #111 !important; }
+  html body[data-style=stijl] #actions #boardBtn:not(.isStep) { background: var(--sb) !important; color: #fff !important; }
+  html body[data-style=stijl] #actions #done:not(.isStep) { background: #fff !important; color: #111 !important; }
+  body[data-style=stijl] :is(.panel, #rowMenu) { border-radius: 0 !important; border: 3px solid #111; box-shadow: none; }
+  @media (max-width: 600px) { body[data-style=stijl] { --sl: 12px; --sw: 5px; } body[data-style=stijl] #stage { padding-left: 32px; padding-right: 32px; } }
   /* Sync */
   .syncJoin { display: flex; gap: 8px; padding: 2px 0 14px; }
   .syncJoin input[type=text] { flex: 1; min-width: 0; font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
@@ -912,6 +943,8 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
           <div class="field" id="hlRow"><div class="fl"><span class="secT" style="margin:0;font:inherit;letter-spacing:0;text-transform:none;color:inherit"><span data-t="highlight">Highlight-Farbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></span></div><div class="hls" id="hls"></div></div>
           <div class="field"><div class="fl" data-t="wallpaper">Wallpaper</div><div class="themes" id="wps"></div></div>
           <div class="field"><div class="fl" data-t="font">Schriftart</div><div class="seg" id="fonts"></div></div>
+          <label class="line" id="gridRow"><span data-t="gridLbl">Links ausrichten (Raster)</span><input type="checkbox" class="switch" id="gridOn"></label>
+          <label class="line"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
           <div class="field"><div class="fl"><span data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut"></output></div><input type="range" id="taskScale" min="60" max="160" step="5"></div>
           <div class="field"><div class="fl"><span data-t="btnSize">Größe der Knöpfe</span><output id="btnScaleOut"></output></div><input type="range" id="btnScale" min="60" max="160" step="5"></div>
           <div class="field"><div class="fl"><span data-t="timerSize">Größe des Timers</span><output id="timerScaleOut"></output></div><input type="range" id="timerScale" min="60" max="160" step="5"></div>
@@ -988,7 +1021,7 @@ const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grot
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Papier – hell oder dunkel, je nach Systemeinstellung
 const defaultTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'papierDunkel' : 'papier';
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -1034,7 +1067,7 @@ const I18N = {
     hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Nur bei Papier und Kiosk.',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze' },
     upNext: 'Danach',
-    btnSize: 'Größe der Knöpfe', timerSize: 'Größe des Timers', manual: 'Anleitung & Kürzel', open: 'Öffnen',
+    btnSize: 'Größe der Knöpfe', gridLbl: 'Links ausrichten (Raster)', shapesLbl: 'Formen statt Symbole ● ▲ ■', timerSize: 'Größe des Timers', manual: 'Anleitung & Kürzel', open: 'Öffnen',
     helpHtml: '<h3>So geht’s</h3><ul><li>Oben steht immer nur <b>eine</b> Aufgabe – die, an der du gerade bist.</li><li>Neue Aufgabe: einfach lostippen oder <b>+</b>. Enter fügt hinzu.</li><li>▶ startet den Fokus-Timer. Ist die Zeit um, kommt eine kurze Pause.</li><li><b>Erledigt</b>, wenn du fertig bist – dann holst du dir die nächste.</li><li>Im <b>Board</b> sortierst du: Jetzt (max. 2), Als Nächstes, Irgendwann. Zeilen lassen sich ziehen.</li><li>Farbig ist immer der nächste Schritt.</li><li>Unten rechts steht, was danach kommt – antippen öffnet das Board.</li><li>Aufgabentext anklicken, um ihn zu ändern.</li></ul><h3>Startseite</h3><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Nächste Aufgabe</td></tr><tr><td><kbd>B</kbd></td><td>Board öffnen</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten (wenn ausgewählt)</td></tr><tr><td><kbd>Esc</kbd></td><td>Fenster schließen</td></tr></table><h3>Neue Aufgabe</h3><table><tr><td><kbd>Enter</kbd></td><td>Hinzufügen und schließen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Aufgabe auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd></td><td>Erledigt</td></tr><tr><td><kbd>F</kbd></td><td>Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine Farbe</td></tr><tr><td><kbd>Enter</kbd></td><td>Menü</td></tr><tr><td><kbd>Entf</kbd></td><td>Löschen (mit Rückgängig)</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table>',
     syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncConnecting: 'Verbinde …',
@@ -1045,7 +1078,7 @@ const I18N = {
     timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', share: 'Teilen', copyLink: 'Link kopieren', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
-    themeNames: { papier: 'Papier', papierDunkel: 'Papier dunkel', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat' },
+    themeNames: { papier: 'Papier', papierDunkel: 'Papier dunkel', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     kioskNames: { gruen: 'Neongrün', orange: 'Orange', lila: 'Lila', pink: 'Pink', blau: 'Blau' },
     hlNames: { none: 'Keine', flieder: 'Flieder', dunkelrot: 'Dunkelrot', hellgelb: 'Hellgelb', salbei: 'Salbei', blau: 'Blau' },
     colorNames: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', blue: 'Blau', purple: 'Lila' },
@@ -1099,7 +1132,7 @@ const I18N = {
     hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. Paper and Kiosk themes only.',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses' },
     upNext: 'Up next',
-    btnSize: 'Button size', timerSize: 'Timer size', manual: 'Guide & shortcuts', open: 'Open',
+    btnSize: 'Button size', gridLbl: 'Align left (grid)', shapesLbl: 'Shapes instead of icons ● ▲ ■', timerSize: 'Timer size', manual: 'Guide & shortcuts', open: 'Open',
     helpHtml: '<h3>How it works</h3><ul><li>The page shows just <b>one</b> task – the one you’re on right now.</li><li>New task: start typing or press <b>+</b>. Enter adds it.</li><li>▶ starts the focus timer. When it’s up, take a short break.</li><li>Hit <b>Done</b> when you’re finished – then pull in the next one.</li><li>In the <b>Board</b> you sort: Now (max. 2), Next, Someday. Rows can be dragged.</li><li>The colored button is always your next step.</li><li>Bottom right shows what’s up next – tap it to open the board.</li><li>Click the task text to edit it.</li></ul><h3>Home</h3><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Next task</td></tr><tr><td><kbd>B</kbd></td><td>Open board</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task (when selected)</td></tr><tr><td><kbd>Esc</kbd></td><td>Close window</td></tr></table><h3>New task</h3><table><tr><td><kbd>Enter</kbd></td><td>Add and close</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd></td><td>Done</td></tr><tr><td><kbd>F</kbd></td><td>Set as focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · no color</td></tr><tr><td><kbd>Enter</kbd></td><td>Menu</td></tr><tr><td><kbd>Del</kbd></td><td>Delete (with undo)</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table>',
     syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncConnecting: 'Connecting …',
@@ -1110,7 +1143,7 @@ const I18N = {
     timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', share: 'Share', copyLink: 'Copy link', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
-    themeNames: { papier: 'Paper', papierDunkel: 'Paper dark', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square' },
+    themeNames: { papier: 'Paper', papierDunkel: 'Paper dark', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     kioskNames: { gruen: 'Neon green', orange: 'Orange', lila: 'Purple', pink: 'Pink', blau: 'Blue' },
     hlNames: { none: 'None', flieder: 'Lilac', dunkelrot: 'Dark red', hellgelb: 'Light yellow', salbei: 'Sage', blau: 'Blue' },
     colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' },
@@ -1225,6 +1258,9 @@ const THEMES = {
   // Quadrat: Suprematismus – Weiß, Schwarz, ein Rot, schräger Fortschritt
   quadrat: mkTheme('Quadrat', { style: 'quadrat', display: 'Grotesk', bg: '#ffffff', fg: '#111111', muted: '#595959', line: '#ececec', panel: '#ffffff', tint: '#ffffff', tint2: '#f2f2f2',
     accent: '#d6402b', accentFg: '#ffffff', accent2: '#d6402b', accent2Fg: '#ffffff', danger: '#b42318' }),
+  // Stijl: De Stijl – Weiß, schwarze Balken, Rot, Gelb, Blau
+  stijl: mkTheme('Stijl', { style: 'stijl', display: 'Grotesk', bg: '#ffffff', fg: '#111111', muted: '#555555', line: '#e2e2e2', panel: '#ffffff', tint: '#ffffff', tint2: '#f1f1f1',
+    accent: '#d62f22', accentFg: '#ffffff', accent2: '#d62f22', accent2Fg: '#ffffff', danger: '#b42318' }),
   nord: mkTheme('Nord', { bg: '#2e3440', fg: '#eceff4', muted: 'rgba(216,222,233,.7)', line: '#4c566a', panel: '#3b4252', tint: '#434c5e', tint2: '#4c566a',
     accent: '#a3be8c', accentFg: '#2e3440', accent2: '#88c0d0', accent2Fg: '#2e3440', danger: '#eba3a9' })
 };
@@ -1247,6 +1283,7 @@ function applyTheme() {
   renderThemes();
   renderHighlights();
   renderWallpapers();
+  if (typeof applyLayout === 'function') applyLayout();
   if (typeof FONT_W !== 'undefined' && document.querySelector('#fonts button')) applyFont(state.font);
 }
 // Wallpaper: Keins oder eines der Muster (reines CSS, Farben kommen vom Theme)
@@ -1693,6 +1730,16 @@ $('taskScale').onchange = () => save();
   $(k).onchange = () => save();
   apply();
 });
+// Raster-Anordnung und Formen: für jedes Theme an- und abschaltbar
+function applyLayout() {
+  document.body.classList.toggle('grid', !!state.grid);
+  document.body.classList.toggle('shapes', !!state.shapes);
+  $('gridOn').checked = !!state.grid || state.theme === 'raster';
+  $('shapesOn').checked = !!state.shapes;
+  $('gridRow').hidden = state.theme === 'raster';   // Raster ist dort schon eingebaut
+}
+$('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout(); fitTask(); };
+$('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
 function applyTimerSettings() {
   $('timerOn').checked = state.timerOn;
   $('focusMin').value = state.focusMin; $('breakMin').value = state.breakMin;
@@ -2564,6 +2611,7 @@ $('settingsBtn').addEventListener('click', () => { $('updMsg').textContent = '';
 
 /* ---------- Start ---------- */
 applyTheme();
+applyLayout();
 applyFont(state.font);
 applyTimerSettings();
 applyTaskScale();
