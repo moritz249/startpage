@@ -98,7 +98,7 @@
   .pill { padding: 10px 18px; border: 1px solid var(--line); border-radius: var(--br); font-size: 14px; background: var(--card); }
   .pill:hover { border-color: var(--fg); }
   /* Neue Aufgabe = Hauptaktion: gefüllt, mit Text */
-  #add { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px 10px 16px; font-weight: 600; background: var(--fg); color: var(--bg); border-color: transparent; flex: none; }
+  #add { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px 10px 16px; background: var(--fg); color: var(--bg); border-color: transparent; flex: none; }
   #add:hover, #addGo:hover { opacity: .9; }
   #addGo { font-weight: 600; background: var(--fg); color: var(--bg); border-color: transparent; }
   #add svg { width: 16px; height: 16px; }
@@ -154,6 +154,7 @@
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .overlay.open { display: flex; }
   .panel { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 480px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); max-height: 88vh; display: flex; flex-direction: column; }
+  @media (min-width: 900px) { #setOv .panel { max-width: 640px; } }
   #setOv .panel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .panel h2 { margin: 0 0 4px; font-size: 18px; font-weight: 500; }
   .phead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
@@ -207,6 +208,7 @@
   /* Info-Symbol: Erklärung erscheint beim Drüberfahren (oder Antippen) */
   .info { position: relative; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); display: inline-grid; place-items: center;
           font: italic 600 11px Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--muted); opacity: .7; }
+  .info::before { content: ""; position: absolute; inset: -4px; }   /* Trefferfläche 26px */
   .info:hover, .info:focus-visible { opacity: 1; color: var(--fg); }
   .info::after { content: attr(data-tip); position: absolute; left: -8px; top: calc(100% + 8px); z-index: 5; width: max-content; max-width: 260px;
                  padding: 8px 12px; border-radius: 10px; background: var(--fg); color: var(--bg); box-shadow: 0 6px 20px rgba(0,0,0,.25);
@@ -366,7 +368,12 @@
   /* Highlight-Farbe (nur Papier) */
   .hls { display: flex; flex-wrap: wrap; gap: 10px; }
   .hls button { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
-  .hls button.on { box-shadow: 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
+  .hls button.on, .hlCustom.on { box-shadow: 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
+  /* Eigene Farbe: bunter Kreis, nach der Wahl in der gewählten Farbe */
+  .hlCustom { position: relative; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; flex: none;
+    background: conic-gradient(#ff5a5a, #ffd23f, #5fd37a, #4fc3ff, #6f6bff, #e86bff, #ff5a5a); box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
+  .hlCustom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+  .hlCustom:has(input:focus-visible) { outline: 2px solid var(--fg); outline-offset: 3px; }
 
   /* ===== Theme „Kiosk“: hellgrau, graue Knöpfe mit Emoji, kleine Ecken, eine knallige Akzentfarbe ===== */
   body[data-style=kiosk] { --kbtn: #e3e3e3; --kbtnh: #d4d4d4; }
@@ -448,6 +455,7 @@
 
   /* ===== Board als eine Liste von oben nach unten: Jetzt (max. 2) · Als Nächstes · Irgendwann (einklappbar) ===== */
   #boardOv .panel { max-width: 600px; height: auto; max-height: min(86vh, 860px); }
+  @media (min-width: 900px) { #boardOv .panel { max-width: 720px; padding: 22px 28px 22px; } }
   .board { display: flex; flex-direction: column; flex: 0 1 auto; gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .col { flex: none; min-height: auto; padding: 2px 6px 8px; }
   .group { overflow: visible; flex: none; }
@@ -516,8 +524,8 @@
   /* Rückgängig-Hinweis */
   #toast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
            display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: calc(var(--br) + 2px);
-           background: var(--fg); color: var(--bg); font-size: 14px; z-index: 30; transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px); }
-  #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+           background: var(--fg); color: var(--bg); font-size: 14px; z-index: 30; transition: opacity .2s, transform .2s, visibility 0s .2s; visibility: hidden; max-width: calc(100vw - 32px); }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; visibility: visible; transition: opacity .2s, transform .2s; }
   #toastMsg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #undoBtn { padding: 6px 14px; border-radius: var(--brs); background: var(--bg); color: var(--fg); font-weight: 600; flex: none; }
   .group > :last-child { border-bottom: 0; }
@@ -575,8 +583,9 @@
   .seg button { flex: 1 1 auto; padding: 8px 10px; border-radius: 9px; font-size: 14px; color: var(--muted); white-space: nowrap; transition: background .15s, color .15s; }
   .seg button:hover { color: var(--fg); }
   .seg button.active { background: var(--tint2, var(--card)); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
-  .num { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
-  .num input { width: 64px; padding: 7px 8px; font: inherit; font-size: 16px; text-align: center; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
+  .num { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+  .num input { width: 84px; padding: 7px 8px 7px 12px; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; text-align: right; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
+  .num input::-webkit-inner-spin-button { margin-left: 10px; }
   input[type=range] { width: 100%; margin: 0; accent-color: var(--fg); }
   /* ===== Smartphone / iPhone ===== */
   @media (max-width: 600px) {
@@ -634,7 +643,7 @@
   body[data-style=papier], body[data-style=kiosk] { --step: var(--accent2); --step-fg: var(--accent2-fg); }
   body[data-style=glut] { --step: #ffffff; --step-fg: #000000; }
   /* Neue Aufgabe ist nur farbig, wenn sie dran ist – sonst sieht sie aus wie Erledigt und Board im jeweiligen Theme */
-  html body #actions #add:not(.isStep) { background: color-mix(in srgb, var(--fg) 9%, transparent) !important; color: var(--fg) !important; border-color: transparent !important; font-weight: 500; }
+  html body #actions #add:not(.isStep) { background: color-mix(in srgb, var(--fg) 9%, transparent) !important; color: var(--fg) !important; border-color: transparent !important; }
   html body[data-style=papier] #actions #add:not(.isStep) { background: color-mix(in srgb, var(--fg) 7%, var(--surface)) !important; }
   html body[data-style=kiosk] #actions #add:not(.isStep) { background: var(--kbtn) !important; color: #111 !important; }
   html body[data-style=glut] #actions #add:not(.isStep) { background: rgba(255,255,255,.14) !important; border-color: rgba(255,255,255,.55) !important; }
@@ -643,6 +652,7 @@
   html body #tStart:not(.isStep) { background: color-mix(in srgb, var(--fg) 12%, transparent) !important; color: var(--fg) !important; }
   /* leichte Tönung in der Akzentfarbe: Erledigt auf der Startseite, Erledigt-Liste und Leeren im Board */
   html body #actions #done:not(.isStep), html body .histBtn, html body #clearAll { background: color-mix(in srgb, var(--step) 18%, transparent) !important; color: color-mix(in srgb, var(--step) 35%, var(--fg)) !important; border-color: transparent !important; }
+  html body:is([data-theme=anksbanks], [data-theme=latte]) #actions #done:not(.isStep) { color: var(--fg) !important; }   /* Gelb im Text wäre zu blass */
   html body #actions #done:not(.isStep):hover, html body .histBtn:hover, html body #clearAll:hover { background: color-mix(in srgb, var(--step) 28%, transparent) !important; }
   /* Neue Aufgabe im Board: Akzentfarbe */
   html body #boardAdd { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; }
@@ -681,7 +691,7 @@
   /* „Danach“: die nächste Aufgabe klein unten rechts, links neben der Hilfe */
   #upNext:not([hidden]) { display: block; position: fixed; z-index: 5; right: calc(72px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom));
     max-width: min(320px, 50vw); text-align: right; font-size: 13px; line-height: 1.45; color: var(--fg); transition: opacity .4s; }
-  #upNext small { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  #upNext small { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--muted) 80%, var(--fg)); }   /* etwas kräftiger als --muted: 11px brauchen mehr Kontrast */
   #upNext span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #upNext:hover span { text-decoration: underline; text-underline-offset: 3px; }
   body.focusing #upNext { opacity: .28; }
@@ -742,6 +752,7 @@
   .syncBtns { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px; }
   .syncBtns .pill { padding: 7px 14px; font-size: 13px; }
   .shareMenu .pill { padding: 7px 14px; font-size: 13px; color: var(--fg); text-decoration: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
 </style>
 </head>
 <body>
@@ -776,7 +787,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
         </button>
       </div>
-      <div id="tInfo" hidden></div>
+      <div id="tInfo" role="status" hidden></div>
     </div>
     <div class="label" id="taskLabel" data-t="now">Jetzt</div>
     <div id="taskRow">
@@ -869,14 +880,15 @@
         <div class="secT" data-t="appearance">Aussehen</div>
         <div class="card">
           <div class="field"><div class="fl" data-t="theme">Theme</div><div class="themes" id="themes"></div></div>
-          <div class="field" id="hlRow"><div class="fl"><span class="secT" style="margin:0;font:inherit;letter-spacing:0;text-transform:none;color:inherit"><span data-t="highlight">Highlight-Farbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></span></div><div class="hls" id="hls"></div></div>
+          <div class="field" id="varRow" hidden><div class="fl" id="varLbl"></div><div class="seg" id="variants"></div></div>
+          <div class="field" id="hlRow"><div class="fl"><span class="secT" style="margin:0;font:inherit;letter-spacing:0;text-transform:none;color:inherit"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></span></div><div class="hls" id="hls"></div></div>
           <div class="field"><div class="fl" data-t="wallpaper">Wallpaper</div><div class="themes" id="wps"></div></div>
           <div class="field"><div class="fl" data-t="font">Schriftart</div><div class="seg" id="fonts"></div></div>
-          <label class="line" id="gridRow"><span data-t="gridLbl">Links ausrichten (Raster)</span><input type="checkbox" class="switch" id="gridOn"></label>
+          <label class="line" id="gridRow"><span><span data-t="gridLbl">Links ausrichten (Raster)</span> <button type="button" class="info" data-t-aria="gridInfoAria" data-t-tip="gridTip">i</button></span><input type="checkbox" class="switch" id="gridOn"></label>
           <label class="line"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
-          <div class="field"><div class="fl"><span data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut"></output></div><input type="range" id="taskScale" min="60" max="160" step="5"></div>
-          <div class="field"><div class="fl"><span data-t="btnSize">Größe der Knöpfe</span><output id="btnScaleOut"></output></div><input type="range" id="btnScale" min="60" max="160" step="5"></div>
-          <div class="field"><div class="fl"><span data-t="timerSize">Größe des Timers</span><output id="timerScaleOut"></output></div><input type="range" id="timerScale" min="60" max="160" step="5"></div>
+          <div class="field"><div class="fl"><span id="taskSizeL" data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut" for="taskScale"></output></div><input type="range" id="taskScale" aria-labelledby="taskSizeL" min="60" max="160" step="5"></div>
+          <div class="field"><div class="fl"><span id="btnSizeL" data-t="btnSize">Größe der Knöpfe</span><output id="btnScaleOut" for="btnScale"></output></div><input type="range" id="btnScale" aria-labelledby="btnSizeL" min="60" max="160" step="5"></div>
+          <div class="field"><div class="fl"><span id="timerSizeL" data-t="timerSize">Größe des Timers</span><output id="timerScaleOut" for="timerScale"></output></div><input type="range" id="timerScale" aria-labelledby="timerSizeL" min="60" max="160" step="5"></div>
         </div>
       </section>
       <section class="sec">
@@ -893,7 +905,7 @@
         <div class="card">
           <div id="syncOff">
             <div class="line"><span data-t="syncLbl">Aufgaben auf allen Geräten</span><button type="button" class="pill" id="syncStart" data-t="syncStart">Einschalten</button></div>
-            <form id="syncJoin" class="syncJoin"><input type="text" id="syncInput" data-t-ph="syncPh" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="pill" data-t="syncJoin">Verbinden</button></form>
+            <form id="syncJoin" class="syncJoin"><input type="text" id="syncInput" data-t-ph="syncPh" data-t-aria="syncPh" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="pill" data-t="syncJoin">Verbinden</button></form>
           </div>
           <div id="syncOn" hidden>
             <div class="syncBox"><div id="syncQr"></div><div><div class="flsub" data-t="syncScan">Mit dem anderen Gerät scannen</div><code id="syncCode"></code><div id="syncState" class="flsub" role="status"></div></div></div>
@@ -950,7 +962,7 @@ const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grot
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Papier – hell oder dunkel, je nach Systemeinstellung
 const defaultTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'papierDunkel' : 'papier';
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', highlight: null, kioskColor: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', accents: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -992,11 +1004,11 @@ const I18N = {
     keysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
     clearBacklog: 'Als Nächstes leeren', tip: 'Tipp', boardTipText: 'Tipp: Aufgabe anklicken – dann geht alles per Taste. Alle Kürzel stehen unter ⌨.', gotIt: 'Verstanden',
     histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Als Nächstes“.',
-    appearance: 'Aussehen', theme: 'Theme', highlight: 'Highlight-Farbe', hlInfoAria: 'Info zur Highlight-Farbe',
-    hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Nur bei Papier und Kiosk.',
+    appearance: 'Aussehen', theme: 'Theme', highlight: 'Akzentfarbe', hlInfoAria: 'Info zur Akzentfarbe', hlCustom: 'Eigene Farbe',
+    hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Der erste Kreis ist die Farbe des Themes, der bunte am Ende öffnet den Farbwähler. Wird je Theme gespeichert.',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze' },
     upNext: 'Danach',
-    btnSize: 'Größe der Knöpfe', gridLbl: 'Links ausrichten (Raster)', shapesLbl: 'Formen statt Symbole ● ▲ ■', timerSize: 'Größe des Timers', manual: 'Anleitung & Kürzel', open: 'Öffnen',
+    btnSize: 'Größe der Knöpfe', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', timerSize: 'Größe des Timers', manual: 'Anleitung & Kürzel', open: 'Öffnen',
     helpHtml: '<h3>So geht’s</h3><ul><li>Oben steht immer nur <b>eine</b> Aufgabe – die, an der du gerade bist.</li><li>Neue Aufgabe: einfach lostippen oder <b>+</b>. Enter fügt hinzu.</li><li>▶ startet den Fokus-Timer. Ist die Zeit um, kommt eine kurze Pause.</li><li><b>Erledigt</b>, wenn du fertig bist – dann holst du dir die nächste.</li><li>Im <b>Board</b> sortierst du: Jetzt (max. 2), Als Nächstes, Irgendwann. Zeilen lassen sich ziehen.</li><li>Farbig ist immer der nächste Schritt.</li><li>Unten rechts steht, was danach kommt – antippen öffnet das Board.</li><li>Aufgabentext anklicken, um ihn zu ändern.</li></ul><h3>Startseite</h3><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Nächste Aufgabe</td></tr><tr><td><kbd>B</kbd></td><td>Board öffnen</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten (wenn ausgewählt)</td></tr><tr><td><kbd>Esc</kbd></td><td>Fenster schließen</td></tr></table><h3>Neue Aufgabe</h3><table><tr><td><kbd>Enter</kbd></td><td>Hinzufügen und schließen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Aufgabe auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd></td><td>Erledigt</td></tr><tr><td><kbd>F</kbd></td><td>Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine Farbe</td></tr><tr><td><kbd>Enter</kbd></td><td>Menü</td></tr><tr><td><kbd>Entf</kbd></td><td>Löschen (mit Rückgängig)</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table>',
     syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncConnecting: 'Verbinde …',
@@ -1007,9 +1019,9 @@ const I18N = {
     timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', share: 'Teilen', copyLink: 'Link kopieren', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
-    themeNames: { papier: 'Papier', papierDunkel: 'Papier dunkel', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
-    kioskNames: { gruen: 'Neongrün', orange: 'Orange', lila: 'Lila', pink: 'Pink', blau: 'Blau' },
-    hlNames: { none: 'Keine', flieder: 'Flieder', dunkelrot: 'Dunkelrot', hellgelb: 'Hellgelb', salbei: 'Salbei', blau: 'Blau' },
+    modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
+    themeNames: { papier: 'Papier', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
+    hlNames: { none: 'Farbe des Themes' },
     colorNames: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', blue: 'Blau', purple: 'Lila' },
     pausing: 'Innehalten', taskDone: 'Aufgabe erledigt', clickToEdit: 'Klicken zum Bearbeiten',
     nothingFocus: 'Nichts im Fokus.', nothing: 'Nichts zu tun – leg eine neue Aufgabe an.', pullNext: x => `Weiter mit ${q(x)} →`,
@@ -1057,11 +1069,11 @@ const I18N = {
     keysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
     clearBacklog: 'Clear Next', tip: 'Tip', boardTipText: 'Tip: click a task – then everything works with the keyboard. All shortcuts are under ⌨.', gotIt: 'Got it',
     histTip: 'Completed tasks end up here (the last 300).\nThe minutes show how long the focus timer ran for the task.\n↺ brings a task back – if “Now” is empty it becomes your focus, otherwise it goes to “Next”.',
-    appearance: 'Appearance', theme: 'Theme', highlight: 'Highlight color', hlInfoAria: 'About the highlight color',
-    hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. Paper and Kiosk themes only.',
+    appearance: 'Appearance', theme: 'Theme', highlight: 'Accent color', hlInfoAria: 'About the accent color', hlCustom: 'Custom color',
+    hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. The first circle is the theme’s own color, the rainbow one at the end opens a color picker. Saved per theme.',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses' },
     upNext: 'Up next',
-    btnSize: 'Button size', gridLbl: 'Align left (grid)', shapesLbl: 'Shapes instead of icons ● ▲ ■', timerSize: 'Timer size', manual: 'Guide & shortcuts', open: 'Open',
+    btnSize: 'Button size', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', timerSize: 'Timer size', manual: 'Guide & shortcuts', open: 'Open',
     helpHtml: '<h3>How it works</h3><ul><li>The page shows just <b>one</b> task – the one you’re on right now.</li><li>New task: start typing or press <b>+</b>. Enter adds it.</li><li>▶ starts the focus timer. When it’s up, take a short break.</li><li>Hit <b>Done</b> when you’re finished – then pull in the next one.</li><li>In the <b>Board</b> you sort: Now (max. 2), Next, Someday. Rows can be dragged.</li><li>The colored button is always your next step.</li><li>Bottom right shows what’s up next – tap it to open the board.</li><li>Click the task text to edit it.</li></ul><h3>Home</h3><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Next task</td></tr><tr><td><kbd>B</kbd></td><td>Open board</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task (when selected)</td></tr><tr><td><kbd>Esc</kbd></td><td>Close window</td></tr></table><h3>New task</h3><table><tr><td><kbd>Enter</kbd></td><td>Add and close</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd></td><td>Done</td></tr><tr><td><kbd>F</kbd></td><td>Set as focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · no color</td></tr><tr><td><kbd>Enter</kbd></td><td>Menu</td></tr><tr><td><kbd>Del</kbd></td><td>Delete (with undo)</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table>',
     syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncConnecting: 'Connecting …',
@@ -1072,9 +1084,9 @@ const I18N = {
     timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', share: 'Share', copyLink: 'Copy link', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
-    themeNames: { papier: 'Paper', papierDunkel: 'Paper dark', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
-    kioskNames: { gruen: 'Neon green', orange: 'Orange', lila: 'Purple', pink: 'Pink', blau: 'Blue' },
-    hlNames: { none: 'None', flieder: 'Lilac', dunkelrot: 'Dark red', hellgelb: 'Light yellow', salbei: 'Sage', blau: 'Blue' },
+    modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
+    themeNames: { papier: 'Paper', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
+    hlNames: { none: 'Theme color' },
     colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' },
     pausing: 'Take a breath', taskDone: 'Task done', clickToEdit: 'Click to edit',
     nothingFocus: 'Nothing in focus.', nothing: 'Nothing to do – add a new task.', pullNext: x => `Continue with ${q(x)} →`,
@@ -1117,7 +1129,7 @@ function applyStaticTexts() {
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
   document.querySelectorAll('[data-t-title]').forEach(el => { el.title = tr(el.dataset.tTitle); });
   document.querySelectorAll('[data-t-aria]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.tAria)); });
-  document.querySelectorAll('[data-t-tip]').forEach(el => { el.dataset.tip = tr(el.dataset.tTip); });
+  document.querySelectorAll('[data-t-tip]').forEach(el => { el.dataset.tip = tr(el.dataset.tTip); el.setAttribute('aria-description', el.dataset.tip); });
   document.querySelectorAll('[data-t-ph]').forEach(el => { el.placeholder = tr(el.dataset.tPh); });
 }
 applyStaticTexts();
@@ -1193,23 +1205,63 @@ const THEMES = {
   nord: mkTheme('Nord', { bg: '#2e3440', fg: '#eceff4', muted: 'rgba(216,222,233,.7)', line: '#4c566a', panel: '#3b4252', tint: '#434c5e', tint2: '#4c566a',
     accent: '#a3be8c', accentFg: '#2e3440', accent2: '#88c0d0', accent2Fg: '#2e3440', danger: '#eba3a9' })
 };
+// Themes mit Varianten: eine Kachel, darunter die Wahl – Hell/Dunkel/Automatisch oder der Stil
+const FAMILIES = {
+  papier:     { variants: { light: 'papier', dark: 'papierDunkel' }, auto: true },
+  dracula:    { variants: { light: 'alucard', dark: 'dracula' }, auto: true },
+  catppuccin: { variants: { light: 'latte', dark: 'mocha' }, auto: true },
+  bauhaus:    { variants: { raster: 'raster', quadrat: 'quadrat', stijl: 'stijl' } }
+};
+const famOf = id => Object.keys(FAMILIES).find(f => Object.values(FAMILIES[f].variants).includes(id));
+const sysDark = matchMedia('(prefers-color-scheme: dark)');
+function variantOf(fam) {
+  const f = FAMILIES[fam], keys = Object.keys(f.variants), v = state.variants[fam];
+  return (v === 'auto' && f.auto) || keys.includes(v) ? v : f.auto ? 'auto' : keys[0];
+}
+// Konkretes Theme hinter einer Kachel (ohne Angabe: die gewählte)
+function themeId(tile = state.theme) {
+  const f = FAMILIES[tile]; if (!f) return tile;
+  let v = variantOf(tile); if (v === 'auto') v = sysDark.matches ? 'dark' : 'light';
+  return f.variants[v];
+}
+// Alte Wahl (z. B. „Papier dunkel“, „Alucard“, „Quadrat“) auf Kachel + Variante umstellen
+if (!state.variants) {
+  state.variants = {};
+  const fam = famOf(state.theme);
+  if (fam) {
+    state.variants[fam] = isNew && FAMILIES[fam].auto ? 'auto' : Object.keys(FAMILIES[fam].variants).find(k => FAMILIES[fam].variants[k] === state.theme);
+    state.theme = fam;
+  }
+}
+sysDark.addEventListener('change', () => { if (FAMILIES[state.theme] && variantOf(state.theme) === 'auto') applyTheme(); });
+function renderVariants() {
+  const fam = FAMILIES[state.theme], box = $('variants');
+  $('varRow').hidden = !fam; box.innerHTML = '';
+  if (!fam) return;
+  $('varLbl').textContent = tr(fam.auto ? 'modeLbl' : 'styleLbl');
+  const cur = variantOf(state.theme);
+  [...Object.keys(fam.variants), ...(fam.auto ? ['auto'] : [])].forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = tr('variantNames')[k];
+    if (k === cur) b.className = 'active';
+    b.setAttribute('aria-pressed', String(k === cur));
+    b.onclick = () => { state.variants[state.theme] = k; save(); applyTheme(); };
+    box.appendChild(b);
+  });
+}
 function applyTheme() {
-  if (!THEMES[state.theme]) state.theme = defaultTheme();
-  const th = THEMES[state.theme], s = document.documentElement.style;
-  document.body.dataset.theme = state.theme;
+  if (!THEMES[state.theme] && !FAMILIES[state.theme]) state.theme = famOf(state.theme) || 'papier';
+  const id = themeId(), th = THEMES[id], s = document.documentElement.style;
+  document.body.dataset.theme = id;
   document.body.dataset.style = th.style;
   if (th.accent) document.body.dataset.accent = ''; else delete document.body.dataset.accent;
   Object.entries(th.vars).forEach(([k, v]) => s.setProperty(k, v));
-  // Papier: wählbare Highlight-Farbe für die kleinen Akzente (Play, Fortschritt, FOKUS, Auswahl, Schalter)
-  const hl = th.style === 'papier' && HIGHLIGHTS[state.highlight];
-  if (hl) {
-    const c = hl[state.theme === 'papierDunkel' ? 'dark' : 'light'];
-    s.setProperty('--accent2', c); s.setProperty('--accent2-fg', readableOn(c));
-  }
-  if (th.style === 'kiosk') { const c = KIOSK_COLORS[kioskColor()]; s.setProperty('--accent2', c); s.setProperty('--accent2-fg', readableOn(c)); }
+  // Eigene Akzentfarbe je Theme (Farbe des nächsten Schritts) – überschreibt die Theme-Farbe
+  const ac = accentFor(id);
+  if (ac) accentVars(id).forEach(k => { s.setProperty(k, ac); s.setProperty(k + '-fg', readableOn(ac)); });
   const tc = document.querySelector('meta[name=theme-color]');   // Farbe der Browser-Leiste am Handy
   if (tc) tc.content = th.vars['--bg'];
   renderThemes();
+  renderVariants();
   renderHighlights();
   renderWallpapers();
   if (typeof applyLayout === 'function') applyLayout();
@@ -1231,17 +1283,40 @@ function renderWallpapers() {
     box.appendChild(b);
   });
 }
-// Highlight-Farben je für helles und dunkles Papier (dunkel etwas heller, damit sie auf Schwarz sichtbar bleiben)
-const HIGHLIGHTS = {
-  flieder:   { name: 'Flieder',   light: '#9b7fd4', dark: '#c4b0f0' },
-  dunkelrot: { name: 'Dunkelrot', light: '#8f1d2c', dark: '#e0707f' },
-  hellgelb:  { name: 'Hellgelb',  light: '#e6c229', dark: '#f5e36b' },
-  salbei:    { name: 'Salbei',    light: '#4f7a52', dark: '#9cc49a' },
-  blau:      { name: 'Blau',      light: '#2f5fd0', dark: '#86a8f0' }
-};
-// Kiosk: knallige Akzentfarben, eine ist immer gewählt
-const KIOSK_COLORS = { gruen: '#55f23e', orange: '#f05a28', lila: '#8b5cf6', pink: '#ff4fa3', blau: '#2f6bff' };
-const kioskColor = () => KIOSK_COLORS[state.kioskColor] ? state.kioskColor : 'gruen';
+// Akzentfarbe: je Theme eine eigene Wahl (state.accents[theme] = '#rrggbb'), null = Farbe des Themes.
+// Glut und Standard haben keine Akzentfarbe, die man sinnvoll tauschen könnte.
+const NO_ACCENT = ['glut', 'standard'];
+// Papier: gedeckte Töne, für dunkles Papier heller
+const PAPIER_COLORS = { light: ['#9b7fd4', '#8f1d2c', '#e6c229', '#4f7a52', '#2f5fd0'], dark: ['#c4b0f0', '#e0707f', '#f5e36b', '#9cc49a', '#86a8f0'] };
+// Kiosk: knallig
+const KIOSK_COLORS = ['#55f23e', '#f05a28', '#8b5cf6', '#ff4fa3', '#2f6bff'];
+// Alle anderen: kräftige Grundfarben, für dunkle Themes etwas heller
+const ACCENT_COLORS = { light: ['#d6402b', '#ea7a1a', '#d9a400', '#2f8f46', '#2f6bff', '#7c4ddb', '#d63a83'],
+                        dark:  ['#ff6b57', '#ffa04d', '#f5d547', '#5fd37a', '#6f9bff', '#b392ff', '#ff7ab8'] };
+// Alte Einstellungen (Highlight bei Papier, Farbe bei Kiosk) übernehmen
+if (!state.accents) {
+  state.accents = {};
+  const oldHl = ['flieder', 'dunkelrot', 'hellgelb', 'salbei', 'blau'].indexOf(state.highlight);
+  if (oldHl >= 0) { state.accents.papier = PAPIER_COLORS.light[oldHl]; state.accents.papierDunkel = PAPIER_COLORS.dark[oldHl]; }
+  const oldK = ['gruen', 'orange', 'lila', 'pink', 'blau'].indexOf(state.kioskColor);
+  if (oldK > 0) state.accents.kiosk = KIOSK_COLORS[oldK];
+  delete state.highlight; delete state.kioskColor;
+}
+const isHex = c => /^#[0-9a-f]{6}$/i.test(c || '');
+const accentFor = id => !NO_ACCENT.includes(id) && isHex(state.accents[id]) ? state.accents[id] : null;
+// Welche Theme-Variablen die Farbe des nächsten Schritts tragen
+function accentVars(id) {
+  const th = THEMES[id];
+  if (th.style === 'papier' || th.style === 'kiosk') return ['--accent2'];
+  return th.vars['--accent'] === th.vars['--accent2'] ? ['--accent', '--accent2'] : ['--accent'];
+}
+const isDarkTheme = id => readableOn(THEMES[id].vars['--bg']) !== '#0a0a0a';
+function accentPresets(id) {
+  const th = THEMES[id], dark = isDarkTheme(id);
+  const list = th.style === 'papier' ? PAPIER_COLORS[dark ? 'dark' : 'light'] : th.style === 'kiosk' ? KIOSK_COLORS.slice(1) : ACCENT_COLORS[dark ? 'dark' : 'light'];
+  const def = th.vars[accentVars(id)[0]].toLowerCase();
+  return list.filter(c => c.toLowerCase() !== def);
+}
 // Schrift auf der Farbe: dunkel auf hellen, hell auf dunklen Farben
 function readableOn(hex) {
   const n = parseInt(hex.slice(1), 16), l = [n >> 16, (n >> 8) & 255, n & 255]
@@ -1249,30 +1324,50 @@ function readableOn(hex) {
     .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
   return l > .3 ? '#0a0a0a' : '#fafaf9';
 }
+function setAccent(c) { state.accents[themeId()] = c; save(); applyTheme(); }
 function renderHighlights() {
-  const th = THEMES[state.theme], box = $('hls');
-  const kiosk = th.style === 'kiosk';
-  $('hlRow').hidden = th.style !== 'papier' && !kiosk;
+  const id = themeId(), th = THEMES[id], box = $('hls');
+  $('hlRow').hidden = NO_ACCENT.includes(id);
   box.innerHTML = '';
-  const opts = kiosk ? Object.keys(KIOSK_COLORS).map(k => [k, tr('kioskNames')[k]])
-    : [[null, tr('hlNames').none], ...Object.keys(HIGHLIGHTS).map(k => [k, tr('hlNames')[k]])];
-  opts.forEach(([key, name]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.title = name; b.setAttribute('aria-label', 'Highlight: ' + name);
-    b.style.background = kiosk ? KIOSK_COLORS[key] : key ? HIGHLIGHTS[key][state.theme === 'papierDunkel' ? 'dark' : 'light'] : th.vars['--fg'];
-    if (kiosk ? kioskColor() === key : (state.highlight || null) === key) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
-    b.onclick = () => { if (kiosk) state.kioskColor = key; else state.highlight = key; save(); applyTheme(); };
+  if (NO_ACCENT.includes(id)) return;
+  const cur = accentFor(id), presets = accentPresets(id);
+  // Erster Kreis: Farbe des Themes, dann Vorschläge, am Ende eigene Farbe
+  [null, ...presets].forEach(c => {
+    const b = document.createElement('button'); b.type = 'button';
+    const name = c ? c.toUpperCase() : tr('hlNames').none;
+    b.title = name; b.setAttribute('aria-label', tr('highlight') + ': ' + name);
+    b.style.background = c || th.vars[accentVars(id)[0]];
+    const on = (cur || null) === c;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    b.onclick = () => setAccent(c);
     box.appendChild(b);
   });
+  const own = cur && !presets.includes(cur);   // eigene Farbe gewählt
+  const lab = document.createElement('label'); lab.className = 'hlCustom' + (own ? ' on' : '');
+  lab.title = tr('hlCustom');
+  if (own) lab.style.background = cur;
+  const inp = document.createElement('input'); inp.type = 'color'; inp.setAttribute('aria-label', tr('hlCustom'));
+  inp.value = cur || th.vars[accentVars(id)[0]].slice(0, 7);
+  inp.oninput = () => {   // Live-Vorschau beim Ziehen im Farbwähler
+    lab.style.background = inp.value;
+    accentVars(id).forEach(k => { document.documentElement.style.setProperty(k, inp.value); document.documentElement.style.setProperty(k + '-fg', readableOn(inp.value)); });
+  };
+  inp.onchange = () => setAccent(inp.value.toLowerCase());
+  lab.appendChild(inp); box.appendChild(lab);
 }
 function renderThemes() {
   const box = $('themes'); box.innerHTML = '';
-  Object.entries(THEMES).forEach(([id, th]) => {
+  // Eine Kachel je Theme – Varianten (hell/dunkel, Stil) teilen sich eine
+  const tiles = [...new Set(Object.keys(THEMES).map(id => famOf(id) || id))];
+  tiles.forEach(tile => {
+    const id = themeId(tile), th = THEMES[id];
     const b = document.createElement('button'); b.type = 'button';
-    b.className = 'themeTile' + (state.theme === id ? ' active' : '');
-    const v = th.vars;   // Mini-Vorschau: Hintergrund, Schrift und die beiden Akzentfarben des Themes
+    b.className = 'themeTile' + (state.theme === tile ? ' active' : '');
+    const v = { ...th.vars }, ac = accentFor(id);   // Mini-Vorschau: Hintergrund, Schrift und die beiden Akzentfarben (mit eigener Wahl)
+    if (ac) accentVars(id).forEach(k => { v[k] = ac; });
     b.innerHTML = `<span class="sw" style="background:${v['--bg']};color:${v['--fg']}"><b>Aa</b><i style="background:${v['--accent2']}"></i><i style="background:${v['--accent']}"></i></span>`;
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = tr('themeNames')[id] || th.name; b.appendChild(nm);
-    b.onclick = () => { state.theme = id; save(); applyTheme(); };
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = tr('themeNames')[tile] || th.name; b.appendChild(nm);
+    b.onclick = () => { state.theme = tile; save(); applyTheme(); };
     box.appendChild(b);
   });
 }
@@ -1280,7 +1375,7 @@ function renderThemes() {
 /* ---------- Schrift ---------- */
 function applyFont(name) {
   if (!(name in FONTS)) name = 'Theme';
-  const key = name === 'Theme' ? (THEMES[state.theme]?.display || 'Standard') : name, s = document.documentElement.style;
+  const key = name === 'Theme' ? (THEMES[themeId()]?.display || 'Standard') : name, s = document.documentElement.style;
   document.body.style.fontFamily = name === 'Theme' ? FONTS.Standard : FONTS[name];   // Theme: Bedienung schlicht, Aufgabe in der Theme-Schrift
   s.setProperty('--tf', FONTS[key]); s.setProperty('--tw', FONT_W[key] || 600);
   document.querySelectorAll('#fonts button').forEach(el => {
@@ -1359,6 +1454,8 @@ function undoable(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, 7000);
 }
+['pointerenter', 'focusin'].forEach(ev => $('toast').addEventListener(ev, () => clearTimeout(toastTimer)));   // nicht verschwinden, solange man dran ist
+['pointerleave', 'focusout'].forEach(ev => $('toast').addEventListener(ev, () => { if (!$('toast').classList.contains('show')) return; clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 4000); }));
 function hideToast() { $('toast').classList.remove('show'); undoSnap = null; }
 $('undoBtn').onclick = () => {
   if (!undoSnap) return;
@@ -1663,11 +1760,12 @@ $('taskScale').onchange = () => save();
 function applyLayout() {
   document.body.classList.toggle('grid', !!state.grid);
   document.body.classList.toggle('shapes', !!state.shapes);
-  $('gridOn').checked = !!state.grid || state.theme === 'raster';
+  $('gridOn').checked = !!state.grid || themeId() === 'raster';
   $('shapesOn').checked = !!state.shapes;
-  $('gridRow').hidden = state.theme === 'raster';   // Raster ist dort schon eingebaut
+  $('gridRow').hidden = themeId() === 'raster';   // Raster ist dort schon eingebaut
 }
 $('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout(); fitTask(); };
+$('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i im Label: nicht den Schalter umlegen
 $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
 function applyTimerSettings() {
   $('timerOn').checked = state.timerOn;
@@ -2089,7 +2187,11 @@ document.querySelectorAll('.overlay').forEach(ov => {
   const h = p.querySelector('h2'); if (h) { h.id = h.id || ov.id + 'Title'; p.setAttribute('aria-labelledby', h.id); }
 });
 function open(id) {
-  if (!$(id).classList.contains('open')) lastFocus[id] = document.activeElement;
+  if (!$(id).classList.contains('open')) {
+    lastFocus[id] = document.activeElement;
+    // Neu geöffnetes Fenster liegt immer oben (z. B. Anleitung über den Einstellungen)
+    if (document.querySelector('.overlay.open')) document.body.appendChild($(id));
+  }
   $(id).classList.add('open');
   const p = $(id).querySelector('.panel');
   if (p && !p.contains(document.activeElement)) p.focus({ preventScroll: true });
@@ -2505,7 +2607,9 @@ window.syncSoon = syncSoon;
 
 /* ---------- Updates (Service Worker, wie bei smkfree) ---------- */
 // Bei jeder Änderung VERSION in sw.js hochzählen.
-let swReg = null, wantReload = false, shownAt = Date.now();
+// Beim Laden/Neuladen und beim Zurückkehren zur App wird automatisch gesucht. Eine neue Version
+// wird sofort übernommen, solange noch nichts angetippt wurde – sonst erscheint der Hinweis unten.
+let swReg = null, wantReload = false, touched = false;   // swReg auch für Timer-Benachrichtigungen
 function swVersion() {
   const c = navigator.serviceWorker?.controller;
   if (!c) { $('appVer').textContent = tr('local'); return; }
@@ -2513,28 +2617,39 @@ function swVersion() {
   ch.port1.onmessage = e => { $('appVer').textContent = String(e.data); };
   c.postMessage('version', [ch.port2]);
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  const firstInstall = !navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+const swOk = 'serviceWorker' in navigator && location.protocol === 'https:';
+const firstInstall = swOk && !navigator.serviceWorker.controller;
+const swReady = swOk
+  ? navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then(r => { swReg = r; if (!firstInstall) r.update().catch(() => {}); return r; }).catch(() => null)
+  : Promise.resolve(null);
+const checkUpdate = () => swReady.then(r => r?.update()).catch(() => {});
+if (swOk) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (firstInstall && !wantReload) { swVersion(); return; }
     const calm = !document.querySelector('.overlay.open') && !editing;
-    const fresh = document.hidden || Date.now() - shownAt < 10000;
-    if (wantReload || (calm && fresh)) location.reload();
+    if (wantReload || document.hidden || (calm && !touched)) location.reload();
     else $('upd').hidden = false;
   });
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { touched = true; }, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') { shownAt = Date.now(); swReg?.update().catch(() => {}); }
+    if (document.visibilityState === 'visible') { touched = false; checkUpdate(); }
   });
-  setInterval(() => swReg?.update().catch(() => {}), 3600000);
+  setInterval(checkUpdate, 3600000);
 }
 $('updReload').onclick = () => location.reload();
 $('updBtn').onclick = async () => {
-  if (!swReg) { $('updMsg').textContent = tr('onlineOnly'); return; }
-  $('updMsg').textContent = tr('searching');
-  try { await swReg.update(); } catch { $('updMsg').textContent = tr('noConn'); return; }
-  if (swReg.installing || swReg.waiting) { wantReload = true; $('updMsg').textContent = tr('loadingNew'); }
-  else $('updMsg').textContent = tr('latest');
+  const msg = t => { $('updMsg').textContent = t; };
+  const reg = await swReady;
+  if (!reg) return msg(tr('onlineOnly'));
+  if (!navigator.onLine) return msg(tr('noConn'));
+  msg(tr('searching'));
+  try { await reg.update(); } catch { return msg(tr('noConn')); }
+  const nw = reg.installing || reg.waiting;
+  if (!nw) return msg(tr('latest'));
+  wantReload = true; msg(tr('loadingNew'));
+  if (nw.state === 'installed') nw.postMessage('skipWaiting');
+  nw.addEventListener('statechange', () => { if (nw.state === 'redundant') { wantReload = false; msg(tr('noConn')); } });
 };
 $('settingsBtn').addEventListener('click', () => { $('updMsg').textContent = ''; swVersion(); applyNotifySetting(); });
 

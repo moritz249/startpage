@@ -1,6 +1,6 @@
 // Offline-Cache und Updates (wie bei smkfree): erst Netz, ohne Netz die zuletzt geladene Version.
 // Bei JEDER Änderung an ausgelieferten Dateien VERSION hochzählen – daran erkennt die App das Update.
-const VERSION = 37;
+const VERSION = 38;
 const CACHE = 'jetzt-v' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'og.png',
   'fonts/fraunces.woff2', 'fonts/instrument-serif.woff2', 'fonts/instrument-serif-italic.woff2', 'fonts/space-grotesk.woff2',
@@ -37,4 +37,5 @@ self.addEventListener('notificationclick', e => {
 // Die Seite fragt per MessagePort nach der Versionsnummer
 self.addEventListener('message', e => {
   if (e.data === 'version' && e.ports[0]) e.ports[0].postMessage(VERSION);
+  if (e.data === 'skipWaiting') self.skipWaiting();
 });
