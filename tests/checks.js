@@ -88,6 +88,11 @@
     inf.click(); const opened = inf.classList.contains('tipOpen'); document.body.click();
     check('TC13 i-Text schließt beim Tippen daneben', opened && !inf.classList.contains('tipOpen'));
 
+    // TC14 Details: Liste unter der Aufgabe, Zähler im Board, wandert beim Übertragen mit
+    state.details = { 'Angebot für Kunde schreiben': [{ t: 'Preise prüfen', d: true }, { t: 'Mail', d: false }] }; render(); await tick();
+    const back2 = await unpackTasks(await packTasks());
+    check('TC14 Details sichtbar, Zähler 1/2, Übertragen verlustfrei', document.querySelectorAll('#details .detRow').length === 2 && document.querySelector('.rowi .detN')?.textContent === '1/2' && JSON.stringify(back2.details) === JSON.stringify(state.details));
+
     // TC11 Sprache des Dokuments passt zur Oberfläche
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

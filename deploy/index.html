@@ -109,6 +109,25 @@
   #boardBtn::before { content: ""; flex: none; width: 14px; height: 14px; background: currentColor;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='4' height='14' rx='1'/%3E%3Crect x='6' y='1' width='4' height='10' rx='1'/%3E%3Crect x='11' y='1' width='4' height='7' rx='1'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='4' height='14' rx='1'/%3E%3Crect x='6' y='1' width='4' height='10' rx='1'/%3E%3Crect x='11' y='1' width='4' height='7' rx='1'/%3E%3C/svg%3E") center / contain no-repeat; }
   /* + steht direkt rechts neben der Aufgabe */
+  #details { width: min(440px, 100%); margin: 18px auto 0; text-align: left; font-size: 16px; line-height: 1.35; font-weight: 400; letter-spacing: 0; text-transform: none; }
+  body:is([data-style=raster], .grid) #details { margin-left: 0; }
+  .detList { list-style: none; margin: 0; padding: 0; }
+  .detRow { display: flex; align-items: center; gap: 10px; min-height: 34px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .detRow input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--fg); cursor: pointer; }
+  .detRow .detT { flex: 1; min-width: 0; border: 0; background: none; padding: 6px 0; color: var(--fg); font: inherit; outline: none; }
+  .detRow .detT:focus-visible { box-shadow: 0 2px 0 var(--fg); }
+  .detRow.done .detT { color: var(--muted); text-decoration: line-through; }
+  .detRow .detX { flex: none; width: 28px; height: 28px; border-radius: 6px; color: var(--muted); font-size: 18px; line-height: 1; background: none; }
+  .detRow .detX:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); }
+  @media (hover: hover) { .detRow .detX { opacity: 0; } .detRow:hover .detX, .detRow:focus-within .detX { opacity: 1; } }
+  .detBtns { display: flex; gap: 6px; padding-top: 4px; }
+  .detBtns button { min-height: 28px; padding: 2px 8px; margin-left: -8px; border-radius: 6px; color: var(--muted); font-size: 14px; background: none; }
+  .detBtns button + button { margin-left: 0; }
+  #details:not(:has(.detList)) .detBtns { justify-content: center; }
+  #details:not(:has(.detList)) .detBtns button { margin-left: 0; }
+  body:is([data-style=raster], .grid) #details .detBtns { justify-content: flex-start; }
+  .detBtns button:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  .rowi .detN { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #taskRow { display: inline-flex; align-items: center; gap: 16px; max-width: 100%; text-align: inherit; }
   #taskRow #task { min-width: 0; }
   /* Knopfgruppe Erledigt · + · Board · Einstellungen */
@@ -820,6 +839,7 @@
     <div id="taskRow">
       <div id="task"></div>
     </div>
+    <div id="details" hidden></div>
     <div><div id="tBar" hidden aria-hidden="true"><span></span></div></div>
     <!-- Knopfgruppe: Erledigt · Neue Aufgabe · Board -->
     <div id="actionsHome"><div id="actions">
@@ -997,7 +1017,7 @@ const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grot
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Papier – hell oder dunkel, je nach Systemeinstellung
 const defaultTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'papierDunkel' : 'papier';
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', accents: null, wallpaper: null, taskScale: 100, spent: {}, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', accents: null, wallpaper: null, taskScale: 100, spent: {}, details: {}, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -1016,6 +1036,7 @@ function save() {
   const all = new Set([...state.now, ...state.backlog, ...state.later, state.doneText]);
   Object.keys(state.colors).forEach(t => { if (!all.has(t)) delete state.colors[t]; });
   Object.keys(state.spent).forEach(t => { if (!all.has(t)) delete state.spent[t]; });   // Fokuszeit offener Aufgaben
+  Object.keys(state.details).forEach(t => { if (!all.has(t)) delete state.details[t]; });   // Details gehören zum Aufgabentext
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
   window.syncSoon?.(); }
 
@@ -1055,7 +1076,7 @@ const I18N = {
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben mitnehmen', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'Scanne den Code mit der Kamera des anderen Geräts oder schick dir den Link. Dort werden die Aufgaben übernommen (mit Rückgängig). Einmalig, ohne Konto und ohne Server – die Aufgaben stehen nur im Link.',
     moveScan: 'Mit der Kamera des anderen Geräts scannen.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben – nimm „Link senden“.',
-    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', detAdd: '+ Detail', detMore: n => `+${n} weitere`, detLbl: 'Detail', detDel: 'Detail löschen', detCount: (a, b) => `${a} von ${b} Details erledigt`, copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { papier: 'Papier', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -1123,7 +1144,7 @@ const I18N = {
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Take your tasks along', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Scan the code with the other device’s camera or send yourself the link. Your tasks are taken over there (with undo). One-time, no account and no server – the tasks live only in the link.',
     moveScan: 'Scan with the other device’s camera.', moveTooBig: 'Too many tasks for a QR code – use “Send link”.',
-    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', detAdd: '+ Detail', detMore: n => `+${n} more`, detLbl: 'Detail', detDel: 'Delete detail', detCount: (a, b) => `${a} of ${b} details done`, copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { papier: 'Paper', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -1437,6 +1458,7 @@ function render() {
   queueMicrotask(updateStep);
   renderBoard();
   renderTimer();
+  renderDetails();
   if (editing) return;                    // Startseite während Bearbeiten nicht überschreiben
   const t = $('task');
   t.classList.toggle('paused', !!state.doneText);
@@ -1467,6 +1489,91 @@ function render() {
   t.setAttribute('role', t.tabIndex === 0 ? 'button' : 'heading');
 }
 
+/* ---------- Details: kleine Liste unter der aktuellen Aufgabe ---------- */
+const DET_MAX = 20, DET_LEN = 120, DET_SHOW = 5;
+let detAll = false, detFor = null;
+const itemOf = new WeakMap();   // Element → Detail, damit der Fokus beim Neuzeichnen bleibt
+function cleanDetails() {   // leere Zeilen nicht speichern/übertragen
+  const out = {};
+  Object.entries(state.details).forEach(([k, l]) => { const f = l.filter(x => x.t.trim()); if (f.length) out[k] = f; });
+  return out;
+}
+function safeDetails(d) {
+  const out = {};
+  if (d && typeof d === 'object') Object.entries(d).forEach(([k, l]) => {
+    if (Array.isArray(l)) { const f = l.filter(x => x && typeof x.t === 'string' && x.t.trim()).slice(0, DET_MAX).map(x => ({ t: x.t.slice(0, DET_LEN), d: !!x.d })); if (f.length) out[String(k).slice(0, 200)] = f; }
+  });
+  return out;
+}
+function renderDetails(force, focusItem, caret) {
+  const box = $('details');
+  if (!force && box.contains(document.activeElement)) return;   // nicht überschreiben, während man tippt
+  const task = !state.doneText && !pausing && state.now[0];
+  if (task !== detFor) { detFor = task; detAll = false; }
+  box.hidden = !task; box.textContent = '';
+  if (!task) return;
+  let list = state.details[task] || [];
+  if (!force) { list = list.filter(x => x.t.trim()); if (list.length) state.details[task] = list; else delete state.details[task]; }
+  const ul = document.createElement('ul'); ul.className = 'detList';
+  const shown = detAll ? list : list.slice(0, DET_SHOW);
+  shown.forEach(item => {
+    const li = document.createElement('li'); li.className = 'detRow' + (item.d ? ' done' : '');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = item.d;
+    cb.setAttribute('aria-label', item.t || tr('detLbl'));
+    cb.onchange = () => { item.d = cb.checked; save(); renderBoard(); renderDetails(true, item, 'cb'); };
+    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'detT'; inp.value = item.t; inp.maxLength = DET_LEN;
+    inp.setAttribute('aria-label', tr('detLbl')); inp.enterKeyHint = 'next';
+    inp.oninput = () => { item.t = inp.value; };
+    inp.onchange = () => { item.t = inp.value.replace(/\s+/g, ' ').trim(); save(); renderBoard(); };
+    inp.addEventListener('focusout', e => {
+      if (inp.value.trim() || box.contains(e.relatedTarget) && e.relatedTarget.closest('li') === li) return;
+      setTimeout(() => removeDetail(item, null), 0);   // leere Zeile verschwindet beim Verlassen
+    });
+    inp.onkeydown = e => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        if (!inp.value.trim()) { inp.blur(); return; }
+        item.t = inp.value.replace(/\s+/g, ' ').trim();
+        addDetail(list.indexOf(item) + 1);
+      } else if (e.key === 'Backspace' && !inp.value) {
+        e.preventDefault(); const prev = list[list.indexOf(item) - 1]; removeDetail(item, prev);
+      } else if (e.key === 'Escape') { e.preventDefault(); inp.blur(); }
+    };
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'detX'; x.textContent = '×'; x.setAttribute('aria-label', tr('detDel'));
+    x.onclick = () => { const i = list.indexOf(item); removeDetail(item, list[i + 1] || list[i - 1] || 'add'); };
+    [cb, inp, x].forEach(el => itemOf.set(el, item));
+    li.append(cb, inp, x); ul.appendChild(li);
+    if (item === focusItem) setTimeout(() => {
+      const el = caret === 'cb' ? cb : caret === 'x' ? x : inp;
+      el.focus({ preventScroll: true }); if (el === inp) inp.setSelectionRange(inp.value.length, inp.value.length);
+    });
+  });
+  if (list.length) box.appendChild(ul);
+  const btns = document.createElement('div'); btns.className = 'detBtns';
+  if (list.length < DET_MAX) { const a = document.createElement('button'); a.type = 'button'; a.className = 'detAdd'; a.textContent = tr('detAdd'); a.onclick = () => addDetail(list.length); btns.appendChild(a); if (focusItem === 'add') setTimeout(() => a.focus({ preventScroll: true })); }
+  if (list.length > shown.length) { const m = document.createElement('button'); m.type = 'button'; m.textContent = tr('detMore', list.length - shown.length); m.onclick = () => { detAll = true; renderDetails(true, list[DET_SHOW], 'x'); }; btns.appendChild(m); }
+  box.appendChild(btns);
+}
+function addDetail(at) {
+  const task = state.now[0]; if (!task) return;
+  const list = state.details[task] ||= [];
+  if (list.filter(x => x.t.trim()).length >= DET_MAX) return;
+  const item = { t: '', d: false };
+  list.splice(at, 0, item);
+  if (at >= DET_SHOW) detAll = true;
+  save(); renderBoard(); renderDetails(true, item);
+}
+function removeDetail(item, focusNext) {
+  const task = state.now[0], list = task && state.details[task];
+  if (!list || !list.includes(item)) return;
+  list.splice(list.indexOf(item), 1);
+  if (!list.length) delete state.details[task];
+  save(); renderBoard();
+  const fa = document.activeElement, cur = $('details').contains(fa) ? itemOf.get(fa) : null;
+  if (cur && cur !== item) renderDetails(true, cur, fa.type === 'checkbox' ? 'cb' : fa.classList.contains('detX') ? 'x' : undefined);   // Fokus ist schon woanders in der Liste
+  else renderDetails(true, focusNext);
+}
+
 /* ---------- Erledigt → 5 Sekunden innehalten ---------- */
 const PAUSE_MS = 5000;
 let pauseTimer = null;
@@ -1489,7 +1596,7 @@ function finishTask() {
 /* ---------- Rückgängig: vor jeder Lösch-/Erledigt-Aktion Stand merken ---------- */
 let undoSnap = null, toastTimer = null;
 function undoable(msg) {
-  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent });
+  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent, details: state.details });
   $('toastMsg').textContent = msg; $('undoBtn').hidden = false;
   $('toast').classList.add('show');
   clearTimeout(toastTimer);
@@ -1903,6 +2010,8 @@ function endEdit(keep) {
     if (c) { delete state.colors[state.now[0]]; state.colors[v] = c; }
     const ms = state.spent[state.now[0]];                           // Fokuszeit wandert mit
     if (ms) { delete state.spent[state.now[0]]; state.spent[v] = ms; }
+    const dt = state.details[state.now[0]];                         // Details wandern mit
+    if (dt && v !== state.now[0]) { delete state.details[state.now[0]]; state.details[v] = dt; }
     state.now[0] = v; save();
   }
   render();
@@ -2001,6 +2110,8 @@ function renderCol(col) {
       tag.title = tr('focusTagTitle');
       span.append(' ', tag);
     }
+    const dl = (state.details[text] || []).filter(x => x.t.trim());
+    if (dl.length) { const d = document.createElement('span'); d.className = 'detN'; d.textContent = dl.filter(x => x.d).length + '/' + dl.length; d.title = tr('detCount', dl.filter(x => x.d).length, dl.length); row.appendChild(d); }
     const live = focusRunning(text);        // Fokus-Timer läuft gerade für diese Aufgabe
     const dur = durText(spentNow(text), live);   // bisherige Fokuszeit, klein vor dem ⋯
     if (dur) { const d = document.createElement('span'); d.className = 'dur'; d.textContent = dur; d.title = tr('durSoFar'); row.appendChild(d); }
@@ -2317,6 +2428,7 @@ document.querySelectorAll('.overlay').forEach(ov => {
 });
 document.addEventListener('keydown', e => {
   if (editing) return;                     // beim Bearbeiten der Aufgabe keine Kürzel
+  if (e.target.closest?.('#details')) return;   // Tippen in Details öffnet nichts
   if (e.key === 'Escape' && menuFor) { const a = menuFor.anchor; closeMenu(); a?.focus(); return; }
   if (e.key === 'Escape' && pd) { endDrag(false); return; }
   if (e.key === 'Escape') { const top = [...document.querySelectorAll('.overlay.open')].pop(); if (top) close(top.id); return; }
@@ -2464,7 +2576,7 @@ $('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Mono') + '&body='
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function packTasks() {
-  const json = JSON.stringify({ v: 1, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, colors: state.colors });
+  const json = JSON.stringify({ v: 1, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, colors: state.colors, details: cleanDetails() });
   const raw = new TextEncoder().encode(json);
   if (!window.CompressionStream) return 'j' + b64u(raw);
   const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
@@ -2475,7 +2587,7 @@ async function unpackTasks(code) {
   if (code[0] === 'z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   const d = JSON.parse(new TextDecoder().decode(bytes));
   const list = a => Array.isArray(a) ? a.filter(t => typeof t === 'string').map(t => t.slice(0, 200)) : [];
-  return { now: list(d.now), backlog: list(d.backlog), later: list(d.later), doneText: typeof d.doneText === 'string' ? d.doneText : null, colors: d.colors && typeof d.colors === 'object' ? d.colors : {} };
+  return { now: list(d.now), backlog: list(d.backlog), later: list(d.later), doneText: typeof d.doneText === 'string' ? d.doneText : null, colors: d.colors && typeof d.colors === 'object' ? d.colors : {}, details: safeDetails(d.details) };
 }
 let moveLink = '';
 $('moveBtn').onclick = async () => {
@@ -2633,7 +2745,7 @@ const B32 = '0123456789abcdefghjkmnpqrstvwxyz';
 let sync = (() => { try { return JSON.parse(localStorage.getItem(SKEY)); } catch { return null; } })();
 let syncBusy = false, syncAgain = false, syncTimer = null, syncErr = false, applyingRemote = false;
 const saveSync = () => { try { sync ? localStorage.setItem(SKEY, JSON.stringify(sync)) : localStorage.removeItem(SKEY); } catch {} };
-const syncPayload = () => JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent });
+const syncPayload = () => JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent, details: cleanDetails() });
 const newSyncCode = () => [...crypto.getRandomValues(new Uint8Array(26))].map(b => B32[b & 31]).join('');
 const normCode = s => (s || '').toLowerCase().replace(/o/g, '0').replace(/[il]/g, '1').replace(/u/g, 'v').replace(/[^0-9a-z]/g, '').split('').filter(c => B32.includes(c)).join('');
 const fmtCode = c => c.match(/.{1,4}/g).join(' ');
@@ -2664,6 +2776,7 @@ function mergeSync(remote, local) {
     (col === 'now' && r.now.length >= 2 ? r.backlog : r[col]).push(t); open.add(t);
     if (local.colors[t]) r.colors[t] = local.colors[t];
     if (local.spent[t]) r.spent[t] = local.spent[t];
+    if (local.details?.[t]) (r.details ||= {})[t] = local.details[t];
   }));
   const seen = new Set(r.history.map(h => h.t + '|' + h.at));
   local.history.forEach(h => { if (!seen.has(h.t + '|' + h.at)) r.history.push(h); });
@@ -2672,7 +2785,7 @@ function mergeSync(remote, local) {
 }
 function applySync(data) {
   applyingRemote = true;
-  Object.assign(state, data);
+  Object.assign(state, { details: {} }, data);
   while (state.now.length > 2) state.backlog.unshift(state.now.pop());
   save(); render();
   applyingRemote = false;
