@@ -592,6 +592,7 @@
   .bfoot { position: relative; }
   /* Kürzel für die ausgewählte Zeile – nur solange eine ausgewählt ist */
   #selKeys { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #selKeys kbd { font: 600 12px system-ui, sans-serif; color: var(--fg); padding: 1px 6px; border-radius: 5px; background: var(--tint2, var(--card)); margin-right: 4px; }
   /* Einmaliger Tipp über ⌨ */
   #boardTip { position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 6; display: flex; align-items: center; gap: 12px; max-width: min(460px, 100%);
@@ -1169,7 +1170,7 @@ const I18N = {
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
-    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Papier', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -1239,7 +1240,7 @@ const I18N = {
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
-    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -1690,7 +1691,15 @@ function stopPause() {
   $('pause').hidden = true; $('pause').classList.remove('run'); $('pauseSkip').hidden = true;
 }
 // Pause vorbei (oder übersprungen): die nächste aus „Jetzt“ ist jetzt der Fokus
-function endPause() { if (!pausing) return; stopPause(); state.doneText = null; save(); render(); }
+function endPause() { if (!pausing) return; stopPause(); state.doneText = null; save(); render(); keepFocus(); }
+// Tastatur: verschwindet der fokussierte Knopf (Erledigt, Pause überspringen), geht der Fokus zum nächsten Schritt statt ins Leere
+function keepFocus() {
+  setTimeout(() => {
+    const a = document.activeElement;
+    if (document.querySelector('.overlay.open') || (a && a !== document.body && a.offsetParent)) return;
+    (document.querySelector('#stage .isStep') || (!$('pauseSkip').hidden && $('pauseSkip')) || $('add')).focus({ preventScroll: true });
+  }, 30);
+}
 $('pauseSkip').onclick = endPause;
 function finishTask() {
   if (pausing || !state.now.length) return;
@@ -1700,7 +1709,7 @@ function finishTask() {
   pausing = true;
   const bar = $('pause'); bar.hidden = false; $('pauseSkip').hidden = false;
   bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
-  render();
+  render(); keepFocus();
   pauseTimer = setTimeout(endPause, PAUSE_MS);
 }
 
@@ -2194,11 +2203,14 @@ function renderSelKeys() {
   if (!sel || touch) { box.textContent = ''; return; }
   dismissBoardTip();   // wer auswählt, hat es verstanden
   const k = (key, what) => `<kbd>${key}</kbd>${what}`;
+  const said = document.createElement('span'); said.className = 'srOnly';   // nur für Screenreader: was ist ausgewählt
+  said.textContent = tr('selSaid', state[sel.col][sel.i] || '', COL[sel.col].name, sel.i + 1, state[sel.col].length) + ' ';
   box.innerHTML = [
     k('E', tr('kDone')),
     sel.col === 'now' && sel.i > 0 && k('F', tr('kFocus')),
     k(tr('kArrow'), tr('kMove')), k('1–6', tr('kColor')), k('Enter', tr('kMenu')), k(tr('kDel'), tr('kDelete'))
   ].filter(Boolean).join(' · ');
+  box.prepend(said);
 }
 // Einmaliger Tipp beim ersten Öffnen des Boards (nicht auf Touch)
 function dismissBoardTip() {
