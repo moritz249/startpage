@@ -515,6 +515,9 @@
   body[data-style=papier] .phead h2 { margin-left: -10px; }
   body[data-style=papier] :is(.xbtn, .histBtn, .bhr .round) { box-shadow: 0 0 0 4px var(--pbg); }
   body[data-style=papier] .bhr { background: var(--pbg); padding-left: 8px; }
+  /* Erledigt-Knopf im Board-Kopf: Tönung deckend, sonst scheinen die Zierlinien durch */
+  html body[data-style=papier] .histBtn { background: color-mix(in srgb, var(--step) 18%, var(--pbg)) !important; }
+  html body[data-style=papier] .histBtn:hover { background: color-mix(in srgb, var(--step) 28%, var(--pbg)) !important; }
   body[data-style=papier] .xbtn { background: var(--pbg); border: 1.5px solid var(--outline); border-radius: 2px; }
   body[data-style=papier] #rowMenu { border: 1.5px solid var(--outline); border-radius: 4px; box-shadow: 4px 4px 0 var(--hard); }
   @media (max-width: 600px) {   /* Bottom-Sheets: Schatten nach oben statt zur Seite */
