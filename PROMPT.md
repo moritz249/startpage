@@ -20,7 +20,9 @@ Was sie aktuell kann:
 - Ruhige Ansicht, Feinschliff (Version 54): Display wird dabei leicht abgedunkelt (body::after, Schwarz 25 %), Ausblenden 1,6 s, Wiedereinblenden 0,9 s (Klasse zenBack), Mauszittern unter 12 px weckt nicht. Knopf mit vier Ecken im Timer (#tZen, nur in der Fokusphase) bzw. Taste F schaltet sofort in die ruhige Ansicht und startet den Fokus, falls er nicht läuft
 - Fenster erscheinen einheitlich (Version 55): am Desktop sanft einblenden (panelIn), auf dem Handy gleiten alle Fenster von unten herein (sheetUp), Hintergrund blendet ein (scrimIn); Startbildschirm ohne. Bei Neue Aufgabe gleicht translateY(--vvTop) auf #stage, #upNext, #settingsBtn das Hochschieben durch die iOS-Tastatur aus, damit die Aufgabe dahinter stehen bleibt wie beim Board
 - Knöpfe neu verteilt (Version 56): oben rechts #zenBtn = ruhige Ansicht an/aus (nur in der Fokusphase sichtbar; vier Ecken nach außen = einschalten, startet den Fokus falls nötig; nach innen = für diese Fokuszeit ausschalten, zenOff, wird mit dem Ende der Fokuszeit zurückgesetzt; Taste F). Einstellungen unten rechts, Hilfe links daneben, Danach rückt nach links (right 120px). Handy: Einstellungen als fünftes Feld der Symbolleiste; kurze Beschriftungen Neu / Optionen (newShort, setShort). Der Knopf im Timer (#tZen) entfällt
-- Offen: Name „Mono“ überdenken (Vorschläge im Chat); Einstellungen insgesamt überarbeiten (Backlog)
+- Einstellungen wie beim iPhone (Version 57): Übersicht (.sPage data-page=main) mit Symbolzeilen (.nrow: farbiges Symbol, Text, Wert rechts, Pfeil) in drei Gruppen – Aussehen (Wert: Theme) · Anordnung & Größe · Timer (Wert: Fokus · Pause Min. bzw. Aus) | Sync (Wert An/Aus, nur mit SYNC_URL) · Auf anderem Gerät weitermachen | Allgemein · Anleitung & Kürzel (öffnet die Hilfe). Unterseiten gleiten seitlich herein (setGo, pgIn/pgBack), oben ‹ zurück (#setBack) und Seitentitel (#setTitle); Aussehen in Gruppen Theme / Hell oder dunkel (+Stil) / Akzentfarbe / Wallpaper / Schriftart; Anordnung & Größe: Raster, Formen | Größe Aufgabe/Knöpfe/Timer; Allgemein: Sprache | Version, Update | App teilen | Alles zurücksetzen. Fenster hat feste Höhe, damit es beim Wechsel nicht springt. Beim Öffnen immer die Übersicht
+- Offen (Backlog „Einstellungen überarbeiten“): erledigt mit Version 57
+- Offen: Name „Mono“ überdenken (Vorschläge im Chat)
 
 **Startseite**
 - Bereich "Jetzt": zeigt NUR die Fokus-Aufgabe (oberste in Current), groß und mittig. Kein „Jetzt“-Label mehr über der Aufgabe (nur noch der Farbpunkt, falls die Aufgabe eine Farbe hat; „Aufgabe erledigt“ erscheint weiterhin). Darunter die Knöpfe in zwei Reihen: oben groß allein „✓ Erledigt“ (bzw. „Nächste Aufgabe →“), darunter „+ Neue Aufgabe“ · „Board“ mit Spalten-Symbol (Umbruch über span.brk, nur sichtbar wenn Erledigt/Nächste da ist). Erledigt ist immer leicht in der Akzentfarbe getönt (--step 18 %), Neue Aufgabe und Board neutral; Symbole per CSS ::before, Kiosk ersetzt sie durch Emojis. Das Zahnrad (Einstellungen) steht immer fest oben rechts, der Hilfe-Knopf (i im Kreis, #helpBtn) fest unten rechts: Fenster #helpOv mit Kurzanleitung und allen Tastenkürzeln (Text in tr('helpHtml')), auch erreichbar über Einstellungen → App → „Anleitung & Kürzel“.
@@ -734,6 +736,25 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   .sec { position: relative; }
   .secT { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 4px 8px; }
   .card { background: var(--tint, var(--card)); border-radius: 16px; padding: 0 16px; }
+  /* Einstellungen wie beim iPhone: Übersicht mit Symbolzeilen, Unterseiten gleiten seitlich herein */
+  #setOv .card.nav { padding: 0 0 0 14px; margin-top: 22px; } #setOv .card.nav:first-child { margin-top: 14px; }
+  #setOv .card.nav > * + * { border-top: 0; } #setOv .nrow + .nrow .nl, #setOv .nrow + .nrow .nval, #setOv .nrow + .nrow .nchev { }
+  .nrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 14px 0 0; text-align: left; font-size: 16px; color: var(--fg); background: none; border-radius: 0; position: relative; }
+  .nrow + .nrow::before { content: ''; position: absolute; top: 0; left: 42px; right: 0; border-top: 1px solid var(--line); }   /* Trennlinie erst ab dem Text, wie bei iOS */
+  .nrow:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+  .nrow:focus-visible { outline-offset: -3px; }
+  .nic { width: 30px; height: 30px; border-radius: 8px; background: var(--c); color: #fff; display: grid; place-items: center; flex: none; }
+  .nic svg { width: 18px; height: 18px; }
+  .nl { flex: 1; min-width: 0; padding: 14px 0; }
+  .nval { color: var(--muted); font-size: 15px; white-space: nowrap; }
+  .nchev { width: 15px; height: 15px; color: var(--muted); flex: none; }
+  .sPage.in { animation: pgIn .26s ease; } .sPage.inB { animation: pgBack .26s ease; }
+  @keyframes pgIn { from { opacity: 0; transform: translateX(28px); } }
+  @keyframes pgBack { from { opacity: 0; transform: translateX(-28px); } }
+  .phead #setBack { order: 0; margin-left: 0; }
+  #setOv .sPage > .sec:first-child { margin-top: 14px; }
+  #setOv .panel { height: min(84vh, 780px); }   /* feste Höhe: beim Wechsel der Unterseite springt das Fenster nicht */
+  @media (max-width: 600px) { #setOv .panel { height: 92dvh; } }
   .card > * + * { border-top: 1px solid var(--line); }
   .field { padding: 14px 0 16px; }
   .fl { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 12px; }
@@ -1134,23 +1155,42 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   <!-- Einstellungen -->
   <div class="overlay" id="setOv">
     <div class="panel">
-      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="settings">Einstellungen</h2></div>
-      <section class="sec">
-        <div class="secT" data-t="appearance">Aussehen</div>
-        <div class="card">
-          <div class="field"><div class="fl" data-t="theme">Theme</div><div class="themes" id="themes"></div></div>
-          <div class="field"><div class="fl" data-t="modeLbl">Hell oder dunkel</div><div class="seg" id="modes"></div></div>
-          <div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div>
-          <div class="field" id="hlRow"><div class="fl"><span class="secT" style="margin:0;font:inherit;letter-spacing:0;text-transform:none;color:inherit"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></span></div><div class="hls" id="hls"></div></div>
-          <div class="field"><div class="fl" data-t="wallpaper">Wallpaper</div><div class="themes" id="wps"></div></div>
-          <div class="field"><div class="fl" data-t="font">Schriftart</div><div class="seg" id="fonts"></div></div>
+      <div class="phead"><button type="button" class="xbtn" id="setBack" hidden data-t-aria="back" data-t-title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="setTitle">Einstellungen</h2></div>
+      <!-- Übersicht wie in den iPhone-Einstellungen: Zeilen mit Symbol und Pfeil führen in Unterseiten -->
+      <div class="sPage" data-page="main">
+        <div class="card nav">
+          <button type="button" class="nrow" data-go="look"><i class="nic" style="--c:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></i><span class="nl" data-t="appearance">Aussehen</span><span class="nval" id="nvLook"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="layout"><i class="nic" style="--c:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><span class="nl" data-t="layoutSec">Anordnung &amp; Größe</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="timer"><i class="nic" style="--c:#ff6b2c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg></i><span class="nl" data-t="navTimer">Timer</span><span class="nval" id="nvTimer"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="card nav">
+          <button type="button" class="nrow" data-go="sync" id="navSync" hidden><i class="nic" style="--c:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></svg></i><span class="nl" data-t="syncSec">Sync</span><span class="nval" id="nvSync"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="move"><i class="nic" style="--c:#2aa5c4" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M11 17.5h2"/></svg></i><span class="nl" data-t="moveSec">Auf anderem Gerät weitermachen</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="card nav">
+          <button type="button" class="nrow" data-go="general"><i class="nic" style="--c:#8e8e93" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></i><span class="nl" data-t="general">Allgemein</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow"  id="helpOpen"><i class="nic" style="--c:#af52de" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></i><span class="nl" data-t="manual">Anleitung &amp; Kürzel</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="sPage" data-page="look" hidden>
+        <section class="sec"><div class="secT" data-t="theme">Theme</div><div class="card"><div class="field"><div class="themes" id="themes"></div></div></div></section>
+        <section class="sec"><div class="secT" data-t="modeLbl">Hell oder dunkel</div><div class="card"><div class="field"><div class="seg" id="modes"></div></div><div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div></div></section>
+        <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
+        <section class="sec"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div></div></section>
+        <section class="sec"><div class="secT" data-t="font">Schriftart</div><div class="card"><div class="field"><div class="seg" id="fonts"></div></div></div></section>
+      </div>
+      <div class="sPage" data-page="layout" hidden>
+        <section class="sec"><div class="secT" data-t="arrangeSec">Anordnung</div><div class="card">
           <label class="line" id="gridRow"><span><span data-t="gridLbl">Links ausrichten (Raster)</span> <button type="button" class="info" data-t-aria="gridInfoAria" data-t-tip="gridTip">i</button></span><input type="checkbox" class="switch" id="gridOn"></label>
           <label class="line"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
+        </div></section>
+        <section class="sec"><div class="secT" data-t="sizeSec">Größe</div><div class="card">
           <div class="field"><div class="fl"><span id="taskSizeL" data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut" for="taskScale"></output></div><input type="range" id="taskScale" aria-labelledby="taskSizeL" min="60" max="160" step="5"></div>
           <div class="field"><div class="fl"><span id="btnSizeL" data-t="btnSize">Größe der Knöpfe</span><output id="btnScaleOut" for="btnScale"></output></div><input type="range" id="btnScale" aria-labelledby="btnSizeL" min="60" max="160" step="5"></div>
           <div class="field"><div class="fl"><span id="timerSizeL" data-t="timerSize">Größe des Timers</span><output id="timerScaleOut" for="timerScale"></output></div><input type="range" id="timerScale" aria-labelledby="timerSizeL" min="60" max="160" step="5"></div>
-        </div>
-      </section>
+        </div></section>
+      </div>
+      <div class="sPage" data-page="timer" hidden>
       <section class="sec">
         <div class="secT"><span data-t="timerSec">Timer (Pomodoro)</span><button type="button" class="info" data-t-aria="timerInfoAria" data-t-tip="timerTip">i</button></div>
         <div class="card">
@@ -1161,6 +1201,8 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
           <label class="line" data-dep="timer" id="awakeRow" hidden><span data-t="awakeLbl">Display anlassen, solange der Timer läuft</span><input type="checkbox" class="switch" id="awakeOn"></label>
         </div>
       </section>
+      </div>
+      <div class="sPage" data-page="sync" hidden>
       <section class="sec" id="syncSec" hidden>
         <div class="secT"><span data-t="syncSec">Sync</span><button type="button" class="info" data-t-aria="syncInfoAria" data-t-tip="syncTip">i</button></div>
         <div class="card">
@@ -1174,6 +1216,8 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
           </div>
         </div>
       </section>
+      </div>
+      <div class="sPage" data-page="move" hidden>
       <section class="sec">
         <div class="secT"><span data-t="moveSec">Auf anderem Gerät weitermachen</span><button type="button" class="info" data-t-aria="info" data-t-tip="moveTip">i</button></div>
         <div class="card">
@@ -1184,13 +1228,14 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
           </div>
         </div>
       </section>
-      <section class="sec">
-        <div class="secT" data-t="app">App</div>
-        <div class="card">
-          <div class="field"><div class="fl" data-t="language">Sprache</div><div class="seg" id="langs"></div></div>
-          <div class="line"><span data-t="manual">Anleitung &amp; Kürzel</span><button type="button" class="pill" id="helpOpen" data-t="open">Öffnen</button></div>
+      </div>
+      <div class="sPage" data-page="general" hidden>
+        <section class="sec"><div class="card"><div class="field"><div class="fl" data-t="language">Sprache</div><div class="seg" id="langs"></div></div></div></section>
+        <section class="sec"><div class="card">
           <div class="line"><span data-t="version">Version</span><span class="flsub" id="appVer">–</span></div>
           <div id="updRow"><button type="button" class="pill" id="updBtn" data-t="checkUpdate">Nach Update suchen</button><span id="updMsg" role="status"></span></div>
+        </div></section>
+        <section class="sec"><div class="card">
           <div class="line"><span data-t="shareApp">App teilen</span><button type="button" class="pill" id="shareBtn" aria-haspopup="true" aria-expanded="false"><span id="shareIco" aria-hidden="true"></span><span data-t="share">Teilen</span></button></div>
           <div class="shareMenu" id="shareMenu" hidden>
             <button type="button" class="pill" id="shareCopy" data-t="copyLink">Link kopieren</button>
@@ -1198,9 +1243,9 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
             <a class="pill" id="shareTg" target="_blank" rel="noopener">Telegram</a>
             <a class="pill" id="shareMail" data-t="email">E-Mail</a>
           </div>
-          <div class="line"><span data-t="resetLbl">Alles zurücksetzen</span><button type="button" class="pill" id="resetBtn" data-t="resetBtn">Zurücksetzen</button></div>
-        </div>
-      </section>
+        </div></section>
+        <section class="sec"><div class="card"><div class="line"><span data-t="resetLbl">Alles zurücksetzen</span><button type="button" class="pill" id="resetBtn" data-t="resetBtn">Zurücksetzen</button></div></div></section>
+      </div>
     </div>
   </div>
 
@@ -1281,13 +1326,13 @@ const I18N = {
     hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Der erste Kreis ist die Farbe des Themes, der bunte am Ende öffnet den Farbwähler. Wird je Theme gespeichert.',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze' },
     upNext: 'Danach',
-    btnSize: 'Größe der Knöpfe', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', timerSize: 'Größe des Timers', manual: 'Anleitung & Kürzel', open: 'Öffnen',
+    btnSize: 'Knöpfe', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', timerSize: 'Timer', manual: 'Anleitung & Kürzel', open: 'Öffnen',
     helpHtml: '<h3>So geht’s</h3><ul><li>Oben steht immer nur <b>eine</b> Aufgabe – die, an der du gerade bist.</li><li>Neue Aufgabe: einfach lostippen oder <b>+</b>. Enter fügt hinzu.</li><li>▶ startet den Fokus-Timer. Ist die Zeit um, kommt eine kurze Pause.</li><li><b>Erledigt</b>, wenn du fertig bist. Nach einer kurzen Pause (überspringbar) rückt die nächste aus Jetzt nach.</li><li>Im <b>Board</b> sortierst du: Jetzt (bis zu 3, in Reihenfolge), Als Nächstes (alles Offene), Irgendwann. Zeilen lassen sich ziehen.</li><li>Farbig ist immer der nächste Schritt.</li><li>Unten rechts steht, was danach kommt – antippen öffnet das Board.</li><li>Aufgabentext anklicken, um ihn zu ändern.</li></ul><h3>Startseite</h3><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Nächste Aufgabe</td></tr><tr><td><kbd>B</kbd></td><td>Board öffnen</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td>Zeit antippen</td><td>Dauer ändern (<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd>)</td></tr><tr><td><kbd>Esc</kbd> in der Notiz</td><td>Notiz verlassen</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten (wenn ausgewählt)</td></tr><tr><td><kbd>Esc</kbd></td><td>Fenster schließen</td></tr></table><h3>Neue Aufgabe</h3><table><tr><td><kbd>Enter</kbd></td><td>Hinzufügen und schließen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Aufgabe auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd></td><td>Erledigt</td></tr><tr><td><kbd>F</kbd></td><td>Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine Farbe</td></tr><tr><td><kbd>Enter</kbd></td><td>Menü</td></tr><tr><td><kbd>Entf</kbd></td><td>Löschen (mit Rückgängig)</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table>',
     syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncConnecting: 'Verbinde …',
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nTheme, Größen und Timer bleiben pro Gerät.',
-    font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
+    font: 'Schriftart', taskSize: 'Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Im Fokus bleiben nach ein paar Sekunden ohne Eingabe nur Aufgabe und Fortschrittslinie; tippen oder die Maus bewegen holt alles zurück. Der Knopf mit den vier Ecken oben rechts (oder F) schaltet sie sofort ein oder für diese Fokuszeit aus.',
     timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', zenOn: 'Ruhige Ansicht: nur die Aufgabe (F)', zenOff: 'Ruhige Ansicht beenden (F)', awakeLbl: 'Display anlassen, solange der Timer läuft',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
@@ -1304,7 +1349,7 @@ const I18N = {
     tour1: 'Hier legst du Aufgaben an. Oder tipp einfach los, die erste wird sofort dein Fokus.', tour1m: 'Hier legst du Aufgaben an. Die erste wird sofort dein Fokus.',
     tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Mit der Taste B öffnest du es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann.',
     tour3: (f, b) => `Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Klick auf die Zeit, um sie zu ändern.`, tour3m: (f, b) => `Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Tipp auf die Zeit, um sie zu ändern.`,
-    nextShort: 'Weiter', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
+    nextShort: 'Weiter', layoutSec: 'Anordnung & Größe', arrangeSec: 'Anordnung', sizeSec: 'Größe', navTimer: 'Timer', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
     welcomePts: ['Schreib auf, was ansteht.', 'Nimm dir eine Aufgabe nach der anderen vor.', 'Der Timer hilft dir, dranzubleiben.', 'Ohne Konto, funktioniert offline.'],
     tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen',
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
@@ -1351,13 +1396,13 @@ const I18N = {
     hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. The first circle is the theme’s own color, the rainbow one at the end opens a color picker. Saved per theme.',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses' },
     upNext: 'Up next',
-    btnSize: 'Button size', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', timerSize: 'Timer size', manual: 'Guide & shortcuts', open: 'Open',
+    btnSize: 'Buttons', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', timerSize: 'Timer', manual: 'Guide & shortcuts', open: 'Open',
     helpHtml: '<h3>How it works</h3><ul><li>The page shows just <b>one</b> task – the one you’re on right now.</li><li>New task: start typing or press <b>+</b>. Enter adds it.</li><li>▶ starts the focus timer. When it’s up, take a short break.</li><li>Hit <b>Done</b> when you’re finished. After a short pause (you can skip it) the next task from Now moves up.</li><li>In the <b>Board</b> you sort: Now (up to 3, in order), Next (everything open), Someday. Rows can be dragged.</li><li>The colored button is always your next step.</li><li>Bottom right shows what’s up next – tap it to open the board.</li><li>Click the task text to edit it.</li></ul><h3>Home</h3><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Next task</td></tr><tr><td><kbd>B</kbd></td><td>Open board</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td>Tap the time</td><td>Change duration (<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd>)</td></tr><tr><td><kbd>Esc</kbd> in the note</td><td>Leave the note</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task (when selected)</td></tr><tr><td><kbd>Esc</kbd></td><td>Close window</td></tr></table><h3>New task</h3><table><tr><td><kbd>Enter</kbd></td><td>Add and close</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd></td><td>Done</td></tr><tr><td><kbd>F</kbd></td><td>Set as focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · no color</td></tr><tr><td><kbd>Enter</kbd></td><td>Menu</td></tr><tr><td><kbd>Del</kbd></td><td>Delete (with undo)</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table>',
     syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncConnecting: 'Connecting …',
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nTheme, sizes and timer stay per device.',
-    font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
+    font: 'Font', taskSize: 'Task', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). During focus, after a few seconds without input only the task and the progress line remain; tap or move the mouse to bring everything back. The four-corner button at the top right (or F) turns it on right away, or off for this focus session.',
     timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up', zenOn: 'Calm view: only the task (F)', zenOff: 'Leave calm view (F)', awakeLbl: 'Keep the screen on while the timer runs',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
@@ -1374,7 +1419,7 @@ const I18N = {
     tour1: 'Add tasks here. Or just start typing, the first one becomes your focus right away.', tour1m: 'Add tasks here. The first one becomes your focus right away.',
     tour2: 'The board shows all your tasks: Now, Next and Someday. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday.',
     tour3: (f, b) => `The timer gives you ${f} minutes of focus, then a ${b}-minute break. Click the time to change it.`, tour3m: (f, b) => `The timer gives you ${f} minutes of focus, then a ${b}-minute break. Tap the time to change it.`,
-    nextShort: 'Continue', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
+    nextShort: 'Continue', layoutSec: 'Layout & size', arrangeSec: 'Layout', sizeSec: 'Size', navTimer: 'Timer', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
     welcomePts: ['Write down what needs doing.', 'Take on one task after another.', 'The timer helps you stay on it.', 'No account, works offline.'],
     tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
@@ -2848,9 +2893,29 @@ $('addMore').onclick = () => {
   if (v) submitAdd(v, true); else $('addInput').focus();
 };
 $('boardBtn').onclick = () => openBoard();
-$('settingsBtn').onclick = () => open('setOv');
+$('settingsBtn').onclick = () => { setGo('main', false); open('setOv'); };
 $('upNext').onclick = () => openBoard();
 $('helpBtn').onclick = () => { $('helpBody').innerHTML = tr('helpHtml'); open('helpOv'); };
+/* ---------- Einstellungen: Übersicht → Unterseite (wie beim iPhone) ---------- */
+const SET_T = { main: 'settings', look: 'appearance', layout: 'layoutSec', timer: 'navTimer', sync: 'syncSec', move: 'moveSec', general: 'general' };
+let setPage = 'main';
+function setGo(pg, anim = true) {
+  const from = setPage; setPage = pg;
+  document.querySelectorAll('#setOv .sPage').forEach(p => { p.hidden = p.dataset.page !== pg; p.classList.remove('in', 'inB'); });
+  const main = pg === 'main', cur = document.querySelector(`#setOv .sPage[data-page="${pg}"]`);
+  $('setBack').hidden = main; $('setTitle').textContent = tr(SET_T[pg]);
+  $('setOv').querySelector('.panel').scrollTop = 0;
+  if (anim) { void cur.offsetWidth; cur.classList.add(main ? 'inB' : 'in'); }
+  if (main) { renderSetNav(); if (anim) $('setOv').querySelector(`[data-go="${from}"]`)?.focus({ preventScroll: true }); }
+  else if (anim) $('setBack').focus({ preventScroll: true });
+}
+function renderSetNav() {
+  $('nvLook').textContent = tr('themeNames')[state.theme] || '';
+  $('nvTimer').textContent = state.timerOn ? `${state.focusMin} · ${state.breakMin} ${tr('minShort')}` : tr('valOff');
+  $('nvSync').textContent = tr($('syncOn').hidden ? 'valOff' : 'valOn');
+}
+document.querySelectorAll('#setOv [data-go]').forEach(b => b.onclick = () => setGo(b.dataset.go));
+$('setBack').onclick = () => setGo('main');
 $('helpOpen').onclick = () => { $('helpBody').innerHTML = tr('helpHtml'); open('helpOv'); };
 $('done').onclick = finishTask;   // danach rückt die nächste in Current in den Fokus
 $('clearAll').onclick = () => {
@@ -3225,7 +3290,7 @@ function startSync(code) {
 }
 function renderSync() {
   if (!SYNC_URL) return;
-  $('syncSec').hidden = false;
+  $('syncSec').hidden = false; $('navSync').hidden = false;
   $('syncOff').hidden = !!sync; $('syncOn').hidden = !sync;
   if (!sync) return;
   if ($('syncQr').dataset.code !== sync.code) { $('syncQr').innerHTML = qrSvg(syncLink(sync.code)); $('syncQr').dataset.code = sync.code; }
