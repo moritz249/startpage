@@ -117,7 +117,7 @@
   #noteT::placeholder { color: var(--muted); }
   #noteX { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 6px; color: var(--muted); font-size: 18px; line-height: 1; background: none; }
   #noteX:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); }
-  #noteAdd { display: block; margin: 0 auto; min-height: 28px; padding: 2px 10px; border-radius: 6px; color: var(--muted); font-size: 14px; background: none; }
+  #noteAdd { display: block; margin: 0 auto; min-height: 28px; padding: 2px 10px; border-radius: 6px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-size: 14px; background: none; }
   #noteAdd:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
   body:is([data-style=raster], .grid) #noteAdd { margin-left: -10px; }
   .rowi .noteI { flex: none; width: 15px; height: 15px; color: var(--muted); }
@@ -142,11 +142,11 @@
            box-shadow: 0 10px 30px rgba(0,0,0,.25); text-align: left; font: 400 14px/1.3 system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
   #tEdit[hidden] { display: none; }
   .teRow { display: flex; align-items: center; gap: 10px; padding: 5px 0; flex-wrap: wrap; }
-  .teL { width: 44px; color: var(--muted); font-size: 13px; }
+  .teL { width: 44px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-size: 13px; }
   .teChips { display: inline-flex; gap: 4px; min-width: 164px; }
   .teChips button { min-width: 38px; height: 32px; padding: 0 8px; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 8%, transparent); font-variant-numeric: tabular-nums; }
   .teChips button:hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
-  .teChips button[aria-pressed=true] { background: var(--step); color: var(--step-fg); font-weight: 600; }
+  .teChips button[aria-pressed=true] { background: var(--fg); color: var(--bg); font-weight: 600; }   /* neutral: Farbe bleibt dem nächsten Schritt vorbehalten */
   #tEdit .num input { width: 66px; padding-left: 10px; padding-right: 4px; }
   body:is([data-style=raster], .grid) #tEdit { left: 0; transform: none; }   /* links ausgerichtet: Feld unter dem Timer, nicht in der Mitte */
   @media (max-width: 420px) { #tEdit { padding: 8px 10px; } .teRow { gap: 6px; } .teL { width: 38px; } .teChips { min-width: 148px; } .teChips button { min-width: 34px; padding: 0 6px; } #tEdit .num input { width: 60px; } }
