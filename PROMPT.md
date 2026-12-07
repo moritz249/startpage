@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 07.12.2026 (Feedback-Runde iPhone, Version 49)** – ersetzt ältere Angaben weiter unten, wo sie sich widersprechen:
+**Stand 07.12.2026 (Feedback-Runde iPhone, Version 49; Feedback-Runde 2, Version 58)** – ersetzt ältere Angaben weiter unten, wo sie sich widersprechen:
 - Jetzt fasst bis zu 3 Aufgaben (MAX_NOW = 3) in fester Rangfolge, im Board als 1 · 2 · 3 vor der Zeile (.rank, die 1 in der Farbe des nächsten Schritts). Nach „Erledigt“ 5 Sekunden Innehalten mit Knopf „Überspringen“ (#pauseSkip, auch Strg+Enter); danach rückt die nächste aus Jetzt automatisch in den Fokus (doneText gibt es nur noch während der Pause). Ist Jetzt danach leer: „Weiter mit …“ holt die oberste aus Als Nächstes. Der Timer startet für die nachgerückte Aufgabe nicht von selbst (Play ist dann der nächste Schritt)
 - Verschieben in jede Richtung: auch in ein volles Jetzt; dann rutscht dessen letzte Aufgabe an den Anfang von Als Nächstes (Hinweis unten). Menü ⋯ hat zusätzlich „Nach oben“ / „Nach unten“. Als Nächstes ist das Sammelbecken für alles Offene (i-Text angepasst)
 - Board-Abschnitte klarer getrennt (eigene Flächen; Jetzt getönt mit Rand, Irgendwann nur umrandet). Board-Kopf nach iOS-Art: Titel links, rechts + und ×; auf Touch steht die Hilfe als i neben dem Titel (#boardInfo), die Fußzeile mit ⌨ gibt es nur mit Tastatur. „Erledigt n ›“ ist eine Zeile am Ende der Liste (#histBtn), „Als Nächstes leeren“ steht im Kopf des Abschnitts
@@ -22,6 +22,14 @@ Was sie aktuell kann:
 - Knöpfe neu verteilt (Version 56): oben rechts #zenBtn = ruhige Ansicht an/aus (nur in der Fokusphase sichtbar; vier Ecken nach außen = einschalten, startet den Fokus falls nötig; nach innen = für diese Fokuszeit ausschalten, zenOff, wird mit dem Ende der Fokuszeit zurückgesetzt; Taste F). Einstellungen unten rechts, Hilfe links daneben, Danach rückt nach links (right 120px). Handy: Einstellungen als fünftes Feld der Symbolleiste; kurze Beschriftungen Neu / Optionen (newShort, setShort). Der Knopf im Timer (#tZen) entfällt
 - Einstellungen wie beim iPhone (Version 57): Übersicht (.sPage data-page=main) mit Symbolzeilen (.nrow: farbiges Symbol, Text, Wert rechts, Pfeil) in drei Gruppen – Aussehen (Wert: Theme) · Anordnung & Größe · Timer (Wert: Fokus · Pause Min. bzw. Aus) | Sync (Wert An/Aus, nur mit SYNC_URL) · Auf anderem Gerät weitermachen | Allgemein · Anleitung & Kürzel (öffnet die Hilfe). Unterseiten gleiten seitlich herein (setGo, pgIn/pgBack), oben ‹ zurück (#setBack) und Seitentitel (#setTitle); Aussehen in Gruppen Theme / Hell oder dunkel (+Stil) / Akzentfarbe / Wallpaper / Schriftart; Anordnung & Größe: Raster, Formen | Größe Aufgabe/Knöpfe/Timer; Allgemein: Sprache | Version, Update | App teilen | Alles zurücksetzen. Fenster hat feste Höhe, damit es beim Wechsel nicht springt. Beim Öffnen immer die Übersicht
 - Offen (Backlog „Einstellungen überarbeiten“): erledigt mit Version 57
+- Feedback-Runde 2 (Version 58, 07.12.2026):
+  - Startbildschirm: blaue Wellen unten (drei SVG-Flächen .wWaves, sanft bewegt, Blau --wb #2563eb, hintere Wellen per color-mix mit --bg, passt hell und dunkel), „mono“ deutlich größer, darunter nur „Eine Aufgabe nach der anderen.“ und eine kurze Zeile (welcomeSub, ersetzt welcomePts), „Los geht’s“ blau
+  - Tour neu: 1/3 Neue Aufgabe (Knopf „Aufgabe anlegen“ öffnet das Fenster; sobald eine Aufgabe da ist, geht es weiter) → 2/3 Timer „Deine Aufgabe läuft …“ (Blase über dem Timer, ohne Timer übersprungen) → 3/3 Board (Knopf „Board ansehen“ öffnet es und beendet die Tour)
+  - Ruhige Ansicht kommt erst nach 30 s ohne Eingabe (ZEN_MS 30000) und nie während der Tour; sofort über den Knopf oben rechts bzw. Taste F (Entscheidung „beides kombiniert“, Wert leicht änderbar)
+  - Aufgabe größer (clamp(58px, 10vw, 144px)). Fingerzoom: zwei Finger auf der Startseite ändern state.taskScale (60–160 %, wie der Regler), am Desktop Trackpad-Pinch bzw. Strg + Mausrad; Seiten-Zoom über #stage unterbunden, Hinweis „Größe der Aufgabe: n %“
+  - Info-Symbol (.info) überall kräftiger (Rand und Schrift aus --fg), im Fenstertitel 22 px
+  - Board-Ziehen flüssiger: Ghost per transform (translate3d), Rechnen höchstens einmal pro Bild (requestAnimationFrame), Einfügelinie und Rahmen werden nur bei echtem Zielwechsel umgehängt, Linie ohne Layout-Verschiebung, Auto-Scroll weicher; Touch-Halten 250 ms
+  - Hilfe: auf dem iPhone nicht mehr in der Symbolleiste (vier Felder: Erledigt · Neu · Board · Optionen), sondern schwebend unten rechts über der Leiste; Danach rückt dafür von beiden Seiten 60 px ein. In den Einstellungen heißt die Zeile auf Touch „Hilfe“ (manualTouch). helpHtml ist jetzt eine Funktion (touch, Fokus-, Pausenminuten): ohne Gedankenstriche, eigener Text für Touch ohne Tastenkürzel, Timer/Erledigt/farbiger Knopf/ruhige Ansicht verständlich erklärt
 - Offen: Name „Mono“ überdenken (Vorschläge im Chat)
 
 **Startseite**
@@ -163,7 +171,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   #taskLabel:empty:not([data-color]) { display: none; }
   #taskLabel[data-color]:empty::before { margin-right: 0; }
   /* Die Aufgabe ist der Star: groß, kräftig, ausgewogen umbrochen */
-  #task { font-size: calc(clamp(48px, 9vw, 128px) * var(--ts, 1) * var(--fit, 1)); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: balance; }
+  #task { font-size: calc(clamp(58px, 10vw, 144px) * var(--ts, 1) * var(--fit, 1)); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: balance; }
   #task:focus-visible:not([contenteditable=true]) { outline: 2px solid var(--fg); outline-offset: 10px; border-radius: 6px; }
   .panel:focus { outline: none; }
   #task { font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
@@ -349,8 +357,9 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   .statSub:empty { display: none; }
   .statLabel { display: flex; align-items: center; gap: 6px; }
   /* Info-Symbol: Erklärung erscheint beim Drüberfahren (oder Antippen) */
-  .info { position: relative; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); display: inline-grid; place-items: center;
-          font: italic 600 11px Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--muted); opacity: .7; }
+  .info { position: relative; width: 18px; height: 18px; border-radius: 50%; border: 1.2px solid color-mix(in srgb, var(--fg) 40%, transparent); display: inline-grid; place-items: center;
+          font: italic 600 11px Georgia, serif; letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--fg) 75%, transparent); }
+  .phead .info { width: 22px; height: 22px; font-size: 13px; }
   .info::before { content: ""; position: absolute; inset: -4px; }   /* Trefferfläche 26px */
   .info:hover, .info:focus-visible { opacity: 1; color: var(--fg); }
   .info::after { content: attr(data-tip); position: absolute; left: var(--tx, -8px); top: calc(100% + 8px); z-index: 50; box-sizing: border-box; width: max-content; max-width: var(--tw, 280px);
@@ -389,7 +398,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   .more:hover, .more[aria-expanded=true] { color: var(--fg); background: var(--tint2); }
   .more svg { width: 18px; height: 18px; pointer-events: none; }
   /* Gezogene Zeile folgt dem Zeiger */
-  .dragGhost { position: fixed; z-index: 40; pointer-events: none; margin: 0; padding-left: 16px; border-radius: 14px; border: 0;
+  .dragGhost { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; margin: 0; padding-left: 16px; border-radius: 14px; border: 0; will-change: transform;
            background: var(--panel, var(--bg)); box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 1px var(--line); transform: rotate(1.5deg) scale(1.02); }
   body.dragActive, body.dragActive * { cursor: grabbing !important; }
   /* Erledigt-Liste */
@@ -700,7 +709,9 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   #toast.long #toastMsg { white-space: normal; line-height: 1.35; flex: 1; }
   #undoBtn { padding: 6px 14px; border-radius: var(--brs); background: var(--bg); color: var(--fg); font-weight: 600; flex: none; }
   .group > :last-child { border-bottom: 0; }
-  .dropline { height: 2px; margin-right: 12px; background: var(--fg); border-radius: 2px; }
+  .dropline { height: 2px; margin: -1px 12px -1px 0; position: relative; z-index: 1; background: var(--fg); border-radius: 2px; pointer-events: none; }
+  body.dragActive .col { transition: none; }
+  body.dragActive .board, body.dragActive #boardOv .panel { scroll-behavior: auto; }
   .emptyRow { height: 52px; }
   .group.isEmpty { background: none; border: 1.5px dashed var(--line); }
   .bfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding-top: 12px; min-height: 20px; }
@@ -933,10 +944,6 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   #moveQr svg { width: 136px; height: 136px; display: block; border-radius: 6px; flex: none; background: #fff; }
   #moveQr:empty { display: none; }
   .moveRow { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 0 12px; }
-  #welcome .panel { max-width: 360px; width: 100%; text-align: center; padding: 40px 28px 28px; }
-  #welcome h2 { font-size: 48px; line-height: 1; letter-spacing: -.04em; margin: 0 0 10px; }
-  #welcome p { color: var(--muted); margin: 0 0 26px; font-size: 16px; line-height: 1.45; }
-  #welcomeGo { min-width: 160px; justify-content: center; background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
   #syncQr svg { width: 136px; height: 136px; display: block; border-radius: 6px; flex: none; }
   #syncCode { display: block; margin: 6px -4px; padding: 2px 4px; border-radius: 6px; text-align: left; cursor: copy; background: none; border: 0; font: 600 14px ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; color: var(--fg); overflow-wrap: anywhere; }
   .syncBox .flsub { text-align: left; }
@@ -964,14 +971,23 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   /* Zahnrad und Hilfe leuchten am Anfang kurz auf: dort gibt es Einstellungen und Hilfe */
   @keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 35%, 65% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--step) 35%, transparent); background: color-mix(in srgb, var(--step) 20%, transparent); color: var(--fg); } }
   .glow { animation: glow 1.1s ease-in-out 2; }
-  /* ===== Startbildschirm: kleine Landingpage ===== */
-  #welcome { background: var(--bg) !important; align-items: center !important; justify-content: center; padding: 32px 24px calc(32px + env(safe-area-inset-bottom)); }
-  html body #welcome .panel { background: none !important; border: 0 !important; box-shadow: none !important; max-width: 400px; max-height: none; padding: 0 !important; text-align: center; align-items: center; border-radius: 0 !important; }
-  #welcome h2 { font-size: clamp(56px, 16vw, 88px); line-height: 1; letter-spacing: -.05em; margin: 0 0 14px; font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
-  #welcome .wLead { color: var(--fg); margin: 0 0 22px; font-size: 19px; line-height: 1.4; }
-  #welcome .wPts { list-style: none; margin: 0 0 34px; padding: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
-  #welcome .wPts li + li { margin-top: 6px; }
-  #welcomeGo { min-width: 200px; padding: 14px 28px; font-size: 16px; }
+  /* ===== Startbildschirm: kleine Landingpage mit blauen Wellen ===== */
+  #welcome { --wb: #2563eb; background: var(--bg) !important; align-items: center !important; justify-content: center; overflow: hidden;
+             padding: calc(24px + env(safe-area-inset-top)) 24px calc(30vh + env(safe-area-inset-bottom)); }
+  html body #welcome .panel { position: relative; z-index: 1; background: none !important; border: 0 !important; box-shadow: none !important; max-width: 440px; max-height: none; padding: 0 !important; text-align: center; align-items: center; border-radius: 0 !important; }
+  #welcome h2 { font-size: clamp(88px, 26vw, 150px); line-height: .95; letter-spacing: -.06em; margin: 0 0 18px; font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
+  #welcome .wLead { color: var(--fg); margin: 0 0 8px; font-size: 20px; line-height: 1.35; }
+  #welcome .wSub { color: var(--muted); margin: 0 0 32px; font-size: 15px; }
+  html body #welcomeGo { min-width: 210px; justify-content: center; padding: 15px 28px; font-size: 16px; font-weight: 600; border-radius: 999px; background: var(--wb) !important; color: #fff !important;
+                         border-color: var(--wb) !important; box-shadow: 0 8px 24px color-mix(in srgb, var(--wb) 35%, transparent) !important; }
+  html body #welcomeGo:hover { background: #1d4fd8 !important; }
+  .wWaves { position: absolute; left: 0; right: 0; bottom: 0; height: 36vh; pointer-events: none; }
+  .wWaves svg { position: absolute; left: -5%; bottom: 0; width: 110%; height: 100%; display: block; overflow: visible; }
+  .wWaves path { animation: wave 9s ease-in-out infinite alternate; transform-origin: center bottom; }
+  .wWaves .w1 { fill: color-mix(in srgb, var(--wb) 16%, var(--bg)); }
+  .wWaves .w2 { fill: color-mix(in srgb, var(--wb) 42%, var(--bg)); animation-duration: 7s; animation-delay: -2s; }
+  .wWaves .w3 { fill: var(--wb); animation-duration: 6s; animation-delay: -4s; }
+  @keyframes wave { from { transform: translateX(-2.5%) scaleY(.96); } to { transform: translateX(2.5%) scaleY(1.06); } }
   /* Reset */
   #resetBtn.sure { background: var(--danger) !important; color: #fff !important; border-color: transparent; }
   #resetBtn { color: var(--danger); }
@@ -1009,10 +1025,12 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
     html body.shapes #current #actions > #boardBtn::before { content: "■"; }
     #stage { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
     .ios #stage { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
-    /* Danach: mittig über der Symbolleiste */
-    #upNext:not([hidden]), body[data-style=stijl] #upNext:not([hidden]) { left: 16px; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); max-width: none; text-align: center; }
+    /* Hilfe: schwebt unten rechts über der Symbolleiste (wie der Knopf für die ruhige Ansicht oben rechts) */
+    #helpBtn, .ios #helpBtn { bottom: calc(78px + env(safe-area-inset-bottom)); right: calc(10px + env(safe-area-inset-right)); }
+    /* Danach: mittig über der Symbolleiste, mit Platz für die Hilfe */
+    #upNext:not([hidden]), body[data-style=stijl] #upNext:not([hidden]) { left: 60px; right: 60px; bottom: calc(80px + env(safe-area-inset-bottom)); max-width: none; text-align: center; }
     #toast, .ios #toast { bottom: calc(132px + env(safe-area-inset-bottom)); }
-    body:is([data-style=raster], .grid) #upNext:not([hidden]) { text-align: left; left: 28px; }
+    body:is([data-style=raster], .grid) #upNext:not([hidden]) { text-align: left; left: 28px; right: 60px; }
     /* Neue Aufgabe: Feld unten direkt über der Tastatur (Höhe aus visualViewport) */
     #addOv { top: var(--vvTop, 0px); bottom: auto; height: var(--vvH, 100%); align-items: flex-end; padding: 0 8px 8px; }
     #addOv .panel { border-radius: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
@@ -1042,7 +1060,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.3" r=".7" fill="currentColor"/></svg><span class="tbl" data-t="help">Hilfe</span>
   </button>
 
-  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="panel"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><ul class="wPts" id="welcomePts"></ul><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button></div></div>
+  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg viewBox="0 0 1440 480" preserveAspectRatio="none"><path class="w1" d="M0 150 C 240 60 480 60 720 130 S 1200 220 1440 120 V480 H0 Z"/><path class="w2" d="M0 250 C 260 170 520 200 760 260 S 1220 320 1440 220 V480 H0 Z"/><path class="w3" d="M0 350 C 220 300 500 300 760 360 S 1240 420 1440 330 V480 H0 Z"/></svg></div><div class="panel"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><p class="wSub" data-t="welcomeSub">Ohne Konto. Funktioniert offline.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button></div></div>
   <!-- Danach: nächste Aufgabe, unten rechts -->
   <button type="button" id="upNext" hidden><small data-t="upNext">Danach</small><span id="upNextT"></span></button>
 
@@ -1326,13 +1344,13 @@ const I18N = {
     hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Der erste Kreis ist die Farbe des Themes, der bunte am Ende öffnet den Farbwähler. Wird je Theme gespeichert.',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze' },
     upNext: 'Danach',
-    btnSize: 'Knöpfe', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', timerSize: 'Timer', manual: 'Anleitung & Kürzel', open: 'Öffnen',
-    helpHtml: '<h3>So geht’s</h3><ul><li>Oben steht immer nur <b>eine</b> Aufgabe – die, an der du gerade bist.</li><li>Neue Aufgabe: einfach lostippen oder <b>+</b>. Enter fügt hinzu.</li><li>▶ startet den Fokus-Timer. Ist die Zeit um, kommt eine kurze Pause.</li><li><b>Erledigt</b>, wenn du fertig bist. Nach einer kurzen Pause (überspringbar) rückt die nächste aus Jetzt nach.</li><li>Im <b>Board</b> sortierst du: Jetzt (bis zu 3, in Reihenfolge), Als Nächstes (alles Offene), Irgendwann. Zeilen lassen sich ziehen.</li><li>Farbig ist immer der nächste Schritt.</li><li>Unten rechts steht, was danach kommt – antippen öffnet das Board.</li><li>Aufgabentext anklicken, um ihn zu ändern.</li></ul><h3>Startseite</h3><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Nächste Aufgabe</td></tr><tr><td><kbd>B</kbd></td><td>Board öffnen</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td>Zeit antippen</td><td>Dauer ändern (<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd>)</td></tr><tr><td><kbd>Esc</kbd> in der Notiz</td><td>Notiz verlassen</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten (wenn ausgewählt)</td></tr><tr><td><kbd>Esc</kbd></td><td>Fenster schließen</td></tr></table><h3>Neue Aufgabe</h3><table><tr><td><kbd>Enter</kbd></td><td>Hinzufügen und schließen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Aufgabe auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd></td><td>Erledigt</td></tr><tr><td><kbd>F</kbd></td><td>Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine Farbe</td></tr><tr><td><kbd>Enter</kbd></td><td>Menü</td></tr><tr><td><kbd>Entf</kbd></td><td>Löschen (mit Rückgängig)</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table>',
+    btnSize: 'Knöpfe', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', timerSize: 'Timer', manual: 'Anleitung & Kürzel', manualTouch: 'Hilfe', open: 'Öffnen',
+    helpHtml: (m, f, b) => '<h3>So geht’s</h3><ul>' + '<li>Auf der Startseite steht immer nur <b>eine</b> Aufgabe: die, an der du gerade arbeitest.</li>' + (m ? '<li><b>Neue Aufgabe:</b> unten in der Leiste auf <b>Neu</b> tippen. Ist gerade nichts dran, wird sie sofort dein Fokus.</li>' : '<li><b>Neue Aufgabe:</b> einfach lostippen oder auf <b>+ Neue Aufgabe</b> klicken, Enter fügt hinzu. Ist gerade nichts dran, wird sie sofort dein Fokus.</li>') + `<li><b>Fokus-Timer:</b> ▶ startet ${f} Minuten Fokus. Danach beginnt von selbst eine Pause von ${b} Minuten, dann geht es mit dem nächsten Fokus weiter. ⏸ hält an, ⏭ springt gleich zur Pause, ↺ fängt von vorn an. ${m ? 'Tipp' : 'Klick'} auf die Zeit, um die Minuten zu ändern.</li>` + `<li><b>Erledigt:</b> Bist du mit der Aufgabe fertig, ${m ? 'tipp' : 'klick'} auf Erledigt. Sie wird kurz durchgestrichen, dann rückt die nächste aus Jetzt nach. Mit <b>Überspringen</b> geht es sofort weiter.</li>` + '<li>Der <b>farbige Knopf</b> zeigt dir immer, was als Nächstes zu tun ist: am Anfang ▶ zum Starten, während der Fokuszeit Erledigt. Alle anderen Knöpfe bleiben grau.</li>' + `<li>Im <b>Board</b> ordnest du alles: Jetzt (bis zu 3, die oberste ist dein Fokus), Als Nächstes (alles Offene) und Irgendwann. ${m ? 'Zum Verschieben eine Aufgabe gedrückt halten und ziehen.' : 'Zum Verschieben Zeilen einfach ziehen.'}</li>` + `<li>${m ? 'Unten' : 'Unten rechts'} steht klein, was danach kommt. ${m ? 'Antippen' : 'Ein Klick'} öffnet das Board.</li>` + `<li>${m ? 'Aufgabentext antippen' : 'Aufgabentext anklicken'}, um ihn zu ändern. ${m ? 'Mit zwei Fingern zoomst du die Aufgabe größer oder kleiner.' : 'Mit <kbd>Strg</kbd> + Mausrad oder zwei Fingern auf dem Trackpad wird sie größer oder kleiner.'}</li>` + `<li>Die vier Ecken oben rechts blenden während der Fokuszeit alles außer der Aufgabe aus. Tust du 30 Sekunden nichts, passiert das von selbst.</li></ul>` + (m ? '' : '<h3>Startseite</h3><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Nächste Aufgabe</td></tr><tr><td><kbd>B</kbd></td><td>Board öffnen</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td>Zeit antippen</td><td>Dauer ändern (<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd>)</td></tr><tr><td><kbd>Esc</kbd> in der Notiz</td><td>Notiz verlassen</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten (wenn ausgewählt)</td></tr><tr><td><kbd>Esc</kbd></td><td>Fenster schließen</td></tr></table><h3>Neue Aufgabe</h3><table><tr><td><kbd>Enter</kbd></td><td>Hinzufügen und schließen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Aufgabe auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd></td><td>Erledigt</td></tr><tr><td><kbd>F</kbd></td><td>Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine Farbe</td></tr><tr><td><kbd>Enter</kbd></td><td>Menü</td></tr><tr><td><kbd>Entf</kbd></td><td>Löschen (mit Rückgängig)</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table>'),
     syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncConnecting: 'Verbinde …',
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nTheme, Größen und Timer bleiben pro Gerät.',
-    font: 'Schriftart', taskSize: 'Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
+    font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Im Fokus bleiben nach ein paar Sekunden ohne Eingabe nur Aufgabe und Fortschrittslinie; tippen oder die Maus bewegen holt alles zurück. Der Knopf mit den vier Ecken oben rechts (oder F) schaltet sie sofort ein oder für diese Fokuszeit aus.',
     timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', zenOn: 'Ruhige Ansicht: nur die Aufgabe (F)', zenOff: 'Ruhige Ansicht beenden (F)', awakeLbl: 'Display anlassen, solange der Timer läuft',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
@@ -1347,11 +1365,11 @@ const I18N = {
     pausing: 'Innehalten', taskDone: 'Aufgabe erledigt', clickToEdit: 'Klicken zum Bearbeiten',
     nothingFocus: 'Nichts im Fokus.', nothing: 'Nichts zu tun. Leg eine neue Aufgabe an.', pullNext: x => `Weiter mit ${q(x)} →`,
     tour1: 'Hier legst du Aufgaben an. Oder tipp einfach los, die erste wird sofort dein Fokus.', tour1m: 'Hier legst du Aufgaben an. Die erste wird sofort dein Fokus.',
-    tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Mit der Taste B öffnest du es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann.',
-    tour3: (f, b) => `Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Klick auf die Zeit, um sie zu ändern.`, tour3m: (f, b) => `Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Tipp auf die Zeit, um sie zu ändern.`,
+    tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Dort ordnest du sie per Ziehen. Taste B öffnet es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Gedrückt halten und ziehen ordnet sie.',
+    tour3: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Klick auf die Zeit, um sie zu ändern.`, tour3m: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Tipp auf die Zeit, um sie zu ändern.`,
     nextShort: 'Weiter', layoutSec: 'Anordnung & Größe', arrangeSec: 'Anordnung', sizeSec: 'Größe', navTimer: 'Timer', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
-    welcomePts: ['Schreib auf, was ansteht.', 'Nimm dir eine Aufgabe nach der anderen vor.', 'Der Timer hilft dir, dranzubleiben.', 'Ohne Konto, funktioniert offline.'],
-    tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen',
+    welcomeSub: 'Ohne Konto. Funktioniert offline.',
+    tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen', tourAdd: 'Aufgabe anlegen', tourBoard: 'Board ansehen',
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
     lt1: '< 1 Min.', mins: m => `${m} Min.`, hours: h => `${h} Std.`,
     histEmpty: 'Noch nichts erledigt.', durTitle: 'Fokuszeit · erledigt', durSoFar: 'Fokuszeit bisher', restore: 'Wieder aktivieren', restoreAria: x => `${q(x)} wieder aktivieren`,
@@ -1396,13 +1414,13 @@ const I18N = {
     hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. The first circle is the theme’s own color, the rainbow one at the end opens a color picker. Saved per theme.',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses' },
     upNext: 'Up next',
-    btnSize: 'Buttons', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', timerSize: 'Timer', manual: 'Guide & shortcuts', open: 'Open',
-    helpHtml: '<h3>How it works</h3><ul><li>The page shows just <b>one</b> task – the one you’re on right now.</li><li>New task: start typing or press <b>+</b>. Enter adds it.</li><li>▶ starts the focus timer. When it’s up, take a short break.</li><li>Hit <b>Done</b> when you’re finished. After a short pause (you can skip it) the next task from Now moves up.</li><li>In the <b>Board</b> you sort: Now (up to 3, in order), Next (everything open), Someday. Rows can be dragged.</li><li>The colored button is always your next step.</li><li>Bottom right shows what’s up next – tap it to open the board.</li><li>Click the task text to edit it.</li></ul><h3>Home</h3><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Next task</td></tr><tr><td><kbd>B</kbd></td><td>Open board</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td>Tap the time</td><td>Change duration (<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd>)</td></tr><tr><td><kbd>Esc</kbd> in the note</td><td>Leave the note</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task (when selected)</td></tr><tr><td><kbd>Esc</kbd></td><td>Close window</td></tr></table><h3>New task</h3><table><tr><td><kbd>Enter</kbd></td><td>Add and close</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd></td><td>Done</td></tr><tr><td><kbd>F</kbd></td><td>Set as focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · no color</td></tr><tr><td><kbd>Enter</kbd></td><td>Menu</td></tr><tr><td><kbd>Del</kbd></td><td>Delete (with undo)</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table>',
+    btnSize: 'Buttons', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', timerSize: 'Timer', manual: 'Guide & shortcuts', manualTouch: 'Help', open: 'Open',
+    helpHtml: (m, f, b) => '<h3>How it works</h3><ul>' + '<li>The home screen always shows just <b>one</b> task: the one you’re working on right now.</li>' + (m ? '<li><b>New task:</b> tap <b>New</b> in the bar at the bottom. If nothing is on right now, it becomes your focus straight away.</li>' : '<li><b>New task:</b> just start typing or click <b>+ New task</b>, Enter adds it. If nothing is on right now, it becomes your focus straight away.</li>') + `<li><b>Focus timer:</b> ▶ starts ${f} minutes of focus. Then a ${b}-minute break starts on its own, followed by the next focus. ⏸ pauses, ⏭ jumps to the break, ↺ starts over. ${m ? 'Tap' : 'Click'} the time to change the minutes.</li>` + `<li><b>Done:</b> when you’ve finished the task, ${m ? 'tap' : 'click'} Done. It’s crossed out for a moment, then the next one from Now moves up. <b>Skip</b> moves on right away.</li>` + '<li>The <b>colored button</b> always shows what to do next: ▶ to start at first, Done while the focus time runs. All other buttons stay gray.</li>' + `<li>In the <b>Board</b> you sort everything: Now (up to 3, the top one is your focus), Next (everything open) and Someday. ${m ? 'To move a task, press, hold and drag it.' : 'Drag rows to move them.'}</li>` + `<li>${m ? 'At the bottom' : 'Bottom right'} you see what’s up next. ${m ? 'Tap it' : 'Click it'} to open the board.</li>` + `<li>${m ? 'Tap' : 'Click'} the task text to edit it. ${m ? 'Pinch with two fingers to make the task bigger or smaller.' : 'Use <kbd>Ctrl</kbd> + mouse wheel or pinch on the trackpad to make it bigger or smaller.'}</li>` + `<li>The four corners at the top right hide everything but the task during focus time. If you do nothing for 30 seconds, this happens on its own.</li></ul>` + (m ? '' : '<h3>Home</h3><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Next task</td></tr><tr><td><kbd>B</kbd></td><td>Open board</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td>Tap the time</td><td>Change duration (<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd>)</td></tr><tr><td><kbd>Esc</kbd> in the note</td><td>Leave the note</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task (when selected)</td></tr><tr><td><kbd>Esc</kbd></td><td>Close window</td></tr></table><h3>New task</h3><table><tr><td><kbd>Enter</kbd></td><td>Add and close</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd></td><td>Done</td></tr><tr><td><kbd>F</kbd></td><td>Set as focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · no color</td></tr><tr><td><kbd>Enter</kbd></td><td>Menu</td></tr><tr><td><kbd>Del</kbd></td><td>Delete (with undo)</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table>'),
     syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncConnecting: 'Connecting …',
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nTheme, sizes and timer stay per device.',
-    font: 'Font', taskSize: 'Task', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
+    font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). During focus, after a few seconds without input only the task and the progress line remain; tap or move the mouse to bring everything back. The four-corner button at the top right (or F) turns it on right away, or off for this focus session.',
     timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up', zenOn: 'Calm view: only the task (F)', zenOff: 'Leave calm view (F)', awakeLbl: 'Keep the screen on while the timer runs',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
@@ -1417,11 +1435,11 @@ const I18N = {
     pausing: 'Take a breath', taskDone: 'Task done', clickToEdit: 'Click to edit',
     nothingFocus: 'Nothing in focus.', nothing: 'Nothing to do. Add a new task.', pullNext: x => `Continue with ${q(x)} →`,
     tour1: 'Add tasks here. Or just start typing, the first one becomes your focus right away.', tour1m: 'Add tasks here. The first one becomes your focus right away.',
-    tour2: 'The board shows all your tasks: Now, Next and Someday. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday.',
-    tour3: (f, b) => `The timer gives you ${f} minutes of focus, then a ${b}-minute break. Click the time to change it.`, tour3m: (f, b) => `The timer gives you ${f} minutes of focus, then a ${b}-minute break. Tap the time to change it.`,
+    tour2: 'The board shows all your tasks: Now, Next and Someday. Drag them to sort. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.',
+    tour3: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Click the time to change it.`, tour3m: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Tap the time to change it.`,
     nextShort: 'Continue', layoutSec: 'Layout & size', arrangeSec: 'Layout', sizeSec: 'Size', navTimer: 'Timer', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
-    welcomePts: ['Write down what needs doing.', 'Take on one task after another.', 'The timer helps you stay on it.', 'No account, works offline.'],
-    tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip',
+    welcomeSub: 'No account. Works offline.',
+    tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip', tourAdd: 'Add a task', tourBoard: 'Show board',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
     lt1: '< 1 min', mins: m => `${m} min`, hours: h => `${h} h`,
     histEmpty: 'Nothing done yet.', durTitle: 'Focus time · completed', durSoFar: 'Focus time so far', restore: 'Restore', restoreAria: x => `Restore ${q(x)}`,
@@ -2230,6 +2248,27 @@ function applyTaskScale() {
 }
 $('taskScale').oninput = e => { state.taskScale = +e.target.value; applyTaskScale(); fitTask(); };
 $('taskScale').onchange = () => save();
+/* Aufgabe direkt vergrößern: zwei Finger auf der Startseite, am Desktop Pinch auf dem Trackpad bzw. Strg + Mausrad */
+function setTaskScale(v, done) {
+  state.taskScale = Math.min(160, Math.max(60, done ? Math.round(v / 5) * 5 : Math.round(v)));
+  applyTaskScale(); fitTask();
+  if (done) { save(); infoToast(tr('sizeToast', state.taskScale)); }
+}
+let pinch = null, wheelZ = null, wheelT = null;
+const fingerGap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const stageFree = () => !document.querySelector('.overlay.open') && !editing;
+$('stage').addEventListener('touchstart', e => { if (e.touches.length === 2 && stageFree()) pinch = { d: fingerGap(e.touches) || 1, v: state.taskScale }; }, { passive: true });
+$('stage').addEventListener('touchmove', e => { if (!pinch || e.touches.length !== 2) return; e.preventDefault(); setTaskScale(pinch.v * fingerGap(e.touches) / pinch.d); }, { passive: false });
+$('stage').addEventListener('touchend', e => { if (pinch && e.touches.length < 2) { pinch = null; setTaskScale(state.taskScale, true); } });
+$('stage').addEventListener('touchcancel', () => { if (pinch) { pinch = null; setTaskScale(state.taskScale, true); } });
+['gesturestart', 'gesturechange'].forEach(ev => $('stage').addEventListener(ev, e => e.preventDefault()));   // iOS: nicht die ganze Seite zoomen
+$('stage').addEventListener('wheel', e => {
+  if (!e.ctrlKey || !stageFree()) return;
+  e.preventDefault();
+  wheelZ = (wheelZ ?? state.taskScale) * Math.exp(-Math.max(-50, Math.min(50, e.deltaY)) / 250);   // eine Rad-Raste ≈ 20 %, Trackpad fein
+  setTaskScale(wheelZ);
+  clearTimeout(wheelT); wheelT = setTimeout(() => { wheelZ = null; setTaskScale(state.taskScale, true); }, 450);
+}, { passive: false });
 // Größe der Knöpfe und des Timers – wie die Aufgabe per Regler
 [['btnScale', '--bs'], ['timerScale', '--tms']].forEach(([k, v]) => {
   state[k] = Math.min(160, Math.max(60, +state[k] || 100));
@@ -2251,7 +2290,7 @@ $('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i im
 $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
 /* ---------- Ruhige Ansicht: nach ZEN_MS ohne Eingabe blendet der Fokus alles außer Aufgabe und Fortschritt aus ---------- */
 var zenTimer = null, zenSwallow = false, zenOff = false;   // zenOff: für diese Fokuszeit ausgeschaltet   // var: renderTimer kann schon vorher laufen
-const ZEN_MS = 4000;
+const ZEN_MS = 30000;   // erst nach 30 s ohne Eingabe; sofort geht es über den Knopf oben rechts (Taste F)
 var zenX = null, zenY = null, zenBackT = null;
 function zenWake() {
   if (document.body.classList.contains('zen')) { document.body.classList.add('zenBack'); clearTimeout(zenBackT); zenBackT = setTimeout(() => document.body.classList.remove('zenBack'), 1000); }
@@ -2261,7 +2300,7 @@ function zenWake() {
 function zenGo() {
   zenTimer = null;
   if (zenOff) return;
-  const busy = document.querySelector('.overlay.open') || editing || menuFor || !$('tEdit').hidden || document.activeElement?.closest?.('#notes, #tEdit');
+  const busy = state.tour < 3 || document.querySelector('.overlay.open') || editing || menuFor || !$('tEdit').hidden || document.activeElement?.closest?.('#notes, #tEdit');
   if (!document.body.classList.contains('focusing') || busy) { zenWake(); return; }
   document.body.classList.add('zen');
 }
@@ -2627,45 +2666,62 @@ function dragDown(e, col, i, row) {
   if (e.button !== 0 || e.target.closest('button')) return;
   closeMenu();
   pd = { col, i, row, x: e.clientX, y: e.clientY, id: e.pointerId, active: false, type: e.pointerType, to: null, at: 0 };
-  if (e.pointerType !== 'mouse') pd.timer = setTimeout(() => pd && startDrag(pd.x, pd.y), 300);
+  if (e.pointerType !== 'mouse') pd.timer = setTimeout(() => pd && startDrag(pd.x, pd.y), 250);
 }
 function startDrag(x, y) {
   const r = pd.row.getBoundingClientRect();
-  pd.active = true; pd.dx = x - r.left; pd.dy = y - r.top;
+  pd.active = true; pd.dx = x - r.left; pd.dy = y - r.top; pd.key = null; pd.raf = 0;
   sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel');
   const g = pd.row.cloneNode(true); g.classList.add('dragGhost'); g.classList.remove('sel');
   g.style.width = r.width + 'px'; document.body.appendChild(g); pd.ghost = g;
+  pd.line = document.createElement('div'); pd.line.className = 'dropline';
   pd.row.classList.add('dragging'); document.body.classList.add('dragActive');
   if (navigator.vibrate && pd.type === 'touch' && navigator.userActivation?.hasBeenActive) navigator.vibrate(10);
-  dragMove(x, y);
+  pd.cx = x; pd.cy = y; dragFrame();
   autoScroll();
 }
+// Zeiger merken, gerechnet wird höchstens einmal pro Bild (sonst ruckelt es auf dem iPhone)
 function dragMove(x, y) {
   pd.cx = x; pd.cy = y;
-  pd.ghost.style.left = (x - pd.dx) + 'px'; pd.ghost.style.top = (y - pd.dy) + 'px';
-  clearDrop(); pd.to = null; pd.reject = false;
-  const colEl = [...document.querySelectorAll('#boardOv .col')].find(c => { const b = c.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
-  if (!colEl) return;
-  const col = colEl.dataset.col, list = $('list-' + col);
-  if (!canAdd(col, pd.col)) { colEl.classList.add('reject'); pd.reject = true; return; }
-  colEl.classList.add('over');
-  const rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
-  let at = rows.findIndex(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
-  if (at === -1) at = rows.length;
-  const line = document.createElement('div'); line.className = 'dropline';
-  if (rows[at]) list.insertBefore(line, rows[at]); else list.appendChild(line);
-  // Index im Datenmodell (die gezogene Zeile selbst zählt in ihrer Spalte nicht mit)
-  pd.to = col; pd.at = at;
+  if (!pd.raf) pd.raf = requestAnimationFrame(dragFrame);
 }
-function autoScroll() {   // am oberen/unteren Rand der Liste mitscrollen
+function dragFrame() {
+  if (!pd || !pd.active) return;
+  pd.raf = 0;
+  const x = pd.cx, y = pd.cy;
+  pd.ghost.style.transform = `translate3d(${x - pd.dx}px, ${y - pd.dy}px, 0) rotate(1.5deg) scale(1.02)`;   // nur verschieben, kein Neu-Layout
+  const colEl = [...document.querySelectorAll('#boardOv .col')].find(c => { const b = c.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
+  let to = null, at = 0, reject = false;
+  if (colEl) {
+    const col = colEl.dataset.col;
+    if (!canAdd(col, pd.col)) reject = true;
+    else {
+      const rows = [...$('list-' + col).querySelectorAll('.rowi:not(.dragging)')];
+      at = rows.findIndex(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+      if (at === -1) at = rows.length;
+      to = col;
+    }
+  }
+  const key = colEl ? colEl.dataset.col + (reject ? '!' : ':' + at) : '';
+  if (key === pd.key) return;   // Ziel unverändert → nichts anfassen (kein Flackern)
+  pd.key = key; pd.to = to; pd.at = at; pd.reject = reject;   // at: Index im Datenmodell (die gezogene Zeile zählt in ihrer Spalte nicht mit)
+  document.querySelectorAll('#boardOv .col').forEach(c => { c.classList.toggle('over', c === colEl && !reject); c.classList.toggle('reject', c === colEl && reject); });
+  if (!to) { pd.line.remove(); return; }
+  const list = $('list-' + to), rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
+  if (rows[at]) list.insertBefore(pd.line, rows[at]); else list.appendChild(pd.line);
+}
+function autoScroll() {   // am oberen/unteren Rand mitscrollen, schneller je näher am Rand
   if (!pd || !pd.active) return;
   const under = document.elementFromPoint(pd.cx, pd.cy);
-  const boxes = [under?.closest('.group'), document.querySelector('#boardOv .board')].filter(el => el && el.scrollHeight > el.clientHeight + 2);
-  const box = boxes[0];
+  const box = [under?.closest('.group'), document.querySelector('#boardOv .board'), document.querySelector('#boardOv .panel')].find(el => el && el.scrollHeight > el.clientHeight + 2);
   if (box) {
-    const b = box.getBoundingClientRect(), edge = 48;
-    const v = pd.cy < b.top + edge ? -10 : pd.cy > b.bottom - edge ? 10 : 0;
-    if (v) { box.scrollTop += v; dragMove(pd.cx, pd.cy); }
+    const b = box.getBoundingClientRect(), edge = 64;
+    const d = pd.cy < b.top + edge ? pd.cy - (b.top + edge) : pd.cy > b.bottom - edge ? pd.cy - (b.bottom - edge) : 0;
+    if (d) {
+      const before = box.scrollTop;
+      box.scrollTop += Math.max(-16, Math.min(16, d / 4));
+      if (box.scrollTop !== before) dragMove(pd.cx, pd.cy);
+    }
   }
   requestAnimationFrame(autoScroll);
 }
@@ -2677,6 +2733,7 @@ function endDrag(drop) {
   if (!pd) return;
   clearTimeout(pd.timer);
   const d = pd; pd = null;
+  cancelAnimationFrame(d.raf);
   if (!d.active) {   // Mausklick ohne Ziehen: Zeile auswählen – danach geht alles per Taste
     if (drop && d.type === 'mouse') { sel = { col: d.col, i: d.i }; renderBoard(); dismissBoardTip(); }
     return;
@@ -2895,7 +2952,8 @@ $('addMore').onclick = () => {
 $('boardBtn').onclick = () => openBoard();
 $('settingsBtn').onclick = () => { setGo('main', false); open('setOv'); };
 $('upNext').onclick = () => openBoard();
-$('helpBtn').onclick = () => { $('helpBody').innerHTML = tr('helpHtml'); open('helpOv'); };
+const showHelp = () => { $('helpBody').innerHTML = tr('helpHtml', touch, state.focusMin, state.breakMin); open('helpOv'); };
+$('helpBtn').onclick = showHelp;
 /* ---------- Einstellungen: Übersicht → Unterseite (wie beim iPhone) ---------- */
 const SET_T = { main: 'settings', look: 'appearance', layout: 'layoutSec', timer: 'navTimer', sync: 'syncSec', move: 'moveSec', general: 'general' };
 let setPage = 'main';
@@ -2916,7 +2974,8 @@ function renderSetNav() {
 }
 document.querySelectorAll('#setOv [data-go]').forEach(b => b.onclick = () => setGo(b.dataset.go));
 $('setBack').onclick = () => setGo('main');
-$('helpOpen').onclick = () => { $('helpBody').innerHTML = tr('helpHtml'); open('helpOv'); };
+$('helpOpen').onclick = showHelp;
+if (touch) { const l = $('helpOpen').querySelector('[data-t=manual]'); if (l) { l.dataset.t = 'manualTouch'; l.textContent = tr('manualTouch'); } }   // ohne Tastatur keine Kürzel
 $('done').onclick = finishTask;   // danach rückt die nächste in Current in den Fokus
 $('clearAll').onclick = () => {
   if (!state.backlog.length) return;
@@ -2925,7 +2984,7 @@ $('clearAll').onclick = () => {
 };
 
 /* ---------- Tour beim allerersten Start: drei Hinweise, jederzeit beendbar, kommt danach nie wieder ---------- */
-const TOUR = [['add', 'tour1'], ['boardBtn', 'tour2'], ['timer', 'tour3']];
+const TOUR = [['add', 'tour1'], ['timer', 'tour3'], ['boardBtn', 'tour2']];   // anlegen → Aufgabe läuft → Board
 const tourBox = document.createElement('div'); tourBox.id = 'tour'; tourBox.hidden = true; tourBox.setAttribute('role', 'dialog');
 document.body.appendChild(tourBox);
 function tourVisible(el) { return el && !el.hidden && el.offsetParent !== null && el.getBoundingClientRect().width > 0; }
@@ -2943,8 +3002,10 @@ function glowHints() {
 }
 function showTour() {
   document.querySelectorAll('.tourOn').forEach(el => el.classList.remove('tourOn'));
+  if (state.tour === 0 && (state.now.length || state.doneText)) { state.tour = 1; save(); }   // erste Aufgabe angelegt → weiter
+  if (TOUR[state.tour]?.[0] === 'timer' && state.now.length && !state.timerOn) { state.tour++; save(); }   // ohne Timer: Schritt auslassen
   if (state.tour >= TOUR.length) { endTour(); return; }
-  const [id, key] = TOUR[state.tour], el = $(id), last = state.tour === TOUR.length - 1;
+  const [id, key] = TOUR[state.tour], el = $(id), first = state.tour === 0, last = state.tour === TOUR.length - 1;
   if (!tourVisible(el) || document.querySelector('.overlay.open')) { tourBox.hidden = true; return; }   // z. B. Timer erst mit der ersten Aufgabe
   el.classList.add('tourOn');
   tourBox.innerHTML = '';
@@ -2952,8 +3013,10 @@ function showTour() {
   const foot = document.createElement('div'); foot.className = 'tf';
   const n = document.createElement('span'); n.className = 'tn'; n.textContent = `${state.tour + 1}/${TOUR.length}`;
   const x = document.createElement('button'); x.type = 'button'; x.className = 'tx'; x.textContent = tr('tourSkip'); x.onclick = endTour;
-  const go = document.createElement('button'); go.type = 'button'; go.textContent = last ? tr('tourDone') : tr('tourNext');
-  go.onclick = () => { state.tour++; save(); showTour(); };
+  const go = document.createElement('button'); go.type = 'button'; go.textContent = tr(first ? 'tourAdd' : last ? 'tourBoard' : 'tourNext');
+  go.onclick = first ? () => { tourBox.hidden = true; openAdd(); }
+    : last ? () => { endTour(); openBoard(); }
+    : () => { state.tour++; save(); showTour(); };
   foot.append(n, x, go); tourBox.appendChild(foot);
   tourBox.hidden = false; placeTour();
 }
@@ -2961,7 +3024,7 @@ function placeTour() {
   if (tourBox.hidden || state.tour >= TOUR.length) return;
   const el = $(TOUR[state.tour][0]); if (!tourVisible(el)) { showTour(); return; }
   const r = el.getBoundingClientRect(), b = tourBox.getBoundingClientRect(), gap = 14;
-  const below = r.bottom + gap + b.height < innerHeight - 8;
+  const fitsAbove = r.top - gap - b.height > 8, below = r.bottom + gap + b.height < innerHeight - 8 && !(TOUR[state.tour][0] === 'timer' && fitsAbove);   // beim Timer lieber darüber, sonst verdeckt die Blase die Aufgabe
   const left = Math.min(innerWidth - b.width - 12, Math.max(12, r.left + r.width / 2 - b.width / 2));
   tourBox.style.left = left + 'px';
   tourBox.style.top = (below ? r.bottom + gap : r.top - gap - b.height) + 'px';
@@ -2971,19 +3034,18 @@ function placeTour() {
 addEventListener('resize', placeTour);
 window.tourCheck = () => { if (state.tour < TOUR.length && tourBox.hidden) showTour(); };
 if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // erstes Öffnen: kurz begrüßen, dann die Tour
-  tr('welcomePts').forEach(t => { const li = document.createElement('li'); li.textContent = t; $('welcomePts').appendChild(li); });
   $('welcome').classList.add('open'); setTimeout(() => $('welcomeGo').focus(), 50);
   $('welcomeGo').onclick = () => { $('welcome').classList.remove('open'); state.welcomed = true; save(); setTimeout(showTour, 300); };
 } else if (state.tour < TOUR.length) setTimeout(showTour, 600);
 
-/* ---------- Schmal (iPhone): Symbolleiste unten mit Erledigt · Neue Aufgabe · Board · Hilfe ---------- */
+/* ---------- Schmal (iPhone): Symbolleiste unten mit Erledigt · Neue Aufgabe · Board · Optionen ---------- */
 
 function placeBar() {
-  if (barMQ.matches) $('actions').append($('helpBtn'), $('settingsBtn')); else document.body.prepend($('settingsBtn'), $('helpBtn'));
+  if (barMQ.matches) $('actions').append($('settingsBtn')); else document.body.prepend($('settingsBtn'));
   render();
 }
 barMQ.addEventListener('change', placeBar);
-if (barMQ.matches) $('actions').append($('helpBtn'), $('settingsBtn'));
+if (barMQ.matches) $('actions').append($('settingsBtn'));   // Hilfe schwebt auf dem Handy unten rechts über der Leiste
 // Tastatur auf dem Handy: sichtbare Höhe merken, damit das Eingabefeld direkt darüber sitzt
 const vv = window.visualViewport;
 function fitVV() { if (!vv) return; const r = document.documentElement.style; r.setProperty('--vvH', vv.height + 'px'); r.setProperty('--vvTop', vv.offsetTop + 'px'); }
