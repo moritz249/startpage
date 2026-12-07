@@ -123,6 +123,14 @@
       check('TC18 Display an während Timer, danach frei', log.join() === 'an,frei' && !wakeLock, log.join());
     }
 
+    // TC19 Ruhige Ansicht: im Fokus ohne Eingabe nur Aufgabe sichtbar, ohne Fokus nie
+    document.body.classList.add('focusing'); document.activeElement?.blur(); zenGo();
+    const zenOn = document.body.classList.contains('zen') && getComputedStyle($('actionsHome')).pointerEvents === 'none';
+    zenWake(); const zenOff = !document.body.classList.contains('zen');
+    document.body.classList.remove('focusing'); zenGo();
+    check('TC19 ruhige Ansicht nur im Fokus', zenOn && zenOff && !document.body.classList.contains('zen'));
+    clearTimeout(zenTimer); zenTimer = null; renderTimer();
+
     // TC11 Sprache des Dokuments passt zur Oberfläche
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

@@ -73,6 +73,9 @@
   #actions > * { transition: opacity .4s; }
   body.focusing :is(#settingsBtn, #helpBtn), body.focusing #actions > :not(.isStep) { opacity: .28; }
   body.focusing :is(#settingsBtn, #helpBtn):is(:hover, :focus-visible), body.focusing #actions:is(:hover, :focus-within) > * { opacity: 1; }
+  /* Ruhige Ansicht: läuft der Fokus und passiert ein paar Sekunden nichts, bleiben nur Aufgabe und Fortschrittslinie */
+  html body.zen :is(#settingsBtn, #helpBtn, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { opacity: 0 !important; pointer-events: none !important; transition: opacity .8s !important; }
+  body.zen { cursor: none; }
   /* Ecken der Knöpfe: kantig statt Pille – je Theme etwas anders (Atelier weicher, Glut knapper, Papier/Kiosk/Taktik eigene Werte) */
   body { --br: 10px; --brs: 8px; }
   body[data-style=atelier] { --br: 14px; --brs: 10px; }
@@ -1166,7 +1169,7 @@ const I18N = {
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nTheme, Größen und Timer bleiben pro Gerät.',
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
-    timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar).',
+    timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Im Fokus bleiben nach ein paar Sekunden ohne Eingabe nur Aufgabe und Fortschrittslinie; tippen oder die Maus bewegen holt alles zurück.',
     timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
@@ -1236,7 +1239,7 @@ const I18N = {
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nTheme, sizes and timer stay per device.',
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
-    timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off).',
+    timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). During focus, after a few seconds without input only the task and the progress line remain; tap or move the mouse to bring everything back.',
     timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
@@ -1999,7 +2002,10 @@ function renderTimer() {
   const started = T().running || (T().left !== null && T().left < phaseMs());
   $('tBar').hidden = !(show && T().mode === 'focus' && started);
   if (!$('tBar').hidden) $('tBar').firstChild.style.transform = `scaleX(${1 - remaining() / phaseMs()})`;
-  document.body.classList.toggle('focusing', !!(show && T().running && T().mode === 'focus'));
+  const foc = !!(show && T().running && T().mode === 'focus');
+  document.body.classList.toggle('focusing', foc);
+  if (!foc) { clearTimeout(zenTimer); zenTimer = null; document.body.classList.remove('zen'); }
+  else if (!zenTimer && !document.body.classList.contains('zen')) zenWake();
   syncWake(show && T().running);
   document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : tr('breakTitle')}` : 'Mono';
   if (!show) return;
@@ -2070,6 +2076,27 @@ function applyLayout() {
 $('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout(); fitTask(); };
 $('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i im Label: nicht den Schalter umlegen
 $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
+/* ---------- Ruhige Ansicht: nach ZEN_MS ohne Eingabe blendet der Fokus alles außer Aufgabe und Fortschritt aus ---------- */
+var zenTimer = null, zenSwallow = false;   // var: renderTimer kann schon vorher laufen
+const ZEN_MS = 4000;
+function zenWake() {
+  document.body.classList.remove('zen'); clearTimeout(zenTimer); zenTimer = null;
+  if (document.body.classList.contains('focusing')) zenTimer = setTimeout(zenGo, ZEN_MS);
+}
+function zenGo() {
+  zenTimer = null;
+  const busy = document.querySelector('.overlay.open') || editing || menuFor || !$('tEdit').hidden || document.activeElement?.closest?.('#notes, #tEdit');
+  if (!document.body.classList.contains('focusing') || busy) { zenWake(); return; }
+  document.body.classList.add('zen');
+}
+// Jede Bewegung, Berührung oder Taste holt alles zurück; der Tipp zum Aufwecken löst selbst nichts aus
+['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, e => {
+  if (ev === 'pointerdown' && document.body.classList.contains('zen')) zenSwallow = true;
+  if (document.body.classList.contains('zen') || zenTimer) zenWake();
+}, { capture: true, passive: true }));
+addEventListener('click', e => { if (zenSwallow) { zenSwallow = false; e.preventDefault(); e.stopPropagation(); } }, { capture: true });
+addEventListener('pointerup', () => setTimeout(() => { zenSwallow = false; }, 400), { capture: true, passive: true });
+
 /* ---------- Display wach halten, solange der Timer läuft (Screen Wake Lock; iPhone ab iOS 18.4 auch als Home-Bildschirm-App) ---------- */
 var canWake = 'wakeLock' in navigator, wakeLock = null, wakeWant = false;   // var: renderTimer kann schon vorher laufen
 function syncWake(running) {
