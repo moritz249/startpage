@@ -32,12 +32,16 @@
     state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.backlog = ['Steuer vorbereiten']; state.doneText = null;
     render?.();
 
-    // TC1–TC3 je Theme: Lesbarkeit, gleiche Schriftstärke, genau ein farbiger nächster Schritt
+    // TC1–TC3 je Theme (jede helle und dunkle Fassung): Lesbarkeit, gleiche Schriftstärke, genau ein farbiger nächster Schritt
+    const useTheme = id => { const tile = famOf(id), t = TILES[tile]; state.theme = tile;
+      const pair = t.styles ? Object.entries(t.styles).find(([, p]) => p.light === id || p.dark === id) : [null, t];
+      if (t.styles) state.variants[tile] = pair[0]; state.mode = pair[1].light === id ? 'light' : 'dark'; };
     for (const key of Object.keys(THEMES)) {
-      state.theme = key; applyTheme(); updateStep(); await tick();
+      useTheme(key); applyTheme(); updateStep(); await tick();
+      check(`TC0 Theme aktiv – ${key}`, document.body.dataset.theme === key, document.body.dataset.theme);
       // tatsächlich angezeigter Hintergrund (Papier folgt z. B. dem Dunkelmodus); Glut: mittlere Verlaufsfarbe
       const shown = [document.body, document.documentElement].map(e => rgb(getComputedStyle(e).backgroundColor)).find(c => c[3] === 255);
-      const base = getComputedStyle(document.body).backgroundImage.includes('linear-gradient(180deg') ? rgb('#9e2a10').slice(0, 3) : (shown || rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).slice(0, 3);
+      const base = getComputedStyle(document.body).backgroundImage.includes('linear-gradient(180deg') ? rgb(key === 'glutHell' ? '#fbd3b8' : '#9e2a10').slice(0, 3) : (shown || rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).slice(0, 3);
       for (const sel of ['#done', '#add', '#boardBtn', '#upNext small', '#upNextT']) {
         const el = document.querySelector(sel); if (!el?.offsetParent) continue;
         const r = contrast(el, base);
@@ -47,6 +51,20 @@
       check(`TC2 Neue Aufgabe und Board gleich stark – ${key}`, $('add').classList.contains('isStep') || wa === wb, `${wa} / ${wb}`);
       check(`TC3 genau ein nächster Schritt – ${key}`, document.querySelectorAll('#stage .isStep').length === 1, String(document.querySelectorAll('#stage .isStep').length));
     }
+
+    // TC15 Jedes Theme hat eine helle und eine dunkle Fassung
+    const noPair = Object.keys(TILES).filter(t => pairsOf(t).some(p => !THEMES[p.light] || !THEMES[p.dark] || isDarkTheme(p.light) || !isDarkTheme(p.dark)));
+    check('TC15 jedes Theme hell und dunkel', noPair.length === 0, noPair.join(', '));
+    useTheme('papier'); applyTheme();
+
+    // TC16 Jetzt fasst 3; eine vierte schiebt die letzte nach „Als Nächstes“, Rangfolge 1–3 im Board
+    state.now = ['A1', 'A2', 'A3']; state.backlog = ['B1']; render(); moveTo('backlog', 0, 'now', 0); hideToast();
+    check('TC16 Jetzt max. 3, letzte rückt nach Als Nächstes', JSON.stringify(state.now) === '["B1","A1","A2"]' && state.backlog[0] === 'A3' && [...document.querySelectorAll('#list-now .rank')].map(r => r.textContent).join() === '1,2,3', JSON.stringify([state.now, state.backlog]));
+
+    // TC17 Erledigt → Pause überspringen → die zweite wird Fokus
+    finishTask(); const paused = pausing && !$('pauseSkip').hidden; $('pauseSkip').click(); hideToast();
+    check('TC17 Pause überspringbar, nächste rückt nach', paused && !pausing && state.now[0] === 'A1' && !state.doneText, state.now.join());
+    state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.backlog = ['Steuer vorbereiten']; state.history = state.history.filter(h => h.t !== 'B1'); render();
 
     // TC4 „Danach“ zeigt die zweite Aufgabe aus Jetzt
     check('TC4 Danach = zweite Aufgabe', $('upNextT').textContent === 'Rechnung prüfen' && !$('upNext').hidden, $('upNextT').textContent);

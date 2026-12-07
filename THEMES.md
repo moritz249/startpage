@@ -18,6 +18,11 @@ Schriften liegen in `deploy/fonts/` (alle OFL, siehe `fonts/LICENSE.md`).
 
 Grundregel: **Farbig ist immer nur ein Ding, nämlich der nächste Schritt.** Alle anderen Knöpfe sind neutral gefüllt mit `color-mix(in srgb, var(--fg) 9%, transparent)`.
 
+## Hell und dunkel
+
+Jedes Theme gibt es hell und dunkel (Einstellungen → „Hell oder dunkel“: Hell / Dunkel / Automatisch, gilt für alle Themes).
+Neue Gegenstücke (Dez. 2026): Kiosk dunkel (bg `#1b1b1b`, Knöpfe `#333`, Neongrün bleibt), Atelier hell (bg `#eef1ff`, Schrift und Akzent Ultramarin `#0a1eaa`, Raster in Blau), Glut hell (Verlauf `#fff1e6` → `#f0a27c`, Schrift `#2a0603`, Hauptknopf dunkel), Taktik hell (bg `#ecebe4`, Akzent Oliv `#6e6a3c`, Sucher-Ecken dunkel), anksbanks dunkel (bg `#16211e`, Tasten `#2a3a35`, Limette und Lavendel bleiben), Standard hell (bg `#eef1f2`), Nord hell (Snow Storm `#eceff4`, Akzent `#5e81ac`), Raster/Quadrat/Stijl dunkel (bg fast Schwarz, Rot `#e2553f` bzw. `#e0402f`, Stijl-Balken hell `#e8e8e8`).
+
 ## Die fünf eigenen Themes
 
 ### Papier (hell) – Standard
