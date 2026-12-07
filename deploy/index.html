@@ -246,7 +246,9 @@
                  padding: 8px 12px; border-radius: 10px; background: var(--fg); color: var(--bg); box-shadow: 0 6px 20px rgba(0,0,0,.25);
                  font: 400 13px/1.45 system-ui, sans-serif; white-space: pre-line; text-align: left; opacity: 0; pointer-events: none; transition: opacity .12s; }
   .info:hover::after, .info:focus-visible::after, .info.tipOpen::after { opacity: 1; }   /* nicht :focus – sonst bleibt der Text nach einem Klick stehen */
-  @media (hover: none) { .info:hover:not(.tipOpen)::after { opacity: 0; } }   /* Touch: nur antippen öffnet, kein „klebendes“ Hover */
+  @media (hover: none) { .info:hover:not(.tipOpen)::after { opacity: 0; display: none; } }   /* Touch: nur antippen öffnet, kein „klebendes“ Hover */
+  .info:not(:hover, :focus-visible, .tipOpen)::after { display: none; }   /* versteckte Texte nehmen keinen Platz ein – sonst lässt sich das Fenster seitlich wischen */
+  .panel, .board, #stage { overflow-x: hidden; overflow-x: clip; }   /* wie eine App: nur hoch und runter */
   .info.keys { width: 30px; height: 30px; font: 16px system-ui, sans-serif; }
   .info.keys.touchHelp { font: italic 600 14px Georgia, serif; }
   .info.keys::after { top: auto; bottom: calc(100% + 8px); font-family: inherit; }
