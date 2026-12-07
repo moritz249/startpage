@@ -17,6 +17,7 @@ Was sie aktuell kann:
 - Tests: tests/checks.js prüft jetzt alle 26 Fassungen, „jedes Theme hell und dunkel“, Jetzt max. 3 mit Nachrücken und die überspringbare Pause (Desktop und iPhone-Breite: 222/222 ok)
 - Display bleibt an, solange der Timer läuft (Screen Wake Lock: syncWake() aus renderTimer, beim Zurückkehren in die App neu gesetzt; iPhone ab iOS 18.4 auch als Home-Bildschirm-App). Schalter Einstellungen → Timer „Display anlassen, solange der Timer läuft“ (state.awake, Standard an; ausgeblendet, wo der Browser es nicht kann), Hinweis im i-Text des Timers. Test TC18 (Version 52)
 - Ruhige Ansicht: läuft der Fokus-Timer und kommt 4 s lang keine Eingabe (ZEN_MS), bekommt body die Klasse zen – Zahnrad, Hilfe, Timer, Knöpfe/Symbolleiste, Danach, Label und Notiz blenden aus (opacity 0, nicht klickbar), nur Aufgabe und Fortschrittslinie bleiben. Maus bewegen, Tippen, Taste oder Scrollen holt alles zurück; der Tipp zum Aufwecken löst selbst nichts aus (zenSwallow). Nicht während Fenster, Bearbeiten, Menü, Dauer-Feld oder Notiz offen sind. Kein Schalter; erwähnt im i-Text des Timers. Test TC19 (Version 53)
+- Ruhige Ansicht, Feinschliff (Version 54): Display wird dabei leicht abgedunkelt (body::after, Schwarz 25 %), Ausblenden 1,6 s, Wiedereinblenden 0,9 s (Klasse zenBack), Mauszittern unter 12 px weckt nicht. Knopf mit vier Ecken im Timer (#tZen, nur in der Fokusphase) bzw. Taste F schaltet sofort in die ruhige Ansicht und startet den Fokus, falls er nicht läuft
 - Offen: Name „Mono“ überdenken (Vorschläge im Chat); Einstellungen insgesamt überarbeiten (Backlog)
 
 **Startseite**
@@ -169,8 +170,12 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   body.focusing :is(#settingsBtn, #helpBtn), body.focusing #actions > :not(.isStep) { opacity: .28; }
   body.focusing :is(#settingsBtn, #helpBtn):is(:hover, :focus-visible), body.focusing #actions:is(:hover, :focus-within) > * { opacity: 1; }
   /* Ruhige Ansicht: läuft der Fokus und passiert ein paar Sekunden nichts, bleiben nur Aufgabe und Fortschrittslinie */
-  html body.zen :is(#settingsBtn, #helpBtn, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { opacity: 0 !important; pointer-events: none !important; transition: opacity .8s !important; }
+  html body.zen :is(#settingsBtn, #helpBtn, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
+  html body.zenBack :is(#settingsBtn, #helpBtn, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { transition: opacity .9s ease !important; }   /* langsam wieder einblenden */
   body.zen { cursor: none; }
+  /* Display leicht abdunkeln, solange die ruhige Ansicht steht */
+  body::after { content: ''; position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+  body.zen::after { opacity: .25; transition: opacity 2.4s ease; }
   /* Ecken der Knöpfe: kantig statt Pille – je Theme etwas anders (Atelier weicher, Glut knapper, Papier/Kiosk/Taktik eigene Werte) */
   body { --br: 10px; --brs: 8px; }
   body[data-style=atelier] { --br: 14px; --brs: 10px; }
@@ -1013,6 +1018,9 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
         <button type="button" class="tround ghost" id="tSkip" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l8 6-8 6z"/><path d="M18 6v12"/></svg>
         </button>
+        <button type="button" class="tround ghost" id="tZen" data-t-title="zenTitle" data-t-aria="zenTitle" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
         <button type="button" class="tround ghost" id="tReset" data-t-title="reset" data-t-aria="resetTimer" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
         </button>
@@ -1264,8 +1272,8 @@ const I18N = {
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nTheme, Größen und Timer bleiben pro Gerät.',
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
-    timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Im Fokus bleiben nach ein paar Sekunden ohne Eingabe nur Aufgabe und Fortschrittslinie; tippen oder die Maus bewegen holt alles zurück.',
-    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
+    timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Im Fokus bleiben nach ein paar Sekunden ohne Eingabe nur Aufgabe und Fortschrittslinie; tippen oder die Maus bewegen holt alles zurück. Sofort geht es mit dem Knopf mit den vier Ecken im Timer oder der Taste F.',
+    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', zenTitle: 'Ruhige Ansicht: nur die Aufgabe (F)', awakeLbl: 'Display anlassen, solange der Timer läuft',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
@@ -1334,8 +1342,8 @@ const I18N = {
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nTheme, sizes and timer stay per device.',
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
-    timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). During focus, after a few seconds without input only the task and the progress line remain; tap or move the mouse to bring everything back.',
-    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
+    timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). During focus, after a few seconds without input only the task and the progress line remain; tap or move the mouse to bring everything back. To go there right away, use the four-corner button in the timer or press F.',
+    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up', zenTitle: 'Calm view: only the task (F)', awakeLbl: 'Keep the screen on while the timer runs',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
@@ -2113,6 +2121,7 @@ function renderTimer() {
   $('tStart').title = label; $('tStart').setAttribute('aria-label', label);
   $('tStart').innerHTML = T().running ? ICON_PAUSE : ICON_PLAY;
   $('tReset').hidden = fresh && focus;
+  $('tZen').hidden = !focus;                 // ruhige Ansicht sofort (startet den Fokus, wenn nötig)
   $('tSkip').hidden = !T().running;          // nur während er läuft: Phase überspringen
   const skip = focus ? tr('skipFocus') : tr('skipBreak');
   $('tSkip').title = skip; $('tSkip').setAttribute('aria-label', skip);
@@ -2123,6 +2132,7 @@ const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
 $('tStart').onclick = () => T().running ? holdTimer() : startTimer();
 $('tReset').onclick = () => { resetTimer(); renderTimer(); };
+$('tZen').onclick = () => { if (!T().running) $('tStart').click(); $('tZen').blur(); setTimeout(zenGo, 60); };
 // Überspringen: sofort in die nächste Phase, die gleich weiterläuft (ohne Ton)
 $('tSkip').onclick = () => {
   creditFocus();
@@ -2174,7 +2184,9 @@ $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLa
 /* ---------- Ruhige Ansicht: nach ZEN_MS ohne Eingabe blendet der Fokus alles außer Aufgabe und Fortschritt aus ---------- */
 var zenTimer = null, zenSwallow = false;   // var: renderTimer kann schon vorher laufen
 const ZEN_MS = 4000;
+var zenX = null, zenY = null, zenBackT = null;
 function zenWake() {
+  if (document.body.classList.contains('zen')) { document.body.classList.add('zenBack'); clearTimeout(zenBackT); zenBackT = setTimeout(() => document.body.classList.remove('zenBack'), 1000); }
   document.body.classList.remove('zen'); clearTimeout(zenTimer); zenTimer = null;
   if (document.body.classList.contains('focusing')) zenTimer = setTimeout(zenGo, ZEN_MS);
 }
@@ -2186,6 +2198,11 @@ function zenGo() {
 }
 // Jede Bewegung, Berührung oder Taste holt alles zurück; der Tipp zum Aufwecken löst selbst nichts aus
 ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, e => {
+  if (ev === 'pointermove') {   // Zittern der Maus weckt nicht auf
+    const z = document.body.classList.contains('zen');
+    if (z && zenX !== null && Math.hypot(e.clientX - zenX, e.clientY - zenY) < 12) return;
+    zenX = e.clientX; zenY = e.clientY;
+  }
   if (ev === 'pointerdown' && document.body.classList.contains('zen')) zenSwallow = true;
   if (document.body.classList.contains('zen') || zenTimer) zenWake();
 }, { capture: true, passive: true }));
@@ -2750,6 +2767,7 @@ document.addEventListener('keydown', e => {
       return;
     }
     if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openBoard(); return; }
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !$('tZen').hidden && !$('timerWrap').hidden) { e.preventDefault(); $('tZen').click(); return; }
   }
   if ($('boardOv').classList.contains('open') && !$('addOv').classList.contains('open') && !$('histOv').classList.contains('open') && boardKey(e)) { e.preventDefault(); return; }
   // Leertaste: Timer starten / anhalten (nur wenn nichts anderes den Fokus hat)
