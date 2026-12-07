@@ -1,0 +1,8 @@
+name = "mono-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Die id kommt aus: npx wrangler kv namespace create MONO
+[[kv_namespaces]]
+binding = "MONO"
+id = "HIER_DIE_KV_ID_EINTRAGEN"

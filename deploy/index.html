@@ -62,15 +62,16 @@
   #taskLabel:empty:not([data-color]) { display: none; }
   #taskLabel[data-color]:empty::before { margin-right: 0; }
   /* Die Aufgabe ist der Star: groß, kräftig, ausgewogen umbrochen */
-  #task { font-size: calc(clamp(48px, 9vw, 128px) * var(--ts, 1)); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+  #task { font-size: calc(clamp(48px, 9vw, 128px) * var(--ts, 1) * var(--fit, 1)); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: balance; }
   #task:focus-visible:not([contenteditable=true]) { outline: 2px solid var(--fg); outline-offset: 10px; border-radius: 6px; }
   .panel:focus { outline: none; }
   #task { font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
   #task.empty { color: var(--muted); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(26px, 3.2vw, 38px); }
   /* Während die Fokuszeit läuft, treten Knöpfe und Zahnrad zurück (bei Hover/Tastatur wieder voll da) */
   #actions, #settingsBtn, #helpBtn { transition: opacity .4s; }
-  body.focusing :is(#actions, #settingsBtn, #helpBtn) { opacity: .28; }
-  body.focusing :is(#actions, #settingsBtn, #helpBtn):is(:hover, :focus-within) { opacity: 1; }
+  #actions > * { transition: opacity .4s; }
+  body.focusing :is(#settingsBtn, #helpBtn), body.focusing #actions > :not(.isStep) { opacity: .28; }
+  body.focusing :is(#settingsBtn, #helpBtn):is(:hover, :focus-visible), body.focusing #actions:is(:hover, :focus-within) > * { opacity: 1; }
   /* Ecken der Knöpfe: kantig statt Pille – je Theme etwas anders (Atelier weicher, Glut knapper, Papier/Kiosk/Taktik eigene Werte) */
   body { --br: 10px; --brs: 8px; }
   body[data-style=atelier] { --br: 14px; --brs: 10px; }
@@ -276,6 +277,7 @@
   .rowi .tag { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 10px; font-weight: 600; letter-spacing: .08em; padding: 2px 8px; border-radius: 5px; background: var(--fg); color: var(--bg); }
   /* Theme-Auswahl */
   .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  @media (max-width: 480px) { .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .themeTile .sw { height: 46px; } }
   .themeTile { padding: 0; text-align: left; display: flex; flex-direction: column; gap: 6px; }
   .themeTile .sw { display: flex; align-items: flex-end; gap: 4px; height: 54px; padding: 8px 9px; border-radius: 11px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.25); transition: box-shadow .15s; }
   .themeTile .sw b { font-size: 17px; font-weight: 600; line-height: 1; margin-right: auto; }
@@ -660,6 +662,17 @@
   #shareIco svg { width: 15px; height: 15px; display: block; }
   .shareMenu { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 0 0 12px; }
   .shareMenu[hidden] { display: none; }
+  /* Sync */
+  .syncJoin { display: flex; gap: 8px; padding: 2px 0 14px; }
+  .syncJoin input[type=text] { flex: 1; min-width: 0; font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
+  .syncJoin input[aria-invalid=true] { border-color: #e0705c; }
+  .syncBox { display: flex; gap: 16px; align-items: center; padding: 16px 0 12px; }
+  #syncQr svg { width: 136px; height: 136px; display: block; border-radius: 6px; flex: none; }
+  #syncCode { display: block; margin: 6px 0; font: 600 14px ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; color: var(--fg); overflow-wrap: anywhere; }
+  .syncBox .flsub { text-align: left; }
+  #syncState.bad { color: #e0705c; }
+  .syncBtns { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px; }
+  .syncBtns .pill { padding: 7px 14px; font-size: 13px; }
   .shareMenu .pill { padding: 7px 14px; font-size: 13px; color: var(--fg); text-decoration: none; }
 </style>
 </head>
@@ -673,7 +686,7 @@
 
   <!-- Hilfe: immer unten rechts -->
   <button id="helpBtn" data-t-title="help" data-t-aria="help">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.3" r=".7" fill="currentColor"/></svg>
   </button>
 
   <!-- Feste Anordnung: Timer, Aufgabe, Knöpfe -->
@@ -789,8 +802,8 @@
           <div class="field"><div class="fl" data-t="wallpaper">Wallpaper</div><div class="themes" id="wps"></div></div>
           <div class="field"><div class="fl" data-t="font">Schriftart</div><div class="seg" id="fonts"></div></div>
           <div class="field"><div class="fl"><span data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut"></output></div><input type="range" id="taskScale" min="60" max="160" step="5"></div>
-          <div class="field"><div class="fl"><span data-t="btnSize">Größe der Knöpfe</span><output id="btnScaleOut"></output></div><input type="range" id="btnScale" min="70" max="160" step="5"></div>
-          <div class="field"><div class="fl"><span data-t="timerSize">Größe des Timers</span><output id="timerScaleOut"></output></div><input type="range" id="timerScale" min="70" max="200" step="5"></div>
+          <div class="field"><div class="fl"><span data-t="btnSize">Größe der Knöpfe</span><output id="btnScaleOut"></output></div><input type="range" id="btnScale" min="60" max="160" step="5"></div>
+          <div class="field"><div class="fl"><span data-t="timerSize">Größe des Timers</span><output id="timerScaleOut"></output></div><input type="range" id="timerScale" min="60" max="160" step="5"></div>
         </div>
       </section>
       <section class="sec">
@@ -800,6 +813,19 @@
           <label class="line" data-dep="timer"><span data-t="focus">Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="120" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer"><span data-t="breakLbl">Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer" id="notifyRow"><span><span data-t="notifyLbl">Benachrichtigung, wenn die Zeit um ist</span><span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn"></label>
+        </div>
+      </section>
+      <section class="sec" id="syncSec" hidden>
+        <div class="secT"><span data-t="syncSec">Sync</span><button type="button" class="info" data-t-aria="syncInfoAria" data-t-tip="syncTip">i</button></div>
+        <div class="card">
+          <div id="syncOff">
+            <div class="line"><span data-t="syncLbl">Aufgaben auf allen Geräten</span><button type="button" class="pill" id="syncStart" data-t="syncStart">Einschalten</button></div>
+            <form id="syncJoin" class="syncJoin"><input type="text" id="syncInput" data-t-ph="syncPh" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="pill" data-t="syncJoin">Verbinden</button></form>
+          </div>
+          <div id="syncOn" hidden>
+            <div class="syncBox"><div id="syncQr"></div><div><div class="flsub" data-t="syncScan">Mit dem anderen Gerät scannen</div><code id="syncCode"></code><div id="syncState" class="flsub" role="status"></div></div></div>
+            <div class="syncBtns"><button type="button" class="pill" id="syncCopy" data-t="copyLink">Link kopieren</button><button type="button" class="pill" id="syncNew" data-t="syncNew">Neuer Code</button><button type="button" class="pill" id="syncStop" data-t="syncStop">Ausschalten</button></div>
+          </div>
         </div>
       </section>
       <section class="sec">
@@ -870,7 +896,8 @@ function save() {
   const all = new Set([...state.now, ...state.backlog, ...state.later, state.doneText]);
   Object.keys(state.colors).forEach(t => { if (!all.has(t)) delete state.colors[t]; });
   Object.keys(state.spent).forEach(t => { if (!all.has(t)) delete state.spent[t]; });   // Fokuszeit offener Aufgaben
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  window.syncSoon?.(); }
 
 const $ = id => document.getElementById(id);
 
@@ -897,6 +924,10 @@ const I18N = {
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze' },
     btnSize: 'Größe der Knöpfe', timerSize: 'Größe des Timers', manual: 'Anleitung & Kürzel', open: 'Öffnen',
     helpHtml: '<h3>So geht’s</h3><ul><li>Oben steht immer nur <b>eine</b> Aufgabe – die, an der du gerade bist.</li><li>Neue Aufgabe: einfach lostippen oder <b>+</b>. Enter fügt hinzu.</li><li>▶ startet den Fokus-Timer. Ist die Zeit um, kommt eine kurze Pause.</li><li><b>Erledigt</b>, wenn du fertig bist – dann holst du dir die nächste.</li><li>Im <b>Board</b> sortierst du: Jetzt (max. 2), Als Nächstes, Irgendwann. Zeilen lassen sich ziehen.</li><li>Farbig ist immer der nächste Schritt.</li><li>Aufgabentext anklicken, um ihn zu ändern.</li></ul><h3>Startseite</h3><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Nächste Aufgabe</td></tr><tr><td><kbd>B</kbd></td><td>Board öffnen</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten (wenn ausgewählt)</td></tr><tr><td><kbd>Esc</kbd></td><td>Fenster schließen</td></tr></table><h3>Neue Aufgabe</h3><table><tr><td><kbd>Enter</kbd></td><td>Hinzufügen und schließen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Aufgabe auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd></td><td>Erledigt</td></tr><tr><td><kbd>F</kbd></td><td>Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine Farbe</td></tr><tr><td><kbd>Enter</kbd></td><td>Menü</td></tr><tr><td><kbd>Entf</kbd></td><td>Löschen (mit Rückgängig)</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table>',
+    syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncJoin: 'Verbinden',
+    syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncConnecting: 'Verbinde …',
+    syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
+    syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nTheme, Größen und Timer bleiben pro Gerät.',
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
@@ -957,6 +988,10 @@ const I18N = {
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses' },
     btnSize: 'Button size', timerSize: 'Timer size', manual: 'Guide & shortcuts', open: 'Open',
     helpHtml: '<h3>How it works</h3><ul><li>The page shows just <b>one</b> task – the one you’re on right now.</li><li>New task: start typing or press <b>+</b>. Enter adds it.</li><li>▶ starts the focus timer. When it’s up, take a short break.</li><li>Hit <b>Done</b> when you’re finished – then pull in the next one.</li><li>In the <b>Board</b> you sort: Now (max. 2), Next, Someday. Rows can be dragged.</li><li>The colored button is always your next step.</li><li>Click the task text to edit it.</li></ul><h3>Home</h3><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Next task</td></tr><tr><td><kbd>B</kbd></td><td>Open board</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task (when selected)</td></tr><tr><td><kbd>Esc</kbd></td><td>Close window</td></tr></table><h3>New task</h3><table><tr><td><kbd>Enter</kbd></td><td>Add and close</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd></td><td>Done</td></tr><tr><td><kbd>F</kbd></td><td>Set as focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · no color</td></tr><tr><td><kbd>Enter</kbd></td><td>Menu</td></tr><tr><td><kbd>Del</kbd></td><td>Delete (with undo)</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table>',
+    syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncJoin: 'Connect',
+    syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncConnecting: 'Connecting …',
+    syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
+    syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nTheme, sizes and timer stay per device.',
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself.',
     timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
@@ -1443,7 +1478,21 @@ $('notifyOn').onchange = e => {
   applyNotifySetting();
 };
 // Welcher Knopf ist gerade der nächste Schritt? Genau der wird farbig.
+// Längstes Wort der Aufgabe muss in eine Zeile passen – sonst Schrift so weit verkleinern (kein Bruch mitten im Wort)
+const fitCtx = document.createElement('canvas').getContext('2d');
+function fitTask() {
+  const t = $('task'); t.style.removeProperty('--fit');
+  if (t.classList.contains('empty')) return;
+  const cs = getComputedStyle(t);
+  fitCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const longest = Math.max(0, ...(cs.textTransform === 'uppercase' ? t.textContent.toUpperCase() : t.textContent).split(/\s+/).map(w => fitCtx.measureText(w).width));
+  const avail = Math.min(innerWidth - 40, 1300);
+  if (longest > avail) t.style.setProperty('--fit', (avail / longest).toFixed(3));
+}
+addEventListener('resize', () => fitTask());
+document.fonts?.ready.then(() => fitTask());
 function updateStep() {
+  fitTask();
   let el = null;
   if (state.doneText) el = $('next').hidden ? null : $('next');                       // gerade erledigt → Nächste Aufgabe
   else if (!state.now.length) el = $('next').hidden ? $('add') : $('next');           // nichts im Fokus → Weiter mit … / Neue Aufgabe
@@ -1512,10 +1561,11 @@ function applyTaskScale() {
   document.body.style.setProperty('--ts', state.taskScale / 100);
   $('taskScale').value = state.taskScale; $('taskScaleOut').textContent = state.taskScale + ' %';
 }
-$('taskScale').oninput = e => { state.taskScale = +e.target.value; applyTaskScale(); };
+$('taskScale').oninput = e => { state.taskScale = +e.target.value; applyTaskScale(); fitTask(); };
 $('taskScale').onchange = () => save();
 // Größe der Knöpfe und des Timers – wie die Aufgabe per Regler
 [['btnScale', '--bs'], ['timerScale', '--tms']].forEach(([k, v]) => {
+  state[k] = Math.min(160, Math.max(60, +state[k] || 100));
   const apply = () => { document.body.style.setProperty(v, state[k] / 100); $(k).value = state[k]; $(k + 'Out').textContent = state[k] + ' %'; };
   $(k).oninput = e => { state[k] = +e.target.value; apply(); };
   $(k).onchange = () => save();
@@ -1599,6 +1649,7 @@ function renderBoard() {
   COLS.forEach(renderCol);
   $('clearAll').hidden = !state.backlog.length;
   $('histCount').textContent = state.history.length || '';
+  $('histBtn').style.visibility = state.history.length ? '' : 'hidden';
   if ($('histOv').classList.contains('open')) renderHistory();
   document.querySelector('.rowi.sel')?.scrollIntoView({ block: 'nearest' });
   renderSelKeys();
@@ -2117,6 +2168,241 @@ $('shareCopy').onclick = async () => {
   $('shareCopy').textContent = tr('copied');
   setTimeout(() => { $('shareCopy').textContent = tr('copyLink'); }, 2000);
 };
+
+/* ---------- QR-Code (Byte-Modus, Fehlerkorrektur M, Version 1–10) – klein und ohne Bibliothek ---------- */
+function qrMatrix(text) {
+  const data = [...new TextEncoder().encode(text)];
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const rawModules = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  let ver = 1;
+  for (; ver <= 10; ver++) if (4 + (ver < 10 ? 8 : 16) + data.length * 8 <= (Math.floor(rawModules(ver) / 8) - ECC[ver] * BLOCKS[ver]) * 8) break;
+  if (ver > 10) throw new Error('QR: zu lang');
+  const cap = Math.floor(rawModules(ver) / 8) - ECC[ver] * BLOCKS[ver];
+  // Bits: Modus 0100, Länge, Daten, Abschluss, Füllbytes
+  const bits = [], put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(data.length, ver < 10 ? 8 : 16); data.forEach(b => put(b, 8));
+  put(0, Math.min(4, cap * 8 - bits.length)); put(0, (8 - bits.length % 8) % 8);
+  for (let p = 0xEC; bits.length < cap * 8; p ^= 0xEC ^ 0x11) put(p, 8);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  // Reed-Solomon über GF(256)
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const deg = ECC[ver], div = new Array(deg).fill(0); div[deg - 1] = 1;
+  for (let i = 0, root = 1; i < deg; i++, root = mul(root, 2)) for (let j = 0; j < deg; j++) { div[j] = mul(div[j], root); if (j + 1 < deg) div[j] ^= div[j + 1]; }
+  const rem = d => { const r = new Array(deg).fill(0); d.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); }); return r; };
+  const nb = BLOCKS[ver], raw = Math.floor(rawModules(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+  const blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) { const d = cw.slice(k, k + shortLen - deg + (i < nShort ? 0 : 1)); k += d.length; const e = rem(d); if (i < nShort) d.push(0); blocks.push(d.concat(e)); }
+  const all = [];
+  for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - deg || j >= nShort) all.push(b[i]); });
+  // Matrix mit festen Mustern
+  const size = ver * 4 + 17, M = [], F = [];
+  for (let y = 0; y < size; y++) { M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+  const set = (x, y, dark) => { M[y][x] = dark; F[y][x] = true; };
+  for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([cx, cy]) => {
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+      if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+    }
+  });
+  if (ver > 1) {
+    const n = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2, pos = [6];
+    for (let p = ver * 4 + 10; pos.length < n; p -= step) pos.splice(1, 0, p);
+    pos.forEach((a, i) => pos.forEach((b, j) => {
+      if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+  }
+  const format = mask => {
+    const d = mask;   // Fehlerkorrektur M = 00
+    let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((d << 10) | r) ^ 0x5412, bit = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+    set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+    set(8, size - 8, true);
+  };
+  format(0);
+  if (ver >= 7) {
+    let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    const b = (ver << 12) | r;
+    for (let i = 0; i < 18; i++) { const dark = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, dark); set(c, a, dark); }
+  }
+  // Daten im Zickzack eintragen
+  let k = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - v : v;
+      if (!F[y][x] && k < all.length * 8) { M[y][x] = ((all[k >>> 3] >>> (7 - (k & 7))) & 1) === 1; k++; }
+    }
+  }
+  // Maske mit der kleinsten Strafpunktzahl wählen
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && MASKS[m](x, y)) M[y][x] = !M[y][x]; };
+  const penalty = () => {
+    let p = 0, dark = 0;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      if (M[y][x]) dark++;
+      if (x < size - 1 && y < size - 1 && M[y][x] === M[y][x + 1] && M[y][x] === M[y + 1][x] && M[y][x] === M[y + 1][x + 1]) p += 3;
+    }
+    for (let a = 0; a < size; a++) for (const line of [i => M[a][i], i => M[i][a]]) {
+      let run = 1; for (let i = 1; i <= size; i++) { if (i < size && line(i) === line(i - 1)) run++; else { if (run >= 5) p += run - 2; run = 1; } }
+    }
+    return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+  };
+  let best = 0, bestP = Infinity;
+  for (let m = 0; m < 8; m++) { applyMask(m); format(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } applyMask(m); }
+  applyMask(best); format(best);
+  return M;
+}
+function qrSvg(text) {
+  const M = qrMatrix(text), n = M.length, q = 4;
+  let d = '';
+  M.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges" role="img"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+
+/* ---------- Sync zwischen Geräten: Sync-Code + QR, Ende-zu-Ende verschlüsselt ----------
+   Der Code (128 Bit) bleibt auf dem Gerät. Der Server bekommt nur SHA-256('mono-id:'+Code) als ID und mit AES-GCM
+   verschlüsselte Daten (Schlüssel = SHA-256('mono-key:'+Code)). Synchronisiert werden nur die Aufgaben, nicht die Einstellungen.
+   Server: siehe sync-worker/ im Projekt. Ist SYNC_URL leer, ist der ganze Bereich ausgeblendet. */
+const SYNC_URL = SYNC_DEV_URL() || '';   // nach dem Einrichten des Workers hier die Adresse eintragen
+function SYNC_DEV_URL() { try { return localStorage.getItem('startpage-sync-url'); } catch { return null; } }   // zum Testen ohne Code-Änderung
+const SKEY = 'startpage-sync';
+const B32 = '0123456789abcdefghjkmnpqrstvwxyz';
+let sync = (() => { try { return JSON.parse(localStorage.getItem(SKEY)); } catch { return null; } })();
+let syncBusy = false, syncAgain = false, syncTimer = null, syncErr = false, applyingRemote = false;
+const saveSync = () => { try { sync ? localStorage.setItem(SKEY, JSON.stringify(sync)) : localStorage.removeItem(SKEY); } catch {} };
+const syncPayload = () => JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent });
+const newSyncCode = () => [...crypto.getRandomValues(new Uint8Array(26))].map(b => B32[b & 31]).join('');
+const normCode = s => (s || '').toLowerCase().replace(/o/g, '0').replace(/[il]/g, '1').replace(/u/g, 'v').replace(/[^0-9a-z]/g, '').split('').filter(c => B32.includes(c)).join('');
+const fmtCode = c => c.match(/.{1,4}/g).join(' ');
+const syncLink = c => APP_URL + '#sync=' + c;
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+const unb64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+async function syncKeys(code) {
+  const enc = new TextEncoder();
+  const id = [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('mono-id:' + code)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const raw = await crypto.subtle.digest('SHA-256', enc.encode('mono-key:' + code));
+  return { id, key: await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']) };
+}
+async function encryptStr(key, s) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(s)));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64(out);
+}
+async function decryptStr(key, s) {
+  const u = unb64(s);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12)));
+}
+// Fremder Stand gewinnt; eigene Aufgaben, die dort weder offen noch erledigt sind, kommen in ihren Abschnitt dazu (Jetzt nur, wenn Platz ist)
+function mergeSync(remote, local) {
+  const r = JSON.parse(JSON.stringify(remote));
+  const open = new Set([...r.now, ...r.backlog, ...r.later]), done = new Set(r.history.map(h => h.t));
+  ['now', 'backlog', 'later'].forEach(col => local[col].forEach(t => {
+    if (open.has(t) || done.has(t)) return;
+    (col === 'now' && r.now.length >= 2 ? r.backlog : r[col]).push(t); open.add(t);
+    if (local.colors[t]) r.colors[t] = local.colors[t];
+    if (local.spent[t]) r.spent[t] = local.spent[t];
+  }));
+  const seen = new Set(r.history.map(h => h.t + '|' + h.at));
+  local.history.forEach(h => { if (!seen.has(h.t + '|' + h.at)) r.history.push(h); });
+  r.history.sort((a, b) => b.at - a.at); r.history = r.history.slice(0, 300);
+  return r;
+}
+function applySync(data) {
+  applyingRemote = true;
+  Object.assign(state, data);
+  while (state.now.length > 2) state.backlog.unshift(state.now.pop());
+  save(); render();
+  applyingRemote = false;
+}
+function syncSoon() {
+  if (!SYNC_URL || !sync || applyingRemote || syncPayload() === sync.last) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1500);
+}
+async function syncNow() {
+  if (!SYNC_URL || !sync) return;
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true;
+  try {
+    const { id, key } = await syncKeys(sync.code), url = SYNC_URL.replace(/\/$/, '') + '/v1/' + id;
+    let remote = await fetch(url, { cache: 'no-store' }).then(r => { if (!r.ok) throw r; return r.json(); });
+    for (let tries = 0; tries < 3; tries++) {
+      if (remote.rev > sync.rev) {
+        const theirs = JSON.parse(await decryptStr(key, remote.data)), mine = syncPayload();
+        const next = mine !== sync.last ? mergeSync(theirs, JSON.parse(mine)) : theirs;
+        sync.rev = remote.rev; sync.last = JSON.stringify(theirs);
+        if (JSON.stringify(next) !== mine) applySync(next);
+      }
+      const cur = syncPayload();
+      if (cur === sync.last) break;
+      const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base: sync.rev, data: await encryptStr(key, cur) }) });
+      if (res.status === 409) { remote = await res.json(); continue; }   // anderes Gerät war schneller → zusammenführen, nochmal
+      if (!res.ok) throw res;
+      sync.rev = (await res.json()).rev; sync.last = cur; break;
+    }
+    sync.at = Date.now(); syncErr = false;
+  } catch { syncErr = true; }
+  finally {
+    syncBusy = false; saveSync(); renderSync();
+    if (syncAgain) { syncAgain = false; syncNow(); }
+  }
+}
+function startSync(code) {
+  sync = { code, rev: 0, last: null, at: 0 }; saveSync(); renderSync(); syncNow();
+}
+function renderSync() {
+  if (!SYNC_URL) return;
+  $('syncSec').hidden = false;
+  $('syncOff').hidden = !!sync; $('syncOn').hidden = !sync;
+  if (!sync) return;
+  if ($('syncQr').dataset.code !== sync.code) { $('syncQr').innerHTML = qrSvg(syncLink(sync.code)); $('syncQr').dataset.code = sync.code; }
+  $('syncCode').textContent = fmtCode(sync.code);
+  const min = sync.at ? Math.floor((Date.now() - sync.at) / 60000) : -1;
+  $('syncState').textContent = syncErr ? tr('syncOffline') : !sync.at ? tr('syncConnecting') : min < 1 ? tr('syncOkNow') : tr('syncOkAgo', min);
+  $('syncState').classList.toggle('bad', syncErr);
+}
+if (SYNC_URL) {
+  // Link aus dem QR-Code: #sync=<Code> übernehmen und sofort aus der Adresszeile entfernen
+  const fromHash = () => {
+    const m = location.hash.match(/^#sync=([0-9a-z]+)/i);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    const code = normCode(m[1]);
+    if (code.length === 26 && code !== sync?.code) startSync(code);
+  };
+  addEventListener('hashchange', fromHash);
+  $('syncStart').onclick = () => startSync(newSyncCode());
+  $('syncJoin').onsubmit = e => {
+    e.preventDefault();
+    const code = normCode($('syncInput').value);
+    if (code.length !== 26) { $('syncInput').setAttribute('aria-invalid', 'true'); $('syncInput').focus(); return; }
+    $('syncInput').value = ''; $('syncInput').removeAttribute('aria-invalid'); startSync(code);
+  };
+  $('syncInput').oninput = () => $('syncInput').removeAttribute('aria-invalid');
+  $('syncCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(syncLink(sync.code)); } catch {}
+    $('syncCopy').textContent = tr('copied'); setTimeout(() => { $('syncCopy').textContent = tr('copyLink'); }, 2000);
+  };
+  $('syncNew').onclick = async () => {   // alter Code wird ungültig: Daten dort löschen, neuen Code anlegen
+    const old = sync.code;
+    startSync(newSyncCode());
+    try { const { id } = await syncKeys(old); fetch(SYNC_URL.replace(/\/$/, '') + '/v1/' + id, { method: 'DELETE' }); } catch {}
+  };
+  $('syncStop').onclick = () => { sync = null; saveSync(); renderSync(); };
+  renderSync();
+  if (location.hash.startsWith('#sync=')) fromHash(); else syncNow();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+  addEventListener('online', () => syncNow());
+  setInterval(() => { if (document.visibilityState === 'visible') syncNow(); else renderSync(); }, 60000);
+}
+window.syncSoon = syncSoon;
 
 /* ---------- Updates (Service Worker, wie bei smkfree) ---------- */
 // Bei jeder Änderung VERSION in sw.js hochzählen.
