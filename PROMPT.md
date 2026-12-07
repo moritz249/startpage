@@ -15,6 +15,7 @@ Was sie aktuell kann:
 - „Auf anderem Gerät weitermachen“ ist ein eigener Abschnitt (richtiger Abstand zu „App“); Text „Aufgaben auf ein anderes Gerät kopieren · Einmalig per QR-Code oder Link“, i-Text als Schritt-für-Schritt mit Hinweis, dass die Aufgaben dort die Liste ersetzen und Sync die dauerhafte Lösung ist
 - Themes: jedes Theme hat eine helle und eine dunkle Fassung. Eine Wahl „Hell / Dunkel / Automatisch“ (state.mode, Automatisch folgt dem Gerät, Standard für neue Nutzer) gilt für alle; Bauhaus hat zusätzlich den Stil (state.variants.bauhaus). TILES ordnet je Kachel { light, dark } zu; neue Themes: kioskDunkel, atelierHell, glutHell, taktikHell, anksDunkel (anksbanks hat jetzt style 'anks'), standardHell, nordHell, rasterDunkel, quadratDunkel, stijlDunkel. Theme-CSS arbeitet mit Variablen je Fassung (--k…, --g…, --tk…, --a…, --sk/--sr). Bestehende Nutzer behalten ihr Aussehen (Modus wird einmalig aus dem bisherigen Theme abgeleitet)
 - Tests: tests/checks.js prüft jetzt alle 26 Fassungen, „jedes Theme hell und dunkel“, Jetzt max. 3 mit Nachrücken und die überspringbare Pause (Desktop und iPhone-Breite: 222/222 ok)
+- Display bleibt an, solange der Timer läuft (Screen Wake Lock: syncWake() aus renderTimer, beim Zurückkehren in die App neu gesetzt; iPhone ab iOS 18.4 auch als Home-Bildschirm-App). Schalter Einstellungen → Timer „Display anlassen, solange der Timer läuft“ (state.awake, Standard an; ausgeblendet, wo der Browser es nicht kann), Hinweis im i-Text des Timers. Test TC18 (Version 52)
 - Offen: Name „Mono“ überdenken (Vorschläge im Chat); Einstellungen insgesamt überarbeiten (Backlog)
 
 **Startseite**
@@ -210,7 +211,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   #noteT::placeholder { color: var(--muted); }
   #noteX { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 6px; color: var(--muted); font-size: 18px; line-height: 1; background: none; }
   #noteX:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); }
-  #noteAdd { display: block; margin: 0 auto; min-height: 28px; padding: 2px 10px; border-radius: 6px; color: var(--muted); font-size: 14px; background: none; }
+  #noteAdd { display: block; margin: 0 auto; min-height: 28px; padding: 2px 10px; border-radius: 6px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-size: 14px; background: none; }
   #noteAdd:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
   body:is([data-style=raster], .grid) #noteAdd { margin-left: -10px; }
   .rowi .noteI { flex: none; width: 15px; height: 15px; color: var(--muted); }
@@ -235,11 +236,11 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
            box-shadow: 0 10px 30px rgba(0,0,0,.25); text-align: left; font: 400 14px/1.3 system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
   #tEdit[hidden] { display: none; }
   .teRow { display: flex; align-items: center; gap: 10px; padding: 5px 0; flex-wrap: wrap; }
-  .teL { width: 44px; color: var(--muted); font-size: 13px; }
+  .teL { width: 44px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-size: 13px; }
   .teChips { display: inline-flex; gap: 4px; min-width: 164px; }
   .teChips button { min-width: 38px; height: 32px; padding: 0 8px; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 8%, transparent); font-variant-numeric: tabular-nums; }
   .teChips button:hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
-  .teChips button[aria-pressed=true] { background: var(--step); color: var(--step-fg); font-weight: 600; }
+  .teChips button[aria-pressed=true] { background: var(--fg); color: var(--bg); font-weight: 600; }   /* neutral: Farbe bleibt dem nächsten Schritt vorbehalten */
   #tEdit .num input { width: 66px; padding-left: 10px; padding-right: 4px; }
   body:is([data-style=raster], .grid) #tEdit { left: 0; transform: none; }   /* links ausgerichtet: Feld unter dem Timer, nicht in der Mitte */
   @media (max-width: 420px) { #tEdit { padding: 8px 10px; } .teRow { gap: 6px; } .teL { width: 38px; } .teChips { min-width: 148px; } .teChips button { min-width: 34px; padding: 0 6px; } #tEdit .num input { width: 60px; } }
@@ -685,6 +686,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   .bfoot { position: relative; }
   /* Kürzel für die ausgewählte Zeile – nur solange eine ausgewählt ist */
   #selKeys { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #selKeys kbd { font: 600 12px system-ui, sans-serif; color: var(--fg); padding: 1px 6px; border-radius: 5px; background: var(--tint2, var(--card)); margin-right: 4px; }
   /* Einmaliger Tipp über ⌨ */
   #boardTip { position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 6; display: flex; align-items: center; gap: 12px; max-width: min(460px, 100%);
@@ -1128,6 +1130,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
           <label class="line" data-dep="timer"><span data-t="focus">Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="120" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer"><span data-t="breakLbl">Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer" id="notifyRow"><span><span data-t="notifyLbl">Benachrichtigung, wenn die Zeit um ist</span><span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn"></label>
+          <label class="line" data-dep="timer" id="awakeRow" hidden><span data-t="awakeLbl">Display anlassen, solange der Timer läuft</span><input type="checkbox" class="switch" id="awakeOn"></label>
         </div>
       </section>
       <section class="sec" id="syncSec" hidden>
@@ -1203,7 +1206,7 @@ const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grot
 const saved = load(), isNew = !Object.keys(saved).length;
 // Neue Nutzer: Papier – hell oder dunkel, je nach Systemeinstellung
 const defaultTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'papierDunkel' : 'papier';
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', accents: null, wallpaper: null, taskScale: 100, spent: {}, notes: {}, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, font: 'Theme', accents: null, wallpaper: null, taskScale: 100, spent: {}, notes: {}, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Uhr, Größen und Positionen gibt es nicht mehr – alte Schlüssel aufräumen
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -1257,12 +1260,12 @@ const I18N = {
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nTheme, Größen und Timer bleiben pro Gerät.',
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
-    timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.',
-    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
+    timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar).',
+    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
-    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Papier', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -1327,12 +1330,12 @@ const I18N = {
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nTheme, sizes and timer stay per device.',
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
-    timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself.',
-    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
+    timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off).',
+    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
-    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -1783,7 +1786,15 @@ function stopPause() {
   $('pause').hidden = true; $('pause').classList.remove('run'); $('pauseSkip').hidden = true;
 }
 // Pause vorbei (oder übersprungen): die nächste aus „Jetzt“ ist jetzt der Fokus
-function endPause() { if (!pausing) return; stopPause(); state.doneText = null; save(); render(); }
+function endPause() { if (!pausing) return; stopPause(); state.doneText = null; save(); render(); keepFocus(); }
+// Tastatur: verschwindet der fokussierte Knopf (Erledigt, Pause überspringen), geht der Fokus zum nächsten Schritt statt ins Leere
+function keepFocus() {
+  setTimeout(() => {
+    const a = document.activeElement;
+    if (document.querySelector('.overlay.open') || (a && a !== document.body && a.offsetParent)) return;
+    (document.querySelector('#stage .isStep') || (!$('pauseSkip').hidden && $('pauseSkip')) || $('add')).focus({ preventScroll: true });
+  }, 30);
+}
 $('pauseSkip').onclick = endPause;
 function finishTask() {
   if (pausing || !state.now.length) return;
@@ -1793,7 +1804,7 @@ function finishTask() {
   pausing = true;
   const bar = $('pause'); bar.hidden = false; $('pauseSkip').hidden = false;
   bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
-  render();
+  render(); keepFocus();
   pauseTimer = setTimeout(endPause, PAUSE_MS);
 }
 
@@ -2083,6 +2094,7 @@ function renderTimer() {
   $('tBar').hidden = !(show && T().mode === 'focus' && started);
   if (!$('tBar').hidden) $('tBar').firstChild.style.transform = `scaleX(${1 - remaining() / phaseMs()})`;
   document.body.classList.toggle('focusing', !!(show && T().running && T().mode === 'focus'));
+  syncWake(show && T().running);
   document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : tr('breakTitle')}` : 'Mono';
   if (!show) return;
   const fresh = !T().running && (T().left === null || T().left >= phaseMs());
@@ -2152,8 +2164,24 @@ function applyLayout() {
 $('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout(); fitTask(); };
 $('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i im Label: nicht den Schalter umlegen
 $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
+/* ---------- Display wach halten, solange der Timer läuft (Screen Wake Lock; iPhone ab iOS 18.4 auch als Home-Bildschirm-App) ---------- */
+var canWake = 'wakeLock' in navigator, wakeLock = null, wakeWant = false;   // var: renderTimer kann schon vorher laufen
+function syncWake(running) {
+  wakeWant = !!(canWake && state.awake && running);
+  if (wakeWant && !wakeLock && document.visibilityState === 'visible') {
+    wakeLock = 'pending';
+    navigator.wakeLock.request('screen').then(l => {
+      wakeLock = l; l.addEventListener('release', () => { if (wakeLock === l) wakeLock = null; });
+      if (!wakeWant) { wakeLock = null; l.release(); }
+    }).catch(() => { wakeLock = null; });
+  } else if (!wakeWant && wakeLock && wakeLock !== 'pending') { const l = wakeLock; wakeLock = null; l.release(); }
+}
+// iOS und Browser geben die Sperre beim Wechsel in eine andere App frei → beim Zurückkommen neu setzen
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncWake(timerVisible() && T().running); });
+$('awakeRow').hidden = !canWake;
+$('awakeOn').onchange = e => { state.awake = e.target.checked; save(); syncWake(timerVisible() && T().running); };
 function applyTimerSettings() {
-  $('timerOn').checked = state.timerOn;
+  $('timerOn').checked = state.timerOn; $('awakeOn').checked = state.awake;
   $('focusMin').value = state.focusMin; $('breakMin').value = state.breakMin;
   document.querySelectorAll('[data-dep=timer]').forEach(el => el.classList.toggle('off', !state.timerOn));
 }
@@ -2287,11 +2315,14 @@ function renderSelKeys() {
   if (!sel || touch) { box.textContent = ''; return; }
   dismissBoardTip();   // wer auswählt, hat es verstanden
   const k = (key, what) => `<kbd>${key}</kbd>${what}`;
+  const said = document.createElement('span'); said.className = 'srOnly';   // nur für Screenreader: was ist ausgewählt
+  said.textContent = tr('selSaid', state[sel.col][sel.i] || '', COL[sel.col].name, sel.i + 1, state[sel.col].length) + ' ';
   box.innerHTML = [
     k('E', tr('kDone')),
     sel.col === 'now' && sel.i > 0 && k('F', tr('kFocus')),
     k(tr('kArrow'), tr('kMove')), k('1–6', tr('kColor')), k('Enter', tr('kMenu')), k(tr('kDel'), tr('kDelete'))
   ].filter(Boolean).join(' · ');
+  box.prepend(said);
 }
 // Einmaliger Tipp beim ersten Öffnen des Boards (nicht auf Touch)
 function dismissBoardTip() {

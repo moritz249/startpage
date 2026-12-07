@@ -114,6 +114,15 @@
     check('TC14 Notiz sichtbar, im Board markiert, verlustfrei, × löscht', shown && !state.notes['Angebot für Kunde schreiben'] && !$('noteAdd').hidden);
     hideToast();
 
+    // TC18 Display bleibt an, solange der Timer läuft; Pause gibt es frei (Wake Lock nachgestellt)
+    if (canWake) {
+      const real = navigator.wakeLock.request, log = [];
+      navigator.wakeLock.request = () => { const l = new EventTarget(); l.release = () => { log.push('frei'); l.dispatchEvent(new Event('release')); return Promise.resolve(); }; log.push('an'); return Promise.resolve(l); };
+      state.awake = true; syncWake(true); await tick(); syncWake(true); syncWake(false); await tick();
+      navigator.wakeLock.request = real;
+      check('TC18 Display an während Timer, danach frei', log.join() === 'an,frei' && !wakeLock, log.join());
+    }
+
     // TC11 Sprache des Dokuments passt zur Oberfläche
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
