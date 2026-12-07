@@ -161,8 +161,6 @@
   .phead h2 { margin: 0; font-family: var(--tf, inherit); }
   /* Info-Text neben dem Fenstertitel bleibt innerhalb des Fensters */
   .phead { position: relative; }
-  .phead .info { position: static; }
-  .phead .info::after { left: 0; right: 0; top: calc(100% + 4px); width: auto; max-width: none; }
   .phead .xbtn { order: 2; margin-left: auto; }   /* Schließen immer oben rechts */
   #setOv .phead { position: sticky; top: -22px; z-index: 2; margin: -22px -22px 0; padding: 22px 22px 8px; background: inherit; border-radius: inherit; }
   .xbtn { width: 30px; height: 30px; border-radius: var(--brs); display: grid; place-items: center; flex: none; background: var(--tint, var(--card)); color: var(--muted); }
@@ -210,7 +208,7 @@
           font: italic 600 11px Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--muted); opacity: .7; }
   .info::before { content: ""; position: absolute; inset: -4px; }   /* Trefferfläche 26px */
   .info:hover, .info:focus-visible { opacity: 1; color: var(--fg); }
-  .info::after { content: attr(data-tip); position: absolute; left: -8px; top: calc(100% + 8px); z-index: 5; width: max-content; max-width: 260px;
+  .info::after { content: attr(data-tip); position: absolute; left: var(--tx, -8px); top: calc(100% + 8px); z-index: 50; box-sizing: border-box; width: max-content; max-width: var(--tw, 280px);
                  padding: 8px 12px; border-radius: 10px; background: var(--fg); color: var(--bg); box-shadow: 0 6px 20px rgba(0,0,0,.25);
                  font: 400 13px/1.45 system-ui, sans-serif; white-space: pre-line; text-align: left; opacity: 0; pointer-events: none; transition: opacity .12s; }
   .info:hover::after, .info:focus-visible::after, .info.tipOpen::after { opacity: 1; }   /* nicht :focus – sonst bleibt der Text nach einem Klick stehen */
@@ -218,6 +216,7 @@
   .info.keys { width: 30px; height: 30px; font: 16px system-ui, sans-serif; }
   .info.keys.touchHelp { font: italic 600 14px Georgia, serif; }
   .info.keys::after { top: auto; bottom: calc(100% + 8px); font-family: inherit; }
+  .info.tipUp::after { top: auto; bottom: calc(100% + 8px); }
   .statSub.warn { color: #e0705c; }
   .group { flex: 0 1 auto; min-height: 56px; overflow-y: auto; background: var(--tint); border-radius: 20px; padding-left: 16px; }
   .rowi { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line); cursor: grab;
@@ -469,7 +468,7 @@
   .fold svg { width: 16px; height: 16px; transition: transform .15s; }
   .fold[aria-expanded=true] svg { transform: rotate(180deg); }
   .col.folded .group { display: none; }
-  .board .info:not(:hover, :focus)::after { display: none; }   /* unsichtbare Tooltips würden die Liste sonst scrollbar machen */
+  .board .info:not(:hover, :focus-visible, .tipOpen)::after { display: none; }   /* unsichtbare Tooltips würden die Liste sonst scrollbar machen */
 
   /* ===== Board: jede Spalte mit eigenem Symbol und Gewicht – Jetzt hervorgehoben, Später zurückgenommen ===== */
   .col .statLabel > span:first-child::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 7px; vertical-align: -1px;
@@ -563,8 +562,6 @@
   .sec:first-of-type { margin-top: 14px; }
   /* Info-Text im Abschnittstitel bleibt innerhalb des Fensters */
   .sec { position: relative; }
-  .secT .info { position: static; }
-  .secT .info::after { left: 0; right: 0; top: 24px; width: auto; max-width: none; }
   .secT { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 4px 8px; }
   .card { background: var(--tint, var(--card)); border-radius: 16px; padding: 0 16px; }
   .card > * + * { border-top: 1px solid var(--line); }
@@ -615,8 +612,6 @@
   /* Untereinander: Info-Text der Spalte bleibt innerhalb der Spalte (sonst ragt er rechts raus und das Board scrollt seitlich) */
   @media (max-width: 760px) {
     .stat { position: relative; }
-    .statLabel .info { position: static; }
-    .statLabel .info::after { left: 0; right: 0; top: 26px; width: auto; max-width: none; }
   }
   @media (max-width: 760px) { .statSub { min-height: 0; } .group { overflow: visible; flex: none; } .board { align-content: start; grid-auto-rows: max-content; } .col { min-height: auto; flex: none; } }
   @media (max-width: 600px) { #setOv .phead { top: -20px; margin: -20px -16px 0; padding: 20px 16px 8px; } }
@@ -1479,11 +1474,26 @@ function undoable(msg) {
 }
 ['pointerenter', 'focusin'].forEach(ev => $('toast').addEventListener(ev, () => clearTimeout(toastTimer)));   // nicht verschwinden, solange man dran ist
 ['pointerleave', 'focusout'].forEach(ev => $('toast').addEventListener(ev, () => { if (!$('toast').classList.contains('show')) return; clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 4000); }));
+// i-Texte: Lage so wählen, dass der Hinweis neben dem i bleibt und nicht abgeschnitten wird
+function placeTip(i) {
+  const r = i.getBoundingClientRect();
+  const box = i.closest('.panel, .board')?.getBoundingClientRect() || { left: 0, right: innerWidth, top: 0, bottom: innerHeight };
+  const left = Math.max(box.left, 0) + 12, right = Math.min(box.right, innerWidth) - 12;
+  const w = Math.min(280, right - left);
+  i.style.setProperty('--tw', w + 'px');
+  let x = -8;
+  if (r.left + x + w > right) x = right - w - r.left;
+  if (r.left + x < left) x = left - r.left;
+  i.style.setProperty('--tx', Math.round(x) + 'px');
+  const below = Math.min(box.bottom, innerHeight) - r.bottom, above = r.top - Math.max(box.top, 0);
+  i.classList.toggle('tipUp', below < 140 && above > below);
+}
+['pointerenter', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const i = e.target.closest?.('.info'); if (i) placeTip(i); }, true));
 // i-Texte: Antippen öffnet/schließt, Tippen daneben oder Esc schließt
 document.addEventListener('click', e => {
   const i = e.target.closest('.info');
   document.querySelectorAll('.info.tipOpen').forEach(x => { if (x !== i) x.classList.remove('tipOpen'); });
-  if (i) { i.classList.toggle('tipOpen'); if (!i.classList.contains('tipOpen')) i.blur(); }
+  if (i) { placeTip(i); i.classList.toggle('tipOpen'); if (!i.classList.contains('tipOpen')) i.blur(); }
 });
 addEventListener('keydown', e => {
   const open = document.querySelector('.info.tipOpen, .info:focus-visible');
