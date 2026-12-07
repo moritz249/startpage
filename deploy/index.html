@@ -122,7 +122,21 @@
   #actions:has(> #done:not([hidden]), > #next:not([hidden])) .brk { display: block; }
   #actions #done, #actions #next { padding: 12px 34px; font-size: 15px; }
   /* Pomodoro-Timer */
-  #timerWrap { margin-bottom: 36px; }
+  #timerWrap { margin-bottom: 36px; position: relative; }
+  #timer #tTime { padding: 2px 4px; margin: -2px -4px; border-radius: 6px; cursor: pointer; }
+  #timer #tTime:hover, #timer #tTime[aria-expanded=true] { background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--fg); }
+  #tEdit { position: absolute; z-index: 40; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px);
+           padding: 10px 14px; border-radius: calc(var(--br) + 2px); background: var(--panel, var(--bg)); color: var(--fg); border: 1px solid var(--line);
+           box-shadow: 0 10px 30px rgba(0,0,0,.25); text-align: left; font: 400 14px/1.3 system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+  #tEdit[hidden] { display: none; }
+  .teRow { display: flex; align-items: center; gap: 10px; padding: 5px 0; flex-wrap: wrap; }
+  .teL { width: 44px; color: var(--muted); font-size: 13px; }
+  .teChips { display: inline-flex; gap: 4px; min-width: 164px; }
+  .teChips button { min-width: 38px; height: 32px; padding: 0 8px; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 8%, transparent); font-variant-numeric: tabular-nums; }
+  .teChips button:hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
+  .teChips button[aria-pressed=true] { background: var(--step); color: var(--step-fg); font-weight: 600; }
+  #tEdit .num input { width: 52px; }
+  @media (max-width: 420px) { #tEdit { padding: 8px 10px; } .teRow { gap: 6px; } .teL { width: 38px; } .teChips { min-width: 148px; } .teChips button { min-width: 34px; padding: 0 6px; } #tEdit .num input { width: 46px; } }
   #timer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: calc(var(--br) + 2px); background: var(--tint, var(--card)); }
   #tMode { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   #tTime { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 3.2em; text-align: left; }
@@ -741,6 +755,7 @@
   body[data-style=stijl] :is(.panel, #rowMenu) { border-radius: 0 !important; border: 3px solid #111; box-shadow: none; }
   @media (max-width: 600px) { body[data-style=stijl] { --sl: 12px; --sw: 5px; } body[data-style=stijl] #stage { padding-left: 32px; padding-right: 32px; } }
   /* Sync */
+  #syncCode:hover { background: color-mix(in srgb, var(--fg) 10%, transparent); }
   .syncJoin { display: flex; gap: 8px; padding: 2px 0 14px; }
   .syncJoin input[type=text] { flex: 1; min-width: 0; font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
   .syncJoin input[aria-invalid=true] { border-color: #e0705c; }
@@ -753,7 +768,7 @@
   #welcome p { color: var(--muted); margin: 0 0 26px; font-size: 16px; line-height: 1.45; }
   #welcomeGo { min-width: 160px; justify-content: center; background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
   #syncQr svg { width: 136px; height: 136px; display: block; border-radius: 6px; flex: none; }
-  #syncCode { display: block; margin: 6px 0; font: 600 14px ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; color: var(--fg); overflow-wrap: anywhere; }
+  #syncCode { display: block; margin: 6px -4px; padding: 2px 4px; border-radius: 6px; text-align: left; cursor: copy; background: none; border: 0; font: 600 14px ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; color: var(--fg); overflow-wrap: anywhere; }
   .syncBox .flsub { text-align: left; }
   #syncState.bad { color: #e0705c; }
   .syncBtns { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px; }
@@ -786,7 +801,7 @@
     <div id="timerWrap" hidden>
       <div id="timer">
         <span id="tMode" data-t="focus">Fokus</span>
-        <span id="tTime">25:00</span>
+        <button type="button" id="tTime" aria-haspopup="true" aria-expanded="false" aria-controls="tEdit" data-t-title="tEditTitle">25:00</button>
         <button type="button" class="tround" id="tStart"></button>
         <button type="button" class="tround ghost" id="tSkip" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l8 6-8 6z"/><path d="M18 6v12"/></svg>
@@ -794,6 +809,10 @@
         <button type="button" class="tround ghost" id="tReset" data-t-title="reset" data-t-aria="resetTimer" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
         </button>
+      </div>
+      <div id="tEdit" hidden role="group" data-t-aria="tEditTitle">
+        <div class="teRow"><span class="teL" data-t="focus">Fokus</span><span class="teChips" data-kind="focusMin"><button type="button">15</button><button type="button">25</button><button type="button">45</button><button type="button">60</button></span><span class="num"><input type="number" id="teFocus" min="1" max="120" inputmode="numeric" data-t-aria="focusLen"> <span data-t="minShort">Min.</span></span></div>
+        <div class="teRow"><span class="teL" data-t="breakLbl">Pause</span><span class="teChips" data-kind="breakMin"><button type="button">5</button><button type="button">10</button><button type="button">15</button></span><span class="num"><input type="number" id="teBreak" min="1" max="60" inputmode="numeric" data-t-aria="breakLen"> <span data-t="minShort">Min.</span></span></div>
       </div>
       <div id="tInfo" role="status" hidden></div>
     </div>
@@ -916,7 +935,7 @@
             <form id="syncJoin" class="syncJoin"><input type="text" id="syncInput" data-t-ph="syncPh" data-t-aria="syncPh" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="pill" data-t="syncJoin">Verbinden</button></form>
           </div>
           <div id="syncOn" hidden>
-            <div class="syncBox"><div id="syncQr"></div><div><div class="flsub" data-t="syncScan">Mit dem anderen Gerät scannen</div><code id="syncCode"></code><div id="syncState" class="flsub" role="status"></div></div></div>
+            <div class="syncBox"><div id="syncQr"></div><div><div class="flsub" data-t="syncScan">Mit dem anderen Gerät scannen</div><button type="button" id="syncCode" data-t-title="copyCode"></button><div id="syncState" class="flsub" role="status"></div></div></div>
             <div class="syncBtns"><button type="button" class="pill" id="syncCopy" data-t="copyLink">Link kopieren</button><button type="button" class="pill" id="syncNew" data-t="syncNew">Neuer Code</button><button type="button" class="pill" id="syncStop" data-t="syncStop">Ausschalten</button></div>
           </div>
         </div>
@@ -1032,11 +1051,11 @@ const I18N = {
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nTheme, Größen und Timer bleiben pro Gerät.',
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst.',
-    timerShow: 'Timer über der Aufgabe anzeigen', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
+    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben mitnehmen', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'Scanne den Code mit der Kamera des anderen Geräts oder schick dir den Link. Dort werden die Aufgaben übernommen (mit Rückgängig). Einmalig, ohne Konto und ohne Server – die Aufgaben stehen nur im Link.',
     moveScan: 'Mit der Kamera des anderen Geräts scannen.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben – nimm „Link senden“.',
-    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { papier: 'Papier', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -1100,11 +1119,11 @@ const I18N = {
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nTheme, sizes and timer stay per device.',
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself.',
-    timerShow: 'Show timer above the task', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
+    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Take your tasks along', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Scan the code with the other device’s camera or send yourself the link. Your tasks are taken over there (with undo). One-time, no account and no server – the tasks live only in the link.',
     moveScan: 'Scan with the other device’s camera.', moveTooBig: 'Too many tasks for a QR code – use “Send link”.',
-    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { papier: 'Paper', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -1821,12 +1840,47 @@ function applyTimerSettings() {
 }
 $('timerOn').onchange = e => { state.timerOn = e.target.checked; if (!state.timerOn) resetTimer(); save(); renderTimer(); applyTimerSettings(); };
 [['focusMin', 1, 120], ['breakMin', 1, 60]].forEach(([id, min, max]) => {
-  $(id).onchange = e => {
-    const v = Math.round(+e.target.value);
-    state[id] = Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : state[id];
-    e.target.value = state[id]; save(); renderTimer();
-  };
+  $(id).onchange = e => { setDuration(id, e.target.value); e.target.value = state[id]; };   // gleiche Logik wie am Timer
 });
+
+/* ---------- Dauer direkt am Timer ändern: Zeit antippen ---------- */
+const DUR_MAX = { focusMin: 120, breakMin: 60 };
+function setDuration(kind, val) {
+  if (String(val).trim() === '') { renderTEdit(); return; }   // leeres Feld: nichts ändern
+  const v = Math.round(+val);
+  if (!Number.isFinite(v)) { renderTEdit(); return; }
+  const next = Math.min(DUR_MAX[kind], Math.max(1, v));
+  const t = T(), affects = (t.mode === 'focus') === (kind === 'focusMin');
+  const fresh = !t.running && t.left === null;
+  const elapsed = affects && !fresh ? phaseMs() - remaining() : 0;   // schon gelaufene Zeit dieser Phase
+  state[kind] = next;
+  if (affects && !fresh) {
+    const left = next * 60000 - elapsed;
+    if (left <= 0) {                     // neue Dauer schon überschritten → Phase endet jetzt
+      if (t.running) t.endsAt = Date.now();
+      phaseEnd();
+    } else if (t.running) t.endsAt = Date.now() + left;
+    else t.left = left;
+  }
+  save(); applyTimerSettings(); renderTimer(); scheduleEnd(); renderTEdit();
+}
+function renderTEdit() {
+  $('teFocus').value = state.focusMin; $('teBreak').value = state.breakMin;
+  document.querySelectorAll('.teChips').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.textContent === state[g.dataset.kind])));
+}
+function openTEdit(open) {
+  $('tEdit').hidden = !open; $('tTime').setAttribute('aria-expanded', open);
+  if (open) { renderTEdit(); (document.querySelector('.teChips[data-kind=' + (T().mode === 'focus' ? 'focusMin' : 'breakMin') + '] [aria-pressed=true]') || $(T().mode === 'focus' ? 'teFocus' : 'teBreak')).focus(); }
+}
+$('tTime').onclick = () => openTEdit($('tEdit').hidden);
+document.querySelectorAll('.teChips').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setDuration(g.dataset.kind, b.textContent); }));
+$('teFocus').onchange = e => setDuration('focusMin', e.target.value);
+$('teBreak').onchange = e => setDuration('breakMin', e.target.value);
+document.addEventListener('pointerdown', e => { if (!$('tEdit').hidden && !e.target.closest('#tEdit, #tTime')) openTEdit(false); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('tEdit').hidden) { openTEdit(false); $('tTime').focus(); e.stopImmediatePropagation(); e.preventDefault(); }
+  if (e.key === 'Enter' && e.target.closest?.('#tEdit input')) { e.target.dispatchEvent(new Event('change')); openTEdit(false); $('tTime').focus(); e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 
 /* ---------- Aktuelle Aufgabe per Klick bearbeiten ---------- */
 function startEdit() {
@@ -2682,7 +2736,7 @@ if (SYNC_URL) {
   $('syncStart').onclick = () => startSync(newSyncCode());
   $('syncJoin').onsubmit = e => {
     e.preventDefault();
-    const code = normCode($('syncInput').value);
+    const v = $('syncInput').value, code = normCode(v.includes('#sync=') ? v.split('#sync=')[1] : v);   // Code oder ganzer Link
     if (code.length !== 26) { $('syncInput').setAttribute('aria-invalid', 'true'); $('syncInput').focus(); return; }
     $('syncInput').value = ''; $('syncInput').removeAttribute('aria-invalid'); startSync(code);
   };
@@ -2690,6 +2744,10 @@ if (SYNC_URL) {
   $('syncCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(syncLink(sync.code)); } catch {}
     $('syncCopy').textContent = tr('copied'); setTimeout(() => { $('syncCopy').textContent = tr('copyLink'); }, 2000);
+  };
+  $('syncCode').onclick = async () => {   // Code antippen = kopieren (zum Einfügen am anderen Gerät)
+    try { await navigator.clipboard.writeText(fmtCode(sync.code)); } catch {}
+    $('syncCode').textContent = tr('copied'); setTimeout(() => { $('syncCode').textContent = fmtCode(sync.code); }, 1500);
   };
   $('syncNew').onclick = async () => {   // alter Code wird ungültig: Daten dort löschen, neuen Code anlegen
     const old = sync.code;
