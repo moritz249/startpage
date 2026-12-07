@@ -69,13 +69,13 @@
   #task { font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
   #task.empty { color: var(--muted); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(26px, 3.2vw, 38px); }
   /* Während die Fokuszeit läuft, treten Knöpfe und Zahnrad zurück (bei Hover/Tastatur wieder voll da) */
-  #actions, #settingsBtn, #helpBtn { transition: opacity .4s; }
+  #actions, #settingsBtn, #helpBtn, #zenBtn { transition: opacity .4s; }
   #actions > * { transition: opacity .4s; }
-  body.focusing :is(#settingsBtn, #helpBtn), body.focusing #actions > :not(.isStep) { opacity: .28; }
-  body.focusing :is(#settingsBtn, #helpBtn):is(:hover, :focus-visible), body.focusing #actions:is(:hover, :focus-within) > * { opacity: 1; }
+  body.focusing :is(#settingsBtn, #helpBtn, #zenBtn), body.focusing #actions > :not(.isStep) { opacity: .28; }
+  body.focusing :is(#settingsBtn, #helpBtn, #zenBtn):is(:hover, :focus-visible), body.focusing #actions:is(:hover, :focus-within) > * { opacity: 1; }
   /* Ruhige Ansicht: läuft der Fokus und passiert ein paar Sekunden nichts, bleiben nur Aufgabe und Fortschrittslinie */
-  html body.zen :is(#settingsBtn, #helpBtn, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
-  html body.zenBack :is(#settingsBtn, #helpBtn, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { transition: opacity .9s ease !important; }   /* langsam wieder einblenden */
+  html body.zen :is(#settingsBtn, #helpBtn, #zenBtn, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
+  html body.zenBack :is(#settingsBtn, #helpBtn, #zenBtn, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { transition: opacity .9s ease !important; }   /* langsam wieder einblenden */
   body.zen { cursor: none; }
   /* Display leicht abdunkeln, solange die ruhige Ansicht steht */
   body::after { content: ''; position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
@@ -166,12 +166,16 @@
   .tround:hover { box-shadow: inset 0 0 0 1px var(--fg); }
   .tround.ghost { background: none; color: var(--muted); }
   #tInfo { font-size: 13px; color: var(--fg); font-weight: 600; margin-top: 10px; }
-  #settingsBtn { position: fixed; z-index: 5; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
+  /* Oben rechts: ruhige Ansicht an/aus. Unten rechts: Einstellungen, links daneben Hilfe */
+  #zenBtn { position: fixed; z-index: 5; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
+            width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: var(--br); }
+  #zenBtn:hover { color: var(--fg); background: var(--card); }
+  #zenBtn svg { width: 20px; height: 20px; } #zenBtn .zIn, #zenBtn.on .zOut { display: none; } #zenBtn.on .zIn { display: block; }
+  #settingsBtn { position: fixed; z-index: 5; bottom: calc(14px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right));
                  width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: var(--br); }
   #settingsBtn:hover { color: var(--fg); background: var(--card); }
   #settingsBtn svg { width: 22px; height: 22px; }
-  /* Hilfe: wie das Zahnrad, aber unten rechts */
-  #helpBtn { position: fixed; z-index: 5; bottom: calc(14px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right));
+  #helpBtn { position: fixed; z-index: 5; bottom: calc(14px + env(safe-area-inset-bottom)); right: calc(62px + env(safe-area-inset-right));
              width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: var(--br); }
   #helpBtn:hover { color: var(--fg); background: var(--card); }
   #helpBtn svg { width: 22px; height: 22px; }
@@ -363,15 +367,15 @@
   body[data-style=anks] .panel { background: var(--apanel); border-color: var(--apanelb); box-shadow: 0 24px 60px rgba(70,60,100,.22); }
   body[data-style=anks] .overlay { background: var(--ascrim); }
   /* Knöpfe als Tastenkappen */
-  body[data-style=anks] :is(.pill, .round, #done, #next, #settingsBtn, #helpBtn) {
+  body[data-style=anks] :is(.pill, .round, #done, #next, #settingsBtn, #helpBtn, #zenBtn) {
     background: var(--key); color: var(--keyfg); border: 0; box-shadow: var(--keyshadow); transition: transform .06s, box-shadow .06s;
   }
-  body[data-style=anks] :is(.pill, .round, #done, #next, #settingsBtn, #helpBtn):active {
+  body[data-style=anks] :is(.pill, .round, #done, #next, #settingsBtn, #helpBtn, #zenBtn):active {
     transform: translateY(2px); box-shadow: 0 1px 0 var(--ksh);
   }
   body[data-style=anks] :is(#add, #addGo) { background: var(--lime); color: #3b3550; }
   body[data-style=anks] #actions :is(#done, #boardBtn) { background: var(--key); color: var(--keyfg); border-color: transparent; }
-  body[data-style=anks] :is(#settingsBtn, #helpBtn) { background: none; box-shadow: none; color: var(--muted); }
+  body[data-style=anks] :is(#settingsBtn, #helpBtn, #zenBtn) { background: none; box-shadow: none; color: var(--muted); }
   body[data-style=anks] #timer { background: var(--atimer); }
   body[data-style=anks] .tround:not(.ghost) { background: var(--lav); color: #3b3550; box-shadow: var(--keyshadow); }
   body[data-style=anks] .tround:not(.ghost):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ksh); }
@@ -681,8 +685,8 @@
   @media (max-width: 760px) { .statSub { min-height: 0; } .group { overflow: visible; flex: none; } .board { align-content: start; grid-auto-rows: max-content; } .col { min-height: auto; flex: none; } }
   @media (max-width: 600px) { #setOv .phead { top: -20px; margin: -20px -16px 0; padding: 20px 16px 8px; } }
   /* iOS: etwas mehr Luft zu Notch, Home-Leiste und Rand */
-  .ios #settingsBtn { top: calc(22px + env(safe-area-inset-top)); }
-  .ios #helpBtn { bottom: calc(22px + env(safe-area-inset-bottom)); }
+  .ios #zenBtn { top: calc(22px + env(safe-area-inset-top)); }
+  .ios :is(#helpBtn, #settingsBtn) { bottom: calc(22px + env(safe-area-inset-bottom)); }
   @media (max-width: 600px) {
     .ios #stage { padding: calc(80px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom)); }
     .ios .panel { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
@@ -749,7 +753,7 @@
   html body[data-style=raster] #actions :is(#add, #boardBtn):not(.isStep) { background: transparent !important; border: 1px solid var(--line) !important; color: var(--fg) !important; }
   html body[data-style=raster] #actions :is(#add, #boardBtn):not(.isStep):hover { border-color: var(--fg) !important; }
   /* „Danach“: die nächste Aufgabe klein unten rechts, links neben der Hilfe */
-  #upNext:not([hidden]) { display: block; position: fixed; z-index: 5; right: calc(72px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom));
+  #upNext:not([hidden]) { display: block; position: fixed; z-index: 5; right: calc(120px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom));
     max-width: min(320px, 50vw); text-align: right; font-size: 13px; line-height: 1.45; color: var(--fg); transition: opacity .4s; }
   #upNext small { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--muted) 80%, var(--fg)); }   /* etwas kräftiger als --muted: 11px brauchen mehr Kontrast */
   #upNext span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -791,7 +795,7 @@
       linear-gradient(var(--sy), var(--sy)) 100% 100% / var(--sl) 20% no-repeat; }
   body[data-style=stijl] #stage { padding-left: calc(var(--sl) + 32px); padding-right: calc(var(--sl) + 32px); }
   body[data-style=stijl] #task { letter-spacing: -.04em; }
-  body[data-style=stijl] #upNext { right: max(calc(72px + env(safe-area-inset-right)), calc(var(--sl) + var(--sw) + 20px)); }
+  body[data-style=stijl] #upNext { right: max(calc(120px + env(safe-area-inset-right)), calc(var(--sl) + var(--sw) + 20px)); }
   body[data-style=stijl] #timer { background: none; padding: 0; }
   body[data-style=stijl] #tBar { height: 6px; border-radius: 0; background: var(--sk); }
   body[data-style=stijl] #tBar span { background: var(--sy); }
@@ -863,17 +867,18 @@
     body[data-theme=glutHell] #actionsHome { background: color-mix(in srgb, #f0a27c 75%, transparent); }
     html body #current #actions { zoom: 1; display: flex; flex-wrap: nowrap; gap: 4px; width: 100%; max-width: 520px; margin: 0 auto; }
     html body #current #actions .brk { display: none !important; }
-    html body #current #actions > :is(#done, #next, #add, #boardBtn, #helpBtn) { position: static; flex: 1 1 0; min-width: 0; width: auto; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    html body #current #actions > :is(#done, #next, #add, #boardBtn, #helpBtn, #settingsBtn) { position: static; flex: 1 1 0; min-width: 0; width: auto; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       padding: 4px 2px !important; margin: 0; border: 0 !important; border-radius: var(--br) !important; box-shadow: none !important; background: transparent !important; color: color-mix(in srgb, var(--muted) 45%, var(--fg)) !important;
       font: 500 11px/1.1 system-ui, -apple-system, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; overflow: hidden; transform: none; }
-    html body #current #actions > :is(#done, #next, #add, #boardBtn, #helpBtn) > span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    html body #current #actions > :is(#done, #next, #add, #boardBtn, #helpBtn, #settingsBtn) > span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     html body #current #actions > :is(#done, #next, #add, #boardBtn).isStep { background: var(--step) !important; color: var(--step-fg) !important; font-weight: 700 !important; }
-    html body #current #actions > :is(#done, #next, #add, #boardBtn, #helpBtn) svg { width: 22px; height: 22px; flex: none; display: block; }
+    html body #current #actions > :is(#done, #next, #add, #boardBtn, #helpBtn, #settingsBtn) svg { width: 22px; height: 22px; flex: none; display: block; }
     html body #current #actions > :is(#done, #next, #boardBtn)::before { content: ""; display: block; flex: none; width: 22px; height: 22px; background: currentColor; font-size: 0; }
     html body #current #actions > #done::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
     html body #current #actions > #next::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
     html body #current #actions > #boardBtn::before { width: 19px; height: 19px; margin: 1.5px; }
-    html body #current #actions > #helpBtn .tbl { display: block; }
+    html body #current #actions > :is(#helpBtn, #settingsBtn, #add) .tbl { display: block; }
+    html body #current #actions > #add > span[data-t=newTask] { display: none; }   /* fünf Felder: kurze Beschriftung */
     /* Kiosk behält seine Emojis, „Formen“ seine Formen */
     html body:is([data-style=kiosk], .shapes) #current #actions > :is(#done, #add, #boardBtn)::before { display: block; width: auto; height: 22px; background: none; -webkit-mask: none; mask: none; font-size: 19px; line-height: 22px; }
     html body:is([data-style=kiosk], .shapes) #current #actions > #add svg { display: none; }
@@ -896,7 +901,7 @@
     #addOv #addSugg { order: -1; margin: 0 0 8px; }
     .overlay.open > .panel { animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1); }
     /* iOS schiebt die Seite beim Einblenden der Tastatur hoch – ausgleichen, damit die Aufgabe dahinter stehen bleibt (wie beim Board) */
-    body:has(#addOv.open) :is(#stage, #upNext, #settingsBtn) { transform: translateY(var(--vvTop, 0px)); }
+    body:has(#addOv.open) :is(#stage, #upNext, #zenBtn) { transform: translateY(var(--vvTop, 0px)); }
     #addOv .panel > .phead { order: -2; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
@@ -905,9 +910,12 @@
 <body>
 
 
-  <!-- Einstellungen: immer oben rechts -->
+  <!-- Ruhige Ansicht an/aus: oben rechts (nur in der Fokuszeit) -->
+  <button type="button" id="zenBtn" hidden><svg class="zOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="zIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+
+  <!-- Einstellungen: unten rechts (Handy: in der Symbolleiste) -->
   <button id="settingsBtn" data-t-title="settings" data-t-aria="settings">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tbl" data-t="setShort">Optionen</span>
       </button>
 
   <!-- Hilfe: immer unten rechts -->
@@ -931,9 +939,6 @@
         <button type="button" class="tround ghost" id="tSkip" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l8 6-8 6z"/><path d="M18 6v12"/></svg>
         </button>
-        <button type="button" class="tround ghost" id="tZen" data-t-title="zenTitle" data-t-aria="zenTitle" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-        </button>
         <button type="button" class="tround ghost" id="tReset" data-t-title="reset" data-t-aria="resetTimer" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
         </button>
@@ -954,7 +959,7 @@
     <div id="actionsHome"><div id="actions">
       <button id="done" hidden data-t-title="doneTitle"><span data-t="doneBtn">Erledigt</span></button><button id="next" class="ghost" hidden data-t-title="nextTitle">Nächste Aufgabe →</button><span class="brk" aria-hidden="true"></span>
       <button class="pill" id="add" data-t-title="newTaskTitle" data-t-aria="newTask">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="newTask">Neue Aufgabe</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="newTask">Neue Aufgabe</span><span class="tbl" data-t="newShort">Neu</span>
       </button>
       <button class="pill" id="boardBtn" data-t-title="boardTitle"><span data-t="board">Board</span></button>
     </div></div>
@@ -1185,8 +1190,8 @@ const I18N = {
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nTheme, Größen und Timer bleiben pro Gerät.',
     font: 'Schriftart', taskSize: 'Größe der Aufgabe', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
-    timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Im Fokus bleiben nach ein paar Sekunden ohne Eingabe nur Aufgabe und Fortschrittslinie; tippen oder die Maus bewegen holt alles zurück. Sofort geht es mit dem Knopf mit den vier Ecken im Timer oder der Taste F.',
-    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', zenTitle: 'Ruhige Ansicht: nur die Aufgabe (F)', awakeLbl: 'Display anlassen, solange der Timer läuft',
+    timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Im Fokus bleiben nach ein paar Sekunden ohne Eingabe nur Aufgabe und Fortschrittslinie; tippen oder die Maus bewegen holt alles zurück. Der Knopf mit den vier Ecken oben rechts (oder F) schaltet sie sofort ein oder für diese Fokuszeit aus.',
+    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', zenOn: 'Ruhige Ansicht: nur die Aufgabe (F)', zenOff: 'Ruhige Ansicht beenden (F)', awakeLbl: 'Display anlassen, solange der Timer läuft',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
@@ -1201,7 +1206,7 @@ const I18N = {
     tour1: 'Hier legst du Aufgaben an. Oder tipp einfach los, die erste wird sofort dein Fokus.', tour1m: 'Hier legst du Aufgaben an. Die erste wird sofort dein Fokus.',
     tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Mit der Taste B öffnest du es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann.',
     tour3: (f, b) => `Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Klick auf die Zeit, um sie zu ändern.`, tour3m: (f, b) => `Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Tipp auf die Zeit, um sie zu ändern.`,
-    nextShort: 'Weiter', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
+    nextShort: 'Weiter', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
     welcomePts: ['Schreib auf, was ansteht.', 'Nimm dir eine Aufgabe nach der anderen vor.', 'Der Timer hilft dir, dranzubleiben.', 'Ohne Konto, funktioniert offline.'],
     tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen',
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
@@ -1255,8 +1260,8 @@ const I18N = {
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nTheme, sizes and timer stay per device.',
     font: 'Font', taskSize: 'Task size', timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
-    timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). During focus, after a few seconds without input only the task and the progress line remain; tap or move the mouse to bring everything back. To go there right away, use the four-corner button in the timer or press F.',
-    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up', zenTitle: 'Calm view: only the task (F)', awakeLbl: 'Keep the screen on while the timer runs',
+    timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). During focus, after a few seconds without input only the task and the progress line remain; tap or move the mouse to bring everything back. The four-corner button at the top right (or F) turns it on right away, or off for this focus session.',
+    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up', zenOn: 'Calm view: only the task (F)', zenOff: 'Leave calm view (F)', awakeLbl: 'Keep the screen on while the timer runs',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
@@ -1271,7 +1276,7 @@ const I18N = {
     tour1: 'Add tasks here. Or just start typing, the first one becomes your focus right away.', tour1m: 'Add tasks here. The first one becomes your focus right away.',
     tour2: 'The board shows all your tasks: Now, Next and Someday. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday.',
     tour3: (f, b) => `The timer gives you ${f} minutes of focus, then a ${b}-minute break. Click the time to change it.`, tour3m: (f, b) => `The timer gives you ${f} minutes of focus, then a ${b}-minute break. Tap the time to change it.`,
-    nextShort: 'Continue', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
+    nextShort: 'Continue', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
     welcomePts: ['Write down what needs doing.', 'Take on one task after another.', 'The timer helps you stay on it.', 'No account, works offline.'],
     tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
@@ -2020,8 +2025,11 @@ function renderTimer() {
   if (!$('tBar').hidden) $('tBar').firstChild.style.transform = `scaleX(${1 - remaining() / phaseMs()})`;
   const foc = !!(show && T().running && T().mode === 'focus');
   document.body.classList.toggle('focusing', foc);
-  if (!foc) { clearTimeout(zenTimer); zenTimer = null; document.body.classList.remove('zen'); }
-  else if (!zenTimer && !document.body.classList.contains('zen')) zenWake();
+  if (!foc) { clearTimeout(zenTimer); zenTimer = null; zenOff = false; document.body.classList.remove('zen'); }
+  else if (!zenTimer && !zenOff && !document.body.classList.contains('zen')) zenWake();
+  $('zenBtn').hidden = !(show && T().mode === 'focus');
+  const zOn = foc && !zenOff, zl = tr(zOn ? 'zenOff' : 'zenOn');
+  $('zenBtn').classList.toggle('on', zOn); $('zenBtn').title = zl; $('zenBtn').setAttribute('aria-label', zl);
   syncWake(show && T().running);
   document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : tr('breakTitle')}` : 'Mono';
   if (!show) return;
@@ -2034,7 +2042,6 @@ function renderTimer() {
   $('tStart').title = label; $('tStart').setAttribute('aria-label', label);
   $('tStart').innerHTML = T().running ? ICON_PAUSE : ICON_PLAY;
   $('tReset').hidden = fresh && focus;
-  $('tZen').hidden = !focus;                 // ruhige Ansicht sofort (startet den Fokus, wenn nötig)
   $('tSkip').hidden = !T().running;          // nur während er läuft: Phase überspringen
   const skip = focus ? tr('skipFocus') : tr('skipBreak');
   $('tSkip').title = skip; $('tSkip').setAttribute('aria-label', skip);
@@ -2045,7 +2052,12 @@ const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
 $('tStart').onclick = () => T().running ? holdTimer() : startTimer();
 $('tReset').onclick = () => { resetTimer(); renderTimer(); };
-$('tZen').onclick = () => { if (!T().running) $('tStart').click(); $('tZen').blur(); setTimeout(zenGo, 60); };
+// Knopf oben rechts: ruhige Ansicht ein (startet den Fokus, wenn nötig) bzw. für diese Fokuszeit aus
+$('zenBtn').onclick = () => {
+  if (document.body.classList.contains('focusing') && !zenOff) { zenOff = true; zenWake(); }
+  else { zenOff = false; if (!T().running) $('tStart').click(); setTimeout(zenGo, 60); }
+  $('zenBtn').blur(); renderTimer();
+};
 // Überspringen: sofort in die nächste Phase, die gleich weiterläuft (ohne Ton)
 $('tSkip').onclick = () => {
   creditFocus();
@@ -2095,16 +2107,17 @@ $('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout
 $('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i im Label: nicht den Schalter umlegen
 $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
 /* ---------- Ruhige Ansicht: nach ZEN_MS ohne Eingabe blendet der Fokus alles außer Aufgabe und Fortschritt aus ---------- */
-var zenTimer = null, zenSwallow = false;   // var: renderTimer kann schon vorher laufen
+var zenTimer = null, zenSwallow = false, zenOff = false;   // zenOff: für diese Fokuszeit ausgeschaltet   // var: renderTimer kann schon vorher laufen
 const ZEN_MS = 4000;
 var zenX = null, zenY = null, zenBackT = null;
 function zenWake() {
   if (document.body.classList.contains('zen')) { document.body.classList.add('zenBack'); clearTimeout(zenBackT); zenBackT = setTimeout(() => document.body.classList.remove('zenBack'), 1000); }
   document.body.classList.remove('zen'); clearTimeout(zenTimer); zenTimer = null;
-  if (document.body.classList.contains('focusing')) zenTimer = setTimeout(zenGo, ZEN_MS);
+  if (document.body.classList.contains('focusing') && !zenOff) zenTimer = setTimeout(zenGo, ZEN_MS);
 }
 function zenGo() {
   zenTimer = null;
+  if (zenOff) return;
   const busy = document.querySelector('.overlay.open') || editing || menuFor || !$('tEdit').hidden || document.activeElement?.closest?.('#notes, #tEdit');
   if (!document.body.classList.contains('focusing') || busy) { zenWake(); return; }
   document.body.classList.add('zen');
@@ -2680,7 +2693,7 @@ document.addEventListener('keydown', e => {
       return;
     }
     if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openBoard(); return; }
-    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !$('tZen').hidden && !$('timerWrap').hidden) { e.preventDefault(); $('tZen').click(); return; }
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !$('zenBtn').hidden) { e.preventDefault(); $('zenBtn').click(); return; }
   }
   if ($('boardOv').classList.contains('open') && !$('addOv').classList.contains('open') && !$('histOv').classList.contains('open') && boardKey(e)) { e.preventDefault(); return; }
   // Leertaste: Timer starten / anhalten (nur wenn nichts anderes den Fokus hat)
@@ -2803,11 +2816,11 @@ if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) 
 /* ---------- Schmal (iPhone): Symbolleiste unten mit Erledigt · Neue Aufgabe · Board · Hilfe ---------- */
 
 function placeBar() {
-  if (barMQ.matches) $('actions').appendChild($('helpBtn')); else document.body.insertBefore($('helpBtn'), document.body.firstChild);
+  if (barMQ.matches) $('actions').append($('helpBtn'), $('settingsBtn')); else document.body.prepend($('settingsBtn'), $('helpBtn'));
   render();
 }
 barMQ.addEventListener('change', placeBar);
-if (barMQ.matches) $('actions').appendChild($('helpBtn'));
+if (barMQ.matches) $('actions').append($('helpBtn'), $('settingsBtn'));
 // Tastatur auf dem Handy: sichtbare Höhe merken, damit das Eingabefeld direkt darüber sitzt
 const vv = window.visualViewport;
 function fitVV() { if (!vv) return; const r = document.documentElement.style; r.setProperty('--vvH', vv.height + 'px'); r.setProperty('--vvTop', vv.offsetTop + 'px'); }

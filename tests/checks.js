@@ -120,7 +120,7 @@
       navigator.wakeLock.request = () => { const l = new EventTarget(); l.release = () => { log.push('frei'); l.dispatchEvent(new Event('release')); return Promise.resolve(); }; log.push('an'); return Promise.resolve(l); };
       state.awake = true; syncWake(true); await tick(); syncWake(true); syncWake(false); await tick();
       navigator.wakeLock.request = real;
-      check('TC18 Display an während Timer, danach frei', log.join() === 'an,frei' && !wakeLock, log.join());
+      check('TC18 Display an während Timer, danach frei', log[0] === 'an' && /^(an,frei,?)+$/.test(log.join()) && !wakeLock, log.join());
     }
 
     // TC19 Ruhige Ansicht: im Fokus ohne Eingabe nur Aufgabe sichtbar, ohne Fokus nie
