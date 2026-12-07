@@ -263,6 +263,14 @@
   .rowi .t { flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; padding: 6px 0; }
   .rowi .dur { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .rowi .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  /* Abhak-Kreis vorne in jeder Zeile */
+  .rowi .chk { flex: none; width: 22px; height: 22px; margin-left: 2px; border-radius: 50%; display: grid; place-items: center; border: 1.6px solid var(--muted); color: transparent; background: none; cursor: pointer; transition: color .12s, background .12s, border-color .12s; }
+  .rowi .chk svg { width: 14px; height: 14px; }
+  .rowi .chk:hover, .rowi .chk:focus-visible { border-color: var(--fg); color: var(--muted); }
+  .rowi.checked .chk { background: var(--step); border-color: var(--step); color: var(--step-fg); }
+  .rowi.checked .t { text-decoration: line-through; color: var(--muted); }
+  .rowi.checked { transition: opacity .2s .06s; opacity: .45; }
+  @media (pointer: coarse) { .rowi .chk { width: 26px; height: 26px; } .rowi .chk::after { content: ""; position: absolute; inset: -10px; } .rowi .chk { position: relative; } }
   /* ⋯ = Aktionen (wie in iOS/macOS): einziger Knopf pro Zeile */
   .more { width: 36px; height: 36px; flex: none; border-radius: var(--brs); display: grid; place-items: center; color: var(--muted); }
   .more:hover, .more[aria-expanded=true] { color: var(--fg); background: var(--tint2); }
@@ -564,6 +572,8 @@
            background: var(--fg); color: var(--bg); font-size: 14px; z-index: 30; transition: opacity .2s, transform .2s, visibility 0s .2s; visibility: hidden; max-width: calc(100vw - 32px); }
   #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; visibility: visible; transition: opacity .2s, transform .2s; }
   #toastMsg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #toast.long { width: min(420px, calc(100vw - 32px)); box-sizing: border-box; }
+  #toast.long #toastMsg { white-space: normal; line-height: 1.35; flex: 1; }
   #undoBtn { padding: 6px 14px; border-radius: var(--brs); background: var(--bg); color: var(--fg); font-weight: 600; flex: none; }
   .group > :last-child { border-bottom: 0; }
   .dropline { height: 2px; margin-right: 12px; background: var(--fg); border-radius: 2px; }
@@ -1076,7 +1086,7 @@ const I18N = {
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben mitnehmen', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'Scanne den Code mit der Kamera des anderen Geräts oder schick dir den Link. Dort werden die Aufgaben übernommen (mit Rückgängig). Einmalig, ohne Konto und ohne Server – die Aufgaben stehen nur im Link.',
     moveScan: 'Mit der Kamera des anderen Geräts scannen.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben – nimm „Link senden“.',
-    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', detAdd: '+ Detail', detMore: n => `+${n} weitere`, detLbl: 'Detail', detDel: 'Detail löschen', detCount: (a, b) => `${a} von ${b} Details erledigt`, copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', detAdd: '+ Detail', detMore: n => `+${n} weitere`, detLbl: 'Detail', detDel: 'Detail löschen', detCount: (a, b) => `${a} von ${b} Details erledigt`, copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { papier: 'Papier', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Glut', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -1103,7 +1113,7 @@ const I18N = {
     subLater: 'Unwichtiges und alles, was warten kann. Bleibt eingeklappt, bis du es brauchst.', emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     task1: 'Aufgabe', tasksN: 'Aufgaben',
     kDone: 'erledigen', kFocus: 'Fokus', kArrow: '⇧ + ↑↓', kMove: 'verschieben', kColor: 'Farbe', kMenu: 'Menü', kDel: 'Entf', kDelete: 'löschen',
-    focusTag: 'FOKUS', focusTagTitle: 'Steht auf der Startseite', actions: 'Aktionen', actionsFor: x => `Aktionen für ${q(x)}`,
+    focusTag: 'FOKUS', focusTagTitle: 'Steht auf der Startseite', actions: 'Aktionen', actionsFor: x => `Aktionen für ${q(x)}`, doneFor: x => `${q(x)} erledigen`, chkTitle: 'Erledigt',
     mDone: '✓ Erledigt', mSetFocus: 'Als Fokus setzen', mMoveTo: c => `Nach ${c} verschieben`, mColor: 'Farbe', mColorAria: c => `Farbe: ${c}`, mNoColor: 'Keine Farbe', mDelete: 'Löschen',
     deleted: x => `${q(x)} gelöscht`, full: '„Jetzt“ ist voll – erst eine erledigen oder verschieben.',
     help: 'Hilfe', foldShow: 'Aufklappen', foldHide: 'Einklappen', touchTip: 'Aufgabe kurz gedrückt halten und ziehen, um sie zu verschieben.\n⋯ zeigt alle Aktionen: Erledigt, Verschieben, Farbe, Löschen.',
@@ -1144,7 +1154,7 @@ const I18N = {
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Take your tasks along', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Scan the code with the other device’s camera or send yourself the link. Your tasks are taken over there (with undo). One-time, no account and no server – the tasks live only in the link.',
     moveScan: 'Scan with the other device’s camera.', moveTooBig: 'Too many tasks for a QR code – use “Send link”.',
-    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', detAdd: '+ Detail', detMore: n => `+${n} more`, detLbl: 'Detail', detDel: 'Delete detail', detCount: (a, b) => `${a} of ${b} details done`, copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', detAdd: '+ Detail', detMore: n => `+${n} more`, detLbl: 'Detail', detDel: 'Delete detail', detCount: (a, b) => `${a} of ${b} details done`, copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { papier: 'Paper', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', atelier: 'Atelier', glut: 'Ember', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -1171,7 +1181,7 @@ const I18N = {
     subLater: 'Unimportant things and anything that can wait. Stays folded away until you need it.', emptyLater: 'Empty – drag tasks here that can wait.',
     task1: 'task', tasksN: 'tasks',
     kDone: 'done', kFocus: 'focus', kArrow: '⇧ + ↑↓', kMove: 'move', kColor: 'color', kMenu: 'menu', kDel: 'Del', kDelete: 'delete',
-    focusTag: 'FOCUS', focusTagTitle: 'Shown on the start page', actions: 'Actions', actionsFor: x => `Actions for ${q(x)}`,
+    focusTag: 'FOCUS', focusTagTitle: 'Shown on the start page', actions: 'Actions', actionsFor: x => `Actions for ${q(x)}`, doneFor: x => `Mark ${q(x)} as done`, chkTitle: 'Done',
     mDone: '✓ Done', mSetFocus: 'Set as focus', mMoveTo: c => `Move to ${c}`, mColor: 'Color', mColorAria: c => `Color: ${c}`, mNoColor: 'No color', mDelete: 'Delete',
     deleted: x => `${q(x)} deleted`, full: '“Now” is full – finish or move one first.',
     help: 'Help', foldShow: 'Show', foldHide: 'Hide', touchTip: 'Press and hold a task, then drag to move it.\n⋯ shows all actions: done, move, color, delete.',
@@ -1594,9 +1604,16 @@ function finishTask() {
 }
 
 /* ---------- Rückgängig: vor jeder Lösch-/Erledigt-Aktion Stand merken ---------- */
-let undoSnap = null, toastTimer = null;
+let undoSnap = null, toastTimer = null, toastAct = null;
+function toastWith(msg, label, fn, ms) {   // Hinweis mit eigenem Knopf statt „Rückgängig“
+  undoSnap = null; toastAct = fn; $("toast").classList.add("long");
+  $('toastMsg').textContent = msg; $('undoBtn').textContent = label; $('undoBtn').hidden = false;
+  $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
+}
 function undoable(msg) {
   undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent, details: state.details });
+  toastAct = null; $('undoBtn').textContent = tr('undo');
+  $("toast").classList.remove("long");
   $('toastMsg').textContent = msg; $('undoBtn').hidden = false;
   $('toast').classList.add('show');
   clearTimeout(toastTimer);
@@ -1631,6 +1648,7 @@ addEventListener('keydown', e => {
 }, true);
 function hideToast() { $('toast').classList.remove('show'); undoSnap = null; }
 $('undoBtn').onclick = () => {
+  if (toastAct) { toastAct(); return; }
   if (!undoSnap) return;
   stopPause();
   Object.assign(state, JSON.parse(undoSnap)); save();
@@ -2067,7 +2085,7 @@ function renderSelKeys() {
   dismissBoardTip();   // wer auswählt, hat es verstanden
   const k = (key, what) => `<kbd>${key}</kbd>${what}`;
   box.innerHTML = [
-    sel.col === 'now' && k('E', tr('kDone')),
+    k('E', tr('kDone')),
     sel.col === 'now' && sel.i > 0 && k('F', tr('kFocus')),
     k(tr('kArrow'), tr('kMove')), k('1–6', tr('kColor')), k('Enter', tr('kMenu')), k(tr('kDel'), tr('kDelete'))
   ].filter(Boolean).join(' · ');
@@ -2100,6 +2118,16 @@ function renderCol(col) {
     const row = document.createElement('div');
     row.className = 'rowi' + (sel && sel.col === col && sel.i === i ? ' sel' : '');
     row.dataset.col = col; row.dataset.i = i;
+    // Kreis vorne: ein Klick erledigt die Aufgabe (kurz abgehakt zeigen, dann weg – Rückgängig im Hinweis)
+    const chk = document.createElement('button'); chk.type = 'button'; chk.className = 'chk';
+    chk.title = tr('chkTitle'); chk.setAttribute('aria-label', tr('doneFor', text));
+    chk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.5 3.5 7.5-8"/></svg>';
+    chk.onclick = e => {
+      e.stopPropagation(); if (row.classList.contains('checked')) return;
+      row.classList.add('checked');
+      setTimeout(() => { const at = state[col].indexOf(text); if (at >= 0) completeIn(col, at); }, 260);
+    };
+    row.appendChild(chk);
     const color = TASK_COLORS[state.colors[text]];
     if (color) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
     const span = document.createElement('span'); span.className = 't'; span.textContent = text;
@@ -2146,7 +2174,7 @@ function openMenu(col, i, anchor, x, y) {
     m.appendChild(b);
   };
   const isFocus = col === 'now' && i === 0 && !state.doneText;
-  if (col === 'now') item(tr('mDone'), touch ? '' : 'E', () => completeAt(i));
+  item(tr('mDone'), touch ? '' : 'E', () => completeIn(col, i));
   if (col === 'now' && !isFocus) item(tr('mSetFocus'), touch ? '' : 'F', () => setFocus(i));
   if (col === 'now') m.appendChild(document.createElement('hr'));
   COLS.filter(c => c !== col).forEach(c => item(tr('mMoveTo', COL[c].name), '', () => moveTo(col, i, c)));
@@ -2215,6 +2243,12 @@ function completeAt(i) {
   if (i === 0 && !state.doneText) { finishTask(); return; }   // Fokus erledigt → Startseite hält inne
   undoable(tr('toastDone', state.now[i]));
   logDone(state.now[i]); state.now.splice(i, 1); save(); render();
+}
+// Erledigen aus jedem Abschnitt des Boards (Kreis vorne, Taste E, Menü)
+function completeIn(col, i) {
+  if (col === 'now') return completeAt(i);
+  undoable(tr('toastDone', state[col][i]));
+  logDone(state[col][i]); state[col].splice(i, 1); save(); render();
 }
 function setFocus(i) {
   const [t] = state.now.splice(i, 1);
@@ -2367,7 +2401,7 @@ function boardKey(e) {
     }
     return true;
   }
-  if ((k === 'e' || k === 'E') && col === 'now') { completeAt(i); renderBoard(); return true; }
+  if (k === 'e' || k === 'E') { completeIn(col, i); renderBoard(); return true; }
   if ((k === 'f' || k === 'F') && col === 'now') { setFocus(i); sel = { col, i: 0 }; renderBoard(); return true; }
   if (k === 'Delete' || k === 'Backspace') { deleteAt(col, i); return true; }
   if (/^[0-6]$/.test(k)) { setColor(list[i], k === '0' ? null : COLOR_KEYS[+k - 1]); return true; }
@@ -2844,6 +2878,12 @@ if (SYNC_URL) {
     history.replaceState(null, '', location.pathname + location.search);
     const code = normCode(m[1]);
     if (code.length === 26 && code !== sync?.code) startSync(code);
+    // iPhone: QR-Codes öffnen immer Safari, nie die App vom Home-Bildschirm → Code zum Einfügen dort anbieten
+    if (code.length === 26 && document.documentElement.classList.contains('ios') && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches)
+      setTimeout(() => toastWith(tr('syncSafari'), tr('copyCode'), async () => {
+        try { await navigator.clipboard.writeText(fmtCode(code)); } catch {}
+        $('toastMsg').textContent = tr('copied'); $('undoBtn').hidden = true; clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 2500);
+      }, 20000), 800);
   };
   addEventListener('hashchange', fromHash);
   $('syncStart').onclick = () => startSync(newSyncCode());
