@@ -1,6 +1,6 @@
 // Offline-Cache und Updates (wie bei smkfree): erst Netz, ohne Netz die zuletzt geladene Version.
 // Bei JEDER Änderung an ausgelieferten Dateien VERSION hochzählen – daran erkennt die App das Update.
-const VERSION = 34;
+const VERSION = 36;
 const CACHE = 'jetzt-v' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'og.png',
   'fonts/fraunces.woff2', 'fonts/instrument-serif.woff2', 'fonts/instrument-serif-italic.woff2', 'fonts/space-grotesk.woff2',
