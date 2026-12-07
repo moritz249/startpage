@@ -18,6 +18,7 @@ Was sie aktuell kann:
 - Display bleibt an, solange der Timer läuft (Screen Wake Lock: syncWake() aus renderTimer, beim Zurückkehren in die App neu gesetzt; iPhone ab iOS 18.4 auch als Home-Bildschirm-App). Schalter Einstellungen → Timer „Display anlassen, solange der Timer läuft“ (state.awake, Standard an; ausgeblendet, wo der Browser es nicht kann), Hinweis im i-Text des Timers. Test TC18 (Version 52)
 - Ruhige Ansicht: läuft der Fokus-Timer und kommt 4 s lang keine Eingabe (ZEN_MS), bekommt body die Klasse zen – Zahnrad, Hilfe, Timer, Knöpfe/Symbolleiste, Danach, Label und Notiz blenden aus (opacity 0, nicht klickbar), nur Aufgabe und Fortschrittslinie bleiben. Maus bewegen, Tippen, Taste oder Scrollen holt alles zurück; der Tipp zum Aufwecken löst selbst nichts aus (zenSwallow). Nicht während Fenster, Bearbeiten, Menü, Dauer-Feld oder Notiz offen sind. Kein Schalter; erwähnt im i-Text des Timers. Test TC19 (Version 53)
 - Ruhige Ansicht, Feinschliff (Version 54): Display wird dabei leicht abgedunkelt (body::after, Schwarz 25 %), Ausblenden 1,6 s, Wiedereinblenden 0,9 s (Klasse zenBack), Mauszittern unter 12 px weckt nicht. Knopf mit vier Ecken im Timer (#tZen, nur in der Fokusphase) bzw. Taste F schaltet sofort in die ruhige Ansicht und startet den Fokus, falls er nicht läuft
+- Fenster erscheinen einheitlich (Version 55): am Desktop sanft einblenden (panelIn), auf dem Handy gleiten alle Fenster von unten herein (sheetUp), Hintergrund blendet ein (scrimIn); Startbildschirm ohne. Bei Neue Aufgabe gleicht translateY(--vvTop) auf #stage, #upNext, #settingsBtn das Hochschieben durch die iOS-Tastatur aus, damit die Aufgabe dahinter stehen bleibt wie beim Board
 - Offen: Name „Mono“ überdenken (Vorschläge im Chat); Einstellungen insgesamt überarbeiten (Backlog)
 
 **Startseite**
@@ -283,7 +284,13 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
 
   /* panels */
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-  .overlay.open { display: flex; }
+  .overlay.open { display: flex; animation: scrimIn .25s ease; }
+  /* Alle Fenster erscheinen gleich: am Desktop sanft, auf dem Handy gleiten sie von unten herein */
+  .overlay.open > .panel { animation: panelIn .22s ease; }
+  @keyframes scrimIn { from { background-color: transparent; } }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes sheetUp { from { transform: translateY(100%); } }
+  #welcome.open, #welcome.open > .panel { animation: none; }
   .panel { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 480px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); max-height: 88vh; display: flex; flex-direction: column; }
   @media (min-width: 900px) { #setOv .panel { max-width: 640px; } }
   #setOv .panel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
@@ -984,6 +991,9 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
     #addOv .panel { border-radius: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
     .ios #addOv .panel { padding-bottom: 16px; }
     #addOv #addSugg { order: -1; margin: 0 0 8px; }
+    .overlay.open > .panel { animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1); }
+    /* iOS schiebt die Seite beim Einblenden der Tastatur hoch – ausgleichen, damit die Aufgabe dahinter stehen bleibt (wie beim Board) */
+    body:has(#addOv.open) :is(#stage, #upNext, #settingsBtn) { transform: translateY(var(--vvTop, 0px)); }
     #addOv .panel > .phead { order: -2; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }

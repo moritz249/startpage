@@ -187,7 +187,13 @@
 
   /* panels */
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-  .overlay.open { display: flex; }
+  .overlay.open { display: flex; animation: scrimIn .25s ease; }
+  /* Alle Fenster erscheinen gleich: am Desktop sanft, auf dem Handy gleiten sie von unten herein */
+  .overlay.open > .panel { animation: panelIn .22s ease; }
+  @keyframes scrimIn { from { background-color: transparent; } }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes sheetUp { from { transform: translateY(100%); } }
+  #welcome.open, #welcome.open > .panel { animation: none; }
   .panel { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 480px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); max-height: 88vh; display: flex; flex-direction: column; }
   @media (min-width: 900px) { #setOv .panel { max-width: 640px; } }
   #setOv .panel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
@@ -888,6 +894,9 @@
     #addOv .panel { border-radius: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
     .ios #addOv .panel { padding-bottom: 16px; }
     #addOv #addSugg { order: -1; margin: 0 0 8px; }
+    .overlay.open > .panel { animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1); }
+    /* iOS schiebt die Seite beim Einblenden der Tastatur hoch – ausgleichen, damit die Aufgabe dahinter stehen bleibt (wie beim Board) */
+    body:has(#addOv.open) :is(#stage, #upNext, #settingsBtn) { transform: translateY(var(--vvTop, 0px)); }
     #addOv .panel > .phead { order: -2; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
