@@ -50,6 +50,12 @@
       const wa = getComputedStyle($('add')).fontWeight, wb = getComputedStyle($('boardBtn')).fontWeight;
       check(`TC2 Neue Aufgabe und Board gleich stark – ${key}`, $('add').classList.contains('isStep') || wa === wb, `${wa} / ${wb}`);
       check(`TC3 genau ein nächster Schritt – ${key}`, document.querySelectorAll('#stage .isStep').length === 1, String(document.querySelectorAll('#stage .isStep').length));
+      // TC20 Schmal (iPhone): Tabs unten und Aa-Knopf gut lesbar
+      for (const sel of ['#tabStart', '#tabBoard', '#tabOpt', '#sizeBtn']) {
+        const el = $(sel.slice(1)); if (!el?.offsetParent) continue;
+        const r = contrast(el, base);
+        check(`TC20 Kontrast ${sel} – ${key}`, r >= 4.5, r.toFixed(1));
+      }
     }
 
     // TC15 Jedes Theme hat eine helle und eine dunkle Fassung
