@@ -80,6 +80,20 @@
   /* Display leicht abdunkeln, solange die ruhige Ansicht steht */
   body::after { content: ''; position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
   body.zen::after { opacity: .25; transition: opacity 2.4s ease; }
+  /* Android-App: Fokus sperrt das Handy – schwarz und gedimmt, nur Aufgabe, Balken und Minuten; neue Aufgaben gehen, sonst nichts */
+  #lockAskB { margin: 4px 0 18px; line-height: 1.45; }
+  .lockBtns { display: flex; gap: 10px; justify-content: flex-end; }
+  #lockAsk #lockGo { background: var(--fg) !important; color: var(--bg) !important; border: 1px solid var(--fg) !important; font-weight: 600; }   /* in jedem Theme lesbar */
+  #lockV { display: none; }
+  body.locked #lockV { display: flex; position: fixed; inset: 0; z-index: 9; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+                       padding: 24px; background: #000; color: #8c8c8c; text-align: center; user-select: none; }
+  #lockT { max-width: 88vw; font-size: calc(28px * var(--ts, 1)); line-height: 1.3; overflow-wrap: anywhere; }
+  #lockBar { width: min(70vw, 360px); height: 3px; border-radius: 2px; background: #1a1a1a; overflow: hidden; }
+  #lockBar i { display: block; height: 100%; width: 0; background: #5a5a5a; transition: width 1s linear; }
+  #lockM { font-size: 16px; color: #5f5f5f; font-variant-numeric: tabular-nums; }
+  #lockAdd { position: absolute; bottom: calc(32px + env(safe-area-inset-bottom)); padding: 10px 18px; border: 1px solid #262626; border-radius: 999px;
+             background: none; color: #5f5f5f; font: inherit; font-size: 15px; }
+  body.locked::after, body.locked .overlay:not(#addOv), body.locked :is(#tabbar, #upd, #tour, #rowMenu, #sizePop, #tEdit) { display: none !important; }
   /* Ecken der Knöpfe: kantig statt Pille – je Theme etwas anders (Atelier weicher, Glut knapper, Papier/Kiosk/Taktik eigene Werte) */
   body { --br: 10px; --brs: 8px; }
   body[data-style=atelier] { --br: 14px; --brs: 10px; }
@@ -1130,6 +1144,14 @@
   </div>
 
   <!-- Hilfe: Kurzanleitung und Tastenkürzel -->
+  <div class="overlay" id="lockAsk">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="lockAskT" data-t="lockAskT">Handy wirklich sperren?</h2></div>
+      <p id="lockAskB"></p>
+      <div class="lockBtns"><button type="button" class="pill" data-close data-t="lockNo">Abbrechen</button><button type="button" class="pill" id="lockGo" data-t="lockGo">Sperren</button></div>
+    </div>
+  </div>
+
   <div class="overlay" id="helpOv">
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="help">Hilfe</h2></div>
@@ -1186,6 +1208,7 @@
           <label class="line" data-dep="timer"><span data-t="breakLbl">Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer" id="notifyRow"><span><span data-t="notifyLbl">Benachrichtigung, wenn die Zeit um ist</span><span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn"></label>
           <label class="line" data-dep="timer" id="awakeRow" hidden><span data-t="awakeLbl">Display anlassen, solange der Timer läuft</span><input type="checkbox" class="switch" id="awakeOn"></label>
+          <label class="line" data-dep="timer" id="lockRow" hidden><span><span data-t="lockLbl">Handy sperren beim nächsten Fokus</span> <button type="button" class="info" data-t-aria="lockInfoAria" data-t-tip="lockTip">i</button></span><input type="checkbox" class="switch" id="lockOn"></label>
         </div>
       </section>
       </div>
@@ -1241,6 +1264,7 @@
 
   <!-- Rückgängig -->
   <div id="upd" role="status" hidden><span data-t="updAvail">Neue Version verfügbar</span><button type="button" id="updReload" data-t="reload">Aktualisieren</button></div>
+  <div id="lockV"><div id="lockT"></div><div id="lockBar"><i></i></div><div id="lockM"></div><button type="button" id="lockAdd">+ <span data-t="newTask">Neue Aufgabe</span></button></div>
   <div id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undoBtn" data-t="undo">Rückgängig</button></div>
 
 <script>
@@ -1329,7 +1353,9 @@ const I18N = {
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nTheme, Größen und Timer bleiben pro Gerät.',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
-    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
+    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
+    lockLbl: 'Handy sperren beim nächsten Fokus', lockInfoAria: 'Was macht Handy sperren?', lockTip: 'Startest du danach den Fokus, ist das Handy bis zum Ende ganz gesperrt: nur Aufgabe und Minuten – keine anderen Apps, kein Internet, kein Ausschalten. Neue Aufgaben kannst du notieren. Gilt für einen Durchgang, danach ist der Schalter wieder aus.',
+    lockAskT: 'Handy wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
@@ -1407,7 +1433,9 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nTheme, sizes and timer stay per device.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
-    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
+    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
+    lockLbl: 'Lock phone on next focus', lockInfoAria: 'What does lock phone do?', lockTip: 'When you then start focus, the phone is fully locked until it ends: just the task and minutes – no other apps, no internet, no power off. You can still jot down new tasks. Applies to one round, then the switch turns itself off.',
+    lockAskT: 'Really lock the phone?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
@@ -1644,6 +1672,7 @@ function applyTheme() {
   if (ac) accentVars(id).forEach(k => { s.setProperty(k, ac); s.setProperty(k + '-fg', readableOn(ac)); });
   const tc = document.querySelector('meta[name=theme-color]');   // Farbe der Browser-Leiste am Handy
   if (tc) tc.content = th.vars['--bg'];
+  try { window.MonoAndroid?.bar(th.vars['--bg']); } catch {}   // Android-App: Leisten in der Theme-Farbe
   renderThemes();
   renderVariants();
   renderHighlights();
@@ -2057,7 +2086,7 @@ function pullSource() { return state.backlog.length ? 'backlog' : state.later.le
 $('next').onclick = () => {
   if (state.doneText) { clearDone(); return; }
   const src = pullSource();
-  if (src && !state.now.length) { moveTo(src, 0, 'now', 0); if (state.timerOn && !T().running) startTimer(); }
+  if (src && !state.now.length) { moveTo(src, 0, 'now', 0); if (state.timerOn && !T().running && !lockArmed()) startTimer(); }   // Sperre angekündigt: Start nur per Play mit Abfrage
 };
 
 /* ---------- Pomodoro-Timer für die Fokus-Aufgabe ---------- */
@@ -2090,9 +2119,13 @@ function spentNow(text) {
   return ms;
 }
 function resetTimer() { creditFocus(); Object.assign(state.timer, { mode: 'focus', running: false, endsAt: 0, left: null, task: null, runFrom: 0 }); tAlert = ''; save(); scheduleEnd(); }
-function startTimer() {
+function startTimer(lock) {
   unlockAudio(); askNotify();
   Object.assign(state.timer, { endsAt: Date.now() + remaining(), running: true, left: null, task: state.now[0], runFrom: Date.now() });
+  if (lock === true && T().mode === 'focus') {   // Android-App: Handy bis zum Ende sperren – gilt für einen Durchgang
+    try { window.MonoAndroid.lock(T().endsAt); } catch {}
+    state.lockArm = false; $('lockOn').checked = false;
+  }
   tAlert = ''; save(); renderTimer(); scheduleEnd();
 }
 function holdTimer() { creditFocus(); Object.assign(state.timer, { left: remaining(), running: false }); save(); renderTimer(); scheduleEnd(); }
@@ -2177,7 +2210,23 @@ function updateStep() {
   document.querySelectorAll('.isStep').forEach(x => { if (x !== el) x.classList.remove('isStep'); });
   el?.classList.add('isStep');
 }
+/* ---------- Android-App: solange die App sperrt, nur Aufgabe, Balken und Minuten (Ende bestimmt allein die App) ---------- */
+function lockUntil() { try { return +window.MonoAndroid?.lockedUntil() || 0; } catch { return 0; } }
+function lockArmed() { return !!(window.MonoAndroid && state.lockArm); }   // Schalter in den Optionen: nächster Fokus sperrt
+function isLocked() { return document.body.classList.contains('locked'); }
+function renderLock() {
+  if (!window.MonoAndroid) return;
+  const left = lockUntil() - Date.now(), on = left > 0;
+  if (on !== isLocked()) { document.body.classList.toggle('locked', on); if (on) document.activeElement?.blur?.(); }
+  if (!on) return;
+  const total = Math.max(left, state.focusMin * 60000);
+  $('lockT').textContent = state.now[0] || '';
+  $('lockBar').firstChild.style.width = (100 * (1 - left / total)).toFixed(2) + '%';
+  $('lockM').textContent = Math.ceil(left / 60000) + ' ' + tr('minShort');
+}
+window.monoLockChanged = () => renderTimer();
 function renderTimer() {
+  renderLock();
   queueMicrotask(updateStep);
   // Fokus-Aufgabe gewechselt (erledigt, verschoben, anderer Fokus) → Timer zurück auf Anfang
   if (T().task && T().task !== state.now[0]) resetTimer();
@@ -2215,7 +2264,14 @@ function renderTimer() {
 }
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
-$('tStart').onclick = () => T().running ? holdTimer() : startTimer();
+$('tStart').onclick = () => {
+  if (isLocked()) return;
+  if (T().running) holdTimer();
+  else if (lockArmed() && T().mode === 'focus') { $('lockAskB').textContent = tr('lockAskB', Math.ceil(remaining() / 60000)); open('lockAsk'); }
+  else startTimer();
+};
+$('lockGo').onclick = () => { close('lockAsk', true); startTimer(true); };
+$('lockAdd').onclick = () => openAdd();
 $('tReset').onclick = () => { resetTimer(); renderTimer(); };
 // Überspringen: sofort in die nächste Phase, die gleich weiterläuft (ohne Ton)
 $('tSkip').onclick = () => {
@@ -2364,6 +2420,10 @@ function syncWake(running) {
 // iOS und Browser geben die Sperre beim Wechsel in eine andere App frei → beim Zurückkommen neu setzen
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncWake(timerVisible() && T().running); });
 $('awakeRow').hidden = !canWake;
+$('lockRow').hidden = !window.MonoAndroid;
+$('lockRow').querySelector('.info').onclick = e => e.preventDefault();   // i im Label: nicht den Schalter umlegen
+$('lockOn').checked = !!state.lockArm;
+$('lockOn').onchange = e => { state.lockArm = e.target.checked; save(); };
 $('awakeOn').onchange = e => { state.awake = e.target.checked; save(); syncWake(timerVisible() && T().running); };
 function applyTimerSettings() {
   $('timerOn').checked = state.timerOn; $('awakeOn').checked = state.awake;
@@ -2880,6 +2940,7 @@ document.querySelectorAll('.overlay').forEach(ov => {
   const h = p.querySelector('h2'); if (h) { h.id = h.id || ov.id + 'Title'; p.setAttribute('aria-labelledby', h.id); }
 });
 function open(id) {
+  if (id !== 'addOv' && isLocked()) return;   // Android-App im Fokus: nur „Neue Aufgabe“
   if (!$(id).classList.contains('open')) {
     lastFocus[id] = document.activeElement;
     // Neu geöffnetes Fenster liegt immer oben (z. B. Anleitung über den Einstellungen)
@@ -2975,7 +3036,7 @@ function submitAdd(v, more) {
   flashRow(v);
   if (toFocus) {
     if (state.doneText) clearDone();
-    if (state.timerOn) startTimer();
+    if (state.timerOn && !lockArmed()) startTimer();   // Sperre angekündigt: Start nur per Play mit Abfrage
   }
 }
 // Im Board: die neue Zeile kurz aufleuchten lassen und ins Bild holen

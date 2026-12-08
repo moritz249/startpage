@@ -1,0 +1,51 @@
+# Mono als Android-App mit echter Fokus-Sperre
+
+Die App zeigt Mono (die Seite unter moritz249.github.io/startpage). In den Optionen unter **Timer** gibt es dann den Schalter **„Handy sperren beim nächsten Fokus“**. Ist er an, kommt beim Druck auf Play eine Sicherheitsabfrage. Nach „Sperren“ ist das Handy bis zum Ende der Fokuszeit gesperrt:
+
+- nur Aufgabe, Fortschrittsbalken und Minuten, schwarz und gedimmt
+- „+ Neue Aufgabe“ geht, Board und Optionen nicht
+- kein Home, kein App-Wechsel, keine Benachrichtigungen, kein Ein/Aus-Menü
+- kein Internet (WLAN und mobile Daten laufen ins Leere)
+- Neustart hilft nicht: Mono startet danach sofort wieder gesperrt; der abgesicherte Modus ist aus
+- am Ende klingelt und vibriert es, danach ist alles wieder frei; die Pause startest du selbst
+- der Schalter geht nach einem Durchgang von selbst aus
+
+Echt sperren kann eine App auf Android nur als **Geräteinhaber**. Das wird einmal per USB-Kabel eingerichtet.
+
+## Einmalige Einrichtung (Pixel)
+
+1. **Alle Konten vom Handy entfernen** (Einstellungen → Passwörter, Passkeys und Konten → jedes Konto → Konto entfernen). Android erlaubt den Geräteinhaber nur ohne Konten. Fotos, Apps und Daten bleiben, nur die Anmeldung ist weg. Konten danach in Schritt 6 wieder hinzufügen.
+2. **USB-Debugging an:** Einstellungen → Über das Telefon → 7× auf „Build-Nummer“ tippen. Dann Einstellungen → System → Entwickleroptionen → USB-Debugging an.
+3. Handy per Kabel an den PC, auf dem Handy „USB-Debugging zulassen“ bestätigen.
+4. Am PC (PowerShell, im Ordner `Startpage`):
+   ```
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -t android\build\Mono.apk
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell dpm set-device-owner app.mono.android/.AdminReceiver
+   ```
+   Erwartete Antwort: `Success: Device owner set to package app.mono.android`
+5. Mono öffnen → Optionen → Timer → „Handy sperren beim nächsten Fokus“.
+6. Konten wieder hinzufügen. USB-Debugging kann wieder aus.
+
+Dein Launcher (z. B. Zen Detox) bleibt dein Startbildschirm. Nur während der Sperre ist Mono der Startbildschirm, danach automatisch wieder deiner.
+
+## Was trotzdem bleibt
+
+- **Notruf:** Auf dem Sperrbildschirm (Display aus und wieder an) bleibt „Notruf“ erreichbar.
+- **Hartes Neustarten:** Ein-Taste sehr lange halten erzwingt immer einen Neustart (das kann keine App verhindern). Danach ist Mono aber sofort wieder gesperrt, bis die Zeit um ist.
+- **Anrufe und SMS** laufen übers Mobilnetz, nicht übers Internet. Anrufe können klingeln, du kommst aber nicht an die Telefon-App.
+- **Echter Flugmodus:** Den darf auf Android keine App einschalten, auch nicht als Geräteinhaber. Stattdessen wird jeder Internetverkehr blockiert.
+
+## Notausgang über den PC
+
+Nur falls etwas hängt (USB-Debugging muss dafür an sein):
+```
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell dpm remove-active-admin app.mono.android/.AdminReceiver
+```
+Danach lässt sich die App normal deinstallieren. Ohne Geräteinhaber fragt Android beim Sperren nur nach „Bildschirm anheften“, und das kann man aufheben.
+
+## Neu bauen
+
+```
+bash android/build.sh
+```
+Braucht nur das Android SDK (build-tools, platforms) und Java, kein Gradle. Ergebnis: `android/build/Mono.apk`. Danach mit `adb install -r -t android\build\Mono.apk` aktualisieren; der Geräteinhaber bleibt.
