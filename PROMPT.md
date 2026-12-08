@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 08.12.2026 (Sync-Timer, Version 63)** – gilt vor allen älteren Angaben:
+- Der Sync überträgt jetzt auch den Timer (mode, running, endsAt, left, task, at) und die Dauern (focusMin, breakMin). Jede Änderung am Timer setzt timer.at (Start, Anhalten, Zurücksetzen, Phasenende, Dauer); beim Zusammenführen gewinnt die jüngere Änderung. runFrom bleibt auf dem Gerät: nur das startende Gerät zählt Fokuszeit; vor dem Übernehmen eines anderen Laufs wird die eigene Zeit gutgeschrieben
+- Sync fragt alle 20 s nach (vorher 60 s), solange die App offen ist; Jetzt fasst beim Sync MAX_NOW (vorher fest 2)
+- Die Sperre wird nicht übertragen: gesperrt wird nur das Gerät, auf dem man sie bestätigt
+
 **Stand 08.12.2026 (Windows-App mit Fokus-Sperre, Version 62)** – gilt vor allen älteren Angaben:
 - Ordner windows/: MonoLock.exe (C# 5, .NET Framework 4.8, WinForms + WebView2, gebaut mit dem eingebauten csc: `bash windows/build.sh` → windows/build/Mono/). Gibt der Seite dieselbe Schnittstelle window.MonoAndroid (Shim per Skript, lock per postMessage, lockedUntil aus __monoUntil, pc: true, isOwner false). Anleitung: windows/EINRICHTEN.md
 - Sperre am PC: Vollbild, immer vorne (holt sich den Fokus zurück), weitere Bildschirme schwarz, Tastatur-Haken (Win, Alt+Tab/Esc/F4/Leertaste, Strg+Esc), HKCU-Richtlinien (DisableTaskMgr, DisableChangePassword, NoLogoff, NoClose), Autostart per Run-Schlüssel, Restzeit per Stoppuhr in %LOCALAPPDATA%MonoLocklock.txt. Erhöhter Helfer (MonoLock.exe --net, eine UAC-Abfrage): Firewall-Regel „MonoLock Fokus“, HideFastUserSwitching, Aufgabe MonoLockNet bei Anmeldung; gibt frei, sobald lock.txt weg ist (spätestens nach 3 Std.)
@@ -1484,7 +1489,7 @@ const I18N = {
     syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncConnecting: 'Verbinde …',
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
-    syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nTheme, Größen und Timer bleiben pro Gerät.',
+    syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nDer Timer läuft auf allen Geräten gemeinsam. Theme und Größen bleiben pro Gerät.',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
@@ -1565,7 +1570,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncConnecting: 'Connecting …',
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
-    syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nTheme, sizes and timer stay per device.',
+    syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nThe timer runs on all devices together. Theme and sizes stay per device.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
     timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
@@ -2254,17 +2259,17 @@ function spentNow(text) {
   if (t.running && t.mode === 'focus' && t.task === text && t.runFrom) ms += Math.max(0, Math.min(Date.now(), t.endsAt) - t.runFrom);
   return ms;
 }
-function resetTimer() { creditFocus(); Object.assign(state.timer, { mode: 'focus', running: false, endsAt: 0, left: null, task: null, runFrom: 0 }); tAlert = ''; save(); scheduleEnd(); }
+function resetTimer() { creditFocus(); Object.assign(state.timer, { mode: 'focus', running: false, endsAt: 0, left: null, task: null, runFrom: 0, at: Date.now() }); tAlert = ''; save(); scheduleEnd(); }
 function startTimer(lock) {
   unlockAudio(); askNotify();
-  Object.assign(state.timer, { endsAt: Date.now() + remaining(), running: true, left: null, task: state.now[0], runFrom: Date.now() });
+  Object.assign(state.timer, { endsAt: Date.now() + remaining(), running: true, left: null, task: state.now[0], runFrom: Date.now(), at: Date.now() });
   if (lock === true && T().mode === 'focus') {   // Android-App: Handy bis zum Ende sperren – gilt für einen Durchgang
     try { window.MonoAndroid.lock(T().endsAt); } catch {}
     state.lockArm = false; $('lockOn').checked = false;
   }
   tAlert = ''; save(); renderTimer(); scheduleEnd();
 }
-function holdTimer() { creditFocus(); Object.assign(state.timer, { left: remaining(), running: false }); save(); renderTimer(); scheduleEnd(); }
+function holdTimer() { creditFocus(); Object.assign(state.timer, { left: remaining(), running: false, at: Date.now() }); save(); renderTimer(); scheduleEnd(); }
 // Eigener Wecker genau aufs Ende: der Sekundentakt wird in Hintergrund-Tabs gebremst (Chrome bis zu 1 Min.)
 let endTimer = null;
 function scheduleEnd() {
@@ -2274,7 +2279,7 @@ function scheduleEnd() {
 function phaseEnd() {
   const wasFocus = T().mode === 'focus';
   creditFocus();
-  Object.assign(state.timer, { mode: wasFocus ? 'break' : 'focus', running: false, left: null });
+  Object.assign(state.timer, { mode: wasFocus ? 'break' : 'focus', running: false, left: null, at: Date.now() });
   tAlert = wasFocus ? tr('alertFocusEnd', state.breakMin) : tr('alertBreakEnd');
   zenManual = false; document.body.classList.remove('zen');   // Hinweis am Phasenende soll zu sehen sein
   save(); beep();
@@ -2594,6 +2599,7 @@ function setDuration(kind, val) {
     } else if (t.running) t.endsAt = Date.now() + left;
     else t.left = left;
   }
+  T().at = Date.now();   // neue Dauer gilt auch auf den anderen Geräten
   save(); applyTimerSettings(); renderTimer(); scheduleEnd(); renderTEdit();
 }
 function renderTEdit() {
@@ -3580,7 +3586,7 @@ function qrSvg(text) {
 
 /* ---------- Sync zwischen Geräten: Sync-Code + QR, Ende-zu-Ende verschlüsselt ----------
    Der Code (128 Bit) bleibt auf dem Gerät. Der Server bekommt nur SHA-256('mono-id:'+Code) als ID und mit AES-GCM
-   verschlüsselte Daten (Schlüssel = SHA-256('mono-key:'+Code)). Synchronisiert werden nur die Aufgaben, nicht die Einstellungen.
+   verschlüsselte Daten (Schlüssel = SHA-256('mono-key:'+Code)). Synchronisiert werden die Aufgaben und der Timer (jüngste Änderung gewinnt), nicht die übrigen Einstellungen.
    Server: siehe sync-worker/ im Projekt. Ist SYNC_URL leer, ist der ganze Bereich ausgeblendet. */
 const SYNC_URL = SYNC_DEV_URL() || 'https://mono-sync.info249.workers.dev';   // Cloudflare Worker (sync-worker/)
 function SYNC_DEV_URL() { try { return localStorage.getItem('startpage-sync-url'); } catch { return null; } }   // zum Testen ohne Code-Änderung
@@ -3589,7 +3595,9 @@ const B32 = '0123456789abcdefghjkmnpqrstvwxyz';
 let sync = (() => { try { return JSON.parse(localStorage.getItem(SKEY)); } catch { return null; } })();
 let syncBusy = false, syncAgain = false, syncTimer = null, syncErr = false, applyingRemote = false;
 const saveSync = () => { try { sync ? localStorage.setItem(SKEY, JSON.stringify(sync)) : localStorage.removeItem(SKEY); } catch {} };
-const syncPayload = () => JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent, notes: cleanNotes() });
+const syncTimerOf = t => ({ mode: t.mode, running: !!t.running, endsAt: t.endsAt || 0, left: t.left ?? null, task: t.task ?? null, at: t.at || 0 });
+const syncPayload = () => JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent, notes: cleanNotes(),
+  timer: syncTimerOf(T()), focusMin: state.focusMin, breakMin: state.breakMin });
 const newSyncCode = () => [...crypto.getRandomValues(new Uint8Array(26))].map(b => B32[b & 31]).join('');
 const normCode = s => (s || '').toLowerCase().replace(/o/g, '0').replace(/[il]/g, '1').replace(/u/g, 'v').replace(/[^0-9a-z]/g, '').split('').filter(c => B32.includes(c)).join('');
 const fmtCode = c => c.match(/.{1,4}/g).join(' ');
@@ -3617,7 +3625,7 @@ function mergeSync(remote, local) {
   const open = new Set([...r.now, ...r.backlog, ...r.later]), done = new Set(r.history.map(h => h.t));
   ['now', 'backlog', 'later'].forEach(col => local[col].forEach(t => {
     if (open.has(t) || done.has(t)) return;
-    (col === 'now' && r.now.length >= 2 ? r.backlog : r[col]).push(t); open.add(t);
+    (col === 'now' && r.now.length >= MAX_NOW ? r.backlog : r[col]).push(t); open.add(t);
     if (local.colors[t]) r.colors[t] = local.colors[t];
     if (local.spent[t]) r.spent[t] = local.spent[t];
     if (local.notes?.[t]) (r.notes ||= {})[t] = local.notes[t];
@@ -3625,13 +3633,21 @@ function mergeSync(remote, local) {
   const seen = new Set(r.history.map(h => h.t + '|' + h.at));
   local.history.forEach(h => { if (!seen.has(h.t + '|' + h.at)) r.history.push(h); });
   r.history.sort((a, b) => b.at - a.at); r.history = r.history.slice(0, 300);
+  if ((local.timer?.at || 0) > (r.timer?.at || 0)) { r.timer = local.timer; r.focusMin = local.focusMin; r.breakMin = local.breakMin; }
   return r;
 }
 function applySync(data) {
   applyingRemote = true;
+  if (data.timer) {
+    const t = T(), nt = data.timer;
+    const same = t.running && nt.running && t.mode === nt.mode && t.endsAt === nt.endsAt && t.task === nt.task;
+    if (!same && t.runFrom) { creditFocus(); if (t.task) data.spent = { ...data.spent, [t.task]: Math.max(data.spent?.[t.task] || 0, state.spent[t.task] || 0) }; }
+    data = { ...data, timer: { ...nt, runFrom: same ? t.runFrom : 0 } };
+    if (!same) tAlert = '';
+  }
   Object.assign(state, data); migrateDetails();
-  while (state.now.length > 2) state.backlog.unshift(state.now.pop());
-  save(); render();
+  while (state.now.length > MAX_NOW) state.backlog.unshift(state.now.pop());
+  save(); render(); scheduleEnd(); applyTimerSettings();
   applyingRemote = false;
 }
 function syncSoon() {
@@ -3722,7 +3738,7 @@ if (SYNC_URL) {
   if (location.hash.startsWith('#sync=')) fromHash(); else syncNow();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
   addEventListener('online', () => syncNow());
-  setInterval(() => { if (document.visibilityState === 'visible') syncNow(); else renderSync(); }, 60000);
+  setInterval(() => { if (document.visibilityState === 'visible') syncNow(); else renderSync(); }, 20000);
 }
 window.syncSoon = syncSoon;
 
