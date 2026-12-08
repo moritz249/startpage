@@ -204,5 +204,15 @@ public class MainActivity extends Activity {
             return u > System.currentTimeMillis() ? u : 0;
         }
         @JavascriptInterface public void bar(String color) { runOnUiThread(() -> setBar(color)); }
+        /** Ist Mono als Geräteinhaber eingerichtet (= echte Sperre möglich)? */
+        @JavascriptInterface public boolean isOwner() { return owner(); }
+        /** Einrichtung wieder entfernen – nie während einer Sperre. Danach lässt sich die App normal deinstallieren. */
+        @JavascriptInterface public boolean releaseOwner() {
+            if (locked() || !owner()) return false;
+            release(MainActivity.this);
+            quiet(() -> dpm.setLockTaskPackages(admin, new String[0]));
+            quiet(() -> dpm.clearDeviceOwnerApp(getPackageName()));
+            return !owner();
+        }
     }
 }

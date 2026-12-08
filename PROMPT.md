@@ -4,11 +4,16 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 08.12.2026 (Android-App mit Fokus-Sperre, Version 60)** – gilt vor allen älteren Angaben:
+**Stand 08.12.2026 (Windows-App mit Fokus-Sperre, Version 62)** – gilt vor allen älteren Angaben:
+- Ordner windows/: MonoLock.exe (C# 5, .NET Framework 4.8, WinForms + WebView2, gebaut mit dem eingebauten csc: `bash windows/build.sh` → windows/build/Mono/). Gibt der Seite dieselbe Schnittstelle window.MonoAndroid (Shim per Skript, lock per postMessage, lockedUntil aus __monoUntil, pc: true, isOwner false). Anleitung: windows/EINRICHTEN.md
+- Sperre am PC: Vollbild, immer vorne (holt sich den Fokus zurück), weitere Bildschirme schwarz, Tastatur-Haken (Win, Alt+Tab/Esc/F4/Leertaste, Strg+Esc), HKCU-Richtlinien (DisableTaskMgr, DisableChangePassword, NoLogoff, NoClose), Autostart per Run-Schlüssel, Restzeit per Stoppuhr in %LOCALAPPDATA%MonoLocklock.txt. Erhöhter Helfer (MonoLock.exe --net, eine UAC-Abfrage): Firewall-Regel „MonoLock Fokus“, HideFastUserSwitching, Aufgabe MonoLockNet bei Anmeldung; gibt frei, sobald lock.txt weg ist (spätestens nach 3 Std.)
+- Texte in Mono jetzt „Gerät sperren …“ statt „Handy sperren …“ (gilt für Handy und PC)
+
+**Stand 08.12.2026 (Android-App mit Fokus-Sperre, Version 61)** – gilt vor allen älteren Angaben:
 - Ordner android/: kleine Android-App (Java, ohne Gradle; bauen mit `bash android/build.sh` → android/build/Mono.apk), zeigt die Live-Seite in einer WebView und gibt ihr window.MonoAndroid (lock(endsAt), lockedUntil(), bar(farbe)). Einrichtung als Geräteinhaber per adb: android/EINRICHTEN.md
 - Nur in der App: Optionen → Timer → „Handy sperren beim nächsten Fokus“ (#lockRow/#lockOn, state.lockArm, i-Text). Play fragt dann nach (#lockAsk, „Sperren“/„Abbrechen“); nach „Sperren“ startTimer(true) → MonoAndroid.lock, der Schalter geht aus (ein Durchgang). Ist die Sperre angekündigt, startet der Timer nicht von selbst (lockArmed())
 - Während der Sperre (body.locked, aus lockedUntil()): schwarze gedimmte Ansicht #lockV mit Aufgabe, Balken, Minuten und „+ Neue Aufgabe“; open() lässt nur addOv zu, Play ist gesperrt. Das Ende bestimmt allein die App (Wecker, klingelt auf Wecker-Lautstärke, vibriert), die Seite kann nicht verkürzen
-- App-Seite der Sperre: Lock Task als Geräteinhaber (nur Sperrbildschirm mit Notruf bleibt), Mono bis zum Ende fester Startbildschirm, kein abgesicherter Modus, festes VPN, das allen Verkehr verschluckt (echter Flugmodus ist für Apps nicht möglich), Display gedimmt. Notausgang nur per adb (testOnly)
+- App-Seite der Sperre: Lock Task als Geräteinhaber (nur Sperrbildschirm mit Notruf bleibt), Mono bis zum Ende fester Startbildschirm, kein abgesicherter Modus, festes VPN, das allen Verkehr verschluckt (echter Flugmodus ist für Apps nicht möglich), Display gedimmt. APK direkt installierbar (kein testOnly); Geräteinhaber entfernen in Optionen → Timer (#ownerRow, MonoAndroid.isOwner/releaseOwner, nur wenn nicht gesperrt)
 
 **Stand 08.12.2026 (Feedback-Runde 3, Version 59)** – gilt vor allen älteren Angaben weiter unten:
 - Startbildschirm: „Mono“ und „Los geht’s“ stehen senkrecht mittig. Danach ein zweiter Schritt „Wähle dein Aussehen“ (#wStep2 mit #wThemes und #wModes, Vorschau sofort), „Weiter“ (#welcomeGo2) startet die Tour. Atelier-Fensterfarben gelten dort nicht
@@ -1274,7 +1279,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   <!-- Hilfe: Kurzanleitung und Tastenkürzel -->
   <div class="overlay" id="lockAsk">
     <div class="panel">
-      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="lockAskT" data-t="lockAskT">Handy wirklich sperren?</h2></div>
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="lockAskT" data-t="lockAskT">Gerät wirklich sperren?</h2></div>
       <p id="lockAskB"></p>
       <div class="lockBtns"><button type="button" class="pill" data-close data-t="lockNo">Abbrechen</button><button type="button" class="pill" id="lockGo" data-t="lockGo">Sperren</button></div>
     </div>
@@ -1336,7 +1341,8 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
           <label class="line" data-dep="timer"><span data-t="breakLbl">Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer" id="notifyRow"><span><span data-t="notifyLbl">Benachrichtigung, wenn die Zeit um ist</span><span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn"></label>
           <label class="line" data-dep="timer" id="awakeRow" hidden><span data-t="awakeLbl">Display anlassen, solange der Timer läuft</span><input type="checkbox" class="switch" id="awakeOn"></label>
-          <label class="line" data-dep="timer" id="lockRow" hidden><span><span data-t="lockLbl">Handy sperren beim nächsten Fokus</span> <button type="button" class="info" data-t-aria="lockInfoAria" data-t-tip="lockTip">i</button></span><input type="checkbox" class="switch" id="lockOn"></label>
+          <label class="line" data-dep="timer" id="lockRow" hidden><span><span data-t="lockLbl">Gerät sperren beim nächsten Fokus</span> <button type="button" class="info" data-t-aria="lockInfoAria" data-t-tip="lockTip">i</button></span><input type="checkbox" class="switch" id="lockOn"></label>
+          <div class="line" id="ownerRow" hidden><span><span data-t="ownerLbl">Sperre vom Gerät entfernen</span> <button type="button" class="info" data-t-aria="ownerInfoAria" data-t-tip="ownerTip">i</button></span><button type="button" class="pill" id="ownerOff" data-t="ownerOff">Entfernen</button></div>
         </div>
       </section>
       </div>
@@ -1482,8 +1488,9 @@ const I18N = {
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
-    lockLbl: 'Handy sperren beim nächsten Fokus', lockInfoAria: 'Was macht Handy sperren?', lockTip: 'Startest du danach den Fokus, ist das Handy bis zum Ende ganz gesperrt: nur Aufgabe und Minuten – keine anderen Apps, kein Internet, kein Ausschalten. Neue Aufgaben kannst du notieren. Gilt für einen Durchgang, danach ist der Schalter wieder aus.',
-    lockAskT: 'Handy wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
+    lockLbl: 'Gerät sperren beim nächsten Fokus', lockInfoAria: 'Was macht Gerät sperren?', lockTip: 'Startest du danach den Fokus, ist das Gerät bis zum Ende ganz gesperrt: nur Aufgabe und Minuten – keine anderen Apps, kein Internet, kein Ausschalten. Neue Aufgaben kannst du notieren. Gilt für einen Durchgang, danach ist der Schalter wieder aus.',
+    lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen',
+    ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
@@ -1562,8 +1569,9 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
     timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
-    lockLbl: 'Lock phone on next focus', lockInfoAria: 'What does lock phone do?', lockTip: 'When you then start focus, the phone is fully locked until it ends: just the task and minutes – no other apps, no internet, no power off. You can still jot down new tasks. Applies to one round, then the switch turns itself off.',
-    lockAskT: 'Really lock the phone?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
+    lockLbl: 'Lock device on next focus', lockInfoAria: 'What does lock device do?', lockTip: 'When you then start focus, the device is fully locked until it ends: just the task and minutes – no other apps, no internet, no power off. You can still jot down new tasks. Applies to one round, then the switch turns itself off.',
+    lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel',
+    ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
@@ -2552,6 +2560,10 @@ $('lockRow').hidden = !window.MonoAndroid;
 $('lockRow').querySelector('.info').onclick = e => e.preventDefault();   // i im Label: nicht den Schalter umlegen
 $('lockOn').checked = !!state.lockArm;
 $('lockOn').onchange = e => { state.lockArm = e.target.checked; save(); };
+// Einrichtung als Geräteinhaber wieder aufheben (nur in der App, nur wenn eingerichtet)
+function ownerSync() { let o = false; try { o = !!window.MonoAndroid?.isOwner?.(); } catch {} $('ownerRow').hidden = !o; }
+ownerSync();
+$('ownerOff').onclick = () => { let ok = false; try { ok = window.MonoAndroid.releaseOwner(); } catch {} ownerSync(); if (ok) infoToast(tr('ownerDone')); };
 $('awakeOn').onchange = e => { state.awake = e.target.checked; save(); syncWake(timerVisible() && T().running); };
 function applyTimerSettings() {
   $('timerOn').checked = state.timerOn; $('awakeOn').checked = state.awake;

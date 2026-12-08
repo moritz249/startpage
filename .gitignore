@@ -1,3 +1,5 @@
 .claude/
 *.pdf
 android/build/
+windows/build/
+windows/lib/
