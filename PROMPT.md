@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 08.12.2026 (Info-Seite, README, GitHub)** – betrifft nicht die App selbst (sw.js unverändert):
+- Info-Seite deploy/info/index.html, online unter moritz249.github.io/startpage/info/: ein One-Pager im Stil des Themes Raster (12er-Raster, alles linksbündig, riesiges „mono“, nummerierte Abschnitte 01 Idee · 02 Download · 03 Sperre · 04 Daten, Balken am linken Rand). Farbe Mono-Blau wie der Startbildschirm (hell #2457e6 auf #f3f2ee, dunkel #6d93ff auf #0e1014, folgt dem Gerät), Kontrast ≥ 4,5 : 1. Nur Space Grotesk, Space Mono für Etiketten. Gestaltung nach „The Fundamentals of Graphic Design“: wenig Text, Haarlinien statt Kästen, keine Dekoration
+- Downloads in deploy/download/: Mono.apk und Mono-Windows.zip (gezippter Ordner windows/build/Mono/). Nach jedem neuen Build dorthin kopieren, sonst bietet die Seite die alte Version an
+- README.md im Hauptordner: Überblick, Download-Tabelle, Aufbau, Entwickeln, Bauen
+- GitHub-Repo: Beschreibung, Website (Info-Seite) und Themen todo, pomodoro, focus, pwa, productivity gesetzt
+- Entwürfe der Info-Seite (A App, B Raster, C Papier, D Nacht) und Farbvergleich (mockups/farben.html) liegen nur lokal in mockups/, nicht im Repo. Gewählt: B mit Mono-Blau
+- Offen: Link aus der App zur Info-Seite (nicht eingebaut, wäre eine neue Funktion)
+
 **Stand 08.12.2026 (Sync-Timer, Version 63)** – gilt vor allen älteren Angaben:
 - Der Sync überträgt jetzt auch den Timer (mode, running, endsAt, left, task, at) und die Dauern (focusMin, breakMin). Jede Änderung am Timer setzt timer.at (Start, Anhalten, Zurücksetzen, Phasenende, Dauer); beim Zusammenführen gewinnt die jüngere Änderung. runFrom bleibt auf dem Gerät: nur das startende Gerät zählt Fokuszeit; vor dem Übernehmen eines anderen Laufs wird die eigene Zeit gutgeschrieben
 - Sync fragt alle 20 s nach (vorher 60 s), solange die App offen ist; Jetzt fasst beim Sync MAX_NOW (vorher fest 2)
