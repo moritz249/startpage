@@ -4,6 +4,8 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 08.12.2026 (Version 65)**: Aufgabe sprang bei großer Größe jede Sekunde zwischen groß und klein (fitTask entfernte --fit, maß neu und setzte es wieder; mit „Bewegung reduzieren“ lieferte getComputedStyle dabei den alten Wert). fitTask rechnet jetzt mit der Grundgröße aus dem CSS (clamp(58px, 10vw, 144px) × taskScale) und ändert --fit nur, wenn sich der Wert ändert
+
 **Stand 08.12.2026 (Feedback-Runde 4, Version 64)** – gilt vor allen älteren Angaben:
 - Startbildschirm ohne den Satz „Ohne Konto, funktioniert offline“
 - Notiz steht direkt unter der Aufgabe (vor Pause und Knöpfen). iPhone & Co. (Touch und schmal, noteSheet()): die Notiz unter der Aufgabe ist nur Anzeige (readOnly); Antippen bzw. „+ Notiz“ öffnet das Fenster #noteOv mit #noteE direkt über der Tastatur (dieselbe kbWait/visualViewport-Technik wie Neue Aufgabe), × schließt, Tastatur zu schließt auch. Listen mit „- “ werden in beiden Feldern weitergeführt (noteKey)
@@ -2460,14 +2462,17 @@ $('notifyOn').onchange = e => {
 // Welcher Knopf ist gerade der nächste Schritt? Genau der wird farbig.
 // Längstes Wort der Aufgabe muss in eine Zeile passen – sonst Schrift so weit verkleinern (kein Bruch mitten im Wort)
 const fitCtx = document.createElement('canvas').getContext('2d');
+// Nichts vorher entfernen und neu messen: bei aktiven Übergängen (z. B. „Bewegung reduzieren“) liefert getComputedStyle
+// sonst noch den alten Wert, und die Schrift sprang jede Sekunde zwischen groß und klein. Gerechnet wird mit der Grundgröße aus dem CSS.
 function fitTask() {
-  const t = $('task'); t.style.removeProperty('--fit');
-  if (t.classList.contains('empty')) return;
-  const cs = getComputedStyle(t);
-  fitCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const t = $('task');
+  if (t.classList.contains('empty')) { t.style.removeProperty('--fit'); return; }
+  const cs = getComputedStyle(t), base = Math.min(144, Math.max(58, innerWidth * .1)) * state.taskScale / 100;   // wie #task: clamp(58px, 10vw, 144px) * --ts
+  fitCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${base}px ${cs.fontFamily}`;
   const longest = Math.max(0, ...(cs.textTransform === 'uppercase' ? t.textContent.toUpperCase() : t.textContent).split(/\s+/).map(w => fitCtx.measureText(w).width));
-  const avail = Math.min(innerWidth - 40, 1300);
-  if (longest > avail) t.style.setProperty('--fit', (avail / longest).toFixed(3));
+  const avail = Math.min(innerWidth - 40, 1300), fit = longest > avail ? (avail / longest).toFixed(3) : '';
+  if (t.style.getPropertyValue('--fit') === fit) return;          // unverändert → nichts anfassen
+  if (fit) t.style.setProperty('--fit', fit); else t.style.removeProperty('--fit');
 }
 addEventListener('resize', () => fitTask());
 document.fonts?.ready.then(() => fitTask());
