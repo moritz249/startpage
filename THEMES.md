@@ -20,10 +20,12 @@ Grundregel: **Farbig ist immer nur ein Ding, nämlich der nächste Schritt.** Al
 
 ## Hell und dunkel
 
-Jedes Theme gibt es hell und dunkel (Einstellungen → „Hell oder dunkel“: Hell / Dunkel / Automatisch, gilt für alle Themes).
-Neue Gegenstücke (Dez. 2026): Kiosk dunkel (bg `#1b1b1b`, Knöpfe `#333`, Neongrün bleibt), Atelier hell (bg `#eef1ff`, Schrift und Akzent Ultramarin `#0a1eaa`, Raster in Blau), Glut hell (Verlauf `#fff1e6` → `#f0a27c`, Schrift `#2a0603`, Hauptknopf dunkel), Taktik hell (bg `#ecebe4`, Akzent Oliv `#6e6a3c`, Sucher-Ecken dunkel), anksbanks dunkel (bg `#16211e`, Tasten `#2a3a35`, Limette und Lavendel bleiben), Standard hell (bg `#eef1f2`), Nord hell (Snow Storm `#eceff4`, Akzent `#5e81ac`), Raster/Quadrat/Stijl dunkel (bg fast Schwarz, Rot `#e2553f` bzw. `#e0402f`, Stijl-Balken hell `#e8e8e8`).
+Jedes Theme gibt es hell und dunkel (Optionen → Aussehen → „Hell oder dunkel“: Hell / Dunkel / Automatisch, je Theme).
+Neue Gegenstücke (Dez. 2026): Kiosk dunkel (bg `#1b1b1b`, Knöpfe `#333`, Neongrün bleibt), Taktik hell (bg `#ecebe4`, Akzent Oliv `#6e6a3c`, Sucher-Ecken dunkel), anksbanks dunkel (bg `#16211e`, Tasten `#2a3a35`, Limette und Lavendel bleiben), Standard hell (bg `#eef1f2`), Nord hell (Snow Storm `#eceff4`, Akzent `#5e81ac`), Raster/Quadrat/Stijl dunkel (bg fast Schwarz, Rot `#e2553f` bzw. `#e0402f`, Stijl-Balken hell `#e8e8e8`).
 
-## Die fünf eigenen Themes
+## Die eigenen Themes
+
+Glut und Atelier gibt es seit Version 64 nicht mehr (gespeicherte Wahl → Papier). Standard hat seitdem Blau als Akzent (dunkel `#6d93ff`, hell `#2457e6`).
 
 ### Papier (hell) – Standard
 - Farben: bg `#fafaf9`, Schrift `#0a0a0a`, gedämpft `#6b6b6b`, Linie `#e5e5e5`, Fenster `#ffffff`, Fehler `#b42318`.
@@ -40,19 +42,8 @@ Neue Gegenstücke (Dez. 2026): Kiosk dunkel (bg `#1b1b1b`, Knöpfe `#333`, Neong
 ### Kiosk – am intuitivsten
 - Farben: bg `#f1f1f1`, Schrift `#111111`, gedämpft `#5e5e5e`, Linie `#d9d9d9`, Fenster `#f7f7f7`, Knöpfe `#e3e3e3` (Hover `#d4d4d4`).
 - Schrift: **Instrument Serif** für Aufgabe und Titel.
-- Akzent: eine knallige Farbe zur Wahl, Grün `#55f23e`, Orange `#f05a28`, Lila `#8b5cf6`, Pink `#ff4fa3` oder Blau `#2f6bff`.
+- Akzent: eine knallige Farbe zur Wahl, Grün `#55f23e`, Orange `#f05a28`, Lila `#8b5cf6`, Pink `#ff4fa3` oder Blau `#2a63f2`.
 - Look: alter Desktop. Graue, gefüllte Knöpfe mit 6px Ecken und Emojis davor (➕ ✅ 🗂️, Abschnitte 🎯 ⏭️ 💤); Fenster mit 1px Rand `#cfcfcf` und weichem Schatten.
-
-### Atelier
-- Farben: bg Ultramarin `#0a1eaa`, Schrift weiß, Akzent Mint `#5ff48f` mit Schrift `#0a1240`.
-- Schrift: **Fraunces**, Labels mit `letter-spacing: .14em`.
-- Look: Raster aus 56px-Linien in `rgba(255,255,255,.13)`. Weiße Fenster wie Sprechblasen mit 28px Ecken; darin wird umgefärbt (Schrift `#0a1240`, Flächen `#f1f3ff`). Knöpfe mit 14px Ecken.
-
-### Glut
-- Hintergrund: Verlauf `linear-gradient(180deg, #c8401a, #9e2a10 45%, #2a0603)`; Schrift weiß.
-- Schrift: **Instrument Serif** für die Aufgabe; Labels und Knöpfe in **Space Mono**, Großbuchstaben, 12px, `letter-spacing: .06em`.
-- Knöpfe: halbtransparent weiß mit weißem Rand, Hauptknopf weiß gefüllt mit schwarzer Schrift, 8px Ecken.
-- Fenster: schwarz mit 4px Ecken; innen ist der Akzent weiß.
 
 ### Taktik
 - Farben: bg `#000000`, Schrift `#f2f2ee`, gedämpft `#a3a39a`, Linie `#2e2e2a`, Khaki `#c8bf8a` (Hauptknopf), Oliv `#8a8650`.
@@ -66,7 +57,7 @@ Gestaltungsregeln sagen auch, wie man etwas *nicht* verwendet. Diese Punkte gelt
 - **Nie zwei Akzente gleichzeitig.** Farbig ist nur der nächste Schritt. Auf der Startseite leuchtet nur ein Element; die einzige Ausnahme ist der Farbpunkt einer Aufgabe.
 - **Kein Akzent auf neutralen Knöpfen.** Board, Hilfe, Einstellungen bleiben gefüllt mit `color-mix(in srgb, var(--fg) 9%, transparent)`, auch beim Hover.
 - **Akzent nicht für Fehler.** Löschen und Fehler nur in `--danger`, nie in der Highlight-Farbe.
-- **Akzent ist die bunteste Farbe.** Alles andere (Hintergrund, Fenster, Linien) geht Richtung Grau; ist die Fläche selbst kräftig (Atelier, Glut), wird der Akzent hell und klar abgesetzt.
+- **Akzent ist die bunteste Farbe.** Alles andere (Hintergrund, Fenster, Linien) geht Richtung Grau; ist die Fläche selbst kräftig (z. B. anksbanks), wird der Akzent hell und klar abgesetzt.
 - **Muster nur in `body::before`** und nur aus der Schriftfarbe getönt, nie eigene Farben und nie hinter Text in Fenstern.
 - **Eine Schrift für die Aufgabe, eine für Beschriftungen.** Keine dritte Schrift pro Theme (die Mono-Schrift des Timers zählt nicht).
 - **Feste Plätze nicht verschieben.** „Danach“ unten rechts, Hilfe ganz rechts daneben, Aufgabe groß in der Mitte (bzw. links beim Raster).
@@ -87,3 +78,7 @@ Gestaltungsregeln sagen auch, wie man etwas *nicht* verwendet. Diese Punkte gelt
 ## Muster (Wallpaper)
 Die Muster liegen als Ebene in `body::before` (z-index -1) und werden über `color-mix` aus der Schriftfarbe getönt. Damit passen sie zu jedem Theme.
 Es gibt: Verlauf, Flecken, Wellen, Punkte, Ringe, Halbton, Kreuze. Gut angekommen sind Punkte und Wellen.
+
+## Anpassen und eigene Themes
+Jedes Theme lässt sich einzeln anpassen: Hell/Dunkel, Akzentfarbe, Wallpaper, Schrift (state.looks je Kachel). Die Schrift auf der Akzentfarbe ist Schwarz oder Weiß, je nachdem, was mehr Kontrast hat; jede Vorschlagsfarbe erreicht mindestens 4,5 : 1 (Test TC22).
+Eine Anpassung lässt sich als eigenes Theme speichern (Optionen → Aussehen → „Als eigenes Theme speichern“), umbenennen, löschen und auf Wunsch per Sync auf andere Geräte übertragen.

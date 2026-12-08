@@ -25,7 +25,8 @@
   const noAnim = document.createElement('style');
   noAnim.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
   document.head.append(noAnim);
-  const tick = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // Zwei Frames abwarten; im Hintergrund-Tab laufen keine Frames, dann reicht eine kurze Pause
+  const tick = () => new Promise(r => { const t = setTimeout(r, 60); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r(); })); });
 
   try {
     // Testdaten: zwei Aufgaben in Jetzt, eine in Als Nächstes
@@ -35,13 +36,14 @@
     // TC1–TC3 je Theme (jede helle und dunkle Fassung): Lesbarkeit, gleiche Schriftstärke, genau ein farbiger nächster Schritt
     const useTheme = id => { const tile = famOf(id), t = TILES[tile]; state.theme = tile;
       const pair = t.styles ? Object.entries(t.styles).find(([, p]) => p.light === id || p.dark === id) : [null, t];
-      if (t.styles) state.variants[tile] = pair[0]; state.mode = pair[1].light === id ? 'light' : 'dark'; };
+      if (t.styles) state.variants[tile] = pair[0]; (state.looks[tile] ||= {}).mode = pair[1].light === id ? 'light' : 'dark'; };
+    const setL = (k, v) => { (state.looks[state.theme] ||= {})[k] = v; applyTheme(); };
     for (const key of Object.keys(THEMES)) {
       useTheme(key); applyTheme(); updateStep(); await tick();
       check(`TC0 Theme aktiv – ${key}`, document.body.dataset.theme === key, document.body.dataset.theme);
-      // tatsächlich angezeigter Hintergrund (Papier folgt z. B. dem Dunkelmodus); Glut: mittlere Verlaufsfarbe
+      // tatsächlich angezeigter Hintergrund
       const shown = [document.body, document.documentElement].map(e => rgb(getComputedStyle(e).backgroundColor)).find(c => c[3] === 255);
-      const base = getComputedStyle(document.body).backgroundImage.includes('linear-gradient(180deg') ? rgb(key === 'glutHell' ? '#fbd3b8' : '#9e2a10').slice(0, 3) : (shown || rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).slice(0, 3);
+      const base = (shown || rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).slice(0, 3);
       for (const sel of ['#done', '#add', '#boardBtn', '#upNext small', '#upNextT']) {
         const el = document.querySelector(sel); if (!el?.offsetParent) continue;
         const r = contrast(el, base);
@@ -56,6 +58,15 @@
         const r = contrast(el, base);
         check(`TC20 Kontrast ${sel} – ${key}`, r >= 4.5, r.toFixed(1));
       }
+      // TC22 Anpassen: jede Akzentfarbe bleibt lesbar (nächster Schritt), jedes Wallpaper und jede Schrift greift
+      const acc = accentPresets(key), badAcc = [];
+      for (const c of acc) { state.accents[key] = c; applyTheme(); updateStep(); const el = document.querySelector('#stage .isStep'); if (el && contrast(el, base) < 4.5) badAcc.push(c + ' ' + contrast(el, base).toFixed(1)); }
+      delete state.accents[key]; applyTheme();
+      check(`TC22 Akzentfarben lesbar – ${key}`, badAcc.length === 0, `${acc.length} Farben${badAcc.length ? ': ' + badAcc.join(', ') : ''}`);
+      const badWp = [null, ...WALLPAPERS].filter(w => { setL('wallpaper', w); return (document.body.dataset.wp || null) !== w || document.body.dataset.theme !== key; });
+      const badFont = Object.keys(FONTS).filter(f => { setL('font', f); const want = f === 'Theme' ? FONTS[THEMES[key].display || 'Standard'] : FONTS[f]; return getComputedStyle(document.documentElement).getPropertyValue('--tf').trim() !== want; });
+      delete state.looks[state.theme].wallpaper; delete state.looks[state.theme].font; applyTheme();
+      check(`TC22 Wallpaper und Schriften – ${key}`, !badWp.length && !badFont.length, [...badWp, ...badFont].join(', '));
     }
 
     // TC15 Jedes Theme hat eine helle und eine dunkle Fassung
@@ -136,6 +147,55 @@
     document.body.classList.remove('focusing'); zenGo();
     check('TC19 ruhige Ansicht nur im Fokus', zenOn && zenOff && !document.body.classList.contains('zen'));
     clearTimeout(zenTimer); zenTimer = null; renderTimer();
+
+    // TC23 Eigenes Theme: speichern, umbenennen, wechseln, löschen, Sync-Abgleich
+    state.theme = 'bauhaus'; (state.looks.bauhaus ||= {}).mode = 'dark'; applyTheme();
+    setLook('wallpaper', 'punkte'); setLook('font', 'Schmal'); const bauhausId = themeId('bauhaus');
+    const nOwn = state.custom.length; $('ownSave').click(); await tick();
+    const own = state.custom.at(-1), savedOk = state.custom.length === nOwn + 1 && state.theme === own.id && own.base === 'bauhaus' && own.look.wallpaper === 'punkte' && own.look.font === 'Schmal' && document.body.dataset.theme === bauhausId && document.body.dataset.wp === 'punkte';
+    $('ownName').value = 'Test-Theme'; $('ownName').dispatchEvent(new Event('input'));
+    const renamed = own.name === 'Test-Theme' && !$('ownRow').hidden;
+    setLook('wallpaper', null); const sepLook = state.looks.bauhaus.wallpaper === 'punkte' && !own.look.wallpaper;   // Änderung bleibt im eigenen Theme
+    state.theme = 'bauhaus'; applyTheme(); const backWp = document.body.dataset.wp === 'punkte' && $('ownRow').hidden;
+    state.theme = own.id; applyTheme(); $('ownDel').click(); hideToast();
+    const gone = !state.custom.some(c => c.id === own.id) && state.customDel.includes(own.id) && tileOk(state.theme);
+    const m = mergeThemes([{ id: 'c1', base: 'nord', at: 1, name: 'alt' }], [{ id: 'c1', base: 'nord', at: 2, name: 'neu' }, { id: 'c2', base: 'glut', at: 1 }, { id: 'c3', base: 'papier', at: 1 }], ['c3']);
+    const merged = m.length === 1 && m[0].name === 'neu';
+    check('TC23 eigenes Theme speichern, umbenennen, löschen, abgleichen', savedOk && renamed && sepLook && backWp && gone && merged, [savedOk, renamed, sepLook, backWp, gone, merged].join());
+
+    // TC24 Abläufe: Aufgabe anlegen → Notiz → verschieben → abhaken
+    state.now = []; state.backlog = []; state.notes = {}; render();
+    open('addOv'); $('addInput').value = 'Flow-Test'; $('addForm').requestSubmit(); await tick();
+    const created = state.now[0] === 'Flow-Test' && !$('addOv').classList.contains('open') && $('task').textContent.includes('Flow-Test');
+    if (noteSheet()) { openNote(); $('noteE').value = 'Notiz A'; $('noteE').dispatchEvent(new Event('input')); close('noteOv'); }
+    else { $('noteAdd').click(); $('noteT').value = 'Notiz A'; $('noteT').dispatchEvent(new Event('input')); $('noteT').blur(); }
+    await tick();
+    const noted = state.notes['Flow-Test'] === 'Notiz A' && $('noteT').value === 'Notiz A' && $('notes').compareDocumentPosition($('actions')) & Node.DOCUMENT_POSITION_FOLLOWING;
+    openBoard(); await tick(); const ni = document.querySelector('.rowi .noteI'); ni?.click(); await tick();
+    const expand = !!document.querySelector('.noteBox')?.textContent.includes('Notiz A'); ni?.click(); await tick();
+    const collapsed = !document.querySelector('.noteBox');
+    moveTo('now', 0, 'backlog', 0); hideToast(); const moved = state.backlog[0] === 'Flow-Test' && !state.now.length;
+    moveTo('backlog', 0, 'now', 0); hideToast(); close('boardOv');
+    finishTask(); hideToast(); const done = !state.now.includes('Flow-Test');
+    if (pausing) $('pauseSkip').click(); hideToast();
+    check('TC24 Ablauf anlegen, Notiz, Board-Notiz, verschieben, abhaken', created && !!noted && expand && collapsed && moved && done, [created, !!noted, expand, collapsed, moved, done].join());
+
+    // TC25 Optionen merken sich die letzte Seite
+    openSettings(); setGo('timer'); close('setOv'); openSettings();
+    check('TC25 Optionen öffnen auf der letzten Seite', setPage === 'timer', setPage); setGo('main', false); close('setOv');
+
+    // TC21 Touch (schmal): jede sichtbare Tippfläche mind. 44 × 44 pt (Apple HIG), unsichtbare Vergrößerung zählt mit
+    if (touch && barMQ.matches) {
+      const hit = e => { const b = e.getBoundingClientRect(); let w = b.width, h = b.height;
+        for (const k of ['::before', '::after']) { const ps = getComputedStyle(e, k); if (ps.content !== 'none' && ps.position === 'absolute') { const i = [ps.top, ps.right, ps.bottom, ps.left].map(v => parseFloat(v) || 0); w = Math.max(w, b.width - i[1] - i[3]); h = Math.max(h, b.height - i[0] - i[2]); } }
+        if (e.matches('.hlCustom input')) { w += 14; h += 14; }
+        return w >= 43.5 && h >= 43.5; };
+      const tiny = [], scan = (root, where) => root.querySelectorAll('button, select, input:not([type=checkbox]):not([type=hidden]), .info').forEach(e => { const b = e.getBoundingClientRect(); if (!b.width || !b.height || getComputedStyle(e).visibility === 'hidden') return; if (!hit(e)) tiny.push(where + ':' + (e.id || (e.className + '').split(' ')[0] || e.tagName)); });
+      state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick(); scan($('stage'), 'start'); scan($('tabbar'), 'tabs');
+      openSettings(); for (const pg of ['main', 'look', 'layout', 'timer', 'sync', 'move', 'general']) { setGo(pg, false); await tick(); scan($('setOv'), pg); } setGo('main', false); close('setOv');
+      openBoard(); await tick(); scan($('boardOv'), 'board'); close('boardOv');
+      check('TC21 Tippflächen ≥ 44 pt (Touch)', tiny.length === 0, [...new Set(tiny)].join(', '));
+    }
 
     // TC11 Sprache des Dokuments passt zur Oberfläche
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
