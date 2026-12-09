@@ -19,6 +19,12 @@ Optionen → Timer → **„Gerät sperren beim nächsten Fokus“**, dann Play 
 
 Lehnst du die Admin-Abfrage ab, sperrt Mono trotzdem, nur Internet und Benutzerwechsel bleiben offen.
 
+## Nur ablenkende Seiten sperren
+
+Milder: Optionen → Timer → **„Ablenkende Seiten sperren im Fokus“**. Dann sind während jeder Fokuszeit YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X, Reddit und Co. gesperrt, in allen Browsern und Apps; der PC bleibt sonst normal benutzbar. Anhalten hebt die Sperre nicht auf, sie endet mit der Fokuszeit.
+
+Beim ersten Mal fragt Windows einmal nach Adminrechten. Mono trägt die Seiten dann in die hosts-Datei ein (eigener Abschnitt „# MonoLock Anfang … Ende“) und nimmt sie am Ende wieder heraus. Für die nächsten Male legt Mono die Aufgabe „MonoBlock“ an, die ohne Abfrage startet und nach einem Neustart aufräumt. Schon offene Tabs können noch kurz weiterlaufen.
+
 ## Was trotzdem bleibt
 
 - **Strg+Alt+Entf** lässt sich von keiner App abschalten. Übrig bleiben dort „Sperren“ und „Abbrechen“; nach dem Entsperren ist wieder Mono vorne.

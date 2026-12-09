@@ -6,6 +6,9 @@
 // Task-Manager, Abmelden, Kennwort ändern und Herunterfahren per Richtlinie ausgeblendet, nach Neustart sofort wieder gesperrt.
 // Mit Adminrechten (eine UAC-Abfrage) zusätzlich: kein Internet (Firewall) und kein Benutzerwechsel.
 // Die Restzeit läuft über eine Stoppuhr, nicht über die Uhrzeit – Uhr verstellen hilft nicht.
+//
+// Milder: MonoAndroid.block(Ende) sperrt nur ablenkende Seiten (hosts-Datei) bis zum Ende der Fokuszeit, der PC bleibt benutzbar.
+// Beim ersten Mal eine UAC-Abfrage; danach startet die Aufgabe MonoBlock den Helfer ohne Abfrage.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -22,6 +25,7 @@ static class Program {
     [STAThread]
     static int Main(string[] args) {
         if (args.Length > 0 && args[0] == "--net") return NetLock.Run();   // erhöhter Helfer für Internet und Benutzerwechsel
+        if (args.Length > 0 && args[0] == "--block") return BlockSites.Run();   // erhöhter Helfer für „Seiten sperren“
         bool first;
         using (var m = new Mutex(true, "MonoLock.UI", out first)) {
             if (!first) return 0;   // läuft schon
@@ -141,6 +145,92 @@ static class NetLock {
     }
 }
 
+/// <summary>„Seiten sperren“: ablenkende Seiten in der hosts-Datei auf 0.0.0.0 – gilt für alle Browser und Apps.</summary>
+static class BlockSites {
+    public static readonly string EndFile = Path.Combine(LockState.Dir, "block.txt");   // Ende (Unix-Zeit in ms), solange gesperrt
+    const string Task = "MonoBlock";
+    const string Begin = "# MonoLock Anfang – wird nach der Fokuszeit entfernt", End = "# MonoLock Ende";
+    static readonly string Hosts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"drivers\etc\hosts");
+    // Gleiche Liste wie in android/…/BlockVpn.java (SITES_LIST). Die hosts-Datei kennt keine Platzhalter, darum je Seite die üblichen Unterseiten.
+    static readonly string[] Sites = {
+        "youtube.com", "youtu.be", "youtube-nocookie.com", "music.youtube.com", "youtubei.googleapis.com", "youtube.googleapis.com", "i.ytimg.com", "s.ytimg.com",
+        "twitch.tv", "gql.twitch.tv", "usher.ttvnw.net", "kick.com",
+        "netflix.com", "primevideo.com", "disneyplus.com",
+        "instagram.com", "facebook.com", "fb.com", "threads.net", "threads.com",
+        "tiktok.com", "x.com", "api.x.com", "twitter.com", "api.twitter.com", "mobile.twitter.com",
+        "reddit.com", "old.reddit.com", "redd.it", "snapchat.com", "pinterest.com", "9gag.com",
+    };
+
+    public static long Now() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }
+    public static long ReadEnd() {
+        try { return File.Exists(EndFile) ? long.Parse(File.ReadAllText(EndFile).Trim()) : 0; } catch { return 0; }
+    }
+
+    /// <summary>Aus Mono: bis end sperren. Verlängern geht, verkürzen nicht.</summary>
+    public static void Request(long end) {
+        if (ReadEnd() >= end) return;
+        Directory.CreateDirectory(LockState.Dir);
+        File.WriteAllText(EndFile, end.ToString());
+        if (!StartTask()) {   // erstes Mal: Helfer mit Adminrechten, legt die Aufgabe für später an
+            LockState.Quiet(() => Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--block") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden }));
+        }
+    }
+
+    /// <summary>Helfer über die Aufgabe starten – ohne UAC-Abfrage. false, wenn es die Aufgabe noch nicht gibt.</summary>
+    public static bool StartTask() { return Sh("schtasks", "/run /tn " + Task) == 0; }
+
+    public static int Run() {
+        bool first;
+        using (var m = new Mutex(true, "MonoLock.Block", out first)) {
+            if (!first) return 0;   // läuft schon und liest block.txt laufend neu
+            // Aufgabe für später: auf Abruf ohne Abfrage und bei der Anmeldung (räumt nach einem Neustart auf)
+            if (Sh("schtasks", "/query /tn " + Task) != 0)
+                Sh("schtasks", "/create /f /tn " + Task + " /sc onlogon /rl highest /tr \"\\\"" + Application.ExecutablePath + "\\\" --block\"");
+            var sw = Stopwatch.StartNew();
+            int n = 0;
+            while (ReadEnd() > Now() && sw.Elapsed.TotalHours < 3) {   // 3 Std.: Sicherung, falls die Uhr verstellt wird
+                if (n++ % 5 == 0) Write(true);   // alle 10 s nachsehen, ob die Einträge noch da sind
+                Thread.Sleep(2000);
+            }
+            Write(false);
+            LockState.Quiet(() => File.Delete(EndFile));
+        }
+        return 0;
+    }
+
+    /// <summary>Eigenen Abschnitt in der hosts-Datei setzen oder entfernen; der Rest der Datei bleibt, wie er ist.</summary>
+    static void Write(bool on) {
+        LockState.Quiet(() => {
+            var lines = new List<string>(File.Exists(Hosts) ? File.ReadAllLines(Hosts) : new string[0]);
+            int b = lines.IndexOf(Begin), e = lines.IndexOf(End);
+            bool has = b >= 0 && e > b;
+            if (on == has) return;
+            if (has) lines.RemoveRange(b, e - b + 1);
+            if (on) {
+                lines.Add(Begin);
+                foreach (var d in Sites) {
+                    lines.Add("0.0.0.0 " + d);
+                    if (d.Split('.').Length == 2) { lines.Add("0.0.0.0 www." + d); lines.Add("0.0.0.0 m." + d); }
+                }
+                lines.Add(End);
+            }
+            var attr = File.GetAttributes(Hosts);
+            if ((attr & FileAttributes.ReadOnly) != 0) File.SetAttributes(Hosts, attr & ~FileAttributes.ReadOnly);
+            File.WriteAllLines(Hosts, lines, new System.Text.UTF8Encoding(false));
+            if ((attr & FileAttributes.ReadOnly) != 0) File.SetAttributes(Hosts, attr);
+            Sh("ipconfig", "/flushdns");
+        });
+    }
+
+    static int Sh(string exe, string args) {
+        try {
+            var p = Process.Start(new ProcessStartInfo(exe, args) { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden });
+            p.WaitForExit(15000);
+            return p.HasExited ? p.ExitCode : -1;
+        } catch { return -1; }
+    }
+}
+
 class MainForm : Form {
     const string Url = "https://moritz249.github.io/startpage/";
     const string Host = "moritz249.github.io";
@@ -152,6 +242,7 @@ class MainForm : Form {
   window.__monoUntil = 0;
   window.MonoAndroid = {
     lock: e => window.chrome.webview.postMessage('lock:' + Math.round(e)),
+    block: e => window.chrome.webview.postMessage('block:' + Math.round(e)),
     lockedUntil: () => window.__monoUntil > Date.now() ? window.__monoUntil : 0,
     bar: () => {}, isOwner: () => false, releaseOwner: () => false, pc: true
   };
@@ -184,6 +275,7 @@ class MainForm : Form {
     async void OnLoad(object sender, EventArgs e) {
         long left = LockState.ReadLeft();
         if (left > 0) EnterLock(left); else LockState.Release();   // Reste einer alten Sperre aufräumen
+        if (File.Exists(BlockSites.EndFile)) new Thread(() => BlockSites.StartTask()) { IsBackground = true }.Start();   // „Seiten sperren“ fortsetzen oder aufräumen
         try {
             var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(LockState.Dir, "WebView2"));
             await web.EnsureCoreWebView2Async(env);
@@ -219,8 +311,16 @@ class MainForm : Form {
     void OnMessage(object sender, CoreWebView2WebMessageReceivedEventArgs a) {
         string m;
         try { m = a.TryGetWebMessageAsString(); } catch { return; }
-        if (m == null || !m.StartsWith("lock:") || locked) return;   // läuft schon: weder verkürzen noch verlängern
+        if (m == null) return;
         long end;
+        if (m.StartsWith("block:")) {
+            if (!long.TryParse(m.Substring(6), out end)) return;
+            long l = end - BlockSites.Now();
+            if (l <= 1000 || l > MaxMs) return;
+            new Thread(() => BlockSites.Request(end)) { IsBackground = true }.Start();   // schtasks kann kurz dauern
+            return;
+        }
+        if (!m.StartsWith("lock:") || locked) return;   // läuft schon: weder verkürzen noch verlängern
         if (!long.TryParse(m.Substring(5), out end)) return;
         long left = end - (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
         if (left <= 1000 || left > MaxMs) return;

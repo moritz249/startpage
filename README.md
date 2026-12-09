@@ -22,7 +22,7 @@ Kostenlos, ohne Konto, funktioniert offline.
 - **Board.** Jetzt · Als Nächstes · Irgendwann. Ziehen zum Sortieren, Farben, komplett per Tastatur bedienbar.
 - **Themes.** 13 Themes, jedes hell und dunkel, dazu Schrift, Akzentfarbe und Größe.
 - **Sync (optional).** Ende-zu-Ende-verschlüsselt über einen kleinen Cloudflare Worker, oder einmalig per QR-Code auf ein anderes Gerät kopieren.
-- **Fokus-Sperre** in den Apps für Android und Windows: bis die Fokuszeit um ist, gibt es nur noch die Aufgabe.
+- **Fokus-Sperre** in den Apps für Android und Windows: bis die Fokuszeit um ist, gibt es nur noch die Aufgabe – oder milder: nur YouTube, Netflix, soziale Netzwerke und Co. sind gesperrt.
 
 ## Download
 

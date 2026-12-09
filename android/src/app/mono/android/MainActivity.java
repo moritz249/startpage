@@ -15,6 +15,7 @@ import android.media.AudioAttributes;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
+import android.net.VpnService;
 import android.os.Bundle;
 import android.os.UserManager;
 import android.os.VibrationEffect;
@@ -101,7 +102,7 @@ public class MainActivity extends Activity {
             lp.screenBrightness = 0.05f;   // gedimmt
             getWindow().setAttributes(lp);
             paintBars(Color.BLACK);
-            if (owner()) applyOwnerLock(this);
+            if (owner()) { applyOwnerLock(this); BlockVpn.refresh(this); }   // läuft schon „Seiten sperren“: auf ganz zu umschalten
             quiet(() -> { if (!inLockTask()) startLockTask(); });   // ohne Geräteinhaber: Android fragt nach „Bildschirm anheften“
             scheduleEnd(until);
         } else {
@@ -112,6 +113,8 @@ public class MainActivity extends Activity {
             paintBars(barColor);
             release(this);
             quiet(() -> { if (inLockTask()) stopLockTask(); });
+            // „Seiten sperren“ noch aktiv, aber das VPN läuft nicht (App beendet, abgeschaltet): wieder starten
+            if (BlockVpn.blockUntil(this) > System.currentTimeMillis() && BlockVpn.running == null) startBlock(false);
         }
         web.evaluateJavascript("window.monoLockChanged && monoLockChanged()", null);
     }
@@ -139,8 +142,14 @@ public class MainActivity extends Activity {
         quiet(() -> d.setAlwaysOnVpnPackage(a, pkg, true));
     }
 
-    /** Sperre aufheben (auch aus dem Wecker heraus, wenn die App gerade nicht offen ist) */
+    /** Sperre aufheben (auch aus dem Wecker heraus, wenn die App gerade nicht offen ist). „Seiten sperren“ läuft weiter, falls noch aktiv. */
     static void release(Context c) {
+        unlockPolicies(c);
+        BlockVpn.refresh(c);
+    }
+
+    /** Geräteinhaber-Regeln der Sperre zurücknehmen */
+    static void unlockPolicies(Context c) {
         DevicePolicyManager d = c.getSystemService(DevicePolicyManager.class);
         String pkg = c.getPackageName();
         if (d == null || !d.isDeviceOwnerApp(pkg)) return;
@@ -148,13 +157,27 @@ public class MainActivity extends Activity {
         quiet(() -> d.clearPackagePersistentPreferredActivities(a, pkg));
         quiet(() -> d.clearUserRestriction(a, UserManager.DISALLOW_SAFE_BOOT));
         quiet(() -> { if (pkg.equals(d.getAlwaysOnVpnPackage(a))) d.setAlwaysOnVpnPackage(a, null, false); });
-        quiet(() -> c.stopService(new Intent(c, BlockVpn.class)));
+    }
+
+    /** Seiten sperren: VPN starten – beim ersten Mal fragt Android einmal nach der Erlaubnis (nur wenn ask, sonst still) */
+    void startBlock(boolean ask) {
+        Intent consent;
+        try { consent = VpnService.prepare(this); } catch (Exception e) { return; }
+        if (consent == null) { quiet(() -> startService(new Intent(this, BlockVpn.class))); return; }
+        if (ask) quiet(() -> startActivityForResult(consent, REQ_VPN));
+    }
+    static final int REQ_VPN = 7;
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == REQ_VPN && res == RESULT_OK) quiet(() -> startService(new Intent(this, BlockVpn.class)));
     }
 
     /** Wecker aufs Ende – klingelt und hebt die Sperre auf, auch wenn das Display aus ist. */
-    void scheduleEnd(long at) {
+    void scheduleEnd(long at) { alarm(at, 0, null); }
+
+    void alarm(long at, int code, String action) {
         AlarmManager am = getSystemService(AlarmManager.class);
-        PendingIntent pi = PendingIntent.getBroadcast(this, 0, new Intent(this, EndReceiver.class),
+        PendingIntent pi = PendingIntent.getBroadcast(this, code, new Intent(this, EndReceiver.class).setAction(action),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); }
         catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); }
@@ -198,6 +221,14 @@ public class MainActivity extends Activity {
             if (until(MainActivity.this) > now) return;   // läuft schon: weder verkürzen noch verlängern
             prefs(MainActivity.this).edit().putLong("until", end).commit();
             runOnUiThread(MainActivity.this::checkLock);
+        }
+        /** Ablenkende Seiten bis endsAt sperren. Verlängern geht, verkürzen nicht. */
+        @JavascriptInterface public void block(double endsAt) {
+            long end = (long) endsAt, now = System.currentTimeMillis();
+            if (end <= now + 1000 || end > now + MAX_MS) return;
+            if (BlockVpn.blockUntil(MainActivity.this) >= end) return;
+            prefs(MainActivity.this).edit().putLong("block", end).commit();
+            runOnUiThread(() -> { alarm(end, 1, EndReceiver.BLOCK); startBlock(true); });
         }
         @JavascriptInterface public double lockedUntil() {
             long u = until(MainActivity.this);
