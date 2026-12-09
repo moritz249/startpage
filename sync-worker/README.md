@@ -40,14 +40,18 @@ Solange `SYNC_URL` leer ist, zeigt die App den Bereich „Sync“ gar nicht an.
 
 ## Wie es funktioniert
 
-- Die App erzeugt einen zufälligen Code (128 Bit). Daraus leitet sie zwei Dinge ab:
-  - die **ID** für den Server: SHA-256 von `mono-id:<code>`
+- Die App erzeugt einen zufälligen Code (26 Zeichen Base32, etwa 130 Bit). Daraus leitet sie zwei Dinge ab:
+  - die **ID** für den Server: SHA-256 von `mono-id:<code>`, als Hex
   - den **Schlüssel**: SHA-256 von `mono-key:<code>`, damit verschlüsselt sie per AES-GCM im Browser
-- Der Link im QR-Code hat den Code hinter `#`. Dieser Teil wird vom Browser nie an einen Server geschickt.
-- Synchronisiert werden nur die Aufgaben (Jetzt, Als Nächstes, Irgendwann, Erledigt-Liste, Farben, Fokuszeit).
-  Einstellungen wie Theme, Größen und Timer bleiben pro Gerät.
-- Konflikte: Jeder Stand hat eine Nummer (`rev`). Hat ein anderes Gerät inzwischen gespeichert, holt die App erst dessen
-  Stand und fügt eigene neue Aufgaben, die dort fehlen, in ihrem Abschnitt hinzu.
+    (pro Speichern ein neuer IV mit 12 Byte; zum Server geht `base64(IV + Geheimtext)`)
+- Der Link im QR-Code hat den Code hinter `#sync=`. Dieser Teil wird vom Browser nie an einen Server geschickt.
+- Synchronisiert werden die Aufgaben (Jetzt, Als Nächstes, Irgendwann, Erledigt-Liste, Farben, Fokuszeit, Notizen)
+  und der Timer samt Fokus- und Pausenlänge (die jüngste Änderung gewinnt). Eigene Themes nur, wenn man das einschaltet.
+  Theme-Auswahl, Größe, Schrift und die übrigen Einstellungen bleiben pro Gerät.
+- Konflikte: Jeder Stand hat eine Nummer (`rev`). Hat ein anderes Gerät inzwischen gespeichert (der Server antwortet
+  dann mit 409), holt die App erst dessen Stand, fügt eigene neue Aufgaben, die dort fehlen, in ihrem Abschnitt hinzu,
+  vereinigt die Erledigt-Listen und speichert erneut.
+- Maßgeblich ist der Code in `deploy/index.html` (Abschnitt Sync, `syncPayload` und `mergeSync`).
 
 ## Testen ohne Code-Änderung
 
