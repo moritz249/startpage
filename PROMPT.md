@@ -4,11 +4,18 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 09.12.2026 (Sperre im Fokus, Version 67)** – gilt vor allen älteren Angaben:
+- Optionen → Timer: eigener Abschnitt „Sperre im Fokus“ (#lockSec, nur in den Apps, i-Text lockTip) mit drei Knöpfen (#lockModes, .seg, role=radiogroup): Aus · Ablenkende Seiten · Ganzes Gerät. Statt der Schalter #blockOn/#lockOn. Zustand weiter in state.siteBlock (jeder Fokus) und state.lockArm (nur der nächste Fokus, danach springt die Auswahl auf Seiten oder Aus zurück); lockMode()/renderLockModes(). Ältere Apps ohne MonoAndroid.block zeigen nur Aus · Ganzes Gerät. #ownerRow steht im selben Abschnitt
+- Rückmeldung der Apps: window.monoBlockOk(ende) → Meldung „Ablenkende Seiten gesperrt bis HH:MM“, window.monoBlockFailed() → „Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht …“ (infoToast, Texte blockOk/blockFail)
+- Ziehen auf Touch beginnt nach 160 ms Halten (vorher 250 ms)
+- Windows-Fehler behoben: Ist das eigene Konto kein Admin (UAC fragt nach einem anderen Admin-Konto), lief der Helfer unter dem Admin-Konto und fand block.txt/lock.txt in dessen %LOCALAPPDATA% nicht – es wurde nie gesperrt, auch der Internet-Block der Gerätesperre nicht. Neu: dauerhafter Helfer (Helper, Version "2"). Einmalige Einrichtung MonoLock.exe --setup (UAC): kopiert den Ordner nach C:\Program Files\MonoLock, legt C:\ProgramData\MonoLock an (Benutzer dürfen schreiben), Aufgabe „MonoLockHelper“ per XML (beim Hochfahren, SYSTEM, ohne Zeitlimit, auch auf Akku, Neustart bei Absturz), löscht alte Aufgaben MonoBlock/MonoLockNet. --helper läuft dauerhaft als SYSTEM: liest alle 2 s ProgramData\MonoLock\block.txt (hosts-Abschnitt) und net.txt (Firewall-Regel + HideFastUserSwitching), Enden als Unix-Zeit in ms, mehr als 3 Std. voraus gilt nicht; schreibt helper.txt („Version Zeit 0/1“). Mono prüft das Lebenszeichen (Helper.Alive) und richtet nur ein, wenn es fehlt oder die Version nicht passt – bei Änderungen am Helfer Helper.Version hochzählen. Gerätesperre: EnterLock schreibt net.txt (auch nach Neustart), LockState.Release löscht sie. Entfernen: windows/EINRICHTEN.md
+- Android 1.3 (versionCode 4): meldet nach dem Start der Seiten-Sperre monoBlockOk/monoBlockFailed (auch wenn die VPN-Erlaubnis abgelehnt wird)
+
 **Stand 08.12.2026 (Seiten sperren, Version 66)** – gilt vor allen älteren Angaben:
 - Neuer, milderer Modus in den Apps: Optionen → Timer → „Ablenkende Seiten sperren im Fokus“ (#blockRow/#blockOn, state.siteBlock, i-Text; nur sichtbar, wenn die App MonoAndroid.block kennt). Gilt dauerhaft für jede Fokuszeit, nicht nur einen Durchgang, keine Abfrage. startTimer() ruft in der Fokusphase MonoAndroid.block(endsAt) auf (nicht, wenn gleichzeitig ganz gesperrt wird). Die App sperrt bis endsAt: verlängern geht, verkürzen nicht – Anhalten, Zurücksetzen oder Überspringen heben die Sperre nicht auf. Wird wie die Sperre nicht per Sync übertragen
 - Gesperrt: YouTube, Twitch, Kick, Netflix, Prime Video, Disney+, Instagram, Facebook, Threads, TikTok, X/Twitter, Reddit, Snapchat, Pinterest, 9GAG. Liste doppelt gepflegt: android/…/BlockVpn.java (SITES_LIST, gilt samt Unterseiten) und windows/MonoLock.cs (BlockSites.Sites, je Seite auch www. und m.). Lerninhalte von Ablenkung unterscheiden geht so nicht (HTTPS verrät nur den Namen der Seite, nicht das Video) – dafür bräuchte es später eine Browser-Erweiterung
 - Android (Version 1.2, versionCode 3): BlockVpn hat zwei Arten. ALL wie bisher (verschluckt alles, Sperre). SITES: nur DNS läuft durchs VPN (DNS-Server 10.111.0.2, nur diese Route, Mono selbst ausgenommen); gesperrte Namen bekommen NXDOMAIN, der Rest geht an den DNS-Server des eigentlichen Netzes (Notlösung 1.1.1.1/8.8.8.8). Beim ersten Mal fragt Android nach der VPN-Erlaubnis (VpnService.prepare). Ende per Wecker (EndReceiver, Aktion BLOCK_END, still). prefs „block“ = Ende. release() = unlockPolicies() + BlockVpn.refresh(). Grenzen: privates DNS mit festem Anbieter oder eigenes DoH im Browser umgehen es; offene Verbindungen laufen weiter, bis sie neu aufgebaut werden
-- Windows: MonoLock.exe --block (erhöhter Helfer) schreibt einen eigenen Abschnitt „# MonoLock Anfang … # MonoLock Ende“ in die hosts-Datei (0.0.0.0), ipconfig /flushdns, prüft alle 10 s, entfernt ihn am Ende. Ende steht in %LOCALAPPDATA%/MonoLock/block.txt (Unix-Zeit in ms). Erstes Mal eine UAC-Abfrage; der Helfer legt die Aufgabe MonoBlock an (bei Anmeldung, höchste Rechte), danach startet Mono ihn per schtasks /run ohne Abfrage. Nach Neustart räumt die Aufgabe auf oder sperrt weiter; Sicherung 3 Std.
+- Windows: MonoLock.exe --block (erhöhter Helfer) schreibt einen eigenen Abschnitt „# MonoLock Anfang … # MonoLock Ende“ in die hosts-Datei (0.0.0.0), ipconfig /flushdns, prüft alle 10 s, entfernt ihn am Ende. Ende steht in %LOCALAPPDATA%/MonoLock\block.txt (Unix-Zeit in ms). Erstes Mal eine UAC-Abfrage; der Helfer legt die Aufgabe MonoBlock an (bei Anmeldung, höchste Rechte), danach startet Mono ihn per schtasks /run ohne Abfrage. Nach Neustart räumt die Aufgabe auf oder sperrt weiter; Sicherung 3 Std.
 - Nicht auf echten Geräten getestet (VPN-Erlaubnis und UAC muss man selbst bestätigen): getestet sind DNS-Auswertung und Antwortpakete (JVM), hosts-Abschnitt setzen/entfernen an einer Kopie, Schalter und Aufrufe auf der Seite
 
 **Stand 08.12.2026 (Version 65)**: Aufgabe sprang bei großer Größe jede Sekunde zwischen groß und klein (fitTask entfernte --fit, maß neu und setzte es wieder; mit „Bewegung reduzieren“ lieferte getComputedStyle dabei den alten Wert). fitTask rechnet jetzt mit der Grundgröße aus dem CSS (clamp(58px, 10vw, 144px) × taskScale) und ändert --fit nur, wenn sich der Wert ändert
@@ -1396,8 +1403,12 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
           <label class="line" data-dep="timer"><span data-t="breakLbl">Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer" id="notifyRow"><span><span data-t="notifyLbl">Benachrichtigung, wenn die Zeit um ist</span><span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn"></label>
           <label class="line" data-dep="timer" id="awakeRow" hidden><span data-t="awakeLbl">Display anlassen, solange der Timer läuft</span><input type="checkbox" class="switch" id="awakeOn"></label>
-          <label class="line" data-dep="timer" id="blockRow" hidden><span><span data-t="blockLbl">Ablenkende Seiten sperren im Fokus</span> <button type="button" class="info" data-t-aria="blockInfoAria" data-t-tip="blockTip">i</button></span><input type="checkbox" class="switch" id="blockOn"></label>
-          <label class="line" data-dep="timer" id="lockRow" hidden><span><span data-t="lockLbl">Gerät sperren beim nächsten Fokus</span> <button type="button" class="info" data-t-aria="lockInfoAria" data-t-tip="lockTip">i</button></span><input type="checkbox" class="switch" id="lockOn"></label>
+        </div>
+      </section>
+      <section class="sec" id="lockSec" hidden>
+        <div class="secT"><span data-t="lockSec">Sperre im Fokus</span><button type="button" class="info" data-t-aria="lockInfoAria" data-t-tip="lockTip">i</button></div>
+        <div class="card">
+          <div class="field" data-dep="timer"><div class="seg" id="lockModes" role="radiogroup" data-t-aria="lockSec"></div></div>
           <div class="line" id="ownerRow" hidden><span><span data-t="ownerLbl">Sperre vom Gerät entfernen</span> <button type="button" class="info" data-t-aria="ownerInfoAria" data-t-tip="ownerTip">i</button></span><button type="button" class="pill" id="ownerOff" data-t="ownerOff">Entfernen</button></div>
         </div>
       </section>
@@ -1550,8 +1561,7 @@ const I18N = {
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
-    blockLbl: 'Ablenkende Seiten sperren im Fokus', blockInfoAria: 'Was macht Seiten sperren?', blockTip: 'Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok und andere soziale Netzwerke gesperrt – in allen Browsern und Apps. Alles andere geht normal. Anhalten hebt die Sperre nicht auf, sie endet mit der Fokuszeit. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis.',
-    lockLbl: 'Gerät sperren beim nächsten Fokus', lockInfoAria: 'Was macht Gerät sperren?', lockTip: 'Startest du danach den Fokus, ist das Gerät bis zum Ende ganz gesperrt: nur Aufgabe und Minuten – keine anderen Apps, kein Internet, kein Ausschalten. Neue Aufgaben kannst du notieren. Gilt für einen Durchgang, danach ist der Schalter wieder aus.',
+    lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis.', blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
     lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen',
     ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
@@ -1636,8 +1646,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
     timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
-    blockLbl: 'Block distracting sites during focus', blockInfoAria: 'What does block sites do?', blockTip: 'While focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok and other social networks are blocked – in every browser and app. Everything else works normally. Pausing does not lift the block, it ends with the focus time. The first time, the device asks for permission once.',
-    lockLbl: 'Lock device on next focus', lockInfoAria: 'What does lock device do?', lockTip: 'When you then start focus, the device is fully locked until it ends: just the task and minutes – no other apps, no internet, no power off. You can still jot down new tasks. Applies to one round, then the switch turns itself off.',
+    lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once.', blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
     lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel',
     ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
@@ -2410,7 +2419,7 @@ function startTimer(lock) {
   Object.assign(state.timer, { endsAt: Date.now() + remaining(), running: true, left: null, task: state.now[0], runFrom: Date.now(), at: Date.now() });
   if (lock === true && T().mode === 'focus') {   // Android-App: Handy bis zum Ende sperren – gilt für einen Durchgang
     try { window.MonoAndroid.lock(T().endsAt); } catch {}
-    state.lockArm = false; $('lockOn').checked = false;
+    state.lockArm = false; renderLockModes();
   } else if (state.siteBlock && T().mode === 'focus') {   // Apps: ablenkende Seiten bis zum Ende dieser Fokuszeit sperren (Anhalten hebt nicht auf)
     try { window.MonoAndroid?.block?.(T().endsAt); } catch {}
   }
@@ -2714,14 +2723,30 @@ function syncWake(running) {
 // iOS und Browser geben die Sperre beim Wechsel in eine andere App frei → beim Zurückkommen neu setzen
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncWake(timerVisible() && T().running); });
 $('awakeRow').hidden = !canWake;
-$('lockRow').hidden = !window.MonoAndroid;
-$('blockRow').hidden = !window.MonoAndroid?.block;   // ältere App-Versionen können das noch nicht
-$('blockRow').querySelector('.info').onclick = e => e.preventDefault();
-$('blockOn').checked = !!state.siteBlock;
-$('blockOn').onchange = e => { state.siteBlock = e.target.checked; save(); };
-$('lockRow').querySelector('.info').onclick = e => e.preventDefault();   // i im Label: nicht den Schalter umlegen
-$('lockOn').checked = !!state.lockArm;
-$('lockOn').onchange = e => { state.lockArm = e.target.checked; save(); };
+// Sperre im Fokus (nur in den Apps): Aus · Ablenkende Seiten (jeder Fokus) · Ganzes Gerät (nur der nächste Fokus)
+$('lockSec').hidden = !window.MonoAndroid;
+function lockMode() { return state.lockArm ? 'device' : state.siteBlock && window.MonoAndroid?.block ? 'sites' : 'off'; }
+function renderLockModes() {
+  const box = $('lockModes'), cur = lockMode();
+  box.innerHTML = '';
+  ['off', 'sites', 'device'].forEach(m => {
+    if (m === 'sites' && !window.MonoAndroid?.block) return;   // ältere App-Versionen können nur das ganze Gerät sperren
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio');
+    b.textContent = tr({ off: 'lockOff', sites: 'lockSites', device: 'lockDevice' }[m]);
+    b.className = m === cur ? 'active' : ''; b.setAttribute('aria-checked', m === cur);
+    b.onclick = () => {
+      if (m === 'off') { state.siteBlock = false; state.lockArm = false; }
+      else if (m === 'sites') { state.siteBlock = true; state.lockArm = false; }
+      else state.lockArm = true;   // „Seiten“ bleibt gemerkt und gilt nach dem gesperrten Durchgang wieder
+      save(); renderLockModes();
+    };
+    box.appendChild(b);
+  });
+}
+renderLockModes();
+// Rückmeldung der App: läuft die Seiten-Sperre wirklich?
+window.monoBlockOk = end => infoToast(tr('blockOk', new Date(end).toLocaleTimeString(tr('locale') || undefined, { hour: '2-digit', minute: '2-digit' })));
+window.monoBlockFailed = () => infoToast(tr('blockFail'));
 // Einrichtung als Geräteinhaber wieder aufheben (nur in der App, nur wenn eingerichtet)
 function ownerSync() { let o = false; try { o = !!window.MonoAndroid?.isOwner?.(); } catch {} $('ownerRow').hidden = !o; }
 ownerSync();
@@ -3064,7 +3089,7 @@ function dragDown(e, col, i, row) {
   if (e.button !== 0 || e.target.closest('button')) return;
   closeMenu();
   pd = { col, i, row, x: e.clientX, y: e.clientY, id: e.pointerId, active: false, type: e.pointerType, to: null, at: 0 };
-  if (e.pointerType !== 'mouse') pd.timer = setTimeout(() => pd && startDrag(pd.x, pd.y), 250);
+  if (e.pointerType !== 'mouse') pd.timer = setTimeout(() => pd && startDrag(pd.x, pd.y), 160);   // kurz halten, dann zieht es (länger = zäh, kürzer = Scrollen startet versehentlich Ziehen)
 }
 function startDrag(x, y) {
   const r = pd.row.getBoundingClientRect();

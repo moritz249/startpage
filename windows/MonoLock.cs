@@ -4,11 +4,11 @@
 // Ablauf: Mono ruft MonoAndroid.lock(Ende) auf (gleiche Schnittstelle wie die Android-App).
 // Dann: Vollbild über allen Bildschirmen, immer vorne, Windows-Taste / Alt+Tab / Alt+F4 / Strg+Esc gesperrt,
 // Task-Manager, Abmelden, Kennwort ändern und Herunterfahren per Richtlinie ausgeblendet, nach Neustart sofort wieder gesperrt.
-// Mit Adminrechten (eine UAC-Abfrage) zusätzlich: kein Internet (Firewall) und kein Benutzerwechsel.
+// Zusätzlich kein Internet (Firewall) und kein Benutzerwechsel – über den Helfer (siehe Helper).
 // Die Restzeit läuft über eine Stoppuhr, nicht über die Uhrzeit – Uhr verstellen hilft nicht.
 //
 // Milder: MonoAndroid.block(Ende) sperrt nur ablenkende Seiten (hosts-Datei) bis zum Ende der Fokuszeit, der PC bleibt benutzbar.
-// Beim ersten Mal eine UAC-Abfrage; danach startet die Aufgabe MonoBlock den Helfer ohne Abfrage.
+// Beides erledigt ein Helfer mit Systemrechten, der einmal eingerichtet wird (eine UAC-Abfrage, auch mit getrenntem Admin-Konto).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -24,8 +24,9 @@ using Microsoft.Web.WebView2.WinForms;
 static class Program {
     [STAThread]
     static int Main(string[] args) {
-        if (args.Length > 0 && args[0] == "--net") return NetLock.Run();   // erhöhter Helfer für Internet und Benutzerwechsel
-        if (args.Length > 0 && args[0] == "--block") return BlockSites.Run();   // erhöhter Helfer für „Seiten sperren“
+        if (args.Length > 0 && args[0] == "--setup") return Helper.RunSetup();     // einmalig mit Adminrechten: Helfer einrichten
+        if (args.Length > 0 && args[0] == "--helper") return Helper.RunHelper();   // als SYSTEM: hosts-Datei und Firewall
+        if (args.Length > 0 && (args[0] == "--net" || args[0] == "--block")) return 0;   // Aufrufe älterer Versionen
         bool first;
         using (var m = new Mutex(true, "MonoLock.UI", out first)) {
             if (!first) return 0;   // läuft schon
@@ -77,7 +78,8 @@ static class LockState {
     }
 
     public static void Release() {
-        Quiet(() => File.Delete(LockFile));   // der Helfer merkt das und gibt Internet und Benutzerwechsel frei
+        Quiet(() => File.Delete(LockFile));
+        Helper.Clear(Helper.NetFile);   // der Helfer merkt das und gibt Internet und Benutzerwechsel frei
         if (File.Exists(PolicyFile)) {
             foreach (var line in File.ReadAllLines(PolicyFile)) {
                 var f = line.Split('|');
@@ -97,58 +99,23 @@ static class LockState {
     public static void Quiet(Action a) { try { a(); } catch { } }
 }
 
-/// <summary>Läuft mit Adminrechten, solange gesperrt ist: Firewall-Regel gegen jeden ausgehenden Verkehr, kein Benutzerwechsel.</summary>
-static class NetLock {
-    const string Rule = "MonoLock Fokus";
-    const string Task = "MonoLockNet";
+/// <summary>
+/// Helfer mit Systemrechten für „Seiten sperren“ (hosts-Datei) und den Internet-Block der Sperre (Firewall, kein Benutzerwechsel).
+/// Wird einmal eingerichtet (eine UAC-Abfrage, --setup): Kopie nach C:\Program Files\MonoLock (nur Admins dürfen dort schreiben)
+/// und Aufgabe „MonoLockHelper“, die beim Hochfahren als SYSTEM startet und dauerhaft läuft (--helper).
+/// Mono schreibt nur kleine Dateien nach C:\ProgramData\MonoLock – so klappt es auch, wenn das Admin-Konto ein anderes ist als das eigene.
+/// </summary>
+static class Helper {
+    public const string Version = "2";
+    public static readonly string Shared = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "MonoLock");
+    public static readonly string BlockFile = Path.Combine(Shared, "block.txt");   // Ende von „Seiten sperren“ (Unix-Zeit in ms)
+    public static readonly string NetFile = Path.Combine(Shared, "net.txt");       // Ende des Internet-Blocks der Sperre (Unix-Zeit in ms)
+    static readonly string Beat = Path.Combine(Shared, "helper.txt");             // Lebenszeichen: Version, Zeit, Seiten gesperrt (0/1)
+    static readonly string InstallDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "MonoLock");
+    static readonly string SaveFile = Path.Combine(InstallDir, "hklm.txt");       // früherer Wert von HideFastUserSwitching
+    const string Task = "MonoLockHelper", Rule = "MonoLock Fokus";
     const string Hklm = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System";
-    static readonly string SaveFile = Path.Combine(LockState.Dir, "hklm.txt");
-
-    public static int Run() {
-        if (!File.Exists(LockState.LockFile)) { Cleanup(); return 0; }   // z. B. nach Neustart, Sperre schon vorbei
-        Sh("netsh", "advfirewall firewall delete rule name=\"" + Rule + "\"");
-        Sh("netsh", "advfirewall firewall add rule name=\"" + Rule + "\" dir=out action=block enable=yes profile=any");
-        if (!File.Exists(SaveFile)) {
-            object v = null;
-            using (var k = Registry.LocalMachine.OpenSubKey(Hklm)) if (k != null) v = k.GetValue("HideFastUserSwitching");
-            File.WriteAllText(SaveFile, v == null ? "-" : v.ToString());
-        }
-        LockState.Quiet(() => { using (var k = Registry.LocalMachine.CreateSubKey(Hklm)) k.SetValue("HideFastUserSwitching", 1, RegistryValueKind.DWord); });
-        // Neustart während der Sperre: bei der Anmeldung wieder starten (mit Adminrechten, ohne Abfrage)
-        Sh("schtasks", "/create /f /tn " + Task + " /sc onlogon /rl highest /tr \"\\\"" + Application.ExecutablePath + "\\\" --net\"");
-        var sw = Stopwatch.StartNew();
-        while (File.Exists(LockState.LockFile) && sw.Elapsed.TotalHours < 3) Thread.Sleep(2000);   // 3 Std.: Sicherung, falls Mono abstürzt
-        Cleanup();
-        return 0;
-    }
-
-    static void Cleanup() {
-        Sh("netsh", "advfirewall firewall delete rule name=\"" + Rule + "\"");
-        if (File.Exists(SaveFile)) {
-            var old = File.ReadAllText(SaveFile).Trim();
-            LockState.Quiet(() => {
-                using (var k = Registry.LocalMachine.CreateSubKey(Hklm)) {
-                    if (old == "-") k.DeleteValue("HideFastUserSwitching", false);
-                    else k.SetValue("HideFastUserSwitching", int.Parse(old), RegistryValueKind.DWord);
-                }
-            });
-            LockState.Quiet(() => File.Delete(SaveFile));
-        }
-        Sh("schtasks", "/delete /f /tn " + Task);
-    }
-
-    static void Sh(string exe, string args) {
-        LockState.Quiet(() => {
-            var p = Process.Start(new ProcessStartInfo(exe, args) { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden });
-            p.WaitForExit(15000);
-        });
-    }
-}
-
-/// <summary>„Seiten sperren“: ablenkende Seiten in der hosts-Datei auf 0.0.0.0 – gilt für alle Browser und Apps.</summary>
-static class BlockSites {
-    public static readonly string EndFile = Path.Combine(LockState.Dir, "block.txt");   // Ende (Unix-Zeit in ms), solange gesperrt
-    const string Task = "MonoBlock";
+    const long MaxAhead = 3 * 3600 * 1000L;   // weiter in der Zukunft liegende Enden gelten nicht (Sicherung)
     const string Begin = "# MonoLock Anfang – wird nach der Fokuszeit entfernt", End = "# MonoLock Ende";
     static readonly string Hosts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"drivers\etc\hosts");
     // Gleiche Liste wie in android/…/BlockVpn.java (SITES_LIST). Die hosts-Datei kennt keine Platzhalter, darum je Seite die üblichen Unterseiten.
@@ -162,44 +129,100 @@ static class BlockSites {
     };
 
     public static long Now() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }
-    public static long ReadEnd() {
-        try { return File.Exists(EndFile) ? long.Parse(File.ReadAllText(EndFile).Trim()) : 0; } catch { return 0; }
+    static long ReadEnd(string f) {
+        try { return File.Exists(f) ? long.Parse(File.ReadAllText(f).Trim()) : 0; } catch { return 0; }
+    }
+    static bool Active(string f) { long e = ReadEnd(f), n = Now(); return e > n && e <= n + MaxAhead; }
+
+    /* ---------- Seite von Mono (normales Konto) ---------- */
+
+    /// <summary>Ende eintragen (bei „Seiten sperren“ nur verlängern) und dafür sorgen, dass der Helfer läuft.</summary>
+    public static void Request(string file, long end, bool onlyExtend) {
+        LockState.Quiet(() => {
+            if (!onlyExtend || ReadEnd(file) < end) { Directory.CreateDirectory(Shared); File.WriteAllText(file, end.ToString()); }
+        });
+        if (!Alive()) Setup();
+    }
+    public static void Clear(string file) { LockState.Quiet(() => File.Delete(file)); }
+
+    /// <summary>Läuft der Helfer in der passenden Version? (schreibt alle 2 s sein Lebenszeichen)</summary>
+    public static bool Alive() { return BeatField(0) == Version && Now() - Parse(BeatField(1)) < 15000; }
+    public static bool SitesBlocked() { return Alive() && BeatField(2) == "1"; }
+    static string BeatField(int i) {
+        try { var f = File.ReadAllText(Beat).Trim().Split(' '); return f.Length > i ? f[i] : ""; } catch { return ""; }
+    }
+    static long Parse(string s) { long v; return long.TryParse(s, out v) ? v : 0; }
+
+    /// <summary>Einrichtung mit Adminrechten starten (UAC-Abfrage) und warten, bis der Helfer läuft. false = abgelehnt oder fehlgeschlagen.</summary>
+    static bool Setup() {
+        try {
+            var p = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--setup") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden });
+            p.WaitForExit(60000);
+        } catch { return false; }
+        for (int i = 0; i < 20 && !Alive(); i++) Thread.Sleep(500);
+        return Alive();
     }
 
-    /// <summary>Aus Mono: bis end sperren. Verlängern geht, verkürzen nicht.</summary>
-    public static void Request(long end) {
-        if (ReadEnd() >= end) return;
-        Directory.CreateDirectory(LockState.Dir);
-        File.WriteAllText(EndFile, end.ToString());
-        if (!StartTask()) {   // erstes Mal: Helfer mit Adminrechten, legt die Aufgabe für später an
-            LockState.Quiet(() => Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--block") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden }));
+    /* ---------- Einrichtung (--setup, mit Adminrechten) ---------- */
+
+    public static int RunSetup() {
+        Sh("schtasks", "/end /tn " + Task);
+        Thread.Sleep(1500);
+        string src = Path.GetDirectoryName(Application.ExecutablePath);
+        if (!string.Equals(Path.GetFullPath(src).TrimEnd('\\'), Path.GetFullPath(InstallDir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) {
+            Directory.CreateDirectory(InstallDir);
+            foreach (var f in Directory.GetFiles(src)) {
+                string to = Path.Combine(InstallDir, Path.GetFileName(f));
+                for (int i = 0; i < 10; i++) { try { File.Copy(f, to, true); break; } catch { Thread.Sleep(500); } }   // alter Helfer gibt die Datei gleich frei
+            }
         }
+        Directory.CreateDirectory(Shared);
+        Sh("icacls", "\"" + Shared + "\" /grant *S-1-5-32-545:(OI)(CI)M");   // alle Benutzer dürfen hier schreiben
+        Sh("schtasks", "/delete /f /tn MonoBlock");     // Reste älterer Versionen
+        Sh("schtasks", "/delete /f /tn MonoLockNet");
+        string xml = Path.Combine(Path.GetTempPath(), "MonoLockHelper.xml");
+        File.WriteAllText(xml, TaskXml(Path.Combine(InstallDir, "MonoLock.exe")), System.Text.Encoding.Unicode);
+        Sh("schtasks", "/create /f /tn " + Task + " /xml \"" + xml + "\"");
+        LockState.Quiet(() => File.Delete(xml));
+        return Sh("schtasks", "/run /tn " + Task);
     }
 
-    /// <summary>Helfer über die Aufgabe starten – ohne UAC-Abfrage. false, wenn es die Aufgabe noch nicht gibt.</summary>
-    public static bool StartTask() { return Sh("schtasks", "/run /tn " + Task) == 0; }
+    // Beim Hochfahren als SYSTEM, auch im Akkubetrieb, ohne Zeitlimit; nach einem Absturz neu starten
+    static string TaskXml(string exe) {
+        return "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" +
+            "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">" +
+            "<RegistrationInfo><Description>Mono: sperrt während der Fokuszeit ablenkende Seiten</Description></RegistrationInfo>" +
+            "<Triggers><BootTrigger><Enabled>true</Enabled></BootTrigger></Triggers>" +
+            "<Principals><Principal id=\"Author\"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals>" +
+            "<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>" +
+            "<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><StartWhenAvailable>true</StartWhenAvailable>" +
+            "<RestartOnFailure><Interval>PT1M</Interval><Count>999</Count></RestartOnFailure><Enabled>true</Enabled></Settings>" +
+            "<Actions Context=\"Author\"><Exec><Command>" + System.Security.SecurityElement.Escape(exe) + "</Command><Arguments>--helper</Arguments></Exec></Actions></Task>";
+    }
 
-    public static int Run() {
+    /* ---------- Helfer (--helper, als SYSTEM, läuft dauerhaft) ---------- */
+
+    public static int RunHelper() {
         bool first;
-        using (var m = new Mutex(true, "MonoLock.Block", out first)) {
-            if (!first) return 0;   // läuft schon und liest block.txt laufend neu
-            // Aufgabe für später: auf Abruf ohne Abfrage und bei der Anmeldung (räumt nach einem Neustart auf)
-            if (Sh("schtasks", "/query /tn " + Task) != 0)
-                Sh("schtasks", "/create /f /tn " + Task + " /sc onlogon /rl highest /tr \"\\\"" + Application.ExecutablePath + "\\\" --block\"");
-            var sw = Stopwatch.StartNew();
-            int n = 0;
-            while (ReadEnd() > Now() && sw.Elapsed.TotalHours < 3) {   // 3 Std.: Sicherung, falls die Uhr verstellt wird
-                if (n++ % 5 == 0) Write(true);   // alle 10 s nachsehen, ob die Einträge noch da sind
+        using (var m = new Mutex(true, @"Global\MonoLock.Helper", out first)) {
+            if (!first) return 0;
+            bool sites = false, net = false;
+            SetSites(false); SetNet(false);   // Reste von vorher (Absturz, Ausschalten mitten in der Sperre) aufräumen
+            for (int n = 0; ; n++) {
+                bool ws = Active(BlockFile), wn = Active(NetFile);
+                if (ws != sites || (ws && n % 5 == 0)) { SetSites(ws); sites = ws; }   // alle 10 s nachsehen, ob die Einträge noch da sind
+                if (wn != net) { SetNet(wn); net = wn; }
+                if (!ws) Tidy(BlockFile);
+                if (!wn) Tidy(NetFile);
+                LockState.Quiet(() => File.WriteAllText(Beat, Version + " " + Now() + " " + (sites ? "1" : "0")));
                 Thread.Sleep(2000);
             }
-            Write(false);
-            LockState.Quiet(() => File.Delete(EndFile));
         }
-        return 0;
     }
+    static void Tidy(string f) { if (File.Exists(f) && ReadEnd(f) <= Now()) LockState.Quiet(() => File.Delete(f)); }
 
     /// <summary>Eigenen Abschnitt in der hosts-Datei setzen oder entfernen; der Rest der Datei bleibt, wie er ist.</summary>
-    static void Write(bool on) {
+    static void SetSites(bool on) {
         LockState.Quiet(() => {
             var lines = new List<string>(File.Exists(Hosts) ? File.ReadAllLines(Hosts) : new string[0]);
             int b = lines.IndexOf(Begin), e = lines.IndexOf(End);
@@ -220,6 +243,29 @@ static class BlockSites {
             if ((attr & FileAttributes.ReadOnly) != 0) File.SetAttributes(Hosts, attr);
             Sh("ipconfig", "/flushdns");
         });
+    }
+
+    /// <summary>Internet-Block der Sperre: Firewall-Regel gegen jeden ausgehenden Verkehr, kein Benutzerwechsel.</summary>
+    static void SetNet(bool on) {
+        Sh("netsh", "advfirewall firewall delete rule name=\"" + Rule + "\"");
+        if (on) {
+            Sh("netsh", "advfirewall firewall add rule name=\"" + Rule + "\" dir=out action=block enable=yes profile=any");
+            if (!File.Exists(SaveFile)) LockState.Quiet(() => {
+                object v = null;
+                using (var k = Registry.LocalMachine.OpenSubKey(Hklm)) if (k != null) v = k.GetValue("HideFastUserSwitching");
+                File.WriteAllText(SaveFile, v == null ? "-" : v.ToString());
+            });
+            LockState.Quiet(() => { using (var k = Registry.LocalMachine.CreateSubKey(Hklm)) k.SetValue("HideFastUserSwitching", 1, RegistryValueKind.DWord); });
+        } else if (File.Exists(SaveFile)) {
+            var old = File.ReadAllText(SaveFile).Trim();
+            LockState.Quiet(() => {
+                using (var k = Registry.LocalMachine.CreateSubKey(Hklm)) {
+                    if (old == "-") k.DeleteValue("HideFastUserSwitching", false);
+                    else k.SetValue("HideFastUserSwitching", int.Parse(old), RegistryValueKind.DWord);
+                }
+            });
+            LockState.Quiet(() => File.Delete(SaveFile));
+        }
     }
 
     static int Sh(string exe, string args) {
@@ -275,7 +321,6 @@ class MainForm : Form {
     async void OnLoad(object sender, EventArgs e) {
         long left = LockState.ReadLeft();
         if (left > 0) EnterLock(left); else LockState.Release();   // Reste einer alten Sperre aufräumen
-        if (File.Exists(BlockSites.EndFile)) new Thread(() => BlockSites.StartTask()) { IsBackground = true }.Start();   // „Seiten sperren“ fortsetzen oder aufräumen
         try {
             var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(LockState.Dir, "WebView2"));
             await web.EnsureCoreWebView2Async(env);
@@ -315,9 +360,14 @@ class MainForm : Form {
         long end;
         if (m.StartsWith("block:")) {
             if (!long.TryParse(m.Substring(6), out end)) return;
-            long l = end - BlockSites.Now();
+            long l = end - Helper.Now();
             if (l <= 1000 || l > MaxMs) return;
-            new Thread(() => BlockSites.Request(end)) { IsBackground = true }.Start();   // schtasks kann kurz dauern
+            new Thread(() => {   // UAC und Warten können dauern – nicht im Fenster-Thread
+                Helper.Request(Helper.BlockFile, end, true);
+                bool ok = false;
+                for (int i = 0; i < 10 && !(ok = Helper.SitesBlocked()); i++) Thread.Sleep(500);
+                BeginInvoke((Action)(() => Js(ok ? "window.monoBlockOk && monoBlockOk(" + end + ")" : "window.monoBlockFailed && monoBlockFailed()")));
+            }) { IsBackground = true }.Start();
             return;
         }
         if (!m.StartsWith("lock:") || locked) return;   // läuft schon: weder verkürzen noch verlängern
@@ -325,15 +375,10 @@ class MainForm : Form {
         long left = end - (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
         if (left <= 1000 || left > MaxMs) return;
         LockState.Apply(left);
-        StartNetHelper();   // UAC-Abfrage; abgelehnt = Sperre ohne Internet-Block
         EnterLock(left);
     }
 
-    void StartNetHelper() {
-        try {
-            Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--net") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden });
-        } catch { }
-    }
+    void Js(string code) { if (web.CoreWebView2 != null) LockState.Quiet(() => web.CoreWebView2.ExecuteScriptAsync(code)); }
 
     long LeftMs() { return locked ? Math.Max(0, leftAtStart - watch.ElapsedMilliseconds) : 0; }
 
@@ -344,6 +389,8 @@ class MainForm : Form {
         watch = Stopwatch.StartNew();
         normalBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
         KeyBlock.Hook(true);
+        long netEnd = Helper.Now() + left;   // kein Internet bis zum Ende (auch nach einem Neustart); beim ersten Mal UAC-Abfrage zum Einrichten
+        new Thread(() => Helper.Request(Helper.NetFile, netEnd, false)) { IsBackground = true }.Start();
         SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);   // Display bleibt an
         BackColor = Color.Black;
         FormBorderStyle = FormBorderStyle.None;

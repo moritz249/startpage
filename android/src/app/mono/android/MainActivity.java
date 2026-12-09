@@ -163,13 +163,25 @@ public class MainActivity extends Activity {
     void startBlock(boolean ask) {
         Intent consent;
         try { consent = VpnService.prepare(this); } catch (Exception e) { return; }
-        if (consent == null) { quiet(() -> startService(new Intent(this, BlockVpn.class))); return; }
+        if (consent == null) { quiet(() -> startService(new Intent(this, BlockVpn.class))); if (ask) reportBlock(); return; }
         if (ask) quiet(() -> startActivityForResult(consent, REQ_VPN));
+    }
+
+    /** Mono Bescheid geben, ob die Seiten-Sperre wirklich läuft (kurze Meldung unten) */
+    void reportBlock() {
+        web.postDelayed(() -> {
+            BlockVpn v = BlockVpn.running;
+            long end = BlockVpn.blockUntil(this);
+            boolean ok = v != null && v.mode == BlockVpn.SITES || locked();
+            web.evaluateJavascript(ok ? "window.monoBlockOk && monoBlockOk(" + end + ")" : "window.monoBlockFailed && monoBlockFailed()", null);
+        }, 1500);
     }
     static final int REQ_VPN = 7;
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (req == REQ_VPN && res == RESULT_OK) quiet(() -> startService(new Intent(this, BlockVpn.class)));
+        if (req != REQ_VPN) return;
+        if (res == RESULT_OK) quiet(() -> startService(new Intent(this, BlockVpn.class)));
+        reportBlock();   // abgelehnt: Meldung, dass nichts gesperrt ist
     }
 
     /** Wecker aufs Ende – klingelt und hebt die Sperre auf, auch wenn das Display aus ist. */

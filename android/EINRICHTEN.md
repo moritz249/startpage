@@ -1,6 +1,6 @@
 # Mono als Android-App mit echter Fokus-Sperre
 
-Die App zeigt Mono (die Seite unter moritz249.github.io/startpage). In den Optionen unter **Timer** gibt es dann den Schalter **„Gerät sperren beim nächsten Fokus“**. Ist er an, kommt beim Druck auf Play eine Sicherheitsabfrage. Nach „Sperren“ ist das Handy bis zum Ende der Fokuszeit gesperrt:
+Die App zeigt Mono (die Seite unter moritz249.github.io/startpage). In den Optionen unter **Timer → Sperre im Fokus** wählst du **Aus**, **Ablenkende Seiten** oder **Ganzes Gerät**. Bei „Ganzes Gerät“ kommt beim Druck auf Play eine Sicherheitsabfrage. Nach „Sperren“ ist das Handy bis zum Ende der Fokuszeit gesperrt:
 
 - nur Aufgabe, Fortschrittsbalken und Minuten, schwarz und gedimmt
 - „+ Neue Aufgabe“ geht, Board und Optionen nicht
@@ -8,13 +8,13 @@ Die App zeigt Mono (die Seite unter moritz249.github.io/startpage). In den Optio
 - kein Internet (WLAN und mobile Daten laufen ins Leere)
 - Neustart hilft nicht: Mono startet danach sofort wieder gesperrt; der abgesicherte Modus ist aus
 - am Ende klingelt und vibriert es, danach ist alles wieder frei; die Pause startest du selbst
-- der Schalter geht nach einem Durchgang von selbst aus
+- „Ganzes Gerät“ gilt für einen Durchgang, danach springt die Auswahl zurück
 
 ## Nur ablenkende Seiten sperren
 
-Milder und ohne Einrichtung als Geräteinhaber: Optionen → Timer → **„Ablenkende Seiten sperren im Fokus“**. Dann sind während jeder Fokuszeit YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X, Reddit und Co. gesperrt, im Browser und in den Apps; das Handy bleibt sonst normal benutzbar. Anhalten hebt die Sperre nicht auf, sie endet mit der Fokuszeit.
+Milder und ohne Einrichtung als Geräteinhaber: Optionen → Timer → Sperre im Fokus → **Ablenkende Seiten**. Dann sind während jeder Fokuszeit YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X, Reddit und Co. gesperrt, im Browser und in den Apps; das Handy bleibt sonst normal benutzbar. Anhalten hebt die Sperre nicht auf, sie endet mit der Fokuszeit.
 
-Beim ersten Mal fragt Android, ob Mono ein VPN einrichten darf: „OK“. Das VPN beantwortet nur die Namensauflösung (DNS), der übrige Verkehr geht wie immer direkt ins Netz. Wer in den Einstellungen ein festes „Privates DNS“ eingetragen hat, umgeht die Sperre.
+Beim ersten Mal fragt Android, ob Mono ein VPN einrichten darf: „OK“. Unten erscheint dann kurz „Ablenkende Seiten gesperrt bis …“. Das VPN beantwortet nur die Namensauflösung (DNS), der übrige Verkehr geht wie immer direkt ins Netz. Wer in den Einstellungen ein festes „Privates DNS“ eingetragen hat, umgeht die Sperre.
 
 ## Installieren
 
@@ -33,7 +33,7 @@ Ohne weitere Einrichtung sperrt Mono nur per „Bildschirm anheften“, das man 
    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell dpm set-device-owner app.mono.android/.AdminReceiver
    ```
    Erwartete Antwort: `Success: Device owner set to package app.mono.android`
-5. Mono öffnen → Optionen → Timer → „Gerät sperren beim nächsten Fokus“.
+5. Mono öffnen → Optionen → Timer → Sperre im Fokus → „Ganzes Gerät“.
 6. Konten wieder hinzufügen. USB-Debugging kann wieder aus.
 
 Dein Launcher (z. B. Zen Detox) bleibt dein Startbildschirm. Nur während der Sperre ist Mono der Startbildschirm, danach automatisch wieder deiner.

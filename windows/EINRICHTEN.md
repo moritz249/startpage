@@ -4,26 +4,37 @@
 
 Beim ersten Start kann Windows SmartScreen warnen („Der Computer wurde durch Windows geschützt“), weil die App nicht signiert ist: „Weitere Informationen“ → „Trotzdem ausführen“.
 
-## Sperren
+## Sperre im Fokus
 
-Optionen → Timer → **„Gerät sperren beim nächsten Fokus“**, dann Play → Sicherheitsabfrage → „Sperren“. Danach fragt Windows einmal nach Adminrechten (für den Internet-Block). Bis die Fokuszeit um ist:
+Optionen → Timer → **Sperre im Fokus**, drei Möglichkeiten:
 
-- nur Aufgabe, Balken und Minuten, schwarz; weitere Bildschirme schwarz
-- „+ Neue Aufgabe“ geht, Board und Optionen nicht
-- Windows-Taste, Alt+Tab, Alt+F4, Strg+Esc und Strg+Umschalt+Esc tun nichts; Mono bleibt immer vorne
-- Strg+Alt+Entf: Task-Manager, Abmelden, Kennwort ändern, Benutzer wechseln und Herunterfahren sind ausgeblendet
-- kein Internet (Firewall-Regel „MonoLock Fokus“)
-- Neustart hilft nicht: Mono startet nach der Anmeldung sofort wieder gesperrt, mit der restlichen Zeit
-- Uhr verstellen hilft nicht: die Restzeit läuft über eine Stoppuhr
-- am Ende ertönt ein Wecker, danach ist alles wieder wie vorher; der Schalter geht von selbst aus
+- **Aus**
+- **Ablenkende Seiten:** während jeder Fokuszeit sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X, Reddit und Co. gesperrt, in allen Browsern und Apps. Der PC bleibt sonst ganz normal benutzbar, Mono bleibt ein normales Fenster. Anhalten hebt die Sperre nicht auf, sie endet mit der Fokuszeit. Unten erscheint kurz „Ablenkende Seiten gesperrt bis …“ – oder eine Meldung, dass es nicht geklappt hat.
+- **Ganzes Gerät:** gilt nur für den nächsten Fokus, Play fragt vorher nach. Bis die Fokuszeit um ist:
+  - nur Aufgabe, Balken und Minuten, schwarz; weitere Bildschirme schwarz
+  - „+ Neue Aufgabe“ geht, Board und Optionen nicht
+  - Windows-Taste, Alt+Tab, Alt+F4, Strg+Esc und Strg+Umschalt+Esc tun nichts; Mono bleibt immer vorne
+  - Strg+Alt+Entf: Task-Manager, Abmelden, Kennwort ändern, Benutzer wechseln und Herunterfahren sind ausgeblendet
+  - kein Internet (Firewall-Regel „MonoLock Fokus“)
+  - Neustart hilft nicht: Mono startet nach der Anmeldung sofort wieder gesperrt, mit der restlichen Zeit
+  - Uhr verstellen hilft nicht: die Restzeit läuft über eine Stoppuhr
+  - am Ende ertönt ein Wecker, danach ist alles wieder wie vorher; die Auswahl springt zurück
 
-Lehnst du die Admin-Abfrage ab, sperrt Mono trotzdem, nur Internet und Benutzerwechsel bleiben offen.
+## Einmal erlauben (Helfer)
 
-## Nur ablenkende Seiten sperren
+Seiten sperren (hosts-Datei) und der Internet-Block brauchen Adminrechte. Beim ersten Mal fragt Windows deshalb einmal nach – auch wenn dein Konto kein Admin ist und du dich mit einem eigenen Admin-Konto bestätigst. Mono richtet dann einen kleinen Helfer ein:
 
-Milder: Optionen → Timer → **„Ablenkende Seiten sperren im Fokus“**. Dann sind während jeder Fokuszeit YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X, Reddit und Co. gesperrt, in allen Browsern und Apps; der PC bleibt sonst normal benutzbar. Anhalten hebt die Sperre nicht auf, sie endet mit der Fokuszeit.
+- Kopie von Mono nach `C:\Program Files\MonoLock` (dort darf nur ein Admin etwas ändern)
+- Aufgabe „MonoLockHelper“: startet beim Hochfahren mit Systemrechten und wartet im Hintergrund
+- Mono schreibt nur das Ende der Sperre nach `C:\ProgramData\MonoLock`, der Helfer setzt die hosts-Einträge bzw. die Firewall-Regel und nimmt sie am Ende wieder heraus
 
-Beim ersten Mal fragt Windows einmal nach Adminrechten. Mono trägt die Seiten dann in die hosts-Datei ein (eigener Abschnitt „# MonoLock Anfang … Ende“) und nimmt sie am Ende wieder heraus. Für die nächsten Male legt Mono die Aufgabe „MonoBlock“ an, die ohne Abfrage startet und nach einem Neustart aufräumt. Schon offene Tabs können noch kurz weiterlaufen.
+Danach fragt Windows nicht mehr. Lehnst du ab, sperrt „Ganzes Gerät“ trotzdem, nur Internet und Benutzerwechsel bleiben offen; „Ablenkende Seiten“ sperrt dann nichts.
+
+**Helfer entfernen** (PowerShell als Administrator):
+```
+schtasks /end /tn MonoLockHelper; schtasks /delete /f /tn MonoLockHelper
+Remove-Item -Recurse "C:\Program Files\MonoLock", "C:\ProgramData\MonoLock"
+```
 
 ## Was trotzdem bleibt
 
@@ -34,7 +45,7 @@ Beim ersten Mal fragt Windows einmal nach Adminrechten. Mono trägt die Seiten d
 
 ## Falls etwas hängen bleibt
 
-Mono räumt beim nächsten Start alte Reste selbst auf (Richtlinien, Autostart). Die Firewall-Regel und der Benutzerwechsel werden spätestens 3 Stunden nach dem Sperren freigegeben, auch wenn Mono abstürzt.
+Mono räumt beim nächsten Start alte Reste selbst auf (Richtlinien, Autostart). Der Helfer nimmt hosts-Einträge und Firewall-Regel heraus, sobald die Zeit um ist, spätestens nach 3 Stunden, und räumt beim Hochfahren auf.
 
 ## Neu bauen
 
