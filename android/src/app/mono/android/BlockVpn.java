@@ -18,16 +18,16 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Ein VPN mit zwei Arten:
- * - Sperre („Flugmodus“): nimmt allen Verkehr an und leitet nie weiter. Als festes VPN mit Sperre (Geräteinhaber)
- *   kommt kein Paket daran vorbei – weder über WLAN noch mobile Daten.
- * - Seiten sperren: nur die Namensauflösung (DNS) läuft hierüber. Ablenkende Seiten bekommen „gibt es nicht“,
- *   alles andere wird an den DNS-Server des Netzes weitergereicht. Der übrige Verkehr geht am VPN vorbei.
+ * A VPN with two modes:
+ * - Lock (“airplane mode”): accepts all traffic and never forwards it. As an always-on VPN with lockdown (device owner),
+ *   no packet gets past it – neither over Wi-Fi nor mobile data.
+ * - Block sites: only name resolution (DNS) goes through here. Distracting sites get “does not exist”,
+ *   everything else is passed on to the network's DNS server. All other traffic bypasses the VPN.
  */
 public class BlockVpn extends VpnService implements Runnable {
     static final int NONE = 0, ALL = 1, SITES = 2;
     static final byte[] DNS_IP = {10, 111, 0, 2};
-    /** Je Seite: Kürzel (wie in Mono, SITES) und die Namen, die samt aller Unterseiten gesperrt werden. Gleiche Liste wie in windows/MonoLock.cs (Groups) */
+    /** Per site: short code (as in Mono, SITES) and the domains that are blocked including all subdomains. Same list as in windows/MonoLock.cs (Groups) */
     static final String[][] GROUPS = {
         {"yt", "youtube.com", "youtu.be", "youtube-nocookie.com", "ytimg.com", "googlevideo.com", "youtubei.googleapis.com", "youtube.googleapis.com"},
         {"twitch", "twitch.tv", "ttvnw.net", "jtvnw.net"},
@@ -45,19 +45,19 @@ public class BlockVpn extends VpnService implements Runnable {
         {"pin", "pinterest.com", "pinimg.com"},
         {"9gag", "9gag.com"},
     };
-    /** Gerade gesperrte Namen (aus prefs „blockSites“, siehe domains) */
+    /** Currently blocked domains (from prefs “blockSites”, see domains) */
     static volatile String[] active = domains("");
 
     static volatile BlockVpn running;
     ParcelFileDescriptor tun;
     int mode = NONE;
 
-    /** Ende von „Seiten sperren“ in ms (Unix-Zeit), 0 = aus */
+    /** End of “block sites” in ms (Unix time), 0 = off */
     static long blockUntil(Context c) { return MainActivity.prefs(c).getLong("block", 0); }
-    /** Eigene Seiten: nur reine Namen wie spiegel.de (gleiche Regel wie siteHost in Mono und Helper.Valid unter Windows) */
+    /** Custom sites: plain domains only, like spiegel.de (same rule as siteHost in Mono and Helper.Valid on Windows) */
     static final java.util.regex.Pattern NAME = java.util.regex.Pattern.compile("^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9-]{2,63}$");
     static boolean valid(String d) { return NAME.matcher(d).matches() && !d.matches("^[0-9.]+$"); }
-    /** Kürzel und eigene Namen durch Komma getrennt → Namen. Leer = alle Seiten (so sperren ältere Mono-Versionen) */
+    /** Comma-separated short codes and custom domains → domains. Empty = all sites (that is how older Mono versions block) */
     static String[] domains(String ids) {
         List<String> l = new ArrayList<>();
         java.util.Set<String> want = new java.util.HashSet<>(java.util.Arrays.asList(ids.split(",")));
@@ -66,7 +66,7 @@ public class BlockVpn extends VpnService implements Runnable {
         return l.toArray(new String[0]);
     }
     static String allIds() { List<String> l = new ArrayList<>(); for (String[] g : GROUPS) l.add(g[0]); return String.join(",", l); }
-    /** Auswahl einer laufenden Sperre erweitern, nie verkleinern (wie das Ende). old null = es läuft nichts; "" = alle Kürzel */
+    /** Extend the selection of a running block, never shrink it (like the end time). old null = nothing running; "" = all short codes */
     static String merge(String old, String add) {
         if (add == null || add.isEmpty()) add = allIds();
         if ("".equals(old)) old = allIds();
@@ -75,7 +75,7 @@ public class BlockVpn extends VpnService implements Runnable {
         if (old != null) for (String id : old.split(",")) if (!id.isEmpty()) s.add(id);
         return String.join(",", s);
     }
-    /** Zustand neu prüfen (Ende der Sperre, Wecker, neue Fokuszeit) – nur wenn das VPN gerade läuft */
+    /** Re-check the state (end of the block, alarm, new focus time) – only if the VPN is currently running */
     static void refresh(Context c) { BlockVpn v = running; if (v != null) v.apply(); }
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
@@ -87,8 +87,8 @@ public class BlockVpn extends VpnService implements Runnable {
     synchronized void apply() {
         long now = System.currentTimeMillis();
         int want = MainActivity.until(this) > now ? ALL : blockUntil(this) > now ? SITES : NONE;
-        active = domains(MainActivity.prefs(this).getString("blockSites", ""));   // neue Auswahl gilt sofort, auch bei laufendem VPN
-        if (want != ALL) MainActivity.unlockPolicies(this);   // Sperre vorbei (z. B. nach Neustart): festes VPN aufheben
+        active = domains(MainActivity.prefs(this).getString("blockSites", ""));   // a new selection applies immediately, even with the VPN running
+        if (want != ALL) MainActivity.unlockPolicies(this);   // lock is over (e.g. after a restart): remove the always-on VPN
         if (want == mode && tun != null) return;
         close();
         mode = want;
@@ -97,10 +97,10 @@ public class BlockVpn extends VpnService implements Runnable {
             Builder b = new Builder().setSession("Mono Fokus").addAddress("10.111.0.1", 32);
             if (want == ALL) {
                 tun = b.addAddress("fd00:111::1", 128).addRoute("0.0.0.0", 0).addRoute("::", 0)
-                        .establish();   // wird nie gelesen: alles verschwindet
+                        .establish();   // never read: everything disappears
             } else {
                 tun = b.addDnsServer(InetAddress.getByAddress(DNS_IP)).addRoute(InetAddress.getByAddress(DNS_IP), 32)
-                        .addDisallowedApplication(getPackageName())   // Mono selbst geht direkt ins Netz
+                        .addDisallowedApplication(getPackageName())   // Mono itself goes straight to the network
                         .establish();
                 if (tun != null) new Thread(this, "mono-dns").start();
             }
@@ -112,7 +112,7 @@ public class BlockVpn extends VpnService implements Runnable {
     @Override public void onDestroy() { close(); if (running == this) running = null; super.onDestroy(); }
     void close() { try { if (tun != null) tun.close(); } catch (Exception ignored) {} tun = null; }
 
-    /* ---------- Seiten sperren: DNS-Pakete aus dem VPN lesen, beantworten oder weiterreichen ---------- */
+    /* ---------- Block sites: read DNS packets from the VPN, answer them or pass them on ---------- */
 
     @Override public void run() {
         ParcelFileDescriptor t = tun;
@@ -122,10 +122,10 @@ public class BlockVpn extends VpnService implements Runnable {
         byte[] buf = new byte[32767];
         while (true) {
             int n;
-            try { n = in.read(buf); } catch (Exception e) { return; }   // VPN geschlossen
+            try { n = in.read(buf); } catch (Exception e) { return; }   // VPN closed
             if (n < 0) return;
             if (blockUntil(this) <= System.currentTimeMillis()) { new Thread(this::apply).start(); return; }
-            // nur IPv4 + UDP an unseren DNS-Server, Port 53
+            // only IPv4 + UDP to our DNS server, port 53
             if (n < 28 || (buf[0] >> 4) != 4 || buf[9] != 17) continue;
             int ihl = (buf[0] & 15) * 4;
             if (n < ihl + 8 + 12 || buf[16] != DNS_IP[0] || buf[17] != DNS_IP[1] || buf[18] != DNS_IP[2] || buf[19] != DNS_IP[3]) continue;
@@ -143,10 +143,10 @@ public class BlockVpn extends VpnService implements Runnable {
         int end = questionEnd(q);
         if (end < 0) return;
         if (blocked(qname(q))) {
-            // „gibt es nicht“ (NXDOMAIN): Kopf und Frage zurück, keine Antworten
+            // “does not exist” (NXDOMAIN): return header and question, no answers
             r = new byte[end];
             System.arraycopy(q, 0, r, 0, end);
-            r[2] = (byte) (0x80 | (q[2] & 0x01));   // Antwort, RD wie in der Frage
+            r[2] = (byte) (0x80 | (q[2] & 0x01));   // response, RD as in the question
             r[3] = (byte) 0x83;                      // RA, NXDOMAIN
             r[6] = r[7] = r[8] = r[9] = r[10] = r[11] = 0;
         } else {
@@ -157,7 +157,7 @@ public class BlockVpn extends VpnService implements Runnable {
         synchronized (out) { try { out.write(p); } catch (Exception ignored) {} }
     }
 
-    /** An den DNS-Server des eigentlichen Netzes weiterreichen (Mono selbst läuft nicht durchs VPN) */
+    /** Pass on to the DNS server of the actual network (Mono itself doesn't go through the VPN) */
     byte[] forward(byte[] q) {
         for (InetAddress dns : upstream()) {
             try (DatagramSocket s = new DatagramSocket()) {
@@ -206,7 +206,7 @@ public class BlockVpn extends VpnService implements Runnable {
         return sb.toString().toLowerCase(Locale.ROOT);
     }
 
-    /** Ende der ersten Frage (Name + Typ + Klasse), -1 wenn kaputt */
+    /** End of the first question (name + type + class), -1 if malformed */
     static int questionEnd(byte[] q) {
         if (q.length < 12 || u16(q, 4) < 1) return -1;
         int i = 12;
@@ -219,12 +219,12 @@ public class BlockVpn extends VpnService implements Runnable {
         return -1;
     }
 
-    /** Antwort als IPv4/UDP-Paket vom DNS-Server zurück an die Frage stellende App */
+    /** Response as an IPv4/UDP packet from the DNS server back to the app that asked */
     static byte[] udpPacket(byte[] data, byte[] dst, int dstPort) {
         int len = 28 + data.length;
         byte[] p = new byte[len];
         p[0] = 0x45; p[2] = (byte) (len >> 8); p[3] = (byte) len;
-        p[6] = 0x40;   // nicht fragmentieren
+        p[6] = 0x40;   // don't fragment
         p[8] = 64; p[9] = 17;
         System.arraycopy(DNS_IP, 0, p, 12, 4);
         System.arraycopy(dst, 0, p, 16, 4);
@@ -236,7 +236,7 @@ public class BlockVpn extends VpnService implements Runnable {
         p[20] = 0; p[21] = 53;
         p[22] = (byte) (dstPort >> 8); p[23] = (byte) dstPort;
         p[24] = (byte) ((8 + data.length) >> 8); p[25] = (byte) (8 + data.length);
-        // UDP-Prüfsumme 0 = keine (bei IPv4 erlaubt)
+        // UDP checksum 0 = none (allowed for IPv4)
         System.arraycopy(data, 0, p, 28, data.length);
         return p;
     }

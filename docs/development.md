@@ -58,4 +58,5 @@ Setup and deployment: [sync-worker/README.md](../sync-worker/README.md). After c
 ## Commits
 
 - Commit messages in English; the first line says what changes for users.
+- Code comments in English too; UI texts stay in `I18N.de` / `I18N.en`.
 - Commit only the changes that belong to the task; drafts and other people's files stay out.

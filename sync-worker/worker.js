@@ -1,13 +1,13 @@
-// Mono-Sync: ein winziger Speicher für verschlüsselte Datenblöcke (Cloudflare Worker + KV).
-// Der Server sieht nie den Sync-Code und nie die Aufgaben – nur eine ID (Hash des Codes) und unlesbaren Datensalat.
+// Mono sync: a tiny store for encrypted blobs (Cloudflare Worker + KV).
+// The server never sees the sync code or the tasks – only an ID (hash of the code) and unreadable ciphertext.
 //
-//   GET    /v1/<id>   → { rev, data }   (rev 0 = noch nichts gespeichert)
-//   PUT    /v1/<id>   ← { base, data }  speichert nur, wenn base die aktuelle rev ist, sonst 409 mit dem aktuellen Stand
-//   DELETE /v1/<id>   löscht den Block („Neuer Code“)
+//   GET    /v1/<id>   → { rev, data }   (rev 0 = nothing stored yet)
+//   PUT    /v1/<id>   ← { base, data }  stores only if base is the current rev, otherwise 409 with the current state
+//   DELETE /v1/<id>   deletes the blob (“New code”)
 
-const ORIGINS = ['https://moritz249.github.io', 'http://localhost:8080', 'http://127.0.0.1:8080'];   // nur diese Seiten dürfen zugreifen
-const MAX_BYTES = 512 * 1024;                                                // Obergrenze pro Datenblock
-const TTL = 60 * 60 * 24 * 365;                                              // unbenutzte Blöcke verschwinden nach einem Jahr
+const ORIGINS = ['https://moritz249.github.io', 'http://localhost:8080', 'http://127.0.0.1:8080'];   // only these sites may access it
+const MAX_BYTES = 512 * 1024;                                                // size limit per blob
+const TTL = 60 * 60 * 24 * 365;                                              // unused blobs expire after one year
 
 export default {
   async fetch(req, env) {
@@ -40,7 +40,7 @@ export default {
       if (typeof body.data !== 'string' || !Number.isInteger(body.base)) return json({ error: 'bad request' }, 400);
       const cur = await env.MONO.get(id, 'json');
       const rev = cur ? cur.rev : 0;
-      if (body.base !== rev) return json(cur || { rev: 0, data: null }, 409);   // jemand war schneller: erst holen, dann neu
+      if (body.base !== rev) return json(cur || { rev: 0, data: null }, 409);   // someone was faster: fetch first, then retry
       const next = { rev: rev + 1, data: body.data };
       await env.MONO.put(id, JSON.stringify(next), { expirationTtl: TTL });
       return json({ rev: next.rev });

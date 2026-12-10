@@ -3,33 +3,33 @@
 [← Documentation](README.md)
 
 The whole app is `deploy/index.html`: first the CSS, then the HTML for every view and dialog, and a `<script>` at the end.
-There are no modules and no libraries; even the QR code encoder is hand-written. Code comments are in German.
+There are no modules and no libraries; even the QR code encoder is hand-written. Code comments are in English.
 
 ## Sections of the script
 
-Sections are headed `/* ---------- Name ---------- */` (names in German); searching for them is faster than going by line numbers.
+Sections are headed `/* ---------- Name ---------- */`; searching for them is faster than going by line numbers.
 
 | Section (as in the code) | Contents |
 |---|---|
 | Loading and `state` | `load()`, defaults, migrating old data (`state.v`), `save()` |
-| Sprache | `I18N.de` / `I18N.en`, `tr()`, translating the `data-t…` attributes |
-| Sekundentakt | Day change and timer display |
-| Themes, Eigene Themes, Schrift | Theme table `THEMES`, accent colours, light/dark, saving and sharing custom themes |
-| Rendern | `render()` builds the home view from `state`; `updateStep()` marks the next step |
-| Notiz | Note field below the current task |
-| Erledigt → innehalten | 5-second pause after completing a task, then the next one moves up |
-| Rückgängig | Remember the state before deleting or completing, show a toast with “Undo” |
-| Erledigt-Liste, Vorschläge | History (at most 300) and suggestions while adding |
-| Pomodoro-Timer | Start, pause, skip, reset, focus time per task |
-| Benachrichtigung, Display wach halten | Notification at the end of a phase, wake lock while the timer runs |
-| Android-App | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
-| Board, Aktionsmenü, Ziehen | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
-| Overlays, Einstellungen, Schmal | Dialogs, settings with sub-pages, three tabs at the bottom on the iPhone |
-| Auf anderem Gerät weitermachen | Tasks compressed into a link `#take=…`, no server |
-| QR-Code | Encoder (byte mode, level M, versions 1–10) |
+| Language | `I18N.de` / `I18N.en`, `tr()`, translating the `data-t…` attributes |
+| Tick every second | Day change and timer display |
+| Themes, Custom themes, Font | Theme table `THEMES`, accent colours, light/dark, saving and sharing custom themes |
+| Rendering | `render()` builds the home view from `state`; `updateStep()` marks the next step |
+| Note | Note field below the current task |
+| Done → pause | 5-second pause after completing a task, then the next one moves up |
+| Undo | Remember the state before deleting or completing, show a toast with “Undo” |
+| Done list, Suggestions | History (at most 300) and suggestions while adding |
+| Pomodoro timer | Start, pause, skip, reset, focus time per task |
+| Notification, Keep the screen awake | Notification at the end of a phase, wake lock while the timer runs |
+| Android app | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
+| Board, Action menu, Dragging | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
+| Overlays, Settings, Narrow | Dialogs, settings with sub-pages, three tabs at the bottom on the iPhone |
+| Continue on another device | Tasks compressed into a link `#take=…`, no server |
+| QR code | Encoder (byte mode, level M, versions 1–10) |
 | Sync | see [Sync format](sync-format.md) |
 | Updates | Register the service worker, “New version available” notice |
-| Start | First launch, welcome, tour |
+| Tour, Startup | First launch, welcome, tour |
 
 ## Stored data
 

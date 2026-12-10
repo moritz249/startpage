@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mono als Android-App: zeigt die Web-App und sperrt das Handy, solange der Fokus läuft.
-     Der Geräteinhaber lässt sich in Mono (Optionen → Timer) wieder entfernen, solange nicht gesperrt ist. -->
+<!-- Mono as an Android app: shows the web app and locks the phone while focus is running.
+     The device owner can be removed again in Mono (Settings → Timer) while not locked. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.mono.android"
     android:versionCode="6"
@@ -19,7 +19,7 @@
         android:allowBackup="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
-        <!-- Auch als Startbildschirm wählbar: nur so kommt die Sperre nach einem Neustart sofort zurück -->
+        <!-- Also selectable as home screen: only then does the lock come back right after a restart -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

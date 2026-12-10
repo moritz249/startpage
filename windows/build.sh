@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Baut windows/build/Mono/ (MonoLock.exe + WebView2-Dateien) mit dem C#-Compiler, der in Windows steckt.
-# Aufruf (Git Bash): bash windows/build.sh
+# Builds windows/build/Mono/ (MonoLock.exe + WebView2 files) with the C# compiler built into Windows.
+# Usage (Git Bash): bash windows/build.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -8,7 +8,7 @@ CSC=/c/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe
 WV2=1.0.4370.26
 OUT=build/Mono
 
-# WebView2 (Microsoft, NuGet) – nur beim ersten Mal holen
+# WebView2 (Microsoft, NuGet) – only fetched the first time
 if [ ! -f lib/WebView2Loader.dll ]; then
   echo "WebView2 $WV2 holen"
   T=$(mktemp -d)
@@ -21,7 +21,7 @@ fi
 
 rm -rf build && mkdir -p "$OUT"
 
-# Symbol: die PNG-Icons von Mono in eine .ico packen
+# Icon: pack Mono's PNG icons into an .ico
 node -e '
 const fs = require("fs");
 const pngs = ["../deploy/icons/favicon-32.png", "../deploy/icons/icon-192.png"].map(f => fs.readFileSync(f));

@@ -30,15 +30,15 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 /**
- * Mono als App. Startet man in Mono den Fokus, ruft die Seite MonoAndroid.lock(Ende) auf.
- * Dann ist das Handy bis zum Ende gesperrt (Lock Task als Geräteinhaber): kein Home, kein App-Wechsel,
- * keine Benachrichtigungen, kein Ein/Aus-Menü. Die App allein entscheidet, wann die Sperre endet –
- * die Seite kann sie weder verkürzen noch aufheben.
+ * Mono as an app. When focus starts in Mono, the page calls MonoAndroid.lock(end).
+ * The phone is then locked until the end (Lock Task as device owner): no Home, no app switching,
+ * no notifications, no power menu. Only the app decides when the lock ends –
+ * the page can neither shorten nor lift it.
  */
 public class MainActivity extends Activity {
     static final String URL = "https://moritz249.github.io/startpage/";
     static final String HOST = "moritz249.github.io";
-    static final long MAX_MS = 125 * 60_000L;   // Mono erlaubt höchstens 120 Min. Fokus
+    static final long MAX_MS = 125 * 60_000L;   // Mono allows at most 120 min of focus
 
     static MainActivity current;
     WebView web;
@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
     ComponentName admin;
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("lock", MODE_PRIVATE); }
-    /** Ende der Sperre in ms (Unix-Zeit), 0 = keine Sperre */
+    /** End of the lock in ms (Unix time), 0 = no lock */
     static long until(Context c) { return prefs(c).getLong("until", 0); }
 
     @Override protected void onCreate(Bundle saved) {
@@ -58,15 +58,15 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setMediaPlaybackRequiresUserGesture(false);   // Signal am Ende der Phase
-        s.setTextZoom(100);                             // Mono hat eigene Größen-Regler
+        s.setMediaPlaybackRequiresUserGesture(false);   // signal at the end of the phase
+        s.setTextZoom(100);                             // Mono has its own size controls
         web.addJavascriptInterface(new Bridge(), "MonoAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (HOST.equals(u.getHost())) return false;
                 if (!locked()) try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
-                return true;   // fremde Seiten nie in der App – und während der Sperre gar nicht
+                return true;   // never other sites in the app – and none at all during the lock
             }
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
         });
@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() { super.onResume(); current = this; checkLock(); }
     @Override protected void onDestroy() { if (current == this) current = null; web.destroy(); super.onDestroy(); }
 
-    // Zurück: während der Sperre nichts; sonst erst offene Fenster in Mono schließen
+    // Back: nothing during the lock; otherwise close open dialogs in Mono first
     @Override public void onBackPressed() {
         if (locked()) return;
         web.evaluateJavascript("!!document.querySelector('.overlay.open')", open -> {
@@ -92,18 +92,18 @@ public class MainActivity extends Activity {
     boolean owner() { return dpm != null && dpm.isDeviceOwnerApp(getPackageName()); }
     boolean inLockTask() { return getSystemService(ActivityManager.class).getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE; }
 
-    /** Sperre an oder aus – je nachdem, ob das gespeicherte Ende noch in der Zukunft liegt. */
+    /** Lock on or off – depending on whether the stored end time is still in the future. */
     void checkLock() {
         long until = until(this);
         boolean on = until > System.currentTimeMillis();
         WindowManager.LayoutParams lp = getWindow().getAttributes();
         if (on) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            lp.screenBrightness = 0.05f;   // gedimmt
+            lp.screenBrightness = 0.05f;   // dimmed
             getWindow().setAttributes(lp);
             paintBars(Color.BLACK);
-            if (owner()) { applyOwnerLock(this); BlockVpn.refresh(this); }   // läuft schon „Seiten sperren“: auf ganz zu umschalten
-            quiet(() -> { if (!inLockTask()) startLockTask(); });   // ohne Geräteinhaber: Android fragt nach „Bildschirm anheften“
+            if (owner()) { applyOwnerLock(this); BlockVpn.refresh(this); }   // “block sites” already running: switch to fully closed
+            quiet(() -> { if (!inLockTask()) startLockTask(); });   // without device owner: Android asks about “screen pinning”
             scheduleEnd(until);
         } else {
             if (until != 0) prefs(this).edit().remove("until").apply();
@@ -113,7 +113,7 @@ public class MainActivity extends Activity {
             paintBars(barColor);
             release(this);
             quiet(() -> { if (inLockTask()) stopLockTask(); });
-            // „Seiten sperren“ noch aktiv, aber das VPN läuft nicht (App beendet, abgeschaltet): wieder starten
+            // “block sites” still active but the VPN isn't running (app killed, switched off): start it again
             if (BlockVpn.blockUntil(this) > System.currentTimeMillis() && BlockVpn.running == null) startBlock(false);
         }
         web.evaluateJavascript("window.monoLockChanged && monoLockChanged()", null);
@@ -122,15 +122,15 @@ public class MainActivity extends Activity {
     interface Step { void run() throws Exception; }
     static void quiet(Step r) { try { r.run(); } catch (Exception ignored) {} }
 
-    /** Geräteinhaber: alles zu, was über Mono hinausgeht. Jeder Schritt einzeln, damit einer allein nicht alles verhindert. */
+    /** Device owner: close everything beyond Mono. Each step separately, so one failing step doesn't prevent the rest. */
     static void applyOwnerLock(Context c) {
         DevicePolicyManager d = c.getSystemService(DevicePolicyManager.class);
         ComponentName a = new ComponentName(c, AdminReceiver.class);
         String pkg = c.getPackageName();
         quiet(() -> d.setLockTaskPackages(a, new String[]{pkg}));
-        // Nur der Sperrbildschirm bleibt (mit Notruf); kein Home, kein App-Wechsel, keine Benachrichtigungen, kein Ein/Aus-Menü
+        // Only the lock screen remains (with emergency call); no Home, no app switching, no notifications, no power menu
         quiet(() -> d.setLockTaskFeatures(a, DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD));
-        // Neustart hilft nicht: Mono ist bis zum Ende der Startbildschirm, abgesicherter Modus ist aus
+        // Restarting doesn't help: Mono is the home screen until the end, safe mode is disabled
         quiet(() -> {
             IntentFilter home = new IntentFilter(Intent.ACTION_MAIN);
             home.addCategory(Intent.CATEGORY_HOME);
@@ -138,17 +138,17 @@ public class MainActivity extends Activity {
             d.addPersistentPreferredActivity(a, home, new ComponentName(c, MainActivity.class));
         });
         quiet(() -> d.addUserRestriction(a, UserManager.DISALLOW_SAFE_BOOT));
-        // Keine Verbindungen: ein VPN, das alles verschluckt – fest eingestellt, kein Datenverkehr daran vorbei (WLAN und mobile Daten)
+        // No connections: a VPN that swallows everything – always-on, no traffic gets past it (Wi-Fi and mobile data)
         quiet(() -> d.setAlwaysOnVpnPackage(a, pkg, true));
     }
 
-    /** Sperre aufheben (auch aus dem Wecker heraus, wenn die App gerade nicht offen ist). „Seiten sperren“ läuft weiter, falls noch aktiv. */
+    /** Lift the lock (also from the alarm, when the app isn't open). “Block sites” keeps running if still active. */
     static void release(Context c) {
         unlockPolicies(c);
         BlockVpn.refresh(c);
     }
 
-    /** Geräteinhaber-Regeln der Sperre zurücknehmen */
+    /** Revert the lock's device owner policies */
     static void unlockPolicies(Context c) {
         DevicePolicyManager d = c.getSystemService(DevicePolicyManager.class);
         String pkg = c.getPackageName();
@@ -159,7 +159,7 @@ public class MainActivity extends Activity {
         quiet(() -> { if (pkg.equals(d.getAlwaysOnVpnPackage(a))) d.setAlwaysOnVpnPackage(a, null, false); });
     }
 
-    /** Seiten sperren: VPN starten – beim ersten Mal fragt Android einmal nach der Erlaubnis (nur wenn ask, sonst still) */
+    /** Block sites: start the VPN – the first time, Android asks for permission once (only if ask, otherwise silently) */
     void startBlock(boolean ask) {
         Intent consent;
         try { consent = VpnService.prepare(this); } catch (Exception e) { return; }
@@ -167,7 +167,7 @@ public class MainActivity extends Activity {
         if (ask) quiet(() -> startActivityForResult(consent, REQ_VPN));
     }
 
-    /** Mono Bescheid geben, ob die Seiten-Sperre wirklich läuft (kurze Meldung unten) */
+    /** Tell Mono whether the site block is really running (short message at the bottom) */
     void reportBlock() {
         web.postDelayed(() -> {
             BlockVpn v = BlockVpn.running;
@@ -181,10 +181,10 @@ public class MainActivity extends Activity {
         super.onActivityResult(req, res, data);
         if (req != REQ_VPN) return;
         if (res == RESULT_OK) quiet(() -> startService(new Intent(this, BlockVpn.class)));
-        reportBlock();   // abgelehnt: Meldung, dass nichts gesperrt ist
+        reportBlock();   // declined: message that nothing is blocked
     }
 
-    /** Wecker aufs Ende – klingelt und hebt die Sperre auf, auch wenn das Display aus ist. */
+    /** Alarm at the end – rings and lifts the lock, even with the screen off. */
     void scheduleEnd(long at) { alarm(at, 0, null); }
 
     void alarm(long at, int code, String action) {
@@ -195,13 +195,13 @@ public class MainActivity extends Activity {
         catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); }
     }
 
-    static Ringtone tone;   // Referenz halten, sonst bricht der Ton ab
+    static Ringtone tone;   // keep a reference, otherwise the sound cuts off
     static void signal(Context c) {
         try {
             tone = RingtoneManager.getRingtone(c, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
             if (tone != null) {
                 tone.setAudioAttributes(new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)   // Lautstärke des Weckers – hörbar auch auf lautlos
+                        .setUsage(AudioAttributes.USAGE_ALARM)   // alarm volume – audible even on silent
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
                 tone.play();
             }
@@ -210,7 +210,7 @@ public class MainActivity extends Activity {
         if (v != null) v.vibrate(VibrationEffect.createWaveform(new long[]{0, 400, 200, 400, 200, 400}, -1));
     }
 
-    /** Farbe der Leisten oben und unten wie das Mono-Theme (während der Sperre schwarz) */
+    /** Colour of the top and bottom bars like the Mono theme (black during the lock) */
     int barColor = Color.parseColor("#fafaf9");
     void setBar(String css) {
         try { barColor = Color.parseColor(css.trim()); } catch (Exception e) { return; }
@@ -225,20 +225,20 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(c);
     }
 
-    /** Von der Seite aus erreichbar als window.MonoAndroid */
+    /** Reachable from the page as window.MonoAndroid */
     class Bridge {
         @JavascriptInterface public void lock(double endsAt) {
             long end = (long) endsAt, now = System.currentTimeMillis();
             if (end <= now + 1000 || end > now + MAX_MS) return;
-            if (until(MainActivity.this) > now) return;   // läuft schon: weder verkürzen noch verlängern
+            if (until(MainActivity.this) > now) return;   // already running: neither shorten nor extend
             prefs(MainActivity.this).edit().putLong("until", end).commit();
             runOnUiThread(MainActivity.this::checkLock);
         }
-        /** 2 = blockSites nimmt auch eigene Namen wie spiegel.de an (ab 1.5) */
+        /** 2 = blockSites also accepts custom domains like spiegel.de (since 1.5) */
         @JavascriptInterface public int siteApi() { return 2; }
-        /** Alle ablenkenden Seiten bis endsAt sperren (ältere Mono-Versionen) */
+        /** Block all distracting sites until endsAt (older Mono versions) */
         @JavascriptInterface public void block(double endsAt) { blockSites(endsAt, ""); }
-        /** Ausgewählte Seiten (Kürzel und eigene Namen durch Komma getrennt, leer = alle) bis endsAt sperren. Verlängern und Seiten dazunehmen geht, verkürzen nicht. */
+        /** Block the selected sites (comma-separated short codes and custom domains, empty = all) until endsAt. Extending and adding sites works, shortening doesn't. */
         @JavascriptInterface public void blockSites(double endsAt, String sites) {
             long end = (long) endsAt, now = System.currentTimeMillis();
             if (end <= now + 1000 || end > now + MAX_MS) return;
@@ -256,9 +256,9 @@ public class MainActivity extends Activity {
             return u > System.currentTimeMillis() ? u : 0;
         }
         @JavascriptInterface public void bar(String color) { runOnUiThread(() -> setBar(color)); }
-        /** Ist Mono als Geräteinhaber eingerichtet (= echte Sperre möglich)? */
+        /** Is Mono set up as device owner (= real lock possible)? */
         @JavascriptInterface public boolean isOwner() { return owner(); }
-        /** Einrichtung wieder entfernen – nie während einer Sperre. Danach lässt sich die App normal deinstallieren. */
+        /** Remove the setup again – never during a lock. Afterwards the app can be uninstalled normally. */
         @JavascriptInterface public boolean releaseOwner() {
             if (locked() || !owner()) return false;
             release(MainActivity.this);

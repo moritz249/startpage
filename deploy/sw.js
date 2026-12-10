@@ -1,5 +1,5 @@
-// Offline-Cache und Updates (wie bei smkfree): erst Netz, ohne Netz die zuletzt geladene Version.
-// Bei JEDER Änderung an ausgelieferten Dateien VERSION hochzählen – daran erkennt die App das Update.
+// Offline cache and updates (as in smkfree): network first, without network the last loaded version.
+// Bump VERSION on EVERY change to shipped files – that is how the app detects the update.
 const VERSION = 71;
 const CACHE = 'jetzt-v' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/favicon-32.png', 'og.png',
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined)))
   );
 });
-// Klick auf die Timer-Benachrichtigung: offenes Fenster nach vorn holen, sonst die App öffnen
+// Click on the timer notification: bring an open window to the front, otherwise open the app
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
@@ -34,7 +34,7 @@ self.addEventListener('notificationclick', e => {
     return c ? c.focus() : self.clients.openWindow('./');
   }));
 });
-// Die Seite fragt per MessagePort nach der Versionsnummer
+// The page asks for the version number via MessagePort
 self.addEventListener('message', e => {
   if (e.data === 'version' && e.ports[0]) e.ports[0].postMessage(VERSION);
   if (e.data === 'skipWaiting') self.skipWaiting();

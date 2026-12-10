@@ -17,10 +17,10 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  /* Papier: redaktionell wie ein gut gesetztes Heft, angelehnt an das Theme „Papier“ der App.
-     Feine Körnung, Überschriften in Instrument Serif (zweiter Teil gedämpft kursiv), Text in Space Grotesk,
-     kleine Etiketten in Space Mono, Haarlinien. Fenster und Karten mit dem Satz des Themes:
-     1,5px Rand, 4px Ecken, harter Schatten 6px 6px 0; Knöpfe mit 6px Ecken. Folgt hell/dunkel des Geräts. */
+  /* Paper: editorial like a well-set magazine, based on the app's “Papier” theme.
+     Fine grain, headings in Instrument Serif (second part muted italic), body text in Space Grotesk,
+     small labels in Space Mono, hairlines. Windows and cards use the theme's set:
+     1.5px border, 4px corners, hard shadow 6px 6px 0; buttons with 6px corners. Follows the device's light/dark setting. */
   @font-face { font-family: "Instrument Serif"; src: url(../fonts/instrument-serif.woff2) format("woff2"); font-display: swap; }
   @font-face { font-family: "Instrument Serif"; src: url(../fonts/instrument-serif-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
   @font-face { font-family: "Space Grotesk"; src: url(../fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
@@ -34,7 +34,7 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; color: var(--fg); background: var(--bg); font: 17px/1.6 "Space Grotesk", "Segoe UI", system-ui, sans-serif; }
-  /* Körnung nur in body::before, aus der Schriftfarbe getönt */
+  /* Grain only in body::before, tinted from the text colour */
   body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: var(--grain); background: var(--fg);
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -63,8 +63,8 @@
   .win .bar span { width: 11px; height: 11px; border: 1.5px solid var(--edge); border-radius: 50%; }
   .win .bar small { margin-left: auto; font-size: 11px; }
 
-  /* Demo im Fenster: sieht aus wie die App im Theme Standard (dunkel, Blau), unabhängig von hell/dunkel der Seite */
-  .demo { --dfg: #f3f1ea; --dmut: rgba(243,241,234,.58); --dacc: #6d93ff; position: relative; container-type: inline-size; width: 100%; aspect-ratio: 1200 / 630; min-height: 440px;   /* feste Breite, sonst macht min-height das Fenster auf dem Handy breiter */ overflow: hidden;
+  /* Demo in the window: looks like the app in the Standard theme (dark, blue), regardless of the page's light/dark */
+  .demo { --dfg: #f3f1ea; --dmut: rgba(243,241,234,.58); --dacc: #6d93ff; position: relative; container-type: inline-size; width: 100%; aspect-ratio: 1200 / 630; min-height: 440px;   /* fixed width, otherwise min-height makes the window wider on phones */ overflow: hidden;
     color: var(--dfg); font-family: "Space Grotesk", system-ui, sans-serif; -webkit-user-select: none; user-select: none;
     background: radial-gradient(110% 90% at 0% 0%, #2d3a56, rgba(45,58,86,0) 62%), linear-gradient(160deg, #1c2028, #17181b 65%, #1c2028); }
   .demo [hidden] { display: none !important; }
@@ -113,7 +113,7 @@
   .dRow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; background: rgba(255,255,255,.07); font-size: 15px; line-height: 1.35; text-align: left; cursor: grab; -webkit-touch-callout: none; }
   .dRow.first { box-shadow: inset 3px 0 0 var(--dacc); }
   .dChk { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(243,241,234,.4) !important; display: grid; place-items: center; font-size: 12px; color: transparent !important; position: relative; }
-  .dChk::before { content: ""; position: absolute; inset: -12px; }   /* größere Tippfläche */
+  .dChk::before { content: ""; position: absolute; inset: -12px; }   /* larger touch target */
   .dChk:hover { border-color: var(--dacc) !important; color: var(--dacc) !important; }
   .dTxt { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: text; border-radius: 4px; }
   .dTxt[contenteditable] { outline: 0; box-shadow: 0 2px 0 var(--dacc); -webkit-user-select: text; user-select: text; cursor: text; }
@@ -187,7 +187,7 @@
   </header>
 
   <div class="win"><div class="bar"><span></span><span></span><span></span><small class="tag">Demo</small></div>
-    <!-- Demo zum Ausprobieren: eigenes kleines Skript unten, nichts wird gespeichert, die echte App bleibt unberührt -->
+    <!-- Demo to try out: its own small script below, nothing is saved, the real app is untouched -->
     <div class="demo" id="demo" role="region" aria-label="Mono zum Ausprobieren">
       <div class="dHome">
         <div class="dTimer"><span class="dMode">Fokus</span><span class="dTime">25:00</span>
@@ -262,7 +262,7 @@
   <footer><span class="tag">mono</span><a class="tag" href="https://github.com/moritz249/startpage">GitHub</a></footer>
 </div>
 <script>
-/* Demo: Jetzt (max. 3, oberste = Fokus) · Als Nächstes · Irgendwann wie in der App. Nur im Speicher, beim Neuladen wieder wie am Anfang */
+/* Demo: Now (max. 3, top = focus) · Next · Someday as in the app. In memory only, back to the start on reload */
 (() => {
   const d = document.getElementById('demo');
   if (!d) return;
@@ -295,7 +295,7 @@
     if (!board.hidden && !drag) renderBoard();
   }
 
-  // Text direkt bearbeiten: Enter oder Wegklicken übernimmt, Esc verwirft
+  // Edit text in place: Enter or clicking away applies, Esc discards
   function edit(el, item) {
     if (el.isContentEditable) return;
     el.textContent = item.t;
@@ -325,7 +325,7 @@
 
   function done(item) {
     for (const [k] of COLS) { const i = st[k].indexOf(item); if (i >= 0) st[k].splice(i, 1); }
-    if (!st.now.length && st.backlog.length) st.now.push(st.backlog.shift());   // die nächste rückt nach
+    if (!st.now.length && st.backlog.length) st.now.push(st.backlog.shift());   // the next one moves up
   }
   q('.dDone').onclick = () => {
     const cur = st.now[0];
@@ -334,7 +334,7 @@
     setTimeout(() => { done(cur); task.classList.remove('out'); render(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250);
   };
 
-  // Neue Aufgabe
+  // New task
   function openAdd() { addF.hidden = false; input.value = ''; input.focus(); }
   q('.dAdd').onclick = openAdd;
   addF.onsubmit = e => {
@@ -381,7 +381,7 @@
     }
   }
 
-  // Ziehen: Maus ab 5 px Bewegung, Touch nach kurzem Halten (sonst scrollt die Seite)
+  // Dragging: mouse after 5 px of movement, touch after a short hold (otherwise the page scrolls)
   let drag = null;
   cols.addEventListener('pointerdown', e => {
     const row = e.target.closest('.dRow');
@@ -424,13 +424,13 @@
     if (!drag) return;
     const g = drag; drag = null;
     clearTimeout(g.hold);
-    if (!g.on) {   // nur geklickt: Text bearbeiten
-      const txt = e.target.closest?.('.dTxt'), item = byId(g.row.dataset.id);   // Board kann inzwischen neu gezeichnet sein
+    if (!g.on) {   // just clicked: edit the text
+      const txt = e.target.closest?.('.dTxt'), item = byId(g.row.dataset.id);   // the board may have been redrawn in the meantime
       if (!cancel && txt && item && txt.closest('.dRow').dataset.id === item.id) edit(txt, item);
       return;
     }
     g.ghost.remove(); g.row.classList.remove('ph'); cols.classList.remove('dragging');
-    if (!cancel) {   // neue Reihenfolge aus dem Board übernehmen
+    if (!cancel) {   // take the new order from the board
       for (const list of cols.querySelectorAll('.dList')) st[list.dataset.col] = [...list.querySelectorAll('.dRow')].map(r => byId(r.dataset.id));
       if (st.now.length > MAX_NOW) { st.backlog.unshift(...st.now.splice(MAX_NOW)); toast('In „Jetzt“ passen höchstens 3'); }
     }
@@ -439,7 +439,7 @@
   window.addEventListener('pointerup', e => finish(e, false));
   window.addEventListener('pointercancel', e => finish(e, true));
 
-  // Timer: 25 Min. Fokus, 5 Min. Pause
+  // Timer: 25 min focus, 5 min break
   const DUR = { focus: 25 * 60, break: 5 * 60 };
   const ICON = {
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>',

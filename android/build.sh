@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Baut android/build/Mono.apk nur mit dem Android SDK und Java – ohne Gradle, ohne Downloads.
-# Aufruf (Git Bash): bash android/build.sh
+# Builds android/build/Mono.apk with only the Android SDK and Java – no Gradle, no downloads.
+# Usage (Git Bash): bash android/build.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 

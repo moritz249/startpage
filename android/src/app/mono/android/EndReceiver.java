@@ -4,15 +4,15 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Ende des Fokus: klingeln, vibrieren und die Sperre aufheben. */
+/** End of focus: ring, vibrate and lift the lock. */
 public class EndReceiver extends BroadcastReceiver {
     static final String BLOCK = "app.mono.android.BLOCK_END";
 
     @Override public void onReceive(Context c, Intent i) {
-        if (BLOCK.equals(i.getAction())) { BlockVpn.refresh(c); return; }   // Ende von „Seiten sperren“: still, Mono klingelt selbst
+        if (BLOCK.equals(i.getAction())) { BlockVpn.refresh(c); return; }   // end of “block sites”: silent, Mono rings itself
         long until = MainActivity.until(c);
         if (until == 0) return;
-        if (until > System.currentTimeMillis() + 1500) return;   // veralteter Wecker – der richtige kommt noch
+        if (until > System.currentTimeMillis() + 1500) return;   // stale alarm – the right one is still to come
         MainActivity.signal(c.getApplicationContext());
         MainActivity a = MainActivity.current;
         if (a != null) a.runOnUiThread(a::checkLock);
