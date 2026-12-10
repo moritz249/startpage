@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mockups · Popup der Erweiterung</title>
+<style>
+  @font-face { font-family: "Space Grotesk"; src: url(../deploy/fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700 }
+  @font-face { font-family: "Space Mono"; src: url(../deploy/fonts/space-mono.woff2) format("woff2") }
+
+  /* Papier dunkel, Akzent Flieder wie im Bildschirmfoto */
+  :root { --bg: #0a0a0a; --fg: #fafaf9; --muted: #a1a1a1; --line: #262626; --panel: #141414; --tint: #1f1f1f; --acc: #c4abf0; --accFg: #121014 }
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 40px 48px 64px; background: #2a2b2e; color: #e8e8e6; font: 15px/1.45 "Space Grotesk", "Segoe UI", sans-serif }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px }
+  .lead { color: #a9aaad; margin: 0 0 36px; max-width: 760px }
+  .grid { display: grid; grid-template-columns: repeat(3, max-content); gap: 56px; align-items: start }
+  .col h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px }
+  .col .what { color: #a9aaad; font-size: 13px; margin: 0 0 18px; max-width: 340px }
+  .state { font: 11px "Space Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #8d8e91; margin: 22px 0 8px }
+  .state:first-of-type { margin-top: 0 }
+
+  /* Popup-Rahmen: hängt am Symbol, Chrome zeichnet nur eine dünne Kante */
+  .pop { position: relative; width: 340px; background: var(--bg); color: var(--fg); border: 1px solid #3a3a3a; border-radius: 8px; overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0,0,0,.45);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E") }
+  .pop.small { width: 320px }
+
+  .open { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; color: var(--muted) }
+  .open:hover { background: var(--tint); color: var(--fg) }
+  svg { display: block }
+
+  .timer { display: inline-flex; align-items: center; gap: 14px; padding: 6px 6px 6px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel) }
+  .timer .lab { font: 11px "Space Mono", monospace; letter-spacing: .1em; color: var(--muted) }
+  .timer .t { font: 700 20px "Space Mono", monospace; letter-spacing: .02em }
+  .ibtn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 6px; background: var(--tint); color: var(--fg) }
+  .ibtn.step { background: var(--acc); color: var(--accFg) }
+
+  .task { font: 600 44px/1.05 "Space Grotesk", sans-serif; letter-spacing: -.01em; margin: 26px 0 14px; text-align: center }
+  .bar { width: 200px; height: 2px; background: var(--line); margin: 0 auto }
+  .bar i { display: block; height: 100%; width: 18%; background: var(--acc) }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 6px; font-weight: 600; font-size: 16px; width: 100% }
+  .btn.sec { border: 1px solid var(--line); background: var(--panel); color: var(--fg) }
+  .btn.step { background: var(--acc); color: var(--accFg) }
+  .btn .plus { font-size: 20px; font-weight: 400; color: var(--muted) }
+  .next { text-align: center; margin-top: 18px }
+  .next .k { font: 10px "Space Mono", monospace; letter-spacing: .14em; color: var(--muted) }
+  .next .v { font-size: 14px }
+
+  .field { text-align: left; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 6px 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel) }
+  .field.on { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(196,171,240,.18) }
+  .field .txt { flex: 1; font-size: 16px; white-space: nowrap; overflow: hidden }
+  .field .ph { color: #6f6f6f }
+  .caret { display: inline-block; width: 1.5px; height: 20px; background: var(--fg); vertical-align: -4px; margin-left: 1px; animation: blink 1s steps(1) infinite }
+  @keyframes blink { 50% { opacity: 0 } }
+  .key { font: 11px "Space Mono", monospace; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px }
+  .where { display: flex; gap: 6px; margin-top: 10px; justify-content: center }
+  .chip { font-size: 13px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted) }
+  .chip.on { border-color: var(--fg); color: var(--fg) }
+
+  /* A + B */
+  .a { padding: 22px 22px 22px; text-align: center }
+  .a .stack { display: grid; gap: 10px; margin-top: 30px }
+
+  /* C: kompakt */
+  .c { padding: 16px 16px 14px }
+  .c .row { display: flex; align-items: center; gap: 10px }
+  .c .ctask { font: 600 26px/1.1 "Space Grotesk", sans-serif; flex: 1; padding-right: 30px }
+  .c .clock { font: 700 34px "Space Mono", monospace; letter-spacing: .01em; flex: 1 }
+  .c .clock small { display: block; font: 10px "Space Mono", monospace; letter-spacing: .14em; color: var(--muted); margin-bottom: 2px }
+  .c .cbar { height: 2px; background: var(--line); margin: 12px 0 14px }
+  .c .cbar i { display: block; height: 100%; width: 18%; background: var(--acc) }
+  .c .open { top: 12px; right: 8px }
+
+  .notes { margin-top: 48px; max-width: 980px; color: #c9cacc; font-size: 14px }
+  .notes h3 { font-size: 15px; margin: 0 0 6px; color: #e8e8e6 }
+  .notes ul { margin: 0; padding-left: 18px }
+</style>
+</head>
+<body>
+
+<h1>Popup der Erweiterung · reduziert</h1>
+<p class="lead">Im Popup nur das, was man nebenbei braucht. Alles andere (Board, Notizen, Bearbeiten, Optionen) über ↗ in Mono, das im Tab öffnet oder den offenen Mono-Tab nach vorne holt.</p>
+
+<div class="grid">
+
+  <!-- ===== A ===== -->
+  <div class="col">
+    <h2>A · Aufgabe, Timer, Neue Aufgabe</h2>
+    <p class="what">Genau das Gewünschte. Erledigen geht nur in Mono.</p>
+
+    <div class="state">Fokus läuft</div>
+    <div class="pop a">
+      <span class="open" title="In Mono öffnen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h7v7M13 3 4 12"/></svg></span>
+      <div class="timer"><span class="lab">FOKUS</span><span class="t">20:44</span><span class="ibtn"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3" height="10" rx=".5"/><rect x="8.5" y="2" width="3" height="10" rx=".5"/></svg></span></div>
+      <div class="task">Valorant</div>
+      <div class="bar"><i></i></div>
+      <div class="stack"><span class="btn sec"><span class="plus">+</span> Neue Aufgabe</span></div>
+    </div>
+
+    <div class="state">Neue Aufgabe</div>
+    <div class="pop a">
+      <span class="open"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h7v7M13 3 4 12"/></svg></span>
+      <div class="timer"><span class="lab">FOKUS</span><span class="t">20:31</span><span class="ibtn"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3" height="10" rx=".5"/><rect x="8.5" y="2" width="3" height="10" rx=".5"/></svg></span></div>
+      <div class="task">Valorant</div>
+      <div class="bar"><i></i></div>
+      <div class="stack">
+        <div class="field on"><span class="txt">Mails beantworten<span class="caret"></span></span><span class="key">Enter</span></div>
+      </div>
+      <div class="where"><span class="chip on">Als Nächstes</span><span class="chip">Irgendwann</span></div>
+    </div>
+  </div>
+
+  <!-- ===== B ===== -->
+  <div class="col">
+    <h2>B · wie A, plus Erledigt</h2>
+    <p class="what">Der nächste Schritt bleibt farbig wie in Mono. Danach zeigt, was als Nächstes kommt.</p>
+
+    <div class="state">Fokus läuft</div>
+    <div class="pop a">
+      <span class="open"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h7v7M13 3 4 12"/></svg></span>
+      <div class="timer"><span class="lab">FOKUS</span><span class="t">20:44</span><span class="ibtn"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3" height="10" rx=".5"/><rect x="8.5" y="2" width="3" height="10" rx=".5"/></svg></span></div>
+      <div class="task">Valorant</div>
+      <div class="bar"><i></i></div>
+      <div class="stack">
+        <span class="btn step">✓ Erledigt</span>
+        <span class="btn sec"><span class="plus">+</span> Neue Aufgabe</span>
+      </div>
+      <div class="next"><div class="k">DANACH</div><div class="v">Mails beantworten</div></div>
+    </div>
+
+    <div class="state">Timer steht</div>
+    <div class="pop a">
+      <span class="open"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h7v7M13 3 4 12"/></svg></span>
+      <div class="timer"><span class="lab">FOKUS</span><span class="t">25:00</span><span class="ibtn step"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M3.5 1.8v10.4L12 7z"/></svg></span></div>
+      <div class="task">Valorant</div>
+      <div class="bar"><i style="width:0"></i></div>
+      <div class="stack">
+        <span class="btn sec">✓ Erledigt</span>
+        <span class="btn sec"><span class="plus">+</span> Neue Aufgabe</span>
+      </div>
+      <div class="next"><div class="k">DANACH</div><div class="v">Mails beantworten</div></div>
+    </div>
+  </div>
+
+  <!-- ===== C ===== -->
+  <div class="col">
+    <h2>C · kompakt</h2>
+    <p class="what">Klein wie ein Menü. Das Feld für neue Aufgaben ist immer da, Enter fügt hinzu.</p>
+
+    <div class="state">Fokus läuft</div>
+    <div class="pop c small">
+      <span class="open"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h7v7M13 3 4 12"/></svg></span>
+      <div class="ctask">Valorant</div>
+      <div class="cbar"><i></i></div>
+      <div class="row">
+        <div class="clock"><small>FOKUS</small>20:44</div>
+        <span class="ibtn"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3" height="10" rx=".5"/><rect x="8.5" y="2" width="3" height="10" rx=".5"/></svg></span>
+        <span class="ibtn step" title="Erledigt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 8.5 3.2 3L13 4.5"/></svg></span>
+      </div>
+      <div style="margin-top:14px" class="field"><span class="txt ph">+ Neue Aufgabe</span></div>
+    </div>
+
+    <div class="state">Neue Aufgabe</div>
+    <div class="pop c small">
+      <span class="open"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h7v7M13 3 4 12"/></svg></span>
+      <div class="ctask">Valorant</div>
+      <div class="cbar"><i></i></div>
+      <div class="row">
+        <div class="clock"><small>FOKUS</small>20:31</div>
+        <span class="ibtn"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3" height="10" rx=".5"/><rect x="8.5" y="2" width="3" height="10" rx=".5"/></svg></span>
+        <span class="ibtn step"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 8.5 3.2 3L13 4.5"/></svg></span>
+      </div>
+      <div style="margin-top:14px" class="field on"><span class="txt">Mails beantworten<span class="caret"></span></span><span class="key">Enter</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <h3>Gleich bei allen</h3>
+  <ul>
+    <li>↗ oben rechts: Mono im Tab öffnen bzw. den offenen Mono-Tab nach vorne holen. Dort Board, Notizen, Bearbeiten, Optionen.</li>
+    <li>Keine Aufgabe da: nur „+ Neue Aufgabe“ (bei C das Feld).</li>
+    <li>Pause läuft: Timer zeigt PAUSE, Aufgabe bleibt stehen.</li>
+  </ul>
+</div>
+
+</body>
+</html>
