@@ -1,100 +1,111 @@
-# Mono nativ: Stack, Anforderungen, Aufbau
+# Mono native: stack, requirements, design
 
-Stand: 10.12.2026 · Status: Entwurf, Projekt pausiert. Gehört zur Planung „Mono – Planung native Apps (iPhone first)“.
-Das Sync-Format steht in [sync-format.md](sync-format.md).
+[← Documentation](README.md) (German) · [Project README](../README.md)
 
-## 1. Technologie-Stack
+As of 10 Dec 2026 · Status: design draft, implementation not started.
+The sync format is specified in [sync-format.md](sync-format.md) (German), with test vectors in [sync-testdata.json](sync-testdata.json).
 
-### Sprachen
+**Goal:** a native iPhone app first, then Android, maybe desktop later. The existing web app keeps running and syncs with
+the native apps through the existing Cloudflare Worker, so the native core must reproduce the sync format exactly.
 
-| Sprache | Wofür | Neu? |
-|---|---|---|
-| **Kotlin 2.x** | Gemeinsamer Kern (`shared/`), später Android-Oberfläche | neu (nah an Java) |
-| **Swift 6** | iPhone-Oberfläche, Widget, Kurzbefehle, Live Activity, Fokus-Sperre | neu |
-| Kotlin-Skript (Gradle KTS) | Build des Kerns | neu |
-| JavaScript | Web-App und Sync-Worker, bleiben wie sie sind | vorhanden |
-| Java, C# | bestehende Android- und Windows-Hülle, bis sie ersetzt sind | vorhanden |
+## 1. Tech stack
 
-### Werkzeuge und Bibliotheken
+### Languages
 
-| Bereich | Wahl | Bemerkung |
-|---|---|---|
-| Kern: JSON | `kotlinx.serialization` | Inhalt aus sync-format.md 1:1 als Datenklassen |
-| Kern: Nebenläufigkeit | `kotlinx.coroutines` | `StateFlow` für den Zustand, Entprellen beim Sync |
-| Kern: HTTP | Ktor Client | Darwin-Engine auf iOS, OkHttp/CIO auf der JVM |
-| Kern: Krypto | `cryptography-kotlin` | SHA-256 und AES-GCM; **zu prüfen**, welcher Provider auf iOS AES-GCM kann (sonst `expect/actual` mit CryptoKit) |
-| Kern: Dateien | `kotlinx-io` | eine JSON-Datei, auf iOS im App-Group-Ordner |
-| Kern ↔ Swift | SKIE | `StateFlow` → `AsyncSequence`, Kotlin-`enum`/`sealed` → Swift-`enum` |
-| iOS-Oberfläche | SwiftUI, `@Observable` | daher Mindestversion **iOS 17** |
-| Benachrichtigung | UserNotifications | Ende einer Fokus- oder Pausenphase |
-| QR-Code | VisionKit (scannen), Core Image (anzeigen) | |
-| Schnell ablegen | App Intents, WidgetKit, Share Extension | teilen sich die Datei über die App Group |
-| Live Activity | ActivityKit | laufender Timer auf Sperrbildschirm und Dynamic Island |
-| Fokus-Sperre | FamilyControls, ManagedSettings, DeviceActivity | braucht Freischaltung durch Apple |
-| Tests Kern | `kotlin.test` auf der JVM | läuft unter Windows, nutzt `sync-testdata.json` |
-| Tests iOS | Swift Testing / XCTest | |
-| Build | Gradle, Xcode | Xcode nur auf dem Mac |
-| CI | GitHub Actions | Kern-Tests auf Linux; iOS-Build später auf macOS-Runner |
-
-## 2. Anforderungen
-
-### Funktional
-
-**M** = gehört ins iPhone-MVP (Phase 2), **E** = Erweiterung (Phase 3), **–** = vorerst nicht.
-
-| ID | Anforderung | |
-|---|---|---|
-| F-01 | Die oberste Jetzt-Aufgabe steht groß in der Mitte | M |
-| F-02 | Neue Aufgabe anlegen: als Fokus (Jetzt) oder in Als Nächstes; doppelter Text wird abgelehnt mit Hinweis, wo er schon steht | M |
-| F-03 | Aufgabe erledigen: wandert in die Erledigt-Liste (mit Fokuszeit), kurze Pause-Anzeige, nächste rückt nach | M |
-| F-04 | Board mit Jetzt (höchstens 3), Als Nächstes, Irgendwann: ansehen, verschieben (Ziehen), umsortieren, löschen mit Rückgängig | M |
-| F-05 | Aufgabe umbenennen; Farbe, Notiz und Fokuszeit gehen mit | M |
-| F-06 | Farbe je Aufgabe (6 Farben oder keine) | M |
-| F-07 | Notiz zur Aufgabe (höchstens 2000 Zeichen) | M |
-| F-08 | Fokus-Timer: Fokus und Pause im Wechsel, Start, Anhalten, Überspringen, Zurücksetzen, Längen einstellbar | M |
-| F-09 | Ende einer Phase meldet sich per Benachrichtigung, auch wenn die App zu ist | M |
-| F-10 | Fokuszeit pro Aufgabe wird mitgezählt | M |
-| F-11 | Erledigt-Liste ansehen (höchstens 300) | M |
-| F-12 | Sync einschalten: Code erzeugen, als QR-Code und Text zeigen | M |
-| F-13 | Mit vorhandenem Code verbinden: QR scannen, Link oder Code einfügen | M |
-| F-14 | Sync ausschalten, neuer Code (alter Block wird gelöscht) | M |
-| F-15 | Aussehen pro Gerät: hell/dunkel nach System, einige Themes, Größe der Aufgabe | M (wenige Themes), E (alle) |
-| F-16 | Deutsch und Englisch nach Systemsprache | M |
-| F-17 | Schnell ablegen ohne die App zu öffnen: Kurzbefehl/Siri, Widget, Teilen-Menü | E |
-| F-18 | Laufender Timer als Live Activity | E |
-| F-19 | Fokus-Sperre: gewählte Apps und Websites während des Fokus sperren | E |
-| F-20 | Eigene Themes anlegen und synchronisieren | – |
-
-### Nicht-funktional
-
-| ID | Anforderung |
+| Language | Used for |
 |---|---|
-| N-01 | **Offline zuerst:** alles geht ohne Netz; Sync holt nach, sobald Netz da ist |
-| N-02 | **Ohne Konto**, keine Werbung, kein Tracking, keine Analyse |
-| N-03 | **Ende-zu-Ende-verschlüsselt:** Code und Inhalt verlassen das Gerät nie unverschlüsselt |
-| N-04 | **Kompatibel mit der Web-App:** liest und schreibt genau das Format aus sync-format.md; alle Fälle aus `sync-testdata.json` laufen durch |
-| N-05 | Unbekannte Felder im Inhalt (z. B. `themes`) bleiben beim Schreiben erhalten |
-| N-06 | Timer stimmt auch nach Beenden der App oder Neustart des Geräts (rechnet aus Zeitpunkten) |
-| N-07 | Bedienbar mit VoiceOver, Dynamic Type, Tippflächen mindestens 44 pt, Kontrast mindestens 4,5:1 |
-| N-08 | Start bis zur Aufgabe unter 1 Sekunde; Ablegen per Kurzbefehl unter 2 Sekunden |
-| N-09 | Kern mit Tests abgedeckt (Board, Timer, Sync, Merge); Kern-Tests laufen ohne Mac |
-| N-10 | Hilfetexte nur hinter einem i, keine Erklär-Texte in der Oberfläche |
+| **Kotlin 2.x** | Shared core (`shared/`), later the Android UI |
+| **Swift 6** | iPhone UI, widget, Shortcuts, Live Activity, focus lock |
+| Kotlin script (Gradle KTS) | Building the core |
+| JavaScript | Web app and sync worker, unchanged |
+| Java, C# | Existing Android and Windows shells until they are replaced |
 
-### Rahmenbedingungen
+### Tools and libraries
 
-- Mac mit Xcode für alles, was iOS betrifft; bezahlter Developer-Account für TestFlight, Live Activity im Store und Fokus-Sperre.
-- Der Sync-Server bleibt der bestehende Worker; kein eigenes Backend.
-- Aufgaben haben keine IDs, der Text ist der Schlüssel (wegen der Web-App).
+| Area | Choice | Note |
+|---|---|---|
+| Core: JSON | `kotlinx.serialization` | Payload from sync-format.md as data classes, 1:1 |
+| Core: concurrency | `kotlinx.coroutines` | `StateFlow` for state, debouncing sync |
+| Core: HTTP | Ktor Client | Darwin engine on iOS, OkHttp/CIO on the JVM |
+| Core: crypto | `cryptography-kotlin` | SHA-256 and AES-GCM; **to verify** which provider supports AES-GCM on iOS (otherwise `expect/actual` with CryptoKit) |
+| Core: files | `kotlinx-io` | One JSON file, in the App Group container on iOS |
+| Core ↔ Swift | SKIE | `StateFlow` → `AsyncSequence`, Kotlin `enum`/`sealed` → Swift `enum` |
+| iOS UI | SwiftUI, `@Observable` | Hence minimum **iOS 17** |
+| Notifications | UserNotifications | End of a focus or break phase |
+| QR code | VisionKit (scan), Core Image (display) | |
+| Quick capture | App Intents, WidgetKit, Share Extension | Share the file through the App Group |
+| Live Activity | ActivityKit | Running timer on the Lock Screen and in the Dynamic Island |
+| Focus lock | FamilyControls, ManagedSettings, DeviceActivity | Needs an entitlement approved by Apple |
+| Core tests | `kotlin.test` on the JVM | Runs on Windows, uses `sync-testdata.json` |
+| iOS tests | Swift Testing / XCTest | |
+| Build | Gradle, Xcode | Xcode requires a Mac |
+| CI | GitHub Actions | Core tests on Linux; iOS build later on a macOS runner |
 
-## 3. Aufbau
+**Why Kotlin Multiplatform plus SwiftUI:** the core (model, board rules, timer, sync, encryption) is written once and shared with
+Android later, and it can be built and tested without a Mac. SwiftUI keeps the iPhone app feeling native, and the Screen Time API
+and Live Activities are only available from Swift anyway. Alternatives considered: Compose Multiplatform on iOS (less native feel,
+still needs Swift for Screen Time), Rust (mobile tooling still rough), pure Swift (fastest to a first iPhone build, but the core
+would have to be rewritten for Android).
+
+## 2. Requirements
+
+### Functional
+
+**M** = part of the iPhone MVP (phase 2), **E** = extension (phase 3), **–** = not planned for now.
+
+| ID | Requirement | |
+|---|---|---|
+| F-01 | The top task in Now is shown large in the middle | M |
+| F-02 | Add a task: as focus (Now) or to Next; a duplicate text is rejected, with a hint where it already is | M |
+| F-03 | Complete a task: it moves to the Done list (with its focus time), a short pause is shown, the next task moves up | M |
+| F-04 | Board with Now (at most 3), Next, Someday: view, move (drag), reorder, delete with undo | M |
+| F-05 | Rename a task; colour, note and focus time move with it | M |
+| F-06 | Colour per task (6 colours or none) | M |
+| F-07 | Note per task (at most 2000 characters) | M |
+| F-08 | Focus timer: alternating focus and break, start, pause, skip, reset, adjustable lengths | M |
+| F-09 | The end of a phase is announced with a notification, even when the app is closed | M |
+| F-10 | Focus time is tracked per task | M |
+| F-11 | View the Done list (at most 300 entries) | M |
+| F-12 | Turn on sync: generate a code, show it as QR code and text | M |
+| F-13 | Join with an existing code: scan the QR code, paste the link or the code | M |
+| F-14 | Turn off sync, new code (the old blob is deleted) | M |
+| F-15 | Appearance per device: light/dark following the system, a few themes, task size | M (few themes), E (all) |
+| F-16 | English and German, following the system language | M |
+| F-17 | Quick capture without opening the app: Shortcut/Siri, widget, share sheet | E |
+| F-18 | Running timer as a Live Activity | E |
+| F-19 | Focus lock: block selected apps and websites during focus | E |
+| F-20 | Create and sync custom themes | – |
+
+### Non-functional
+
+| ID | Requirement |
+|---|---|
+| N-01 | **Offline first:** everything works without a network; sync catches up once online |
+| N-02 | **No account**, no ads, no tracking, no analytics |
+| N-03 | **End-to-end encrypted:** neither the code nor the content leaves the device unencrypted |
+| N-04 | **Compatible with the web app:** reads and writes exactly the format in sync-format.md; every case in `sync-testdata.json` passes |
+| N-05 | Unknown payload fields (e.g. `themes`) are preserved when writing |
+| N-06 | The timer is correct after the app is killed or the device restarts (it is derived from timestamps) |
+| N-07 | Usable with VoiceOver and Dynamic Type, touch targets at least 44 pt, contrast at least 4.5:1 |
+| N-08 | Launch to visible task under 1 second; capture via Shortcut under 2 seconds |
+| N-09 | Core covered by tests (board, timer, sync, merge); core tests run without a Mac |
+| N-10 | Help texts only behind an info button, no explanatory prose in the UI |
+
+### Constraints
+
+- A Mac with Xcode for anything iOS; a paid developer account for TestFlight, Live Activities in the App Store and the focus lock.
+- The sync server stays the existing worker; no new backend.
+- Tasks have no IDs; the text is the key (because of the web app).
+
+## 3. Structure
 
 ```mermaid
 flowchart TB
   subgraph iPhone
     app["iosApp (SwiftUI)"]
-    ext["Widget · Kurzbefehl · Teilen"]
-    file[("mono.json<br/>App-Group-Ordner")]
-    defaults[("UserDefaults<br/>Aussehen pro Gerät")]
+    ext["Widget · Shortcut · Share"]
+    file[("mono.json<br/>App Group container")]
+    defaults[("UserDefaults<br/>per-device appearance")]
   end
   subgraph shared["shared (Kotlin Multiplatform)"]
     ctrl["MonoController"]
@@ -102,8 +113,8 @@ flowchart TB
     sync["SyncEngine · SyncCrypto · Merger · SyncApi"]
     store["FileStateStore"]
   end
-  web["Web-App (deploy/index.html)"]
-  worker[("Cloudflare Worker<br/>nur verschlüsselte Blöcke")]
+  web["Web app (deploy/index.html)"]
+  worker[("Cloudflare Worker<br/>encrypted blobs only")]
 
   app --> ctrl
   ext --> ctrl
@@ -114,11 +125,12 @@ flowchart TB
   web --> worker
 ```
 
-- **`shared`** enthält alles, was synchronisiert wird, und die Regeln dazu. Keine Oberfläche, keine Plattform-APIs außer Datei, HTTP und Krypto.
-- **`iosApp`** zeigt an und reicht Eingaben an den `MonoController`. Aussehen, Benachrichtigungen, Live Activity und Fokus-Sperre sind reine iOS-Sache.
-- **Widget, Kurzbefehl, Teilen** sind eigene Prozesse. Sie nutzen denselben Kern und dieselbe Datei im App-Group-Ordner; Schreiben läuft über `NSFileCoordinator`, damit sich App und Erweiterung nicht überschreiben.
+- **`shared`** contains everything that is synced, plus the rules for it. No UI and no platform APIs except file, HTTP and crypto.
+- **`iosApp`** renders state and forwards input to the `MonoController`. Appearance, notifications, Live Activity and focus lock are iOS-only.
+- **Widget, Shortcut and Share** run as separate processes. They use the same core and the same file in the App Group container;
+  writes go through `NSFileCoordinator` so the app and its extensions never overwrite each other.
 
-### Ordner
+### Folders
 
 ```
 shared/
@@ -129,19 +141,19 @@ shared/
     sync/     SyncCode, SyncKeys, SyncCrypto, PayloadCodec, Merger, SyncApi, SyncEngine
     store/    StateStore, FileStateStore
     MonoController.kt
-  src/commonTest/kotlin/   Tests, lesen docs/sync-testdata.json
-  src/iosMain/, src/jvmMain/   nur wo nötig (expect/actual)
+  src/commonTest/kotlin/   tests, read docs/sync-testdata.json
+  src/iosMain/, src/jvmMain/   only where needed (expect/actual)
 iosApp/
-  Mono/            App, Views, AppModel, Dienste
-  MonoWidget/      Widget und Live Activity
-  MonoIntents/     Kurzbefehle (App Intents)
-  MonoShare/       Teilen-Erweiterung
-  MonoShield/      Fokus-Sperre (DeviceActivity-Erweiterung)
+  Mono/            app, views, AppModel, services
+  MonoWidget/      widget and Live Activity
+  MonoIntents/     Shortcuts (App Intents)
+  MonoShare/       share extension
+  MonoShield/      focus lock (DeviceActivity extension)
 ```
 
-## 4. Klassendiagramm: Kern
+## 4. Class diagram: core
 
-`ByText<V>` steht für `Map<String, V>`, Schlüssel ist der Aufgabentext.
+`ByText<V>` stands for `Map<String, V>`, keyed by task text.
 
 ```mermaid
 classDiagram
@@ -299,13 +311,14 @@ classDiagram
   SyncKeys ..> SyncCode
 ```
 
-Hinweise:
-- **Alles in `Board`, `FocusTimer`, `Merger` und `SyncCrypto` ist eine reine Funktion:** Zustand rein, neuer Zustand raus, Zeit kommt als Parameter. Das macht sie leicht testbar und direkt mit `sync-testdata.json` prüfbar.
-- `TimerState.runFrom` gibt es nur lokal; `PayloadCodec` lässt es beim Schreiben weg (wie `syncTimerOf` in der Web-App).
-- `extras` nimmt unbekannte Felder wie `themes` auf und schreibt sie unverändert zurück (N-05).
-- `MonoController` ist die einzige Stelle mit Seiteneffekten: speichern, Sync anstoßen (1,5 s entprellt), Zustand veröffentlichen.
+Notes:
+- **Everything in `Board`, `FocusTimer`, `Merger` and `SyncCrypto` is a pure function:** state in, new state out, time passed as a
+  parameter. That makes them easy to test and directly checkable against `sync-testdata.json`.
+- `TimerState.runFrom` exists only locally; `PayloadCodec` drops it when writing (like `syncTimerOf` in the web app).
+- `extras` holds unknown fields such as `themes` and writes them back unchanged (N-05).
+- `MonoController` is the only place with side effects: saving, triggering sync (debounced by 1.5 s), publishing state.
 
-## 5. Klassendiagramm: iPhone
+## 5. Class diagram: iPhone
 
 ```mermaid
 classDiagram
@@ -364,37 +377,38 @@ classDiagram
   SyncView --> QRScannerView
 ```
 
-`AppModel` beobachtet `MonoController.state` und plant bei jeder Timer-Änderung die Benachrichtigung neu (`endsAt`). Live Activity und Fokus-Sperre (beide Phase 3) hängen am selben Punkt.
+`AppModel` observes `MonoController.state` and reschedules the notification (`endsAt`) on every timer change. Live Activity and
+focus lock (both phase 3) hook in at the same point.
 
-## 6. Abläufe
+## 6. Flows
 
-### 6.1 Schnell ablegen per Kurzbefehl (Phase 3)
+### 6.1 Quick capture via Shortcut (phase 3)
 
 ```mermaid
 sequenceDiagram
-  actor U as Nutzer
+  actor U as User
   participant I as AddTaskIntent
   participant C as MonoController
   participant B as Board
   participant F as FileStateStore
   participant S as SyncEngine
-  U->>I: "Mono: Steuer vorbereiten"
-  I->>C: dispatch(Add "Steuer vorbereiten", BACKLOG)
+  U->>I: "Mono: prepare taxes"
+  I->>C: dispatch(Add "prepare taxes", BACKLOG)
   C->>F: load()
   C->>B: add(state, text, BACKLOG)
-  alt Text gibt es schon
+  alt text already exists
     B-->>C: Duplicate(column)
-    C-->>I: Fehler
-    I-->>U: "steht schon in Als Nächstes"
-  else neu
+    C-->>I: error
+    I-->>U: "already in Next"
+  else new
     B-->>C: Added(newState)
     C->>F: save(newState)
     C->>S: syncNow(newState)
-    I-->>U: "In Als Nächstes notiert"
+    I-->>U: "Added to Next"
   end
 ```
 
-### 6.2 Sync mit Konflikt
+### 6.2 Sync with a conflict
 
 ```mermaid
 sequenceDiagram
@@ -404,69 +418,80 @@ sequenceDiagram
   C->>E: syncNow(local)
   E->>W: GET /v1/id
   W-->>E: rev 7, data
-  alt rev 7 größer als session.rev
-    E->>E: entschlüsseln, ggf. Merger.merge(remote, local)
+  alt rev 7 greater than session.rev
+    E->>E: decrypt, Merger.merge(remote, local) if needed
     E->>E: session.rev = 7, last = remote
-    E-->>C: neuer Zustand anwenden
+    E-->>C: apply new state
   end
   E->>W: PUT base 7, data
-  alt anderes Gerät war schneller
+  alt another device was faster
     W-->>E: 409, rev 8, data
-    E->>E: zusammenführen, nochmal (höchstens 3 Versuche)
+    E->>E: merge, retry (at most 3 attempts)
     E->>W: PUT base 8, data
   end
   W-->>E: rev 9
-  E->>E: session.rev = 9, last = gesendet
-  E-->>C: Ok
+  E->>E: session.rev = 9, last = sent
+  E-->>C: ok
 ```
 
-### 6.3 Koppeln per QR-Code
+### 6.3 Pairing via QR code
 
 ```mermaid
 sequenceDiagram
-  actor U as Nutzer
-  participant P as Web-App (PC)
+  actor U as User
+  participant P as Web app (PC)
   participant V as SyncView (iPhone)
   participant C as MonoController
   participant W as Worker
-  U->>P: Sync einschalten
-  P->>P: Code erzeugen, QR mit #sync=code zeigen
-  U->>V: QR scannen
+  U->>P: turn on sync
+  P->>P: generate code, show QR with #sync=code
+  U->>V: scan QR
   V->>C: startSync(SyncCode.fromLink(url))
   C->>W: GET /v1/id
-  W-->>C: Stand der Web-App
-  C->>C: entschlüsseln, mit eigenen Aufgaben zusammenführen
+  W-->>C: web app state
+  C->>C: decrypt, merge with own tasks
   C->>W: PUT base rev
-  C-->>V: verbunden
+  C-->>V: connected
 ```
 
 ### 6.4 Timer
 
 ```mermaid
 stateDiagram-v2
-  [*] --> FokusBereit
-  FokusBereit --> FokusLäuft: start
-  FokusLäuft --> FokusAngehalten: hold
-  FokusAngehalten --> FokusLäuft: start
-  FokusLäuft --> PauseBereit: endsAt erreicht / skip
-  FokusAngehalten --> PauseBereit: skip
-  PauseBereit --> PauseLäuft: start
-  PauseLäuft --> FokusBereit: endsAt erreicht / skip
-  FokusLäuft --> FokusBereit: reset
-  FokusAngehalten --> FokusBereit: reset
-  PauseLäuft --> FokusBereit: reset
+  [*] --> FocusReady
+  FocusReady --> FocusRunning: start
+  FocusRunning --> FocusPaused: hold
+  FocusPaused --> FocusRunning: start
+  FocusRunning --> BreakReady: endsAt reached / skip
+  FocusPaused --> BreakReady: skip
+  BreakReady --> BreakRunning: start
+  BreakRunning --> FocusReady: endsAt reached / skip
+  FocusRunning --> FocusReady: reset
+  FocusPaused --> FocusReady: reset
+  BreakRunning --> FocusReady: reset
 ```
 
-- **Läuft:** `endsAt` ist gesetzt; die Restzeit wird immer neu aus `endsAt − jetzt` berechnet.
-- **Angehalten:** `left` hält die Restzeit, `endsAt` ist 0.
-- Bei jedem Wechsel wird `timer.at` gesetzt; das entscheidet beim Sync, welcher Timer gewinnt.
-- Beim Anhalten, Phasenende, Überspringen und Zurücksetzen schreibt `creditFocus` die gelaufene Fokuszeit der Aufgabe gut (`spent`).
-- Die App plant beim Start eine Benachrichtigung auf `endsAt` und nimmt sie beim Anhalten zurück.
+- **Running:** `endsAt` is set; the remaining time is always recomputed as `endsAt − now`.
+- **Paused:** `left` holds the remaining time, `endsAt` is 0.
+- Every transition sets `timer.at`; during sync, the newer `at` wins.
+- On pause, phase end, skip and reset, `creditFocus` adds the elapsed focus time to the task (`spent`).
+- On start, the app schedules a notification for `endsAt` and cancels it on pause.
 
-## 7. Offen
+## 7. Roadmap
 
-- Welcher `cryptography-kotlin`-Provider auf iOS AES-GCM kann, sonst eigene `expect/actual`-Umsetzung mit CryptoKit
-- Versionsfeld `v` im Inhalt, bevor die App dazukommt
-- Mindestversion iOS 17 bestätigen
-- Welche Themes ins MVP kommen
-- Repo: hier weiterbauen oder eigenes Repo `mono`
+| Phase | Scope | Needs a Mac? | Done when … |
+|---|---|---|---|
+| **0 · Specification** | Sync format as its own document, test vectors generated from the web app | no | ✓ done: [sync-format.md](sync-format.md), [sync-testdata.json](sync-testdata.json) |
+| **1 · Core** | `shared/` with model, board, timer, sync, store; tests on the JVM | no | A test program syncs with the web app (against a separate test worker, not real data) |
+| **2 · iPhone MVP** | Requirements marked M | yes | Runs on a real iPhone via TestFlight and syncs with the web app |
+| **3 · iPhone extensions** | Quick capture, Live Activity, focus lock | yes, paid account | Family Controls entitlement approved |
+| **4 · Native Android** | Jetpack Compose on the same core, replaces the WebView shell | no | Feature parity with the shell, including the lock |
+| **5 · Desktop (maybe)** | Compose Multiplatform; then decide whether the web app stays | – | – |
+
+## 8. Open questions
+
+- Which `cryptography-kotlin` provider supports AES-GCM on iOS; otherwise an own `expect/actual` implementation with CryptoKit
+- A version field `v` in the payload before the app ships
+- Confirm iOS 17 as the minimum version
+- Which themes go into the MVP
+- Repository: keep building here or create a separate `mono` repository

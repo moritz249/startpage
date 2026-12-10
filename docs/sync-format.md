@@ -1,5 +1,7 @@
 # Mono-Sync: Format
 
+[← Übersicht](README.md)
+
 Stand: 10.12.2026. Beschreibt, wie die Web-App (`deploy/index.html`, Abschnitt Sync) mit dem Worker (`sync-worker/`) spricht.
 Ein weiterer Client (z. B. die native iPhone-App) muss genau das nachbauen, damit alle Geräte dieselben Daten teilen.
 

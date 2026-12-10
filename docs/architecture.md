@@ -1,0 +1,63 @@
+# Architecture
+
+[← Documentation](README.md) (German) · [Project README](../README.md)
+
+## Building blocks
+
+```mermaid
+flowchart LR
+  subgraph Devices
+    browser["Browser / PWA<br/>(incl. iPhone)"]
+    tab["Chrome extension<br/>new tab"]
+    android["Android app<br/>Java, WebView"]
+    windows["Windows app<br/>C#, WebView2"]
+  end
+  app["Web app<br/>deploy/index.html"]
+  info["Info page<br/>deploy/info/"]
+  pages[("GitHub Pages<br/>moritz249.github.io/startpage")]
+  worker[("Sync worker<br/>Cloudflare + KV")]
+
+  pages --> app
+  pages --> info
+  browser --> app
+  tab -->|redirects| app
+  android <-->|shows · lock via MonoAndroid| app
+  windows <-->|shows · lock via MonoAndroid| app
+  app -->|encrypted| worker
+```
+
+- **Web app:** This is Mono. Everything you see and use lives in a single HTML file. Data is kept in `localStorage`.
+- **Info page:** Introduction and downloads, a separate HTML file under `/info/`.
+- **Android and Windows apps:** Shells that load the web app from GitHub Pages and display it. They add a focus lock
+  (whole device or distracting sites). The web app talks to them through `window.MonoAndroid`, see [Apps](apps.md) (German).
+- **Chrome extension:** Redirects every new tab to the web app. Same address means the same data as in a normal tab.
+- **Sync worker:** Stores only encrypted blobs, see [Sync format](sync-format.md) (German).
+- **iPhone:** So far the web app as a PWA (“Add to Home Screen”). A native app is planned, see [native-app.md](native-app.md).
+
+## Repository layout
+
+```
+deploy/          published 1:1 as a GitHub Page
+  index.html     the app (HTML, CSS, JS in one file)
+  info/          info page with downloads
+  download/      Mono.apk and Mono-Windows.zip
+  fonts/ icons/  fonts (OFL) and app icons
+  sw.js          offline cache and updates
+  manifest.webmanifest
+android/         Android shell (Java, no Gradle), build.sh
+windows/         Windows shell (C#, a single file MonoLock.cs), build.sh
+chrome/          “new tab” extension
+sync-worker/     Cloudflare Worker for sync
+tests/           checks.js (in the browser), sync-testdata.mjs (Node)
+docs/            this documentation
+.github/workflows/pages.yml   publishes deploy/ on every push to main
+```
+
+## Principles
+
+- **One file, no framework, no build.** `deploy/index.html` is the site. New things go in as small changes there
+  rather than as new structure.
+- **Offline first, no account.** Everything runs locally; sync is optional and end-to-end encrypted.
+- **One UI for every platform.** The apps show the web app and add only what a browser cannot do (locking).
+  New app features are introduced via `siteApi()` and by checking whether a method exists, so older apps keep working.
+- **Keep it simple.** No new features without discussing them first; small usability improvements are welcome.

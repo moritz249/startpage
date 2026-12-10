@@ -4,72 +4,91 @@
 
 # Mono
 
-**Eine Aufgabe nach der anderen.**
+**One task at a time.**
 
-Minimale Aufgaben-App mit Fokus-Timer und Board.
-Kostenlos, ohne Konto, funktioniert offline.
+A minimal to-do app with a focus timer and a board.
+Free, no account, works offline. Available in English and German.
 
-[**App öffnen**](https://moritz249.github.io/startpage/) · [Info & Downloads](https://moritz249.github.io/startpage/info/)
+[**Open the app**](https://moritz249.github.io/startpage/) · [Info & downloads](https://moritz249.github.io/startpage/info/)
 
-<img src="deploy/og.png" width="720" alt="Mono: eine Aufgabe groß in der Mitte, darüber der Fokus-Timer, darunter Erledigt, Neue Aufgabe und Board">
+<img src="deploy/og.png" width="720" alt="Mono: one task large in the middle, the focus timer above it, Done, New task and Board below">
 
 </div>
 
-## Was Mono kann
+## What Mono does
 
-- **Eine Aufgabe, groß.** Die Startseite zeigt nur, woran du gerade arbeitest. Erledigt, kurz innehalten, dann rückt die nächste nach.
-- **Fokus-Timer.** Fokus und Pause im Wechsel, Dauer frei wählbar. Nach einer Weile blendet alles aus, nur die Aufgabe bleibt.
-- **Board.** Jetzt · Als Nächstes · Irgendwann. Ziehen zum Sortieren, Farben, komplett per Tastatur bedienbar.
-- **Themes.** 13 Themes, jedes hell und dunkel, dazu Schrift, Akzentfarbe und Größe.
-- **Sync (optional).** Ende-zu-Ende-verschlüsselt über einen kleinen Cloudflare Worker, oder einmalig per QR-Code auf ein anderes Gerät kopieren.
-- **Fokus-Sperre** in den Apps für Android und Windows: bis die Fokuszeit um ist, gibt es nur noch die Aufgabe – oder milder: nur YouTube, Netflix, soziale Netzwerke und Co. sind gesperrt.
+- **One task, large.** The home screen shows only what you are working on right now. Mark it done, pause for a moment, and the next one moves up.
+- **Focus timer.** Alternating focus and break, with adjustable lengths. After a while everything fades out except the task.
+- **Board.** Now · Next · Someday. Drag to reorder, colour-code tasks, fully usable with the keyboard.
+- **Themes.** 13 themes, each in light and dark, plus font, accent colour and size.
+- **Sync (optional).** End-to-end encrypted through a small Cloudflare Worker, or a one-time copy to another device via QR code.
+- **Focus lock** in the Android and Windows apps: until the focus time is over, there is nothing but the task. Or, milder: only YouTube, Netflix, social media and the like are blocked.
+
+## Under the hood
+
+- **Single HTML file, no framework, no build step.** The whole app is [`deploy/index.html`](deploy/index.html): HTML, CSS and vanilla JavaScript, including a hand-written QR code encoder. Installable as a PWA with an offline cache.
+- **End-to-end encrypted sync without accounts.** A random pairing code derives both the server ID and the AES-256-GCM key via SHA-256. The server only ever stores opaque blobs. Concurrent writes are detected with revision numbers (HTTP 409). The client then merges, so tasks added offline on another device are kept. The format is specified in [docs/sync-format.md](docs/sync-format.md), with test vectors generated from the production code.
+- **Native shells for a real focus lock.**
+  - Android (Java, no Gradle): Lock Task mode as device owner for the whole device, a local VPN for blocking sites.
+  - Windows (C#, WebView2): full-screen lock with a keyboard hook and a firewall rule, plus a SYSTEM helper that edits the `hosts` file for a user without admin rights.
+  - Both expose the same JavaScript bridge, so the web app needs no platform-specific code.
+- **Accessibility checked in code.** [`tests/checks.js`](tests/checks.js) runs up to 284 checks in the browser: WCAG contrast in every theme (light and dark), 44 pt touch targets, keyboard flows and end-to-end task flows.
+- **Next: native iPhone app.** Planned with a shared Kotlin Multiplatform core and SwiftUI. See [architecture and requirements](docs/native-app.md).
 
 ## Download
 
-| Plattform | | |
+| Platform | | |
 |---|---|---|
-| Browser | [moritz249.github.io/startpage](https://moritz249.github.io/startpage/) | läuft überall, installierbar als PWA |
-| iPhone / iPad | in Safari öffnen → Teilen → „Zum Home-Bildschirm“ | |
-| Android | [Mono.apk](https://moritz249.github.io/startpage/download/Mono.apk) | mit Fokus-Sperre · [Einrichten](android/EINRICHTEN.md) |
-| Windows 11 | [Mono-Windows.zip](https://moritz249.github.io/startpage/download/Mono-Windows.zip) | mit Fokus-Sperre · [Anleitung](windows/EINRICHTEN.md) |
+| Browser | [moritz249.github.io/startpage](https://moritz249.github.io/startpage/) | runs everywhere, installable as a PWA |
+| iPhone / iPad | open in Safari → Share → “Add to Home Screen” | |
+| Android | [Mono.apk](https://moritz249.github.io/startpage/download/Mono.apk) | with focus lock · [setup (German)](android/EINRICHTEN.md) |
+| Windows 11 | [Mono-Windows.zip](https://moritz249.github.io/startpage/download/Mono-Windows.zip) | with focus lock · [setup (German)](windows/EINRICHTEN.md) |
 
-## Aufbau
+## Repository layout
 
 ```
-deploy/        die Web-App (eine HTML-Datei, kein Framework) – wird als GitHub Page veröffentlicht
-  index.html   App
-  info/        Info-Seite mit Downloads
-  download/    APK und Windows-ZIP
-  sw.js        Offline-Cache; bei jeder Änderung VERSION hochzählen
-android/       Android-Hülle mit Fokus-Sperre (Java, ohne Gradle)
-windows/       Windows-Hülle mit Fokus-Sperre (C#, WinForms + WebView2)
-sync-worker/   Cloudflare Worker für den Sync
-docs/          Sync-Format und Testdaten für weitere Clients
-tests/         Prüfungen für Gestaltung, Barrierefreiheit und Sync-Format
+deploy/        the web app (one HTML file, no framework), published as a GitHub Page
+  index.html   the app
+  info/        info page with downloads
+  download/    APK and Windows ZIP
+  sw.js        offline cache; bump VERSION on every change
+android/       Android shell with focus lock (Java, no Gradle)
+windows/       Windows shell with focus lock (C#, WinForms + WebView2)
+chrome/        Chrome/Edge extension: Mono as the new tab page
+sync-worker/   Cloudflare Worker for sync
+docs/          documentation
+tests/         design, accessibility and sync format checks
 ```
 
-Daten liegen im `localStorage` des Browsers. Kein Build-Schritt: `deploy/` ist direkt die Seite. Jeder Push auf `main` veröffentlicht sie über [GitHub Actions](.github/workflows/pages.yml).
+Data lives in the browser's `localStorage`. There is no build step: `deploy/` is the site. Every push to `main` publishes it via [GitHub Actions](.github/workflows/pages.yml).
 
-## Entwickeln
+## Documentation
 
-Lokal reicht ein beliebiger statischer Server auf `deploy/`, zum Beispiel:
+- [Architecture](docs/architecture.md): building blocks, repository layout, principles
+- [Native app](docs/native-app.md): tech stack, requirements, class diagrams and flows for the planned iPhone app
+- [Sync format](docs/sync-format.md) (German): encryption, server API, payload and merge rules
+- [Full documentation](docs/README.md) (German): web app internals, design rules, the apps and their bridge, development and release
+
+## Development
+
+Any static server on `deploy/` will do, for example:
 
 ```powershell
 npx serve deploy
 ```
 
-**Tests:** App öffnen, Browser-Konsole öffnen und [`tests/checks.js`](tests/checks.js) komplett einfügen. Ergebnis ist eine Tabelle mit ok / FEHLER je Testfall (Kontrast, Themes, Abläufe).
+**Tests:** open the app, open the browser console and paste all of [`tests/checks.js`](tests/checks.js). The result is a table with ok / FEHLER (error) per test case. For the sync format: `node tests/sync-testdata.mjs --check`.
 
-**Apps bauen:**
+**Building the apps:**
 
 ```powershell
-bash android/build.sh    # → android/build/Mono.apk (braucht Android SDK und Java)
+bash android/build.sh    # → android/build/Mono.apk (needs Android SDK and Java)
 ```
 
 ```powershell
-bash windows/build.sh    # → windows/build/Mono/ (braucht nur Windows und Node)
+bash windows/build.sh    # → windows/build/Mono/ (needs only Windows and Node)
 ```
 
-Danach die Ergebnisse nach `deploy/download/` kopieren (Windows-Ordner als `Mono-Windows.zip`).
+Then copy the results to `deploy/download/` (the Windows folder as `Mono-Windows.zip`).
 
-**Sync-Server:** siehe [sync-worker/README.md](sync-worker/README.md). Das genaue Format steht in [docs/sync-format.md](docs/sync-format.md); nach Änderungen am Sync `node tests/sync-testdata.mjs --check` ausführen.
+**Sync server:** see [sync-worker/README.md](sync-worker/README.md) (German).
