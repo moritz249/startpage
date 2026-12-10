@@ -25,6 +25,7 @@
   @font-face { font-family: "Instrument Serif"; src: url(../fonts/instrument-serif-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
   @font-face { font-family: "Space Grotesk"; src: url(../fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
   @font-face { font-family: "Space Mono"; src: url(../fonts/space-mono.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Space Mono"; src: url(../fonts/space-mono-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 
   :root { --bg: #f4f1ea; --fg: #1b1a17; --muted: #6b675f; --line: rgba(27,26,23,.18); --card: #fffdf8; --edge: #1b1a17; --shadow: #1b1a17; --hi: #c8d6c0; --hi-fg: #1b1a17; --grain: .07; }
   @media (prefers-color-scheme: dark) {
@@ -60,7 +61,87 @@
   .win { border: 1.5px solid var(--edge); border-radius: 4px; overflow: hidden; box-shadow: 6px 6px 0 var(--shadow); background: var(--card); margin: 0 6px 12vh 0; }
   .win .bar { height: 30px; border-bottom: 1.5px solid var(--edge); background: var(--bg); display: flex; align-items: center; padding: 0 10px; gap: 6px; }
   .win .bar span { width: 11px; height: 11px; border: 1.5px solid var(--edge); border-radius: 50%; }
-  .win img { display: block; width: 100%; height: auto; }
+  .win .bar small { margin-left: auto; font-size: 11px; }
+
+  /* Demo im Fenster: sieht aus wie die App im Theme Standard (dunkel, Blau), unabhängig von hell/dunkel der Seite */
+  .demo { --dfg: #f3f1ea; --dmut: rgba(243,241,234,.58); --dacc: #6d93ff; position: relative; container-type: inline-size; width: 100%; aspect-ratio: 1200 / 630; min-height: 440px;   /* feste Breite, sonst macht min-height das Fenster auf dem Handy breiter */ overflow: hidden;
+    color: var(--dfg); font-family: "Space Grotesk", system-ui, sans-serif; -webkit-user-select: none; user-select: none;
+    background: radial-gradient(110% 90% at 0% 0%, #2d3a56, rgba(45,58,86,0) 62%), linear-gradient(160deg, #1c2028, #17181b 65%, #1c2028); }
+  .demo [hidden] { display: none !important; }
+  .demo button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .demo :focus-visible { outline: 2px solid var(--dfg); outline-offset: 2px; }
+  .demo svg { width: 16px; height: 16px; }
+  .dHome { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 24px 40px; text-align: center; }
+  .dTimer { display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 16px; border-radius: 10px; background: rgba(0,0,0,.42); margin-bottom: clamp(20px, 5cqw, 44px); }
+  .dMode { font: 12px "Space Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--dmut); }
+  .dTime { font: 700 19px "Space Mono", monospace; font-variant-numeric: tabular-nums; margin-right: 4px; min-width: 5ch; }
+  .dTimer button { width: 40px; height: 40px; border-radius: 7px; display: grid; place-items: center; color: var(--dmut); }
+  .dTimer button:hover { background: rgba(255,255,255,.08); color: var(--dfg); }
+  .dTimer .dPlay { background: rgba(255,255,255,.14); color: var(--dfg); }
+  .dLabel { font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: rgba(243,241,234,.82); margin-bottom: clamp(12px, 3cqw, 26px); }
+  .dDot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4f8fe0; margin-right: 10px; vertical-align: 1px; }
+  .dTask { font-weight: 600; font-size: clamp(28px, 8.5cqw, 82px); line-height: 1.1; letter-spacing: -.02em; max-width: 92%; overflow-wrap: anywhere; text-wrap: balance;
+    padding: 0 .12em; border-radius: 8px; cursor: text; transition: opacity .25s, transform .25s; }
+  .dTask:hover:not([contenteditable]) { background: rgba(255,255,255,.04); }
+  .dTask[contenteditable] { outline: 0; box-shadow: inset 0 -3px 0 var(--dacc); border-radius: 0; -webkit-user-select: text; user-select: text; }
+  .dTask.empty { font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(20px, 4cqw, 34px); color: var(--dmut); }
+  .dTask.out { opacity: 0; transform: translateY(-14px); }
+  .dLine { width: min(230px, 50%); height: 2px; background: rgba(255,255,255,.12); margin-top: clamp(18px, 4.5cqw, 40px); }
+  .dLine span { display: block; height: 100%; width: 0; background: #a9b8ff; transition: width .4s linear; }
+  .dActs { margin-top: clamp(20px, 4.5cqw, 44px); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .dActs button { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 8px; font-weight: 600; font-size: 15px; background: rgba(255,255,255,.06); color: rgba(243,241,234,.66); transition: background .15s, color .15s; }
+  .dActs button:hover { background: rgba(255,255,255,.11); color: var(--dfg); }
+  .dActs .dDone { background: #3c4a72; color: #e8ebf6; box-shadow: 0 0 0 4px rgba(60,74,114,.35); }
+  .dActs .dDone:hover { background: #4a5b8a; }
+  .dActs .dDone:disabled { opacity: .4; cursor: default; }
+  .dNext { position: absolute; right: 18px; bottom: 14px; max-width: 38%; text-align: right; font-size: 14px; }
+  .dNext small { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dmut); }
+  .dNext span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dNext:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+  .dBoard { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 14px 18px 18px; background: #16181c; animation: dIn .2s ease; }
+  @keyframes dIn { from { opacity: 0; transform: translateY(8px); } }
+  .demo:has(.dBoard:not([hidden])) .dHome { visibility: hidden; }
+  .dBoardH { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .dBoardH b { font-size: 18px; }
+  .dClose { width: 36px; height: 36px; border-radius: 8px; font-size: 24px !important; line-height: 1; color: var(--dmut) !important; }
+  .dClose:hover { background: rgba(255,255,255,.08) !important; color: var(--dfg) !important; }
+  .dCols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .dCol { display: flex; flex-direction: column; min-height: 0; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.04); }
+  .dColH { display: flex; justify-content: space-between; font: 12px "Space Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--dmut); margin-bottom: 10px; }
+  .dList { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 48px; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+  .dRow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; background: rgba(255,255,255,.07); font-size: 15px; line-height: 1.35; text-align: left; cursor: grab; -webkit-touch-callout: none; }
+  .dRow.first { box-shadow: inset 3px 0 0 var(--dacc); }
+  .dChk { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(243,241,234,.4) !important; display: grid; place-items: center; font-size: 12px; color: transparent !important; position: relative; }
+  .dChk::before { content: ""; position: absolute; inset: -12px; }   /* größere Tippfläche */
+  .dChk:hover { border-color: var(--dacc) !important; color: var(--dacc) !important; }
+  .dTxt { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: text; border-radius: 4px; }
+  .dTxt[contenteditable] { outline: 0; box-shadow: 0 2px 0 var(--dacc); -webkit-user-select: text; user-select: text; cursor: text; }
+  .dRow.ph { opacity: .3; }
+  .dGhost { position: fixed; z-index: 50; margin: 0; pointer-events: none; cursor: grabbing; background: #2b303b; color: var(--dfg); font-family: "Space Grotesk", system-ui, sans-serif; box-shadow: 0 12px 30px rgba(0,0,0,.5); list-style: none; }
+  .dGhost .dChk { background: none; border: 1.5px solid rgba(243,241,234,.4); color: transparent; font: inherit; padding: 0; }
+  .dEmpty { color: var(--dmut); font-size: 13px; line-height: 1.45; padding: 6px 2px; }
+  .dragging .dEmpty { display: none; }
+
+  .dAddF { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(14,15,18,.7); animation: dIn .2s ease; }
+  .dPanel { width: min(460px, 100%); display: flex; gap: 10px; padding: 14px; border-radius: 12px; background: #22262e; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+  .dPanel input { flex: 1; min-width: 0; font: 16px "Space Grotesk", system-ui, sans-serif; color: var(--dfg); background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 10px 14px; }
+  .dPanel input:focus { outline: 2px solid var(--dacc); outline-offset: -1px; }
+  .dPanel input::placeholder { color: var(--dmut); }
+  .dPanel button { padding: 0 16px; border-radius: 8px; font-weight: 600 !important; background: var(--dacc) !important; color: #0e1014 !important; }
+  .dToast { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 8px); padding: 8px 14px; border-radius: 8px; background: #2b303b; font-size: 14px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  .dToast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  @container (max-width: 560px) {
+    .dTimer { padding-left: 12px; gap: 4px; }
+    .dTimer button { width: 36px; height: 36px; }
+    .dActs { gap: 8px; }
+    .dActs button { padding: 10px 14px; font-size: 14px; }
+    .dNext { left: 16px; right: 16px; max-width: none; text-align: center; bottom: 12px; }
+    .dCols { grid-template-columns: 1fr; overflow: auto; align-content: start; }
+    .dCol { min-height: auto; }
+    .dList { overflow: visible; }
+  }
 
   section { display: grid; grid-template-columns: 180px 1fr; gap: 32px; padding: 48px 0 72px; border-top: 1px solid var(--line); }
   h2 { font: 400 clamp(38px, 5vw, 56px)/1.02 "Instrument Serif", serif; margin: 0 0 26px; text-wrap: balance; }
@@ -105,7 +186,32 @@
     <div class="act"><a class="btn" href="../">Im Browser öffnen</a><a class="link" href="#download">Downloads ↓</a></div>
   </header>
 
-  <div class="win"><div class="bar"><span></span><span></span><span></span></div><img src="../og.png" width="1200" height="630" alt="Mono: eine Aufgabe groß in der Mitte, darüber der Fokus-Timer, darunter Erledigt, Neue Aufgabe und Board"></div>
+  <div class="win"><div class="bar"><span></span><span></span><span></span><small class="tag">Demo</small></div>
+    <!-- Demo zum Ausprobieren: eigenes kleines Skript unten, nichts wird gespeichert, die echte App bleibt unberührt -->
+    <div class="demo" id="demo" role="region" aria-label="Mono zum Ausprobieren">
+      <div class="dHome">
+        <div class="dTimer"><span class="dMode">Fokus</span><span class="dTime">25:00</span>
+          <button type="button" class="dPlay" aria-label="Timer starten"></button>
+          <button type="button" class="dSkip" aria-label="Überspringen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l9 6-9 6z"/><path d="M18 6v12"/></svg></button>
+          <button type="button" class="dReset" aria-label="Timer zurücksetzen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg></button></div>
+        <div class="dLabel"><span class="dDot"></span>Jetzt</div>
+        <div class="dTask" tabindex="0" title="Klicken zum Bearbeiten"></div>
+        <div class="dLine"><span></span></div>
+        <div class="dActs">
+          <button type="button" class="dDone">✓ Erledigt</button>
+          <button type="button" class="dAdd">+ Neue Aufgabe</button>
+          <button type="button" class="dBoardBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="11" rx="1.2"/><rect x="16" y="4" width="4.5" height="7" rx="1.2"/></svg>Board</button>
+        </div>
+        <button type="button" class="dNext"><small>Danach</small><span></span></button>
+      </div>
+      <div class="dBoard" hidden>
+        <div class="dBoardH"><b>Board</b><button type="button" class="dClose" aria-label="Board schließen">×</button></div>
+        <div class="dCols"></div>
+      </div>
+      <form class="dAddF" hidden><div class="dPanel"><input type="text" maxlength="200" placeholder="Was steht an?" aria-label="Neue Aufgabe" autocomplete="off"><button type="submit">Hinzufügen</button></div></form>
+      <div class="dToast" aria-live="polite"></div>
+    </div>
+  </div>
 
   <main>
     <section>
@@ -155,5 +261,215 @@
 
   <footer><span class="tag">mono</span><a class="tag" href="https://github.com/moritz249/startpage">GitHub</a></footer>
 </div>
+<script>
+/* Demo: Jetzt (max. 3, oberste = Fokus) · Als Nächstes · Irgendwann wie in der App. Nur im Speicher, beim Neuladen wieder wie am Anfang */
+(() => {
+  const d = document.getElementById('demo');
+  if (!d) return;
+  const q = s => d.querySelector(s);
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  let uid = 0;
+  const it = t => ({ id: String(++uid), t });
+  const st = {
+    now: [it('Folien für Montag'), it('Mama anrufen')],
+    backlog: [it('Steuererklärung abgeben'), it('Fahrrad reparieren'), it('Bewerbung schreiben')],
+    later: [it('Keller aufräumen'), it('Spanisch lernen')]
+  };
+  const MAX_NOW = 3;
+  const COLS = [['now', 'Jetzt', 'Leer. Zieh eine Aufgabe aus „Als Nächstes“ hierher.'], ['backlog', 'Als Nächstes', 'Leer.'], ['later', 'Irgendwann', 'Leer – zieh Aufgaben hierher, die warten können.']];
+  const task = q('.dTask'), board = q('.dBoard'), cols = q('.dCols'), addF = q('.dAddF'), input = addF.querySelector('input');
+
+  let toastT = 0;
+  function toast(msg) { const t = q('.dToast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+  function render() {
+    const cur = st.now[0];
+    if (!task.isContentEditable) {
+      task.textContent = cur ? cur.t : (st.backlog.length ? 'Nichts in „Jetzt“.' : 'Alles erledigt.');
+      task.classList.toggle('empty', !cur);
+    }
+    q('.dDone').disabled = !cur;
+    const after = st.now[1] || st.backlog[0];
+    q('.dNext').hidden = !after || !board.hidden;
+    q('.dNext span').textContent = after ? after.t : '';
+    if (!board.hidden && !drag) renderBoard();
+  }
+
+  // Text direkt bearbeiten: Enter oder Wegklicken übernimmt, Esc verwirft
+  function edit(el, item) {
+    if (el.isContentEditable) return;
+    el.textContent = item.t;
+    el.contentEditable = 'plaintext-only';
+    if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
+    el.focus();
+    const r = document.createRange(); r.selectNodeContents(el);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    const fin = keep => {
+      if (!el.isContentEditable) return;
+      el.removeAttribute('contenteditable'); el.onkeydown = el.onpaste = el.onblur = null;
+      const v = el.textContent.replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (keep && v) item.t = v;
+      el.textContent = item.t;
+      render();
+    };
+    el.onkeydown = e => {
+      if (e.key === 'Enter') { e.preventDefault(); fin(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fin(false); }
+    };
+    el.onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s+/g, ' ')); };
+    el.onblur = () => fin(true);
+  }
+  const editTask = () => st.now[0] ? edit(task, st.now[0]) : openAdd();
+  task.onclick = editTask;
+  task.onkeydown = e => { if (e.key === 'Enter' && !task.isContentEditable) { e.preventDefault(); editTask(); } };
+
+  function done(item) {
+    for (const [k] of COLS) { const i = st[k].indexOf(item); if (i >= 0) st[k].splice(i, 1); }
+    if (!st.now.length && st.backlog.length) st.now.push(st.backlog.shift());   // die nächste rückt nach
+  }
+  q('.dDone').onclick = () => {
+    const cur = st.now[0];
+    if (!cur || task.classList.contains('out')) return;
+    task.classList.add('out');
+    setTimeout(() => { done(cur); task.classList.remove('out'); render(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250);
+  };
+
+  // Neue Aufgabe
+  function openAdd() { addF.hidden = false; input.value = ''; input.focus(); }
+  q('.dAdd').onclick = openAdd;
+  addF.onsubmit = e => {
+    e.preventDefault();
+    const v = input.value.replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!v) { input.focus(); return; }
+    if (!st.now.length) st.now.push(it(v)); else { st.backlog.push(it(v)); toast('In „Als Nächstes“ eingereiht'); }
+    addF.hidden = true; render(); q('.dAdd').focus();
+  };
+  addF.onclick = e => { if (e.target === addF) { addF.hidden = true; q('.dAdd').focus(); } };
+
+  // Board
+  function openBoard() { board.hidden = false; render(); q('.dClose').focus(); }
+  function closeBoard() { board.hidden = true; render(); q('.dBoardBtn').focus(); }
+  q('.dBoardBtn').onclick = openBoard;
+  q('.dNext').onclick = openBoard;
+  q('.dClose').onclick = closeBoard;
+  d.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!addF.hidden) { addF.hidden = true; q('.dAdd').focus(); }
+    else if (!board.hidden) closeBoard();
+  });
+
+  const byId = id => { for (const [k] of COLS) { const f = st[k].find(x => x.id === id); if (f) return f; } };
+  function renderBoard() {
+    cols.textContent = '';
+    for (const [k, name, empty] of COLS) {
+      const col = mk('div', 'dCol'), h = mk('div', 'dColH', name), list = mk('ul', 'dList');
+      h.appendChild(mk('span', '', String(st[k].length)));
+      list.dataset.col = k;
+      st[k].forEach((x, i) => {
+        const row = mk('li', 'dRow' + (k === 'now' && i === 0 ? ' first' : ''));
+        row.dataset.id = x.id;
+        const chk = mk('button', 'dChk', '✓'); chk.type = 'button'; chk.setAttribute('aria-label', 'Erledigt: ' + x.t);
+        chk.onclick = () => { done(x); render(); };
+        const txt = mk('span', 'dTxt', x.t); txt.tabIndex = 0; txt.setAttribute('role', 'button'); txt.title = 'Klicken zum Bearbeiten, ziehen zum Verschieben';
+        txt.onkeydown = e => { if (e.key === 'Enter' && !txt.isContentEditable) { e.preventDefault(); edit(txt, x); } };
+        row.append(chk, txt);
+        list.appendChild(row);
+      });
+      if (!st[k].length) list.appendChild(mk('li', 'dEmpty', empty));
+      col.append(h, list);
+      cols.appendChild(col);
+    }
+  }
+
+  // Ziehen: Maus ab 5 px Bewegung, Touch nach kurzem Halten (sonst scrollt die Seite)
+  let drag = null;
+  cols.addEventListener('pointerdown', e => {
+    const row = e.target.closest('.dRow');
+    if (!row || e.button > 0 || e.target.closest('.dChk') || e.target.isContentEditable) return;
+    drag = { row, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType !== 'mouse' };
+    if (drag.touch) { const g = drag; g.hold = setTimeout(() => { if (drag === g) start(e.clientX, e.clientY); }, 180); }
+  });
+  function start(x, y) {
+    const r = drag.row.getBoundingClientRect();
+    const g = drag.row.cloneNode(true);
+    g.classList.add('dGhost'); g.classList.remove('first');
+    Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
+    document.body.appendChild(g);
+    drag.on = true; drag.ghost = g; drag.x = x; drag.y = y;
+    drag.row.classList.add('ph'); cols.classList.add('dragging');
+    getSelection().removeAllRanges();
+  }
+  function move(x, y) {
+    drag.ghost.style.transform = `translate(${x - drag.x}px, ${y - drag.y}px) rotate(1.5deg)`;
+    const under = document.elementFromPoint(x, y);
+    const list = under && (under.closest('.dList') || under.closest('.dCol')?.querySelector('.dList'));
+    if (!list) return;
+    const rows = [...list.querySelectorAll('.dRow:not(.ph)')];
+    const before = rows.find(el => { const r = el.getBoundingClientRect(); return y < r.top + r.height / 2; });
+    if (before) { if (before.previousElementSibling !== drag.row) list.insertBefore(drag.row, before); }
+    else if (list.lastElementChild !== drag.row) list.appendChild(drag.row);
+  }
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dist = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
+    if (!drag.on) {
+      if (drag.touch) { if (dist > 8) { clearTimeout(drag.hold); drag = null; } return; }
+      if (dist < 5) return;
+      start(drag.x, drag.y);
+    }
+    move(e.clientX, e.clientY);
+  });
+  cols.addEventListener('touchmove', e => { if (drag?.on) e.preventDefault(); }, { passive: false });
+  function finish(e, cancel) {
+    if (!drag) return;
+    const g = drag; drag = null;
+    clearTimeout(g.hold);
+    if (!g.on) {   // nur geklickt: Text bearbeiten
+      const txt = e.target.closest?.('.dTxt'), item = byId(g.row.dataset.id);   // Board kann inzwischen neu gezeichnet sein
+      if (!cancel && txt && item && txt.closest('.dRow').dataset.id === item.id) edit(txt, item);
+      return;
+    }
+    g.ghost.remove(); g.row.classList.remove('ph'); cols.classList.remove('dragging');
+    if (!cancel) {   // neue Reihenfolge aus dem Board übernehmen
+      for (const list of cols.querySelectorAll('.dList')) st[list.dataset.col] = [...list.querySelectorAll('.dRow')].map(r => byId(r.dataset.id));
+      if (st.now.length > MAX_NOW) { st.backlog.unshift(...st.now.splice(MAX_NOW)); toast('In „Jetzt“ passen höchstens 3'); }
+    }
+    render();
+  }
+  window.addEventListener('pointerup', e => finish(e, false));
+  window.addEventListener('pointercancel', e => finish(e, true));
+
+  // Timer: 25 Min. Fokus, 5 Min. Pause
+  const DUR = { focus: 25 * 60, break: 5 * 60 };
+  const ICON = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/></svg>'
+  };
+  let mode = 'focus', left = DUR.focus, endsAt = 0, iv = 0;
+  function paint() {
+    q('.dMode').textContent = mode === 'focus' ? 'Fokus' : 'Pause';
+    q('.dTime').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+    const p = q('.dPlay');
+    p.innerHTML = endsAt ? ICON.pause : ICON.play;
+    p.setAttribute('aria-label', endsAt ? 'Timer anhalten' : 'Timer starten');
+    q('.dLine span').style.width = (100 * (1 - left / DUR[mode])) + '%';
+  }
+  function stop() { endsAt = 0; clearInterval(iv); }
+  function tick() {
+    left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    if (!left) { stop(); mode = mode === 'focus' ? 'break' : 'focus'; left = DUR[mode]; toast(mode === 'break' ? 'Fokus geschafft – Zeit für eine Pause' : 'Pause vorbei'); }
+    paint();
+  }
+  q('.dPlay').onclick = () => {
+    if (endsAt) { tick(); stop(); }
+    else { endsAt = Date.now() + left * 1000; iv = setInterval(tick, 1000); }
+    paint();
+  };
+  q('.dSkip').onclick = () => { stop(); mode = mode === 'focus' ? 'break' : 'focus'; left = DUR[mode]; paint(); };
+  q('.dReset').onclick = () => { stop(); left = DUR[mode]; paint(); };
+
+  paint(); render();
+})();
+</script>
 </body>
 </html>
