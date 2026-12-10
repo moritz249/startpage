@@ -54,7 +54,7 @@ deploy/        the web app (one HTML file, no framework), published as a GitHub 
   sw.js        offline cache; bump VERSION on every change
 android/       Android shell with focus lock (Java, no Gradle)
 windows/       Windows shell with focus lock (C#, WinForms + WebView2)
-chrome/        Chrome/Edge extension: Mono in every new tab and as a popup
+chrome/        Chrome/Edge/Firefox extension: Mono in every new tab and as a popup
 sync-worker/   Cloudflare Worker for sync
 docs/          documentation
 tests/         design, accessibility and sync format checks

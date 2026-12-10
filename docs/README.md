@@ -24,7 +24,7 @@ Free, no account, offline. [Open the app](https://moritz249.github.io/startpage/
 | [PROMPT.md](../PROMPT.md) | Change log (newest first, in German) plus a full copy of the code, used to hand work over between sessions; older entries apply only where no newer entry says otherwise |
 | [android/SETUP.md](../android/SETUP.md) | Install the Android app and set it up as device owner |
 | [windows/SETUP.md](../windows/SETUP.md) | Set up the Windows app and its helper |
-| [chrome/SETUP.md](../chrome/SETUP.md) | Mono as new tab and popup in Chrome and Edge |
+| [chrome/SETUP.md](../chrome/SETUP.md) | Mono as new tab and popup in Chrome, Edge and Firefox |
 | [sync-worker/README.md](../sync-worker/README.md) | Set up and deploy the sync server |
 
 ## Where do I find …

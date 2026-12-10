@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 10.12.2026 (Erweiterungen 2.1: auch Firefox)**:
+- Eine gemeinsame Grundlage: dieselben Ordner chrome/Mono und chrome/Mono-Tab laufen in Chrome, Edge und Firefox. Jede Änderung gilt sofort für alle; keine Kopien pro Browser. manifest: background mit service_worker + scripts, browser_specific_settings.gecko (IDs mono@ / mono-tab@moritz249.github.io, ab Firefox 128). options.js: in Firefox kein Ein/Aus-Knopf (about:addons darf nicht geöffnet werden, das i erklärt den Weg), „Ändern“ über commands.openShortcutSettings
+- Firefox behält nur signierte Erweiterungen; bis zur Signatur (addons.mozilla.org, nicht gelistet, braucht Mozilla-Konto des Nutzers) nur vorübergehend über about:debugging. Info-Seite daher noch ohne Firefox-Karte
+- Geprüft: Chrome + Edge wie bei 2.0 (alles grün); Firefox 162 headless (WebDriver BiDi): neuer Tab → Mono, Popup liest denselben Speicher wie der Tab, Pause/neue Aufgabe/↗ wirken im Tab, Restzeit am Symbol 21, Alt+M, Optionen
+
 **Stand 10.12.2026 (Erweiterung auf der Info-Seite)**:
 - deploy/info/: fünfte Karte „Chrome & Edge“ (Etikett Erweiterung, ZIP · 26 KB, „Popup mit Timer, Mono im neuen Tab. Entpacken, im Entwicklermodus laden.“, Version 2.0 · 10.12.2026) → ../download/Mono-Chrome.zip; ungerade Kartenzahl: letzte Karte über beide Spalten (.cards > .card:last-child:nth-child(odd)). Anleitungs-Zeile + „Chrome & Edge“ (chrome/SETUP.md), meta description ergänzt. Kein VERSION-Sprung (Info-Seite gehört nicht zur App)
 - chrome/build.sh packt Mono/ und Mono-Tab/ nach deploy/download/Mono-Chrome.zip (zip, sonst Windows-tar mit /). Nach jeder Änderung in chrome/ neu bauen und Version/Größe auf der Karte anpassen

@@ -58,7 +58,13 @@ never change the meaning of an existing method.
   the normal account is not an administrator; it is allowed once via UAC. The helper only accepts domains from `Groups` and validated
   custom domains, so it cannot be made to write anything else. A new helper version → one new UAC prompt.
 
-## Chrome and Edge: new tab and popup
+## Chrome, Edge and Firefox: new tab and popup
+
+One codebase for all three browsers: the same folders, one manifest each, no per-browser copies, so every change applies to
+all of them at once. `background` lists both `service_worker` (Chrome, Edge) and `scripts` (Firefox; each browser ignores the other
+key), `browser_specific_settings.gecko` holds the Firefox IDs (`mono@` / `mono-tab@moritz249.github.io`). Only the options page
+checks the browser: Firefox does not let extensions open `about:addons`, so there the new-tab button is hidden (the i says where to
+switch it) and **Change** uses `commands.openShortcutSettings()`.
 
 Two extensions (Manifest V3), so the new tab can be switched off with the browser's own switch. An extension cannot hand the new
 tab page back at runtime; `chrome_url_overrides` is fixed in the manifest.
@@ -84,5 +90,6 @@ storage, and the popup couldn't find the Mono tab), `storage` and `alarms` (no i
 The popup closes when you click outside it; the timer keeps running because it is derived from timestamps. The end-of-phase sound
 only plays if Mono is open in a tab somewhere.
 
-Not in the Web Store; installed via developer mode, see [chrome/SETUP.md](../chrome/SETUP.md).
-New version: bump `version` in the extension's `manifest.json`.
+Not in the Web Store; Chrome/Edge via developer mode, Firefox temporarily via `about:debugging` until it is signed on
+addons.mozilla.org (unlisted), see [chrome/SETUP.md](../chrome/SETUP.md).
+New version: bump `version` in both `manifest.json`, run `sh chrome/build.sh`, update the info page's card, test in Chrome and Firefox.
