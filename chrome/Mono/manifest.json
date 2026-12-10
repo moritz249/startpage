@@ -2,9 +2,11 @@
   "manifest_version": 3,
   "name": "Mono – neuer Tab",
   "short_name": "Mono",
-  "version": "1.0",
-  "description": "Zeigt Mono in jedem neuen Tab: eine Aufgabe nach der anderen.",
+  "version": "1.1",
+  "description": "Zeigt Mono in jedem neuen Tab und per Klick aufs Symbol: eine Aufgabe nach der anderen.",
   "chrome_url_overrides": { "newtab": "newtab.html" },
+  "action": { "default_popup": "popup.html", "default_title": "Mono" },
+  "host_permissions": ["https://moritz249.github.io/*"],
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Mono</title>
+<!-- Mono selbst im Popup (schmale Ansicht ≤ 600 px). Höchstmaß für Popups: 800 × 600 -->
+<style>
+  html, body { margin: 0; background: #fafaf9 }
+  @media (prefers-color-scheme: dark) { html, body { background: #0a0a0a } }
+  iframe { display: block; width: 380px; height: 600px; border: 0 }
+</style>
+</head>
+<body>
+<iframe id="mono" src="https://moritz249.github.io/startpage/" title="Mono" allow="screen-wake-lock; clipboard-write; autoplay"></iframe>
+<script src="popup.js"></script>
+</body>
+</html>

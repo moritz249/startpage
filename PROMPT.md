@@ -4,6 +4,9 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 10.12.2026 (Erweiterung 1.1: Popup)** – gilt vor allen älteren Angaben:
+- Klick aufs Symbol: action.default_popup → popup.html mit iframe auf APP_URL (380 × 600, also die schmale Ansicht mit Tab-Leiste), popup.js setzt den Fokus ins iframe. host_permissions https://moritz249.github.io/* ist nötig: ohne bekommt das iframe in der Erweiterungsseite partitionierten, leeren localStorage (getestet, null statt Wert), mit liest es denselben Speicher wie der Tab (getestet in Chrome 158 headless, Bildschirmfoto mit Aufgabe, Timer, Danach). Popup schließt beim Danebenklicken; Timer-Ton nur, wenn Mono in einem Tab offen ist
+
 **Stand 10.12.2026 (Erweiterung für neue Tabs)** – gilt vor allen älteren Angaben:
 - chrome/Mono/: Erweiterung (MV3, keine Berechtigungen) für Chrome und Edge. chrome_url_overrides.newtab → newtab.html, die per location.replace auf APP_URL weiterleitet (gleiche Adresse = gleicher localStorage wie im normalen Tab; eingebaute Kopie oder iframe hätten eigene Daten). Hintergrund vorab #fafaf9 / dunkel #0a0a0a gegen Weiß-Blitz. Icons 16/32/48/128 aus icons/icon-512.png. Anleitung chrome/EINRICHTEN.md (entpackt laden, Entwicklermodus)
 - Getestet headless: Edge 158 (--load-extension) und Chrome 158 (Extensions.loadUnpacked über --remote-debugging-pipe, weil Chrome --load-extension ignoriert): neuer Tab landet auf moritz249.github.io/startpage/. Nicht geprüft: ob die Tastatur nach dem Öffnen in der Seite oder in der Adressleiste landet. Nicht im Chrome Web Store, nicht auf der Info-Seite
