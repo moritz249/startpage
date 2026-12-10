@@ -234,9 +234,11 @@ public class MainActivity extends Activity {
             prefs(MainActivity.this).edit().putLong("until", end).commit();
             runOnUiThread(MainActivity.this::checkLock);
         }
+        /** 2 = blockSites nimmt auch eigene Namen wie spiegel.de an (ab 1.5) */
+        @JavascriptInterface public int siteApi() { return 2; }
         /** Alle ablenkenden Seiten bis endsAt sperren (ältere Mono-Versionen) */
         @JavascriptInterface public void block(double endsAt) { blockSites(endsAt, ""); }
-        /** Ausgewählte Seiten (Kürzel durch Komma getrennt, leer = alle) bis endsAt sperren. Verlängern und Seiten dazunehmen geht, verkürzen nicht. */
+        /** Ausgewählte Seiten (Kürzel und eigene Namen durch Komma getrennt, leer = alle) bis endsAt sperren. Verlängern und Seiten dazunehmen geht, verkürzen nicht. */
         @JavascriptInterface public void blockSites(double endsAt, String sites) {
             long end = (long) endsAt, now = System.currentTimeMillis();
             if (end <= now + 1000 || end > now + MAX_MS) return;

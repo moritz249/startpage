@@ -3,8 +3,8 @@
      Der Geräteinhaber lässt sich in Mono (Optionen → Timer) wieder entfernen, solange nicht gesperrt ist. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.mono.android"
-    android:versionCode="5"
-    android:versionName="1.4">
+    android:versionCode="6"
+    android:versionName="1.5">
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
 

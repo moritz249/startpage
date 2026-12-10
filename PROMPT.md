@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 10.12.2026 (eigene Seiten, Version 69)** – gilt vor allen älteren Angaben:
+- Unter den Seiten-Chips ein Feld „Seite, z. B. spiegel.de“ + „Hinzufügen“ (#siteAdd/#siteInput, Stil wie .syncJoin, normale Schrift). siteHost() macht daraus den reinen Namen (ohne https://, www., Pfad, Port; Umlaute als Punycode), Ungültiges → aria-invalid + Meldung siteBad. Höchstens 30 (SITE_MAX). Gespeichert in state.blockCustom, nicht per Sync
+- Eigene Seiten erscheinen als hervorgehobene Chips mit × (button.own); Antippen entfernt sie, mit Rückgängig (toastWith)
+- blockList() hängt die eigenen Namen an die Kürzel an (blockSites(endsAt, "yt,…,spiegel.de")). Feld und eigene Seiten nur, wenn die App siteApi() ≥ 2 meldet; Android 1.4 bekommt weiter nur Kürzel
+- Android 1.5 (versionCode 6): siteApi() = 2; BlockVpn.domains nimmt Einträge mit Punkt als Namen, wenn valid() (gleiche Regel wie siteHost). merge: leer = alle Kürzel ausgeschrieben, damit eigene Namen dazukommen können
+- Windows: Shim siteApi: () => 2, lässt . und - durch. Helfer Version "4" (wieder eine UAC-Abfrage): Helper.Valid (Regex mit \z, keine reinen Zahlen), höchstens 100 eigene Namen, immer nur „0.0.0.0 name“ (+ www./m. bei zweiteiligen Namen). Geprüft, dass sich keine fremde Zeile einschmuggeln lässt
+- Getestet: siteHost mit Sonderfällen, Hinzufügen/Entfernen/Rückgängig, Aufrufe mit und ohne siteApi, checks.js 284/284 Touch und 239/239 Desktop (mit eigenen Seiten), Android domains/merge (JVM), Windows Valid und hosts-Abschnitt an einer Kopie. Nicht auf echten Geräten
+- Info-Seite: Android Version 1.5, ZIP 274 KB
+
 **Stand 10.12.2026 (Seiten auswählen, Version 68)** – gilt vor allen älteren Angaben:
 - Bei „Ablenkende Seiten“ steht unter den drei Knöpfen eine Auswahl der Seiten (#siteChips, Chips mit aria-pressed, hervorgehoben = gesperrt; nur in Apps mit MonoAndroid.blockSites). Gemerkt wird, was aus ist: state.blockOff (Kürzel), neue Seiten sind von selbst an; nicht per Sync. Liste SITES in index.html: yt twitch kick netflix prime disney insta fb threads tiktok x reddit snap pin 9gag – gleiche Kürzel in android/…/BlockVpn.java (GROUPS) und windows/MonoLock.cs (Groups), dort je Kürzel die Namen
 - startTimer ruft MonoAndroid.blockSites(endsAt, "yt,x,…") auf; ist nichts ausgewählt, wird gar nicht gesperrt. Ältere Apps ohne blockSites: wie bisher block(endsAt), alle Seiten, keine Auswahl sichtbar

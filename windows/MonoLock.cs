@@ -107,10 +107,10 @@ static class LockState {
 /// Mono schreibt nur kleine Dateien nach C:\ProgramData\MonoLock – so klappt es auch, wenn das Admin-Konto ein anderes ist als das eigene.
 /// </summary>
 static class Helper {
-    public const string Version = "3";
+    public const string Version = "4";
     public static readonly string Shared = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "MonoLock");
     public static readonly string BlockFile = Path.Combine(Shared, "block.txt");   // Ende von „Seiten sperren“ (Unix-Zeit in ms)
-    public static readonly string SitesFile = Path.Combine(Shared, "sites.txt");   // welche Seiten (Kürzel durch Komma getrennt, leer/fehlt = alle)
+    public static readonly string SitesFile = Path.Combine(Shared, "sites.txt");   // welche Seiten (Kürzel und eigene Namen durch Komma getrennt, leer/fehlt = alle)
     public static readonly string NetFile = Path.Combine(Shared, "net.txt");       // Ende des Internet-Blocks der Sperre (Unix-Zeit in ms)
     static readonly string Beat = Path.Combine(Shared, "helper.txt");             // Lebenszeichen: Version, Zeit, Seiten gesperrt (0/1)
     static readonly string InstallDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "MonoLock");
@@ -121,7 +121,7 @@ static class Helper {
     const string Begin = "# MonoLock Anfang – wird nach der Fokuszeit entfernt", End = "# MonoLock Ende";
     static readonly string Hosts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"drivers\etc\hosts");
     // Je Seite: Kürzel (wie in Mono, SITES; gleiche wie android/…/BlockVpn.java GROUPS) und Namen. Die hosts-Datei kennt keine Platzhalter,
-    // darum je Seite die üblichen Unterseiten. Der Helfer nimmt nur Namen von hier – sites.txt kann nur auswählen, nichts Fremdes eintragen.
+    // darum je Seite die üblichen Unterseiten. Eigene Seiten aus sites.txt nimmt der Helfer nur als reine Namen (Valid), höchstens 100, nur als 0.0.0.0.
     static readonly string[][] Groups = {
         new[] { "yt", "youtube.com", "youtu.be", "youtube-nocookie.com", "music.youtube.com", "youtubei.googleapis.com", "youtube.googleapis.com", "i.ytimg.com", "s.ytimg.com" },
         new[] { "twitch", "twitch.tv", "gql.twitch.tv", "usher.ttvnw.net" },
@@ -139,6 +139,10 @@ static class Helper {
         new[] { "pin", "pinterest.com" },
         new[] { "9gag", "9gag.com" },
     };
+    static readonly System.Text.RegularExpressions.Regex Name = new System.Text.RegularExpressions.Regex(@"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}\z");
+    /// <summary>Eigene Seite: nur ein reiner Name wie spiegel.de (gleiche Regel wie siteHost in Mono und BlockVpn.valid auf Android)</summary>
+    public static bool Valid(string d) { return d.Length <= 253 && Name.IsMatch(d) && !d.All(c => char.IsDigit(c) || c == '.'); }
+    static string AllIds() { return string.Join(",", Groups.Select(g => g[0])); }
     static string ReadSites() { try { return File.Exists(SitesFile) ? File.ReadAllText(SitesFile).Trim() : ""; } catch { return ""; } }
 
     public static long Now() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }
@@ -151,12 +155,12 @@ static class Helper {
 
     /// <summary>Seiten für „Seiten sperren“ eintragen. Läuft schon eine Sperre, kommen sie nur dazu (nie weniger, wie beim Ende). "" = alle.</summary>
     public static void RequestSites(string ids) {
-        string old = Active(BlockFile) ? ReadSites() : null, list = "";
-        if (ids != "" && old != "") {
-            var set = new SortedSet<string>(StringComparer.Ordinal);
-            foreach (var id in (ids + "," + (old ?? "")).Split(',')) if (id.Trim() != "") set.Add(id.Trim());
-            list = string.Join(",", set);
-        }
+        string old = Active(BlockFile) ? ReadSites() : null;
+        if (ids == "") ids = AllIds();
+        if (old == "") old = AllIds();
+        var set = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var id in (ids + "," + (old ?? "")).Split(',')) if (id.Trim() != "") set.Add(id.Trim());
+        string list = string.Join(",", set);
         LockState.Quiet(() => { Directory.CreateDirectory(Shared); File.WriteAllText(SitesFile, list); });
     }
 
@@ -257,12 +261,12 @@ static class Helper {
             if (on) {
                 var pick = new HashSet<string>(ids.Split(','));
                 want.Add(Begin);
-                foreach (var g in Groups) {
-                    if (ids != "" && !pick.Contains(g[0])) continue;
-                    for (int i = 1; i < g.Length; i++) {
-                        want.Add("0.0.0.0 " + g[i]);
-                        if (g[i].Split('.').Length == 2) { want.Add("0.0.0.0 www." + g[i]); want.Add("0.0.0.0 m." + g[i]); }
-                    }
+                var names = new List<string>();
+                foreach (var g in Groups) if (ids == "" || pick.Contains(g[0])) names.AddRange(g.Skip(1));
+                names.AddRange(pick.Where(d => d.Contains('.') && Valid(d)).OrderBy(d => d, StringComparer.Ordinal).Take(100));
+                foreach (var d in names.Distinct()) {
+                    want.Add("0.0.0.0 " + d);
+                    if (d.Split('.').Length == 2) { want.Add("0.0.0.0 www." + d); want.Add("0.0.0.0 m." + d); }
                 }
                 want.Add(End);
             }
@@ -321,7 +325,8 @@ class MainForm : Form {
   window.MonoAndroid = {
     lock: e => window.chrome.webview.postMessage('lock:' + Math.round(e)),
     block: e => window.chrome.webview.postMessage('block:' + Math.round(e)),
-    blockSites: (e, s) => window.chrome.webview.postMessage('block:' + Math.round(e) + ':' + String(s).replace(/[^a-z0-9,]/g, '')),
+    blockSites: (e, s) => window.chrome.webview.postMessage('block:' + Math.round(e) + ':' + String(s).replace(/[^a-z0-9.,-]/g, '')),
+    siteApi: () => 2,
     lockedUntil: () => window.__monoUntil > Date.now() ? window.__monoUntil : 0,
     bar: () => {}, isOwner: () => false, releaseOwner: () => false, pc: true
   };

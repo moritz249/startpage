@@ -12,7 +12,7 @@ Die App zeigt Mono (die Seite unter moritz249.github.io/startpage). In den Optio
 
 ## Nur ablenkende Seiten sperren
 
-Milder und ohne Einrichtung als Geräteinhaber: Optionen → Timer → Sperre im Fokus → **Ablenkende Seiten**. Dann sind während jeder Fokuszeit YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X, Reddit und Co. gesperrt, im Browser und in den Apps (welche Seiten, wählst du darunter selbst aus); das Handy bleibt sonst normal benutzbar. Anhalten hebt die Sperre nicht auf, sie endet mit der Fokuszeit.
+Milder und ohne Einrichtung als Geräteinhaber: Optionen → Timer → Sperre im Fokus → **Ablenkende Seiten**. Dann sind während jeder Fokuszeit YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X, Reddit und Co. gesperrt, im Browser und in den Apps (welche Seiten, wählst du darunter selbst aus, auch eigene wie spiegel.de); das Handy bleibt sonst normal benutzbar. Anhalten hebt die Sperre nicht auf, sie endet mit der Fokuszeit.
 
 Beim ersten Mal fragt Android, ob Mono ein VPN einrichten darf: „OK“. Unten erscheint dann kurz „Ablenkende Seiten gesperrt bis …“. Das VPN beantwortet nur die Namensauflösung (DNS), der übrige Verkehr geht wie immer direkt ins Netz. Wer in den Einstellungen ein festes „Privates DNS“ eingetragen hat, umgeht die Sperre.
 

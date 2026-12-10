@@ -9,7 +9,7 @@ Beim ersten Start kann Windows SmartScreen warnen („Der Computer wurde durch W
 Optionen → Timer → **Sperre im Fokus**, drei Möglichkeiten:
 
 - **Aus**
-- **Ablenkende Seiten:** während jeder Fokuszeit sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X, Reddit und Co. gesperrt, in allen Browsern und Apps. Welche Seiten, wählst du darunter selbst aus (hervorgehoben = gesperrt). Der PC bleibt sonst ganz normal benutzbar, Mono bleibt ein normales Fenster. Anhalten hebt die Sperre nicht auf, sie endet mit der Fokuszeit. Unten erscheint kurz „Ablenkende Seiten gesperrt bis …“ – oder eine Meldung, dass es nicht geklappt hat.
+- **Ablenkende Seiten:** während jeder Fokuszeit sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X, Reddit und Co. gesperrt, in allen Browsern und Apps. Welche Seiten, wählst du darunter selbst aus (hervorgehoben = gesperrt); eigene Seiten wie spiegel.de trägst du im Feld darunter ein. Der PC bleibt sonst ganz normal benutzbar, Mono bleibt ein normales Fenster. Anhalten hebt die Sperre nicht auf, sie endet mit der Fokuszeit. Unten erscheint kurz „Ablenkende Seiten gesperrt bis …“ – oder eine Meldung, dass es nicht geklappt hat.
 - **Ganzes Gerät:** gilt nur für den nächsten Fokus, Play fragt vorher nach. Bis die Fokuszeit um ist:
   - nur Aufgabe, Balken und Minuten, schwarz; weitere Bildschirme schwarz
   - „+ Neue Aufgabe“ geht, Board und Optionen nicht

@@ -54,16 +54,22 @@ public class BlockVpn extends VpnService implements Runnable {
 
     /** Ende von „Seiten sperren“ in ms (Unix-Zeit), 0 = aus */
     static long blockUntil(Context c) { return MainActivity.prefs(c).getLong("block", 0); }
-    /** Kürzel durch Komma getrennt → Namen. Leer = alle Seiten (so sperren ältere Mono-Versionen) */
+    /** Eigene Seiten: nur reine Namen wie spiegel.de (gleiche Regel wie siteHost in Mono und Helper.Valid unter Windows) */
+    static final java.util.regex.Pattern NAME = java.util.regex.Pattern.compile("^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9-]{2,63}$");
+    static boolean valid(String d) { return NAME.matcher(d).matches() && !d.matches("^[0-9.]+$"); }
+    /** Kürzel und eigene Namen durch Komma getrennt → Namen. Leer = alle Seiten (so sperren ältere Mono-Versionen) */
     static String[] domains(String ids) {
         List<String> l = new ArrayList<>();
         java.util.Set<String> want = new java.util.HashSet<>(java.util.Arrays.asList(ids.split(",")));
         for (String[] g : GROUPS) if (ids.isEmpty() || want.contains(g[0])) for (int i = 1; i < g.length; i++) l.add(g[i]);
+        for (String d : want) if (d.contains(".") && valid(d)) l.add(d);
         return l.toArray(new String[0]);
     }
-    /** Auswahl einer laufenden Sperre erweitern, nie verkleinern (wie das Ende). old null = es läuft nichts; "" = alle */
+    static String allIds() { List<String> l = new ArrayList<>(); for (String[] g : GROUPS) l.add(g[0]); return String.join(",", l); }
+    /** Auswahl einer laufenden Sperre erweitern, nie verkleinern (wie das Ende). old null = es läuft nichts; "" = alle Kürzel */
     static String merge(String old, String add) {
-        if (add == null || add.isEmpty() || "".equals(old)) return "";
+        if (add == null || add.isEmpty()) add = allIds();
+        if ("".equals(old)) old = allIds();
         java.util.TreeSet<String> s = new java.util.TreeSet<>();
         for (String id : add.split(",")) if (!id.trim().isEmpty()) s.add(id.trim());
         if (old != null) for (String id : old.split(",")) if (!id.isEmpty()) s.add(id);
