@@ -671,6 +671,11 @@
   @media (max-width: 600px) { #setOv .panel { height: 92dvh; } }
   .card > * + * { border-top: 1px solid var(--line); }
   .field { padding: 14px 0 16px; }
+  .siteChips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .siteChips[hidden] { display: none; }
+  .siteChips button { height: 32px; padding: 0 12px; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--muted); }
+  .siteChips button:hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
+  .siteChips button[aria-pressed=true] { background: var(--fg); color: var(--bg); font-weight: 600; }
   .fl { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 12px; }
   .fl output, .flsub { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
   .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 0; font-size: 15px; cursor: pointer; }
@@ -716,7 +721,8 @@
     :is(#setBack, .xbtn)::before { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
     .info::before { inset: min(-4px, calc((100% - 44px) / 2)); }
     .hlCustom input { inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); }
-    .seg button { min-height: 44px; }
+    .seg button, .siteChips button { min-height: 44px; }
+    .siteChips button { min-width: 44px; }
     :is(.pill, #boardTipOk, #focusMin, #breakMin) { min-height: 44px; }
     #actions #add { min-height: 44px; }
     input[type=range] { height: 44px; }
@@ -1232,7 +1238,7 @@
       <section class="sec" id="lockSec" hidden>
         <div class="secT"><span data-t="lockSec">Sperre im Fokus</span><button type="button" class="info" data-t-aria="lockInfoAria" data-t-tip="lockTip">i</button></div>
         <div class="card">
-          <div class="field" data-dep="timer"><div class="seg" id="lockModes" role="radiogroup" data-t-aria="lockSec"></div></div>
+          <div class="field" data-dep="timer"><div class="seg" id="lockModes" role="radiogroup" data-t-aria="lockSec"></div><div class="siteChips" id="siteChips" role="group" data-t-aria="siteChipsAria" hidden></div></div>
           <div class="line" id="ownerRow" hidden><span><span data-t="ownerLbl">Sperre vom Gerät entfernen</span> <button type="button" class="info" data-t-aria="ownerInfoAria" data-t-tip="ownerTip">i</button></span><button type="button" class="pill" id="ownerOff" data-t="ownerOff">Entfernen</button></div>
         </div>
       </section>
@@ -1385,7 +1391,7 @@ const I18N = {
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
-    lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis.', blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
+    lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis. Welche Seiten gesperrt werden, wählst du darunter: hervorgehoben = gesperrt.', siteChipsAria: 'Gesperrte Seiten', blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
     lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen',
     ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
@@ -1470,7 +1476,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
     timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
-    lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once.', blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
+    lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once. Pick the sites to block below: highlighted = blocked.', siteChipsAria: 'Blocked sites', blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
     lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel',
     ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
@@ -2245,7 +2251,8 @@ function startTimer(lock) {
     try { window.MonoAndroid.lock(T().endsAt); } catch {}
     state.lockArm = false; renderLockModes();
   } else if (state.siteBlock && T().mode === 'focus') {   // Apps: ablenkende Seiten bis zum Ende dieser Fokuszeit sperren (Anhalten hebt nicht auf)
-    try { window.MonoAndroid?.block?.(T().endsAt); } catch {}
+    const app = window.MonoAndroid, list = blockList();
+    try { if (!app?.blockSites) app?.block?.(T().endsAt); else if (list.length) app.blockSites(T().endsAt, list.join(',')); } catch {}   // ältere Apps: immer alle Seiten
   }
   tAlert = ''; save(); renderTimer(); scheduleEnd();
 }
@@ -2563,6 +2570,28 @@ function renderLockModes() {
       else if (m === 'sites') { state.siteBlock = true; state.lockArm = false; }
       else state.lockArm = true;   // „Seiten“ bleibt gemerkt und gilt nach dem gesperrten Durchgang wieder
       save(); renderLockModes();
+    };
+    box.appendChild(b);
+  });
+  renderSiteChips();
+}
+// Welche Seiten gesperrt werden (nur Apps, die blockSites kennen). Gemerkt wird, was aus ist – neue Seiten sind von selbst an.
+// Gleiche Kürzel wie android/…/BlockVpn.java (GROUPS) und windows/MonoLock.cs (Groups)
+const SITES = [['yt', 'YouTube'], ['twitch', 'Twitch'], ['kick', 'Kick'], ['netflix', 'Netflix'], ['prime', 'Prime Video'], ['disney', 'Disney+'],
+  ['insta', 'Instagram'], ['fb', 'Facebook'], ['threads', 'Threads'], ['tiktok', 'TikTok'], ['x', 'X'], ['reddit', 'Reddit'], ['snap', 'Snapchat'], ['pin', 'Pinterest'], ['9gag', '9GAG']];
+function blockList() { const off = state.blockOff || []; return SITES.map(s => s[0]).filter(id => !off.includes(id)); }
+function renderSiteChips() {
+  const box = $('siteChips'), on = blockList();
+  box.hidden = lockMode() !== 'sites' || !window.MonoAndroid?.blockSites;
+  if (box.hidden) return;
+  box.innerHTML = '';
+  SITES.forEach(([id, name]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = name;
+    b.setAttribute('aria-pressed', on.includes(id));
+    b.onclick = () => {
+      const off = new Set(state.blockOff || []);
+      off.has(id) ? off.delete(id) : off.add(id);
+      state.blockOff = [...off]; save(); renderSiteChips();
     };
     box.appendChild(b);
   });

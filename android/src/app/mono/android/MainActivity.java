@@ -234,13 +234,20 @@ public class MainActivity extends Activity {
             prefs(MainActivity.this).edit().putLong("until", end).commit();
             runOnUiThread(MainActivity.this::checkLock);
         }
-        /** Ablenkende Seiten bis endsAt sperren. Verlängern geht, verkürzen nicht. */
-        @JavascriptInterface public void block(double endsAt) {
+        /** Alle ablenkenden Seiten bis endsAt sperren (ältere Mono-Versionen) */
+        @JavascriptInterface public void block(double endsAt) { blockSites(endsAt, ""); }
+        /** Ausgewählte Seiten (Kürzel durch Komma getrennt, leer = alle) bis endsAt sperren. Verlängern und Seiten dazunehmen geht, verkürzen nicht. */
+        @JavascriptInterface public void blockSites(double endsAt, String sites) {
             long end = (long) endsAt, now = System.currentTimeMillis();
             if (end <= now + 1000 || end > now + MAX_MS) return;
-            if (BlockVpn.blockUntil(MainActivity.this) >= end) return;
-            prefs(MainActivity.this).edit().putLong("block", end).commit();
-            runOnUiThread(() -> { alarm(end, 1, EndReceiver.BLOCK); startBlock(true); });
+            SharedPreferences p = prefs(MainActivity.this);
+            long old = BlockVpn.blockUntil(MainActivity.this);
+            String was = old > now ? p.getString("blockSites", "") : null;
+            String list = BlockVpn.merge(was, sites);
+            if (old >= end && list.equals(was)) return;
+            long until = Math.max(old, end);
+            p.edit().putLong("block", until).putString("blockSites", list).commit();
+            runOnUiThread(() -> { if (until > old) alarm(until, 1, EndReceiver.BLOCK); BlockVpn.refresh(MainActivity.this); startBlock(true); });
         }
         @JavascriptInterface public double lockedUntil() {
             long u = until(MainActivity.this);

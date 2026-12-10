@@ -27,19 +27,26 @@ import java.util.Locale;
 public class BlockVpn extends VpnService implements Runnable {
     static final int NONE = 0, ALL = 1, SITES = 2;
     static final byte[] DNS_IP = {10, 111, 0, 2};
-    /** Gesperrt samt aller Unterseiten. Gleiche Liste wie in windows/MonoLock.cs (Sites) */
-    static final String[] SITES_LIST = {
-        "youtube.com", "youtu.be", "youtube-nocookie.com", "ytimg.com", "googlevideo.com", "youtubei.googleapis.com", "youtube.googleapis.com",
-        "twitch.tv", "ttvnw.net", "jtvnw.net", "kick.com",
-        "netflix.com", "nflxvideo.net", "nflximg.net", "nflxext.com", "nflxso.net",
-        "primevideo.com", "amazonvideo.com", "aiv-cdn.net", "aiv-delivery.net",
-        "disneyplus.com", "disney-plus.net",
-        "instagram.com", "cdninstagram.com", "facebook.com", "fb.com", "threads.net", "threads.com",
-        "tiktok.com", "tiktokv.com", "tiktokcdn.com", "tiktokcdn-eu.com", "musical.ly",
-        "x.com", "twitter.com", "twimg.com",
-        "reddit.com", "redd.it", "redditmedia.com", "redditstatic.com",
-        "snapchat.com", "pinterest.com", "pinimg.com", "9gag.com",
+    /** Je Seite: Kürzel (wie in Mono, SITES) und die Namen, die samt aller Unterseiten gesperrt werden. Gleiche Liste wie in windows/MonoLock.cs (Groups) */
+    static final String[][] GROUPS = {
+        {"yt", "youtube.com", "youtu.be", "youtube-nocookie.com", "ytimg.com", "googlevideo.com", "youtubei.googleapis.com", "youtube.googleapis.com"},
+        {"twitch", "twitch.tv", "ttvnw.net", "jtvnw.net"},
+        {"kick", "kick.com"},
+        {"netflix", "netflix.com", "nflxvideo.net", "nflximg.net", "nflxext.com", "nflxso.net"},
+        {"prime", "primevideo.com", "amazonvideo.com", "aiv-cdn.net", "aiv-delivery.net"},
+        {"disney", "disneyplus.com", "disney-plus.net"},
+        {"insta", "instagram.com", "cdninstagram.com"},
+        {"fb", "facebook.com", "fb.com"},
+        {"threads", "threads.net", "threads.com"},
+        {"tiktok", "tiktok.com", "tiktokv.com", "tiktokcdn.com", "tiktokcdn-eu.com", "musical.ly"},
+        {"x", "x.com", "twitter.com", "twimg.com"},
+        {"reddit", "reddit.com", "redd.it", "redditmedia.com", "redditstatic.com"},
+        {"snap", "snapchat.com"},
+        {"pin", "pinterest.com", "pinimg.com"},
+        {"9gag", "9gag.com"},
     };
+    /** Gerade gesperrte Namen (aus prefs „blockSites“, siehe domains) */
+    static volatile String[] active = domains("");
 
     static volatile BlockVpn running;
     ParcelFileDescriptor tun;
@@ -47,6 +54,21 @@ public class BlockVpn extends VpnService implements Runnable {
 
     /** Ende von „Seiten sperren“ in ms (Unix-Zeit), 0 = aus */
     static long blockUntil(Context c) { return MainActivity.prefs(c).getLong("block", 0); }
+    /** Kürzel durch Komma getrennt → Namen. Leer = alle Seiten (so sperren ältere Mono-Versionen) */
+    static String[] domains(String ids) {
+        List<String> l = new ArrayList<>();
+        java.util.Set<String> want = new java.util.HashSet<>(java.util.Arrays.asList(ids.split(",")));
+        for (String[] g : GROUPS) if (ids.isEmpty() || want.contains(g[0])) for (int i = 1; i < g.length; i++) l.add(g[i]);
+        return l.toArray(new String[0]);
+    }
+    /** Auswahl einer laufenden Sperre erweitern, nie verkleinern (wie das Ende). old null = es läuft nichts; "" = alle */
+    static String merge(String old, String add) {
+        if (add == null || add.isEmpty() || "".equals(old)) return "";
+        java.util.TreeSet<String> s = new java.util.TreeSet<>();
+        for (String id : add.split(",")) if (!id.trim().isEmpty()) s.add(id.trim());
+        if (old != null) for (String id : old.split(",")) if (!id.isEmpty()) s.add(id);
+        return String.join(",", s);
+    }
     /** Zustand neu prüfen (Ende der Sperre, Wecker, neue Fokuszeit) – nur wenn das VPN gerade läuft */
     static void refresh(Context c) { BlockVpn v = running; if (v != null) v.apply(); }
 
@@ -59,6 +81,7 @@ public class BlockVpn extends VpnService implements Runnable {
     synchronized void apply() {
         long now = System.currentTimeMillis();
         int want = MainActivity.until(this) > now ? ALL : blockUntil(this) > now ? SITES : NONE;
+        active = domains(MainActivity.prefs(this).getString("blockSites", ""));   // neue Auswahl gilt sofort, auch bei laufendem VPN
         if (want != ALL) MainActivity.unlockPolicies(this);   // Sperre vorbei (z. B. nach Neustart): festes VPN aufheben
         if (want == mode && tun != null) return;
         close();
@@ -159,7 +182,7 @@ public class BlockVpn extends VpnService implements Runnable {
 
     static boolean blocked(String name) {
         if (name == null) return false;
-        for (String d : SITES_LIST) if (name.equals(d) || name.endsWith("." + d)) return true;
+        for (String d : active) if (name.equals(d) || name.endsWith("." + d)) return true;
         return false;
     }
 

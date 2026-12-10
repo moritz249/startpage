@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 10.12.2026 (Seiten auswählen, Version 68)** – gilt vor allen älteren Angaben:
+- Bei „Ablenkende Seiten“ steht unter den drei Knöpfen eine Auswahl der Seiten (#siteChips, Chips mit aria-pressed, hervorgehoben = gesperrt; nur in Apps mit MonoAndroid.blockSites). Gemerkt wird, was aus ist: state.blockOff (Kürzel), neue Seiten sind von selbst an; nicht per Sync. Liste SITES in index.html: yt twitch kick netflix prime disney insta fb threads tiktok x reddit snap pin 9gag – gleiche Kürzel in android/…/BlockVpn.java (GROUPS) und windows/MonoLock.cs (Groups), dort je Kürzel die Namen
+- startTimer ruft MonoAndroid.blockSites(endsAt, "yt,x,…") auf; ist nichts ausgewählt, wird gar nicht gesperrt. Ältere Apps ohne blockSites: wie bisher block(endsAt), alle Seiten, keine Auswahl sichtbar
+- Läuft schon eine Seiten-Sperre, kommen neue Seiten nur dazu (nie weniger, wie beim Ende). Leer = alle
+- Android 1.4 (versionCode 5): blockSites(endsAt, kürzel), block(endsAt) = alle. prefs „blockSites“; BlockVpn.active wird bei apply() neu gesetzt (neue Auswahl gilt sofort)
+- Windows: Shim schickt „block:Ende:kürzel“, Mono schreibt C:\ProgramData\MonoLock\sites.txt (RequestSites). Helfer Version "3" (einmal neue UAC-Abfrage) liest sites.txt und schreibt den hosts-Abschnitt neu, wenn sich die Auswahl ändert. Er nimmt nur Namen aus Groups – sites.txt kann nur auswählen, nichts eintragen
+- Getestet: Seite (Chips, Aufrufe, alte App ohne blockSites, nichts ausgewählt; checks.js 284/284 Touch, 239/239 Desktop), Android domains/merge auf der JVM, Windows-hosts-Abschnitt an einer Kopie (Auswahl, erweitern, alle, aus). Nicht auf echten Geräten
+
 **Stand 09.12.2026 (Sperre im Fokus, Version 67)** – gilt vor allen älteren Angaben:
 - Optionen → Timer: eigener Abschnitt „Sperre im Fokus“ (#lockSec, nur in den Apps, i-Text lockTip) mit drei Knöpfen (#lockModes, .seg, role=radiogroup): Aus · Ablenkende Seiten · Ganzes Gerät. Statt der Schalter #blockOn/#lockOn. Zustand weiter in state.siteBlock (jeder Fokus) und state.lockArm (nur der nächste Fokus, danach springt die Auswahl auf Seiten oder Aus zurück); lockMode()/renderLockModes(). Ältere Apps ohne MonoAndroid.block zeigen nur Aus · Ganzes Gerät. #ownerRow steht im selben Abschnitt
 - Rückmeldung der Apps: window.monoBlockOk(ende) → Meldung „Ablenkende Seiten gesperrt bis HH:MM“, window.monoBlockFailed() → „Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht …“ (infoToast, Texte blockOk/blockFail)

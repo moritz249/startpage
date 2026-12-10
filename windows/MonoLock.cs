@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
@@ -106,9 +107,10 @@ static class LockState {
 /// Mono schreibt nur kleine Dateien nach C:\ProgramData\MonoLock – so klappt es auch, wenn das Admin-Konto ein anderes ist als das eigene.
 /// </summary>
 static class Helper {
-    public const string Version = "2";
+    public const string Version = "3";
     public static readonly string Shared = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "MonoLock");
     public static readonly string BlockFile = Path.Combine(Shared, "block.txt");   // Ende von „Seiten sperren“ (Unix-Zeit in ms)
+    public static readonly string SitesFile = Path.Combine(Shared, "sites.txt");   // welche Seiten (Kürzel durch Komma getrennt, leer/fehlt = alle)
     public static readonly string NetFile = Path.Combine(Shared, "net.txt");       // Ende des Internet-Blocks der Sperre (Unix-Zeit in ms)
     static readonly string Beat = Path.Combine(Shared, "helper.txt");             // Lebenszeichen: Version, Zeit, Seiten gesperrt (0/1)
     static readonly string InstallDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "MonoLock");
@@ -118,15 +120,26 @@ static class Helper {
     const long MaxAhead = 3 * 3600 * 1000L;   // weiter in der Zukunft liegende Enden gelten nicht (Sicherung)
     const string Begin = "# MonoLock Anfang – wird nach der Fokuszeit entfernt", End = "# MonoLock Ende";
     static readonly string Hosts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"drivers\etc\hosts");
-    // Gleiche Liste wie in android/…/BlockVpn.java (SITES_LIST). Die hosts-Datei kennt keine Platzhalter, darum je Seite die üblichen Unterseiten.
-    static readonly string[] Sites = {
-        "youtube.com", "youtu.be", "youtube-nocookie.com", "music.youtube.com", "youtubei.googleapis.com", "youtube.googleapis.com", "i.ytimg.com", "s.ytimg.com",
-        "twitch.tv", "gql.twitch.tv", "usher.ttvnw.net", "kick.com",
-        "netflix.com", "primevideo.com", "disneyplus.com",
-        "instagram.com", "facebook.com", "fb.com", "threads.net", "threads.com",
-        "tiktok.com", "x.com", "api.x.com", "twitter.com", "api.twitter.com", "mobile.twitter.com",
-        "reddit.com", "old.reddit.com", "redd.it", "snapchat.com", "pinterest.com", "9gag.com",
+    // Je Seite: Kürzel (wie in Mono, SITES; gleiche wie android/…/BlockVpn.java GROUPS) und Namen. Die hosts-Datei kennt keine Platzhalter,
+    // darum je Seite die üblichen Unterseiten. Der Helfer nimmt nur Namen von hier – sites.txt kann nur auswählen, nichts Fremdes eintragen.
+    static readonly string[][] Groups = {
+        new[] { "yt", "youtube.com", "youtu.be", "youtube-nocookie.com", "music.youtube.com", "youtubei.googleapis.com", "youtube.googleapis.com", "i.ytimg.com", "s.ytimg.com" },
+        new[] { "twitch", "twitch.tv", "gql.twitch.tv", "usher.ttvnw.net" },
+        new[] { "kick", "kick.com" },
+        new[] { "netflix", "netflix.com" },
+        new[] { "prime", "primevideo.com" },
+        new[] { "disney", "disneyplus.com" },
+        new[] { "insta", "instagram.com" },
+        new[] { "fb", "facebook.com", "fb.com" },
+        new[] { "threads", "threads.net", "threads.com" },
+        new[] { "tiktok", "tiktok.com" },
+        new[] { "x", "x.com", "api.x.com", "twitter.com", "api.twitter.com", "mobile.twitter.com" },
+        new[] { "reddit", "reddit.com", "old.reddit.com", "redd.it" },
+        new[] { "snap", "snapchat.com" },
+        new[] { "pin", "pinterest.com" },
+        new[] { "9gag", "9gag.com" },
     };
+    static string ReadSites() { try { return File.Exists(SitesFile) ? File.ReadAllText(SitesFile).Trim() : ""; } catch { return ""; } }
 
     public static long Now() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }
     static long ReadEnd(string f) {
@@ -135,6 +148,17 @@ static class Helper {
     static bool Active(string f) { long e = ReadEnd(f), n = Now(); return e > n && e <= n + MaxAhead; }
 
     /* ---------- Seite von Mono (normales Konto) ---------- */
+
+    /// <summary>Seiten für „Seiten sperren“ eintragen. Läuft schon eine Sperre, kommen sie nur dazu (nie weniger, wie beim Ende). "" = alle.</summary>
+    public static void RequestSites(string ids) {
+        string old = Active(BlockFile) ? ReadSites() : null, list = "";
+        if (ids != "" && old != "") {
+            var set = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (var id in (ids + "," + (old ?? "")).Split(',')) if (id.Trim() != "") set.Add(id.Trim());
+            list = string.Join(",", set);
+        }
+        LockState.Quiet(() => { Directory.CreateDirectory(Shared); File.WriteAllText(SitesFile, list); });
+    }
 
     /// <summary>Ende eintragen (bei „Seiten sperren“ nur verlängern) und dafür sorgen, dass der Helfer läuft.</summary>
     public static void Request(string file, long end, bool onlyExtend) {
@@ -207,10 +231,12 @@ static class Helper {
         using (var m = new Mutex(true, @"Global\MonoLock.Helper", out first)) {
             if (!first) return 0;
             bool sites = false, net = false;
-            SetSites(false); SetNet(false);   // Reste von vorher (Absturz, Ausschalten mitten in der Sperre) aufräumen
+            string ids = "";
+            SetSites(false, ""); SetNet(false);   // Reste von vorher (Absturz, Ausschalten mitten in der Sperre) aufräumen
             for (int n = 0; ; n++) {
                 bool ws = Active(BlockFile), wn = Active(NetFile);
-                if (ws != sites || (ws && n % 5 == 0)) { SetSites(ws); sites = ws; }   // alle 10 s nachsehen, ob die Einträge noch da sind
+                string wi = ws ? ReadSites() : "";
+                if (ws != sites || wi != ids || (ws && n % 5 == 0)) { SetSites(ws, wi); sites = ws; ids = wi; }   // neue Auswahl sofort, sonst alle 10 s nachsehen, ob die Einträge noch da sind
                 if (wn != net) { SetNet(wn); net = wn; }
                 if (!ws) Tidy(BlockFile);
                 if (!wn) Tidy(NetFile);
@@ -221,22 +247,28 @@ static class Helper {
     }
     static void Tidy(string f) { if (File.Exists(f) && ReadEnd(f) <= Now()) LockState.Quiet(() => File.Delete(f)); }
 
-    /// <summary>Eigenen Abschnitt in der hosts-Datei setzen oder entfernen; der Rest der Datei bleibt, wie er ist.</summary>
-    static void SetSites(bool on) {
+    /// <summary>Eigenen Abschnitt in der hosts-Datei setzen (nur die ausgewählten Seiten, "" = alle) oder entfernen; der Rest der Datei bleibt, wie er ist.</summary>
+    static void SetSites(bool on, string ids) {
         LockState.Quiet(() => {
             var lines = new List<string>(File.Exists(Hosts) ? File.ReadAllLines(Hosts) : new string[0]);
             int b = lines.IndexOf(Begin), e = lines.IndexOf(End);
             bool has = b >= 0 && e > b;
-            if (on == has) return;
-            if (has) lines.RemoveRange(b, e - b + 1);
+            var want = new List<string>();
             if (on) {
-                lines.Add(Begin);
-                foreach (var d in Sites) {
-                    lines.Add("0.0.0.0 " + d);
-                    if (d.Split('.').Length == 2) { lines.Add("0.0.0.0 www." + d); lines.Add("0.0.0.0 m." + d); }
+                var pick = new HashSet<string>(ids.Split(','));
+                want.Add(Begin);
+                foreach (var g in Groups) {
+                    if (ids != "" && !pick.Contains(g[0])) continue;
+                    for (int i = 1; i < g.Length; i++) {
+                        want.Add("0.0.0.0 " + g[i]);
+                        if (g[i].Split('.').Length == 2) { want.Add("0.0.0.0 www." + g[i]); want.Add("0.0.0.0 m." + g[i]); }
+                    }
                 }
-                lines.Add(End);
+                want.Add(End);
             }
+            if (has ? want.SequenceEqual(lines.GetRange(b, e - b + 1)) : !on) return;   // steht schon so da
+            if (has) lines.RemoveRange(b, e - b + 1);
+            lines.AddRange(want);
             var attr = File.GetAttributes(Hosts);
             if ((attr & FileAttributes.ReadOnly) != 0) File.SetAttributes(Hosts, attr & ~FileAttributes.ReadOnly);
             File.WriteAllLines(Hosts, lines, new System.Text.UTF8Encoding(false));
@@ -289,6 +321,7 @@ class MainForm : Form {
   window.MonoAndroid = {
     lock: e => window.chrome.webview.postMessage('lock:' + Math.round(e)),
     block: e => window.chrome.webview.postMessage('block:' + Math.round(e)),
+    blockSites: (e, s) => window.chrome.webview.postMessage('block:' + Math.round(e) + ':' + String(s).replace(/[^a-z0-9,]/g, '')),
     lockedUntil: () => window.__monoUntil > Date.now() ? window.__monoUntil : 0,
     bar: () => {}, isOwner: () => false, releaseOwner: () => false, pc: true
   };
@@ -358,11 +391,14 @@ class MainForm : Form {
         try { m = a.TryGetWebMessageAsString(); } catch { return; }
         if (m == null) return;
         long end;
-        if (m.StartsWith("block:")) {
-            if (!long.TryParse(m.Substring(6), out end)) return;
+        if (m.StartsWith("block:")) {   // block:Ende oder block:Ende:yt,x,… (ausgewählte Seiten)
+            var parts = m.Substring(6).Split(':');
+            if (!long.TryParse(parts[0], out end)) return;
             long l = end - Helper.Now();
             if (l <= 1000 || l > MaxMs) return;
+            string ids = parts.Length > 1 ? parts[1] : "";
             new Thread(() => {   // UAC und Warten können dauern – nicht im Fenster-Thread
+                Helper.RequestSites(ids);
                 Helper.Request(Helper.BlockFile, end, true);
                 bool ok = false;
                 for (int i = 0; i < 10 && !(ok = Helper.SitesBlocked()); i++) Thread.Sleep(500);
