@@ -44,7 +44,8 @@ deploy/        die Web-App (eine HTML-Datei, kein Framework) – wird als GitHub
 android/       Android-Hülle mit Fokus-Sperre (Java, ohne Gradle)
 windows/       Windows-Hülle mit Fokus-Sperre (C#, WinForms + WebView2)
 sync-worker/   Cloudflare Worker für den Sync
-tests/         Prüfungen für Gestaltung und Barrierefreiheit
+docs/          Sync-Format und Testdaten für weitere Clients
+tests/         Prüfungen für Gestaltung, Barrierefreiheit und Sync-Format
 ```
 
 Daten liegen im `localStorage` des Browsers. Kein Build-Schritt: `deploy/` ist direkt die Seite. Jeder Push auf `main` veröffentlicht sie über [GitHub Actions](.github/workflows/pages.yml).
@@ -71,4 +72,4 @@ bash windows/build.sh    # → windows/build/Mono/ (braucht nur Windows und Node
 
 Danach die Ergebnisse nach `deploy/download/` kopieren (Windows-Ordner als `Mono-Windows.zip`).
 
-**Sync-Server:** siehe [sync-worker/README.md](sync-worker/README.md).
+**Sync-Server:** siehe [sync-worker/README.md](sync-worker/README.md). Das genaue Format steht in [docs/sync-format.md](docs/sync-format.md); nach Änderungen am Sync `node tests/sync-testdata.mjs --check` ausführen.

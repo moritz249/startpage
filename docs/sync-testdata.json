@@ -1,0 +1,581 @@
+{
+  "about": "Testdaten für das Mono-Sync-Format, erzeugt mit dem Code aus deploy/index.html. Siehe docs/sync-format.md.",
+  "maxNow": 3,
+  "codes": [
+    {
+      "code": "0123456789abcdefghjkmnpqrs",
+      "display": "0123 4567 89ab cdef ghjk mnpq rs",
+      "link": "https://moritz249.github.io/startpage/#sync=0123456789abcdefghjkmnpqrs",
+      "id": "ee9ef6afeecea2e3ac61265edf67c5fe567826e2466b116c6fde03c68efdf3f6",
+      "keyHex": "1bf8e2cdcd21202682eb0a30d93ca39be210807b0d72b2cdbc8bb3aac42481b6"
+    },
+    {
+      "code": "7f3kq9m2xv8hd4tn6wcb1rjs5p",
+      "display": "7f3k q9m2 xv8h d4tn 6wcb 1rjs 5p",
+      "link": "https://moritz249.github.io/startpage/#sync=7f3kq9m2xv8hd4tn6wcb1rjs5p",
+      "id": "4f48323fc96e94993c66cfd9e8a9857002dc74285596dcd8c096aed7d2c0e8dd",
+      "keyHex": "32fc0d237fc9796991f92d2110947d43ea7017f3ae8e0ce99a5acb19cc7fa442"
+    }
+  ],
+  "normalize": [
+    {
+      "input": "OIL0 1234 5678 9ABC DEFG HJKM NP",
+      "code": "0110123456789abcdefghjkmnp"
+    },
+    {
+      "input": "0123-4567-89ab-cdef-ghjk-mnpq-rs",
+      "code": "0123456789abcdefghjkmnpqrs"
+    },
+    {
+      "input": "7F3K Q9M2 XV8H D4TN 6WCB IRJS 5P",
+      "code": "7f3kq9m2xv8hd4tn6wcb1rjs5p"
+    },
+    {
+      "input": "uuuu",
+      "code": "vvvv"
+    }
+  ],
+  "blocks": [
+    {
+      "code": "0123456789abcdefghjkmnpqrs",
+      "plaintext": "{\"now\":[\"Angebot schreiben\",\"Rechnung prüfen\"],\"backlog\":[\"Steuer vorbereiten\",\"Fahrrad 🚲 reparieren\"],\"later\":[\"Japanisch lernen\"],\"doneText\":null,\"history\":[{\"t\":\"Mails beantworten\",\"at\":1765350000000,\"ms\":1500000},{\"t\":\"Einkaufen\",\"at\":1765263600000}],\"colors\":{\"Angebot schreiben\":\"red\",\"Japanisch lernen\":\"blue\"},\"spent\":{\"Angebot schreiben\":900000},\"notes\":{\"Angebot schreiben\":\"- Preise aus 2026\\n- an Frau Müller\"},\"timer\":{\"mode\":\"focus\",\"running\":true,\"endsAt\":1765353600000,\"left\":null,\"task\":\"Angebot schreiben\",\"at\":1765352100000},\"focusMin\":25,\"breakMin\":5}",
+      "data": "8j58Mp7xVtwe1d3X4SlJ+6gR5GdtFGQsTshIeZ3BgTXQBBcZKDNSK7VXCVVmcJxW+OWxj8E6I+VLryZu6NGTU//YUzwiz4puztqCZt7rSQ96Di8z5VJ2b0J71re4htYWSr2ZuPkEA2S/n5CMvZWrl7/h7ZpXagNiMmjxZfZdryGTvIVboc0n8snq66VLW2ErSup9yYtG86yJaTNx8sskrIfhcPvpWvZXs+/PKYoNm4I5WpMoV2RwRKg1/yR5Pv/2Pi5/G3knPTbW5qgLwPG1mr8O+QOsUeDI3WKF7reqpIDorQiVtDV/OCDbut4bwB7K2qsq8DL2Jx3gBanfachGDj5JXXfykjOW6zJN8Q1t0FprazLXDwZIKoNckohUCuvoJ2oPfMS22GBJiKnUi4M67c4RqBm8qGE4e8cjJArtqxvlfWJL98dpARvjbAkgwGXA6AxwJzBkeus5H8DzIwQVuzk6uxJ2EFJSK7aKJDGryq9vO91SNoB3Lt6h/4jZ8G1mLGOudHFzrd6LS+o/DglsNfp6+hl3HGTlF8UDJPgmyy+PR8L31PiMG+D33zk6O16OJBadARK70tUtRzLa9ho1tIm1EBY5ZL9g1Tv+Ti9Xs61h+tmYxSCHDq3Ptzza+MQJt0WC0ihXKekcwR6gdEPGetW7H2TeKPsDuj5reSjrVs59XIiaN42BcNJVObLN4wdF10jrNkWLdZq5TpodaJNDQrJC55FgIudovfDj+V7uQUg7sAvc0LaDrJNmpTIxZs42oVor+eqBrzBl2P6nufS0s0B1+PU07fXVSOU6qw=="
+    },
+    {
+      "code": "7f3kq9m2xv8hd4tn6wcb1rjs5p",
+      "plaintext": "{\"now\":[\"Angebot schreiben\",\"Rechnung prüfen\"],\"backlog\":[\"Steuer vorbereiten\",\"Fahrrad 🚲 reparieren\"],\"later\":[\"Japanisch lernen\"],\"doneText\":null,\"history\":[{\"t\":\"Mails beantworten\",\"at\":1765350000000,\"ms\":1500000},{\"t\":\"Einkaufen\",\"at\":1765263600000}],\"colors\":{\"Angebot schreiben\":\"red\",\"Japanisch lernen\":\"blue\"},\"spent\":{\"Angebot schreiben\":900000},\"notes\":{\"Angebot schreiben\":\"- Preise aus 2026\\n- an Frau Müller\"},\"timer\":{\"mode\":\"focus\",\"running\":true,\"endsAt\":1765353600000,\"left\":null,\"task\":\"Angebot schreiben\",\"at\":1765352100000},\"focusMin\":25,\"breakMin\":5}",
+      "data": "J+JglqZJH/DwW/nNR0HVXqy5o9CUOR0hy3dd2uS76mNgPeSVbLUW+j7WaotO+HrVX+gNCKmISjkGZmC/5916qnewy71xR8Rl0Jki0dnxX5KM/8PiAzfk02qlGz9irKtwVmsjV2/ey5dKwWl1/r/PZ0Ka8utNLPHkYZVTp0TppnGpNiUlxpc2kX85uksnPLTBJ+DeQngmvCz5KD0tSLWTiwcQvqb71dasVnu9LHQfkv4cXWrTDKe6TXe/qR3KVbf81jfOb6XFUUbIZNSQgy8r+8kYU25G8zR7CSF6eOpS8BIbPLf/XnOXWJwWTpJE8Pri6xNktvl0qwyxCAs8bj57l62+fjWPEFlb+x4voXdXgg4+YmrEXEaOJIf0Z6cPKcHMblmRfZgWI5R5/2PhLoy8qqbegrk7+Tn9cHrb/n7Y/79fiUMK1+azLyrNWZKlHHR1O1f+HJExqrx9yQngTe6hXzGocBcEjKX6e656EzDhqKoLzOiR7jjMO0YVJJaPkbpCdi63dT4wY0vPz7GMAa5FBn+W8ovcWCSHVXJkCMZNU1bswrtueHZBT3VAiW2JB+DkBosP8zl/LrWH6u9ALmzROsA6z6u+omAjkpBYAnqtlq2z5pzIExH7JjcAakuE5s5z0EPXcP8zoP3ZIwxwKLlX33GOUS/C1zi4hhEqMOY+XEUXUBapIXOI9ob/1k1w77sZAnI4ahCyt10B3/f3XvoBru+heocg2ylSsPiXVJlKFh7YtjYWcngV13OLzuC9LT8aLRowwZmrZz6cFh8j7gEgq+yPylv/3vnMgljPWA=="
+    }
+  ],
+  "merge": [
+    {
+      "name": "Eigene neue Aufgabe kommt in ihren Abschnitt dazu, mit Farbe, Zeit und Notiz",
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {
+          "B": "green"
+        },
+        "spent": {
+          "B": 60000
+        },
+        "notes": {
+          "B": "Notiz zu B"
+        },
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {
+          "B": "green"
+        },
+        "spent": {
+          "B": 60000
+        },
+        "notes": {
+          "B": "Notiz zu B"
+        },
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Auf dem Server erledigte Aufgabe kommt nicht zurück",
+      "remote": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "B",
+            "at": 2000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "B",
+            "at": 2000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Jetzt ist voll (MAX_NOW = 3) → eigene Jetzt-Aufgabe landet in Als Nächstes",
+      "remote": {
+        "now": [
+          "A",
+          "B",
+          "C"
+        ],
+        "backlog": [
+          "X"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [
+          "D"
+        ],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [
+          "A",
+          "B",
+          "C"
+        ],
+        "backlog": [
+          "X",
+          "D"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Erledigt-Listen werden vereinigt, doppelte (t|at) entfallen, neueste zuerst",
+      "remote": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "A",
+            "at": 3000
+          },
+          {
+            "t": "B",
+            "at": 1000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "C",
+            "at": 2000,
+            "ms": 60000
+          },
+          {
+            "t": "B",
+            "at": 1000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "A",
+            "at": 3000
+          },
+          {
+            "t": "C",
+            "at": 2000,
+            "ms": 60000
+          },
+          {
+            "t": "B",
+            "at": 1000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Neuerer Timer auf diesem Gerät gewinnt, samt Fokus- und Pausenlänge",
+      "remote": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 1000
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "break",
+          "running": true,
+          "endsAt": 9000,
+          "left": null,
+          "task": "A",
+          "at": 2000
+        },
+        "focusMin": 50,
+        "breakMin": 10
+      },
+      "expected": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "break",
+          "running": true,
+          "endsAt": 9000,
+          "left": null,
+          "task": "A",
+          "at": 2000
+        },
+        "focusMin": 50,
+        "breakMin": 10
+      }
+    },
+    {
+      "name": "Älterer Timer auf diesem Gerät verliert",
+      "remote": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": true,
+          "endsAt": 9000,
+          "left": null,
+          "task": "A",
+          "at": 5000
+        },
+        "focusMin": 45,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "break",
+          "running": false,
+          "endsAt": 0,
+          "left": 120000,
+          "task": null,
+          "at": 4000
+        },
+        "focusMin": 15,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": true,
+          "endsAt": 9000,
+          "left": null,
+          "task": "A",
+          "at": 5000
+        },
+        "focusMin": 45,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Lokal gelöschte Aufgabe, die der Server noch hat, bleibt (Server gewinnt)",
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    }
+  ]
+}
