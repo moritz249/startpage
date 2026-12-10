@@ -91,5 +91,5 @@ The popup closes when you click outside it; the timer keeps running because it i
 only plays if Mono is open in a tab somewhere.
 
 Not in the Web Store; Chrome/Edge via developer mode, Firefox temporarily via `about:debugging` until it is signed on
-addons.mozilla.org (unlisted), see [chrome/SETUP.md](../chrome/SETUP.md).
+addons.mozilla.org (unlisted; `node chrome/sign-firefox.mjs`, needs API credentials of a Mozilla account), see [chrome/SETUP.md](../chrome/SETUP.md).
 New version: bump `version` in both `manifest.json`, run `sh chrome/build.sh`, update the info page's card, test in Chrome and Firefox.

@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 10.12.2026 (Firefox-Signatur vorbereitet)**:
+- chrome/sign-firefox.mjs: fragt API-Schlüssel + Secret ab (nichts gespeichert, Übergabe nur per Umgebung), signiert per `npx web-ext sign --channel unlisted` beide Erweiterungen, legt deploy/download/Mono-Firefox.xpi und Mono-Firefox-Tab.xpi ab. Argument Mono / Mono-Tab signiert nur eine. Zwischenordner chrome/.signed/ in .gitignore
+- Manifeste: Firefox ab 140 (strict_min_version), gecko_android ab 142 → web-ext lint: 0 Fehler; einzige Warnung „service_worker ignoriert“ ist gewollt (Chrome)
+- Offen: Nutzer legt Mozilla-Konto + API-Schlüssel an und startet das Skript selbst; danach Firefox-Karte auf der Info-Seite
+
 **Stand 10.12.2026 (Erweiterungen 2.1: auch Firefox)**:
 - Eine gemeinsame Grundlage: dieselben Ordner chrome/Mono und chrome/Mono-Tab laufen in Chrome, Edge und Firefox. Jede Änderung gilt sofort für alle; keine Kopien pro Browser. manifest: background mit service_worker + scripts, browser_specific_settings.gecko (IDs mono@ / mono-tab@moritz249.github.io, ab Firefox 128). options.js: in Firefox kein Ein/Aus-Knopf (about:addons darf nicht geöffnet werden, das i erklärt den Weg), „Ändern“ über commands.openShortcutSettings
 - Firefox behält nur signierte Erweiterungen; bis zur Signatur (addons.mozilla.org, nicht gelistet, braucht Mozilla-Konto des Nutzers) nur vorübergehend über about:debugging. Info-Seite daher noch ohne Firefox-Karte
