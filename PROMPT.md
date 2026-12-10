@@ -4,6 +4,10 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 10.12.2026 (Erweiterung für neue Tabs)** – gilt vor allen älteren Angaben:
+- chrome/Mono/: Erweiterung (MV3, keine Berechtigungen) für Chrome und Edge. chrome_url_overrides.newtab → newtab.html, die per location.replace auf APP_URL weiterleitet (gleiche Adresse = gleicher localStorage wie im normalen Tab; eingebaute Kopie oder iframe hätten eigene Daten). Hintergrund vorab #fafaf9 / dunkel #0a0a0a gegen Weiß-Blitz. Icons 16/32/48/128 aus icons/icon-512.png. Anleitung chrome/EINRICHTEN.md (entpackt laden, Entwicklermodus)
+- Getestet headless: Edge 158 (--load-extension) und Chrome 158 (Extensions.loadUnpacked über --remote-debugging-pipe, weil Chrome --load-extension ignoriert): neuer Tab landet auf moritz249.github.io/startpage/. Nicht geprüft: ob die Tastatur nach dem Öffnen in der Seite oder in der Adressleiste landet. Nicht im Chrome Web Store, nicht auf der Info-Seite
+
 **Stand 10.12.2026 (eigene Seiten, Version 69)** – gilt vor allen älteren Angaben:
 - Unter den Seiten-Chips ein Feld „Seite, z. B. spiegel.de“ + „Hinzufügen“ (#siteAdd/#siteInput, Stil wie .syncJoin, normale Schrift). siteHost() macht daraus den reinen Namen (ohne https://, www., Pfad, Port; Umlaute als Punycode), Ungültiges → aria-invalid + Meldung siteBad. Höchstens 30 (SITE_MAX). Gespeichert in state.blockCustom, nicht per Sync
 - Eigene Seiten erscheinen als hervorgehobene Chips mit × (button.own); Antippen entfernt sie, mit Rückgängig (toastWith)
@@ -190,7 +194,7 @@ Offen bzw. Ideen:
 - Fenster scrollen nur hoch/runter (overflow-x: clip auf .panel, .board, #stage; versteckte i-Texte display:none, sonst nahmen sie unsichtbar Breite ein)
 - Willkommen-Fenster (#welcome) beim allerersten Öffnen vor der Tour, state.welcomed
 - Tests: tests/checks.js in die Konsole der App einfügen (Kontrast, Schriftstärke, nächster Schritt, Danach, Namen, Wörterbuch, Tippflächen, Übertragen, i-Texte, Notiz)
-- Als Neuer-Tab-Seite nutzen (bräuchte eine kleine Browser-Erweiterung für Chrome/Edge)
+- (Erledigt: als Seite für neue Tabs nutzen – Erweiterung in chrome/, siehe Stand oben)
 - Auf einem echten iPhone testen (Notch-Abstände, Touch, Signalton)
 - (Erledigt: über lokalen Webserver getestet – Daten, Theme, Einstellungen und laufender Timer bleiben nach Neuladen erhalten)
 
