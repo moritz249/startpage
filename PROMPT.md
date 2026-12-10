@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 10.12.2026 (kompaktes Popup, Version 70, Erweiterung 1.2)** – gilt vor allen älteren Angaben:
+- Mono mit ?mini (const MINI, html.mini): nur #mini, von miniInit() per JS gebaut – Aufgabe (#mTask, ohne Aufgabe derselbe Satz wie die Startseite, erledigt durchgestrichen), Fortschrittslinie (#mBar), Zeile mit Fokus/Zeit (#mClock), Play/Pause (#mPlay → #tStart) und ✓ (#mDone → finishTask), „Weiter mit …“ (#mNext → #next), Feld „+ Neue Aufgabe“ (#mAdd/#mIn: wie submitAdd ohne „Weitere“, doppelte → infoToast), ↗ (#mOpen). Alles andere per CSS ausgeblendet; #toast wandert in #mini und steht im Fluss darunter. renderMini() spiegelt die versteckte Startseite (aus renderTimer per queueMicrotask nach updateStep, .isStep wird übernommen). Eigene Kürzel miniKey(): lostippen → Feld, Leertaste Timer, Strg+Enter Erledigt. Keine Begrüßung/Tour. Neuer Text miniOpen
+- Neu für alle Fenster: storage-Ereignis übernimmt Änderungen aus anderen Tabs/dem Popup (Object.assign(state), render, scheduleEnd) – vorher hat der nächste save() eines anderen offenen Mono-Fensters sie überschrieben
+- Erweiterung 1.2: popup.html lädt APP_URL?mini (320 breit), Mono meldet seine Höhe per postMessage ({monoH}), ↗ schickt 'mono-open' → popup.js holt den offenen Mono-Tab nach vorne (chrome.tabs.query über die host_permissions) oder öffnet einen und schließt das Popup. Wirkt erst, wenn Version 70 online ist (vorher zeigt ?mini die ganze App)
+- Getestet (Chrome 158 headless, lokaler Server, Testkopie der Erweiterung auf localhost): Play/Erledigt/Neue Aufgabe im Popup kommen im offenen Tab an, Lostippen + Enter, Hinweis mit Rückgängig, Höhe wächst mit, ↗ mit und ohne offenen Tab, keine Fehler. checks.js 239/239 Desktop, 284/284 Touch (390 px). Entwürfe in mockups/popup.html (umgesetzt: C)
+
 **Stand 10.12.2026 (Erweiterung 1.1: Popup)** – gilt vor allen älteren Angaben:
 - Klick aufs Symbol: action.default_popup → popup.html mit iframe auf APP_URL (380 × 600, also die schmale Ansicht mit Tab-Leiste), popup.js setzt den Fokus ins iframe. host_permissions https://moritz249.github.io/* ist nötig: ohne bekommt das iframe in der Erweiterungsseite partitionierten, leeren localStorage (getestet, null statt Wert), mit liest es denselben Speicher wie der Tab (getestet in Chrome 158 headless, Bildschirmfoto mit Aufgabe, Timer, Danach). Popup schließt beim Danebenklicken; Timer-Ton nur, wenn Mono in einem Tab offen ist
 

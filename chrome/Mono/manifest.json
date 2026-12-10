@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Mono – neuer Tab",
   "short_name": "Mono",
-  "version": "1.1",
+  "version": "1.2",
   "description": "Zeigt Mono in jedem neuen Tab und per Klick aufs Symbol: eine Aufgabe nach der anderen.",
   "chrome_url_overrides": { "newtab": "newtab.html" },
   "action": { "default_popup": "popup.html", "default_title": "Mono" },

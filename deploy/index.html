@@ -1026,6 +1026,34 @@
   }
   @keyframes viewIn { from { opacity: 0; } }
   @keyframes kbIn { from { opacity: 0; transform: translateY(14px); } }
+  /* ===== Popup der Browser-Erweiterung (?mini): nur Aufgabe, Timer, Neue Aufgabe – alles andere über ↗ in Mono ===== */
+  html.mini body > :not(#mini) { display: none !important; }
+  html.mini, html.mini body { overflow: hidden; }
+  #mini { position: relative; width: 320px; box-sizing: border-box; padding: 16px 16px 14px; color: var(--fg); text-align: left; }
+  #mOpen { position: absolute; top: 10px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--brs); background: none; color: var(--muted); cursor: pointer; }
+  #mOpen:hover, #mOpen:focus-visible { background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); }
+  #mOpen svg { width: 16px; height: 16px; }
+  #mTask { font-family: var(--tf, inherit); font-weight: var(--tw, 600); font-size: 26px; line-height: 1.15; letter-spacing: -.01em; padding-right: 34px; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+  #mTask.empty { color: var(--muted); font-size: 17px; font-weight: 500; }
+  #mTask.paused { color: var(--muted); text-decoration: line-through; }
+  #mBar { height: 2px; margin-top: 12px; background: color-mix(in srgb, var(--fg) 14%, transparent); overflow: hidden; }
+  #mBar i { display: block; height: 100%; background: var(--step); transform-origin: left; transform: scaleX(0); }
+  #mRow { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  #mClock { flex: 1; min-width: 0; }
+  #mMode { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  #mTime { font: 700 32px/1.1 ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+  #mPlay, #mDone { width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 12%, transparent); color: var(--fg); cursor: pointer; }
+  #mPlay svg, #mDone svg { width: 18px; height: 18px; }
+  #mNext { width: 100%; min-height: 44px; margin-top: 12px; padding: 8px 12px; border: 1px solid transparent; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; overflow-wrap: break-word; }
+  #mAdd { display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 14px; padding: 0 6px 0 12px; border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 5%, transparent); }
+  #mAdd:focus-within { border-color: var(--step); box-shadow: 0 0 0 3px color-mix(in srgb, var(--step) 22%, transparent); }
+  #mIn { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; color: var(--fg); font: inherit; font-size: 15px; }
+  #mIn::placeholder { color: var(--muted); opacity: 1; }
+  #mAdd kbd { font: 11px ui-monospace, Consolas, monospace; color: var(--muted); border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); border-radius: 4px; padding: 2px 6px; }
+  #mIn:placeholder-shown + kbd { visibility: hidden; }
+  html.mini #toast { position: static; transform: none; max-width: none; margin-top: 12px; display: none; }
+  html.mini #toast.show { display: flex; }
+  html.mini #toastMsg { white-space: normal; overflow-wrap: break-word; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
 </style>
 </head>
@@ -1305,6 +1333,8 @@
 
 <script>
 const KEY = 'startpage-v1';
+const MINI = new URLSearchParams(location.search).has('mini');   // Popup der Browser-Erweiterung (chrome/): nur Aufgabe, Timer, Neue Aufgabe
+if (MINI) document.documentElement.classList.add('mini');
 
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
@@ -1408,6 +1438,7 @@ const I18N = {
     hlNames: { none: 'Farbe des Themes' },
     colorNames: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', blue: 'Blau', purple: 'Lila' },
     pausing: 'Innehalten', taskDone: 'Aufgabe erledigt', clickToEdit: 'Klicken zum Bearbeiten',
+    miniOpen: 'In Mono öffnen',
     nothingFocus: 'Nichts im Fokus.', nothing: 'Nichts zu tun. Leg eine neue Aufgabe an.', pullNext: x => `Weiter mit ${q(x)} →`,
     tour1: 'Hier legst du Aufgaben an. Oder tipp einfach los, die erste wird sofort dein Fokus.', tour1m: 'Hier legst du Aufgaben an. Die erste wird sofort dein Fokus.',
     tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Dort ordnest du sie per Ziehen. Taste B öffnet es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Gedrückt halten und ziehen ordnet sie.',
@@ -1493,6 +1524,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     hlNames: { none: 'Theme color' },
     colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' },
     pausing: 'Take a breath', taskDone: 'Task done', clickToEdit: 'Click to edit',
+    miniOpen: 'Open in Mono',
     nothingFocus: 'Nothing in focus.', nothing: 'Nothing to do. Add a new task.', pullNext: x => `Continue with ${q(x)} →`,
     tour1: 'Add tasks here. Or just start typing, the first one becomes your focus right away.', tour1m: 'Add tasks here. The first one becomes your focus right away.',
     tour2: 'The board shows all your tasks: Now, Next and Someday. Drag them to sort. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.',
@@ -2363,6 +2395,7 @@ window.monoLockChanged = () => renderTimer();
 function renderTimer() {
   renderLock();
   queueMicrotask(updateStep);
+  if (MINI) queueMicrotask(renderMini);   // nach updateStep, damit der farbige nächste Schritt stimmt
   // Fokus-Aufgabe gewechselt (erledigt, verschoben, anderer Fokus) → Timer zurück auf Anfang
   if (T().task && T().task !== state.now[0]) resetTimer();
   if (T().running && remaining() === 0) phaseEnd();
@@ -3205,6 +3238,7 @@ document.querySelectorAll('.overlay').forEach(ov => {
   ov.addEventListener('click', e => { if ((e.target === ov && ov.id !== 'welcome') || e.target.hasAttribute('data-close')) close(ov.id); });
 });
 document.addEventListener('keydown', e => {
+  if (MINI) { miniKey(e); return; }        // Popup hat eigene, wenige Kürzel
   if (editing) return;                     // beim Bearbeiten der Aufgabe keine Kürzel
   if (e.target.closest?.('#notes')) return;   // Tippen in der Notiz öffnet nichts
   if (e.key === 'Escape' && menuFor) { const a = menuFor.anchor; closeMenu(); a?.focus(); return; }
@@ -3440,7 +3474,8 @@ function welcomeDone() {
 }
 $('welcomeGo').onclick = welcomeNext;
 $('welcomeGo2').onclick = welcomeDone;
-if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // erstes Öffnen: kurz begrüßen, Aussehen wählen, dann die Tour
+if (MINI) { /* Popup: keine Begrüßung und keine Tour – die gibt es beim ersten Öffnen von Mono selbst */ }
+else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // erstes Öffnen: kurz begrüßen, Aussehen wählen, dann die Tour
   $('welcome').classList.add('open'); setTimeout(() => $('welcomeGo').focus(), 50);
 } else if (state.tour < TOUR.length) setTimeout(showTour, 600);
 
@@ -3921,6 +3956,77 @@ applyFont();
 applyTimerSettings();
 applyTaskScale();
 applyNotifySetting();
+/* ---------- Mehrere Fenster (Tabs, Popup der Erweiterung): Änderungen eines anderen Fensters übernehmen ---------- */
+// Sonst überschreibt der nächste save() hier, was dort gerade geändert wurde (z. B. eine im Popup angelegte Aufgabe)
+addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  let d; try { d = JSON.parse(e.newValue); } catch { return; }
+  const t = T(), nt = d.timer || {};
+  if (t.running !== nt.running || t.endsAt !== nt.endsAt || t.mode !== nt.mode) tAlert = '';
+  Object.assign(state, d);
+  render(); scheduleEnd();
+});
+
+/* ---------- Popup der Browser-Erweiterung (?mini): Aufgabe, Timer, Neue Aufgabe – Board, Notizen, Optionen über ↗ in Mono ---------- */
+function miniInit() {
+  const m = document.createElement('div'); m.id = 'mini';
+  m.innerHTML = `<button type="button" id="mOpen" title="${tr('miniOpen')}" aria-label="${tr('miniOpen')}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7v7M13 3 4 12"/></svg></button>
+    <div id="mTask" role="heading" aria-level="1"></div><div id="mBar" aria-hidden="true"><i></i></div>
+    <div id="mRow"><div id="mClock"><small id="mMode"></small><span id="mTime"></span></div><button type="button" id="mPlay"></button><button type="button" id="mDone" title="${tr('doneTitle')}" aria-label="${tr('doneBtn')}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3.2 3L13 4.5"/></svg></button></div>
+    <button type="button" id="mNext" hidden></button>
+    <form id="mAdd" autocomplete="off"><input type="text" id="mIn" maxlength="200" placeholder="+ ${tr('newTask')}" aria-label="${tr('newTask')}"><kbd>Enter</kbd></form>`;
+  document.body.prepend(m);
+  m.append($('toast'));   // Rückgängig-Hinweis im Fluss unter dem Feld statt darüber
+  $('mPlay').onclick = () => $('tStart').click();
+  $('mDone').onclick = () => finishTask();
+  $('mNext').onclick = () => $('next').click();
+  $('mAdd').onsubmit = e => {
+    e.preventDefault();
+    const v = $('mIn').value.trim();
+    if (!v) return;
+    const dup = COLS.find(c => state[c].includes(v));
+    if (dup) { infoToast(tr('dup', v, COL[dup].name)); return; }
+    const toFocus = !state.now.length;
+    if (!toFocus) undoable(tr('notedBacklog', v));
+    addTask(v); $('mIn').value = '';
+    if (toFocus) { if (state.doneText) clearDone(); if (state.timerOn && !lockArmed()) startTimer(); }
+  };
+  // ↗: die Erweiterung holt einen offenen Mono-Tab nach vorne oder öffnet einen (popup.js); ohne Erweiterung einfach Mono laden
+  $('mOpen').onclick = () => { if (parent !== window) parent.postMessage('mono-open', '*'); else location.href = './'; };
+  // Höhe an das Popup melden, damit es genau so groß ist wie der Inhalt
+  if (parent !== window) new ResizeObserver(() => parent.postMessage({ monoH: Math.ceil(m.getBoundingClientRect().height) }, '*')).observe(m);
+}
+function renderMini() {
+  if (!$('mini')) return;
+  const has = !!state.now.length, done = !!state.doneText, show = timerVisible();
+  const t = $('mTask');
+  t.textContent = done ? state.doneText : has ? state.now[0] : $('task').textContent;   // ohne Aufgabe derselbe Satz wie auf der Startseite
+  t.classList.toggle('empty', !has && !done); t.classList.toggle('paused', done);
+  $('mRow').hidden = !has || done;
+  $('mPlay').hidden = !show;
+  $('mClock').style.visibility = show ? '' : 'hidden';
+  if (show) {
+    $('mMode').textContent = $('tMode').textContent; $('mTime').textContent = $('tTime').textContent;
+    $('mPlay').innerHTML = $('tStart').innerHTML; $('mPlay').title = $('tStart').title; $('mPlay').setAttribute('aria-label', $('tStart').title);
+  }
+  $('mBar').hidden = $('tBar').hidden; $('mBar').firstChild.style.transform = $('tBar').firstChild.style.transform;
+  $('mDone').hidden = $('done').hidden;
+  $('mNext').hidden = $('next').hidden; $('mNext').textContent = $('next').textContent;
+  [['mPlay', 'tStart'], ['mDone', 'done'], ['mNext', 'next']].forEach(([a, b]) => $(a).classList.toggle('isStep', $(b).classList.contains('isStep')));
+}
+function miniKey(e) {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {   // Strg/⌘+Enter = Erledigt bzw. weiter, wie auf der Startseite
+    e.preventDefault();
+    if (!$('mDone').hidden && !$('mRow').hidden) finishTask(); else if (!$('mNext').hidden) $('next').click();
+    return;
+  }
+  if (e.target === $('mIn')) { if (e.key === 'Escape' && $('mIn').value) { e.preventDefault(); $('mIn').value = ''; } return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' && timerVisible() && !e.target.closest?.('button, a')) { e.preventDefault(); $('tStart').click(); return; }
+  if (e.key.length === 1 && e.key !== ' ') $('mIn').focus();   // einfach lostippen: das Zeichen landet im Feld
+}
+if (MINI) miniInit();
+
 save();
 render();
 tick();
