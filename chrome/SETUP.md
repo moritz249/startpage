@@ -11,7 +11,7 @@ Both show the same page as a normal tab (moritz249.github.io/startpage), so the 
 
 ## Setup
 
-1. Keep the folders where they are (or copy them to a permanent place). Don't delete or move them later; the browser loads the extensions from there.
+1. Download **Mono-Chrome.zip** from the [info page](https://moritz249.github.io/startpage/info/#download) and unzip it to a permanent place (or use `chrome/` from this repository). Don't delete or move the folders later; the browser loads the extensions from there.
 2. Open the extensions page: Chrome `chrome://extensions`, Edge `edge://extensions`
 3. Turn on **Developer mode** (Chrome top right, Edge bottom left)
 4. **Load unpacked** → `chrome/Mono`, and if you want Mono as new tab, again **Load unpacked** → `chrome/Mono-Tab`
@@ -31,6 +31,7 @@ Right-click the Mono icon → **Options**:
 - The popup closes as soon as you click outside it. A running timer keeps going and is correct the next time you open it; the minutes on the icon keep counting even with no Mono tab open. The sound at the end only plays if Mono is open in a tab somewhere.
 - Without internet, Mono still opens if it was loaded once before (service worker).
 - Edge may point out developer-mode extensions at startup. Just dismiss it; the extensions stay.
-- New version: click ↻ (Reload) next to the extension on the extensions page.
+- New version: replace the folders (or `git pull`), then click ↻ (Reload) next to the extension on the extensions page.
+- For maintainers: `sh chrome/build.sh` packs both folders into `deploy/download/Mono-Chrome.zip`; then update version and size on the info page's Chrome card.
 - Remove: click **Remove** next to it on the extensions page. Your tasks stay; they belong to the page, not to the extension.
 - Upgrading from version 1.x (one extension “Mono – neuer Tab” loaded from `chrome/Mono`): after ↻ it is called “Mono” and no longer changes the new tab; load `chrome/Mono-Tab` for that.

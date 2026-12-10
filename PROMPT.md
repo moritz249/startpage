@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 10.12.2026 (Erweiterung auf der Info-Seite)**:
+- deploy/info/: fünfte Karte „Chrome & Edge“ (Etikett Erweiterung, ZIP · 26 KB, „Popup mit Timer, Mono im neuen Tab. Entpacken, im Entwicklermodus laden.“, Version 2.0 · 10.12.2026) → ../download/Mono-Chrome.zip; ungerade Kartenzahl: letzte Karte über beide Spalten (.cards > .card:last-child:nth-child(odd)). Anleitungs-Zeile + „Chrome & Edge“ (chrome/SETUP.md), meta description ergänzt. Kein VERSION-Sprung (Info-Seite gehört nicht zur App)
+- chrome/build.sh packt Mono/ und Mono-Tab/ nach deploy/download/Mono-Chrome.zip (zip, sonst Windows-tar mit /). Nach jeder Änderung in chrome/ neu bauen und Version/Größe auf der Karte anpassen
+- Geprüft: Abschnitt hell/dunkel/390 px (Bilder), alle Download-Links 200, ZIP entpackt geladen → neuer Tab, Alt+M, Restzeit am Symbol, Optionen gegen die Live-Seite
+
 **Stand 10.12.2026 (zwei Erweiterungen, 2.0)** – gilt vor allen älteren Angaben zu chrome/:
 - Aufgeteilt, weil sich chrome_url_overrides nicht zur Laufzeit abschalten lässt: chrome/Mono-Tab („Mono – neuer Tab“, nur newtab.html/js, keine Berechtigungen; Ein/Aus = Chromes Schalter auf der Erweiterungsseite → normale Startseite) und chrome/Mono („Mono“: Popup, Alt+M über commands._execute_action, Restzeit am Symbol, options_ui)
 - Restzeit: Content-Script timer.js (matches github.io/startpage/*, all_frames, also auch im Popup-iframe) prüft jede Sekunde localStorage 'startpage-v1' und meldet bei Änderung { running, endsAt, mode, color/text aus --step/--step-fg }; background.js speichert in storage.local.timer, Badge = Minuten (aufgerundet), Pause grau #8a8a86, angehalten leer; Wecker (chrome.alarms 'badge') auf den nächsten Minutenwechsel, zählt also ohne offenen Mono-Tab weiter. Berechtigungen neu: storage, alarms (ohne Warnung)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mono – eine Aufgabe nach der anderen</title>
-<meta name="description" content="Minimale Aufgaben-App mit Fokus-Timer und Board. Kostenlos, ohne Konto, funktioniert offline. Im Browser, als Android- und Windows-App.">
+<meta name="description" content="Minimale Aufgaben-App mit Fokus-Timer und Board. Kostenlos, ohne Konto, funktioniert offline. Im Browser, als Android- und Windows-App und als Chrome-Erweiterung.">
 <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
@@ -152,6 +152,7 @@
   dd { color: var(--muted); }
 
   .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-right: 6px; }
+  .cards > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* odd number of cards: the last one spans the row */
   .card { display: block; text-decoration: none; background: var(--card); border: 1.5px solid var(--edge); border-radius: 4px; padding: 18px 20px 20px; box-shadow: 6px 6px 0 var(--shadow); transition: transform .12s; }
   .card:hover { transform: translate(-2px, -2px); }
   .card .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 26px; }
@@ -235,8 +236,9 @@
           <a class="card" href="../"><div class="top"><span class="tag">iOS</span><span class="tag">→</span></div><h3>iPhone</h3><p>Safari → Teilen → Zum Home-Bildschirm.</p></a>
           <a class="card" href="../download/Mono.apk" download><div class="top"><span class="stamp">Fokus-Sperre</span><span class="tag">APK · 25 KB</span></div><h3>Android</h3><p>Antippen und installieren.</p><span class="tag ver">Version 1.5 · 10.12.2026</span></a>
           <a class="card" href="../download/Mono-Windows.zip" download><div class="top"><span class="stamp">Fokus-Sperre</span><span class="tag">ZIP · 274 KB</span></div><h3>Windows</h3><p>Entpacken, MonoLock.exe starten.</p><span class="tag ver">Stand 10.12.2026</span></a>
+          <a class="card" href="../download/Mono-Chrome.zip" download><div class="top"><span class="tag">Erweiterung</span><span class="tag">ZIP · 26 KB</span></div><h3>Chrome &amp; Edge</h3><p>Popup mit Timer, Mono im neuen Tab. Entpacken, im Entwicklermodus laden.</p><span class="tag ver">Version 2.0 · 10.12.2026</span></a>
         </div>
-        <p class="help tag">Anleitung (Englisch): <a href="https://github.com/moritz249/startpage/blob/main/android/SETUP.md">Android</a> · <a href="https://github.com/moritz249/startpage/blob/main/windows/SETUP.md">Windows</a></p>
+        <p class="help tag">Anleitung (Englisch): <a href="https://github.com/moritz249/startpage/blob/main/android/SETUP.md">Android</a> · <a href="https://github.com/moritz249/startpage/blob/main/windows/SETUP.md">Windows</a> · <a href="https://github.com/moritz249/startpage/blob/main/chrome/SETUP.md">Chrome &amp; Edge</a></p>
       </div>
     </section>
 
