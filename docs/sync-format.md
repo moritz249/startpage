@@ -1,129 +1,129 @@
-# Mono-Sync: Format
+# Mono sync: format
 
-[← Übersicht](README.md)
+[← Documentation](README.md)
 
-Stand: 10.12.2026. Beschreibt, wie die Web-App (`deploy/index.html`, Abschnitt Sync) mit dem Worker (`sync-worker/`) spricht.
-Ein weiterer Client (z. B. die native iPhone-App) muss genau das nachbauen, damit alle Geräte dieselben Daten teilen.
+As of 10 Dec 2026. Describes how the web app (`deploy/index.html`, sync section) talks to the worker (`sync-worker/`).
+Any additional client (e.g. the native iPhone app) has to reproduce exactly this, so that all devices share the same data.
 
-Maßgeblich ist der Code. Prüfbare Beispiele liegen in [`sync-testdata.json`](sync-testdata.json), erzeugt mit den echten
-Funktionen der Web-App:
+The code is authoritative. Verifiable examples are in [`sync-testdata.json`](sync-testdata.json), generated with the web app's
+actual functions:
 
 ```powershell
 node tests/sync-testdata.mjs --check
 ```
 
-Das prüft die Testdaten gegen den aktuellen Code. Wer am Sync etwas ändert, erzeugt sie mit `node tests/sync-testdata.mjs` neu.
+This checks the test data against the current code. After changing the sync code, regenerate it with `node tests/sync-testdata.mjs`.
 
 ## 1. Code
 
-- 26 Zeichen aus dem Alphabet `0123456789abcdefghjkmnpqrstvwxyz` (Crockford-Base32 in Kleinbuchstaben, ohne i, l, o, u).
-  Erzeugt aus 26 Zufallsbytes, je Byte die unteren 5 Bit, also etwa 130 Bit.
-- Anzeige in Vierergruppen: `0123 4567 89ab cdef ghjk mnpq rs`.
-- **Angleichen beim Eintippen** (`normCode`), in dieser Reihenfolge: Kleinbuchstaben, `o`→`0`, `i` und `l`→`1`, `u`→`v`,
-  dann alles entfernen, was nicht im Alphabet ist. Gültig ist ein Code nur mit genau 26 Zeichen.
-- Eingabefeld: Enthält die Eingabe `#sync=`, zählt nur der Teil dahinter.
-- **Link / QR-Code:** `https://moritz249.github.io/startpage/#sync=<code>`. Der Teil hinter `#` geht nie an einen Server.
+- 26 characters from the alphabet `0123456789abcdefghjkmnpqrstvwxyz` (lowercase Crockford Base32, without i, l, o, u).
+  Generated from 26 random bytes, using the lower 5 bits of each, so about 130 bits.
+- Displayed in groups of four: `0123 4567 89ab cdef ghjk mnpq rs`.
+- **Normalising input** (`normCode`), in this order: lowercase, `o`→`0`, `i` and `l`→`1`, `u`→`v`,
+  then drop everything not in the alphabet. A code is valid only with exactly 26 characters.
+- Input field: if the input contains `#sync=`, only the part after it counts.
+- **Link / QR code:** `https://moritz249.github.io/startpage/#sync=<code>`. The part after `#` is never sent to a server.
 
-## 2. ID und Schlüssel
+## 2. ID and key
 
-| | Berechnung | Form |
+| | Computation | Form |
 |---|---|---|
-| Server-ID | SHA-256 von UTF-8 `mono-id:<code>` | 64 Zeichen Hex, Kleinbuchstaben |
-| Schlüssel | SHA-256 von UTF-8 `mono-key:<code>` | 32 Byte roh, als AES-256-GCM-Schlüssel |
+| Server ID | SHA-256 of UTF-8 `mono-id:<code>` | 64 hex characters, lowercase |
+| Key | SHA-256 of UTF-8 `mono-key:<code>` | 32 raw bytes, used as an AES-256-GCM key |
 
-`<code>` ist immer die angeglichene Form (26 Zeichen, ohne Leerzeichen).
+`<code>` is always the normalised form (26 characters, no spaces).
 
-## 3. Verschlüsselung
+## 3. Encryption
 
-- AES-256-GCM, pro Speichern ein neuer zufälliger IV mit 12 Byte, Tag 16 Byte (Standard von WebCrypto), keine Zusatzdaten (AAD).
-- Klartext: der Inhalt (Abschnitt 5) als JSON-String, UTF-8.
-- Übertragen wird `base64( IV[12] ‖ Geheimtext ‖ Tag[16] )`, normales Base64 mit `+/` und `=`-Auffüllung.
+- AES-256-GCM, a new random 12-byte IV on every save, 16-byte tag (WebCrypto default), no additional data (AAD).
+- Plaintext: the payload (section 5) as a JSON string, UTF-8.
+- Transmitted as `base64( IV[12] ‖ ciphertext ‖ tag[16] )`, standard Base64 with `+/` and `=` padding.
 
-## 4. Server-API
+## 4. Server API
 
-Adresse: `https://mono-sync.info249.workers.dev`
+Address: `https://mono-sync.info249.workers.dev`
 
-| Anfrage | Antwort |
+| Request | Response |
 |---|---|
-| `GET /v1/<id>` | `200 { "rev": n, "data": "<base64>" }`; noch nichts gespeichert: `{ "rev": 0, "data": null }` |
-| `PUT /v1/<id>` mit `{ "base": n, "data": "<base64>" }` | `200 { "rev": n+1 }`, wenn `base` der aktuelle Stand ist; sonst `409` mit `{ rev, data }` des Servers |
-| `DELETE /v1/<id>` | `204` (beim Wechsel auf einen neuen Code wird der alte gelöscht) |
+| `GET /v1/<id>` | `200 { "rev": n, "data": "<base64>" }`; nothing stored yet: `{ "rev": 0, "data": null }` |
+| `PUT /v1/<id>` with `{ "base": n, "data": "<base64>" }` | `200 { "rev": n+1 }` if `base` is the current revision; otherwise `409` with the server's `{ rev, data }` |
+| `DELETE /v1/<id>` | `204` (when switching to a new code, the old one is deleted) |
 
-- Höchstens 512 KB pro Block (sonst `413`), unbenutzte Blöcke verfallen nach einem Jahr.
-- CORS lässt nur die Web-App und `localhost:8080` zu. Das betrifft nur Browser; eine native App schickt keinen `Origin`.
-- Der Server kennt weder Code noch Inhalt, nur die ID und den verschlüsselten Block.
+- At most 512 KB per blob (otherwise `413`); unused blobs expire after one year.
+- CORS only allows the web app and `localhost:8080`. This only affects browsers; a native app sends no `Origin`.
+- The server knows neither the code nor the content, only the ID and the encrypted blob.
 
-## 5. Inhalt
+## 5. Payload
 
 ```json
 {
-  "now": ["Angebot schreiben"],
-  "backlog": ["Steuer vorbereiten"],
-  "later": ["Japanisch lernen"],
+  "now": ["Write proposal"],
+  "backlog": ["Prepare taxes"],
+  "later": ["Learn Japanese"],
   "doneText": null,
-  "history": [{ "t": "Mails beantworten", "at": 1765350000000, "ms": 1500000 }],
-  "colors": { "Angebot schreiben": "red" },
-  "spent": { "Angebot schreiben": 900000 },
-  "notes": { "Angebot schreiben": "- Preise aus 2026" },
-  "timer": { "mode": "focus", "running": true, "endsAt": 1765353600000, "left": null, "task": "Angebot schreiben", "at": 1765352100000 },
+  "history": [{ "t": "Answer emails", "at": 1765350000000, "ms": 1500000 }],
+  "colors": { "Write proposal": "red" },
+  "spent": { "Write proposal": 900000 },
+  "notes": { "Write proposal": "- prices from 2026" },
+  "timer": { "mode": "focus", "running": true, "endsAt": 1765353600000, "left": null, "task": "Write proposal", "at": 1765352100000 },
   "focusMin": 25,
   "breakMin": 5
 }
 ```
 
-| Feld | Bedeutung |
+| Field | Meaning |
 |---|---|
-| `now`, `backlog`, `later` | Jetzt, Als Nächstes, Irgendwann: Listen von Aufgabentexten in Anzeigereihenfolge. `now` hat höchstens 3 Einträge (`MAX_NOW`), `now[0]` ist die große Aufgabe. |
-| `doneText` | Gerade erledigte Aufgabe, die während der kurzen Pause angezeigt wird, sonst `null` |
-| `history` | Erledigt-Liste, neueste zuerst, höchstens 300. `t` Text, `at` Zeitpunkt (ms seit 1970), `ms` gelaufene Fokuszeit, fehlt bei 0 |
-| `colors` | Text → `red`, `orange`, `yellow`, `green`, `blue` oder `purple` |
-| `spent` | Text → gelaufene Fokuszeit in ms (nur offene Aufgaben; beim Erledigen wandert sie nach `history[].ms`) |
-| `notes` | Text → Notiz (höchstens 2000 Zeichen, leere entfallen) |
-| `timer` | `mode` `focus`/`break`; `running`; `endsAt` Endzeitpunkt in ms (0, wenn angehalten); `left` Restzeit in ms beim Anhalten oder `null`; `task` Text der Aufgabe beim Start; `at` Zeitpunkt der letzten Änderung |
-| `focusMin`, `breakMin` | Länge von Fokus und Pause in Minuten |
-| `themes`, `themesDel` | Nur wenn „eigene Themes synchronisieren“ an ist: eigene Themes und gelöschte Theme-IDs. Für andere Clients vorerst ignorieren, aber beim Schreiben unverändert mitschicken. |
+| `now`, `backlog`, `later` | Now, Next, Someday: lists of task texts in display order. `now` has at most 3 entries (`MAX_NOW`), `now[0]` is the large task. |
+| `doneText` | Task just completed, shown during the short pause, otherwise `null` |
+| `history` | Done list, newest first, at most 300. `t` text, `at` timestamp (ms since 1970), `ms` elapsed focus time, omitted if 0 |
+| `colors` | text → `red`, `orange`, `yellow`, `green`, `blue` or `purple` |
+| `spent` | text → elapsed focus time in ms (open tasks only; on completion it moves to `history[].ms`) |
+| `notes` | text → note (at most 2000 characters, empty ones are dropped) |
+| `timer` | `mode` `focus`/`break`; `running`; `endsAt` end time in ms (0 when paused); `left` remaining ms when paused, or `null`; `task` text of the task at start; `at` time of the last change |
+| `focusMin`, `breakMin` | Focus and break length in minutes |
+| `themes`, `themesDel` | Only if “sync custom themes” is on: custom themes and deleted theme IDs. Other clients may ignore them for now, but must send them back unchanged when writing. |
 
-**Wichtig:**
-- **Der Aufgabentext ist der Schlüssel.** Es gibt keine IDs. `colors`, `spent`, `notes` und `timer.task` verweisen über den Text,
-  doppelte Texte gibt es nicht, Umbenennen heißt: alte Aufgabe weg, neue da.
-- Alle Zeiten sind Millisekunden seit 1970 (UTC), wie `Date.now()`.
-- Die Reihenfolge der Felder im JSON spielt für andere Clients keine Rolle.
-- Es gibt **kein Versionsfeld**. Vor dem ersten weiteren Client sollte eins dazukommen (offen).
-- Nicht synchronisiert: Theme-Auswahl, Größe, Schrift, Sprache und die übrigen Einstellungen.
+**Important:**
+- **The task text is the key.** There are no IDs. `colors`, `spent`, `notes` and `timer.task` refer to tasks by text;
+  duplicate texts don't exist, and renaming means: old task gone, new task added.
+- All times are milliseconds since 1970 (UTC), like `Date.now()`.
+- The order of fields in the JSON doesn't matter to other clients.
+- There is **no version field**. One should be added before the first additional client ships (open).
+- Not synced: theme choice, size, font, language and the remaining settings.
 
-## 6. Ablauf und Konflikte
+## 6. Flow and conflicts
 
-Ein Gerät merkt sich lokal `{ code, rev, last, at }`: `rev` ist der zuletzt bekannte Stand des Servers, `last` der Inhalt dieses Stands.
+Each device stores `{ code, rev, last, at }` locally: `rev` is the last known server revision, `last` the payload of that revision.
 
-1. `GET`. Ist `rev` auf dem Server größer als der eigene:
-   entschlüsseln; hat sich lokal seit `last` etwas geändert, zusammenführen (`mergeSync`, siehe unten), sonst den Serverstand übernehmen.
-   Danach `rev` und `last` auf den Serverstand setzen.
-2. Unterscheidet sich der eigene Inhalt von `last`: `PUT` mit `base = rev`.
-   Bei `200` neue `rev` und `last` merken. Bei `409` mit dem mitgeschickten Serverstand bei Schritt 1 weitermachen, höchstens 3 Versuche.
+1. `GET`. If the server's `rev` is greater than the local one:
+   decrypt; if something changed locally since `last`, merge (`mergeSync`, see below), otherwise take the server state.
+   Then set `rev` and `last` to the server state.
+2. If the local payload differs from `last`: `PUT` with `base = rev`.
+   On `200`, store the new `rev` and `last`. On `409`, continue at step 1 with the server state that came with it, at most 3 attempts.
 
-**Zusammenführen** (`mergeSync(remote, local)`, Ergebnis ersetzt den lokalen Stand):
+**Merging** (`mergeSync(remote, local)`, the result replaces the local state):
 
-- Grundlage ist der Serverstand.
-- Jede lokale Aufgabe aus `now`, `backlog`, `later`, die auf dem Server weder offen noch in `history` ist, wird hinten an ihren
-  Abschnitt angehängt (`now` nur, wenn dort weniger als 3 sind, sonst an `backlog`), mit ihrer Farbe, Zeit und Notiz.
-- Lokal gelöschte Aufgaben, die der Server noch hat, bleiben also erhalten.
-- `history`: Vereinigung, doppelt ist gleich bei `t` und `at`; nach `at` absteigend sortiert, höchstens 300.
-- `timer`: Ist `timer.at` lokal neuer, gewinnen lokaler `timer`, `focusMin` und `breakMin`.
-- `themes`: nach `id` vereinigt, jüngeres `at` gewinnt, gelöschte IDs fallen weg.
+- The server state is the base.
+- Every local task in `now`, `backlog`, `later` that is neither open nor in `history` on the server is appended to its
+  section (to `now` only if it has fewer than 3, otherwise to `backlog`), together with its colour, time and note.
+- Tasks deleted locally that the server still has are therefore kept.
+- `history`: union, duplicates are equal in `t` and `at`; sorted by `at` descending, at most 300.
+- `timer`: if the local `timer.at` is newer, the local `timer`, `focusMin` and `breakMin` win.
+- `themes`: union by `id`, newer `at` wins, deleted IDs are dropped.
 
-**Beim Übernehmen** eines Stands kürzt die Web-App `now` auf 3 (Überzählige vorne an `backlog`).
+**When applying** a state, the web app trims `now` to 3 (the extra ones go to the front of `backlog`).
 
-**Wann die Web-App synchronisiert:** 1,5 Sekunden nach jeder Änderung, beim Start, beim Zurückkehren in den Tab, wenn das Netz
-zurück ist und alle 20 Sekunden, solange der Tab sichtbar ist.
+**When the web app syncs:** 1.5 seconds after every change, on start, when returning to the tab, when the network comes back,
+and every 20 seconds while the tab is visible.
 
-## 7. Testdaten
+## 7. Test data
 
-[`sync-testdata.json`](sync-testdata.json) enthält:
+[`sync-testdata.json`](sync-testdata.json) contains:
 
-- `codes`: Code → Anzeige, Link, Server-ID, Schlüssel als Hex
-- `normalize`: Eingabe → angeglichener Code
-- `blocks`: Code, Klartext und ein damit verschlüsselter Block. Ein neuer Client muss ihn entschlüsseln können und seine eigenen
-  Blöcke müssen sich mit der Web-App entschlüsseln lassen.
-- `merge`: Fälle mit `remote`, `local` und dem Ergebnis von `mergeSync`
+- `codes`: code → display form, link, server ID, key as hex
+- `normalize`: input → normalised code
+- `blocks`: code, plaintext and a blob encrypted with it. A new client must be able to decrypt it, and its own blobs must
+  decrypt in the web app.
+- `merge`: cases with `remote`, `local` and the result of `mergeSync`
 
-Die Blöcke enthalten einen zufälligen IV und bleiben deshalb beim Neuerzeugen nicht gleich; `--check` entschlüsselt sie nur.
+The blobs contain a random IV and therefore change when regenerated; `--check` only decrypts them.

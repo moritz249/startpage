@@ -41,8 +41,8 @@ Free, no account, works offline. Available in English and German.
 |---|---|---|
 | Browser | [moritz249.github.io/startpage](https://moritz249.github.io/startpage/) | runs everywhere, installable as a PWA |
 | iPhone / iPad | open in Safari → Share → “Add to Home Screen” | |
-| Android | [Mono.apk](https://moritz249.github.io/startpage/download/Mono.apk) | with focus lock · [setup (German)](android/EINRICHTEN.md) |
-| Windows 11 | [Mono-Windows.zip](https://moritz249.github.io/startpage/download/Mono-Windows.zip) | with focus lock · [setup (German)](windows/EINRICHTEN.md) |
+| Android | [Mono.apk](https://moritz249.github.io/startpage/download/Mono.apk) | with focus lock · [setup](android/SETUP.md) |
+| Windows 11 | [Mono-Windows.zip](https://moritz249.github.io/startpage/download/Mono-Windows.zip) | with focus lock · [setup](windows/SETUP.md) |
 
 ## Repository layout
 
@@ -66,8 +66,8 @@ Data lives in the browser's `localStorage`. There is no build step: `deploy/` is
 
 - [Architecture](docs/architecture.md): building blocks, repository layout, principles
 - [Native app](docs/native-app.md): tech stack, requirements, class diagrams and flows for the planned iPhone app
-- [Sync format](docs/sync-format.md) (German): encryption, server API, payload and merge rules
-- [Full documentation](docs/README.md) (German): web app internals, design rules, the apps and their bridge, development and release
+- [Sync format](docs/sync-format.md): encryption, server API, payload and merge rules
+- [Full documentation](docs/README.md): web app internals, design rules, the apps and their bridge, development and release
 
 ## Development
 
@@ -91,4 +91,4 @@ bash windows/build.sh    # → windows/build/Mono/ (needs only Windows and Node)
 
 Then copy the results to `deploy/download/` (the Windows folder as `Mono-Windows.zip`).
 
-**Sync server:** see [sync-worker/README.md](sync-worker/README.md) (German).
+**Sync server:** see [sync-worker/README.md](sync-worker/README.md).

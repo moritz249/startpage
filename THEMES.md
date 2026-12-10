@@ -1,72 +1,73 @@
-# Themes von Mono – Übersicht zum Übertragen
+# Mono themes – overview for porting
 
-Alle Werte stammen aus `deploy/index.html`: `THEMES` mit `mkTheme(...)` und die CSS-Blöcke `body[data-style=…]`.
-Schriften liegen in `deploy/fonts/` (alle OFL, siehe `fonts/LICENSE.md`).
+All values come from `deploy/index.html`: `THEMES` with `mkTheme(...)` and the CSS blocks `body[data-style=…]`.
+Fonts live in `deploy/fonts/` (all OFL, see `fonts/LICENSE.md`). Theme names below are the internal (German) ones; the English UI
+shows e.g. Paper, Tactical, Grid and Square.
 
-## Farb-Rollen
+## Colour roles
 
-| Rolle | Mono-Variable | Entspricht in smkfree |
+| Role | Mono variable | Equivalent in smkfree |
 |---|---|---|
-| Hintergrund | `--bg` | `--paper` |
-| Schrift | `--fg` | `--ink` |
-| Gedämpfte Schrift | `--muted` | `--muted` |
-| Linien | `--line` | `--line` |
-| Fenster/Karten | `--panel` | `--receipt` |
-| Akzent („nächster Schritt“) | `--accent2` / `--step` | `--blue` |
-| Fehler/Löschen | `--danger` | – |
-| Knopf-Ecken | `--br` 10px, `--brs` 8px | – |
+| Background | `--bg` | `--paper` |
+| Text | `--fg` | `--ink` |
+| Muted text | `--muted` | `--muted` |
+| Lines | `--line` | `--line` |
+| Windows/cards | `--panel` | `--receipt` |
+| Accent (“next step”) | `--accent2` / `--step` | `--blue` |
+| Error/delete | `--danger` | – |
+| Button corners | `--br` 10px, `--brs` 8px | – |
 
-Grundregel: **Farbig ist immer nur ein Ding, nämlich der nächste Schritt.** Alle anderen Knöpfe sind neutral gefüllt mit `color-mix(in srgb, var(--fg) 9%, transparent)`.
+Ground rule: **only one thing is ever coloured, namely the next step.** All other buttons are neutral, filled with `color-mix(in srgb, var(--fg) 9%, transparent)`.
 
-## Hell und dunkel
+## Light and dark
 
-Jedes Theme gibt es hell und dunkel (Optionen → Aussehen → „Hell oder dunkel“: Hell / Dunkel / Automatisch, je Theme).
-Neue Gegenstücke (Dez. 2026): Kiosk dunkel (bg `#1b1b1b`, Knöpfe `#333`, Neongrün bleibt), Taktik hell (bg `#ecebe4`, Akzent Oliv `#6e6a3c`, Sucher-Ecken dunkel), anksbanks dunkel (bg `#16211e`, Tasten `#2a3a35`, Limette und Lavendel bleiben), Standard hell (bg `#eef1f2`), Nord hell (Snow Storm `#eceff4`, Akzent `#5e81ac`), Raster/Quadrat/Stijl dunkel (bg fast Schwarz, Rot `#e2553f` bzw. `#e0402f`, Stijl-Balken hell `#e8e8e8`).
+Every theme exists in light and dark (Settings → Appearance → “Light or dark”: Light / Dark / Automatic, per theme).
+New counterparts (Dec 2026): Kiosk dark (bg `#1b1b1b`, buttons `#333`, neon green stays), Taktik light (bg `#ecebe4`, olive accent `#6e6a3c`, viewfinder corners dark), anksbanks dark (bg `#16211e`, keys `#2a3a35`, lime and lavender stay), Standard light (bg `#eef1f2`), Nord light (Snow Storm `#eceff4`, accent `#5e81ac`), Raster/Quadrat/Stijl dark (bg almost black, red `#e2553f` or `#e0402f`, Stijl bars light `#e8e8e8`).
 
-## Die eigenen Themes
+## Mono's own themes
 
-Glut und Atelier gibt es seit Version 64 nicht mehr (gespeicherte Wahl → Papier). Standard hat seitdem Blau als Akzent (dunkel `#6d93ff`, hell `#2457e6`).
+Glut and Atelier were removed in version 64 (a saved choice → Papier). Since then, Standard uses blue as its accent (dark `#6d93ff`, light `#2457e6`).
 
-### Papier (hell) – Standard
-- Farben: bg `#fafaf9`, Schrift `#0a0a0a`, gedämpft `#6b6b6b`, Linie `#e5e5e5`, Fenster `#ffffff`, Fehler `#b42318`.
-- Schrift: **Space Grotesk**, Aufgabe mit `letter-spacing: -.035em`; Timer in System-Mono.
-- Akzent: wählbare Highlight-Farbe (Flieder `#9b7fd4`, Dunkelrot `#8f1d2c`, Hellgelb `#e6c229`, Salbei `#4f7a52`, Blau `#2f5fd0`); ohne Highlight schwarz.
-- Look: Retro. Feine Körnung (SVG-`feTurbulence` als Hintergrund), Fenster mit 1,5px schwarzem Rand, 4px Ecken und hartem Schatten `6px 6px 0 #0a0a0a`, Knöpfe mit 6px Ecken.
-- **Passt am besten zu smkfree**, das schon harte Schatten und den Quittungs-Look hat.
+### Papier (light) – default
+- Colours: bg `#fafaf9`, text `#0a0a0a`, muted `#6b6b6b`, line `#e5e5e5`, window `#ffffff`, error `#b42318`.
+- Font: **Space Grotesk**, task with `letter-spacing: -.035em`; timer in the system monospace font.
+- Accent: selectable highlight colour (lilac `#9b7fd4`, dark red `#8f1d2c`, light yellow `#e6c229`, sage `#4f7a52`, blue `#2f5fd0`); black without a highlight.
+- Look: retro. Fine grain (SVG `feTurbulence` as background), windows with a 1.5px black border, 4px corners and a hard shadow `6px 6px 0 #0a0a0a`, buttons with 6px corners.
+- **Fits smkfree best**, which already has hard shadows and the receipt look.
 
-### Papier dunkel
-- Farben: bg `#0a0a0a`, Schrift `#fafaf9`, gedämpft `#a1a1a1`, Linie `#262626`, Fenster `#141414`, Fehler `#f97066`.
-- Highlight-Farben in hellerer Variante: `#c4b0f0`, `#e0707f`, `#f5e36b`, `#9cc49a`, `#86a8f0`.
-- Rand `#3a3a3a`, harter Schatten in Schwarz, Körnung in Weiß.
+### Papier dark
+- Colours: bg `#0a0a0a`, text `#fafaf9`, muted `#a1a1a1`, line `#262626`, window `#141414`, error `#f97066`.
+- Highlight colours in lighter variants: `#c4b0f0`, `#e0707f`, `#f5e36b`, `#9cc49a`, `#86a8f0`.
+- Border `#3a3a3a`, hard shadow in black, grain in white.
 
-### Kiosk – am intuitivsten
-- Farben: bg `#f1f1f1`, Schrift `#111111`, gedämpft `#5e5e5e`, Linie `#d9d9d9`, Fenster `#f7f7f7`, Knöpfe `#e3e3e3` (Hover `#d4d4d4`).
-- Schrift: **Instrument Serif** für Aufgabe und Titel.
-- Akzent: eine knallige Farbe zur Wahl, Grün `#55f23e`, Orange `#f05a28`, Lila `#8b5cf6`, Pink `#ff4fa3` oder Blau `#2a63f2`.
-- Look: alter Desktop. Graue, gefüllte Knöpfe mit 6px Ecken und Emojis davor (➕ ✅ 🗂️, Abschnitte 🎯 ⏭️ 💤); Fenster mit 1px Rand `#cfcfcf` und weichem Schatten.
+### Kiosk – the most intuitive
+- Colours: bg `#f1f1f1`, text `#111111`, muted `#5e5e5e`, line `#d9d9d9`, window `#f7f7f7`, buttons `#e3e3e3` (hover `#d4d4d4`).
+- Font: **Instrument Serif** for task and titles.
+- Accent: one loud colour of your choice, green `#55f23e`, orange `#f05a28`, purple `#8b5cf6`, pink `#ff4fa3` or blue `#2a63f2`.
+- Look: old desktop. Grey, filled buttons with 6px corners and emojis in front (➕ ✅ 🗂️, sections 🎯 ⏭️ 💤); windows with a 1px border `#cfcfcf` and a soft shadow.
 
 ### Taktik
-- Farben: bg `#000000`, Schrift `#f2f2ee`, gedämpft `#a3a39a`, Linie `#2e2e2a`, Khaki `#c8bf8a` (Hauptknopf), Oliv `#8a8650`.
-- Schrift: **Syne** für die Aufgabe in Großbuchstaben; Labels und Knöpfe in **Space Mono** mit `letter-spacing: .08em`.
-- Look: komplett eckig (0px). Sucher-Ecken (16px lange, 1,5px dicke Linien) am Bildschirmrand und an jedem Fenster; Knöpfe `#1c1c19` mit Rand `#3a3a34`.
+- Colours: bg `#000000`, text `#f2f2ee`, muted `#a3a39a`, line `#2e2e2a`, khaki `#c8bf8a` (main button), olive `#8a8650`.
+- Font: **Syne** for the task in capitals; labels and buttons in **Space Mono** with `letter-spacing: .08em`.
+- Look: completely square (0px). Viewfinder corners (16px long, 1.5px thick lines) at the screen edge and on every window; buttons `#1c1c19` with border `#3a3a34`.
 
-## So nicht
+## Don'ts
 
-Gestaltungsregeln sagen auch, wie man etwas *nicht* verwendet. Diese Punkte gelten für alle Themes:
+Design rules also say how *not* to use something. These apply to all themes:
 
-- **Nie zwei Akzente gleichzeitig.** Farbig ist nur der nächste Schritt. Auf der Startseite leuchtet nur ein Element; die einzige Ausnahme ist der Farbpunkt einer Aufgabe.
-- **Kein Akzent auf neutralen Knöpfen.** Board, Hilfe, Einstellungen bleiben gefüllt mit `color-mix(in srgb, var(--fg) 9%, transparent)`, auch beim Hover.
-- **Akzent nicht für Fehler.** Löschen und Fehler nur in `--danger`, nie in der Highlight-Farbe.
-- **Akzent ist die bunteste Farbe.** Alles andere (Hintergrund, Fenster, Linien) geht Richtung Grau; ist die Fläche selbst kräftig (z. B. anksbanks), wird der Akzent hell und klar abgesetzt.
-- **Muster nur in `body::before`** und nur aus der Schriftfarbe getönt, nie eigene Farben und nie hinter Text in Fenstern.
-- **Eine Schrift für die Aufgabe, eine für Beschriftungen.** Keine dritte Schrift pro Theme (die Mono-Schrift des Timers zählt nicht).
-- **Feste Plätze nicht verschieben.** „Danach“ unten rechts, Hilfe ganz rechts daneben, Aufgabe groß in der Mitte (bzw. links beim Raster).
-- **Hilfetexte nur hinter dem i**, nie als sichtbarer Fließtext.
-- **Keine neuen Ecken-, Rand- oder Schattenwerte erfinden.** Jedes Theme hat genau einen Satz (z. B. Papier: 1,5px Rand, 4px Ecken, `6px 6px 0` Schatten).
+- **Never two accents at once.** Only the next step is coloured. On the home screen only one element stands out; the only exception is a task's colour dot.
+- **No accent on neutral buttons.** Board, help and settings stay filled with `color-mix(in srgb, var(--fg) 9%, transparent)`, even on hover.
+- **No accent for errors.** Delete and errors only in `--danger`, never in the highlight colour.
+- **The accent is the most colourful colour.** Everything else (background, windows, lines) leans towards grey; if the surface itself is vivid (e.g. anksbanks), the accent becomes light and clearly set apart.
+- **Patterns only in `body::before`**, tinted only from the text colour, never with colours of their own and never behind text in windows.
+- **One font for the task, one for labels.** No third font per theme (the timer's monospace font doesn't count).
+- **Don't move fixed positions.** “Next” bottom right, help right next to it, task large in the middle (or on the left with Raster).
+- **Help texts only behind the i**, never as visible body text.
+- **Don't invent new corner, border or shadow values.** Each theme has exactly one set (e.g. Papier: 1.5px border, 4px corners, `6px 6px 0` shadow).
 
-## Bekannte Paletten (nur Farben)
+## Known palettes (colours only)
 
-| Theme | bg | Schrift | Fenster | Akzent | Akzent 2 |
+| Theme | bg | Text | Window | Accent | Accent 2 |
 |---|---|---|---|---|---|
 | Dracula | `#282A36` | `#F8F8F2` | `#21222C` | `#50FA7B` | `#BD93F9` |
 | Alucard | `#FFFBEB` | `#1F1F1F` | `#EFEDDC` | `#14710A` | `#644AC9` |
@@ -75,10 +76,10 @@ Gestaltungsregeln sagen auch, wie man etwas *nicht* verwendet. Diese Punkte gelt
 | Nord | `#2e3440` | `#eceff4` | `#3b4252` | `#a3be8c` | `#88c0d0` |
 | anksbanks | `#c7ebe1` | `#3b3550` | `#e3f5ef` | `#e1e65a` | `#cbb6ee` |
 
-## Muster (Wallpaper)
-Die Muster liegen als Ebene in `body::before` (z-index -1) und werden über `color-mix` aus der Schriftfarbe getönt. Damit passen sie zu jedem Theme.
-Es gibt: Verlauf, Flecken, Wellen, Punkte, Ringe, Halbton, Kreuze. Gut angekommen sind Punkte und Wellen.
+## Patterns (wallpaper)
+The patterns are a layer in `body::before` (z-index -1) and are tinted from the text colour via `color-mix`, so they fit every theme.
+Available: gradient, blots, waves, dots, rings, halftone, crosses. Dots and waves were the best received.
 
-## Anpassen und eigene Themes
-Jedes Theme lässt sich einzeln anpassen: Hell/Dunkel, Akzentfarbe, Wallpaper, Schrift (state.looks je Kachel). Die Schrift auf der Akzentfarbe ist Schwarz oder Weiß, je nachdem, was mehr Kontrast hat; jede Vorschlagsfarbe erreicht mindestens 4,5 : 1 (Test TC22).
-Eine Anpassung lässt sich als eigenes Theme speichern (Optionen → Aussehen → „Als eigenes Theme speichern“), umbenennen, löschen und auf Wunsch per Sync auf andere Geräte übertragen.
+## Customising and custom themes
+Each theme can be adjusted on its own: light/dark, accent colour, wallpaper, font (`state.looks` per tile). Text on the accent colour is black or white, whichever has more contrast; every suggested colour reaches at least 4.5 : 1 (test TC22).
+An adjustment can be saved as a custom theme (Settings → Appearance → custom theme → Save), renamed, deleted and, if wanted, synced to other devices.

@@ -1,5 +1,5 @@
 {
-  "about": "Testdaten für das Mono-Sync-Format, erzeugt mit dem Code aus deploy/index.html. Siehe docs/sync-format.md.",
+  "about": "Test data for the Mono sync format, generated with the code from deploy/index.html. See docs/sync-format.md.",
   "maxNow": 3,
   "codes": [
     {
@@ -38,18 +38,18 @@
   "blocks": [
     {
       "code": "0123456789abcdefghjkmnpqrs",
-      "plaintext": "{\"now\":[\"Angebot schreiben\",\"Rechnung prüfen\"],\"backlog\":[\"Steuer vorbereiten\",\"Fahrrad 🚲 reparieren\"],\"later\":[\"Japanisch lernen\"],\"doneText\":null,\"history\":[{\"t\":\"Mails beantworten\",\"at\":1765350000000,\"ms\":1500000},{\"t\":\"Einkaufen\",\"at\":1765263600000}],\"colors\":{\"Angebot schreiben\":\"red\",\"Japanisch lernen\":\"blue\"},\"spent\":{\"Angebot schreiben\":900000},\"notes\":{\"Angebot schreiben\":\"- Preise aus 2026\\n- an Frau Müller\"},\"timer\":{\"mode\":\"focus\",\"running\":true,\"endsAt\":1765353600000,\"left\":null,\"task\":\"Angebot schreiben\",\"at\":1765352100000},\"focusMin\":25,\"breakMin\":5}",
-      "data": "8j58Mp7xVtwe1d3X4SlJ+6gR5GdtFGQsTshIeZ3BgTXQBBcZKDNSK7VXCVVmcJxW+OWxj8E6I+VLryZu6NGTU//YUzwiz4puztqCZt7rSQ96Di8z5VJ2b0J71re4htYWSr2ZuPkEA2S/n5CMvZWrl7/h7ZpXagNiMmjxZfZdryGTvIVboc0n8snq66VLW2ErSup9yYtG86yJaTNx8sskrIfhcPvpWvZXs+/PKYoNm4I5WpMoV2RwRKg1/yR5Pv/2Pi5/G3knPTbW5qgLwPG1mr8O+QOsUeDI3WKF7reqpIDorQiVtDV/OCDbut4bwB7K2qsq8DL2Jx3gBanfachGDj5JXXfykjOW6zJN8Q1t0FprazLXDwZIKoNckohUCuvoJ2oPfMS22GBJiKnUi4M67c4RqBm8qGE4e8cjJArtqxvlfWJL98dpARvjbAkgwGXA6AxwJzBkeus5H8DzIwQVuzk6uxJ2EFJSK7aKJDGryq9vO91SNoB3Lt6h/4jZ8G1mLGOudHFzrd6LS+o/DglsNfp6+hl3HGTlF8UDJPgmyy+PR8L31PiMG+D33zk6O16OJBadARK70tUtRzLa9ho1tIm1EBY5ZL9g1Tv+Ti9Xs61h+tmYxSCHDq3Ptzza+MQJt0WC0ihXKekcwR6gdEPGetW7H2TeKPsDuj5reSjrVs59XIiaN42BcNJVObLN4wdF10jrNkWLdZq5TpodaJNDQrJC55FgIudovfDj+V7uQUg7sAvc0LaDrJNmpTIxZs42oVor+eqBrzBl2P6nufS0s0B1+PU07fXVSOU6qw=="
+      "plaintext": "{\"now\":[\"Write proposal\",\"Check invoice\"],\"backlog\":[\"Prepare taxes\",\"Fix bike 🚲\"],\"later\":[\"Learn Japanese\"],\"doneText\":null,\"history\":[{\"t\":\"Answer emails\",\"at\":1765350000000,\"ms\":1500000},{\"t\":\"Groceries\",\"at\":1765263600000}],\"colors\":{\"Write proposal\":\"red\",\"Learn Japanese\":\"blue\"},\"spent\":{\"Write proposal\":900000},\"notes\":{\"Write proposal\":\"- prices from 2026\\n- send to Ms Müller\"},\"timer\":{\"mode\":\"focus\",\"running\":true,\"endsAt\":1765353600000,\"left\":null,\"task\":\"Write proposal\",\"at\":1765352100000},\"focusMin\":25,\"breakMin\":5}",
+      "data": "zmS+Up/zss3vgF1l7toC/EjIjYtxPenmUCpFubzLGiJMUX4DFk1n8SqSb3ItVH3FJ6OnEHjf2S4fNzBCoLRKgSORpgUwrot3pykmNXim85K2KXIOoU/EDZlFdcg4Gy0Z1OBd4OK3QvdUch+cVXWVbuMqHZ9zdi662MltA0zLKLgl9J/pqhOWNCHFbTz8ijpWb614JbgChPIs4ngiBgm05x2Scc15jlU+IRCqmldBdhZJA3iJQ59I6oy6o2an/GNQUs2KuKYRWZ/O7Tqm2ehB8EJoyZnxkCu78r3Q5Ww2KZysnDl5IxU4NqyBFvtEpEtf8Q2cUfWaljx6flF4yCbr+DJeoEPskWo4pEzryysKDBZqhRq7VTgiw/jpLkn2O1rYbPBmuWADskPb6itgY/ucAHFYfDkcSBE+znf7IEkuWqGUkRN2y070FanA0MYyCBNzoFD9g8Qhx6Qc/Ahk65nhoNBC2ygddkZH6mXyNx5b2guSZHfNu4z9G/adpDAa7c02LlIaQh7xsSXH2ivBvUXAA4DtNl4wgl4dkSIiC3J9f8WUvcqC4Dwi+okKd56ScNrzZjUPy2w8otLFOBjG5VItAkfSQZ1+3OYwbU2cxVlHYwCAH7sqAkrFOfHZfcJtC+oJW8oV6213OIwxMK4NUmqzA6cvpChjCMMSmCWe3jaCkPxPe94zJG5Y7Uzk1dmRWGQfqH2z8eB+l5zCFb5/PTEKJOmxfMBVChxQf14b+qlF5WG9JmCOZrIB"
     },
     {
       "code": "7f3kq9m2xv8hd4tn6wcb1rjs5p",
-      "plaintext": "{\"now\":[\"Angebot schreiben\",\"Rechnung prüfen\"],\"backlog\":[\"Steuer vorbereiten\",\"Fahrrad 🚲 reparieren\"],\"later\":[\"Japanisch lernen\"],\"doneText\":null,\"history\":[{\"t\":\"Mails beantworten\",\"at\":1765350000000,\"ms\":1500000},{\"t\":\"Einkaufen\",\"at\":1765263600000}],\"colors\":{\"Angebot schreiben\":\"red\",\"Japanisch lernen\":\"blue\"},\"spent\":{\"Angebot schreiben\":900000},\"notes\":{\"Angebot schreiben\":\"- Preise aus 2026\\n- an Frau Müller\"},\"timer\":{\"mode\":\"focus\",\"running\":true,\"endsAt\":1765353600000,\"left\":null,\"task\":\"Angebot schreiben\",\"at\":1765352100000},\"focusMin\":25,\"breakMin\":5}",
-      "data": "J+JglqZJH/DwW/nNR0HVXqy5o9CUOR0hy3dd2uS76mNgPeSVbLUW+j7WaotO+HrVX+gNCKmISjkGZmC/5916qnewy71xR8Rl0Jki0dnxX5KM/8PiAzfk02qlGz9irKtwVmsjV2/ey5dKwWl1/r/PZ0Ka8utNLPHkYZVTp0TppnGpNiUlxpc2kX85uksnPLTBJ+DeQngmvCz5KD0tSLWTiwcQvqb71dasVnu9LHQfkv4cXWrTDKe6TXe/qR3KVbf81jfOb6XFUUbIZNSQgy8r+8kYU25G8zR7CSF6eOpS8BIbPLf/XnOXWJwWTpJE8Pri6xNktvl0qwyxCAs8bj57l62+fjWPEFlb+x4voXdXgg4+YmrEXEaOJIf0Z6cPKcHMblmRfZgWI5R5/2PhLoy8qqbegrk7+Tn9cHrb/n7Y/79fiUMK1+azLyrNWZKlHHR1O1f+HJExqrx9yQngTe6hXzGocBcEjKX6e656EzDhqKoLzOiR7jjMO0YVJJaPkbpCdi63dT4wY0vPz7GMAa5FBn+W8ovcWCSHVXJkCMZNU1bswrtueHZBT3VAiW2JB+DkBosP8zl/LrWH6u9ALmzROsA6z6u+omAjkpBYAnqtlq2z5pzIExH7JjcAakuE5s5z0EPXcP8zoP3ZIwxwKLlX33GOUS/C1zi4hhEqMOY+XEUXUBapIXOI9ob/1k1w77sZAnI4ahCyt10B3/f3XvoBru+heocg2ylSsPiXVJlKFh7YtjYWcngV13OLzuC9LT8aLRowwZmrZz6cFh8j7gEgq+yPylv/3vnMgljPWA=="
+      "plaintext": "{\"now\":[\"Write proposal\",\"Check invoice\"],\"backlog\":[\"Prepare taxes\",\"Fix bike 🚲\"],\"later\":[\"Learn Japanese\"],\"doneText\":null,\"history\":[{\"t\":\"Answer emails\",\"at\":1765350000000,\"ms\":1500000},{\"t\":\"Groceries\",\"at\":1765263600000}],\"colors\":{\"Write proposal\":\"red\",\"Learn Japanese\":\"blue\"},\"spent\":{\"Write proposal\":900000},\"notes\":{\"Write proposal\":\"- prices from 2026\\n- send to Ms Müller\"},\"timer\":{\"mode\":\"focus\",\"running\":true,\"endsAt\":1765353600000,\"left\":null,\"task\":\"Write proposal\",\"at\":1765352100000},\"focusMin\":25,\"breakMin\":5}",
+      "data": "LJwqbXZkyQbE8BQPBEKVP5fmGKz+OM7pYffeThrbE7kujeLCWhv78moMXetZ/GHig0o2KqiRXoYpswdB6PYoJQzwsEUVHbv3Q/TXXxGe5RoPRzkf5/+s8/d+WAkr/A2E3WQNMoF+I88hIL+YdXyKkb200HU9LCBtbcIuPy3PEivaePMHRNDFGYY6LIkGK2N4UMmFgk4TxE8WvDYBPxoV3HyGv+M+s8O8gIwGiMrheTdKj+NL8SpVGGtoz08gIKI3xB4eXN0dr0c0uwf7TfhpvbPKX22Qmmf7i1OByXtuD3EpzvlWjZ0kTbBB8LXG3clX/59330zTmNjUiKFI+DvC7vSvG+IBSkSO3Ku5z4MsB0wZslnLhaTsxu306qGAANVX7Lrm/5V0AuVZ6a+fkror9VtRbFfeBrmmZ6WW7rtIGt6DVcFww8KCI3tj8Cf7FtPT8GK/LlkVOHInBh+fZNkpQF4WybAjS4/2Q16PbNyYZb5Ipbx9Xxhfch8Zvs9Gh88TNcU4I2BBOPozQwiMSU4jE85AdIUXOmKiOlILKUj+nszEs2iSOBFfRXagy5a+8zN7Dwna1vvQBrH3eHc6+WyyMM9OhYTGm2al0qRelyCnInrw/F2xmLqryfe+Lu02NZhumVj0Ft/NEgjvOILf2c7XPV+oAv+dgHvNIUwmCbYIUJTvgUVLfBHZvOObrJqBIottz30ScOJcndNUKChK2LWs8/Yguwio3AdKL4uFOck0UOECK6gv8Ehr"
     }
   ],
   "merge": [
     {
-      "name": "Eigene neue Aufgabe kommt in ihren Abschnitt dazu, mit Farbe, Zeit und Notiz",
+      "name": "A new local task is added to its section, with colour, time and note",
       "remote": {
         "now": [],
         "backlog": [
@@ -88,7 +88,7 @@
           "B": 60000
         },
         "notes": {
-          "B": "Notiz zu B"
+          "B": "note for B"
         },
         "timer": {
           "mode": "focus",
@@ -117,7 +117,7 @@
           "B": 60000
         },
         "notes": {
-          "B": "Notiz zu B"
+          "B": "note for B"
         },
         "timer": {
           "mode": "focus",
@@ -132,7 +132,7 @@
       }
     },
     {
-      "name": "Auf dem Server erledigte Aufgabe kommt nicht zurück",
+      "name": "A task completed on the server does not come back",
       "remote": {
         "now": [],
         "backlog": [],
@@ -207,7 +207,7 @@
       }
     },
     {
-      "name": "Jetzt ist voll (MAX_NOW = 3) → eigene Jetzt-Aufgabe landet in Als Nächstes",
+      "name": "Now is full (MAX_NOW = 3) → the local Now task goes to Next",
       "remote": {
         "now": [
           "A",
@@ -285,7 +285,7 @@
       }
     },
     {
-      "name": "Erledigt-Listen werden vereinigt, doppelte (t|at) entfallen, neueste zuerst",
+      "name": "Done lists are merged, duplicates (t|at) dropped, newest first",
       "remote": {
         "now": [],
         "backlog": [],
@@ -381,7 +381,7 @@
       }
     },
     {
-      "name": "Neuerer Timer auf diesem Gerät gewinnt, samt Fokus- und Pausenlänge",
+      "name": "A newer local timer wins, including focus and break length",
       "remote": {
         "now": [],
         "backlog": [],
@@ -444,7 +444,7 @@
       }
     },
     {
-      "name": "Älterer Timer auf diesem Gerät verliert",
+      "name": "An older local timer loses",
       "remote": {
         "now": [],
         "backlog": [],
@@ -507,7 +507,7 @@
       }
     },
     {
-      "name": "Lokal gelöschte Aufgabe, die der Server noch hat, bleibt (Server gewinnt)",
+      "name": "A task deleted locally that the server still has stays (server wins)",
       "remote": {
         "now": [],
         "backlog": [

@@ -1,34 +1,34 @@
-# Mono – Dokumentation
+# Mono – documentation
 
-Mono ist eine minimale Aufgaben-App: eine Aufgabe groß in der Mitte, Fokus-Timer, Board mit Jetzt · Als Nächstes · Irgendwann.
-Kostenlos, ohne Konto, offline. [App öffnen](https://moritz249.github.io/startpage/) · [Info & Downloads](https://moritz249.github.io/startpage/info/)
+Mono is a minimal to-do app: one task large in the middle, a focus timer, and a board with Now · Next · Someday.
+Free, no account, offline. [Open the app](https://moritz249.github.io/startpage/) · [Info & downloads](https://moritz249.github.io/startpage/info/)
 
-## Seiten
+## Pages
 
-| Seite | Worum es geht |
+| Page | What it covers |
 |---|---|
-| [Architecture](architecture.md) (Englisch) | Bausteine, wie sie zusammenhängen, Ordner im Repo, Grundsätze |
-| [Web-App](web-app.md) | `deploy/index.html` von innen: Abschnitte, gespeicherte Daten, Sprachen, Updates |
-| [Gestaltung](gestaltung.md) | Regeln für Oberfläche und Texte, Themes, Barrierefreiheit |
-| [Apps und Fokus-Sperre](apps.md) | Android, Windows, Chrome-Erweiterung und die Schnittstelle `MonoAndroid` |
-| [Entwickeln und veröffentlichen](entwickeln.md) | Lokal starten, testen, Version hochzählen, Apps bauen, ausliefern |
-| [Sync-Format](sync-format.md) | Verschlüsselung, Server-API, Inhalt und Zusammenführen, mit [Testdaten](sync-testdata.json) |
-| [Native App (Entwurf)](native-app.md) (Englisch) | Geplante iPhone-App: Stack, Anforderungen, Klassendiagramme, Abläufe |
+| [Architecture](architecture.md) | Building blocks, how they connect, repository layout, principles |
+| [Web app](web-app.md) | `deploy/index.html` from the inside: sections, stored data, languages, updates |
+| [Design](design.md) | Rules for UI and copy, themes, accessibility |
+| [Apps and focus lock](apps.md) | Android, Windows, the browser extension and the `MonoAndroid` bridge |
+| [Development and release](development.md) | Run locally, test, bump versions, build the apps, ship |
+| [Sync format](sync-format.md) | Encryption, server API, payload and merge rules, with [test vectors](sync-testdata.json) |
+| [Native app (draft)](native-app.md) | Planned iPhone app: stack, requirements, class diagrams, flows |
 
-## Weitere Texte im Repo
+## Other documents in the repository
 
-| Datei | Inhalt |
+| File | Contents |
 |---|---|
-| [README.md](../README.md) | Kurzvorstellung, Technik, Downloads (Englisch) |
-| [THEMES.md](../THEMES.md) | Alle Themes mit Farbwerten und Schriften |
-| [PROMPT.md](../PROMPT.md) | Änderungsprotokoll (neueste Stände oben) und kompletter Code zum Weitermachen; ältere Angaben gelten nur, wo kein neuerer Stand etwas anderes sagt |
-| [android/EINRICHTEN.md](../android/EINRICHTEN.md) | Android-App installieren und als Geräteinhaber einrichten |
-| [windows/EINRICHTEN.md](../windows/EINRICHTEN.md) | Windows-App und Helfer einrichten |
-| [chrome/EINRICHTEN.md](../chrome/EINRICHTEN.md) | Mono als neuer Tab und kleines Fenster in Chrome und Edge |
-| [sync-worker/README.md](../sync-worker/README.md) | Sync-Server einrichten und hochladen |
+| [README.md](../README.md) | Overview, technical highlights, downloads |
+| [THEMES.md](../THEMES.md) | All themes with colour values and fonts |
+| [PROMPT.md](../PROMPT.md) | Change log (newest first, in German) plus a full copy of the code, used to hand work over between sessions; older entries apply only where no newer entry says otherwise |
+| [android/SETUP.md](../android/SETUP.md) | Install the Android app and set it up as device owner |
+| [windows/SETUP.md](../windows/SETUP.md) | Set up the Windows app and its helper |
+| [chrome/SETUP.md](../chrome/SETUP.md) | Mono as new tab and popup in Chrome and Edge |
+| [sync-worker/README.md](../sync-worker/README.md) | Set up and deploy the sync server |
 
-## Wo finde ich …
+## Where do I find …
 
-- **wie eine Funktion genau arbeitet:** im Code, `deploy/index.html`; die Abschnitte sind mit `/* ---------- Name ---------- */` überschrieben, siehe [Web-App](web-app.md#abschnitte-im-skript).
-- **warum etwas so ist:** in [PROMPT.md](../PROMPT.md) beim jeweiligen Stand.
-- **was gerade offen ist:** [PROMPT.md](../PROMPT.md) (Web-App) und [native-app.md](native-app.md#8-open-questions) (native App).
+- **how a feature works in detail:** in the code, `deploy/index.html`; sections are headed `/* ---------- Name ---------- */`, see [Web app](web-app.md#sections-of-the-script).
+- **why something is the way it is:** in [PROMPT.md](../PROMPT.md), at the corresponding entry.
+- **what is still open:** [PROMPT.md](../PROMPT.md) (web app) and [native-app.md](native-app.md#8-open-questions) (native app).

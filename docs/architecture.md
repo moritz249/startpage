@@ -1,6 +1,6 @@
 # Architecture
 
-[← Documentation](README.md) (German) · [Project README](../README.md)
+[← Documentation](README.md) · [Project README](../README.md)
 
 ## Building blocks
 
@@ -29,11 +29,11 @@ flowchart LR
 - **Web app:** This is Mono. Everything you see and use lives in a single HTML file. Data is kept in `localStorage`.
 - **Info page:** Introduction and downloads, a separate HTML file under `/info/`.
 - **Android and Windows apps:** Shells that load the web app from GitHub Pages and display it. They add a focus lock
-  (whole device or distracting sites). The web app talks to them through `window.MonoAndroid`, see [Apps](apps.md) (German).
-- **Chrome extension:** Redirects every new tab to the web app, and clicking its icon opens the web app in a small popup
-  (embedded via `iframe`). Its only permission is host access to `moritz249.github.io`, so the popup shares storage with a
+  (whole device or distracting sites). The web app talks to them through `window.MonoAndroid`, see [Apps](apps.md).
+- **Chrome extension:** Redirects every new tab to the web app, and clicking its icon opens the web app's compact view
+  (`?mini`: task, timer, new task) in a small popup, embedded via `iframe`. Its only permission is host access to `moritz249.github.io`, so the popup shares storage with a
   normal tab instead of getting an empty one of its own.
-- **Sync worker:** Stores only encrypted blobs, see [Sync format](sync-format.md) (German).
+- **Sync worker:** Stores only encrypted blobs, see [Sync format](sync-format.md).
 - **iPhone:** So far the web app as a PWA (“Add to Home Screen”). A native app is planned, see [native-app.md](native-app.md).
 
 ## Repository layout

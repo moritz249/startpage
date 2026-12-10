@@ -1,9 +1,9 @@
 # Mono native: stack, requirements, design
 
-[← Documentation](README.md) (German) · [Project README](../README.md)
+[← Documentation](README.md) · [Project README](../README.md)
 
 As of 10 Dec 2026 · Status: design draft, implementation not started.
-The sync format is specified in [sync-format.md](sync-format.md) (German), with test vectors in [sync-testdata.json](sync-testdata.json).
+The sync format is specified in [sync-format.md](sync-format.md), with test vectors in [sync-testdata.json](sync-testdata.json).
 
 **Goal:** a native iPhone app first, then Android, maybe desktop later. The existing web app keeps running and syncs with
 the native apps through the existing Cloudflare Worker, so the native core must reproduce the sync format exactly.

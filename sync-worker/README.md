@@ -1,19 +1,19 @@
-# Mono-Sync einrichten (einmalig, ca. 10 Minuten)
+# Setting up Mono sync (one-time, about 10 minutes)
 
-**Eingerichtet am 07.12.2026:** https://mono-sync.info249.workers.dev (KV-Namespace MONO, Cloudflare-Konto des Besitzers). Änderungen am Worker: im Ordner `sync-worker` `npx.cmd wrangler deploy` (unter PowerShell `npx.cmd` statt `npx`, weil Skripte gesperrt sind).
+**Set up on 7 Dec 2026:** https://mono-sync.info249.workers.dev (KV namespace MONO, the owner's Cloudflare account). To change the worker: in the `sync-worker` folder run `npx.cmd wrangler deploy` (in PowerShell use `npx.cmd` instead of `npx`, because scripts are blocked).
 
-Der Sync-Server ist ein Cloudflare Worker mit KV-Speicher. Der kostenlose Tarif reicht für dich und ein paar Freunde locker
-(KV: 100 000 Lesezugriffe und 1 000 Schreibzugriffe pro Tag).
+The sync server is a Cloudflare Worker with KV storage. The free plan is plenty for you and a few friends
+(KV: 100,000 reads and 1,000 writes per day).
 
-Der Server speichert nur verschlüsselte Datenblöcke. Den Sync-Code und die Aufgaben sieht er nie.
+The server only stores encrypted blobs. It never sees the sync code or the tasks.
 
-## 1. Cloudflare-Konto
+## 1. Cloudflare account
 
-Kostenlos anlegen auf https://dash.cloudflare.com/sign-up (das musst du selbst machen).
+Create one for free at https://dash.cloudflare.com/sign-up (you have to do this yourself).
 
-## 2. Anmelden und Speicher anlegen
+## 2. Sign in and create the storage
 
-Im Ordner `sync-worker`:
+In the `sync-worker` folder:
 
 ```powershell
 npx wrangler login
@@ -23,38 +23,39 @@ npx wrangler login
 npx wrangler kv namespace create MONO
 ```
 
-Die ausgegebene `id` in `wrangler.toml` bei `HIER_DIE_KV_ID_EINTRAGEN` eintragen.
+Put the printed `id` into `wrangler.toml` in place of `HIER_DIE_KV_ID_EINTRAGEN`.
 
-## 3. Hochladen
+## 3. Deploy
 
 ```powershell
 npx wrangler deploy
 ```
 
-Am Ende steht die Adresse, z. B. `https://mono-sync.DEINNAME.workers.dev`.
+At the end it prints the address, e.g. `https://mono-sync.YOURNAME.workers.dev`.
 
-## 4. Adresse in die App eintragen
+## 4. Put the address into the app
 
-In `deploy/index.html` die Zeile `const SYNC_URL = '';` auf diese Adresse setzen, VERSION in `deploy/sw.js` hochzählen, pushen.
-Solange `SYNC_URL` leer ist, zeigt die App den Bereich „Sync“ gar nicht an.
+In `deploy/index.html`, set the default in the `const SYNC_URL = …` line to this address, bump `VERSION` in `deploy/sw.js`, push.
+As long as `SYNC_URL` is empty, the app doesn't show the “Sync” section at all.
 
-## Wie es funktioniert
+## How it works
 
-- Die App erzeugt einen zufälligen Code (26 Zeichen Base32, etwa 130 Bit). Daraus leitet sie zwei Dinge ab:
-  - die **ID** für den Server: SHA-256 von `mono-id:<code>`, als Hex
-  - den **Schlüssel**: SHA-256 von `mono-key:<code>`, damit verschlüsselt sie per AES-GCM im Browser
-    (pro Speichern ein neuer IV mit 12 Byte; zum Server geht `base64(IV + Geheimtext)`)
-- Der Link im QR-Code hat den Code hinter `#sync=`. Dieser Teil wird vom Browser nie an einen Server geschickt.
-- Synchronisiert werden die Aufgaben (Jetzt, Als Nächstes, Irgendwann, Erledigt-Liste, Farben, Fokuszeit, Notizen)
-  und der Timer samt Fokus- und Pausenlänge (die jüngste Änderung gewinnt). Eigene Themes nur, wenn man das einschaltet.
-  Theme-Auswahl, Größe, Schrift und die übrigen Einstellungen bleiben pro Gerät.
-- Konflikte: Jeder Stand hat eine Nummer (`rev`). Hat ein anderes Gerät inzwischen gespeichert (der Server antwortet
-  dann mit 409), holt die App erst dessen Stand, fügt eigene neue Aufgaben, die dort fehlen, in ihrem Abschnitt hinzu,
-  vereinigt die Erledigt-Listen und speichert erneut.
-- Maßgeblich ist der Code in `deploy/index.html` (Abschnitt Sync, `syncPayload` und `mergeSync`).
+- The app generates a random code (26 Base32 characters, about 130 bits). From it, it derives two things:
+  - the **ID** for the server: SHA-256 of `mono-id:<code>`, as hex
+  - the **key**: SHA-256 of `mono-key:<code>`, which it uses to encrypt with AES-GCM in the browser
+    (a new 12-byte IV on every save; the server receives `base64(IV + ciphertext)`)
+- The QR code link carries the code after `#sync=`. The browser never sends this part to a server.
+- Synced are the tasks (Now, Next, Someday, Done list, colours, focus time, notes)
+  and the timer including focus and break length (the most recent change wins). Custom themes only if turned on.
+  Theme choice, size, font and the remaining settings stay per device.
+- Conflicts: every state has a number (`rev`). If another device has saved in the meantime (the server then answers
+  with 409), the app first fetches that state, adds its own new tasks that are missing there to their section,
+  merges the Done lists and saves again.
+- The code in `deploy/index.html` is authoritative (sync section, `syncPayload` and `mergeSync`). Full specification:
+  [docs/sync-format.md](../docs/sync-format.md).
 
-## Testen ohne Code-Änderung
+## Testing without changing code
 
-In der Browser-Konsole der App: `localStorage.setItem('startpage-sync-url', 'https://mono-sync.DEINNAME.workers.dev')`
-und neu laden. Dann erscheint der Bereich „Sync“ auch ohne eingetragene `SYNC_URL`. Wieder weg mit
+In the app's browser console: `localStorage.setItem('startpage-sync-url', 'https://mono-sync.YOURNAME.workers.dev')`
+and reload. The “Sync” section then appears even without `SYNC_URL` set. Remove it again with
 `localStorage.removeItem('startpage-sync-url')`.

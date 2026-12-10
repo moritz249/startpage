@@ -1,76 +1,78 @@
-# Apps und Fokus-Sperre
+# Apps and focus lock
 
-[← Übersicht](README.md)
+[← Documentation](README.md)
 
-Die Apps laden die Web-App von `https://moritz249.github.io/startpage/` und zeigen sie an. Ein Update der Web-App kommt also
-ohne neue App bei allen an. Die Apps ergänzen nur die **Sperre im Fokus** (Optionen → Timer):
+The apps load the web app from `https://moritz249.github.io/startpage/` and display it, so a web app update reaches everyone
+without a new app release. The apps only add the **lock during focus** (Settings → Timer):
 
-| Auswahl | Wirkung | Android | Windows |
+| Option | Effect | Android | Windows |
 |---|---|---|---|
-| Aus | – | ✓ | ✓ |
-| Ablenkende Seiten | Gewählte Seiten sind bis zum Ende der Fokuszeit gesperrt, in allen Browsern und Apps | lokales VPN (`BlockVpn`) | `hosts`-Datei über den Helfer |
-| Ganzes Gerät | Nur noch Aufgabe, Balken und Minuten bis zum Ende; gilt für einen Durchgang | Lock Task als Geräteinhaber | Vollbild, Tasten gesperrt, Firewall-Regel |
+| Off | – | ✓ | ✓ |
+| Distracting sites | Selected sites are blocked until the end of the focus time, in every browser and app | local VPN (`BlockVpn`) | `hosts` file via the helper |
+| Whole device | Only the task, progress bar and minutes until the end; applies to one round | Lock Task as device owner | full screen, keys blocked, firewall rule |
 
-Einrichtung und was trotzdem geht: [android/EINRICHTEN.md](../android/EINRICHTEN.md), [windows/EINRICHTEN.md](../windows/EINRICHTEN.md).
+Setup and what still works: [android/SETUP.md](../android/SETUP.md), [windows/SETUP.md](../windows/SETUP.md).
 
-## Schnittstelle `window.MonoAndroid`
+## The `window.MonoAndroid` bridge
 
-Die Web-App fragt immer erst, ob es die Methode gibt (`MonoAndroid?.block`). Im Browser gibt es `MonoAndroid` nicht, dann ist der
-Abschnitt „Sperre im Fokus“ ausgeblendet.
+The web app always checks whether a method exists first (`MonoAndroid?.block`). In a browser there is no `MonoAndroid`, so the
+“Lock during focus” section is hidden.
 
-| Methode | Zweck | Android | Windows |
+| Method | Purpose | Android | Windows |
 |---|---|---|---|
-| `lock(endsAt)` | Ganzes Gerät sperren bis `endsAt` (ms) | ✓ | ✓ |
-| `block(endsAt)` | Alle ablenkenden Seiten sperren | ✓ | ✓ |
-| `blockSites(endsAt, liste)` | Nur diese Seiten: Kürzel und eigene Namen, mit Komma getrennt | ✓ | ✓ |
-| `siteApi()` | Stand der Schnittstelle; ab `2` gehen eigene Seiten | 2 | 2 |
-| `lockedUntil()` | Ende einer laufenden Sperre oder 0 | ✓ | ✓ |
-| `bar(farbe)` | Farbe der Statusleiste | ✓ | tut nichts |
-| `isOwner()`, `releaseOwner()` | Geräteinhaber prüfen und aufheben | ✓ | immer `false` |
-| `pc` | `true` in der Windows-App | – | ✓ |
+| `lock(endsAt)` | Lock the whole device until `endsAt` (ms) | ✓ | ✓ |
+| `block(endsAt)` | Block all distracting sites | ✓ | ✓ |
+| `blockSites(endsAt, list)` | Only these sites: short codes and custom domains, comma-separated | ✓ | ✓ |
+| `siteApi()` | Bridge version; from `2` on, custom sites work | 2 | 2 |
+| `lockedUntil()` | End of a running lock, or 0 | ✓ | ✓ |
+| `bar(colour)` | Status bar colour | ✓ | no-op |
+| `isOwner()`, `releaseOwner()` | Check and remove device owner | ✓ | always `false` |
+| `pc` | `true` in the Windows app | – | ✓ |
 
-Rückrufe der Apps an die Web-App:
+Callbacks from the apps into the web app:
 
-| Funktion | Wann |
+| Function | When |
 |---|---|
-| `monoBlockOk(ende)` | Seiten-Sperre läuft → Hinweis „Ablenkende Seiten gesperrt bis …“ |
-| `monoBlockFailed()` | Seiten-Sperre ging nicht (z. B. keine Erlaubnis) |
-| `monoLockChanged()` | Gerätesperre hat begonnen oder geendet → Timer neu zeichnen |
+| `monoBlockOk(end)` | Site block is running → toast “Distracting sites blocked until …” |
+| `monoBlockFailed()` | Site block failed (e.g. no permission) |
+| `monoLockChanged()` | Device lock started or ended → redraw the timer |
 
-**Seiten-Kürzel:** `yt twitch kick netflix prime disney insta fb threads tiktok x reddit snap pin 9gag`. Die Liste steht dreimal und
-muss gleich bleiben: `SITES` in `deploy/index.html`, `GROUPS` in `android/…/BlockVpn.java`, `Groups` in `windows/MonoLock.cs`.
-Dort stehen je Kürzel die echten Domains.
+**Site short codes:** `yt twitch kick netflix prime disney insta fb threads tiktok x reddit snap pin 9gag`. The list exists three
+times and must stay in sync: `SITES` in `deploy/index.html`, `GROUPS` in `android/…/BlockVpn.java`, `Groups` in `windows/MonoLock.cs`.
+The latter two map each code to the actual domains.
 
-**Neue Methoden** immer so einführen, dass ältere Apps weiterlaufen: in der Web-App auf die Methode prüfen oder `siteApi()`
-hochzählen, nie eine bestehende Methode anders deuten.
+**New methods** must be introduced so that older apps keep working: check for the method in the web app or bump `siteApi()`,
+never change the meaning of an existing method.
 
 ## Android
 
-- `android/`: Java, ohne Gradle; `build.sh` baut `android/build/Mono.apk` (braucht Android SDK und Java).
-- `MainActivity` (WebView und Schnittstelle), `BlockVpn` (Seiten-Sperre), `AdminReceiver` (Geräteinhaber), `EndReceiver` (Ende der Sperre).
-- Version in `AndroidManifest.xml` (`versionCode`, `versionName`) bei jedem Build hochzählen.
+- `android/`: Java, no Gradle; `build.sh` builds `android/build/Mono.apk` (needs the Android SDK and Java).
+- `MainActivity` (WebView and bridge), `BlockVpn` (site block), `AdminReceiver` (device owner), `EndReceiver` (end of the lock).
+- Bump the version in `AndroidManifest.xml` (`versionCode`, `versionName`) with every build.
 
 ## Windows
 
-- `windows/MonoLock.cs`: eine C#-Datei, WinForms mit WebView2. `build.sh` baut `windows/build/Mono/` (braucht nur Windows und Node).
-- Die Schnittstelle ist ein kleines Skript (`Shim`), das `MonoAndroid` nachbildet und per `postMessage` an die App meldet.
-- Für die Seiten-Sperre schreibt ein **Helfer** mit Systemrechten die `hosts`-Datei. Er läuft als geplante Aufgabe unter SYSTEM,
-  weil das normale Konto kein Administrator ist; einmal erlauben per UAC. Der Helfer nimmt nur Namen aus `Groups` und geprüfte
-  eigene Namen, er kann nichts Fremdes eintragen. Neue Helfer-Version → einmal neue UAC-Abfrage.
+- `windows/MonoLock.cs`: a single C# file, WinForms with WebView2. `build.sh` builds `windows/build/Mono/` (needs only Windows and Node).
+- The bridge is a small script (`Shim`) that mimics `MonoAndroid` and reports to the app via `postMessage`.
+- For the site block, a **helper** with system rights writes the `hosts` file. It runs as a scheduled task under SYSTEM, because
+  the normal account is not an administrator; it is allowed once via UAC. The helper only accepts domains from `Groups` and validated
+  custom domains, so it cannot be made to write anything else. A new helper version → one new UAC prompt.
 
-## Chrome und Edge: neuer Tab und kleines Fenster
+## Chrome and Edge: new tab and popup
 
-`chrome/Mono/` ist eine Erweiterung (Manifest V3) mit zwei Teilen:
+`chrome/Mono/` is an extension (Manifest V3) with two parts:
 
-- **Neuer Tab:** `newtab.html` leitet auf die Web-App weiter (gleiche Adresse, gleiche Daten wie im normalen Tab).
-- **Kleines Fenster:** Klick aufs Symbol öffnet `popup.html`. Es bettet die Web-App per `iframe` ein (380 × 600 px, also die
-  schmale Ansicht mit Tabs unten); `popup.js` setzt den Fokus hinein, damit Tippen sofort geht.
+- **New tab:** `newtab.html` redirects to the web app (same address, same data as in a normal tab).
+- **Popup:** clicking the icon opens `popup.html`. It embeds the web app's compact view (`?mini`: current task, timer with pause
+  and done, a field for new tasks) in an `iframe`, 320 px wide. `popup.js` focuses it so typing works right away, resizes the popup
+  to the height Mono reports via `postMessage` (`{ monoH }`), and on ↗ (`'mono-open'`) brings an open Mono tab to the front or
+  opens one, for the board, notes and settings.
 
-Einzige Berechtigung ist `host_permissions` für `https://moritz249.github.io/*`. Ohne sie gäbe Chrome dem eingebetteten Mono einen
-eigenen, leeren Speicher statt der Daten aus dem normalen Tab. Andere Seiten sieht die Erweiterung nicht.
+The only permission is `host_permissions` for `https://moritz249.github.io/*`. Without it, Chrome would give the embedded Mono its own,
+empty storage instead of the data from the normal tab, and the popup couldn't find the Mono tab. The extension cannot see any other site.
 
-Das Fenster schließt sich beim Klick daneben; der Timer läuft weiter, weil er aus Zeitpunkten rechnet. Den Ton am Ende gibt es
-nur, wenn Mono irgendwo in einem Tab offen ist.
+The popup closes when you click outside it; the timer keeps running because it is derived from timestamps. The end-of-phase sound
+only plays if Mono is open in a tab somewhere.
 
-Nicht im Web Store; Einrichtung über den Entwicklermodus, siehe [chrome/EINRICHTEN.md](../chrome/EINRICHTEN.md).
-Neue Version: `version` in `chrome/Mono/manifest.json` hochzählen.
+Not in the Web Store; installed via developer mode, see [chrome/SETUP.md](../chrome/SETUP.md).
+New version: bump `version` in `chrome/Mono/manifest.json`.

@@ -1,77 +1,86 @@
-# Web-App
+# Web app
 
-[← Übersicht](README.md)
+[← Documentation](README.md)
 
-Die ganze App ist `deploy/index.html`: zuerst CSS, dann das HTML aller Ansichten und Fenster, am Ende ein `<script>`.
-Es gibt keine Module und keine Bibliotheken; auch der QR-Code-Encoder ist selbst geschrieben.
+The whole app is `deploy/index.html`: first the CSS, then the HTML for every view and dialog, and a `<script>` at the end.
+There are no modules and no libraries; even the QR code encoder is hand-written. Code comments are in German.
 
-## Abschnitte im Skript
+## Sections of the script
 
-Die Abschnitte sind mit `/* ---------- Name ---------- */` überschrieben; danach suchen ist schneller als nach Zeilennummern.
+Sections are headed `/* ---------- Name ---------- */` (names in German); searching for them is faster than going by line numbers.
 
-| Abschnitt | Inhalt |
+| Section (as in the code) | Contents |
 |---|---|
-| Laden und `state` | `load()`, Standardwerte, Umzug alter Daten (`state.v`), `save()` |
-| Sprache | `I18N.de` / `I18N.en`, `tr()`, Übersetzen der `data-t…`-Attribute |
-| Sekundentakt | Tageswechsel und Timer-Anzeige |
-| Themes, Eigene Themes, Schrift | Theme-Tabelle `THEMES`, Akzentfarben, Hell/Dunkel, eigene Themes speichern und teilen |
-| Rendern | `render()` baut die Startansicht aus `state`; `updateStep()` markiert den nächsten Schritt |
-| Notiz | Textfeld unter der aktuellen Aufgabe |
-| Erledigt → innehalten | 5 Sekunden Pause nach dem Abhaken, dann rückt die nächste Aufgabe nach |
-| Rückgängig | Stand vor Löschen und Erledigen merken, Hinweis mit „Rückgängig“ |
-| Erledigt-Liste, Vorschläge | Verlauf (höchstens 300) und Vorschläge beim Hinzufügen |
-| Pomodoro-Timer | Start, Anhalten, Überspringen, Zurücksetzen, Fokuszeit pro Aufgabe |
-| Benachrichtigung, Display wach halten | Meldung am Phasenende, Wake Lock während der Timer läuft |
-| Android-App | Sperr-Ansicht und Aufrufe an `MonoAndroid` (gilt auch für Windows) |
-| Board, Aktionsmenü, Ziehen | Drei Abschnitte, Menü (⋯ / Rechtsklick / Enter), Ziehen mit Maus und Touch, Tastatur |
-| Overlays, Einstellungen, Schmal | Fenster, Optionen mit Unterseiten, drei Tabs unten auf dem iPhone |
-| Auf anderem Gerät weitermachen | Aufgaben komprimiert im Link `#take=…`, ohne Server |
-| QR-Code | Encoder (Byte-Modus, Stufe M, Version 1–10) |
-| Sync | siehe [Sync-Format](sync-format.md) |
-| Updates | Service Worker anmelden, Hinweis „Neue Version verfügbar“ |
-| Start | erster Aufruf, Willkommen, Tour |
+| Loading and `state` | `load()`, defaults, migrating old data (`state.v`), `save()` |
+| Sprache | `I18N.de` / `I18N.en`, `tr()`, translating the `data-t…` attributes |
+| Sekundentakt | Day change and timer display |
+| Themes, Eigene Themes, Schrift | Theme table `THEMES`, accent colours, light/dark, saving and sharing custom themes |
+| Rendern | `render()` builds the home view from `state`; `updateStep()` marks the next step |
+| Notiz | Note field below the current task |
+| Erledigt → innehalten | 5-second pause after completing a task, then the next one moves up |
+| Rückgängig | Remember the state before deleting or completing, show a toast with “Undo” |
+| Erledigt-Liste, Vorschläge | History (at most 300) and suggestions while adding |
+| Pomodoro-Timer | Start, pause, skip, reset, focus time per task |
+| Benachrichtigung, Display wach halten | Notification at the end of a phase, wake lock while the timer runs |
+| Android-App | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
+| Board, Aktionsmenü, Ziehen | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
+| Overlays, Einstellungen, Schmal | Dialogs, settings with sub-pages, three tabs at the bottom on the iPhone |
+| Auf anderem Gerät weitermachen | Tasks compressed into a link `#take=…`, no server |
+| QR-Code | Encoder (byte mode, level M, versions 1–10) |
+| Sync | see [Sync format](sync-format.md) |
+| Updates | Register the service worker, “New version available” notice |
+| Start | First launch, welcome, tour |
 
-## Gespeicherte Daten
+## Stored data
 
-| Speicher | Schlüssel | Inhalt |
+| Storage | Key | Contents |
 |---|---|---|
-| `localStorage` | `startpage-v1` | der ganze `state` als JSON |
-| `localStorage` | `startpage-sync` | Sync-Sitzung `{ code, rev, last, at }` |
-| `localStorage` | `startpage-sync-url` | nur zum Testen: anderer Sync-Server |
-| `sessionStorage` | `mono-reset` | Stand vor „Alles zurücksetzen“, für Rückgängig |
+| `localStorage` | `startpage-v1` | the whole `state` as JSON |
+| `localStorage` | `startpage-sync` | sync session `{ code, rev, last, at }` |
+| `localStorage` | `startpage-sync-url` | testing only: a different sync server |
+| `sessionStorage` | `mono-reset` | state before “Reset everything”, for undo |
 
-Felder im `state` (Standardwerte stehen bei `let state = Object.assign(…)`):
+Fields in `state` (defaults are at `let state = Object.assign(…)`):
 
-| Gruppe | Felder | Per Sync? |
+| Group | Fields | Synced? |
 |---|---|---|
-| Aufgaben | `now`, `backlog`, `later`, `doneText`, `history`, `colors`, `spent`, `notes` | ja |
-| Timer | `timer`, `focusMin`, `breakMin` (ja); `timerOn`, `notify`, `awake` (nein) | teils |
-| Aussehen | `theme`, `looks`, `lookBase`, `variants`, `accents`, `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes` | nein |
-| Eigene Themes | `custom`, `customDel`, `syncThemes` | nur wenn `syncThemes` an |
-| Sperre (Apps) | `siteBlock`, `lockArm`, `blockOff`, `blockCustom` | nein |
-| Einführung | `tour`, `welcomed`, `boardTip`, `glowed`, `laterOpen` | nein |
-| Sonstiges | `lang`, `lastDay`, `v` | nein |
+| Tasks | `now`, `backlog`, `later`, `doneText`, `history`, `colors`, `spent`, `notes` | yes |
+| Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `awake` (no) | partly |
+| Appearance | `theme`, `looks`, `lookBase`, `variants`, `accents`, `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes` | no |
+| Custom themes | `custom`, `customDel`, `syncThemes` | only if `syncThemes` is on |
+| Lock (apps) | `siteBlock`, `lockArm`, `blockOff`, `blockCustom` | no |
+| Onboarding | `tour`, `welcomed`, `boardTip`, `glowed`, `laterOpen` | no |
+| Other | `lang`, `lastDay`, `v` | no |
 
-- **Aufgaben haben keine IDs.** Der Text ist der Schlüssel für Farbe, Zeit und Notiz; doppelte Texte werden beim Hinzufügen abgelehnt.
-  `save()` räumt Farben, Zeiten und Notizen auf, deren Aufgabe es nicht mehr gibt.
-- **Alte Daten:** `state.v` zählt Umbauten; beim Laden werden alte Felder umgezogen (z. B. `mode`, `wallpaper`, `font`,
-  `highlight`, `kioskColor`, `details`, `current`). Neue Umbauten dort anhängen, nie alte entfernen.
+- **Tasks have no IDs.** The text is the key for colour, time and note; duplicate texts are rejected when adding.
+  `save()` removes colours, times and notes whose task no longer exists.
+- **Old data:** `state.v` counts migrations; on load, old fields are moved over (e.g. `mode`, `wallpaper`, `font`,
+  `highlight`, `kioskColor`, `details`, `current`). Append new migrations there, never remove old ones.
 
-## Sprachen
+- **Several windows:** open Mono tabs and the extension popup pick up each other's changes via the `storage` event instead of
+  overwriting them on the next save.
 
-- Deutsch und Englisch, Start nach Sprache des Browsers, umschaltbar in den Optionen.
-- Texte im HTML tragen `data-t` (Inhalt), `data-t-aria`, `data-t-title`, `data-t-ph` (Platzhalter) oder `data-t-tip` (Text hinter dem i).
-- Im Skript: `tr('schlüssel', …)`. Fehlt ein englischer Text, wird der deutsche genommen.
-- Neue Texte immer in **beiden** Sprachen in `I18N` eintragen.
+## Compact view (`?mini`)
 
-## Offline und Updates
+With `?mini` in the address, Mono shows only the current task, the timer with pause and done, and a field for new tasks.
+The browser extension's popup uses this view; Mono reports its height to the popup via `postMessage`, and ↗ asks the popup to
+bring the full Mono tab to the front. See [Apps](apps.md#chrome-and-edge-new-tab-and-popup).
 
-- `deploy/sw.js` lädt zuerst aus dem Netz und nimmt ohne Netz die zuletzt geladene Fassung.
-- **Bei jeder Änderung an ausgelieferten Dateien `VERSION` in `sw.js` hochzählen.** Daran erkennt die App die neue Fassung und
-  zeigt „Neue Version verfügbar“.
-- Neue Dateien, die offline gehen sollen, in `ASSETS` in `sw.js` eintragen.
+## Languages
 
-## Info-Seite
+- German and English, starting with the browser language, switchable in the settings.
+- Texts in the HTML carry `data-t` (content), `data-t-aria`, `data-t-title`, `data-t-ph` (placeholder) or `data-t-tip` (text behind the info button).
+- In the script: `tr('key', …)`. If an English text is missing, the German one is used.
+- Always add new texts to `I18N` in **both** languages.
 
-`deploy/info/index.html` ist eine eigene Seite mit Vorstellung und Downloads. Sie zeigt die Versionen und Größen der Downloads;
-die müssen nach einem neuen Build von Hand angepasst werden (siehe [Entwickeln](entwickeln.md#apps-bauen-und-ausliefern)).
+## Offline and updates
+
+- `deploy/sw.js` loads from the network first and falls back to the last loaded version when offline.
+- **Bump `VERSION` in `sw.js` on every change to shipped files.** That is how the app detects a new version and shows
+  “New version available”.
+- New files that should work offline go into `ASSETS` in `sw.js`.
+
+## Info page
+
+`deploy/info/index.html` is a separate page with an introduction and downloads. It shows the versions and sizes of the downloads;
+these have to be updated by hand after a new build (see [Development](development.md#building-and-shipping-the-apps)).
