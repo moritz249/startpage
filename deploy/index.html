@@ -69,13 +69,13 @@
   #task { font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
   #task.empty { color: var(--muted); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(26px, 3.2vw, 38px); }
   /* Während die Fokuszeit läuft, treten Knöpfe und Zahnrad zurück (bei Hover/Tastatur wieder voll da) */
-  #actions, #settingsBtn, #helpBtn, #sizeBtn { transition: opacity .4s; }
+  #actions, #settingsBtn, #helpBtn, #sizeBtn, #zenBtn { transition: opacity .4s; }
   #actions > * { transition: opacity .4s; }
-  body.focusing :is(#settingsBtn, #helpBtn, #sizeBtn), body.focusing #actions > :not(.isStep) { opacity: .28; }
-  body.focusing :is(#settingsBtn, #helpBtn, #sizeBtn):is(:hover, :focus-visible), body.focusing #actions:is(:hover, :focus-within) > * { opacity: 1; }
+  body.focusing :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn), body.focusing #actions > :not(.isStep) { opacity: .28; }
+  body.focusing :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn):is(:hover, :focus-visible), body.focusing #actions:is(:hover, :focus-within) > * { opacity: 1; }
   /* Ruhige Ansicht: läuft der Fokus und passiert ein paar Sekunden nichts, bleiben nur Aufgabe und Fortschrittslinie */
-  html body.zen :is(#settingsBtn, #helpBtn, #sizeBtn, #sizePop, #tabbar, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
-  html body.zenBack :is(#settingsBtn, #helpBtn, #sizeBtn, #tabbar, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { transition: opacity .9s ease !important; }   /* langsam wieder einblenden */
+  html body.zen :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn, #sizePop, #tabbar, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
+  html body.zenBack :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn, #tabbar, #timerWrap, #actionsHome, #upNext, #taskLabel, #notes) { transition: opacity .9s ease !important; }   /* langsam wieder einblenden */
   body.zen { cursor: none; }
   /* Display leicht abdunkeln, solange die ruhige Ansicht steht */
   body::after { content: ''; position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
@@ -195,6 +195,12 @@
              font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 600; line-height: 1; }
   #sizeBtn .aS { font-size: 13px; } #sizeBtn .aL { font-size: 20px; }
   #sizeBtn:hover, #sizeBtn[aria-expanded=true] { color: var(--fg); background: var(--card); }
+  /* daneben: Ruhige Ansicht – nur noch die Aufgabe */
+  #zenBtn { position: fixed; z-index: 5; top: calc(14px + env(safe-area-inset-top)); right: calc(62px + env(safe-area-inset-right));
+            width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--muted); border-radius: var(--br); }
+  #zenBtn svg { width: 19px; height: 19px; }
+  #zenBtn:hover { color: var(--fg); background: var(--card); }
+  #zenBtn[hidden] { display: none; }
   #sizePop { position: fixed; z-index: 40; top: calc(64px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); width: min(320px, calc(100vw - 28px));
              display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: calc(var(--br) + 4px); background: var(--panel, var(--bg)); color: var(--fg);
              border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: panelIn .18s ease; }
@@ -411,15 +417,15 @@
   body[data-style=anks] .panel { background: var(--apanel); border-color: var(--apanelb); box-shadow: 0 24px 60px rgba(70,60,100,.22); }
   body[data-style=anks] .overlay { background: var(--ascrim); }
   /* Knöpfe als Tastenkappen */
-  body[data-style=anks] :is(.pill, .round, #done, #next, #settingsBtn, #helpBtn, #sizeBtn) {
+  body[data-style=anks] :is(.pill, .round, #done, #next, #settingsBtn, #helpBtn, #sizeBtn, #zenBtn) {
     background: var(--key); color: var(--keyfg); border: 0; box-shadow: var(--keyshadow); transition: transform .06s, box-shadow .06s;
   }
-  body[data-style=anks] :is(.pill, .round, #done, #next, #settingsBtn, #helpBtn, #sizeBtn):active {
+  body[data-style=anks] :is(.pill, .round, #done, #next, #settingsBtn, #helpBtn, #sizeBtn, #zenBtn):active {
     transform: translateY(2px); box-shadow: 0 1px 0 var(--ksh);
   }
   body[data-style=anks] :is(#add, #addGo) { background: var(--lime); color: #3b3550; }
   body[data-style=anks] #actions :is(#done, #boardBtn) { background: var(--key); color: var(--keyfg); border-color: transparent; }
-  body[data-style=anks] :is(#settingsBtn, #helpBtn, #sizeBtn) { background: none; box-shadow: none; color: var(--muted); }
+  body[data-style=anks] :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn) { background: none; box-shadow: none; color: var(--muted); }
   body[data-style=anks] #timer { background: var(--atimer); }
   body[data-style=anks] .tround:not(.ghost) { background: var(--lav); color: #3b3550; box-shadow: var(--keyshadow); }
   body[data-style=anks] .tround:not(.ghost):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ksh); }
@@ -721,7 +727,7 @@
     .rowi::before { display: none; }
     /* Apple HIG: mind. 44pt Tippfläche – unsichtbar vergrößert, damit nichts größer aussieht */
     :is(#setBack, .xbtn, #tStart, #tSkip, #tReset, #tTime, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteAdd, .bhr button):not(#noteX) { position: relative; }
-    :is(#noteX, #tStart, #tSkip, #tReset, #tTime, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteAdd, .bhr button, #sizeBtn)::after,
+    :is(#noteX, #tStart, #tSkip, #tReset, #tTime, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteAdd, .bhr button, #sizeBtn, #zenBtn)::after,
     :is(#setBack, .xbtn)::before { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
     .info::before { inset: min(-4px, calc((100% - 44px) / 2)); }
     .hlCustom input { inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); }
@@ -738,7 +744,7 @@
   @media (max-width: 760px) { .statSub { min-height: 0; } .group { overflow: visible; flex: none; } .board { align-content: start; grid-auto-rows: max-content; } .col { min-height: auto; flex: none; } }
   @media (max-width: 600px) { #setOv .phead { top: -20px; margin: -20px -16px 0; padding: 20px 16px 8px; } }
   /* iOS: etwas mehr Luft zu Notch, Home-Leiste und Rand */
-  .ios #sizeBtn { top: calc(22px + env(safe-area-inset-top)); }
+  .ios :is(#sizeBtn, #zenBtn) { top: calc(22px + env(safe-area-inset-top)); }
   .ios #sizePop { top: calc(72px + env(safe-area-inset-top)); }
   .ios :is(#helpBtn, #settingsBtn) { bottom: calc(22px + env(safe-area-inset-bottom)); }
   @media (max-width: 600px) {
@@ -1018,7 +1024,7 @@
     html body :is(#addOv, #noteOv).kbWait > .panel { opacity: 0; animation: none; margin-top: calc(8px + env(safe-area-inset-top)); }
     :is(#addOv, #noteOv).open:not(.kbWait) > .panel { animation: kbIn .24s cubic-bezier(.2, .8, .2, 1); }
     /* Falls iOS doch schiebt: ausgleichen, damit alles dahinter stehen bleibt */
-    body:has(:is(#addOv, #noteOv).open) :is(#stage, #upNext, #sizeBtn, #tabbar, #boardOv, #setOv) { transform: translateY(var(--vvTop, 0px)); }
+    body:has(:is(#addOv, #noteOv).open) :is(#stage, #upNext, #sizeBtn, #zenBtn, #tabbar, #boardOv, #setOv) { transform: translateY(var(--vvTop, 0px)); }
     #addOv .panel > .phead { order: -2; }
     /* Notiz am iPhone: eigenes Feld direkt über der Tastatur, die Notiz unter der Aufgabe ist nur Anzeige */
     #noteE { max-height: calc(var(--vvH, 100dvh) - 150px); }
@@ -1062,6 +1068,8 @@
 
   <!-- Größe der Aufgabe direkt auf der Startseite: Aa oben rechts (wie in Safari) -->
   <button type="button" id="sizeBtn" hidden aria-haspopup="true" aria-expanded="false" aria-controls="sizePop" data-t-title="sizeTitle" data-t-aria="sizeTitle"><span class="aS" aria-hidden="true">A</span><span class="aL" aria-hidden="true">A</span></button>
+  <!-- daneben: Ruhige Ansicht (nur noch die Aufgabe) -->
+  <button type="button" id="zenBtn" hidden data-t-title="zenTitle" data-t-aria="zenTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div id="sizePop" role="group" data-t-aria="sizeTitle" hidden><button type="button" id="szDown" class="szStep" data-t-aria="smaller" data-t-title="smaller"><span aria-hidden="true">A</span></button><input type="range" id="szRange" min="60" max="250" step="5" data-t-aria="sizeTitle"><button type="button" id="szUp" class="szStep big" data-t-aria="larger" data-t-title="larger"><span aria-hidden="true">A</span></button><output id="szOut" for="szRange"></output></div>
 
   <!-- Einstellungen: unten rechts (Handy: in der Symbolleiste) -->
@@ -1386,7 +1394,7 @@ const lang = state.lang === 'en' || state.lang === 'de' ? state.lang : ((navigat
 const q = s => lang === 'de' ? `„${s}“` : `“${s}”`;   // Anführungszeichen je Sprache
 const I18N = {
   de: {
-    settings: 'Optionen', tabStart: 'Start', views: 'Ansichten', pickTheme: 'Wähle dein Aussehen', welcomeNext: 'Weiter', sizeTitle: 'Größe der Aufgabe', smaller: 'Kleiner', larger: 'Größer', focus: 'Fokus', reset: 'Zurücksetzen', resetTimer: 'Timer zurücksetzen',
+    settings: 'Optionen', tabStart: 'Start', views: 'Ansichten', pickTheme: 'Wähle dein Aussehen', welcomeNext: 'Weiter', sizeTitle: 'Größe der Aufgabe', zenTitle: 'Ruhige Ansicht (F)', smaller: 'Kleiner', larger: 'Größer', focus: 'Fokus', reset: 'Zurücksetzen', resetTimer: 'Timer zurücksetzen',
     now: 'Jetzt', backlog: 'Als Nächstes', later: 'Irgendwann',
     doneBtn: 'Erledigt', doneTitle: 'Erledigt (Strg+Enter)', nextBtn: 'Nächste Aufgabe →', nextTitle: 'Nächste Aufgabe (Strg+Enter)',
     newTask: 'Neue Aufgabe', newTaskTitle: 'Neue Aufgabe (oder einfach lostippen)', board: 'Board',
@@ -1414,7 +1422,7 @@ const I18N = {
       helpRow('play', 'Timer', `${f} Min. Fokus, dann ${b} Min. Pause. ${m ? 'Zeit antippen' : 'Klick auf die Zeit'} ändert sie.`) +
       helpRow('step', 'Farbiger Knopf', 'Zeigt immer den nächsten Schritt.') +
       helpRow('board', 'Board', 'Jetzt (bis zu 3, die 1 ist dein Fokus), Als Nächstes, Irgendwann. ' + (m ? 'Gedrückt halten und ziehen ordnet.' : 'Zeilen ziehen ordnet, B öffnet es.')) +
-      helpRow('zen', 'Ruhige Ansicht', m ? 'Tipp neben die Aufgabe: nur noch die Aufgabe. Nochmal tippen holt alles zurück.' : 'Klick neben die Aufgabe (oder F): nur noch die Aufgabe. Nochmal klicken holt alles zurück.') +
+      helpRow('zen', 'Ruhige Ansicht', m ? 'Knopf mit den vier Ecken oben rechts: nur noch die Aufgabe. Tippen neben die Aufgabe holt alles zurück.' : 'Knopf mit den vier Ecken oben rechts (oder F): nur noch die Aufgabe. Klick neben die Aufgabe holt alles zurück.') +
       helpRow('size', 'Größe', m ? 'Aa oben rechts oder mit zwei Fingern zoomen.' : 'Aa oben rechts oder Strg + Mausrad.') +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Aufgabe anklicken.') + ' ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
       (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
@@ -1472,7 +1480,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     local: 'lokal', onlineOnly: 'Nur in der Online-Version.', searching: 'Suche …', noConn: 'Keine Verbindung.', loadingNew: 'Neue Version wird geladen …', latest: 'Du hast die neueste Version.'
   },
   en: {
-    settings: 'Settings', tabStart: 'Home', views: 'Views', pickTheme: 'Pick your look', welcomeNext: 'Continue', sizeTitle: 'Task size', smaller: 'Smaller', larger: 'Larger', focus: 'Focus', reset: 'Reset', resetTimer: 'Reset timer',
+    settings: 'Settings', tabStart: 'Home', views: 'Views', pickTheme: 'Pick your look', welcomeNext: 'Continue', sizeTitle: 'Task size', zenTitle: 'Calm view (F)', smaller: 'Smaller', larger: 'Larger', focus: 'Focus', reset: 'Reset', resetTimer: 'Reset timer',
     now: 'Now', backlog: 'Next', later: 'Someday',
     doneBtn: 'Done', doneTitle: 'Done (Ctrl+Enter)', nextBtn: 'Next task →', nextTitle: 'Next task (Ctrl+Enter)',
     newTask: 'New task', newTaskTitle: 'New task (or just start typing)', board: 'Board',
@@ -1500,7 +1508,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('play', 'Timer', `${f} min focus, then a ${b} min break. ${m ? 'Tap' : 'Click'} the time to change it.`) +
       helpRow('step', 'Colored button', 'Always shows the next step.') +
       helpRow('board', 'Board', 'Now (up to 3, no. 1 is your focus), Next, Someday. ' + (m ? 'Press, hold and drag to sort.' : 'Drag rows to sort, B opens it.')) +
-      helpRow('zen', 'Calm view', m ? 'Tap next to the task: just the task. Tap again to bring everything back.' : 'Click next to the task (or press F): just the task. Click again to bring everything back.') +
+      helpRow('zen', 'Calm view', m ? 'Four-corners button at the top right: just the task. Tap next to the task to bring everything back.' : 'Four-corners button at the top right (or press F): just the task. Click next to the task to bring everything back.') +
       helpRow('size', 'Size', m ? 'Aa at the top right, or pinch with two fingers.' : 'Aa at the top right, or Ctrl + mouse wheel.') +
       helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Click the task.') + ' ⋯ on the board: move, color, delete.') + '</ul>' +
       (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
@@ -2412,6 +2420,7 @@ function renderTimer() {
   else if (!foc) { clearTimeout(zenTimer); zenTimer = null; zenOff = false; if (!zenManual) document.body.classList.remove('zen'); }   // von Hand eingeschaltet bleibt sie auch ohne Timer
   else if (!zenTimer && !zenOff && !document.body.classList.contains('zen')) zenWake();
   if ($('sizeBtn').hidden === onStage) { $('sizeBtn').hidden = !onStage; if (!onStage) openSize(false); }
+  $('zenBtn').hidden = !onStage;
   syncWake(show && T().running);
   document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : tr('breakTitle')}` : 'Mono';
   if (!show) return;
@@ -2529,7 +2538,7 @@ $('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout
 $('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i im Label: nicht den Schalter umlegen
 $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
 /* ---------- Ruhige Ansicht: nur Aufgabe und Fortschritt ----------
-   Von Hand: ein Tipp neben die Aufgabe (oder Taste F) schaltet sie ein bzw. wieder aus – auch ohne laufenden Timer.
+   Von Hand: der Knopf oben rechts (oder Taste F) schaltet sie ein, ein Tipp neben die Aufgabe wieder aus – auch ohne laufenden Timer.
    Von selbst: läuft der Fokus und kommt ZEN_MS lang keine Eingabe; dann holt jede Bewegung alles zurück. */
 var zenTimer = null, zenSwallow = false, zenOff = false, zenManual = false;   // zenOff: für diese Fokuszeit ausgeschaltet · zenManual: von Hand eingeschaltet   // var: renderTimer kann schon vorher laufen
 const ZEN_MS = 30000;   // von selbst erst nach 30 s ohne Eingabe
@@ -2551,11 +2560,8 @@ function canZen() { return taskShown() && !zenBusy(); }
 function zenOn() { zenOff = false; zenManual = true; clearTimeout(zenTimer); zenTimer = null; document.body.classList.remove('zenBack'); document.body.classList.add('zen'); }
 function zenStop() { zenManual = false; zenOff = document.body.classList.contains('focusing'); zenWake(); }
 function zenToggle() { if (document.body.classList.contains('zen')) zenStop(); else if (canZen()) zenOn(); }
-// Tipp auf eine freie Stelle der Startseite (nicht auf Aufgabe, Timer, Knöpfe, Notiz) → ruhige Ansicht an
-const ZEN_SKIP = 'button, a, input, textarea, select, label, [contenteditable=true], #task, #timerWrap, #notes, #actionsHome, #upNext, #sizePop';
-let zenTap = false;
-$('stage').addEventListener('pointerdown', e => { zenTap = e.isPrimary && !e.target.closest(ZEN_SKIP) && canZen() && document.activeElement !== $('noteT'); }, true);
-$('stage').addEventListener('click', e => { if (zenTap && !e.target.closest(ZEN_SKIP) && !document.body.classList.contains('zen')) zenOn(); zenTap = false; });
+// Knopf oben rechts (neben Aa) → ruhige Ansicht an
+$('zenBtn').onclick = () => { if (canZen()) { $('zenBtn').blur(); zenOn(); } };
 // Bewegung, Berührung oder Taste holt alles zurück; der Tipp zum Aufwecken löst selbst nichts aus.
 // Von Hand eingeschaltet: Maus und Mausrad wecken nicht – ein Tipp neben die Aufgabe schaltet aus, ein Tipp auf die Aufgabe holt alles kurz zurück
 ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, e => {
@@ -3245,6 +3251,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && pd) { endDrag(false); return; }
   if (e.key === 'Escape') { const top = [...document.querySelectorAll('.overlay.open')].pop(); if (top) close(top.id); return; }
   if (menuFor) return;
+  const inField = e.target.closest?.('input, textarea, select, [contenteditable=true]');   // Tippen in Feldern löst keine Buchstaben-Kürzel aus
   // Startseite: Strg/⌘+Enter = Erledigt (bzw. Nächste Aufgabe), B = Board
   if (!document.querySelector('.overlay.open')) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -3252,8 +3259,8 @@ document.addEventListener('keydown', e => {
       if (pausing) endPause(); else if (!$('done').hidden) finishTask(); else if (!$('next').hidden) $('next').click();
       return;
     }
-    if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openBoard(); return; }
-    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && (document.body.classList.contains('zen') || canZen())) { e.preventDefault(); zenToggle(); return; }
+    if (!inField && (e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openBoard(); return; }
+    if (!inField && (e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && (document.body.classList.contains('zen') || canZen())) { e.preventDefault(); zenToggle(); return; }
   }
   if ($('boardOv').classList.contains('open') && !$('addOv').classList.contains('open') && !$('histOv').classList.contains('open') && boardKey(e)) { e.preventDefault(); return; }
   // Leertaste: Timer starten / anhalten (nur wenn nichts anderes den Fokus hat)
@@ -3261,7 +3268,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault(); $('tStart').click(); return;
   }
   // Einfach lostippen: jede Buchstaben-/Zahlentaste öffnet die Eingabe mit diesem Zeichen
-  if (e.key.length === 1 && e.key !== ' ' && !document.querySelector('.overlay.open') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+  if (!inField && e.key.length === 1 && e.key !== ' ' && !document.querySelector('.overlay.open') && !e.ctrlKey && !e.metaKey && !e.altKey) {
     e.preventDefault(); openAdd(e.key);
   }
 });

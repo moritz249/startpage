@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 10.12.2026 (Knopf für ruhige Ansicht, Version 71)** – gilt vor allen älteren Angaben:
+- Ruhige Ansicht nur noch über #zenBtn (vier Ecken, oben rechts links neben Aa, sichtbar wie #sizeBtn nur mit Aufgabe auf der Startseite) oder Taste F. Der Tipp auf eine freie Stelle der Startseite schaltet sie nicht mehr ein (ZEN_SKIP/zenTap entfernt); ausschalten weiter per Tipp neben die Aufgabe. Neuer Text zenTitle, Hilfe angepasst
+- Fix: Buchstaben-Kürzel (lostippen → Neue Aufgabe, B, F) greifen nicht in Eingabefeldern (inField) – vorher legte eine Ziffer im Minutenfeld des Timers (#teFocus/#teBreak) sofort eine neue Aufgabe an
+- Getestet im Browser (lokaler Server): Minuten tippen + Enter ändert den Timer, Lostippen auf der Startseite geht weiter, Knopf an / Tipp daneben aus, Handy-Ansicht (375 px) beide Knöpfe nebeneinander, keine Konsolenfehler. checks.js 239/239 Desktop, 284/284 Touch (375 px)
+
 **Stand 10.12.2026 (kompaktes Popup, Version 70, Erweiterung 1.2)** – gilt vor allen älteren Angaben:
 - Mono mit ?mini (const MINI, html.mini): nur #mini, von miniInit() per JS gebaut – Aufgabe (#mTask, ohne Aufgabe derselbe Satz wie die Startseite, erledigt durchgestrichen), Fortschrittslinie (#mBar), Zeile mit Fokus/Zeit (#mClock), Play/Pause (#mPlay → #tStart) und ✓ (#mDone → finishTask), „Weiter mit …“ (#mNext → #next), Feld „+ Neue Aufgabe“ (#mAdd/#mIn: wie submitAdd ohne „Weitere“, doppelte → infoToast), ↗ (#mOpen). Alles andere per CSS ausgeblendet; #toast wandert in #mini und steht im Fluss darunter. renderMini() spiegelt die versteckte Startseite (aus renderTimer per queueMicrotask nach updateStep, .isStep wird übernommen). Eigene Kürzel miniKey(): lostippen → Feld, Leertaste Timer, Strg+Enter Erledigt. Keine Begrüßung/Tour. Neuer Text miniOpen
 - Neu für alle Fenster: storage-Ereignis übernimmt Änderungen aus anderen Tabs/dem Popup (Object.assign(state), render, scheduleEnd) – vorher hat der nächste save() eines anderen offenen Mono-Fensters sie überschrieben
