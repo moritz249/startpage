@@ -58,7 +58,19 @@ hochzählen, nie eine bestehende Methode anders deuten.
   weil das normale Konto kein Administrator ist; einmal erlauben per UAC. Der Helfer nimmt nur Namen aus `Groups` und geprüfte
   eigene Namen, er kann nichts Fremdes eintragen. Neue Helfer-Version → einmal neue UAC-Abfrage.
 
-## Chrome und Edge: neuer Tab
+## Chrome und Edge: neuer Tab und kleines Fenster
 
-`chrome/Mono/` ist eine Erweiterung ohne Berechtigungen: `newtab.html` leitet auf die Web-App weiter (gleiche Adresse, gleiche Daten).
+`chrome/Mono/` ist eine Erweiterung (Manifest V3) mit zwei Teilen:
+
+- **Neuer Tab:** `newtab.html` leitet auf die Web-App weiter (gleiche Adresse, gleiche Daten wie im normalen Tab).
+- **Kleines Fenster:** Klick aufs Symbol öffnet `popup.html`. Es bettet die Web-App per `iframe` ein (380 × 600 px, also die
+  schmale Ansicht mit Tabs unten); `popup.js` setzt den Fokus hinein, damit Tippen sofort geht.
+
+Einzige Berechtigung ist `host_permissions` für `https://moritz249.github.io/*`. Ohne sie gäbe Chrome dem eingebetteten Mono einen
+eigenen, leeren Speicher statt der Daten aus dem normalen Tab. Andere Seiten sieht die Erweiterung nicht.
+
+Das Fenster schließt sich beim Klick daneben; der Timer läuft weiter, weil er aus Zeitpunkten rechnet. Den Ton am Ende gibt es
+nur, wenn Mono irgendwo in einem Tab offen ist.
+
 Nicht im Web Store; Einrichtung über den Entwicklermodus, siehe [chrome/EINRICHTEN.md](../chrome/EINRICHTEN.md).
+Neue Version: `version` in `chrome/Mono/manifest.json` hochzählen.

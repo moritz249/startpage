@@ -8,7 +8,7 @@
 flowchart LR
   subgraph Devices
     browser["Browser / PWA<br/>(incl. iPhone)"]
-    tab["Chrome extension<br/>new tab"]
+    tab["Chrome extension<br/>new tab · popup"]
     android["Android app<br/>Java, WebView"]
     windows["Windows app<br/>C#, WebView2"]
   end
@@ -20,7 +20,7 @@ flowchart LR
   pages --> app
   pages --> info
   browser --> app
-  tab -->|redirects| app
+  tab -->|redirects · embeds| app
   android <-->|shows · lock via MonoAndroid| app
   windows <-->|shows · lock via MonoAndroid| app
   app -->|encrypted| worker
@@ -30,7 +30,9 @@ flowchart LR
 - **Info page:** Introduction and downloads, a separate HTML file under `/info/`.
 - **Android and Windows apps:** Shells that load the web app from GitHub Pages and display it. They add a focus lock
   (whole device or distracting sites). The web app talks to them through `window.MonoAndroid`, see [Apps](apps.md) (German).
-- **Chrome extension:** Redirects every new tab to the web app. Same address means the same data as in a normal tab.
+- **Chrome extension:** Redirects every new tab to the web app, and clicking its icon opens the web app in a small popup
+  (embedded via `iframe`). Its only permission is host access to `moritz249.github.io`, so the popup shares storage with a
+  normal tab instead of getting an empty one of its own.
 - **Sync worker:** Stores only encrypted blobs, see [Sync format](sync-format.md) (German).
 - **iPhone:** So far the web app as a PWA (“Add to Home Screen”). A native app is planned, see [native-app.md](native-app.md).
 
@@ -46,7 +48,7 @@ deploy/          published 1:1 as a GitHub Page
   manifest.webmanifest
 android/         Android shell (Java, no Gradle), build.sh
 windows/         Windows shell (C#, a single file MonoLock.cs), build.sh
-chrome/          “new tab” extension
+chrome/          extension: new tab and popup
 sync-worker/     Cloudflare Worker for sync
 tests/           checks.js (in the browser), sync-testdata.mjs (Node)
 docs/            this documentation

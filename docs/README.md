@@ -24,7 +24,7 @@ Kostenlos, ohne Konto, offline. [App öffnen](https://moritz249.github.io/startp
 | [PROMPT.md](../PROMPT.md) | Änderungsprotokoll (neueste Stände oben) und kompletter Code zum Weitermachen; ältere Angaben gelten nur, wo kein neuerer Stand etwas anderes sagt |
 | [android/EINRICHTEN.md](../android/EINRICHTEN.md) | Android-App installieren und als Geräteinhaber einrichten |
 | [windows/EINRICHTEN.md](../windows/EINRICHTEN.md) | Windows-App und Helfer einrichten |
-| [chrome/EINRICHTEN.md](../chrome/EINRICHTEN.md) | Mono als neuen Tab in Chrome und Edge |
+| [chrome/EINRICHTEN.md](../chrome/EINRICHTEN.md) | Mono als neuer Tab und kleines Fenster in Chrome und Edge |
 | [sync-worker/README.md](../sync-worker/README.md) | Sync-Server einrichten und hochladen |
 
 ## Wo finde ich …
