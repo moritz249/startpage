@@ -60,19 +60,29 @@ never change the meaning of an existing method.
 
 ## Chrome and Edge: new tab and popup
 
-`chrome/Mono/` is an extension (Manifest V3) with two parts:
+Two extensions (Manifest V3), so the new tab can be switched off with the browser's own switch. An extension cannot hand the new
+tab page back at runtime; `chrome_url_overrides` is fixed in the manifest.
 
-- **New tab:** `newtab.html` redirects to the web app (same address, same data as in a normal tab).
-- **Popup:** clicking the icon opens `popup.html`. It embeds the web app's compact view (`?mini`: current task, timer with pause
-  and done, a field for new tasks) in an `iframe`, 320 px wide. `popup.js` focuses it so typing works right away, resizes the popup
-  to the height Mono reports via `postMessage` (`{ monoH }`), and on ↗ (`'mono-open'`) brings an open Mono tab to the front or
-  opens one, for the board, notes and settings.
+**`chrome/Mono-Tab/` – new tab:** `newtab.html` redirects to the web app (same address, same data as in a normal tab). No permissions.
 
-The only permission is `host_permissions` for `https://moritz249.github.io/*`. Without it, Chrome would give the embedded Mono its own,
-empty storage instead of the data from the normal tab, and the popup couldn't find the Mono tab. The extension cannot see any other site.
+**`chrome/Mono/` – popup, shortcut, minutes on the icon:**
+
+- **Popup:** clicking the icon or **Alt+M** (`commands._execute_action`) opens `popup.html`. It embeds the web app's compact view
+  (`?mini`: current task, timer with pause and done, a field for new tasks) in an `iframe`, 320 px wide. `popup.js` focuses it so
+  typing works right away, resizes the popup to the height Mono reports via `postMessage` (`{ monoH }`), and on ↗ (`'mono-open'`)
+  brings an open Mono tab to the front or opens one, for the board, notes and settings.
+- **Minutes on the icon:** `timer.js` is a content script in every Mono page, popup iframe included (`all_frames`). Once a second it
+  checks Mono's `localStorage` and, when the timer changed, sends `{ running, endsAt, mode, color, text }` (colours = `--step` of the
+  theme). `background.js` stores it in `chrome.storage.local`, writes the minutes on the badge (grey during the break, empty when
+  paused) and sets an alarm for the next minute change, so it keeps counting with no Mono page open.
+- **Options** (`options.html`, right-click the icon → Options): minutes on the icon on/off (`storage.local.badge`, default on),
+  the current shortcut with a link to the browser's shortcut page, and a link to the extensions page to switch the new tab on or off.
+
+Permissions: `host_permissions` for `https://moritz249.github.io/*` (without it, Chrome would give the embedded Mono its own, empty
+storage, and the popup couldn't find the Mono tab), `storage` and `alarms` (no install warning). It cannot see any other site.
 
 The popup closes when you click outside it; the timer keeps running because it is derived from timestamps. The end-of-phase sound
 only plays if Mono is open in a tab somewhere.
 
 Not in the Web Store; installed via developer mode, see [chrome/SETUP.md](../chrome/SETUP.md).
-New version: bump `version` in `chrome/Mono/manifest.json`.
+New version: bump `version` in the extension's `manifest.json`.

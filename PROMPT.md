@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 10.12.2026 (zwei Erweiterungen, 2.0)** – gilt vor allen älteren Angaben zu chrome/:
+- Aufgeteilt, weil sich chrome_url_overrides nicht zur Laufzeit abschalten lässt: chrome/Mono-Tab („Mono – neuer Tab“, nur newtab.html/js, keine Berechtigungen; Ein/Aus = Chromes Schalter auf der Erweiterungsseite → normale Startseite) und chrome/Mono („Mono“: Popup, Alt+M über commands._execute_action, Restzeit am Symbol, options_ui)
+- Restzeit: Content-Script timer.js (matches github.io/startpage/*, all_frames, also auch im Popup-iframe) prüft jede Sekunde localStorage 'startpage-v1' und meldet bei Änderung { running, endsAt, mode, color/text aus --step/--step-fg }; background.js speichert in storage.local.timer, Badge = Minuten (aufgerundet), Pause grau #8a8a86, angehalten leer; Wecker (chrome.alarms 'badge') auf den nächsten Minutenwechsel, zählt also ohne offenen Mono-Tab weiter. Berechtigungen neu: storage, alarms (ohne Warnung)
+- Optionen (options.html/js, de/en nach Browsersprache): Schalter „Restzeit am Symbol“ (storage.local.badge, Standard an), Tastenkürzel anzeigen + „Ändern“ → chrome://extensions/shortcuts (Edge: edge://), „Mono als neuer Tab“ → „Ein/Aus“ öffnet die Erweiterungsseite; Erklärungen hinter i
+- Getestet (Chrome 158 headless, Testkopien auf localhost): Alt+M registriert, neuer Tab über Mono-Tab, Badge 21 bei 20,5 Min. Fokus / 5 grau in der Pause / leer angehalten / Schalter aus-an, Start im Popup ohne offenen Tab → Badge, bleibt nach Schließen, Optionsseite (Bild) speichert. Anleitung chrome/SETUP.md, Technik docs/apps.md
+
 **Stand 10.12.2026 (Knopf für ruhige Ansicht, Version 71)** – gilt vor allen älteren Angaben:
 - Ruhige Ansicht nur noch über #zenBtn (vier Ecken, oben rechts links neben Aa, sichtbar wie #sizeBtn nur mit Aufgabe auf der Startseite) oder Taste F. Der Tipp auf eine freie Stelle der Startseite schaltet sie nicht mehr ein (ZEN_SKIP/zenTap entfernt); ausschalten weiter per Tipp neben die Aufgabe. Neuer Text zenTitle, Hilfe angepasst
 - Fix: Buchstaben-Kürzel (lostippen → Neue Aufgabe, B, F) greifen nicht in Eingabefeldern (inField) – vorher legte eine Ziffer im Minutenfeld des Timers (#teFocus/#teBreak) sofort eine neue Aufgabe an

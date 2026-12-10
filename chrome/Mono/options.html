@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Mono</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1b1a17; --muted: #6b6a66; --line: #e2e1dd; --soft: #f0efeb; --on: #1b1a17; --knob: #fff }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0a; --fg: #fafaf9; --muted: #a1a1a1; --line: #262626; --soft: #1c1c1c; --on: #fafaf9; --knob: #0a0a0a } }
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 8px 20px 16px; min-width: 360px; background: var(--bg); color: var(--fg); font: 14px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif }
+  .item { border-bottom: 1px solid var(--line) }
+  .item:last-of-type { border-bottom: 0 }
+  .row { display: flex; align-items: center; gap: 10px; min-height: 56px }
+  .lbl { flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 600 }
+  .val { color: var(--muted); font-variant-numeric: tabular-nums }
+  button { font: inherit; color: var(--fg); cursor: pointer }
+  .btn { min-height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); font-weight: 600 }
+  .btn:hover { border-color: var(--muted) }
+  .i { width: 20px; height: 20px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--muted); font: 600 11px/1 Georgia, serif }
+  .i[aria-expanded=true] { color: var(--fg); border-color: var(--muted) }
+  .tip { margin: -4px 0 14px; color: var(--muted); font-size: 13px }
+  .sw { position: relative; width: 42px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 12px; background: var(--line); transition: background .15s }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--knob); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s }
+  .sw[aria-checked=true] { background: var(--on) }
+  .sw[aria-checked=true]::after { transform: translateX(18px) }
+  @media (prefers-color-scheme: dark) { .sw:not([aria-checked=true])::after { background: var(--muted) } }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px }
+</style>
+</head>
+<body>
+  <div class="item">
+  <div class="row">
+    <span class="lbl"><span id="badgeL"></span><button type="button" class="i" aria-expanded="false" aria-controls="badgeT">i</button></span>
+    <button type="button" class="sw" id="badge" role="switch" aria-checked="true" aria-labelledby="badgeL"></button>
+  </div>
+  <p class="tip" id="badgeT" hidden></p>
+  </div>
+
+  <div class="item">
+  <div class="row">
+    <span class="lbl"><span id="keyL"></span></span>
+    <span class="val" id="key"></span>
+    <button type="button" class="btn" id="keyBtn"></button>
+  </div>
+  </div>
+
+  <div class="item">
+  <div class="row">
+    <span class="lbl"><span id="tabL"></span><button type="button" class="i" aria-expanded="false" aria-controls="tabT">i</button></span>
+    <button type="button" class="btn" id="tabBtn"></button>
+  </div>
+  <p class="tip" id="tabT" hidden></p>
+  </div>
+<script src="options.js"></script>
+</body>
+</html>
