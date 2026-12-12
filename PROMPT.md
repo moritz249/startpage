@@ -4,6 +4,10 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 12.12.2026 (Ideen und Forschung in docs/)**:
+- Native App pausiert (docs/native-app.md: Status, Mac fehlt noch, neue offene Fragen). Neu docs/ideas.md: Routinen (in Mono integriert, eigener Tab, werden synchronisiert), Ideen aus der Forschung („Hier mach ich weiter“-Notiz, Timer „im Flow weitermachen“, optional „wann“), Forschungstabelle mit Quellen
+- Wichtig für Routinen: syncPayload() schickt nur feste Felder; eine Web-App ohne Routinen würde `routines` auf dem Server löschen. Vorher unbekannte Felder durchreichen und zusammen mit dem Versionsfeld `v` entscheiden. Kein Code geändert
+
 **Stand 10.12.2026 (Firefox-Signatur vorbereitet)**:
 - chrome/sign-firefox.mjs: fragt API-Schlüssel + Secret ab (nichts gespeichert, Übergabe nur per Umgebung), signiert per `npx web-ext sign --channel unlisted` beide Erweiterungen, legt deploy/download/Mono-Firefox.xpi und Mono-Firefox-Tab.xpi ab. Argument Mono / Mono-Tab signiert nur eine. Zwischenordner chrome/.signed/ in .gitignore
 - Manifeste: Firefox ab 140 (strict_min_version), gecko_android ab 142 → web-ext lint: 0 Fehler; einzige Warnung „service_worker ignoriert“ ist gewollt (Chrome)
