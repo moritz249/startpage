@@ -2,7 +2,8 @@
 
 [← Documentation](README.md) · [Project README](../README.md)
 
-As of 10 Dec 2026 · Status: design draft, implementation not started.
+As of 10 Dec 2026 · Status: design draft, implementation not started; **paused** since 12 Dec 2026.
+Recorded ideas (routines, research on the core features) are in [ideas.md](ideas.md).
 The sync format is specified in [sync-format.md](sync-format.md), with test vectors in [sync-testdata.json](sync-testdata.json).
 
 **Goal:** a native iPhone app first, then Android, maybe desktop later. The existing web app keeps running and syncs with
@@ -93,7 +94,8 @@ would have to be rewritten for Android).
 
 ### Constraints
 
-- A Mac with Xcode for anything iOS; a paid developer account for TestFlight, Live Activities in the App Store and the focus lock.
+- A Mac with Xcode for anything iOS (not available yet: borrow or buy; an Apple silicon MacBook Air or Mac mini is enough);
+  a paid developer account for TestFlight, Live Activities in the App Store and the focus lock. Until then, phase 1 (the core) needs no Mac.
 - The sync server stays the existing worker; no new backend.
 - Tasks have no IDs; the text is the key (because of the web app).
 
@@ -491,7 +493,10 @@ stateDiagram-v2
 ## 8. Open questions
 
 - Which `cryptography-kotlin` provider supports AES-GCM on iOS; otherwise an own `expect/actual` implementation with CryptoKit
-- A version field `v` in the payload before the app ships
+- A version field `v` in the payload before the app ships; decide together with how routines extend the payload ([ideas.md](ideas.md#1-routines))
 - Confirm iOS 17 as the minimum version
 - Which themes go into the MVP
 - Repository: keep building here or create a separate `mono` repository
+- Keep the Android WebView shell until the native Android app reaches feature parity?
+- Routines in the iPhone MVP or after it ([ideas.md](ideas.md#1-routines))
+- Ideas from the research: “I'll continue here” note, “keep going in flow” timer option ([ideas.md](ideas.md#2-ideas-from-the-research))
