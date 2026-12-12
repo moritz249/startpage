@@ -1,0 +1,120 @@
+package mono
+
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import mono.model.Column
+import mono.model.TimerMode
+import mono.store.MemoryStateStore
+import mono.sync.SyncCode
+import mono.sync.SyncKeys
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MonoControllerTest {
+    private val start = 1_765_000_000_000L
+    private fun TestScope.clock() = Clock { start + testScheduler.currentTime }
+    private fun TestScope.controller(store: MemoryStateStore = MemoryStateStore(), server: FakeSyncServer = FakeSyncServer()) =
+        MonoController(store, backgroundScope, clock(), server)
+
+    @Test
+    fun actionsChangeStateAndAreSaved() = runTest {
+        val store = MemoryStateStore()
+        val c = controller(store)
+        assertEquals(ActionResult.Ok, c.dispatch(Action.Add("Write proposal")))
+        assertEquals(ActionResult.Duplicate(Column.NOW), c.dispatch(Action.Add("Write proposal")))
+        assertEquals(listOf("Write proposal"), store.data?.state?.now)
+        val again = controller(store)
+        assertEquals(c.state.value, again.state.value)
+    }
+
+    @Test
+    fun undoBringsBackACompletedTask() = runTest {
+        val c = controller()
+        c.dispatch(Action.Add("A"))
+        c.dispatch(Action.Add("B"))
+        c.dispatch(Action.Complete("A"))
+        assertEquals("A", c.state.value.doneText)
+        assertTrue(c.undo())
+        assertEquals(listOf("A"), c.state.value.now)
+        assertEquals(listOf("B"), c.state.value.backlog)
+        assertEquals(emptyList(), c.state.value.history)
+    }
+
+    @Test
+    fun thePhaseEndsOnTimeAndAnnouncesIt() = runTest {
+        val c = controller()
+        c.dispatch(Action.Add("A"))
+        c.dispatch(Action.StartTimer)
+        val ended = backgroundScope.async { c.events.first() }
+        runCurrent()
+        advanceTimeBy(25 * 60_000L + 100)
+        runCurrent()
+        assertEquals(MonoEvent.PhaseEnded(TimerMode.FOCUS, "A"), ended.await())
+        assertEquals(TimerMode.BREAK, c.state.value.timer.mode)
+        assertEquals(25 * 60_000L, c.state.value.spent["A"])
+    }
+
+    @Test
+    fun syncRunsShortlyAfterAChange() = runTest {
+        val server = FakeSyncServer()
+        val c = controller(server = server)
+        val code = c.newSyncCode()
+        runCurrent()
+        assertIs<SyncStatus.Synced>(c.syncStatus.value)
+        val id = SyncKeys.derive(code).id
+        assertEquals(1, server.blobs[id]?.rev)
+
+        c.dispatch(Action.Add("A"))
+        c.dispatch(Action.Add("B", Column.LATER))
+        advanceTimeBy(1_000)
+        assertEquals(1, server.blobs[id]?.rev)
+        advanceTimeBy(600)
+        runCurrent()
+        assertEquals(2, server.blobs[id]?.rev)   // both changes in one upload
+
+        // a second device with the same code gets the tasks
+        val other = controller(server = server)
+        assertTrue(other.startSync(SyncCode.link(code)))
+        runCurrent()
+        assertEquals(c.state.value.now, other.state.value.now)
+        assertEquals(listOf("B"), other.state.value.later)
+    }
+
+    @Test
+    fun offlineIsReportedAndSyncCanBeTurnedOff() = runTest {
+        val server = FakeSyncServer().apply { offline = true }
+        val c = controller(server = server)
+        assertTrue(c.startSync("0123 4567 89ab cdef ghjk mnpq rs"))
+        runCurrent()
+        assertIs<SyncStatus.Failed>(c.syncStatus.value)
+        c.stopSync()
+        assertEquals(SyncStatus.Off, c.syncStatus.value)
+        assertNull(c.syncCode)
+        assertEquals(false, c.startSync("too short"))
+    }
+
+    @Test
+    fun newCodeDeletesTheOldBlob() = runTest {
+        val server = FakeSyncServer()
+        val c = controller(server = server)
+        c.dispatch(Action.Add("A"))
+        val first = c.newSyncCode()
+        runCurrent()
+        assertNotNull(server.blobs[SyncKeys.derive(first).id])
+        val second = c.newSyncCode()
+        runCurrent()
+        assertNull(server.blobs[SyncKeys.derive(first).id])
+        assertNotNull(server.blobs[SyncKeys.derive(second).id])
+    }
+
+}

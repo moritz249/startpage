@@ -19,6 +19,7 @@ To test sync against a different server, in the browser console:
 |---|---|---|
 | [`tests/checks.js`](../tests/checks.js) | Open the app, open the browser console, paste the whole file | Contrast in every theme (light and dark), exactly one coloured next step, touch targets, flows (add, note, move, complete), custom themes. Restores everything at the end |
 | [`tests/sync-testdata.mjs`](../tests/sync-testdata.mjs) | `node tests/sync-testdata.mjs --check` | Sync format and merge against [`sync-testdata.json`](sync-testdata.json) |
+| Native core ([`shared/`](../shared)) | `./gradlew :shared:jvmTest` (Windows: `gradlew.bat :shared:jvmTest`), needs JDK 17+ | Board, timer, merge, sync engine, HTTP client, storage, and every case in `sync-testdata.json`. Runs in CI ([`core.yml`](../.github/workflows/core.yml)) |
 
 Run `checks.js` twice: at iPhone width with touch, and on desktop. Record the result (e.g. “284/284”) in the entry in
 [PROMPT.md](../PROMPT.md).
@@ -54,6 +55,21 @@ bash windows/build.sh    # → windows/build/Mono/ (needs only Windows and Node)
 Setup and deployment: [sync-worker/README.md](../sync-worker/README.md). After changing the sync code in `deploy/index.html`, run
 `node tests/sync-testdata.mjs --check`; if it fails and the change is intended, regenerate the test data and update
 [sync-format.md](sync-format.md).
+
+## Native core
+
+The core for the native apps lives in [`shared/`](../shared) (Kotlin Multiplatform, see [native-app.md](native-app.md)).
+
+```powershell
+./gradlew :shared:jvmTest                                         # tests on the JVM
+./gradlew :shared:syncTool --args="--url <test worker> show <code>"   # sync like a new device; also add/done <code> <text>
+```
+
+Use the sync tool only against a separate test worker, not with real data. On Linux, the iOS parts can be compiled (not linked) with
+`./gradlew :shared:compileKotlinIosArm64 -Pkotlin.native.enableKlibsCrossCompilation=true`; building the framework for Xcode needs a Mac.
+
+When the sync code in the web app changes, the core has to follow: regenerate the test data, then `./gradlew :shared:jvmTest` shows what no
+longer matches.
 
 ## Commits
 

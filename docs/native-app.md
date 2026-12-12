@@ -2,7 +2,7 @@
 
 [← Documentation](README.md) · [Project README](../README.md)
 
-As of 10 Dec 2026 · Status: design draft, implementation not started.
+As of 12 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); iPhone app not started.
 The sync format is specified in [sync-format.md](sync-format.md), with test vectors in [sync-testdata.json](sync-testdata.json).
 
 **Goal:** a native iPhone app first, then Android, maybe desktop later. The existing web app keeps running and syncs with
@@ -27,9 +27,9 @@ the native apps through the existing Cloudflare Worker, so the native core must 
 | Core: JSON | `kotlinx.serialization` | Payload from sync-format.md as data classes, 1:1 |
 | Core: concurrency | `kotlinx.coroutines` | `StateFlow` for state, debouncing sync |
 | Core: HTTP | Ktor Client | Darwin engine on iOS, OkHttp/CIO on the JVM |
-| Core: crypto | `cryptography-kotlin` | SHA-256 and AES-GCM; **to verify** which provider supports AES-GCM on iOS (otherwise `expect/actual` with CryptoKit) |
+| Core: crypto | `cryptography-kotlin` | SHA-256 and AES-GCM; provider "optimal": JDK on the JVM, CryptoKit (AES-GCM) and CommonCrypto (SHA-256) on iOS |
 | Core: files | `kotlinx-io` | One JSON file, in the App Group container on iOS |
-| Core ↔ Swift | SKIE | `StateFlow` → `AsyncSequence`, Kotlin `enum`/`sealed` → Swift `enum` |
+| Core ↔ Swift | SKIE | `StateFlow` → `AsyncSequence`, Kotlin `enum`/`sealed` → Swift `enum`; added in phase 2 (only matters when linking on a Mac) |
 | iOS UI | SwiftUI, `@Observable` | Hence minimum **iOS 17** |
 | Notifications | UserNotifications | End of a focus or break phase |
 | QR code | VisionKit (scan), Core Image (display) | |
@@ -138,11 +138,12 @@ shared/
     model/    MonoState, Done, TimerState, TaskColor, Column
     board/    Board
     timer/    FocusTimer
-    sync/     SyncCode, SyncKeys, SyncCrypto, PayloadCodec, Merger, SyncApi, SyncEngine
-    store/    StateStore, FileStateStore
-    MonoController.kt
-  src/commonTest/kotlin/   tests, read docs/sync-testdata.json
-  src/iosMain/, src/jvmMain/   only where needed (expect/actual)
+    sync/     SyncCode, SyncCrypto (+ SyncKeys), PayloadCodec, Merger, SyncApi (+ HttpSyncApi), SyncEngine
+    store/    StateStore (+ Persisted, MemoryStateStore, FileStateStore)
+    Clock.kt, MonoController.kt
+  src/commonTest/kotlin/   tests of board, timer, merge, engine, HTTP and controller
+  src/jvmTest/kotlin/      test vectors from docs/sync-testdata.json, file storage
+  src/jvmMain/kotlin/      mono/tools/SyncTool.kt: command-line sync check (no expect/actual needed so far)
 iosApp/
   Mono/            app, views, AppModel, services
   MonoWidget/      widget and Live Activity
@@ -482,7 +483,7 @@ stateDiagram-v2
 | Phase | Scope | Needs a Mac? | Done when … |
 |---|---|---|---|
 | **0 · Specification** | Sync format as its own document, test vectors generated from the web app | no | ✓ done: [sync-format.md](sync-format.md), [sync-testdata.json](sync-testdata.json) |
-| **1 · Core** | `shared/` with model, board, timer, sync, store; tests on the JVM | no | A test program syncs with the web app (against a separate test worker, not real data) |
+| **1 · Core** | `shared/` with model, board, timer, sync, store; tests on the JVM | no | ✓ built, see [Core status](#9-core-status); still open: a run against a deployed test worker |
 | **2 · iPhone MVP** | Requirements marked M | yes | Runs on a real iPhone via TestFlight and syncs with the web app |
 | **3 · iPhone extensions** | Quick capture, Live Activity, focus lock | yes, paid account | Family Controls entitlement approved |
 | **4 · Native Android** | Jetpack Compose on the same core, replaces the WebView shell | no | Feature parity with the shell, including the lock |
@@ -490,8 +491,32 @@ stateDiagram-v2
 
 ## 8. Open questions
 
-- Which `cryptography-kotlin` provider supports AES-GCM on iOS; otherwise an own `expect/actual` implementation with CryptoKit
+- Confirm on a real iPhone that the CryptoKit provider decrypts the web app's blobs (the JVM does; iOS compiles but hasn't run yet)
 - A version field `v` in the payload before the app ships
 - Confirm iOS 17 as the minimum version
 - Which themes go into the MVP
 - Repository: keep building here or create a separate `mono` repository
+
+## 9. Core status
+
+Built in [`shared/`](../shared), as of 12 Dec 2026. Run the tests with `./gradlew :shared:jvmTest`; see [development.md](development.md#native-core).
+
+**Checked against the web app**
+- Every case in `sync-testdata.json` passes: codes, IDs, keys, normalising, decrypting the web app's blobs, and merging.
+  The payload the core writes is byte for byte the web app's `JSON.stringify` output.
+- 2000 random merge cases computed with the web app's own `mergeSync` gave identical results (one-off check, not part of the tests).
+- Blobs encrypted by the core decrypt with the web app's `decryptStr`.
+- End to end with `sync-worker/worker.js` running locally: the web app's sync code uploads, `syncTool` adds and completes tasks,
+  the web app's code reads the result back; notes, emoji and custom themes survive.
+
+**Where the core deliberately differs from the web app**
+- `Board.rename` works for any open task and refuses a text that already exists (the web app only renames the focus and doesn't check).
+- `Board.add` with `Column.NOW` puts the task in front (it becomes the focus); without a column it behaves like the web app.
+- A server revision *below* the known one (blob expired or deleted) makes the device upload again; the web app would keep running into conflicts.
+- Merging custom themes doesn't check the base theme (the core doesn't know the web app's themes); the web app still drops unknown ones.
+
+**Not covered yet**
+- iOS: the code compiles for iOS (klibs), but the framework is only linked on a Mac; SKIE is added then.
+- No version field `v` in the payload yet (open question above).
+- Device settings (theme, size, language, timer on/off) are not part of the core; they stay per device in the app.
+

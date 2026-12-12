@@ -33,7 +33,7 @@ Free, no account, works offline. Available in English and German.
   - Windows (C#, WebView2): full-screen lock with a keyboard hook and a firewall rule, plus a SYSTEM helper that edits the `hosts` file for a user without admin rights.
   - Both expose the same JavaScript bridge, so the web app needs no platform-specific code.
 - **Accessibility checked in code.** [`tests/checks.js`](tests/checks.js) runs up to 284 checks in the browser: WCAG contrast in every theme (light and dark), 44 pt touch targets, keyboard flows and end-to-end task flows.
-- **Next: native iPhone app.** Planned with a shared Kotlin Multiplatform core and SwiftUI. See [architecture and requirements](docs/native-app.md).
+- **Next: native iPhone app.** A shared Kotlin Multiplatform core ([`shared/`](shared)) with SwiftUI on top. The core is built and tested against the web app's sync test vectors; the iPhone UI is next. See [architecture and requirements](docs/native-app.md).
 
 ## Download
 

@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 12.12.2026 (Native App Phase 1: Kotlin-Kern gebaut)**:
+- Neu: shared/ (Kotlin Multiplatform, Kotlin 2.5, Ziele JVM + iosArm64/iosSimulatorArm64, Framework „MonoCore“), Gradle-Build im Wurzelordner (settings.gradle.kts, gradle/libs.versions.toml, gradlew). Inhalt wie in docs/native-app.md: model (MonoState, Done, TimerState, Column, TaskColor), Board, FocusTimer, sync (SyncCode, SyncKeys/SyncCrypto, PayloadCodec, Merger inkl. applyRemote, HttpSyncApi mit Ktor, SyncEngine), store (FileStateStore: eine JSON-Datei, atomar geschrieben), MonoController (StateFlow, speichert nach jeder Änderung, beendet Phasen pünktlich, Sync 1,5 s nach Änderung, Undo)
+- Krypto: cryptography-kotlin „optimal“ → JDK auf der JVM, CryptoKit (AES-GCM) + CommonCrypto auf iOS (offene Frage damit geklärt, auf dem iPhone noch zu bestätigen)
+- Bewusste Abweichungen: Umbenennen für jede offene Aufgabe, Duplikate abgelehnt; Hinzufügen „als Fokus“ setzt vorn ein; Server-Rev kleiner als bekannt (Blob abgelaufen) → neu hochladen statt Dauer-409; Themes-Merge ohne Prüfung des Basis-Themes
+- Geprüft: `./gradlew :shared:jvmTest` 53/53 grün (alle Fälle aus sync-testdata.json, Payload bytegleich zu JSON.stringify); einmalig 2000 Zufalls-Merges gegen mergeSync der Web-App: 0 Abweichungen; Kotlin-Blobs entschlüsselt mit decryptStr der Web-App; Ende-zu-Ende mit lokal laufendem sync-worker/worker.js: Web-App-Code lädt hoch, `./gradlew :shared:syncTool` fügt hinzu/erledigt, Web-App-Code liest zurück (Notizen, Emoji, eigene Themes bleiben). iOS-Klibs kompilieren unter Linux (Cross-Compilation); Framework linken nur auf dem Mac
+- Neu: .github/workflows/core.yml (Testdaten-Check, JVM-Tests, iOS-Klibs). Doku: native-app.md (Abschnitt 9 „Core status“), development.md, architecture.md, README
+- Nicht geprüft: Lauf gegen einen echten Test-Worker auf Cloudflare (workers.dev hier nicht erreichbar), iOS auf Gerät/Simulator. Offen: SKIE (Phase 2), Versionsfeld `v`
+
 **Stand 10.12.2026 (Firefox-Signatur vorbereitet)**:
 - chrome/sign-firefox.mjs: fragt API-Schlüssel + Secret ab (nichts gespeichert, Übergabe nur per Umgebung), signiert per `npx web-ext sign --channel unlisted` beide Erweiterungen, legt deploy/download/Mono-Firefox.xpi und Mono-Firefox-Tab.xpi ab. Argument Mono / Mono-Tab signiert nur eine. Zwischenordner chrome/.signed/ in .gitignore
 - Manifeste: Firefox ab 140 (strict_min_version), gecko_android ab 142 → web-ext lint: 0 Fehler; einzige Warnung „service_worker ignoriert“ ist gewollt (Chrome)

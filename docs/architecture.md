@@ -34,7 +34,7 @@ flowchart LR
   (`?mini`: task, timer, new task) in a small popup, embedded via `iframe`. Its only permission is host access to `moritz249.github.io`, so the popup shares storage with a
   normal tab instead of getting an empty one of its own.
 - **Sync worker:** Stores only encrypted blobs, see [Sync format](sync-format.md).
-- **iPhone:** So far the web app as a PWA (“Add to Home Screen”). A native app is planned, see [native-app.md](native-app.md).
+- **iPhone:** So far the web app as a PWA (“Add to Home Screen”). A native app is planned, see [native-app.md](native-app.md); its shared Kotlin core is in `shared/`.
 
 ## Repository layout
 
@@ -50,9 +50,11 @@ android/         Android shell (Java, no Gradle), build.sh
 windows/         Windows shell (C#, a single file MonoLock.cs), build.sh
 chrome/          extension: new tab and popup
 sync-worker/     Cloudflare Worker for sync
+shared/          native core (Kotlin Multiplatform): model, board, timer, sync, storage; built with Gradle from the root
 tests/           checks.js (in the browser), sync-testdata.mjs (Node)
 docs/            this documentation
 .github/workflows/pages.yml   publishes deploy/ on every push to main
+.github/workflows/core.yml    tests the native core
 ```
 
 ## Principles
