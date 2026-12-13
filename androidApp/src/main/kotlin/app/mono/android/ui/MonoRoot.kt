@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -98,6 +99,16 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
     val screen = stack.last()
     fun go(s: Screen) { stack.add(s) }
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    // Tabs as in the web app on a phone; Board and Settings sit on top of Start, so Back returns there
+    fun tab(t: Tab) {
+        stack.clear()
+        stack.add(Screen.FOCUS)
+        when (t) {
+            Tab.START -> Unit
+            Tab.BOARD -> stack.add(Screen.BOARD)
+            Tab.SETTINGS -> stack.add(Screen.SETTINGS)
+        }
+    }
 
     var addFor by remember { mutableStateOf<AddTarget?>(null) }
     var pauseUntil by remember { mutableLongStateOf(0L) }   // short pause after completing the focus, this device only
@@ -123,10 +134,20 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
     val locked = lockedUntil > now
 
     CompositionLocalProvider(LocalNotify provides notify) {
-        MonoTheme(prefs.theme, forceDark = locked) {
+        MonoTheme(prefs.theme, prefs.tile, prefs.style, forceDark = locked) {
             val c = LocalMono.current
             Scaffold(
                 snackbarHost = { SnackbarHost(snack) },
+                bottomBar = {
+                    if (!locked) TabBar(
+                        when (screen) {
+                            Screen.FOCUS -> Tab.START
+                            Screen.BOARD, Screen.DONE -> Tab.BOARD
+                            Screen.SETTINGS, Screen.SYNC -> Tab.SETTINGS
+                        },
+                        ::tab,
+                    )
+                },
                 containerColor = c.bg,
                 contentColor = c.fg,
             ) { pad ->
@@ -152,9 +173,9 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
                                 onAdd = { addFor = AddTarget(null) },
                                 onOpen = ::go,
                             )
-                            Screen.BOARD -> BoardScreen(model, state, prefs, now, onBack = ::back, onAdd = { addFor = AddTarget(it) })
+                            Screen.BOARD -> BoardScreen(model, state, prefs, now, onDone = { go(Screen.DONE) }, onAdd = { addFor = AddTarget(it) })
                             Screen.DONE -> DoneScreen(model, state, now, onBack = ::back)
-                            Screen.SETTINGS -> SettingsScreen(model, host, prefs, onBack = ::back, onSync = { go(Screen.SYNC) })
+                            Screen.SETTINGS -> SettingsScreen(model, host, prefs, onSync = { go(Screen.SYNC) })
                             Screen.SYNC -> SyncScreen(model, host, onBack = ::back)
                         }
                     }
@@ -216,11 +237,15 @@ fun AddSheet(model: MonoModel, target: AddTarget, onDismiss: () -> Unit) {
             }
         }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = LocalMono.current.panel) {
+    val c = LocalMono.current
+    ModalBottomSheet(
+        onDismissRequest = onDismiss, sheetState = sheet, containerColor = c.panel,
+        shape = RoundedCornerShape(topStart = maxOf(c.rCard, 4).dp, topEnd = maxOf(c.rCard, 4).dp),
+    ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp).imePadding()) {
             Text(
                 target.column?.let { columnName(it) } ?: stringResource(R.string.new_task),
-                fontWeight = FontWeight.SemiBold, fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold, fontSize = 20.sp, fontFamily = c.displayFont,
             )
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
@@ -228,6 +253,8 @@ fun AddSheet(model: MonoModel, target: AddTarget, onDismiss: () -> Unit) {
                 onValueChange = { text = it; hint = "" },
                 placeholder = { Text(stringResource(R.string.add_ph)) },
                 singleLine = true,
+                shape = c.buttonShape,
+                colors = monoFieldColors(),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit(text, false) }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
@@ -241,8 +268,8 @@ fun AddSheet(model: MonoModel, target: AddTarget, onDismiss: () -> Unit) {
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { submit(text, true) }, modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(R.string.add_more)) }
-                Button(onClick = { submit(text, false) }, modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(R.string.add)) }
+                MonoButton(stringResource(R.string.add_more), { submit(text, true) }, Kind.NEUTRAL, Modifier.weight(1f))
+                MonoButton(stringResource(R.string.add), { submit(text, false) }, Kind.STEP, Modifier.weight(1f))
             }
         }
     }

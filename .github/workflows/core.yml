@@ -3,9 +3,9 @@ name: Core
 
 on:
   push:
-    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
+    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'deploy/index.html', 'tests/design-tokens.mjs', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
   pull_request:
-    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
+    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'deploy/index.html', 'tests/design-tokens.mjs', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Test data still matches the web app
         run: node tests/sync-testdata.mjs --check
+      - name: Design tokens still match the web app
+        run: node tests/design-tokens.mjs --check
       - name: Core tests (JVM)
         run: ./gradlew :shared:jvmTest
       - name: Core compiles for iOS (klibs only; linking needs a Mac)
