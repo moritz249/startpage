@@ -7,3 +7,4 @@ chrome/.signed/
 .gradle/
 .kotlin/
 build/
+local.properties

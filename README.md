@@ -33,7 +33,7 @@ Free, no account, works offline. Available in English and German.
   - Windows (C#, WebView2): full-screen lock with a keyboard hook and a firewall rule, plus a SYSTEM helper that edits the `hosts` file for a user without admin rights.
   - Both expose the same JavaScript bridge, so the web app needs no platform-specific code.
 - **Accessibility checked in code.** [`tests/checks.js`](tests/checks.js) runs up to 284 checks in the browser: WCAG contrast in every theme (light and dark), 44 pt touch targets, keyboard flows and end-to-end task flows.
-- **Next: native iPhone app.** A shared Kotlin Multiplatform core ([`shared/`](shared)) with SwiftUI on top. The core is built and tested against the web app's sync test vectors; the iPhone UI is next. See [architecture and requirements](docs/native-app.md).
+- **Next: native apps.** A shared Kotlin Multiplatform core ([`shared/`](shared)), tested against the web app's sync test vectors. On top: a native Android app in Jetpack Compose ([`androidApp/`](androidApp), built, not yet tried on a device) and later SwiftUI for the iPhone. See [architecture and requirements](docs/native-app.md).
 
 ## Download
 
@@ -53,6 +53,8 @@ deploy/        the web app (one HTML file, no framework), published as a GitHub 
   download/    APK and Windows ZIP
   sw.js        offline cache; bump VERSION on every change
 android/       Android shell with focus lock (Java, no Gradle)
+androidApp/    native Android app (Kotlin, Jetpack Compose on shared/), successor of the shell
+shared/        native core (Kotlin Multiplatform)
 windows/       Windows shell with focus lock (C#, WinForms + WebView2)
 chrome/        Chrome/Edge/Firefox extension: Mono in every new tab and as a popup
 sync-worker/   Cloudflare Worker for sync

@@ -25,7 +25,7 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.coroutines.core)
             api(libs.serialization.json)
-            implementation(libs.ktor.client.core)
+            api(libs.ktor.client.core)   // HttpSyncApi takes an HttpClient
             implementation(libs.cryptography.core)
             implementation(libs.cryptography.provider.optimal)
             implementation(libs.kotlinx.io.core)

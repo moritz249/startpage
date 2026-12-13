@@ -51,10 +51,11 @@ windows/         Windows shell (C#, a single file MonoLock.cs), build.sh
 chrome/          extension: new tab and popup
 sync-worker/     Cloudflare Worker for sync
 shared/          native core (Kotlin Multiplatform): model, board, timer, sync, storage; built with Gradle from the root
+androidApp/      native Android app (Jetpack Compose on shared/), successor of android/; not shipped yet
 tests/           checks.js (in the browser), sync-testdata.mjs (Node)
 docs/            this documentation
 .github/workflows/pages.yml   publishes deploy/ on every push to main
-.github/workflows/core.yml    tests the native core
+.github/workflows/core.yml    tests the native core and the native Android app
 ```
 
 ## Principles

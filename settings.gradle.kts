@@ -1,8 +1,10 @@
-// Mono: Gradle build for the native core (shared/). The web app, extensions and the existing app shells don't use Gradle.
+// Mono: Gradle build for the native core (shared/) and the native Android app (androidApp/).
+// The web app, the extensions and the existing app shells (android/, windows/) don't use Gradle.
 rootProject.name = "mono"
 
 pluginManagement {
     repositories {
+        google()
         gradlePluginPortal()
         mavenCentral()
     }
@@ -10,8 +12,10 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        google()
         mavenCentral()
     }
 }
 
 include(":shared")
+include(":androidApp")

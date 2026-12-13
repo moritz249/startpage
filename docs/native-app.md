@@ -2,7 +2,8 @@
 
 [← Documentation](README.md) · [Project README](../README.md)
 
-As of 12 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); iPhone app not started.
+As of 13 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); phase 4 (native Android) built in [`androidApp/`](../androidApp),
+not yet tried on a device; iPhone app not started.
 The sync format is specified in [sync-format.md](sync-format.md), with test vectors in [sync-testdata.json](sync-testdata.json).
 
 **Goal:** a native iPhone app first, then Android, maybe desktop later. The existing web app keeps running and syncs with
@@ -14,11 +15,11 @@ the native apps through the existing Cloudflare Worker, so the native core must 
 
 | Language | Used for |
 |---|---|
-| **Kotlin 2.x** | Shared core (`shared/`), later the Android UI |
+| **Kotlin 2.x** | Shared core (`shared/`), Android app (`androidApp/`, Jetpack Compose) |
 | **Swift 6** | iPhone UI, widget, Shortcuts, Live Activity, focus lock |
 | Kotlin script (Gradle KTS) | Building the core |
 | JavaScript | Web app and sync worker, unchanged |
-| Java, C# | Existing Android and Windows shells until they are replaced |
+| Java, C# | Existing Android and Windows shells until they are replaced; `BlockVpn` stays Java in the native Android app |
 
 ### Tools and libraries
 
@@ -144,6 +145,7 @@ shared/
   src/commonTest/kotlin/   tests of board, timer, merge, engine, HTTP and controller
   src/jvmTest/kotlin/      test vectors from docs/sync-testdata.json, file storage
   src/jvmMain/kotlin/      mono/tools/SyncTool.kt: command-line sync check (no expect/actual needed so far)
+androidApp/        native Android app (Compose), see androidApp/README.md
 iosApp/
   Mono/            app, views, AppModel, services
   MonoWidget/      widget and Live Activity
@@ -486,7 +488,7 @@ stateDiagram-v2
 | **1 · Core** | `shared/` with model, board, timer, sync, store; tests on the JVM | no | ✓ built, see [Core status](#9-core-status); still open: a run against a deployed test worker |
 | **2 · iPhone MVP** | Requirements marked M | yes | Runs on a real iPhone via TestFlight and syncs with the web app |
 | **3 · iPhone extensions** | Quick capture, Live Activity, focus lock | yes, paid account | Family Controls entitlement approved |
-| **4 · Native Android** | Jetpack Compose on the same core, replaces the WebView shell | no | Feature parity with the shell, including the lock |
+| **4 · Native Android** | Jetpack Compose on the same core, replaces the WebView shell | no | Built, see [Android status](#10-android-status); still open: a real device, then replace `Mono.apk` |
 | **5 · Desktop (maybe)** | Compose Multiplatform; then decide whether the web app stays | – | – |
 
 ## 8. Open questions
@@ -520,3 +522,28 @@ Built in [`shared/`](../shared), as of 12 Dec 2026. Run the tests with `./gradle
 - No version field `v` in the payload yet (open question above).
 - Device settings (theme, size, language, timer on/off) are not part of the core; they stay per device in the app.
 
+## 10. Android status
+
+Built in [`androidApp/`](../androidApp), as of 13 Dec 2026: Jetpack Compose (Material 3, Papier colours) on `shared/` through its
+JVM target. Build and test commands, and what the app does compared with the shell: [androidApp/README.md](../androidApp/README.md).
+
+**How it fits the core**
+- `MonoApp` owns one `MonoController` with `FileStateStore` (`files/mono.json`) and `HttpSyncApi`; every screen reads its `StateFlow`.
+- `MonoModel` adds what the web app does around the data: auto-start when a task becomes the focus, the lock when focus starts,
+  the short pause after Done, pulling the next task. Device settings (theme, task size, timer on/off, lock) stay in the app (`DeviceSettings`).
+- The focus lock is the shell's code (device owner Lock Task, `BlockVpn`, alarms), moved into `FocusLock`; preferences and
+  component names are unchanged, so an update over the shell keeps the device owner and a running lock.
+- The end of a phase is an exact alarm (`PhaseAlarm`), so it rings with the app closed; the shell only rang while the WebView ran.
+- First start: `WebImport` reads the shell's `localStorage` in a hidden WebView and takes over tasks, sync code and lock settings.
+
+**Checked**
+- `./gradlew :androidApp:testDebugUnitTest`: 27 tests on the JVM (Robolectric). Site codes against `BlockVpn`, lock time limits,
+  import of a real `localStorage` sample, the model's auto-start / pause / next task / lock on start, and 13 screens rendered with
+  Roborazzi (light, dark, German, lock view, add sheet, board menu, sync with QR) and looked at by eye.
+- `assembleRelease` and `assembleDebug` build without warnings.
+
+**Not checked yet**
+- Nothing ran on a real device or emulator (no emulator in the build environment): device owner lock, VPN, alarms, notifications,
+  QR scanning and the WebView import still have to be tried on a phone, ideally the debug build (“Mono Preview”) first.
+- R8 is off (APK about 30 MB).
+- The web app's themes, calm view and language switch are not in the app (see the app README).
