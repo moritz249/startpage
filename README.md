@@ -94,3 +94,11 @@ bash windows/build.sh    # → windows/build/Mono/ (needs only Windows and Node)
 Then copy the results to `deploy/download/` (the Windows folder as `Mono-Windows.zip`).
 
 **Sync server:** see [sync-worker/README.md](sync-worker/README.md).
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+The fonts in [`deploy/fonts/`](deploy/fonts/LICENSE.md) keep their own license, the SIL Open Font License 1.1.
+
+The name "Mono" and the Mono icon are not covered by the license. If you publish a modified version, please give it a different name and icon.

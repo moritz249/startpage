@@ -4,6 +4,9 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 13.12.2026 (Lizenz)**:
+- Code unter MIT (LICENSE, Inhaber moritz249). Schriften behalten SIL OFL 1.1 (deploy/fonts/LICENSE.md). README-Abschnitt „License“: Name „Mono“ und Symbol nicht Teil der Lizenz. Geprüft: einziger Autor, keine fremden Code-Abhängigkeiten
+
 **Stand 13.12.2026 (Android Alpha 4: übrige Funktionen der Web-App)**:
 - Start: Zeit am Timer antippen → Dauer ändern (Chips 15/25/45/60 und 5/10/15, Zahlfeld, max. 120/60 Min.); oben rechts Knopf „Ruhige Ansicht“ (vier Ecken) und Aa (Regler 60–250 %, Schritte 5, Kleiner/Größer ±10); Größe auch mit zwei Fingern (Hinweis „Größe der Aufgabe: n %“). Spanne der Aufgabengröße jetzt wie die Web-App 60–250 % (vorher 70–150)
 - Ruhige Ansicht wie body.zen: alles außer der Aufgabe blendet aus (1,6 s, zurück 0,9 s), auch die Tab-Leiste; von selbst nach 30 s laufendem Fokus ohne Berührung; die weckende Berührung löst nichts aus; neben die Aufgabe tippen schaltet sie für diesen Fokus ab, auf die Aufgabe holt alles kurz zurück
