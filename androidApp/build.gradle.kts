@@ -1,5 +1,7 @@
 // Native Android app: Jetpack Compose on the shared core (shared/), with the focus lock of the WebView shell (android/).
 // See docs/native-app.md (phase 4) and androidApp/README.md.
+import com.android.build.api.dsl.ApplicationBuildType
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -29,14 +31,27 @@ android {
         debug {
             // Installs next to the shell for trying out (no device owner there)
             applicationIdSuffix = ".preview"
-            // CI passes -Palpha=N for the published preview (android-preview.yml)
-            providers.gradleProperty("alpha").orNull?.let { versionNameSuffix = "-alpha$it" }
             resValue("string", "app_name", "Mono Preview")
         }
-        release {
-            isMinifyEnabled = false
+        // R8: about 3 MB instead of ~40, installs quickly, and Compose runs much faster than unoptimised
+        fun ApplicationBuildType.optimised() {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("debug")
+        }
+        release {
+            optimised()
             resValue("string", "app_name", "Mono")
+        }
+        // What testers get (android-preview.yml): optimised like release, but next to the shell like debug
+        create("preview") {
+            optimised()
+            applicationIdSuffix = ".preview"
+            // CI passes -Palpha=N
+            providers.gradleProperty("alpha").orNull?.let { versionNameSuffix = "-alpha$it" }
+            resValue("string", "app_name", "Mono Preview")
+            matchingFallbacks += "release"
         }
     }
 

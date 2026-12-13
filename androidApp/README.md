@@ -32,20 +32,23 @@ Needs JDK 17+ and the Android SDK (platform 37.2, build-tools 37). Point Gradle 
 
 ```powershell
 ./gradlew :androidApp:assembleRelease      # → androidApp/build/outputs/apk/release/androidApp-release.apk  (“Mono”, app.mono.android)
-./gradlew :androidApp:assembleDebug        # → …/debug/androidApp-debug.apk  (“Mono Preview”, app.mono.android.preview)
+./gradlew :androidApp:assemblePreview      # → …/preview/androidApp-preview.apk  (“Mono Preview”, app.mono.android.preview, optimised)
+./gradlew :androidApp:assembleDebug        # → …/debug/androidApp-debug.apk  (“Mono Preview”, unoptimised, for debugging)
 ./gradlew :androidApp:testDebugUnitTest    # logic and UI tests on the JVM (Robolectric), screenshots in androidApp/build/screenshots
 ```
 
 - **Release** is signed with `~/.android/debug.keystore`, the same key `android/build.sh` uses. Built on the same PC as the shell,
   it installs over it (`adb install -r …`) and the device owner stays.
-- **Debug** has its own package and installs next to the shell, for trying out. The device lock does not work there (not device owner);
+- **Preview** and **debug** have their own package and install next to the shell, for trying out. The device lock does not work there (not device owner);
   the site block does.
 - **Preview for testers:** raise `alpha` in [`preview.properties`](preview.properties) and push; [`android-preview.yml`](../.github/workflows/android-preview.yml)
-  runs the tests, builds the debug APK as version 2.0-alphaN and publishes it as the GitHub pre-release `android-preview-N` with `Mono-Preview.apk`
-  (notes: [PREVIEW.md](PREVIEW.md)). Then update the link and number on the info page's “Android Beta” card. With the repository
+  runs the tests, builds the preview APK as version 2.0-alphaN and publishes it as the GitHub pre-release `android-preview-N` with `Mono-Preview.apk`
+  (notes: [PREVIEW.md](PREVIEW.md)). Then update the link and number on the info page's “Android, neu” card. With the repository
   secret `PREVIEW_DEBUG_KEYSTORE` (a debug keystore, base64) every alpha is signed with the same key and installs over the last one.
-- R8 (`isMinifyEnabled`) is still off: the APK is about 30 MB. Turn it on after the first test on a real device, with keep rules for
-  the `@JavascriptInterface` in `WebImport` and a check that sync still works.
+- **R8** shrinks release and preview to about 3 MB (debug: ~39 MB, installs slowly and runs noticeably slower). Rules beyond the
+  libraries' own: [`proguard-rules.pro`](proguard-rules.pro), mainly the `@JavascriptInterface` in `WebImport`. After a library
+  update, check `build/outputs/mapping/preview/mapping.txt`: `result(…)` must keep its name, and the `META-INF/services` entries of
+  Ktor and cryptography-kotlin must still resolve.
 
 ## Code
 

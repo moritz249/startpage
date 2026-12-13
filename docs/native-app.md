@@ -540,10 +540,10 @@ JVM target. Build and test commands, and what the app does compared with the she
 - `./gradlew :androidApp:testDebugUnitTest`: 27 tests on the JVM (Robolectric). Site codes against `BlockVpn`, lock time limits,
   import of a real `localStorage` sample, the model's auto-start / pause / next task / lock on start, and 13 screens rendered with
   Roborazzi (light, dark, German, lock view, add sheet, board menu, sync with QR) and looked at by eye.
-- `assembleRelease` and `assembleDebug` build without warnings.
+- `assembleRelease`, `assemblePreview` and `assembleDebug` build without warnings.
 
 **Not checked yet**
 - Nothing ran on a real device or emulator (no emulator in the build environment): device owner lock, VPN, alarms, notifications,
   QR scanning and the WebView import still have to be tried on a phone, ideally the debug build (“Mono Preview”) first.
-- R8 is off (APK about 30 MB).
+- The optimised build (R8, about 3 MB) has only been checked in its mapping file (JS bridge, service loaders), not run.
 - The web app's themes, calm view and language switch are not in the app (see the app README).
