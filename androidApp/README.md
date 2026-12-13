@@ -40,8 +40,8 @@ Needs JDK 17+ and the Android SDK (platform 37.2, build-tools 37). Point Gradle 
   it installs over it (`adb install -r …`) and the device owner stays.
 - **Debug** has its own package and installs next to the shell, for trying out. The device lock does not work there (not device owner);
   the site block does.
-- **Preview for testers:** push a tag `android-preview-N` (N = 1, 2, …); [`android-preview.yml`](../.github/workflows/android-preview.yml)
-  runs the tests, builds the debug APK as version 2.0-alphaN and publishes it as a GitHub pre-release with `Mono-Preview.apk`
+- **Preview for testers:** raise `alpha` in [`preview.properties`](preview.properties) and push; [`android-preview.yml`](../.github/workflows/android-preview.yml)
+  runs the tests, builds the debug APK as version 2.0-alphaN and publishes it as the GitHub pre-release `android-preview-N` with `Mono-Preview.apk`
   (notes: [PREVIEW.md](PREVIEW.md)). Then update the link and number on the info page's “Android Beta” card. With the repository
   secret `PREVIEW_DEBUG_KEYSTORE` (a debug keystore, base64) every alpha is signed with the same key and installs over the last one.
 - R8 (`isMinifyEnabled`) is still off: the APK is about 30 MB. Turn it on after the first test on a real device, with keep rules for
