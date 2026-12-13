@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 13.12.2026 (Abschluss des Tages: Android-Alpha, offene Punkte)**:
+- Alpha 3 (Branch claude/project-thread-ofmgbp, Aussehen wie die Web-App) in claude/sweet-faraday-eteu3o zusammengeführt; Kern 53/53, Android 29/29, assemblePreview gebaut, Screenshots angesehen
+- Alpha 3 hing auf dem Galaxy S10e in einer Installationsschleife. APK geprüft: korrekt signiert, Manifest/Rechte/SDK wie Alpha 2 – einziger Unterschied ist der Signaturschlüssel (jeder CI-Lauf erzeugt einen neuen). Vermutete Ursache: Alpha 2 noch installiert → zuerst deinstallieren. Nicht bestätigt
+- Offen: (1) fester Preview-Schlüssel als Repo-Secret PREVIEW_DEBUG_KEYSTORE (Workflow kann das schon), dann Alpha 4; (2) Info-Seite auf main zeigt noch Alpha 2; (3) auf dem Gerät noch nicht bestätigt: Sync, Wecker bei geschlossener App, Seitensperre, QR, Teilen; (4) Release-Build auf dem PC des Nutzers (gleicher Schlüssel wie android/build.sh) für Gerätesperre und Übernahme aus der Shell
+
 **Stand 13.12.2026 (Info-Seite: Android Alpha 2)**:
 - Karte „Android, neu“ → android-preview-2 (optimierter Build, APK · 3,2 MB statt 37 MB, Alpha 2), „Android Alpha: was testen“ → Release-Seite android-preview-2. Anlass: Alpha 1 installierte auf dem Galaxy S10e sehr langsam
 - Geprüft: Release-Asset vorhanden (3 374 582 Bytes). Nicht geprüft: Installation auf dem Telefon
