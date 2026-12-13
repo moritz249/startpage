@@ -1436,7 +1436,7 @@ const I18N = {
       helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Aufgabe anklicken.') + ' ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
       (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
     syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncJoin: 'Verbinden',
-    syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncConnecting: 'Verbinde …',
+    syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nDer Timer läuft auf allen Geräten gemeinsam. Theme und Größen bleiben pro Gerät, eigene Themes auf Wunsch (Aussehen → Eigenes Theme).',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
@@ -1522,7 +1522,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Click the task.') + ' ⋯ on the board: move, color, delete.') + '</ul>' +
       (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
     syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncJoin: 'Connect',
-    syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncConnecting: 'Connecting …',
+    syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nThe timer runs on all devices together. Theme and sizes stay per device, your own themes if you like (Appearance → Your own theme).',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
@@ -3770,9 +3770,17 @@ let sync = (() => { try { return JSON.parse(localStorage.getItem(SKEY)); } catch
 let syncBusy = false, syncAgain = false, syncTimer = null, syncErr = false, applyingRemote = false;
 const saveSync = () => { try { sync ? localStorage.setItem(SKEY, JSON.stringify(sync)) : localStorage.removeItem(SKEY); } catch {} };
 const syncTimerOf = t => ({ mode: t.mode, running: !!t.running, endsAt: t.endsAt || 0, left: t.left ?? null, task: t.task ?? null, at: t.at || 0 });
-const syncPayload = () => JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent, notes: cleanNotes(),
+// Payload format version. A client never writes over a payload with a higher v (it would lose what it doesn't know).
+const SYNC_V = 1;
+// Fields this web app understands. Everything else (e.g. from a newer app) is kept in sync.extra and sent back unchanged.
+const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'colors', 'spent', 'notes', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel'];
+const syncExtraOf = d => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !SYNC_KNOWN.includes(k)));
+const syncPayload = () => JSON.stringify({ v: SYNC_V, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent, notes: cleanNotes(),
   timer: syncTimerOf(T()), focusMin: state.focusMin, breakMin: state.breakMin,
-  ...(state.syncThemes && { themes: state.custom, themesDel: state.customDel }) });   // custom themes only if wanted
+  ...(state.syncThemes && { themes: state.custom, themesDel: state.customDel }),   // custom themes only if wanted
+  ...syncExtraOf(sync?.extra) });
+// Before unknown fields were kept, the server's last payload already sat in sync.last: take them from there once
+if (sync && !sync.extra) { try { sync.extra = syncExtraOf(JSON.parse(sync.last)); } catch { sync.extra = {}; } }
 const newSyncCode = () => [...crypto.getRandomValues(new Uint8Array(26))].map(b => B32[b & 31]).join('');
 const normCode = s => (s || '').toLowerCase().replace(/o/g, '0').replace(/[il]/g, '1').replace(/u/g, 'v').replace(/[^0-9a-z]/g, '').split('').filter(c => B32.includes(c)).join('');
 const fmtCode = c => c.match(/.{1,4}/g).join(' ');
@@ -3814,7 +3822,9 @@ function mergeSync(remote, local) {
 }
 function applySync(data) {
   applyingRemote = true;
-  const { themes: th, themesDel: thDel, ...rest } = data; data = rest;
+  if (sync) sync.extra = syncExtraOf(data);   // unknown fields: keep them for the next upload, never in state
+  const { themes: th, themesDel: thDel } = data;
+  data = Object.fromEntries(Object.entries(data).filter(([k]) => SYNC_KNOWN.includes(k) && !['v', 'themes', 'themesDel'].includes(k)));
   if (state.syncThemes && (th || thDel)) {   // take over the other devices' custom themes
     state.customDel = [...new Set([...state.customDel, ...(thDel || [])])];
     state.custom = mergeThemes(state.custom, th, state.customDel);
@@ -3847,12 +3857,13 @@ async function syncNow() {
     for (let tries = 0; tries < 3; tries++) {
       if (remote.rev > sync.rev) {
         const theirs = JSON.parse(await decryptStr(key, remote.data)), mine = syncPayload();
+        sync.newer = (+theirs.v || 0) > SYNC_V;   // written by a newer app: read it, but don't write over it
         const next = mine !== sync.last ? mergeSync(theirs, JSON.parse(mine)) : theirs;
         sync.rev = remote.rev; sync.last = JSON.stringify(theirs);
         if (JSON.stringify(next) !== mine) applySync(next);
       }
       const cur = syncPayload();
-      if (cur === sync.last) break;
+      if (cur === sync.last || sync.newer) break;
       const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base: sync.rev, data: await encryptStr(key, cur) }) });
       if (res.status === 409) { remote = await res.json(); continue; }   // another device was faster → merge, try again
       if (!res.ok) throw res;
@@ -3866,7 +3877,8 @@ async function syncNow() {
   }
 }
 function startSync(code) {
-  sync = { code, rev: 0, last: null, at: 0 }; saveSync(); renderSync(); syncNow();
+  sync = { code, rev: 0, last: null, at: 0, extra: sync?.extra || {} };   // "New code" takes the unknown fields along
+  saveSync(); renderSync(); syncNow();
 }
 function renderSync() {
   if (!SYNC_URL) return;
@@ -3876,8 +3888,8 @@ function renderSync() {
   if ($('syncQr').dataset.code !== sync.code) { $('syncQr').innerHTML = qrSvg(syncLink(sync.code)); $('syncQr').dataset.code = sync.code; }
   $('syncCode').textContent = fmtCode(sync.code);
   const min = sync.at ? Math.floor((Date.now() - sync.at) / 60000) : -1;
-  $('syncState').textContent = syncErr ? tr('syncOffline') : !sync.at ? tr('syncConnecting') : min < 1 ? tr('syncOkNow') : tr('syncOkAgo', min);
-  $('syncState').classList.toggle('bad', syncErr);
+  $('syncState').textContent = sync.newer ? tr('syncNewer') : syncErr ? tr('syncOffline') : !sync.at ? tr('syncConnecting') : min < 1 ? tr('syncOkNow') : tr('syncOkAgo', min);
+  $('syncState').classList.toggle('bad', syncErr || !!sync.newer);
 }
 if (SYNC_URL) {
   // link from the QR code: take #sync=<code> and remove it from the address bar right away

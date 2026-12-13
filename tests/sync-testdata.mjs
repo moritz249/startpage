@@ -73,7 +73,10 @@ const mergeCases = [
     local: st({ timer: { mode: 'break', running: false, endsAt: 0, left: 120000, task: null, at: 4000 }, focusMin: 15 }) },
   { name: 'A task deleted locally that the server still has stays (server wins)',
     remote: st({ backlog: ['A', 'B'] }),
-    local: st({ backlog: ['A'] }) }
+    local: st({ backlog: ['A'] }) },
+  { name: 'Unknown fields from the server (here routines from a newer app) are kept',
+    remote: st({ backlog: ['A'], routines: [{ id: 'r1', name: 'Morning', steps: ['Water'] }] }),
+    local: st({ backlog: ['A', 'B'] }) }
 ];
 
 // ---- Generate ----

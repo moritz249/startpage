@@ -39,7 +39,8 @@ Callbacks from the apps into the web app:
 
 **Site short codes:** `yt twitch kick netflix prime disney insta fb threads tiktok x reddit snap pin 9gag`. The list exists three
 times and must stay in sync: `SITES` in `deploy/index.html`, `GROUPS` in `android/…/BlockVpn.java`, `Groups` in `windows/MonoLock.cs`.
-The latter two map each code to the actual domains.
+The latter two map each code to the actual domains. The native Android app has its own copy of `BlockVpn.java` and `SITES` in
+`DeviceSettings.kt` (a test checks the two match).
 
 **New methods** must be introduced so that older apps keep working: check for the method in the web app or bump `siteApi()`,
 never change the meaning of an existing method.
@@ -47,6 +48,8 @@ never change the meaning of an existing method.
 ## Android
 
 - `android/`: Java, no Gradle; `build.sh` builds `android/build/Mono.apk` (needs the Android SDK and Java).
+- `androidApp/`: the native successor (Kotlin, Jetpack Compose on `shared/`), same package and the same lock code, but no WebView and
+  no bridge: the lock is called directly. Not shipped yet; see [androidApp/README.md](../androidApp/README.md).
 - `MainActivity` (WebView and bridge), `BlockVpn` (site block), `AdminReceiver` (device owner), `EndReceiver` (end of the lock).
 - Bump the version in `AndroidManifest.xml` (`versionCode`, `versionName`) with every build.
 

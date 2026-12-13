@@ -2,7 +2,9 @@
 
 [← Documentation](README.md) · [Project README](../README.md)
 
-As of 10 Dec 2026 · Status: design draft, implementation not started.
+As of 13 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); phase 4 (native Android) built in [`androidApp/`](../androidApp),
+alpha 2 runs on a phone; iPhone app not started (needs a Mac). The pause from 12 Dec 2026 is over.
+Recorded ideas (routines, research on the core features) are in [ideas.md](ideas.md).
 The sync format is specified in [sync-format.md](sync-format.md), with test vectors in [sync-testdata.json](sync-testdata.json).
 
 **Goal:** a native iPhone app first, then Android, maybe desktop later. The existing web app keeps running and syncs with
@@ -14,11 +16,11 @@ the native apps through the existing Cloudflare Worker, so the native core must 
 
 | Language | Used for |
 |---|---|
-| **Kotlin 2.x** | Shared core (`shared/`), later the Android UI |
+| **Kotlin 2.x** | Shared core (`shared/`), Android app (`androidApp/`, Jetpack Compose) |
 | **Swift 6** | iPhone UI, widget, Shortcuts, Live Activity, focus lock |
 | Kotlin script (Gradle KTS) | Building the core |
 | JavaScript | Web app and sync worker, unchanged |
-| Java, C# | Existing Android and Windows shells until they are replaced |
+| Java, C# | Existing Android and Windows shells until they are replaced; `BlockVpn` stays Java in the native Android app |
 
 ### Tools and libraries
 
@@ -27,9 +29,9 @@ the native apps through the existing Cloudflare Worker, so the native core must 
 | Core: JSON | `kotlinx.serialization` | Payload from sync-format.md as data classes, 1:1 |
 | Core: concurrency | `kotlinx.coroutines` | `StateFlow` for state, debouncing sync |
 | Core: HTTP | Ktor Client | Darwin engine on iOS, OkHttp/CIO on the JVM |
-| Core: crypto | `cryptography-kotlin` | SHA-256 and AES-GCM; **to verify** which provider supports AES-GCM on iOS (otherwise `expect/actual` with CryptoKit) |
+| Core: crypto | `cryptography-kotlin` | SHA-256 and AES-GCM; provider "optimal": JDK on the JVM, CryptoKit (AES-GCM) and CommonCrypto (SHA-256) on iOS |
 | Core: files | `kotlinx-io` | One JSON file, in the App Group container on iOS |
-| Core ↔ Swift | SKIE | `StateFlow` → `AsyncSequence`, Kotlin `enum`/`sealed` → Swift `enum` |
+| Core ↔ Swift | SKIE | `StateFlow` → `AsyncSequence`, Kotlin `enum`/`sealed` → Swift `enum`; added in phase 2 (only matters when linking on a Mac) |
 | iOS UI | SwiftUI, `@Observable` | Hence minimum **iOS 17** |
 | Notifications | UserNotifications | End of a focus or break phase |
 | QR code | VisionKit (scan), Core Image (display) | |
@@ -93,7 +95,8 @@ would have to be rewritten for Android).
 
 ### Constraints
 
-- A Mac with Xcode for anything iOS; a paid developer account for TestFlight, Live Activities in the App Store and the focus lock.
+- A Mac with Xcode for anything iOS (not available yet: borrow or buy; an Apple silicon MacBook Air or Mac mini is enough);
+  a paid developer account for TestFlight, Live Activities in the App Store and the focus lock. Until then, phase 1 (the core) needs no Mac.
 - The sync server stays the existing worker; no new backend.
 - Tasks have no IDs; the text is the key (because of the web app).
 
@@ -138,11 +141,13 @@ shared/
     model/    MonoState, Done, TimerState, TaskColor, Column
     board/    Board
     timer/    FocusTimer
-    sync/     SyncCode, SyncKeys, SyncCrypto, PayloadCodec, Merger, SyncApi, SyncEngine
-    store/    StateStore, FileStateStore
-    MonoController.kt
-  src/commonTest/kotlin/   tests, read docs/sync-testdata.json
-  src/iosMain/, src/jvmMain/   only where needed (expect/actual)
+    sync/     SyncCode, SyncCrypto (+ SyncKeys), PayloadCodec, Merger, SyncApi (+ HttpSyncApi), SyncEngine
+    store/    StateStore (+ Persisted, MemoryStateStore, FileStateStore)
+    Clock.kt, MonoController.kt
+  src/commonTest/kotlin/   tests of board, timer, merge, engine, HTTP and controller
+  src/jvmTest/kotlin/      test vectors from docs/sync-testdata.json, file storage
+  src/jvmMain/kotlin/      mono/tools/SyncTool.kt: command-line sync check (no expect/actual needed so far)
+androidApp/        native Android app (Compose), see androidApp/README.md
 iosApp/
   Mono/            app, views, AppModel, services
   MonoWidget/      widget and Live Activity
@@ -482,16 +487,69 @@ stateDiagram-v2
 | Phase | Scope | Needs a Mac? | Done when … |
 |---|---|---|---|
 | **0 · Specification** | Sync format as its own document, test vectors generated from the web app | no | ✓ done: [sync-format.md](sync-format.md), [sync-testdata.json](sync-testdata.json) |
-| **1 · Core** | `shared/` with model, board, timer, sync, store; tests on the JVM | no | A test program syncs with the web app (against a separate test worker, not real data) |
+| **1 · Core** | `shared/` with model, board, timer, sync, store; tests on the JVM | no | ✓ built, see [Core status](#9-core-status); still open: a run against a deployed test worker |
 | **2 · iPhone MVP** | Requirements marked M | yes | Runs on a real iPhone via TestFlight and syncs with the web app |
 | **3 · iPhone extensions** | Quick capture, Live Activity, focus lock | yes, paid account | Family Controls entitlement approved |
-| **4 · Native Android** | Jetpack Compose on the same core, replaces the WebView shell | no | Feature parity with the shell, including the lock |
+| **4 · Native Android** | Jetpack Compose on the same core, replaces the WebView shell | no | Built, see [Android status](#10-android-status); still open: a real device, then replace `Mono.apk` |
 | **5 · Desktop (maybe)** | Compose Multiplatform; then decide whether the web app stays | – | – |
 
 ## 8. Open questions
 
-- Which `cryptography-kotlin` provider supports AES-GCM on iOS; otherwise an own `expect/actual` implementation with CryptoKit
-- A version field `v` in the payload before the app ships
+- Confirm on a real iPhone that the CryptoKit provider decrypts the web app's blobs (the JVM does; iOS compiles but hasn't run yet)
+- Version field `v`: the web app writes `v: 1` and keeps unknown fields ([sync-format.md](sync-format.md#5-payload)); the core
+  still has to write its own `v` and stop uploading over a higher one. How routines extend the payload: [ideas.md](ideas.md#1-routines)
 - Confirm iOS 17 as the minimum version
 - Which themes go into the MVP
 - Repository: keep building here or create a separate `mono` repository
+- Keep the Android WebView shell until the native Android app reaches feature parity?
+- Routines in the iPhone MVP or after it ([ideas.md](ideas.md#1-routines))
+- Ideas from the research: “I'll continue here” note, “keep going in flow” timer option ([ideas.md](ideas.md#2-ideas-from-the-research))
+
+## 9. Core status
+
+Built in [`shared/`](../shared), as of 12 Dec 2026. Run the tests with `./gradlew :shared:jvmTest`; see [development.md](development.md#native-core).
+
+**Checked against the web app**
+- Every case in `sync-testdata.json` passes: codes, IDs, keys, normalising, decrypting the web app's blobs, and merging.
+  The payload the core writes is byte for byte the web app's `JSON.stringify` output.
+- 2000 random merge cases computed with the web app's own `mergeSync` gave identical results (one-off check, not part of the tests).
+- Blobs encrypted by the core decrypt with the web app's `decryptStr`.
+- End to end with `sync-worker/worker.js` running locally: the web app's sync code uploads, `syncTool` adds and completes tasks,
+  the web app's code reads the result back; notes, emoji and custom themes survive.
+
+**Where the core deliberately differs from the web app**
+- `Board.rename` works for any open task and refuses a text that already exists (the web app only renames the focus and doesn't check).
+- `Board.add` with `Column.NOW` puts the task in front (it becomes the focus); without a column it behaves like the web app.
+- A server revision *below* the known one (blob expired or deleted) makes the device upload again; the web app would keep running into conflicts.
+- Merging custom themes doesn't check the base theme (the core doesn't know the web app's themes); the web app still drops unknown ones.
+
+**Not covered yet**
+- iOS: the code compiles for iOS (klibs), but the framework is only linked on a Mac; SKIE is added then.
+- The core passes `v` and unknown fields through but doesn't write its own `v` yet (open question above).
+- Device settings (theme, size, language, timer on/off) are not part of the core; they stay per device in the app.
+
+## 10. Android status
+
+Built in [`androidApp/`](../androidApp), as of 13 Dec 2026: Jetpack Compose (Material 3, Papier colours) on `shared/` through its
+JVM target. Build and test commands, and what the app does compared with the shell: [androidApp/README.md](../androidApp/README.md).
+
+**How it fits the core**
+- `MonoApp` owns one `MonoController` with `FileStateStore` (`files/mono.json`) and `HttpSyncApi`; every screen reads its `StateFlow`.
+- `MonoModel` adds what the web app does around the data: auto-start when a task becomes the focus, the lock when focus starts,
+  the short pause after Done, pulling the next task. Device settings (theme, task size, timer on/off, lock) stay in the app (`DeviceSettings`).
+- The focus lock is the shell's code (device owner Lock Task, `BlockVpn`, alarms), moved into `FocusLock`; preferences and
+  component names are unchanged, so an update over the shell keeps the device owner and a running lock.
+- The end of a phase is an exact alarm (`PhaseAlarm`), so it rings with the app closed; the shell only rang while the WebView ran.
+- First start: `WebImport` reads the shell's `localStorage` in a hidden WebView and takes over tasks, sync code and lock settings.
+
+**Checked**
+- `./gradlew :androidApp:testDebugUnitTest`: 27 tests on the JVM (Robolectric). Site codes against `BlockVpn`, lock time limits,
+  import of a real `localStorage` sample, the model's auto-start / pause / next task / lock on start, and 13 screens rendered with
+  Roborazzi (light, dark, German, lock view, add sheet, board menu, sync with QR) and looked at by eye.
+- `assembleRelease`, `assemblePreview` and `assembleDebug` build without warnings.
+
+- Alpha 2 (“Mono Preview”, optimised build) installs and works on a phone (Galaxy S10e, 13 Dec 2026).
+
+**Not checked yet**
+- One by one on the phone: device owner lock, VPN, alarms with the app closed, notifications, QR scanning and the WebView import.
+- The web app's themes, calm view and language switch are not in the app (see the app README).
