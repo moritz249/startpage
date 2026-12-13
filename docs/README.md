@@ -3,6 +3,9 @@
 Mono is a minimal to-do app: one task large in the middle, a focus timer, and a board with Now · Next · Someday.
 Free, no account, offline. [Open the app](https://moritz249.github.io/startpage/) · [Info & downloads](https://moritz249.github.io/startpage/info/)
 
+**New to the code?** Start with the [Code-Rundgang](code-rundgang.md) (German): layout, reading order, data flow,
+Kotlin for Java developers, where to change what.
+
 ## Pages
 
 | Page | What it covers |

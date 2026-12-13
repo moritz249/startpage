@@ -21,6 +21,9 @@ sealed interface BoardResult {
 /**
  * Board rules: Now (at most [MAX_NOW], the first is the large task), Next, Someday and the Done list.
  * Pure functions mirroring deploy/index.html (addTask, finishTask, completeIn, moveTo, logDone, endEdit, save).
+ *
+ * Kotlin note: `object` is a singleton, used here like a Java class with only static methods (`Board.add(...)`).
+ * Every function takes a state and returns a new one; `list + x`, `list - x` and `map + (k to v)` build new collections.
  */
 object Board {
     const val MAX_NOW = 3

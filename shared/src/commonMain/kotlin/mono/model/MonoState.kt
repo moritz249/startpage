@@ -53,6 +53,10 @@ data class TimerState(
  * Everything that is synced between devices, field for field as in docs/sync-format.md.
  * Tasks have no IDs: the text is the key for [colors], [spent], [notes] and [TimerState.task].
  * [extras] holds payload fields this client doesn't know (e.g. `themes`); they are written back unchanged.
+ *
+ * Kotlin note: a `data class` gets equals/hashCode/toString and `copy(...)` for free. Every field is a `val` and every
+ * collection read-only, so a state is never changed in place: changes create a new one with `copy(now = …)`.
+ * Types ending in `?` (`String?`) may be null; all others never are.
  */
 data class MonoState(
     val now: List<String> = emptyList(),

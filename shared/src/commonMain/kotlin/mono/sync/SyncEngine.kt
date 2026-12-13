@@ -27,6 +27,9 @@ interface LocalState {
  *
  * Unlike the web app, a server revision *below* the known one (the blob expired or was deleted) is treated like a new
  * one, so the device uploads again instead of getting stuck on conflicts.
+ *
+ * Layers below, from the bottom: [SyncCode] (the code), [SyncKeys]/[SyncCrypto] (ID, key, AES), [SyncApi] (HTTP),
+ * [PayloadCodec] (JSON ↔ [MonoState]), [Merger] (combining two states).
  */
 class SyncEngine(private val api: SyncApi, private val clock: Clock) {
     /** Runs one round and returns the updated session. Network and server errors are thrown. */

@@ -21,6 +21,10 @@ import mono.sync.HttpSyncApi
 import mono.sync.SyncApi
 import java.io.File
 
+/**
+ * The Android `Application`, created once per process before any activity. Owns the single [MonoController] the
+ * whole app shares, the device settings and the notification channel, and schedules the alarm for the end of a phase.
+ */
 class MonoApp : Application() {
     val scope = MainScope()
     lateinit var settings: DeviceSettings
