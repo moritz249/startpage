@@ -1,0 +1,273 @@
+package mono
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import mono.board.Board
+import mono.board.BoardResult
+import mono.model.Column
+import mono.model.MonoState
+import mono.model.TaskColor
+import mono.model.TimerMode
+import mono.store.Persisted
+import mono.store.StateStore
+import mono.sync.HttpSyncApi
+import mono.sync.LocalState
+import mono.sync.Merger
+import mono.sync.PayloadCodec
+import mono.sync.SyncApi
+import mono.sync.SyncCode
+import mono.sync.SyncEngine
+import mono.sync.SyncSession
+import mono.timer.FocusTimer
+
+/** Everything the UI can ask for. Tasks are addressed by their text. */
+sealed interface Action {
+    /** [column] null: focus if Now is empty, otherwise Next. */
+    data class Add(val text: String, val column: Column? = null) : Action
+    data class Complete(val text: String) : Action
+    data object ClearDone : Action
+    data class Move(val text: String, val to: Column, val index: Int? = null) : Action
+    data class Rename(val old: String, val new: String) : Action
+    data class Remove(val text: String) : Action
+    data class SetColor(val text: String, val color: TaskColor?) : Action
+    data class SetNote(val text: String, val note: String) : Action
+    data class Restore(val text: String) : Action
+    data object StartTimer : Action
+    data object HoldTimer : Action
+    data object SkipPhase : Action
+    data object ResetTimer : Action
+    data class SetDuration(val kind: TimerMode, val minutes: Int) : Action
+}
+
+sealed interface ActionResult {
+    data object Ok : ActionResult
+    data class Duplicate(val column: Column) : ActionResult
+    data object Invalid : ActionResult
+}
+
+sealed interface SyncStatus {
+    data object Off : SyncStatus
+    data class Connecting(val code: String) : SyncStatus
+    data class Synced(val code: String, val at: Long) : SyncStatus
+
+    /** The last attempt failed (offline, server error); [lastAt] is the last success, 0 if none. */
+    data class Failed(val code: String, val lastAt: Long, val reason: String?) : SyncStatus
+}
+
+sealed interface MonoEvent {
+    /** A phase ran out on its own (not skipped): time for a sound or notification. */
+    data class PhaseEnded(val mode: TimerMode, val focusTask: String?) : MonoEvent
+}
+
+/**
+ * The only place with side effects: holds the state, saves after every change, ends timer phases on time and syncs
+ * 1.5 s after a change. Everything else in the core is pure functions.
+ */
+class MonoController(
+    private val store: StateStore,
+    private val scope: CoroutineScope,
+    private val clock: Clock = Clock.System,
+    syncApi: SyncApi = HttpSyncApi(),
+    private val syncDelayMs: Long = 1500,
+) {
+    private val engine = SyncEngine(syncApi, clock)
+    private val saved = store.load()
+    private var session: SyncSession? = saved?.sync
+
+    private val _state = MutableStateFlow(Board.tidy(saved?.state ?: MonoState()))
+    val state: StateFlow<MonoState> = _state.asStateFlow()
+
+    private val _syncStatus = MutableStateFlow<SyncStatus>(statusFor(session))
+    val syncStatus: StateFlow<SyncStatus> = _syncStatus.asStateFlow()
+
+    private val _events = MutableSharedFlow<MonoEvent>(extraBufferCapacity = 16)
+    val events: SharedFlow<MonoEvent> = _events.asSharedFlow()
+
+    /** The board before the last completion, deletion or restore, for [undo]. */
+    private var undoSnapshot: MonoState? = null
+
+    private var endJob: Job? = null
+    private var debounceJob: Job? = null
+    private val syncMutex = Mutex()
+
+    init {
+        change { s, _ -> s }
+        if (session != null) syncSoon(0)
+    }
+
+    /** The current sync code, or null if sync is off. */
+    val syncCode: String? get() = session?.code
+
+    fun dispatch(action: Action): ActionResult {
+        var result: ActionResult = ActionResult.Ok
+        fun board(r: BoardResult, s: MonoState): MonoState = when (r) {
+            is BoardResult.Ok -> { result = ActionResult.Ok; r.state }
+            is BoardResult.Duplicate -> { result = ActionResult.Duplicate(r.column); s }
+            BoardResult.Invalid -> { result = ActionResult.Invalid; s }
+        }
+        val before = _state.value
+        change { s, now ->
+            when (action) {
+                is Action.Add -> board(Board.add(s, action.text, action.column), s)
+                is Action.Complete -> Board.complete(s, action.text, now)
+                Action.ClearDone -> Board.clearDone(s)
+                is Action.Move -> Board.move(s, action.text, action.to, action.index)
+                is Action.Rename -> board(Board.rename(s, action.old, action.new), s)
+                is Action.Remove -> Board.remove(s, action.text)
+                is Action.SetColor -> Board.setColor(s, action.text, action.color)
+                is Action.SetNote -> Board.setNote(s, action.text, action.note)
+                is Action.Restore -> board(Board.restore(s, action.text), s)
+                Action.StartTimer -> if (s.timer.running) s else FocusTimer.start(s, now)
+                Action.HoldTimer -> if (s.timer.running) FocusTimer.hold(s, now) else s
+                Action.SkipPhase -> FocusTimer.skip(s, now)
+                Action.ResetTimer -> FocusTimer.reset(s, now)
+                is Action.SetDuration -> FocusTimer.setDuration(s, action.kind, action.minutes, now)
+            }
+        }
+        if (action is Action.Complete || action is Action.Remove || action is Action.Restore) {
+            if (_state.value != before) undoSnapshot = before
+        }
+        return result
+    }
+
+    /** Takes back the last completion, deletion or restore (the timer stays as it is). */
+    fun undo(): Boolean {
+        val snap = undoSnapshot ?: return false
+        undoSnapshot = null
+        change { s, _ ->
+            s.copy(
+                now = snap.now, backlog = snap.backlog, later = snap.later, doneText = snap.doneText,
+                history = snap.history, colors = snap.colors, spent = snap.spent, notes = snap.notes,
+            )
+        }
+        return true
+    }
+
+    /** Checks the timer against the clock; the controller does this itself at the end of a phase. */
+    fun tick() = change { s, _ -> s }
+
+    // ---- Sync ----
+
+    /** Turns sync on with a code (typed, pasted or a whole link). Returns false if it isn't a valid code. */
+    fun startSync(input: String): Boolean {
+        val code = SyncCode.parse(input) ?: return false
+        if (session?.code != code) {
+            session = SyncSession(code)
+            persist()
+        }
+        _syncStatus.value = SyncStatus.Connecting(code)
+        scope.launch { syncNow() }
+        return true
+    }
+
+    /** Turns sync on with a new code; the old code's data on the server is deleted. Returns the new code. */
+    fun newSyncCode(): String {
+        val old = session?.code
+        val code = SyncCode.generate()
+        startSync(code)
+        if (old != null && old != code) scope.launch {
+            try {
+                engine.delete(old)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // offline: the old blob expires on its own after a year
+            }
+        }
+        return code
+    }
+
+    /** Turns sync off on this device (the data on the server stays for the other devices). */
+    fun stopSync() {
+        session = null
+        debounceJob?.cancel()
+        persist()
+        _syncStatus.value = SyncStatus.Off
+    }
+
+    /** Syncs now; rounds never overlap. Returns false if it failed or sync is off. */
+    suspend fun syncNow(): Boolean = syncMutex.withLock {
+        val s = session ?: return false
+        if (s.at == 0L) _syncStatus.value = SyncStatus.Connecting(s.code)
+        try {
+            val next = engine.sync(s, local)
+            if (session?.code != s.code) return false   // turned off or switched meanwhile
+            session = next
+            persist()
+            _syncStatus.value = SyncStatus.Synced(next.code, next.at)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (session?.code == s.code) _syncStatus.value = SyncStatus.Failed(s.code, s.at, e.message)
+            false
+        }
+    }
+
+    private val local = object : LocalState {
+        override fun read(): MonoState = _state.value
+        override fun update(transform: (MonoState) -> MonoState) = change { s, now ->
+            val next = transform(s)
+            if (next === s) s else Merger.applyRemote(s, next, now)
+        }
+    }
+
+    private fun syncSoon(delayMs: Long = syncDelayMs) {
+        val s = session ?: return
+        if (s.last != null && PayloadCodec.samePayload(_state.value, s.last)) return
+        debounceJob?.cancel()
+        debounceJob = scope.launch {
+            delay(delayMs)
+            scope.launch { syncNow() }   // its own job, so a later debounce doesn't cancel a running sync
+        }
+    }
+
+    // ---- State changes ----
+
+    private fun change(f: (MonoState, Long) -> MonoState) {
+        val now = clock.now()
+        var ended: MonoEvent? = null
+        var old: MonoState
+        var new: MonoState
+        do {
+            old = _state.value
+            val settled = FocusTimer.settle(Board.tidy(f(old, now)), now)
+            new = settled.state
+            ended = settled.ended?.let { MonoEvent.PhaseEnded(it, new.focus) }
+        } while (!_state.compareAndSet(old, new))
+        if (new != old) {
+            persist()
+            syncSoon()
+        }
+        ended?.let { _events.tryEmit(it) }
+        scheduleEnd(new, now)
+    }
+
+    private fun scheduleEnd(s: MonoState, now: Long) {
+        endJob?.cancel()
+        if (!s.timer.running) return
+        endJob = scope.launch {
+            delay(FocusTimer.remaining(s, now) + 50)
+            tick()
+        }
+    }
+
+    private fun persist() = store.save(Persisted(_state.value, session))
+
+    private fun statusFor(s: SyncSession?): SyncStatus = when {
+        s == null -> SyncStatus.Off
+        s.at == 0L -> SyncStatus.Connecting(s.code)
+        else -> SyncStatus.Synced(s.code, s.at)
+    }
+}

@@ -1,0 +1,62 @@
+# Publishes the native Android app as "Mono Preview" (optimised build, own package) when the alpha number in
+# androidApp/preview.properties changes: a GitHub pre-release android-preview-N with Mono-Preview.apk, linked from the
+# info page. Release notes: androidApp/PREVIEW.md. Does nothing if that release already exists.
+name: Android preview
+
+on:
+  push:
+    paths: ['androidApp/preview.properties']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.PREVIEW_DEBUG_KEYSTORE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Alpha number
+        id: alpha
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(sed -n 's/^alpha=//p' androidApp/preview.properties)
+          case "$n" in ''|*[!0-9]*) echo "::error::alpha in androidApp/preview.properties must be a number"; exit 1;; esac
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+          if gh release view "android-preview-$n" > /dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.alpha.outputs.exists != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: steps.alpha.outputs.exists != 'true'
+        uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK packages
+        if: steps.alpha.outputs.exists != 'true'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
+      # Optional: the same key for every preview, so a new alpha installs over the last one. Without the secret,
+      # each run signs with a fresh debug key and the preview has to be uninstalled first.
+      - name: Preview signing key
+        env:
+          KEY: ${{ secrets.PREVIEW_DEBUG_KEYSTORE }}
+        if: env.HAS_KEY == 'true' && steps.alpha.outputs.exists != 'true'
+        run: mkdir -p ~/.android && echo "$KEY" | base64 -d > ~/.android/debug.keystore
+      - name: Test and build
+        if: steps.alpha.outputs.exists != 'true'
+        run: |
+          n="${{ steps.alpha.outputs.n }}"
+          ./gradlew :androidApp:testDebugUnitTest :androidApp:assemblePreview -Palpha="$n"
+          cp androidApp/build/outputs/apk/preview/androidApp-preview.apk Mono-Preview.apk
+      - name: Pre-release
+        if: steps.alpha.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n="${{ steps.alpha.outputs.n }}"
+          gh release create "android-preview-$n" Mono-Preview.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Mono Preview für Android – Alpha $n" --notes-file androidApp/PREVIEW.md
