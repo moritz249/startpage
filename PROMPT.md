@@ -329,6 +329,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
   [hidden] { display: none !important; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
+
   #current { min-height: 80px; width: max-content; max-width: min(1300px, 100%); }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); margin-bottom: 12px; }
   #taskLabel { font-size: 13px; letter-spacing: .22em; margin-bottom: 18px; }
@@ -1293,6 +1294,7 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
 </head>
 <body>
 
+
   <!-- Größe der Aufgabe direkt auf der Startseite: Aa oben rechts (wie in Safari) -->
   <button type="button" id="sizeBtn" hidden aria-haspopup="true" aria-expanded="false" aria-controls="sizePop" data-t-title="sizeTitle" data-t-aria="sizeTitle"><span class="aS" aria-hidden="true">A</span><span class="aL" aria-hidden="true">A</span></button>
   <div id="sizePop" role="group" data-t-aria="sizeTitle" hidden><button type="button" id="szDown" class="szStep" data-t-aria="smaller" data-t-title="smaller"><span aria-hidden="true">A</span></button><input type="range" id="szRange" min="60" max="250" step="5" data-t-aria="sizeTitle"><button type="button" id="szUp" class="szStep big" data-t-aria="larger" data-t-title="larger"><span aria-hidden="true">A</span></button><output id="szOut" for="szRange"></output></div>
@@ -1359,6 +1361,8 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
     </div></div>
   </div>
   </main>
+
+
 
   <!-- Neue Aufgabe -->
   <div class="overlay" id="addOv">
