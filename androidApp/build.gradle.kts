@@ -29,6 +29,8 @@ android {
         debug {
             // Installs next to the shell for trying out (no device owner there)
             applicationIdSuffix = ".preview"
+            // CI passes -Palpha=N for the published preview (android-preview.yml)
+            providers.gradleProperty("alpha").orNull?.let { versionNameSuffix = "-alpha$it" }
             resValue("string", "app_name", "Mono Preview")
         }
         release {
