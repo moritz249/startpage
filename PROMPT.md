@@ -4,10 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 13.12.2026 (Info-Seite: Android Alpha 2)**:
+- Karte „Android, neu“ → android-preview-2 (optimierter Build, APK · 3,2 MB statt 37 MB, Alpha 2), „Android Alpha: was testen“ → Release-Seite android-preview-2. Anlass: Alpha 1 installierte auf dem Galaxy S10e sehr langsam
+- Geprüft: Release-Asset vorhanden (3 374 582 Bytes). Nicht geprüft: Installation auf dem Telefon
+
 **Stand 13.12.2026 (Android Alpha 2: optimierter Build)**:
 - Anlass: Alpha 1 (Debug-Build, 37 MB, debuggable) installierte auf dem Galaxy S10e sehr langsam. Neu: Build-Typ „preview“ wie release mit R8 (isMinifyEnabled + isShrinkResources, proguard-rules.pro), Paket app.mono.android.preview → 3,4 MB, nicht debuggable. release ebenfalls mit R8. android-preview.yml baut jetzt assemblePreview; preview.properties alpha=2
 - Geprüft: assemblePreview/assembleRelease ohne Warnungen, 27/27 Tests; mapping.txt: JS-Brücke `result` behält ihren Namen, ServiceLoader von cryptography-kotlin (JDK-Provider) und Ktor (CIO) von R8 aufgelöst. Nicht geprüft: der optimierte Build auf einem Gerät
 - Alpha 2 ist mit einem anderen Schlüssel signiert als Alpha 1 → Alpha 1 vorher deinstallieren
+
 
 **Stand 13.12.2026 (Info-Seite: native Android-App als Alpha)**:
 - deploy/info/: neue Karte „Android, neu“ (Etikett Alpha, APK · 37 MB, „Die native App zum Testen, installiert sich neben der bisherigen. Noch ohne Gerätesperre.“, Alpha 1 · 13.12.2026) direkt nach der Android-Karte → GitHub-Vorab-Release android-preview-1 / Mono-Preview.apk; in der Anleitungs-Zeile „Android Alpha: was testen“ → Release-Seite. Sechs Karten, also keine über beide Spalten. Kein VERSION-Sprung (Info-Seite gehört nicht zur App)
