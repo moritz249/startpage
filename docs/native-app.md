@@ -545,4 +545,4 @@ JVM target. Build and test commands, and what the app does compared with the she
 **Not checked yet**
 - Alpha 2 (optimised preview) installs and runs on a Galaxy S10e (13 Dec 2026). Not yet confirmed there: sync, alarms with the app
   closed, notifications, site block, QR scanning, sharing; device owner lock and the import from the shell need the release build.
-- The web app's themes, calm view and language switch are not in the app (see the app README).
+- Custom themes, the calm view and the language switch are not in the app (see the app README); the 22 built-in themes are (alpha 3).

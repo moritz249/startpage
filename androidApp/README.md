@@ -21,9 +21,9 @@ the WebView shell in [`android/`](../android): same package `app.mono.android`, 
 On first start the app reads the shell's data from its WebView storage (`localStorage` of moritz249.github.io/startpage),
 including the sync code and the lock settings, so updating over the shell keeps tasks, sync and device owner.
 
-Not taken over from the web app (deliberately, for now): its themes and custom themes (the app has Papier light and dark; synced
-custom themes are kept, not shown), the calm view, keyboard shortcuts, the language switch (the app follows the phone's language,
-English or German).
+The app has the web app's 22 themes (colours and fonts generated from [design-tokens.json](../docs/design-tokens.json)), each in
+light and dark. Not taken over (deliberately, for now): custom themes (synced ones are kept, not shown), the calm view, keyboard
+shortcuts, the language switch (the app follows the phone's language, English or German).
 
 ## Build
 
