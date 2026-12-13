@@ -1,0 +1,70 @@
+# Mono for Android (native)
+
+[← Native app](../docs/native-app.md) · [Project README](../README.md)
+
+Phase 4 of [native-app.md](../docs/native-app.md): Jetpack Compose on the shared Kotlin core ([`shared/`](../shared)). It replaces
+the WebView shell in [`android/`](../android): same package `app.mono.android`, same focus lock, same sync as the web app.
+
+## What it does
+
+| Area | Native app | Shell (`android/`) |
+|---|---|---|
+| Focus screen | Task, timer (play/pause, skip, reset), progress, note, Done → short pause → next task | web app |
+| Board | Now / Next / Someday; tap a task for focus, move, colour, rename, note, complete, delete (with undo) | web app |
+| Done list | Completed tasks with day, restore | web app |
+| Sync | Same code, QR, link and server as the web app (end-to-end encrypted); scan a QR code with the camera | web app |
+| Lock during focus | Off / sites / whole device, identical behaviour (code taken over from the shell) | ✓ |
+| End of a phase | Exact alarm → sound, vibration, notification, also with the app closed | only while the WebView runs |
+| Share to Mono | Text shared from another app lands in Next | – |
+| Offline | Always; data in `files/mono.json` | needs the page cached |
+
+On first start the app reads the shell's data from its WebView storage (`localStorage` of moritz249.github.io/startpage),
+including the sync code and the lock settings, so updating over the shell keeps tasks, sync and device owner.
+
+Not taken over from the web app (deliberately, for now): its themes and custom themes (the app has Papier light and dark; synced
+custom themes are kept, not shown), the calm view, keyboard shortcuts, the language switch (the app follows the phone's language,
+English or German).
+
+## Build
+
+Needs JDK 17+ and the Android SDK (platform 37.2, build-tools 37). Point Gradle at the SDK with `ANDROID_HOME` or `local.properties`
+(`sdk.dir=…`, not committed).
+
+```powershell
+./gradlew :androidApp:assembleRelease      # → androidApp/build/outputs/apk/release/androidApp-release.apk  (“Mono”, app.mono.android)
+./gradlew :androidApp:assemblePreview      # → …/preview/androidApp-preview.apk  (“Mono Preview”, app.mono.android.preview, optimised)
+./gradlew :androidApp:assembleDebug        # → …/debug/androidApp-debug.apk  (“Mono Preview”, unoptimised, for debugging)
+./gradlew :androidApp:testDebugUnitTest    # logic and UI tests on the JVM (Robolectric), screenshots in androidApp/build/screenshots
+```
+
+- **Release** is signed with `~/.android/debug.keystore`, the same key `android/build.sh` uses. Built on the same PC as the shell,
+  it installs over it (`adb install -r …`) and the device owner stays.
+- **Preview** and **debug** have their own package and install next to the shell, for trying out. The device lock does not work there (not device owner);
+  the site block does.
+- **Preview for testers:** raise `alpha` in [`preview.properties`](preview.properties) and push; [`android-preview.yml`](../.github/workflows/android-preview.yml)
+  runs the tests, builds the preview APK as version 2.0-alphaN and publishes it as the GitHub pre-release `android-preview-N` with `Mono-Preview.apk`
+  (notes: [PREVIEW.md](PREVIEW.md)). Then update the link and number on the info page's “Android, neu” card. With the repository
+  secret `PREVIEW_DEBUG_KEYSTORE` (a debug keystore, base64) every alpha is signed with the same key and installs over the last one.
+- **R8** shrinks release and preview to about 3 MB (debug: ~39 MB, installs slowly and runs noticeably slower). Rules beyond the
+  libraries' own: [`proguard-rules.pro`](proguard-rules.pro), mainly the `@JavascriptInterface` in `WebImport`. After a library
+  update, check `build/outputs/mapping/preview/mapping.txt`: `result(…)` must keep its name, and the `META-INF/services` entries of
+  Ktor and cryptography-kotlin must still resolve.
+
+## Code
+
+```
+src/main/kotlin/app/mono/android/
+  MonoApp.kt          Application: controller (core), settings, notification channel, phase alarms
+  MainActivity.kt     Compose host, share/link intents, lock check, VPN consent, QR scan
+  MonoModel.kt        behaviour around the core as in the web app: auto-start, lock on start, next task
+  DeviceSettings.kt   per-device settings (theme, task size, timer on/off, lock mode, sites)
+  FocusLock.kt        device lock, site block, alarms; AdminReceiver
+  PhaseAlarm.kt, Receivers.kt   end of a phase / lock with the app closed
+  WebImport.kt        one-time import from the shell's WebView storage
+  ui/                 screens: Focus, Board, Done, Settings, Sync, lock view; theme, icons
+src/main/java/app/mono/android/BlockVpn.java   site block (taken over from the shell)
+src/test/kotlin/      LogicTest, MonoModelTest, UiTest (Roborazzi screenshots)
+```
+
+The site short codes exist a fourth time here: `SITES` in `DeviceSettings.kt` must match `GROUPS` in `BlockVpn.java`
+(a test checks that), see [apps.md](../docs/apps.md).

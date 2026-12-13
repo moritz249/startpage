@@ -1,0 +1,107 @@
+package mono
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import mono.board.Board
+import mono.sync.Merger
+import mono.sync.PayloadCodec
+import mono.sync.SyncCode
+import mono.sync.SyncCrypto
+import mono.sync.SyncDecryptException
+import mono.sync.SyncKeys
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Checks the core against docs/sync-testdata.json, which is generated from the web app's own functions (N-04). */
+class SyncTestDataTest {
+    private val data: JsonObject = Json.parseToJsonElement(
+        File(System.getProperty("mono.testdata") ?: "../docs/sync-testdata.json").readText(),
+    ).jsonObject
+
+    private fun list(key: String): List<JsonObject> = data.getValue(key).jsonArray.map { it.jsonObject }
+    private fun JsonObject.str(key: String) = getValue(key).jsonPrimitive.content
+
+    @Test
+    fun maxNowMatches() = assertEquals(data.getValue("maxNow").jsonPrimitive.int, Board.MAX_NOW)
+
+    @Test
+    fun codes() {
+        for (c in list("codes")) {
+            val code = c.str("code")
+            assertEquals(c.str("display"), SyncCode.format(code))
+            assertEquals(c.str("link"), SyncCode.link(code))
+            assertEquals(code, SyncCode.parse(c.str("link")))
+            assertEquals(code, SyncCode.parse(c.str("display")))
+            val keys = SyncKeys.derive(code)
+            assertEquals(c.str("id"), keys.id)
+            assertEquals(c.str("keyHex"), keys.key.joinToString("") { "%02x".format(it) })
+        }
+    }
+
+    @Test
+    fun normalize() {
+        for (n in list("normalize")) assertEquals(n.str("code"), SyncCode.normalize(n.str("input")), n.str("input"))
+    }
+
+    @Test
+    fun blobsFromTheWebAppDecrypt() {
+        for (b in list("blocks")) {
+            val key = SyncKeys.derive(b.str("code")).key
+            assertEquals(b.str("plaintext"), SyncCrypto.decrypt(key, b.str("data")))
+        }
+    }
+
+    @Test
+    fun ownBlobsDecryptAndUseAFreshIv() {
+        val b = list("blocks").first()
+        val key = SyncKeys.derive(b.str("code")).key
+        val one = SyncCrypto.encrypt(key, b.str("plaintext"))
+        val two = SyncCrypto.encrypt(key, b.str("plaintext"))
+        assertNotEquals(one, two)
+        assertEquals(b.str("plaintext"), SyncCrypto.decrypt(key, one))
+        // IV (12) + ciphertext + tag (16), as WebCrypto produces it
+        assertEquals(12 + b.str("plaintext").encodeToByteArray().size + 16, java.util.Base64.getDecoder().decode(one).size)
+    }
+
+    @Test
+    fun wrongCodeDoesNotDecrypt() {
+        val b = list("blocks").first()
+        val other = SyncKeys.derive(list("codes").last().str("code")).key
+        assertFailsWith<SyncDecryptException> { SyncCrypto.decrypt(other, b.str("data")) }
+    }
+
+    @Test
+    fun payloadIsWrittenExactlyLikeTheWebApp() {
+        for (b in list("blocks")) assertEquals(b.str("plaintext"), PayloadCodec.encode(PayloadCodec.decode(b.str("plaintext"))))
+    }
+
+    @Test
+    fun mergeCases() {
+        for (m in list("merge")) {
+            val remote = PayloadCodec.fromJson(m.getValue("remote").jsonObject)
+            val local = PayloadCodec.fromJson(m.getValue("local").jsonObject)
+            val got = PayloadCodec.toJson(Merger.merge(remote, local))
+            assertEquals(m.getValue("expected"), got, m.str("name"))
+            // same text, field for field, as JSON.stringify in the web app
+            assertEquals(m.getValue("expected").toString(), got.toString(), m.str("name"))
+        }
+    }
+
+    @Test
+    fun invalidCodesAreRejected() {
+        assertNull(SyncCode.parse("0123 4567"))
+        assertNull(SyncCode.parse("https://moritz249.github.io/startpage/#sync="))
+        assertTrue(SyncCode.generate().let { it.length == 26 && it.all { c -> c in SyncCode.ALPHABET } })
+        assertTrue(data.getValue("merge") is JsonArray)
+    }
+}

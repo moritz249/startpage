@@ -4,3 +4,7 @@ android/build/
 windows/build/
 windows/lib/
 chrome/.signed/
+.gradle/
+.kotlin/
+build/
+local.properties

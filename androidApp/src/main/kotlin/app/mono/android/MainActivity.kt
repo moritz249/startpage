@@ -1,0 +1,209 @@
+package app.mono.android
+
+import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.VpnService
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import app.mono.android.ui.AppHost
+import app.mono.android.ui.MonoRoot
+import app.mono.android.ui.PapierLight
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import mono.ActionResult
+import mono.sync.SyncCode
+import java.text.DateFormat
+
+/**
+ * Hosts the Compose UI and everything only an activity can do: the device lock (Lock Task, window flags), the VPN
+ * consent for the site block, the QR scanner, the notification permission, and shared text / sync links coming in.
+ */
+class MainActivity : ComponentActivity(), AppHost {
+    private val app get() = application as MonoApp
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    override val messages: SharedFlow<String> = _messages
+    override val versionName: String
+        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull().orEmpty()
+
+    private var onScan: ((String) -> Unit)? = null
+    private val scanner = registerForActivityResult(ScanContract()) { r -> r.contents?.let { onScan?.invoke(it) } }
+    private val notifyPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private val vpnConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == RESULT_OK) FocusLock.quiet { startService(Intent(this, BlockVpn::class.java)) }
+        reportBlock()
+    }
+
+    private val lock = object : LockPort {
+        override val lockedUntil: StateFlow<Long> = FocusLock.lockedUntil
+        override fun lockDevice(end: Long): Boolean = FocusLock.lock(this@MainActivity, end).also { if (it) checkLock() }
+        override fun blockSites(end: Long, sites: String) {
+            FocusLock.blockSites(this@MainActivity, end, sites)
+            startBlock(ask = true)
+        }
+        override fun isOwner() = FocusLock.isOwner(this@MainActivity)
+        override fun releaseOwner() = FocusLock.releaseOwner(this@MainActivity)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        if (app.needsImport) {
+            setContent { Box(Modifier.fillMaxSize().background(PapierLight.bg)) }
+            app.runImport { start() }
+        } else start()
+    }
+
+    private fun start() {
+        val model = MonoModel(app.controller, app.settings, lock, app.clock, beforeStart = ::askNotify)
+        setContent { MonoRoot(model, this) }
+        handle(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    /** Shared text → a task in Next; a sync link (…#sync=code) → join. */
+    private fun handle(i: Intent?) {
+        i ?: return
+        when (i.action) {
+            Intent.ACTION_SEND -> {
+                val text = i.getStringExtra(Intent.EXTRA_TEXT)?.lines()?.firstOrNull { it.isNotBlank() } ?: return
+                if (app.controller.dispatch(mono.Action.Add(text, mono.model.Column.BACKLOG)) == ActionResult.Ok) {
+                    _messages.tryEmit(getString(R.string.shared_added, mono.board.Board.cleanText(text)))
+                }
+                setIntent(Intent())
+            }
+            Intent.ACTION_VIEW -> {
+                val data = i.dataString ?: return
+                if ("#sync=" in data && SyncCode.parse(data) != null) app.controller.startSync(data)
+                setIntent(Intent())
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        current = this
+        app.clearPhaseNotification()
+        app.controller.tick()
+        checkLock()
+    }
+
+    override fun onDestroy() {
+        if (current == this) current = null
+        super.onDestroy()
+    }
+
+    // ---- AppHost ----
+
+    override fun scanQr(onCode: (String) -> Unit) {
+        onScan = onCode
+        scanner.launch(
+            ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setBeepEnabled(false)
+                .setOrientationLocked(true).setPrompt(getString(R.string.scan_prompt)),
+        )
+    }
+
+    override fun copy(text: String) {
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mono", text))
+    }
+
+    /** On the first timer start: ask for notifications (Android 13+), once. */
+    private fun askNotify() {
+        if (Build.VERSION.SDK_INT < 33 || app.settings.notifyAsked) return
+        app.settings.notifyAsked = true
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    // ---- Lock (as in the WebView shell) ----
+
+    /** Lock on or off, depending on whether the stored end is still in the future. */
+    fun checkLock() {
+        val until = FocusLock.until(this)
+        val on = until > System.currentTimeMillis()
+        FocusLock.refreshState(this)
+        val lp = window.attributes
+        if (on) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            lp.screenBrightness = 0.05f   // dimmed
+            window.attributes = lp
+            if (FocusLock.isOwner(this)) {
+                FocusLock.applyOwnerLock(this)
+                BlockVpn.refresh(this)
+            }
+            FocusLock.quiet { if (!FocusLock.inLockTask(this)) startLockTask() }   // without device owner: screen pinning
+            FocusLock.alarm(this, until, 0, null)
+        } else {
+            if (until != 0L) FocusLock.prefs(this).edit().remove("until").apply()
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            window.attributes = lp
+            FocusLock.release(this)
+            FocusLock.quiet { if (FocusLock.inLockTask(this)) stopLockTask() }
+            // site block still active but the VPN isn't running (app killed, switched off): start it again
+            if (BlockVpn.blockUntil(this) > System.currentTimeMillis() && BlockVpn.running == null) startBlock(ask = false)
+        }
+    }
+
+    /** Site block: start the VPN. The first time, Android asks once (only with [ask], otherwise silently nothing). */
+    private fun startBlock(ask: Boolean) {
+        val consent = try {
+            VpnService.prepare(this)
+        } catch (_: Exception) {
+            return
+        }
+        if (consent == null) {
+            FocusLock.quiet { startService(Intent(this, BlockVpn::class.java)) }
+            if (ask) reportBlock()
+        } else if (ask) {
+            FocusLock.quiet { vpnConsent.launch(consent) }
+        }
+    }
+
+    /** Tells the user whether the site block really runs. */
+    private fun reportBlock() {
+        lifecycleScope.launch {
+            delay(1500)
+            val end = BlockVpn.blockUntil(this@MainActivity)
+            _messages.tryEmit(
+                if (FocusLock.blockRunning(this@MainActivity)) getString(R.string.block_ok, DateFormat.getTimeInstance(DateFormat.SHORT).format(end))
+                else getString(R.string.block_failed),
+            )
+        }
+    }
+
+    @Deprecated("Back during a lock does nothing; Compose handles the rest")
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (FocusLock.locked(this)) return
+        super.onBackPressed()
+    }
+
+    companion object {
+        @Volatile
+        var current: MainActivity? = null
+    }
+}
