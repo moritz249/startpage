@@ -48,8 +48,12 @@ object WebImport {
         fun bool(k: String) = (o[k] as? JsonPrimitive)?.booleanOrNull
         fun strings(k: String) = (o[k] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
         val scale = (o["taskScale"] as? JsonPrimitive)?.intOrNull
+        val look = look(o)
         return Result(Persisted(state, sync)) { p ->
             p.copy(
+                tile = look?.tile ?: p.tile,
+                style = if (look != null) look.style else p.style,
+                theme = look?.mode ?: p.theme,
                 timerOn = bool("timerOn") ?: p.timerOn,
                 siteBlock = bool("siteBlock") ?: p.siteBlock,
                 lockArm = bool("lockArm") ?: p.lockArm,
@@ -58,6 +62,28 @@ object WebImport {
                 taskScale = scale?.coerceIn(Prefs.SCALE_MIN, Prefs.SCALE_MAX) ?: p.taskScale,
             )
         }
+    }
+
+    data class Look(val tile: String, val style: String?, val mode: ThemeChoice?)
+
+    /**
+     * The web app's chosen look: tile (or a custom theme's base), Bauhaus style and light/dark/auto, as in
+     * lookOf()/styleOf() in deploy/index.html. Null for a tile the app doesn't know.
+     */
+    fun look(o: JsonObject): Look? {
+        fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull
+        fun obj(e: Any?) = e as? JsonObject
+        val chosen = o.str("theme") ?: return null
+        val custom = (o["custom"] as? JsonArray)?.mapNotNull(::obj)?.firstOrNull { it.str("id") == chosen }
+        val tile = custom?.str("base") ?: chosen
+        val styles = app.mono.android.ui.TILES[tile] ?: return null
+        val variant = custom?.str("variant") ?: obj(o["variants"])?.str(chosen)
+        val mode = (obj(custom?.get("look")) ?: obj(obj(o["looks"])?.get(chosen)))?.str("mode") ?: obj(o["lookBase"])?.str("mode")
+        return Look(
+            tile = tile,
+            style = variant?.takeIf { it in styles },
+            mode = when (mode) { "light" -> ThemeChoice.LIGHT; "dark" -> ThemeChoice.DARK; "auto" -> ThemeChoice.SYSTEM; else -> null },
+        )
     }
 
     /** Reads the shell's localStorage; calls [done] on the main thread with both values (null if absent), at most once. */
