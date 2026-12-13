@@ -3,7 +3,8 @@
 [← Documentation](README.md) · [Project README](../README.md)
 
 As of 13 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); phase 4 (native Android) built in [`androidApp/`](../androidApp),
-not yet tried on a device; iPhone app not started.
+alpha 2 runs on a phone; iPhone app not started (needs a Mac). The pause from 12 Dec 2026 is over.
+Recorded ideas (routines, research on the core features) are in [ideas.md](ideas.md).
 The sync format is specified in [sync-format.md](sync-format.md), with test vectors in [sync-testdata.json](sync-testdata.json).
 
 **Goal:** a native iPhone app first, then Android, maybe desktop later. The existing web app keeps running and syncs with
@@ -94,7 +95,8 @@ would have to be rewritten for Android).
 
 ### Constraints
 
-- A Mac with Xcode for anything iOS; a paid developer account for TestFlight, Live Activities in the App Store and the focus lock.
+- A Mac with Xcode for anything iOS (not available yet: borrow or buy; an Apple silicon MacBook Air or Mac mini is enough);
+  a paid developer account for TestFlight, Live Activities in the App Store and the focus lock. Until then, phase 1 (the core) needs no Mac.
 - The sync server stays the existing worker; no new backend.
 - Tasks have no IDs; the text is the key (because of the web app).
 
@@ -494,10 +496,14 @@ stateDiagram-v2
 ## 8. Open questions
 
 - Confirm on a real iPhone that the CryptoKit provider decrypts the web app's blobs (the JVM does; iOS compiles but hasn't run yet)
-- A version field `v` in the payload before the app ships
+- Version field `v`: the web app writes `v: 1` and keeps unknown fields ([sync-format.md](sync-format.md#5-payload)); the core
+  still has to write its own `v` and stop uploading over a higher one. How routines extend the payload: [ideas.md](ideas.md#1-routines)
 - Confirm iOS 17 as the minimum version
 - Which themes go into the MVP
 - Repository: keep building here or create a separate `mono` repository
+- Keep the Android WebView shell until the native Android app reaches feature parity?
+- Routines in the iPhone MVP or after it ([ideas.md](ideas.md#1-routines))
+- Ideas from the research: “I'll continue here” note, “keep going in flow” timer option ([ideas.md](ideas.md#2-ideas-from-the-research))
 
 ## 9. Core status
 
@@ -519,7 +525,7 @@ Built in [`shared/`](../shared), as of 12 Dec 2026. Run the tests with `./gradle
 
 **Not covered yet**
 - iOS: the code compiles for iOS (klibs), but the framework is only linked on a Mac; SKIE is added then.
-- No version field `v` in the payload yet (open question above).
+- The core passes `v` and unknown fields through but doesn't write its own `v` yet (open question above).
 - Device settings (theme, size, language, timer on/off) are not part of the core; they stay per device in the app.
 
 ## 10. Android status
@@ -542,8 +548,8 @@ JVM target. Build and test commands, and what the app does compared with the she
   Roborazzi (light, dark, German, lock view, add sheet, board menu, sync with QR) and looked at by eye.
 - `assembleRelease`, `assemblePreview` and `assembleDebug` build without warnings.
 
+- Alpha 2 (“Mono Preview”, optimised build) installs and works on a phone (Galaxy S10e, 13 Dec 2026).
+
 **Not checked yet**
-- Nothing ran on a real device or emulator (no emulator in the build environment): device owner lock, VPN, alarms, notifications,
-  QR scanning and the WebView import still have to be tried on a phone, ideally the debug build (“Mono Preview”) first.
-- The optimised build (R8, about 3 MB) has only been checked in its mapping file (JS bridge, service loaders), not run.
+- One by one on the phone: device owner lock, VPN, alarms with the app closed, notifications, QR scanning and the WebView import.
 - The web app's themes, calm view and language switch are not in the app (see the app README).

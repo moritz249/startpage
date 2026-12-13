@@ -39,12 +39,12 @@
     {
       "code": "0123456789abcdefghjkmnpqrs",
       "plaintext": "{\"now\":[\"Write proposal\",\"Check invoice\"],\"backlog\":[\"Prepare taxes\",\"Fix bike 🚲\"],\"later\":[\"Learn Japanese\"],\"doneText\":null,\"history\":[{\"t\":\"Answer emails\",\"at\":1765350000000,\"ms\":1500000},{\"t\":\"Groceries\",\"at\":1765263600000}],\"colors\":{\"Write proposal\":\"red\",\"Learn Japanese\":\"blue\"},\"spent\":{\"Write proposal\":900000},\"notes\":{\"Write proposal\":\"- prices from 2026\\n- send to Ms Müller\"},\"timer\":{\"mode\":\"focus\",\"running\":true,\"endsAt\":1765353600000,\"left\":null,\"task\":\"Write proposal\",\"at\":1765352100000},\"focusMin\":25,\"breakMin\":5}",
-      "data": "zmS+Up/zss3vgF1l7toC/EjIjYtxPenmUCpFubzLGiJMUX4DFk1n8SqSb3ItVH3FJ6OnEHjf2S4fNzBCoLRKgSORpgUwrot3pykmNXim85K2KXIOoU/EDZlFdcg4Gy0Z1OBd4OK3QvdUch+cVXWVbuMqHZ9zdi662MltA0zLKLgl9J/pqhOWNCHFbTz8ijpWb614JbgChPIs4ngiBgm05x2Scc15jlU+IRCqmldBdhZJA3iJQ59I6oy6o2an/GNQUs2KuKYRWZ/O7Tqm2ehB8EJoyZnxkCu78r3Q5Ww2KZysnDl5IxU4NqyBFvtEpEtf8Q2cUfWaljx6flF4yCbr+DJeoEPskWo4pEzryysKDBZqhRq7VTgiw/jpLkn2O1rYbPBmuWADskPb6itgY/ucAHFYfDkcSBE+znf7IEkuWqGUkRN2y070FanA0MYyCBNzoFD9g8Qhx6Qc/Ahk65nhoNBC2ygddkZH6mXyNx5b2guSZHfNu4z9G/adpDAa7c02LlIaQh7xsSXH2ivBvUXAA4DtNl4wgl4dkSIiC3J9f8WUvcqC4Dwi+okKd56ScNrzZjUPy2w8otLFOBjG5VItAkfSQZ1+3OYwbU2cxVlHYwCAH7sqAkrFOfHZfcJtC+oJW8oV6213OIwxMK4NUmqzA6cvpChjCMMSmCWe3jaCkPxPe94zJG5Y7Uzk1dmRWGQfqH2z8eB+l5zCFb5/PTEKJOmxfMBVChxQf14b+qlF5WG9JmCOZrIB"
+      "data": "DTVE0FUULadBgMLXvo+d6GMUJnMf63nzYihA28+s3dIg5K6x4OQqbBrVxZVf2Qt98xa53MbMf5o/14SujSaP1vC4nEwKWoFZOFuckQMflmA1JkbhRnkST5RwR23ySa6/gN1TZGstiQAWRWnuhOe0srxU0KLly95Ji/nlwSQGtt8aEpYxpKUiId39bwcCR1uegK64xNEdiO5tHKuJjTnaqHYZ7wpq9w2OOXjfK4O8gKwza0gCo2yFWJOYMs534clS9o97eKYF1TMoiKfFnVcRpLIAtoXS8lWhrwFNpQmAibgqyhGnjJbwE89/QDdePlJOXHsmG13bAO9MdEE1f2+3jHvvsAc0e+5cMoTcmGbCt2Hv+Ny8FUKxA9dJtc0Od1gPUL5phboZKOVJJaWJmbqaz8/+Y7J4SUfuQaUIPTHRgEk6hbZ3e5EjYX7MYhQnp41tRsoybfnj/daCr5Khwbnb/JFM0aPgWmYNeLgqKMK+sb76y4LNVP7URFMcJVZ9kdDYmCZbcTDtg+aOSEzC7b9vEueMbsxwMzxH+akW0rVHW55+UmC1CXkCA4nJNypd/QBo1PPNX0tWU9sRQyemg/HeLDSZCHbwgQC0/hnO2ia8T7S6jN6XSlQk3XzRZIKQpxET7WR0uP5cb+Ot2sVtvyYGIj8hDjP5Qug7u0+ePH2BUMSVJ6sI5INbqfiS9vCU2NJ/D6SB9dtjmOZaAMBO7Ml78kBJg8yOneJ3yIxSfYx7sZ3w5yYNaX0n"
     },
     {
       "code": "7f3kq9m2xv8hd4tn6wcb1rjs5p",
       "plaintext": "{\"now\":[\"Write proposal\",\"Check invoice\"],\"backlog\":[\"Prepare taxes\",\"Fix bike 🚲\"],\"later\":[\"Learn Japanese\"],\"doneText\":null,\"history\":[{\"t\":\"Answer emails\",\"at\":1765350000000,\"ms\":1500000},{\"t\":\"Groceries\",\"at\":1765263600000}],\"colors\":{\"Write proposal\":\"red\",\"Learn Japanese\":\"blue\"},\"spent\":{\"Write proposal\":900000},\"notes\":{\"Write proposal\":\"- prices from 2026\\n- send to Ms Müller\"},\"timer\":{\"mode\":\"focus\",\"running\":true,\"endsAt\":1765353600000,\"left\":null,\"task\":\"Write proposal\",\"at\":1765352100000},\"focusMin\":25,\"breakMin\":5}",
-      "data": "LJwqbXZkyQbE8BQPBEKVP5fmGKz+OM7pYffeThrbE7kujeLCWhv78moMXetZ/GHig0o2KqiRXoYpswdB6PYoJQzwsEUVHbv3Q/TXXxGe5RoPRzkf5/+s8/d+WAkr/A2E3WQNMoF+I88hIL+YdXyKkb200HU9LCBtbcIuPy3PEivaePMHRNDFGYY6LIkGK2N4UMmFgk4TxE8WvDYBPxoV3HyGv+M+s8O8gIwGiMrheTdKj+NL8SpVGGtoz08gIKI3xB4eXN0dr0c0uwf7TfhpvbPKX22Qmmf7i1OByXtuD3EpzvlWjZ0kTbBB8LXG3clX/59330zTmNjUiKFI+DvC7vSvG+IBSkSO3Ku5z4MsB0wZslnLhaTsxu306qGAANVX7Lrm/5V0AuVZ6a+fkror9VtRbFfeBrmmZ6WW7rtIGt6DVcFww8KCI3tj8Cf7FtPT8GK/LlkVOHInBh+fZNkpQF4WybAjS4/2Q16PbNyYZb5Ipbx9Xxhfch8Zvs9Gh88TNcU4I2BBOPozQwiMSU4jE85AdIUXOmKiOlILKUj+nszEs2iSOBFfRXagy5a+8zN7Dwna1vvQBrH3eHc6+WyyMM9OhYTGm2al0qRelyCnInrw/F2xmLqryfe+Lu02NZhumVj0Ft/NEgjvOILf2c7XPV+oAv+dgHvNIUwmCbYIUJTvgUVLfBHZvOObrJqBIottz30ScOJcndNUKChK2LWs8/Yguwio3AdKL4uFOck0UOECK6gv8Ehr"
+      "data": "TVNbtT2PeH5o57VbhkOdT0vXa2P6U1Oedsi5xg3msZIJyxW2SsAN8mynFxyu4sV3rGuBti0kPAzN+ANaLmHADIgTYmME7QvT4DK0+8Wzazk5mtuPhv1Q96hQlWBeRNlsILH4oPCOz5ciyXo/4P+/LtG5uFqfS64THsiylGhZ/mMEbONoUEmvZZ4jPPTg/YhXuWnY39KuZQgUP4A7QaAlkl6CIHzN5z6usxleUbPr25XSAmoqWSUgcRXhxRtfNAOed5nkv0yQGm+JEVywtk4/Jl2yl31ktoDNPfwDfQzaUFLKxpxz/U/NuI7kSbRcxfb7djG7cCnKpWRJbLjUrpPVqglyKYecmgZoXNxTtOzpDLaPGzUjG54g1jQT9UC/c1bnhjZ+1NBqaZxSCBZiEcV7Hay+VvYzs4uewfNxUuO1s6GrhWj5ZIb5ET9nkfyDRnKt2pB6fRcvNwvBjhWRq4ZwcFWBLVIX+4SwcZmHw47VswTkxd1GiX/zrbMwAo8FLCD6d+sWnfVXg1THM+s3wA3RBr56I8tTMxVPXUbuSICOWwSSEJE+6LR4AXsRl2ii0XMu4df1rmnLujFuD5MsuANZEWP4m3OxTPJzdksFDWaoKnlhHcO5ScrkPbcG1XsbkXW1dBh+8WaMLSnyZmL+hW25Hjc3ERVfvTx+IcLda+MA1vjMHpuU1iU58tIYR1dbi5xXZ+j4kEk1E7NE25ThwQ2uAm5T2gacN39gB5wXDD0GXZq+v+WDce2E"
     }
   ],
   "merge": [
@@ -575,6 +575,95 @@
         },
         "focusMin": 25,
         "breakMin": 5
+      }
+    },
+    {
+      "name": "Unknown fields from the server (here routines from a newer app) are kept",
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "routines": [
+          {
+            "id": "r1",
+            "name": "Morning",
+            "steps": [
+              "Water"
+            ]
+          }
+        ]
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "routines": [
+          {
+            "id": "r1",
+            "name": "Morning",
+            "steps": [
+              "Water"
+            ]
+          }
+        ]
       }
     }
   ]
