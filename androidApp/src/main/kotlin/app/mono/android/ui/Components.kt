@@ -95,7 +95,7 @@ fun MonoButton(
     ) {
         // Kiosk shows emojis instead of line icons
         val kiosk = c.style == "kiosk" && emoji != null
-        if (kiosk) Text(emoji!!, fontSize = 15.sp, modifier = Modifier.padding(end = 8.dp))
+        if (kiosk) Text(emoji, fontSize = 15.sp, modifier = Modifier.padding(end = 8.dp))
         else if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.padding(end = 8.dp).size(if (big) 18.dp else 16.dp))
         ButtonLabel(if (kiosk) text.removePrefix("+ ") else text, fg, big, kind == Kind.STEP)
     }

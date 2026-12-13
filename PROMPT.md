@@ -4,6 +4,27 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 13.12.2026 (Lizenz)**:
+- Code unter MIT (LICENSE, Inhaber moritz249). Schriften behalten SIL OFL 1.1 (deploy/fonts/LICENSE.md). README-Abschnitt „License“: Name „Mono“ und Symbol nicht Teil der Lizenz. Geprüft: einziger Autor, keine fremden Code-Abhängigkeiten
+
+**Stand 13.12.2026 (Android Alpha 4: übrige Funktionen der Web-App)**:
+- Start: Zeit am Timer antippen → Dauer ändern (Chips 15/25/45/60 und 5/10/15, Zahlfeld, max. 120/60 Min.); oben rechts Knopf „Ruhige Ansicht“ (vier Ecken) und Aa (Regler 60–250 %, Schritte 5, Kleiner/Größer ±10); Größe auch mit zwei Fingern (Hinweis „Größe der Aufgabe: n %“). Spanne der Aufgabengröße jetzt wie die Web-App 60–250 % (vorher 70–150)
+- Ruhige Ansicht wie body.zen: alles außer der Aufgabe blendet aus (1,6 s, zurück 0,9 s), auch die Tab-Leiste; von selbst nach 30 s laufendem Fokus ohne Berührung; die weckende Berührung löst nichts aus; neben die Aufgabe tippen schaltet sie für diesen Fokus ab, auf die Aufgabe holt alles kurz zurück
+- Einstellungen: „Display anlassen, solange der Timer läuft“ (Standard an, view.keepScreenOn), „So geht’s“ (Hilfe-Zeilen der Web-App, Touch-Fassung). Neuer Tag (lastDay in den Geräte-Einstellungen, auch aus der Shell übernommen): mit Aufgaben in „Als Nächstes“ öffnet sich das Board mit „Neuer Tag. Was bleibt, was kann weg, was kommt später?“
+- preview.properties alpha=4 → CI baut Alpha 4 (neuer Schlüssel: alte Preview vorher deinstallieren). Info-Seite auf main zeigt weiter Alpha 2
+- Geprüft: `:androidApp:testDebugUnitTest` 46/46 (9 neue in HomeTest: Dauer über Chips/Feld inkl. Obergrenze, ruhige Ansicht von Hand und automatisch, Tipp auf Aufgabe öffnet kein Umbenennen, Aa, Zwei-Finger-Zoom, neuer Tag, erster Start kein neuer Tag, Hilfe), Screenshots 17–21 angesehen; `:shared:jvmTest` 54/54. Nicht geprüft: auf einem echten Gerät; Display-an nicht im Test
+- Bewusst noch nicht: Akzentfarbe, Schrift, Wallpaper, Anordnung/Knopfgröße, eigene Themes, Tour, Sprachwahl, Alles zurücksetzen, einmalige QR-Übertragung
+
+**Stand 13.12.2026 (Android: Board per Ziehen ordnen, „Als Nächstes leeren“)**:
+- Board der nativen App: Aufgabe gedrückt halten (Vibration), dann ziehen – in eine andere Stelle oder Spalte; die Aufgabe hebt sich als Kopie ab, das Original wird blass, ein Balken zeigt, wo sie landet; am oberen/unteren Rand scrollt die Liste mit. Ist „Jetzt“ voll, rückt die letzte Aufgabe nach „Als Nächstes“ (Hinweis). Kurzes Tippen öffnet weiter das Menü
+- Neu im Kern: Action.ClearNext (Board.clearNext, mit Rückgängig); Knopf „Als Nächstes leeren“ im Kopf von „Als Nächstes“ wie in der Web-App. Leer-Texte und Board-Tipp wie in der Web-App
+- Geprüft: `:shared:jvmTest` 54/54, `:androidApp:testDebugUnitTest` 37/37, davon 8 neue Zieh-Tests mit echten Touch-Gesten (nach oben in Jetzt = Fokus, innerhalb ordnen, volles Jetzt, kurzes Tippen/Wischen bewegt nichts, unter die letzte Zeile, Rand-Scrollen, Leeren + Rückgängig) und ein Screenshot beim Ziehen. Nicht geprüft: auf einem echten Gerät
+
+**Stand 13.12.2026 (Abschluss des Tages: Android-Alpha, offene Punkte)**:
+- Alpha 3 (Branch claude/project-thread-ofmgbp, Aussehen wie die Web-App) in claude/sweet-faraday-eteu3o zusammengeführt; Kern 53/53, Android 29/29, assemblePreview gebaut, Screenshots angesehen
+- Alpha 3 hing auf dem Galaxy S10e in einer Installationsschleife. APK geprüft: korrekt signiert, Manifest/Rechte/SDK wie Alpha 2 – einziger Unterschied ist der Signaturschlüssel (jeder CI-Lauf erzeugt einen neuen). Vermutete Ursache: Alpha 2 noch installiert → zuerst deinstallieren. Nicht bestätigt
+- Offen: (1) fester Preview-Schlüssel als Repo-Secret PREVIEW_DEBUG_KEYSTORE (Workflow kann das schon), dann Alpha 4; (2) Info-Seite auf main zeigt noch Alpha 2; (3) auf dem Gerät noch nicht bestätigt: Sync, Wecker bei geschlossener App, Seitensperre, QR, Teilen; (4) Release-Build auf dem PC des Nutzers (gleicher Schlüssel wie android/build.sh) für Gerätesperre und Übernahme aus der Shell
+
 **Stand 13.12.2026 (Sync: unbekannte Felder bleiben, Versionsfeld v, Version 72)**:
 - syncPayload() schreibt v: SYNC_V (1) und hängt alle Felder an, die die Web-App nicht kennt (SYNC_KNOWN). Diese liegen in sync.extra (localStorage 'startpage-sync'), nie in state (state.v ist die eigene Speicherversion, deshalb filtert applySync auf SYNC_KNOWN). Beim ersten Start mit dem neuen Code werden sie einmal aus sync.last übernommen; „Neuer Code“ nimmt sie mit
 - Hat der Server-Stand ein höheres v als SYNC_V, liest die Web-App nur noch (sync.newer, kein PUT) und zeigt syncNewer („Bitte Mono aktualisieren“)
@@ -20,7 +41,7 @@ Was sie aktuell kann:
 - Anlass: Alpha 1 (Debug-Build, 37 MB, debuggable) installierte auf dem Galaxy S10e sehr langsam. Neu: Build-Typ „preview“ wie release mit R8 (isMinifyEnabled + isShrinkResources, proguard-rules.pro), Paket app.mono.android.preview → 3,4 MB, nicht debuggable. release ebenfalls mit R8. android-preview.yml baut jetzt assemblePreview; preview.properties alpha=2
 - Geprüft: assemblePreview/assembleRelease ohne Warnungen, 27/27 Tests; mapping.txt: JS-Brücke `result` behält ihren Namen, ServiceLoader von cryptography-kotlin (JDK-Provider) und Ktor (CIO) von R8 aufgelöst. Nicht geprüft: der optimierte Build auf einem Gerät
 - Alpha 2 ist mit einem anderen Schlüssel signiert als Alpha 1 → Alpha 1 vorher deinstallieren
-
+- Rückmeldung Nutzer: Alpha 2 installiert und läuft auf dem Galaxy S10e. Einzelne Punkte (Sync, Wecker, Seitensperre, QR, Teilen) noch nicht bestätigt
 
 **Stand 13.12.2026 (Info-Seite: native Android-App als Alpha)**:
 - deploy/info/: neue Karte „Android, neu“ (Etikett Alpha, APK · 37 MB, „Die native App zum Testen, installiert sich neben der bisherigen. Noch ohne Gerätesperre.“, Alpha 1 · 13.12.2026) direkt nach der Android-Karte → GitHub-Vorab-Release android-preview-1 / Mono-Preview.apk; in der Anleitungs-Zeile „Android Alpha: was testen“ → Release-Seite. Sechs Karten, also keine über beide Spalten. Kein VERSION-Sprung (Info-Seite gehört nicht zur App)

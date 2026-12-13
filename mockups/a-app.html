@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entwurf A · Die Seite ist die App</title>
+<style>
+  /* Idee: Die Website benimmt sich wie Mono selbst. Oben der Timer, in der Mitte eine einzige "Aufgabe",
+     darunter die Knöpfe der App, unten rechts "Danach". Jeder Abschnitt ist eine neue Aufgabe. */
+  @font-face { font-family: "Space Grotesk"; src: url(../deploy/fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; }
+  @font-face { font-family: "Space Mono"; src: url(../deploy/fonts/space-mono-bold.woff2) format("woff2"); font-weight: 700; }
+  :root { --bg: #17191d; --fg: #f4f2ed; --muted: rgba(244,242,237,.5); --line: rgba(244,242,237,.12); --card: rgba(255,255,255,.05); --accent: #5b7cfa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 800px at 0 0, #26304a 0, transparent 60%), var(--bg); background-attachment: fixed; color: var(--fg);
+         font: 17px/1.5 "Space Grotesk", system-ui, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+
+  .screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 96px 24px; position: relative; }
+  .timer { display: inline-flex; align-items: center; gap: 14px; background: #0e0f12; border-radius: 10px; padding: 8px 8px 8px 20px; margin-bottom: 64px; }
+  .timer .m { font-size: 13px; letter-spacing: .2em; color: var(--muted); font-weight: 600; }
+  .timer .t { font: 700 22px "Space Mono", monospace; letter-spacing: .02em; min-width: 76px; }
+  .timer button { width: 44px; height: 44px; border: 0; border-radius: 8px; background: #2a2c31; color: var(--fg); font-size: 14px; cursor: pointer; }
+  .label { font-size: 13px; letter-spacing: .3em; color: var(--muted); margin-bottom: 28px; font-weight: 600; }
+  .label::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-right: 12px; vertical-align: 1px; }
+  .task { font-size: clamp(56px, 10vw, 136px); line-height: 1.02; letter-spacing: -.035em; font-weight: 600; margin: 0; max-width: 14ch; text-wrap: balance; }
+  .bar { width: 220px; height: 2px; background: var(--line); margin: 48px auto 56px; border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 4%; background: var(--accent); transition: width 1s linear; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .b { padding: 15px 26px; border-radius: 10px; background: var(--card); color: var(--muted); font-weight: 600; font-size: 17px; }
+  .b:hover { color: var(--fg); }
+  .b.step { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--fg); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .next { position: absolute; right: 32px; bottom: 28px; font-size: 14px; color: var(--muted); }
+  .next b { color: var(--fg); font-weight: 500; }
+  .next:hover b { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Weitere "Aufgaben" */
+  .screen.small .task { font-size: clamp(44px, 7vw, 96px); }
+  .sub { color: var(--muted); max-width: 520px; margin: 28px auto 0; font-size: 19px; }
+
+  /* Board-Fenster für die Downloads, wie im Board der App */
+  .board { width: min(600px, 100%); margin-top: 56px; background: #0f1013; border-radius: 16px; padding: 10px; text-align: left; }
+  .board h3 { margin: 10px 14px 12px; font-size: 13px; letter-spacing: .2em; color: var(--muted); font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 14px; padding: 16px 14px; border-radius: 10px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row:hover { background: var(--card); }
+  .row .n { font: 700 13px "Space Mono", monospace; color: var(--accent); width: 18px; }
+  .row .x { flex: 1; font-weight: 600; font-size: 18px; }
+  .row .x small { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+  .row .go { color: var(--muted); font-size: 15px; }
+  .row:hover .go { color: var(--fg); }
+  footer { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <div class="timer"><span class="m">FOKUS</span><span class="t" id="t">25:00</span><button aria-label="Pause">❚❚</button></div>
+  <div class="label">JETZT</div>
+  <h1 class="task">Eine Aufgabe nach der anderen.</h1>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="btns">
+    <a class="b step" href="../deploy/">✓ Mono öffnen</a>
+    <a class="b" href="#download">↓ Downloads</a>
+  </div>
+  <a class="next" href="#warum">Danach: <b>Warum nur eine?</b></a>
+</div>
+
+<div class="screen small" id="warum">
+  <div class="label">ALS NÄCHSTES</div>
+  <h2 class="task">Der Rest wartet im Board.</h2>
+  <p class="sub">Jetzt, Als Nächstes, Irgendwann. Auf der Startseite steht nur, woran du gerade arbeitest. Läuft der Timer, wird alles andere still.</p>
+  <a class="next" href="#download">Danach: <b>Herunterladen</b></a>
+</div>
+
+<div class="screen small" id="download">
+  <div class="label">DOWNLOAD</div>
+  <h2 class="task">Überall dieselbe App.</h2>
+  <div class="board">
+    <h3>BOARD</h3>
+    <a class="row" href="../deploy/"><span class="n">1</span><span class="x">Browser<small>Jedes Gerät, nichts zu installieren</small></span><span class="go">Öffnen →</span></a>
+    <a class="row" href="../deploy/"><span class="n">2</span><span class="x">iPhone &amp; iPad<small>Safari → Teilen → Zum Home-Bildschirm</small></span><span class="go">Öffnen →</span></a>
+    <a class="row" href="../deploy/download/Mono.apk"><span class="n">3</span><span class="x">Android<small>Mit Fokus-Sperre · APK · 21 KB</small></span><span class="go">Laden ↓</span></a>
+    <a class="row" href="../deploy/download/Mono-Windows.zip"><span class="n">4</span><span class="x">Windows<small>Mit Fokus-Sperre · ZIP · 269 KB</small></span><span class="go">Laden ↓</span></a>
+  </div>
+  <a class="next" href="#sperre">Danach: <b>Fokus-Sperre</b></a>
+</div>
+
+<div class="screen small" id="sperre">
+  <div class="label">IRGENDWANN</div>
+  <h2 class="task">Handy weg, ohne es wegzulegen.</h2>
+  <p class="sub">Die Apps für Android und Windows sperren auf Wunsch das ganze Gerät, bis die Fokuszeit um ist. Kein Internet, kein App-Wechsel, auch nach einem Neustart nicht.</p>
+</div>
+
+<footer>Ohne Konto · Daten bleiben auf dem Gerät · <a href="https://github.com/moritz249/startpage">GitHub</a></footer>
+
+<script>
+  // Der Timer läuft wirklich: 25 Minuten ab Seitenaufruf, die Linie füllt sich mit.
+  const start = Date.now(), total = 25 * 60;
+  setInterval(() => {
+    const s = Math.max(0, total - Math.floor((Date.now() - start) / 1000));
+    document.getElementById('t').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    document.getElementById('bar').style.width = (4 + 96 * (1 - s / total)) + '%';
+  }, 1000);
+</script>
+</body>
+</html>

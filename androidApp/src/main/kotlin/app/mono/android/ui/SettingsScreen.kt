@@ -68,7 +68,7 @@ import mono.timer.FocusTimer
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> Unit) {
+fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> Unit, onHelp: () -> Unit = {}) {
     val c = LocalMono.current
     val ctx = LocalContext.current
     val notify = LocalNotify.current
@@ -138,6 +138,10 @@ fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> 
                 Stepper(stringResource(R.string.break_len), state.breakMin, 1, FocusTimer.BREAK_MAX_MIN) {
                     model.dispatch(Action.SetDuration(TimerMode.BREAK, it))
                 }
+                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.awake), fontSize = 16.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                    Switch(colors = monoSwitchColors(), checked = prefs.awake, onCheckedChange = { on -> model.settings.update { it.copy(awake = on) } })
+                }
             }
 
             // Lock during focus
@@ -169,6 +173,13 @@ fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> 
             }
 
             SectionTitle(stringResource(R.string.about))
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onHelp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.help), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                Icon(MonoIcons.Chevron, null, tint = c.muted)
+            }
             Text("Mono · " + stringResource(R.string.version, host.versionName), color = c.muted, fontSize = 14.sp)
         }
     }

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mono · Entwürfe Info-Seite</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #eee; color: #111; padding: 32px; }
+  h1 { font-size: 22px; margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
+  a { display: block; color: inherit; text-decoration: none; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  a:hover { box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+  .f { height: 300px; overflow: hidden; position: relative; }
+  iframe { width: 1440px; height: 1000px; border: 0; transform: scale(.3); transform-origin: 0 0; pointer-events: none; position: absolute; }
+  .t { padding: 14px 16px; }
+  .t b { display: block; }
+  .t span { color: #666; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Info-Seite · vier Entwürfe</h1>
+<div class="grid">
+  <a href="a-app.html"><div class="f"><iframe src="a-app.html" loading="lazy" tabindex="-1"></iframe></div><div class="t"><b>A · Die Seite ist die App</b><span>Timer läuft, eine „Aufgabe“ pro Bildschirm, Downloads als Board.</span></div></a>
+  <a href="b-raster.html"><div class="f"><iframe src="b-raster.html" loading="lazy" tabindex="-1"></iframe></div><div class="t"><b>B · Raster</b><span>Schweizer Stil: riesiger Schriftzug, ein Rot, nummerierte Abschnitte.</span></div></a>
+  <a href="c-papier.html"><div class="f"><iframe src="c-papier.html" loading="lazy" tabindex="-1"></iframe></div><div class="t"><b>C · Papier</b><span>Redaktionell: Serifen, Körnung, Karteikarten mit hartem Schatten.</span></div></a>
+  <a href="d-nacht.html"><div class="f"><iframe src="d-nacht.html" loading="lazy" tabindex="-1"></iframe></div><div class="t"><b>D · Nacht</b><span>Beginnt als Sperrbildschirm, erklärt sich erst beim Scrollen.</span></div></a>
+</div>
+</body>
+</html>

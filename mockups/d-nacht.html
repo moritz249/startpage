@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entwurf D · Nacht</title>
+<style>
+  /* Idee: Die Seite beginnt als Sperrbildschirm der Fokus-Sperre. Schwarz, gedimmt, eine Aufgabe, ein Balken,
+     die Restzeit. Erst beim Scrollen erklärt sich Mono. Sehr wenig Text, sehr viel Dunkel, ein blaues Leuchten. */
+  @font-face { font-family: "Space Grotesk"; src: url(../deploy/fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; }
+  @font-face { font-family: "Space Mono"; src: url(../deploy/fonts/space-mono.woff2) format("woff2"); }
+  :root { --fg: #ecebe6; --dim: rgba(236,235,230,.42); --line: rgba(236,235,230,.1); --wb: #2563eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: var(--fg); font: 18px/1.55 "Space Grotesk", system-ui, sans-serif; }
+  a { color: inherit; }
+
+  .lock { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; position: relative; overflow: hidden; }
+  .lock::after { content: ""; position: absolute; left: 50%; bottom: -55vh; width: 140vw; height: 80vh; transform: translateX(-50%);
+                 background: radial-gradient(closest-side, color-mix(in srgb, var(--wb) 45%, transparent), transparent); filter: blur(20px); opacity: .55; animation: breathe 7s ease-in-out infinite alternate; }
+  @keyframes breathe { to { opacity: .85; transform: translateX(-50%) scale(1.06); } }
+  .until { font: 13px "Space Mono", monospace; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; }
+  .lock h1 { font-size: clamp(44px, 7.5vw, 104px); line-height: 1.04; letter-spacing: -.03em; font-weight: 500; margin: 36px 0 44px; max-width: 13ch; color: rgba(236,235,230,.86); text-wrap: balance; }
+  .track { width: 200px; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .track i { display: block; height: 100%; width: 28%; background: var(--fg); transition: width 1s linear; }
+  .min { font: 14px "Space Mono", monospace; color: var(--dim); margin-top: 18px; }
+  .hint { position: absolute; bottom: 28px; font-size: 14px; color: var(--dim); text-decoration: none; z-index: 1; }
+  .hint:hover { color: var(--fg); }
+
+  .w { width: min(720px, 100% - 48px); margin: 0 auto; }
+  .say { padding: 22vh 0 0; }
+  .say h2 { font-size: clamp(36px, 5.4vw, 64px); line-height: 1.05; letter-spacing: -.035em; font-weight: 500; margin: 0 0 24px; }
+  .say h2 span { color: var(--dim); }
+  .say p { color: var(--dim); font-size: 19px; max-width: 520px; margin: 0; }
+  .cta { display: flex; gap: 24px; align-items: center; margin-top: 40px; }
+  .btn { padding: 14px 26px; border-radius: 999px; background: var(--fg); color: #000; text-decoration: none; font-weight: 600; }
+  .btn:hover { background: #fff; box-shadow: 0 0 40px color-mix(in srgb, var(--wb) 60%, transparent); }
+  .cta a:not(.btn) { color: var(--dim); text-decoration: none; }
+
+  ul { list-style: none; padding: 0; margin: 48px 0 0; }
+  li a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 22px 0; border-top: 1px solid var(--line); text-decoration: none; }
+  li:last-child a { border-bottom: 1px solid var(--line); }
+  li b { font-weight: 500; font-size: 24px; letter-spacing: -.01em; }
+  li span { color: var(--dim); font-size: 15px; flex: 1; }
+  li em { font: 13px "Space Mono", monospace; font-style: normal; color: var(--dim); }
+  li a:hover em { color: var(--fg); }
+  li a:hover b { color: #fff; }
+  footer { padding: 22vh 0 40px; color: var(--dim); font-size: 14px; display: flex; justify-content: space-between; }
+  footer a { text-decoration: none; }
+  @media (max-width: 600px) { li span { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="lock">
+  <div class="until" id="until">Gesperrt bis 14:25</div>
+  <h1>Schreib das Kapitel fertig.</h1>
+  <div class="track"><i id="bar"></i></div>
+  <div class="min" id="min">18 Min.</div>
+  <a class="hint" href="#mono">Was ist das? ↓</a>
+</div>
+
+<main class="w">
+  <div class="say" id="mono">
+    <h2>Das ist Mono. <span>Eine Aufgabe nach der anderen.</span></h2>
+    <p>Auf der Startseite steht nur, woran du gerade arbeitest. Wenn es ernst wird, sperrt Mono das ganze Gerät, bis die Fokuszeit um ist. Kein Internet, kein App-Wechsel, auch nach einem Neustart nicht.</p>
+    <div class="cta"><a class="btn" href="../deploy/">Im Browser öffnen</a><a href="#download">Downloads ↓</a></div>
+  </div>
+
+  <div class="say" id="download">
+    <h2>Überall. <span>Sperre auf Android und Windows.</span></h2>
+    <ul>
+      <li><a href="../deploy/"><b>Browser</b><span>Jedes Gerät</span><em>öffnen →</em></a></li>
+      <li><a href="../deploy/"><b>iPhone</b><span>Safari → Zum Home-Bildschirm</span><em>öffnen →</em></a></li>
+      <li><a href="../deploy/download/Mono.apk"><b>Android</b><span>Mit Fokus-Sperre</span><em>APK · 21 KB ↓</em></a></li>
+      <li><a href="../deploy/download/Mono-Windows.zip"><b>Windows</b><span>Mit Fokus-Sperre</span><em>ZIP · 269 KB ↓</em></a></li>
+    </ul>
+  </div>
+
+  <footer><span>Kein Konto · kein Tracking · offline</span><a href="https://github.com/moritz249/startpage">GitHub</a></footer>
+</main>
+
+<script>
+  // Sperrbildschirm wirkt echt: Ende 18 Minuten ab jetzt, Balken und Minuten laufen mit.
+  const total = 25 * 60, end = Date.now() + 18 * 60 * 1000;
+  const p = n => String(n).padStart(2, '0'), e = new Date(end);
+  document.getElementById('until').textContent = 'Gesperrt bis ' + p(e.getHours()) + ':' + p(e.getMinutes());
+  const tick = () => { const s = Math.max(0, (end - Date.now()) / 1000);
+    document.getElementById('min').textContent = Math.ceil(s / 60) + ' Min.';
+    document.getElementById('bar').style.width = (100 * (1 - s / total)) + '%'; };
+  tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

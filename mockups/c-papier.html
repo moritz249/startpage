@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entwurf C · Papier</title>
+<style>
+  /* Idee: redaktionell, wie ein gut gesetztes Heft. Papierkörnung, Serifen-Überschriften (Instrument Serif),
+     kleine Mono-Etiketten, Haarlinien, Downloads als Karteikarten mit hartem Schatten (wie das Theme "Papier"). */
+  @font-face { font-family: "Instrument Serif"; src: url(../deploy/fonts/instrument-serif.woff2) format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; src: url(../deploy/fonts/instrument-serif-italic.woff2) format("woff2"); font-style: italic; }
+  @font-face { font-family: "Space Grotesk"; src: url(../deploy/fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; }
+  @font-face { font-family: "Space Mono"; src: url(../deploy/fonts/space-mono.woff2) format("woff2"); }
+  :root { --bg: #f4f1ea; --fg: #1b1a17; --muted: #75716a; --line: rgba(27,26,23,.18); --hi: #c8d6c0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--fg); font: 17px/1.6 "Space Grotesk", system-ui, sans-serif;
+         background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  a { color: inherit; }
+  .w { width: min(880px, 100% - 48px); margin: 0 auto; }
+  .tag { font: 12px/1 "Space Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  nav b { font: 28px/1 "Instrument Serif"; font-weight: 400; }
+  nav a { font: 13px "Space Mono", monospace; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+
+  .hero { padding: 13vh 0 9vh; }
+  h1 { font: 400 clamp(64px, 11vw, 132px)/.92 "Instrument Serif", serif; letter-spacing: -.02em; margin: 22px 0 36px; }
+  h1 i { color: var(--muted); }
+  .hero p { max-width: 440px; font-size: 19px; margin: 0 0 36px; }
+  .btn { display: inline-block; padding: 13px 22px; background: var(--fg); color: var(--bg); text-decoration: none; font-weight: 600; border-radius: 6px;
+         box-shadow: 4px 4px 0 var(--hi), 4px 4px 0 1px var(--fg); }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--hi), 5px 5px 0 1px var(--fg); }
+  .link { margin-left: 22px; font: 13px "Space Mono", monospace; }
+
+  .win { border: 1px solid var(--fg); border-radius: 6px; overflow: hidden; box-shadow: 8px 8px 0 var(--fg); background: #fff; margin-bottom: 12vh; }
+  .win .bar { height: 30px; border-bottom: 1px solid var(--fg); background: repeating-linear-gradient(0deg, var(--fg) 0 1px, transparent 1px 4px) center/60% 13px no-repeat, var(--bg);
+              display: flex; align-items: center; padding: 0 10px; gap: 6px; }
+  .win .bar i { width: 11px; height: 11px; border: 1px solid var(--fg); border-radius: 50%; background: var(--bg); }
+  .win img { display: block; width: 100%; }
+
+  section { display: grid; grid-template-columns: 180px 1fr; gap: 32px; padding: 48px 0 72px; border-top: 1px solid var(--line); }
+  h2 { font: 400 clamp(38px, 5vw, 56px)/1.02 "Instrument Serif", serif; margin: 0 0 26px; }
+  h2 i { color: var(--muted); }
+  dl { margin: 0; display: grid; grid-template-columns: 160px 1fr; gap: 0; }
+  dt, dd { margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 600; }
+  dd { color: var(--muted); }
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .card { display: block; text-decoration: none; background: #fffdf8; border: 1px solid var(--fg); border-radius: 6px; padding: 18px 20px 20px; box-shadow: 4px 4px 0 var(--fg); transition: transform .12s, box-shadow .12s; }
+  .card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--fg); }
+  .card .top { display: flex; justify-content: space-between; margin-bottom: 26px; }
+  .card h3 { font: 400 34px/1 "Instrument Serif", serif; margin: 0 0 6px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card .stamp { font: 11px "Space Mono", monospace; letter-spacing: .08em; text-transform: uppercase; background: var(--hi); padding: 3px 7px; border-radius: 3px; }
+  .quote { font: italic 400 clamp(28px, 3.4vw, 40px)/1.2 "Instrument Serif", serif; margin: 0 0 18px; }
+  footer { border-top: 1px solid var(--line); padding: 22px 0 40px; display: flex; justify-content: space-between; }
+  @media (max-width: 700px) { section { grid-template-columns: 1fr; gap: 8px; } .cards, dl { grid-template-columns: 1fr; } dd { border-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body>
+<div class="w">
+  <nav><b>mono</b><a href="../deploy/">App öffnen →</a></nav>
+
+  <div class="hero">
+    <span class="tag">Aufgaben-App · Ausgabe 2026</span>
+    <h1>Eine Aufgabe <i>nach der anderen.</i></h1>
+    <p>Mono zeigt nur, woran du gerade arbeitest. Der Rest wartet, bis er dran ist. Kostenlos, ohne Konto, offline.</p>
+    <a class="btn" href="../deploy/">Im Browser öffnen</a><a class="link" href="#download">Downloads ↓</a>
+  </div>
+
+  <div class="win"><div class="bar"><i></i><i></i><i></i></div><img src="../deploy/og.png" alt="Mono"></div>
+
+  <section>
+    <span class="tag">I · Idee</span>
+    <div>
+      <h2>Weniger Liste, <i>mehr erledigt.</i></h2>
+      <dl>
+        <dt>Eine Aufgabe</dt><dd>Groß auf der Startseite. Erledigt, innehalten, die nächste rückt nach.</dd>
+        <dt>Fokus-Timer</dt><dd>Fokus und Pause im Wechsel. Läuft er, wird alles still.</dd>
+        <dt>Board</dt><dd>Jetzt, Als Nächstes, Irgendwann. Sortieren per Ziehen.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="download">
+    <span class="tag">II · Download</span>
+    <div>
+      <h2>Überall <i>dieselbe App.</i></h2>
+      <div class="cards">
+        <a class="card" href="../deploy/"><div class="top"><span class="tag">Web</span><span class="tag">→</span></div><h3>Browser</h3><p>Jedes Gerät, nichts zu installieren.</p></a>
+        <a class="card" href="../deploy/"><div class="top"><span class="tag">iOS</span><span class="tag">→</span></div><h3>iPhone</h3><p>Safari → Teilen → Zum Home-Bildschirm.</p></a>
+        <a class="card" href="../deploy/download/Mono.apk"><div class="top"><span class="stamp">Fokus-Sperre</span><span class="tag">APK · 21 KB</span></div><h3>Android</h3><p>Antippen und installieren.</p></a>
+        <a class="card" href="../deploy/download/Mono-Windows.zip"><div class="top"><span class="stamp">Fokus-Sperre</span><span class="tag">ZIP · 269 KB</span></div><h3>Windows</h3><p>Entpacken, MonoLock.exe starten.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="tag">III · Sperre</span>
+    <div>
+      <p class="quote">„Bis die Zeit um ist, gibt es nur noch diese eine Aufgabe.“</p>
+      <p style="color: var(--muted); max-width: 520px">Auf Android und Windows sperrt Mono auf Wunsch das ganze Gerät: kein Internet, kein App-Wechsel, auch nach einem Neustart nicht. Notruf bleibt.</p>
+    </div>
+  </section>
+
+  <footer><span class="tag">Kein Konto · kein Tracking · Daten bleiben auf dem Gerät</span><a class="tag" href="https://github.com/moritz249/startpage">GitHub</a></footer>
+</div>
+</body>
+</html>

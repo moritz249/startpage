@@ -551,5 +551,8 @@ JVM target. Build and test commands, and what the app does compared with the she
 - Alpha 2 (“Mono Preview”, optimised build) installs and works on a phone (Galaxy S10e, 13 Dec 2026).
 
 **Not checked yet**
-- One by one on the phone: device owner lock, VPN, alarms with the app closed, notifications, QR scanning and the WebView import.
-- The web app's themes, calm view and language switch are not in the app (see the app README).
+- Alpha 2 (optimised preview) installs and runs on a Galaxy S10e (13 Dec 2026). Not yet confirmed there: sync, alarms with the app
+  closed, notifications, site block, QR scanning, sharing; device owner lock and the import from the shell need the release build.
+- Custom themes, the appearance extras (accent colour, font, wallpaper, layout), the tour and the language switch are not in the app
+  (see the app README); the 22 built-in themes are (alpha 3), and since alpha 4 drag & drop on the board, Clear Next, durations at
+  the timer, the calm view, task size (Aa, pinch), help, the new-day board and keep-screen-on.
