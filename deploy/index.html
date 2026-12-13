@@ -188,6 +188,13 @@
   .tround svg { width: 15px; height: 15px; pointer-events: none; }
   .tround:hover { box-shadow: inset 0 0 0 1px var(--fg); }
   .tround.ghost { background: none; color: var(--muted); }
+  #timer[hidden] { display: none; }
+  /* Timer off: only a quiet button in its place, turns it back on */
+  #tOn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: var(--brs); color: color-mix(in srgb, var(--muted) 70%, var(--fg)); font-size: 13px; }
+  #tOn[hidden] { display: none; }
+  #tOn svg { width: 15px; height: 15px; pointer-events: none; }
+  #tOn:hover, #tOn:focus-visible { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  .teSw { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--line); justify-content: space-between; cursor: pointer; }
   #tInfo { font-size: 13px; color: var(--fg); font-weight: 600; margin-top: 10px; }
   /* Top right: Aa = task size (like text size in Safari) */
   #sizeBtn { position: fixed; z-index: 5; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
@@ -726,7 +733,7 @@
     .more { width: 44px; height: 44px; }
     .rowi::before { display: none; }
     /* Apple HIG: at least 44pt touch target – enlarged invisibly so nothing looks bigger */
-    :is(#setBack, .xbtn, #tStart, #tSkip, #tReset, #tTime, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteAdd, .bhr button):not(#noteX) { position: relative; }
+    :is(#setBack, .xbtn, #tStart, #tSkip, #tReset, #tTime, #tOn, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteAdd, .bhr button):not(#noteX) { position: relative; }
     :is(#noteX, #tStart, #tSkip, #tReset, #tTime, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteAdd, .bhr button, #sizeBtn, #zenBtn)::after,
     :is(#setBack, .xbtn)::before { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
     .info::before { inset: min(-4px, calc((100% - 44px) / 2)); }
@@ -1114,7 +1121,9 @@
       <div id="tEdit" hidden role="group" data-t-aria="tEditTitle">
         <div class="teRow"><span class="teL" data-t="focus">Fokus</span><span class="teChips" data-kind="focusMin"><button type="button">15</button><button type="button">25</button><button type="button">45</button><button type="button">60</button></span><span class="num"><input type="number" id="teFocus" min="1" max="120" inputmode="numeric" data-t-aria="focusLen"> <span data-t="minShort">Min.</span></span></div>
         <div class="teRow"><span class="teL" data-t="breakLbl">Pause</span><span class="teChips" data-kind="breakMin"><button type="button">5</button><button type="button">10</button><button type="button">15</button></span><span class="num"><input type="number" id="teBreak" min="1" max="60" inputmode="numeric" data-t-aria="breakLen"> <span data-t="minShort">Min.</span></span></div>
+        <label class="teRow teSw"><span data-t="timerSwitch">Timer</span><input type="checkbox" class="switch" id="teOn" checked></label>
       </div>
+      <button type="button" id="tOn" hidden data-t-aria="timerTurnOn" data-t-title="timerTurnOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><span data-t="timerSwitch">Timer</span></button>
       <div id="tInfo" role="status" hidden></div>
     </div>
     <div class="label" id="taskLabel" data-t="now">Jetzt</div>
@@ -1432,7 +1441,7 @@ const I18N = {
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nDer Timer läuft auf allen Geräten gemeinsam. Theme und Größen bleiben pro Gerät, eigene Themes auf Wunsch (Aussehen → Eigenes Theme).',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
-    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
+    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
     lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis. Welche Seiten gesperrt werden, wählst du darunter: hervorgehoben = gesperrt. Eigene Seiten trägst du darunter ein, × nimmt sie wieder raus.', siteChipsAria: 'Gesperrte Seiten', siteAddPh: 'Seite, z. B. spiegel.de', siteAddBtn: 'Hinzufügen', siteBad: 'Das ist keine Adresse wie spiegel.de', siteMax: 'Mehr eigene Seiten gehen nicht', siteGone: d => `${d} wird nicht mehr gesperrt`, siteDelAria: d => `${d} nicht mehr sperren`, blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
     lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen',
     ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
@@ -1518,7 +1527,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nThe timer runs on all devices together. Theme and sizes stay per device, your own themes if you like (Appearance → Your own theme).',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
-    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
+    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
     lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once. Pick the sites to block below: highlighted = blocked. Add your own sites below that, × takes them out again.', siteChipsAria: 'Blocked sites', siteAddPh: 'Site, e.g. example.com', siteAddBtn: 'Add', siteBad: 'That is not an address like example.com', siteMax: 'No more own sites possible', siteGone: d => `${d} is no longer blocked`, siteDelAria: d => `Stop blocking ${d}`, blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
     lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel',
     ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
@@ -2408,7 +2417,10 @@ function renderTimer() {
   if (T().task && T().task !== state.now[0]) resetTimer();
   if (T().running && remaining() === 0) phaseEnd();
   const show = timerVisible();
-  $('timerWrap').hidden = !show;
+  // the place stays while there is a focus task: timer on → timer, off → a quiet button to turn it back on
+  $('timerWrap').hidden = !(state.now.length && !state.doneText && !pausing);
+  $('timer').hidden = !state.timerOn; $('tOn').hidden = state.timerOn;
+  if (!state.timerOn && !$('tEdit').hidden) openTEdit(false);
   // progress line below the task: only during focus time, once it has started
   const started = T().running || (T().left !== null && T().left < phaseMs());
   $('tBar').hidden = !(show && T().mode === 'focus' && started);
@@ -2683,11 +2695,15 @@ ownerSync();
 $('ownerOff').onclick = () => { let ok = false; try { ok = window.MonoAndroid.releaseOwner(); } catch {} ownerSync(); if (ok) infoToast(tr('ownerDone')); };
 $('awakeOn').onchange = e => { state.awake = e.target.checked; save(); syncWake(timerVisible() && T().running); };
 function applyTimerSettings() {
-  $('timerOn').checked = state.timerOn; $('awakeOn').checked = state.awake;
+  $('timerOn').checked = $('teOn').checked = state.timerOn; $('awakeOn').checked = state.awake;
   $('focusMin').value = state.focusMin; $('breakMin').value = state.breakMin;
   document.querySelectorAll('[data-dep=timer]').forEach(el => el.classList.toggle('off', !state.timerOn));
 }
-$('timerOn').onchange = e => { state.timerOn = e.target.checked; if (!state.timerOn) resetTimer(); save(); renderTimer(); applyTimerSettings(); };
+function setTimerOn(on) { state.timerOn = on; if (!on) resetTimer(); save(); renderTimer(); applyTimerSettings(); }
+$('timerOn').onchange = e => setTimerOn(e.target.checked);
+// right at the timer: switch in the duration field turns it off, the quiet button in its place turns it back on
+$('teOn').onchange = e => { if (e.target.checked) return; setTimerOn(false); $('tOn').focus(); };
+$('tOn').onclick = () => { setTimerOn(true); $('tStart').focus(); };
 [['focusMin', 1, 120], ['breakMin', 1, 60]].forEach(([id, min, max]) => {
   $(id).onchange = e => { setDuration(id, e.target.value); e.target.value = state[id]; };   // same logic as at the timer
 });
