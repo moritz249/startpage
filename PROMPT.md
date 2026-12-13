@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 13.12.2026 (Sync: unbekannte Felder bleiben, Versionsfeld v, Version 72)**:
+- syncPayload() schreibt v: SYNC_V (1) und hängt alle Felder an, die die Web-App nicht kennt (SYNC_KNOWN). Diese liegen in sync.extra (localStorage 'startpage-sync'), nie in state (state.v ist die eigene Speicherversion, deshalb filtert applySync auf SYNC_KNOWN). Beim ersten Start mit dem neuen Code werden sie einmal aus sync.last übernommen; „Neuer Code“ nimmt sie mit
+- Hat der Server-Stand ein höheres v als SYNC_V, liest die Web-App nur noch (sync.newer, kein PUT) und zeigt syncNewer („Bitte Mono aktualisieren“)
+- docs/sync-format.md beschreibt v und die Regel; tests/sync-testdata.mjs hat einen Merge-Fall mit routines. Geprüft: --check grün, Browser-Test mit nachgebautem Server (unbekanntes Feld bleibt, v 2 → kein Upload, alter Stand ohne v, Übernahme aus sync.last)
+
 **Stand 13.12.2026 (Info-Seite: Android Alpha 2)**:
 - Karte „Android, neu“ → android-preview-2 (optimierter Build, APK · 3,2 MB statt 37 MB, Alpha 2), „Android Alpha: was testen“ → Release-Seite android-preview-2. Anlass: Alpha 1 installierte auf dem Galaxy S10e sehr langsam
 - Geprüft: Release-Asset vorhanden (3 374 582 Bytes). Nicht geprüft: Installation auf dem Telefon
