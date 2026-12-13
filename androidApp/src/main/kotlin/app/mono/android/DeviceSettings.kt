@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
@@ -32,6 +33,9 @@ const val SITE_MAX = 30
  */
 data class Prefs(
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
+    /** Theme tile as in the web app (papier, kiosk, taktik, …), [style] only for Bauhaus (raster, quadrat, stijl). */
+    val tile: String = "papier",
+    val style: String? = null,
     val taskScale: Int = 100,
     val timerOn: Boolean = true,
     val siteBlock: Boolean = false,
@@ -53,6 +57,8 @@ data class Prefs(
 
     fun toJson(): String = buildJsonObject {
         put("theme", theme.name)
+        put("tile", tile)
+        style?.let { put("style", it) }
         put("taskScale", taskScale)
         put("timerOn", timerOn)
         put("siteBlock", siteBlock)
@@ -72,6 +78,8 @@ data class Prefs(
             fun strings(k: String) = (o[k] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
             return Prefs(
                 theme = (o["theme"] as? JsonPrimitive)?.content?.let { n -> ThemeChoice.entries.firstOrNull { it.name == n } } ?: ThemeChoice.SYSTEM,
+                tile = (o["tile"] as? JsonPrimitive)?.contentOrNull ?: "papier",
+                style = (o["style"] as? JsonPrimitive)?.contentOrNull,
                 taskScale = ((o["taskScale"] as? JsonPrimitive)?.intOrNull ?: 100).coerceIn(SCALE_MIN, SCALE_MAX),
                 timerOn = bool("timerOn", true),
                 siteBlock = bool("siteBlock", false),

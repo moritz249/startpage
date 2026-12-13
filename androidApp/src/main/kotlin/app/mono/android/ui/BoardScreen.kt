@@ -1,6 +1,8 @@
 package app.mono.android.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,9 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -28,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -36,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,47 +56,98 @@ import mono.model.TaskColor
 import mono.timer.FocusTimer
 import mono.model.Column as BoardColumn
 
-/** Now (at most 3, the first is the focus) · Next · Someday. Tap a task for its actions. */
+/** Now (at most 3, the first is the focus) · Next · Someday, as cards like the web app on a phone. Tap a task for its actions. */
 @Composable
-fun BoardScreen(model: MonoModel, state: MonoState, prefs: Prefs, now: Long, onBack: () -> Unit, onAdd: (BoardColumn) -> Unit) {
+fun BoardScreen(model: MonoModel, state: MonoState, prefs: Prefs, now: Long, onDone: () -> Unit, onAdd: (BoardColumn?) -> Unit) {
     val c = LocalMono.current
     var tipSeen by remember { mutableStateOf(prefs.boardTip) }
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(R.string.board), onBack)
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        TitleRow(stringResource(R.string.board)) {
+            StepIconButton(MonoIcons.Plus, stringResource(R.string.new_task), { onAdd(null) })
+        }
+        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
             if (!tipSeen) item {
+                // Tip in inverted colours (#boardTip)
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 8.dp).background(c.tint2, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(12.dp),
+                    Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(c.cardShape).background(c.fg).padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.board_tip), fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { tipSeen = true; model.settings.update { it.copy(boardTip = true) } }) { Text(stringResource(R.string.got_it)) }
+                    Text(stringResource(R.string.board_tip), fontSize = 14.sp, color = c.bg, modifier = Modifier.weight(1f).padding(end = 8.dp))
+                    Text(
+                        stringResource(R.string.got_it), color = c.fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clip(c.smallShape).background(c.bg)
+                            .clickable(role = Role.Button) { tipSeen = true; model.settings.update { it.copy(boardTip = true) } }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                    )
                 }
             }
             for (col in BoardColumn.entries) {
                 val list = state.column(col)
+                val isNow = col == BoardColumn.NOW
                 item(key = "h-${col.key}") {
-                    Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            columnName(col) + if (col == BoardColumn.NOW) "  ${list.size}/${Board.MAX_NOW}" else if (list.isNotEmpty()) "  ${list.size}" else "",
-                            fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.weight(1f).semantics { heading() },
+                    Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            when (col) { BoardColumn.NOW -> MonoIcons.SecNow; BoardColumn.BACKLOG -> MonoIcons.SecNext; BoardColumn.LATER -> MonoIcons.SecLater },
+                            null, tint = if (isNow) c.step else c.fg, modifier = Modifier.size(15.dp),
                         )
-                        MonoIconButton(MonoIcons.Plus, stringResource(R.string.new_task) + " – " + columnName(col), { onAdd(col) })
+                        Text(
+                            columnName(col), fontWeight = FontWeight.Bold, fontSize = 15.sp, fontFamily = c.labelFont,
+                            modifier = Modifier.padding(start = 8.dp).semantics { heading() },
+                        )
+                        Text(
+                            if (isNow) "${list.size} / ${Board.MAX_NOW}" else if (list.isNotEmpty()) "${list.size}" else "",
+                            color = c.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp).weight(1f),
+                        )
+                        val addLabel = ctxLabel(col)
+                        Box(Modifier.size(40.dp).clickable(role = Role.Button) { onAdd(col) }
+                            .semantics { contentDescription = addLabel }, contentAlignment = Alignment.Center) {
+                            Icon(MonoIcons.Plus, null, tint = c.muted, modifier = Modifier.size(18.dp))
+                        }
                     }
-                    HorizontalDivider(color = c.line)
                 }
-                if (list.isEmpty()) item(key = "e-${col.key}") {
-                    Text(
-                        stringResource(when (col) { BoardColumn.NOW -> R.string.empty_now; BoardColumn.BACKLOG -> R.string.empty_backlog; BoardColumn.LATER -> R.string.empty_later }),
-                        color = c.muted, fontSize = 14.sp, modifier = Modifier.padding(vertical = 12.dp),
-                    )
+                item(key = "g-${col.key}") {
+                    if (list.isEmpty()) {
+                        Box(
+                            Modifier.fillMaxWidth().clip(c.cardShape).border(1.5.dp, c.line, c.cardShape).padding(horizontal = 16.dp, vertical = 14.dp),
+                        ) {
+                            Text(
+                                stringResource(when (col) { BoardColumn.NOW -> R.string.empty_now; BoardColumn.BACKLOG -> R.string.empty_backlog; BoardColumn.LATER -> R.string.empty_later }),
+                                color = c.muted, fontSize = 14.sp,
+                            )
+                        }
+                    } else {
+                        MonoCard(
+                            fill = if (isNow) c.nowGroup else c.group,
+                            border = if (isNow) BorderStroke(1.5.dp, c.nowBorder) else null,
+                        ) {
+                            list.forEachIndexed { i, t ->
+                                if (i > 0) CardDivider(start = 56)
+                                TaskRow(model, state, col, t, now)
+                            }
+                        }
+                    }
                 }
-                items(list, key = { "t-$it" }) { t -> TaskRow(model, state, col, t, now) }
+            }
+            // Done list (#histBtn)
+            item(key = "done") {
+                Row(
+                    Modifier.padding(top = 22.dp).fillMaxWidth().heightIn(min = 48.dp).clip(c.buttonShape).background(c.faint)
+                        .clickable(role = Role.Button, onClick = onDone).padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(MonoIcons.Check, null, tint = c.muted, modifier = Modifier.size(16.dp))
+                    Text(stringResource(R.string.done_list), fontSize = 15.sp, modifier = Modifier.padding(start = 10.dp).weight(1f))
+                    if (state.history.isNotEmpty()) Text("${state.history.size}", color = c.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Icon(MonoIcons.Chevron, null, tint = c.muted, modifier = Modifier.padding(start = 8.dp).size(16.dp))
+                }
             }
             item { Box(Modifier.heightIn(min = 40.dp)) }
         }
     }
 }
+
+@Composable
+private fun ctxLabel(col: BoardColumn) = stringResource(R.string.new_task) + " – " + columnName(col)
 
 @Composable
 private fun TaskRow(model: MonoModel, state: MonoState, col: BoardColumn, text: String, now: Long) {
@@ -108,23 +165,36 @@ private fun TaskRow(model: MonoModel, state: MonoState, col: BoardColumn, text: 
     val running = state.timer.running && state.timer.task == text && state.timer.mode == mono.model.TimerMode.FOCUS
     Box {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button) { menu = true },
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button) { menu = true }.padding(start = 8.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = {
-                model.dispatch(Action.Complete(text))
-                notify.show(ctx.getString(R.string.completed, text)) { model.controller.undo() }
-            }, modifier = Modifier.size(44.dp).semantics { contentDescription = ctx.getString(R.string.complete) + ": " + text }) {
-                Icon(MonoIcons.Circle, contentDescription = null, tint = color?.color() ?: c.muted, modifier = Modifier.size(22.dp))
-            }
+            // Round check box (.chk), tapping it completes the task
+            Box(
+                Modifier.size(44.dp).clickable(role = Role.Checkbox) {
+                    model.dispatch(Action.Complete(text))
+                    notify.show(ctx.getString(R.string.completed, text)) { model.controller.undo() }
+                }.semantics { contentDescription = ctx.getString(R.string.complete) + ": " + text },
+                contentAlignment = Alignment.Center,
+            ) { Box(Modifier.size(26.dp).border(1.6.dp, c.muted, CircleShape)) }
+            if (col == BoardColumn.NOW) {
+                // Number badge: the focus in the step colour (.tag), the others neutral
+                Text(
+                    "${i + 1}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (isFocus) c.tagFg else c.muted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(start = 4.dp, end = 8.dp).clip(RoundedCornerShape(5.dp))
+                        .background(if (isFocus) c.tag else c.selected).widthIn(min = 20.dp).padding(horizontal = 5.dp, vertical = 2.dp),
+                )
+            } else Box(Modifier.size(6.dp))
+            if (color != null) Box(Modifier.padding(end = 8.dp).size(9.dp).background(color.color(), CircleShape))
             Text(
-                text, fontSize = 16.sp, fontWeight = if (isFocus) FontWeight.SemiBold else FontWeight.Normal,
+                text, fontSize = 16.sp, fontWeight = if (isFocus) FontWeight.Bold else FontWeight.Normal,
+                color = if (col == BoardColumn.LATER) c.muted else c.fg,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             if (state.notes[text] != null) Icon(MonoIcons.Note, stringResource(R.string.note), tint = c.muted, modifier = Modifier.size(16.dp))
             val d = durText(live, running)
             if (d.isNotEmpty()) Text(d, color = c.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 8.dp))
-            Icon(MonoIcons.More, null, tint = c.muted, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+            Icon(MonoIcons.More, null, tint = c.muted, modifier = Modifier.padding(horizontal = 10.dp).size(18.dp))
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             fun act(f: () -> Unit) { menu = false; f() }
@@ -159,7 +229,6 @@ private fun TaskRow(model: MonoModel, state: MonoState, col: BoardColumn, text: 
             })
         }
     }
-    HorizontalDivider(color = c.line)
     if (rename) TextDialog(stringResource(R.string.rename), text, onDismiss = { rename = false }, onSave = { v ->
         when (val r = model.dispatch(Action.Rename(text, v))) {
             is ActionResult.Duplicate -> notify.show(ctx.getString(R.string.dup, Board.cleanText(v), ctx.getString(colRes(r.column))), null)

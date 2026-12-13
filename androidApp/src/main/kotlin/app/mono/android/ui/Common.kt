@@ -90,7 +90,10 @@ fun MonoIconButton(icon: ImageVector, label: String, onClick: () -> Unit, modifi
 fun ScreenHeader(title: String, onBack: () -> Unit, action: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         MonoIconButton(MonoIcons.Back, stringResource(R.string.back), onBack)
-        Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).semantics { heading() })
+        Text(
+            title, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalMono.current.displayFont,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
         action()
     }
 }
@@ -99,7 +102,7 @@ fun ScreenHeader(title: String, onBack: () -> Unit, action: @Composable () -> Un
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text.uppercase(), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp,
-        color = LocalMono.current.muted, modifier = modifier.padding(top = 20.dp, bottom = 6.dp).semantics { heading() },
+        color = LocalMono.current.muted, fontFamily = LocalMono.current.labelFont, modifier = modifier.padding(top = 20.dp, bottom = 6.dp).semantics { heading() },
     )
 }
 
@@ -122,13 +125,17 @@ fun TextDialog(
                     singleLine = singleLine,
                     minLines = if (singleLine) 1 else 4,
                     placeholder = { Text(placeholder) },
+                    shape = LocalMono.current.buttonShape,
+                    colors = monoFieldColors(),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(focus),
                 )
             }
             LaunchedEffect(Unit) { focus.requestFocus() }
         },
-        confirmButton = { TextButton(onClick = { onSave(value.text) }) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { MonoButton(stringResource(R.string.save), { onSave(value.text) }, Kind.STEP) },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = LocalMono.current.fg) } },
+        containerColor = LocalMono.current.panel,
+        shape = LocalMono.current.cardShape,
     )
 }
 

@@ -64,7 +64,7 @@
     <string name="hours">%1$d h</string>
     <string name="lt1">&lt; 1 min</string>
     <string name="appearance">Appearance</string>
-    <string name="theme_system">System</string>
+    <string name="theme_system">Auto</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="task_size">Task size</string>
@@ -127,4 +127,20 @@
     <string name="colors_green">Green</string>
     <string name="colors_blue">Blue</string>
     <string name="colors_purple">Purple</string>
+    <string name="tab_start">Home</string>
+    <string name="theme">Theme</string>
+    <string name="look_mode">Light or dark</string>
+    <string name="bauhaus_style">Style</string>
+    <string name="tile_papier">Paper</string>
+    <string name="tile_kiosk">Kiosk</string>
+    <string name="tile_taktik">Tactical</string>
+    <string name="tile_anksbanks">anksbanks</string>
+    <string name="tile_standard">Slate</string>
+    <string name="tile_dracula">Dracula</string>
+    <string name="tile_catppuccin">Catppuccin</string>
+    <string name="tile_bauhaus">Bauhaus</string>
+    <string name="tile_nord">Nord</string>
+    <string name="style_raster">Grid</string>
+    <string name="style_quadrat">Square</string>
+    <string name="style_stijl">Stijl</string>
 </resources>

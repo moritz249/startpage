@@ -10,6 +10,7 @@ Free, no account, offline. [Open the app](https://moritz249.github.io/startpage/
 | [Architecture](architecture.md) | Building blocks, how they connect, repository layout, principles |
 | [Web app](web-app.md) | `deploy/index.html` from the inside: sections, stored data, languages, updates |
 | [Design](design.md) | Rules for UI and copy, themes, accessibility |
+| [Design tokens](design-tokens.md) | How the native apps get the web app's themes (generated, checked in CI) |
 | [Apps and focus lock](apps.md) | Android, Windows, the browser extension and the `MonoAndroid` bridge |
 | [Development and release](development.md) | Run locally, test, bump versions, build the apps, ship |
 | [Sync format](sync-format.md) | Encryption, server API, payload and merge rules, with [test vectors](sync-testdata.json) |
