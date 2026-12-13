@@ -116,6 +116,7 @@ object PayloadCodec {
     fun samePayload(s: MonoState, last: String?): Boolean =
         last != null && runCatching { Json.parseToJsonElement(last) }.getOrNull() == toJson(s)
 
+    // Extension functions: called like methods on a JSON element, `o["now"].string()`; they return null for a wrong type.
     private fun JsonElement?.string(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
 
     private fun JsonElement?.long(): Long? {

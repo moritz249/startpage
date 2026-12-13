@@ -10,6 +10,7 @@ data class Settled(val state: MonoState, val ended: TimerMode?)
 /**
  * Focus timer: alternating focus and break. Pure functions; the current time is always passed in, so the timer stays
  * correct after the app is killed (everything is derived from timestamps). Mirrors the timer section of deploy/index.html.
+ * Times are `Long` milliseconds since 1970, like `System.currentTimeMillis()`.
  */
 object FocusTimer {
     const val FOCUS_MAX_MIN = 120

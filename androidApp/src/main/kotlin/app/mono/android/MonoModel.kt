@@ -23,6 +23,8 @@ interface LockPort {
  * The app's behaviour around the core, as in the web app: auto-start of the timer when a task becomes the focus,
  * the lock when focus starts, the pull of the next task. The screens call this; plain data changes go straight to
  * [controller].
+ *
+ * Unlike the core, this class may differ per platform: an iPhone app would have its own version of it.
  */
 class MonoModel(
     val controller: MonoController,

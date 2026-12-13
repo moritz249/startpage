@@ -66,6 +66,7 @@ Data lives in the browser's `localStorage`. There is no build step: `deploy/` is
 
 ## Documentation
 
+- [Code-Rundgang](docs/code-rundgang.md) (German): where to start reading, how the parts fit together, Kotlin for Java developers
 - [Architecture](docs/architecture.md): building blocks, repository layout, principles
 - [Native app](docs/native-app.md): tech stack, requirements, class diagrams and flows for the planned iPhone app
 - [Sync format](docs/sync-format.md): encryption, server API, payload and merge rules

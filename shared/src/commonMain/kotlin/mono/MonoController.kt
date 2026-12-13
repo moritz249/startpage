@@ -31,7 +31,13 @@ import mono.sync.SyncEngine
 import mono.sync.SyncSession
 import mono.timer.FocusTimer
 
-/** Everything the UI can ask for. Tasks are addressed by their text. */
+/**
+ * Everything the UI can ask for. Tasks are addressed by their text.
+ *
+ * Kotlin note: a `sealed interface` has a fixed set of subtypes, all in this file. A `when` over it (see
+ * [MonoController.dispatch]) must handle every one, so adding an action makes the compiler point at the missing cases.
+ * `data object` is a subtype without data (a single instance).
+ */
 sealed interface Action {
     /** [column] null: focus if Now is empty, otherwise Next. */
     data class Add(val text: String, val column: Column? = null) : Action
@@ -75,6 +81,13 @@ sealed interface MonoEvent {
 /**
  * The only place with side effects: holds the state, saves after every change, ends timer phases on time and syncs
  * 1.5 s after a change. Everything else in the core is pure functions.
+ *
+ * Every change, from the UI or from sync, goes through the private [change]: compute the new state, tidy it, check the
+ * timer, save, schedule a sync. The UI observes [state] and redraws when it changes.
+ *
+ * Kotlin notes: constructor parameters marked `val` are fields at the same time. `_state` (mutable, private) and
+ * `state` (read-only, public) are the usual pair for a value others observe. `suspend` functions may wait (network,
+ * `delay`) without blocking a thread; `scope.launch { }` starts such work in the background.
  */
 class MonoController(
     private val store: StateStore,
