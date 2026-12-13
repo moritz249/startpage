@@ -53,9 +53,9 @@
     <string name="complete">Complete</string>
     <string name="pause_continue">Continue</string>
     <string name="done_pause">Done: %1$s</string>
-    <string name="empty_now">Empty. The top task here is your focus.</string>
-    <string name="empty_backlog">Nothing planned next.</string>
-    <string name="empty_later">Ideas for some day.</string>
+    <string name="empty_now">Empty. Drag a task here from “Next”.</string>
+    <string name="empty_backlog">Empty. Add new tasks with +.</string>
+    <string name="empty_later">Empty – drag tasks here that can wait.</string>
     <string name="hist_empty">Completed tasks appear here.</string>
     <string name="today">today</string>
     <string name="yesterday">yesterday</string>
@@ -117,7 +117,7 @@
     <string name="back">Back</string>
     <string name="close">Close</string>
     <string name="more">More</string>
-    <string name="board_tip">Tap a task for its actions: focus, move, colour, note, delete.</string>
+    <string name="board_tip">Tip: press and hold a task, then drag it to sort it or move it to another section. Tap it for its actions.</string>
     <string name="got_it">Got it</string>
     <string name="shared_added">Added to Next: %1$s</string>
     <string name="scan_prompt">Scan the QR code from Mono on your other device</string>
@@ -143,4 +143,10 @@
     <string name="style_raster">Grid</string>
     <string name="style_quadrat">Square</string>
     <string name="style_stijl">Stijl</string>
+    <string name="clear_next">Clear Next</string>
+    <plurals name="cleared">
+        <item quantity="one">Next cleared (%d)</item>
+        <item quantity="other">Next cleared (%d)</item>
+    </plurals>
+    <string name="bumped">“%1$s” moved to Next</string>
 </resources>

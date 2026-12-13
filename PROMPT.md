@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 13.12.2026 (Android: Board per Ziehen ordnen, „Als Nächstes leeren“)**:
+- Board der nativen App: Aufgabe gedrückt halten (Vibration), dann ziehen – in eine andere Stelle oder Spalte; die Aufgabe hebt sich als Kopie ab, das Original wird blass, ein Balken zeigt, wo sie landet; am oberen/unteren Rand scrollt die Liste mit. Ist „Jetzt“ voll, rückt die letzte Aufgabe nach „Als Nächstes“ (Hinweis). Kurzes Tippen öffnet weiter das Menü
+- Neu im Kern: Action.ClearNext (Board.clearNext, mit Rückgängig); Knopf „Als Nächstes leeren“ im Kopf von „Als Nächstes“ wie in der Web-App. Leer-Texte und Board-Tipp wie in der Web-App
+- Geprüft: `:shared:jvmTest` 54/54, `:androidApp:testDebugUnitTest` 37/37, davon 8 neue Zieh-Tests mit echten Touch-Gesten (nach oben in Jetzt = Fokus, innerhalb ordnen, volles Jetzt, kurzes Tippen/Wischen bewegt nichts, unter die letzte Zeile, Rand-Scrollen, Leeren + Rückgängig) und ein Screenshot beim Ziehen. Nicht geprüft: auf einem echten Gerät
+
 **Stand 13.12.2026 (Abschluss des Tages: Android-Alpha, offene Punkte)**:
 - Alpha 3 (Branch claude/project-thread-ofmgbp, Aussehen wie die Web-App) in claude/sweet-faraday-eteu3o zusammengeführt; Kern 53/53, Android 29/29, assemblePreview gebaut, Screenshots angesehen
 - Alpha 3 hing auf dem Galaxy S10e in einer Installationsschleife. APK geprüft: korrekt signiert, Manifest/Rechte/SDK wie Alpha 2 – einziger Unterschied ist der Signaturschlüssel (jeder CI-Lauf erzeugt einen neuen). Vermutete Ursache: Alpha 2 noch installiert → zuerst deinstallieren. Nicht bestätigt

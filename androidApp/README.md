@@ -10,7 +10,7 @@ the WebView shell in [`android/`](../android): same package `app.mono.android`, 
 | Area | Native app | Shell (`android/`) |
 |---|---|---|
 | Focus screen | Task, timer (play/pause, skip, reset), progress, note, Done → short pause → next task | web app |
-| Board | Now / Next / Someday; tap a task for focus, move, colour, rename, note, complete, delete (with undo) | web app |
+| Board | Now / Next / Someday; press and hold a task, then drag it to another place or section (the list scrolls at the edges); tap a task for focus, move, colour, rename, note, complete, delete (with undo); clear Next (with undo) | web app |
 | Done list | Completed tasks with day, restore | web app |
 | Sync | Same code, QR, link and server as the web app (end-to-end encrypted); scan a QR code with the camera | web app |
 | Lock during focus | Off / sites / whole device, identical behaviour (code taken over from the shell) | ✓ |

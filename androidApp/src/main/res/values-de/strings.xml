@@ -53,9 +53,9 @@
     <string name="complete">Erledigen</string>
     <string name="pause_continue">Weiter</string>
     <string name="done_pause">Erledigt: %1$s</string>
-    <string name="empty_now">Leer. Die oberste Aufgabe hier ist dein Fokus.</string>
-    <string name="empty_backlog">Nichts geplant.</string>
-    <string name="empty_later">Ideen für irgendwann.</string>
+    <string name="empty_now">Leer. Zieh eine Aufgabe aus „Als Nächstes“ hierher.</string>
+    <string name="empty_backlog">Leer. Neue Aufgaben legst du mit + an.</string>
+    <string name="empty_later">Leer – zieh Aufgaben hierher, die warten können.</string>
     <string name="hist_empty">Hier landen erledigte Aufgaben.</string>
     <string name="today">heute</string>
     <string name="yesterday">gestern</string>
@@ -117,7 +117,7 @@
     <string name="back">Zurück</string>
     <string name="close">Schließen</string>
     <string name="more">Mehr</string>
-    <string name="board_tip">Aufgabe antippen für ihre Aktionen: Fokus, verschieben, Farbe, Notiz, löschen.</string>
+    <string name="board_tip">Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben. Antippen zeigt ihre Aktionen.</string>
     <string name="got_it">Verstanden</string>
     <string name="shared_added">In Als Nächstes: %1$s</string>
     <string name="scan_prompt">QR-Code aus Mono auf dem anderen Gerät scannen</string>
@@ -143,4 +143,10 @@
     <string name="style_raster">Raster</string>
     <string name="style_quadrat">Quadrat</string>
     <string name="style_stijl">Stijl</string>
+    <string name="clear_next">Als Nächstes leeren</string>
+    <plurals name="cleared">
+        <item quantity="one">Als Nächstes geleert (%d)</item>
+        <item quantity="other">Als Nächstes geleert (%d)</item>
+    </plurals>
+    <string name="bumped">„%1$s“ rückt nach „Als Nächstes“</string>
 </resources>

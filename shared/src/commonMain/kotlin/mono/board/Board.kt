@@ -89,6 +89,9 @@ object Board {
         return tidy(n)
     }
 
+    /** Deletes everything in Next, as the web app's “Clear Next” (colours, times and notes go with the tasks). */
+    fun clearNext(s: MonoState): MonoState = tidy(s.copy(backlog = emptyList()))
+
     /** Deletes an open task (its colour, time and note go with it). */
     fun remove(s: MonoState, text: String): MonoState {
         val col = s.columnOf(text) ?: return s
