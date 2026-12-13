@@ -13,7 +13,7 @@ Free, no account, offline. [Open the app](https://moritz249.github.io/startpage/
 | [Apps and focus lock](apps.md) | Android, Windows, the browser extension and the `MonoAndroid` bridge |
 | [Development and release](development.md) | Run locally, test, bump versions, build the apps, ship |
 | [Sync format](sync-format.md) | Encryption, server API, payload and merge rules, with [test vectors](sync-testdata.json) |
-| [Native app (draft)](native-app.md) | Planned iPhone app: stack, requirements, class diagrams, flows (paused) |
+| [Native app](native-app.md) | Native apps on the shared Kotlin core: stack, requirements, class diagrams, flows, core and Android status |
 | [Ideas and research](ideas.md) | Recorded ideas such as routines, and the research behind the core features |
 
 ## Other documents in the repository
