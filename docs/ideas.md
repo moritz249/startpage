@@ -20,14 +20,11 @@ Prompted by the app *Routinery* (12 Dec 2026). Not to be implemented yet, only r
 - **Routines are synced** (decided 12 Dec 2026). The [sync format](sync-format.md) has to be extended so that older
   clients (web or app without routines) don't destroy the data.
 
-**Compatibility problem to solve first:** the current web app builds its payload from a fixed list of fields
-(`syncPayload()` in `deploy/index.html`) and does not send unknown fields back. A web app without routine support would
-therefore delete `routines` from the server on its next save. Before routines ship anywhere:
-
-1. The web app has to keep unknown payload fields and send them back unchanged, as already required of the native app (N-05 in
-   [native-app.md](native-app.md#non-functional)). Installed PWAs only pick this up after their next update.
-2. This fits the open question of a version field `v` in the payload ([sync-format.md](sync-format.md#5-payload)); both
-   should be decided together.
+**Compatibility (being solved):** the web app used to build its payload from a fixed list of fields and would have
+deleted `routines` from the server on its next save. Since 13 Dec 2026 ([PR #4](https://github.com/moritz249/startpage/pull/4))
+it keeps unknown fields, sends them back unchanged and writes a version field `v`
+([sync-format.md](sync-format.md#5-payload)). Installed PWAs only pick this up after their next update, so routines
+should ship some time after that.
 
 Open: do routines belong in the iPhone MVP, or after it?
 
