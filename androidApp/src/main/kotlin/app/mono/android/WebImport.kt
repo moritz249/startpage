@@ -60,6 +60,8 @@ object WebImport {
                 blockOff = strings("blockOff")?.toSet() ?: p.blockOff,
                 blockCustom = strings("blockCustom")?.mapNotNull(Prefs::siteHost)?.take(SITE_MAX) ?: p.blockCustom,
                 taskScale = scale?.coerceIn(Prefs.SCALE_MIN, Prefs.SCALE_MAX) ?: p.taskScale,
+                awake = bool("awake") ?: p.awake,
+                lastDay = (o["lastDay"] as? JsonPrimitive)?.contentOrNull ?: p.lastDay,
             )
         }
     }

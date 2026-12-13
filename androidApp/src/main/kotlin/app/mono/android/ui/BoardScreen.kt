@@ -78,7 +78,10 @@ import mono.model.Column as BoardColumn
  * actions; press, hold and drag it to sort it or move it to another section.
  */
 @Composable
-fun BoardScreen(model: MonoModel, state: MonoState, prefs: Prefs, now: Long, onDone: () -> Unit, onAdd: (BoardColumn?) -> Unit) {
+fun BoardScreen(
+    model: MonoModel, state: MonoState, prefs: Prefs, now: Long, onDone: () -> Unit, onAdd: (BoardColumn?) -> Unit,
+    hint: String? = null,
+) {
     val c = LocalMono.current
     val ctx = LocalContext.current
     val notify = LocalNotify.current
@@ -126,6 +129,13 @@ fun BoardScreen(model: MonoModel, state: MonoState, prefs: Prefs, now: Long, onD
                 .then(with(drag) { Modifier.boardGesture(onStart = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }, onDrop = ::drop) }),
         ) {
             LazyColumn(Modifier.fillMaxSize().padding(horizontal = 14.dp), state = list) {
+                // why the board opened by itself (#boardHint): a new day
+                if (hint != null) item {
+                    Text(
+                        hint, color = c.muted, fontSize = 14.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 10.dp),
+                    )
+                }
                 if (!tipSeen) item {
                     // Tip in inverted colours (#boardTip)
                     Row(

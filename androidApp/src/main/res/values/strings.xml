@@ -149,4 +149,31 @@
         <item quantity="other">Next cleared (%d)</item>
     </plurals>
     <string name="bumped">“%1$s” moved to Next</string>
+    <!-- Home: timer duration, calm view, task size -->
+    <string name="t_edit_title">Change duration</string>
+    <string name="focus_minutes">Focus in minutes</string>
+    <string name="break_minutes">Break in minutes</string>
+    <string name="min_short">min</string>
+    <string name="zen_title">Calm view</string>
+    <string name="size_toast">Task size: %d %%</string>
+    <string name="awake">Keep the screen on while the timer runs</string>
+    <string name="new_day">New day. What stays, what goes, what can wait?</string>
+    <!-- How it works (helpHtml of the web app, touch variant) -->
+    <string name="help">How it works</string>
+    <string name="help_done_t">Done</string>
+    <string name="help_done">Finished? Tap it. The next task moves up.</string>
+    <string name="help_add_t">New task</string>
+    <string name="help_add">If nothing is on, it becomes your focus right away.</string>
+    <string name="help_timer_t">Timer</string>
+    <string name="help_timer">%1$d min focus, then a %2$d min break. Tap the time to change it.</string>
+    <string name="help_step_t">Coloured button</string>
+    <string name="help_step">Always shows the next step.</string>
+    <string name="help_board_t">Board</string>
+    <string name="help_board">Now (up to 3, the 1 is your focus), Next, Someday. Press, hold and drag to sort.</string>
+    <string name="help_zen_t">Calm view</string>
+    <string name="help_zen">Four-corners button at the top right: just the task. Tap next to the task to bring everything back.</string>
+    <string name="help_size_t">Size</string>
+    <string name="help_size">Aa at the top right, or pinch with two fingers.</string>
+    <string name="help_edit_t">Edit</string>
+    <string name="help_edit">Tap the task. ⋯ on the board: move, colour, delete.</string>
 </resources>

@@ -64,5 +64,7 @@ object MonoIcons {
     val SecLater = ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 16f, viewportHeight = 16f).apply {
         addPath(addPathNodes("M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z"), stroke = SolidColor(Color.Black), strokeLineWidth = 1.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
     }.build()
+    /** Calm view: four corners (#zenBtn). */
+    val Zen = stroke("M4 9V4h5", "M20 9V4h-5", "M4 15v5h5", "M20 15v5h-5", width = 1.9f)
     val Circle = stroke("M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z", width = 1.8f)
 }

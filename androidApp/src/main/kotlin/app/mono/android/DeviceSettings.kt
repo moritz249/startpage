@@ -43,6 +43,10 @@ data class Prefs(
     val blockOff: Set<String> = emptySet(),
     val blockCustom: List<String> = emptyList(),
     val boardTip: Boolean = false,
+    /** Keep the screen on while the timer runs (state.awake in the web app). */
+    val awake: Boolean = true,
+    /** Last day the app was opened (yyyy-mm-dd, local); a new one opens the board for tidying up. */
+    val lastDay: String? = null,
 ) {
     val lockMode: LockMode get() = if (lockArm) LockMode.DEVICE else if (siteBlock) LockMode.SITES else LockMode.OFF
 
@@ -66,11 +70,14 @@ data class Prefs(
         put("blockOff", JsonArray(blockOff.map(::JsonPrimitive)))
         put("blockCustom", JsonArray(blockCustom.map(::JsonPrimitive)))
         put("boardTip", boardTip)
+        put("awake", awake)
+        lastDay?.let { put("lastDay", it) }
     }.toString()
 
     companion object {
-        const val SCALE_MIN = 70
-        const val SCALE_MAX = 150
+        /** Task size in percent, as the web app (60–250, steps of 5). */
+        const val SCALE_MIN = 60
+        const val SCALE_MAX = 250
 
         fun fromJson(text: String?): Prefs {
             val o = text?.let { runCatching { Json.parseToJsonElement(it) as JsonObject }.getOrNull() } ?: return Prefs()
@@ -87,6 +94,8 @@ data class Prefs(
                 blockOff = strings("blockOff").toSet(),
                 blockCustom = strings("blockCustom").mapNotNull(::siteHost).distinct().take(SITE_MAX),
                 boardTip = bool("boardTip", false),
+                awake = bool("awake", true),
+                lastDay = (o["lastDay"] as? JsonPrimitive)?.contentOrNull,
             )
         }
 

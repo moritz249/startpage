@@ -1,11 +1,14 @@
 package app.mono.android.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,11 +34,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +66,7 @@ fun FocusScreen(
     model: MonoModel, state: MonoState, prefs: Prefs, now: Long,
     pausing: Boolean, pauseLeft: Long,
     onComplete: () -> Unit, onEndPause: () -> Unit, onAdd: () -> Unit, onOpen: (Screen) -> Unit,
+    calm: Calm = remember { Calm() },
 ) {
     val c = LocalMono.current
     val ctx = LocalContext.current
@@ -67,6 +74,9 @@ fun FocusScreen(
     var rename by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf(false) }
     var askLock by remember { mutableStateOf(false) }
+    var sizeOpen by remember { mutableStateOf(false) }
+    // calm view: everything but the task fades out slowly and comes back a little faster (#zen, #zenBack)
+    val chrome by animateFloatAsState(if (calm.on) 0f else 1f, tween(if (calm.on) 1600 else 900), label = "calm")
     val focus = state.focus
     val showTask = focus != null && state.doneText == null && !pausing
 
@@ -81,9 +91,38 @@ fun FocusScreen(
         else -> Step.DONE
     }
 
+    val focusing = showTask && prefs.timerOn && t.running && t.mode == TimerMode.FOCUS
     Column(Modifier.fillMaxSize()) {
+        // Top right: calm view and task size (#zenBtn, #sizeBtn); dimmed while the focus runs
+        Row(
+            Modifier.fillMaxWidth().padding(top = 6.dp, end = 8.dp).height(48.dp).alpha(chrome * if (focusing) .28f else 1f),
+            horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showTask) {
+                MonoIconButton(MonoIcons.Zen, stringResource(R.string.zen_title), { sizeOpen = false; calm.turnOn() })
+                Box {
+                    val sizeLabel = stringResource(R.string.task_size)
+                    TextButton(
+                        onClick = { sizeOpen = !sizeOpen },
+                        modifier = Modifier.size(48.dp).semantics { contentDescription = sizeLabel },
+                        contentPadding = PaddingValues(0.dp),
+                    ) {
+                        Text("A", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = c.muted)
+                        Text("A", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = c.muted)
+                    }
+                    SizePop(sizeOpen, prefs.taskScale, onDismiss = { sizeOpen = false }) { v -> model.settings.update { it.copy(taskScale = v) } }
+                }
+            }
+        }
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+            Modifier.weight(1f).fillMaxWidth()
+                .pinchToScale({ model.prefs.value.taskScale }) { v, done ->
+                    if (showTask) {
+                        model.settings.update { it.copy(taskScale = v) }
+                        if (done) notify.show(ctx.getString(R.string.size_toast, v), null)
+                    }
+                }
+                .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
         ) {
             when {
@@ -107,29 +146,35 @@ fun FocusScreen(
                 focus == null -> Text(stringResource(R.string.nothing_now), fontSize = 22.sp, color = c.muted, textAlign = TextAlign.Center)
                 else -> {
                     if (prefs.timerOn) {
-                        TimerRow(model, state, now, startIsStep = step == Step.TIMER, onStart = { if (model.startNeedsConfirm()) askLock = true else model.start() })
+                        Box(Modifier.alpha(chrome)) {
+                            TimerRow(model, state, now, startIsStep = step == Step.TIMER, onStart = { if (model.startNeedsConfirm()) askLock = true else model.start() })
+                        }
                         Spacer(Modifier.height(28.dp))
                     }
                     val color = state.colors[focus]
                     if (color != null) Box(Modifier.padding(bottom = 14.dp).size(10.dp).background(color.color(), CircleShape))
-                    TaskText(focus, prefs.taskScale, Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.rename)) { rename = true })
+                    TaskText(
+                        focus, prefs.taskScale,
+                        Modifier.onGloballyPositioned(calm::taskPlaced)
+                            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.rename)) { rename = true },
+                    )
                     // progress line: only during focus, once started
                     val started = t.running || (t.left != null && t.left!! < FocusTimer.phaseMs(state))
                     if (prefs.timerOn && t.mode == TimerMode.FOCUS && started) {
                         val p = 1f - FocusTimer.remaining(state, now).toFloat() / FocusTimer.phaseMs(state)
                         LinearProgressIndicator(
                             progress = { p.coerceIn(0f, 1f) }, color = c.fg, trackColor = c.line,
-                            modifier = Modifier.padding(top = 16.dp).widthIn(max = 260.dp).fillMaxWidth().height(2.dp),
+                            modifier = Modifier.padding(top = 16.dp).widthIn(max = 260.dp).fillMaxWidth().height(2.dp).alpha(chrome),
                         )
                     }
                     val n = state.notes[focus]
-                    TextButton(onClick = { note = true }, modifier = Modifier.padding(top = 8.dp)) {
+                    TextButton(onClick = { note = true }, modifier = Modifier.padding(top = 8.dp).alpha(chrome)) {
                         Text(n ?: stringResource(R.string.note_add), color = c.muted, fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 8)
                     }
                 }
             }
             // Done / next, and adding: centred under the task like the web app (#actions)
-            if (!pausing) {
+            if (!pausing) Column(Modifier.alpha(chrome), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(24.dp))
                 when {
                     showTask -> MonoButton(
@@ -152,7 +197,7 @@ fun FocusScreen(
         val after = if (state.doneText != null) state.now.firstOrNull() else state.now.getOrNull(1) ?: state.backlog.firstOrNull()
         if (after != null && !pausing) {
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp, top = 8.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp, top = 8.dp).alpha(chrome),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 SmallCaps(stringResource(R.string.up_next), lerp(c.muted, c.fg, .2f), size = 11)
@@ -202,6 +247,7 @@ fun TimerRow(model: MonoModel, state: MonoState, now: Long, startIsStep: Boolean
     val focus = t.mode == TimerMode.FOCUS
     val fresh = !t.running && (t.left == null || t.left!! >= FocusTimer.phaseMs(state))
     val shape = c.timerShape
+    var edit by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.clip(shape).background(c.timer, shape)
@@ -211,10 +257,20 @@ fun TimerRow(model: MonoModel, state: MonoState, now: Long, startIsStep: Boolean
         ) {
             SmallCaps(stringResource(if (focus) R.string.focus else R.string.break_mode), c.muted)
             Spacer(Modifier.size(10.dp))
-            Text(
-                fmtTime(FocusTimer.remaining(state, now)), fontSize = if (c.timerMono) 17.sp else 19.sp, fontFamily = c.timeFont,
-                color = if (t.running) c.fg else c.muted, style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
-            )
+            Box {   // tap the time → change the durations (#tTime, #tEdit)
+                Text(
+                    fmtTime(FocusTimer.remaining(state, now)), fontSize = if (c.timerMono) 17.sp else 19.sp, fontFamily = c.timeFont,
+                    color = if (t.running) c.fg else c.muted, style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                    modifier = Modifier.clip(c.smallShape)
+                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.t_edit_title)) { edit = !edit }
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                )
+                TimerEdit(
+                    edit, state.focusMin, state.breakMin, onDismiss = { edit = false },
+                    onFocus = { model.dispatch(Action.SetDuration(TimerMode.FOCUS, it)) },
+                    onBreak = { model.dispatch(Action.SetDuration(TimerMode.BREAK, it)) },
+                )
+            }
             Spacer(Modifier.size(10.dp))
             val label = stringResource(
                 when {

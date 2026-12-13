@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 13.12.2026 (Android Alpha 4: übrige Funktionen der Web-App)**:
+- Start: Zeit am Timer antippen → Dauer ändern (Chips 15/25/45/60 und 5/10/15, Zahlfeld, max. 120/60 Min.); oben rechts Knopf „Ruhige Ansicht“ (vier Ecken) und Aa (Regler 60–250 %, Schritte 5, Kleiner/Größer ±10); Größe auch mit zwei Fingern (Hinweis „Größe der Aufgabe: n %“). Spanne der Aufgabengröße jetzt wie die Web-App 60–250 % (vorher 70–150)
+- Ruhige Ansicht wie body.zen: alles außer der Aufgabe blendet aus (1,6 s, zurück 0,9 s), auch die Tab-Leiste; von selbst nach 30 s laufendem Fokus ohne Berührung; die weckende Berührung löst nichts aus; neben die Aufgabe tippen schaltet sie für diesen Fokus ab, auf die Aufgabe holt alles kurz zurück
+- Einstellungen: „Display anlassen, solange der Timer läuft“ (Standard an, view.keepScreenOn), „So geht’s“ (Hilfe-Zeilen der Web-App, Touch-Fassung). Neuer Tag (lastDay in den Geräte-Einstellungen, auch aus der Shell übernommen): mit Aufgaben in „Als Nächstes“ öffnet sich das Board mit „Neuer Tag. Was bleibt, was kann weg, was kommt später?“
+- preview.properties alpha=4 → CI baut Alpha 4 (neuer Schlüssel: alte Preview vorher deinstallieren). Info-Seite auf main zeigt weiter Alpha 2
+- Geprüft: `:androidApp:testDebugUnitTest` 46/46 (9 neue in HomeTest: Dauer über Chips/Feld inkl. Obergrenze, ruhige Ansicht von Hand und automatisch, Tipp auf Aufgabe öffnet kein Umbenennen, Aa, Zwei-Finger-Zoom, neuer Tag, erster Start kein neuer Tag, Hilfe), Screenshots 17–21 angesehen; `:shared:jvmTest` 54/54. Nicht geprüft: auf einem echten Gerät; Display-an nicht im Test
+- Bewusst noch nicht: Akzentfarbe, Schrift, Wallpaper, Anordnung/Knopfgröße, eigene Themes, Tour, Sprachwahl, Alles zurücksetzen, einmalige QR-Übertragung
+
 **Stand 13.12.2026 (Android: Board per Ziehen ordnen, „Als Nächstes leeren“)**:
 - Board der nativen App: Aufgabe gedrückt halten (Vibration), dann ziehen – in eine andere Stelle oder Spalte; die Aufgabe hebt sich als Kopie ab, das Original wird blass, ein Balken zeigt, wo sie landet; am oberen/unteren Rand scrollt die Liste mit. Ist „Jetzt“ voll, rückt die letzte Aufgabe nach „Als Nächstes“ (Hinweis). Kurzes Tippen öffnet weiter das Menü
 - Neu im Kern: Action.ClearNext (Board.clearNext, mit Rückgängig); Knopf „Als Nächstes leeren“ im Kopf von „Als Nächstes“ wie in der Web-App. Leer-Texte und Board-Tipp wie in der Web-App

@@ -149,4 +149,31 @@
         <item quantity="other">Als Nächstes geleert (%d)</item>
     </plurals>
     <string name="bumped">„%1$s“ rückt nach „Als Nächstes“</string>
+    <!-- Start: Timer-Dauer, ruhige Ansicht, Größe -->
+    <string name="t_edit_title">Dauer ändern</string>
+    <string name="focus_minutes">Fokus in Minuten</string>
+    <string name="break_minutes">Pause in Minuten</string>
+    <string name="min_short">Min.</string>
+    <string name="zen_title">Ruhige Ansicht</string>
+    <string name="size_toast">Größe der Aufgabe: %d %%</string>
+    <string name="awake">Display anlassen, solange der Timer läuft</string>
+    <string name="new_day">Neuer Tag. Was bleibt, was kann weg, was kommt später?</string>
+    <!-- So geht’s (helpHtml der Web-App, Touch-Fassung) -->
+    <string name="help">So geht’s</string>
+    <string name="help_done_t">Erledigt</string>
+    <string name="help_done">Fertig? Antippen. Die nächste Aufgabe rückt nach.</string>
+    <string name="help_add_t">Neue Aufgabe</string>
+    <string name="help_add">Ist gerade nichts dran, wird sie sofort dein Fokus.</string>
+    <string name="help_timer_t">Timer</string>
+    <string name="help_timer">%1$d Min. Fokus, dann %2$d Min. Pause. Zeit antippen ändert sie.</string>
+    <string name="help_step_t">Farbiger Knopf</string>
+    <string name="help_step">Zeigt immer den nächsten Schritt.</string>
+    <string name="help_board_t">Board</string>
+    <string name="help_board">Jetzt (bis zu 3, die 1 ist dein Fokus), Als Nächstes, Irgendwann. Gedrückt halten und ziehen ordnet.</string>
+    <string name="help_zen_t">Ruhige Ansicht</string>
+    <string name="help_zen">Knopf mit den vier Ecken oben rechts: nur noch die Aufgabe. Tippen neben die Aufgabe holt alles zurück.</string>
+    <string name="help_size_t">Größe</string>
+    <string name="help_size">Aa oben rechts oder mit zwei Fingern zoomen.</string>
+    <string name="help_edit_t">Ändern</string>
+    <string name="help_edit">Aufgabe antippen. ⋯ im Board: verschieben, Farbe, löschen.</string>
 </resources>
