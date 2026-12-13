@@ -1,6 +1,13 @@
 package app.mono.android.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -33,9 +40,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -55,7 +68,7 @@ import mono.timer.FocusTimer
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onBack: () -> Unit, onSync: () -> Unit) {
+fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> Unit, onHelp: () -> Unit = {}) {
     val c = LocalMono.current
     val ctx = LocalContext.current
     val notify = LocalNotify.current
@@ -63,8 +76,38 @@ fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onBack: () -> 
     val sync by model.controller.syncStatus.collectAsStateWithLifecycle()
     val lockedUntil by model.lock.lockedUntil.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(R.string.settings), onBack)
+        TitleRow(stringResource(R.string.settings))
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
+            // Appearance first, like the web app (this device only)
+            SectionTitle(stringResource(R.string.appearance))
+            ThemePicker(prefs) { f -> model.settings.update(f) }
+            Text(stringResource(R.string.look_mode), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                val themes = listOf(ThemeChoice.LIGHT to R.string.theme_light, ThemeChoice.DARK to R.string.theme_dark, ThemeChoice.SYSTEM to R.string.theme_system)
+                themes.forEachIndexed { i, (t, label) ->
+                    SegmentedButton(
+                        selected = prefs.theme == t, onClick = { model.settings.update { it.copy(theme = t) } },
+                        shape = SegmentedButtonDefaults.itemShape(i, themes.size), colors = monoSegColors(),
+                    ) { Text(stringResource(label)) }
+                }
+            }
+            TILES[prefs.tile]?.takeIf { it.size > 1 }?.let { styles ->
+                Text(stringResource(R.string.bauhaus_style), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    val keys = styles.keys.toList()
+                    val cur = prefs.style?.takeIf { it in styles } ?: keys.first()
+                    keys.forEachIndexed { i, k ->
+                        SegmentedButton(
+                            selected = cur == k, onClick = { model.settings.update { it.copy(style = k) } },
+                            shape = SegmentedButtonDefaults.itemShape(i, keys.size), colors = monoSegColors(),
+                        ) { Text(styleName(k)) }
+                    }
+                }
+            }
+            Stepper(stringResource(R.string.task_size), prefs.taskScale, Prefs.SCALE_MIN, Prefs.SCALE_MAX, step = 10, suffix = "%") { v ->
+                model.settings.update { it.copy(taskScale = v) }
+            }
+
             // Sync
             SectionTitle(stringResource(R.string.sync))
             Row(
@@ -83,7 +126,7 @@ fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onBack: () -> 
             SectionTitle(stringResource(R.string.timer))
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.timer_on), fontSize = 16.sp, modifier = Modifier.weight(1f))
-                Switch(checked = prefs.timerOn, onCheckedChange = { on ->
+                Switch(colors = monoSwitchColors(), checked = prefs.timerOn, onCheckedChange = { on ->
                     model.settings.update { it.copy(timerOn = on) }
                     if (!on) model.reset()
                 })
@@ -95,6 +138,10 @@ fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onBack: () -> 
                 Stepper(stringResource(R.string.break_len), state.breakMin, 1, FocusTimer.BREAK_MAX_MIN) {
                     model.dispatch(Action.SetDuration(TimerMode.BREAK, it))
                 }
+                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.awake), fontSize = 16.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                    Switch(colors = monoSwitchColors(), checked = prefs.awake, onCheckedChange = { on -> model.settings.update { it.copy(awake = on) } })
+                }
             }
 
             // Lock during focus
@@ -105,7 +152,7 @@ fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onBack: () -> 
                     SegmentedButton(
                         selected = prefs.lockMode == m,
                         onClick = { model.settings.update { it.withLockMode(m) } },
-                        shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                        shape = SegmentedButtonDefaults.itemShape(i, modes.size), colors = monoSegColors(),
                     ) { Text(stringResource(label)) }
                 }
             }
@@ -125,22 +172,14 @@ fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onBack: () -> 
                 }, modifier = Modifier.padding(top = 12.dp)) { Text(stringResource(R.string.lock_release)) }
             }
 
-            // Appearance (this device only)
-            SectionTitle(stringResource(R.string.appearance))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                val themes = listOf(ThemeChoice.SYSTEM to R.string.theme_system, ThemeChoice.LIGHT to R.string.theme_light, ThemeChoice.DARK to R.string.theme_dark)
-                themes.forEachIndexed { i, (t, label) ->
-                    SegmentedButton(
-                        selected = prefs.theme == t, onClick = { model.settings.update { it.copy(theme = t) } },
-                        shape = SegmentedButtonDefaults.itemShape(i, themes.size),
-                    ) { Text(stringResource(label)) }
-                }
-            }
-            Stepper(stringResource(R.string.task_size), prefs.taskScale, Prefs.SCALE_MIN, Prefs.SCALE_MAX, step = 10, suffix = "%") { v ->
-                model.settings.update { it.copy(taskScale = v) }
-            }
-
             SectionTitle(stringResource(R.string.about))
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onHelp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.help), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                Icon(MonoIcons.Chevron, null, tint = c.muted)
+            }
             Text("Mono · " + stringResource(R.string.version, host.versionName), color = c.muted, fontSize = 14.sp)
         }
     }
@@ -209,4 +248,73 @@ private fun SiteChoice(model: MonoModel, prefs: Prefs) {
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         )
     }
+}
+
+/** One tile per theme (as #themes in the web app): a swatch of its background, surface and accent, plus the name. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ThemePicker(prefs: Prefs, update: ((Prefs) -> Prefs) -> Unit) {
+    val c = LocalMono.current
+    val dark = c.dark
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        TILES.forEach { (tile, styles) ->
+            val pair = styles[if (tile == prefs.tile) prefs.style ?: "" else ""] ?: styles.values.first()
+            val t = THEMES.getValue(if (dark) pair.second else pair.first)
+            val on = tile == prefs.tile
+            val name = tileName(tile)
+            Column(
+                Modifier.width(96.dp).clip(RoundedCornerShape(10.dp))
+                    .clickable(role = Role.RadioButton) { update { it.copy(tile = tile, style = if (tile == it.tile) it.style else null) } }
+                    .semantics { selected = on; contentDescription = name }
+                    .padding(4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(8.dp)).background(t.bg)
+                        .border(if (on) 2.5.dp else 1.dp, if (on) c.fg else c.line, RoundedCornerShape(8.dp)),
+                ) {
+                    Text(
+                        "Aa", color = t.fg, fontFamily = t.displayFont, fontWeight = t.displayWeight, fontSize = 18.sp,
+                        modifier = Modifier.align(Alignment.TopStart).padding(start = 9.dp, top = 6.dp),
+                    )
+                    Row(Modifier.align(Alignment.BottomStart).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.size(width = 22.dp, height = 10.dp).clip(RoundedCornerShape(t.rSmall.coerceAtMost(5).dp)).background(t.step))
+                        Box(Modifier.size(width = 14.dp, height = 10.dp).clip(RoundedCornerShape(t.rSmall.coerceAtMost(5).dp)).background(t.button))
+                    }
+                }
+                Text(name, fontSize = 13.sp, maxLines = 1, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun tileName(tile: String): String = when (tile) {
+    "papier" -> stringResource(R.string.tile_papier)
+    "kiosk" -> stringResource(R.string.tile_kiosk)
+    "taktik" -> stringResource(R.string.tile_taktik)
+    "anksbanks" -> stringResource(R.string.tile_anksbanks)
+    "standard" -> stringResource(R.string.tile_standard)
+    "dracula" -> stringResource(R.string.tile_dracula)
+    "catppuccin" -> stringResource(R.string.tile_catppuccin)
+    "bauhaus" -> stringResource(R.string.tile_bauhaus)
+    "nord" -> stringResource(R.string.tile_nord)
+    else -> tile
+}
+
+@Composable
+private fun styleName(style: String): String = when (style) {
+    "raster" -> stringResource(R.string.style_raster)
+    "quadrat" -> stringResource(R.string.style_quadrat)
+    "stijl" -> stringResource(R.string.style_stijl)
+    else -> style
+}
+
+/** Segmented buttons stay neutral: the chosen one gets a light fill (.seg button.active). */
+@Composable
+private fun monoSegColors() = LocalMono.current.let { c ->
+    SegmentedButtonDefaults.colors(
+        activeContainerColor = c.selected, activeContentColor = c.fg, activeBorderColor = c.line,
+        inactiveContainerColor = Color.Transparent, inactiveContentColor = c.muted, inactiveBorderColor = c.line,
+    )
 }

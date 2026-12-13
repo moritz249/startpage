@@ -187,6 +187,26 @@ class UiTest {
     }
 
     @Test
+    fun otherThemes() {
+        seed()
+        show()
+        for ((tile, style, mode) in listOf(
+            Triple("kiosk", null, ThemeChoice.LIGHT), Triple("taktik", null, ThemeChoice.DARK),
+            Triple("anksbanks", null, ThemeChoice.LIGHT), Triple("dracula", null, ThemeChoice.DARK),
+            Triple("bauhaus", "stijl", ThemeChoice.LIGHT),
+        )) {
+            settings.update { it.copy(tile = tile, style = style, theme = mode) }
+            compose.onNodeWithText(str(R.string.tab_start)).performClick()
+            compose.waitForIdle()
+            compose.onNodeWithText(str(R.string.done_btn), ignoreCase = true).assertIsDisplayed()
+            shot("14-focus-$tile")
+            compose.onNodeWithText(str(R.string.board)).performClick()
+            compose.waitForIdle()
+            shot("15-board-$tile")
+        }
+    }
+
+    @Test
     fun germanFocus() {
         val de = ctx.createConfigurationContext(android.content.res.Configuration(ctx.resources.configuration).apply {
             setLocale(java.util.Locale.GERMANY)

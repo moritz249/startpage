@@ -1,6 +1,8 @@
 package app.mono.android.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +25,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -35,8 +38,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -46,10 +51,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -59,6 +66,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.mono.android.MonoModel
 import app.mono.android.R
@@ -68,9 +76,12 @@ import kotlinx.coroutines.launch
 import mono.ActionResult
 import mono.board.Board
 import mono.model.Column as BoardColumn
+import mono.model.TimerMode
 import mono.timer.FocusTimer
+import java.time.Instant
+import java.time.ZoneId
 
-enum class Screen { FOCUS, BOARD, DONE, SETTINGS, SYNC }
+enum class Screen { FOCUS, BOARD, DONE, SETTINGS, SYNC, HELP }
 
 /** What only the activity can do. */
 interface AppHost {
@@ -98,6 +109,18 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
     val screen = stack.last()
     fun go(s: Screen) { stack.add(s) }
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    // Tabs as in the web app on a phone; Board and Settings sit on top of Start, so Back returns there
+    var boardHint by remember { mutableStateOf<String?>(null) }   // why the board opened by itself
+    fun tab(t: Tab) {
+        boardHint = null
+        stack.clear()
+        stack.add(Screen.FOCUS)
+        when (t) {
+            Tab.START -> Unit
+            Tab.BOARD -> stack.add(Screen.BOARD)
+            Tab.SETTINGS -> stack.add(Screen.SETTINGS)
+        }
+    }
 
     var addFor by remember { mutableStateOf<AddTarget?>(null) }
     var pauseUntil by remember { mutableLongStateOf(0L) }   // short pause after completing the focus, this device only
@@ -122,11 +145,56 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
     val now = clockTicker(model, state.timer.running || pauseUntil > 0 || lockedUntil > 0)
     val locked = lockedUntil > now
 
+    // Calm view: only on the home screen with a task; by itself after 30 s of focus without a touch
+    val calm = remember { Calm() }
+    val onStage = !locked && screen == Screen.FOCUS && state.focus != null && state.doneText == null && pauseUntil <= now && addFor == null
+    val focusing = onStage && prefs.timerOn && state.timer.running && state.timer.mode == TimerMode.FOCUS
+    LaunchedEffect(onStage, focusing) { calm.sync(onStage, focusing) }
+    LaunchedEffect(focusing, calm.off, calm.on, calm.touches) {
+        if (!focusing || calm.off || calm.on) return@LaunchedEffect
+        delay(Calm.AUTO_MS)
+        calm.auto()
+    }
+
+    // Keep the screen on while the timer runs (setting “awake”, on by default)
+    val view = LocalView.current
+    val awake = prefs.awake && prefs.timerOn && state.timer.running
+    DisposableEffect(view, awake) {
+        view.keepScreenOn = awake
+        onDispose { view.keepScreenOn = false }
+    }
+
+    // A new day: open the board for tidying up, if there is something in Next (checkNewDay)
+    var resumed by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) { resumed++; onPauseOrDispose {} }
+    val today = remember(resumed, now / 60_000) { dayOf(model.clock.now()) }
+    LaunchedEffect(today, locked) {
+        if (locked || prefs.lastDay == today) return@LaunchedEffect
+        val isNewDay = prefs.lastDay != null
+        model.settings.update { it.copy(lastDay = today) }
+        if (isNewDay && model.state.value.backlog.isNotEmpty()) {
+            tab(Tab.BOARD)
+            boardHint = ctx.getString(R.string.new_day)
+        }
+    }
+
     CompositionLocalProvider(LocalNotify provides notify) {
-        MonoTheme(prefs.theme, forceDark = locked) {
+        MonoTheme(prefs.theme, prefs.tile, prefs.style, forceDark = locked) {
             val c = LocalMono.current
             Scaffold(
+                modifier = Modifier.calmWatch(calm) { focusing },
                 snackbarHost = { SnackbarHost(snack) },
+                bottomBar = {
+                    val chrome by animateFloatAsState(if (calm.on) 0f else 1f, tween(if (calm.on) 1600 else 900), label = "calmTabs")
+                    if (!locked) Box(Modifier.alpha(chrome)) { TabBar(
+                        when (screen) {
+                            Screen.FOCUS -> Tab.START
+                            Screen.BOARD, Screen.DONE -> Tab.BOARD
+                            Screen.SETTINGS, Screen.SYNC, Screen.HELP -> Tab.SETTINGS
+                        },
+                        ::tab,
+                    ) }
+                },
                 containerColor = c.bg,
                 contentColor = c.fg,
             ) { pad ->
@@ -151,11 +219,13 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
                                 onEndPause = { pauseUntil = 0; model.endPause() },
                                 onAdd = { addFor = AddTarget(null) },
                                 onOpen = ::go,
+                                calm = calm,
                             )
-                            Screen.BOARD -> BoardScreen(model, state, prefs, now, onBack = ::back, onAdd = { addFor = AddTarget(it) })
+                            Screen.BOARD -> BoardScreen(model, state, prefs, now, onDone = { go(Screen.DONE) }, onAdd = { addFor = AddTarget(it) }, hint = boardHint)
                             Screen.DONE -> DoneScreen(model, state, now, onBack = ::back)
-                            Screen.SETTINGS -> SettingsScreen(model, host, prefs, onBack = ::back, onSync = { go(Screen.SYNC) })
+                            Screen.SETTINGS -> SettingsScreen(model, host, prefs, onSync = { go(Screen.SYNC) }, onHelp = { go(Screen.HELP) })
                             Screen.SYNC -> SyncScreen(model, host, onBack = ::back)
+                            Screen.HELP -> HelpScreen(state, onBack = ::back)
                         }
                     }
                 }
@@ -174,6 +244,9 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
 }
 
 const val PAUSE_MS = 5_000L
+
+/** Local day as yyyy-mm-dd, like today() in the web app. */
+fun dayOf(ms: Long): String = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate().toString()
 
 /** Current time, updated every 250 ms while something is counting down. */
 @Composable
@@ -216,11 +289,15 @@ fun AddSheet(model: MonoModel, target: AddTarget, onDismiss: () -> Unit) {
             }
         }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = LocalMono.current.panel) {
+    val c = LocalMono.current
+    ModalBottomSheet(
+        onDismissRequest = onDismiss, sheetState = sheet, containerColor = c.panel,
+        shape = RoundedCornerShape(topStart = maxOf(c.rCard, 4).dp, topEnd = maxOf(c.rCard, 4).dp),
+    ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp).imePadding()) {
             Text(
                 target.column?.let { columnName(it) } ?: stringResource(R.string.new_task),
-                fontWeight = FontWeight.SemiBold, fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold, fontSize = 20.sp, fontFamily = c.displayFont,
             )
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
@@ -228,6 +305,8 @@ fun AddSheet(model: MonoModel, target: AddTarget, onDismiss: () -> Unit) {
                 onValueChange = { text = it; hint = "" },
                 placeholder = { Text(stringResource(R.string.add_ph)) },
                 singleLine = true,
+                shape = c.buttonShape,
+                colors = monoFieldColors(),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit(text, false) }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
@@ -241,8 +320,8 @@ fun AddSheet(model: MonoModel, target: AddTarget, onDismiss: () -> Unit) {
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { submit(text, true) }, modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(R.string.add_more)) }
-                Button(onClick = { submit(text, false) }, modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(R.string.add)) }
+                MonoButton(stringResource(R.string.add_more), { submit(text, true) }, Kind.NEUTRAL, Modifier.weight(1f))
+                MonoButton(stringResource(R.string.add), { submit(text, false) }, Kind.STEP, Modifier.weight(1f))
             }
         }
     }

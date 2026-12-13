@@ -57,6 +57,7 @@ Address: `https://mono-sync.info249.workers.dev`
 
 ```json
 {
+  "v": 1,
   "now": ["Write proposal"],
   "backlog": ["Prepare taxes"],
   "later": ["Learn Japanese"],
@@ -73,6 +74,7 @@ Address: `https://mono-sync.info249.workers.dev`
 
 | Field | Meaning |
 |---|---|
+| `v` | Payload format version, currently `1`. Missing means `0` (web app before 13.12.2026). |
 | `now`, `backlog`, `later` | Now, Next, Someday: lists of task texts in display order. `now` has at most 3 entries (`MAX_NOW`), `now[0]` is the large task. |
 | `doneText` | Task just completed, shown during the short pause, otherwise `null` |
 | `history` | Done list, newest first, at most 300. `t` text, `at` timestamp (ms since 1970), `ms` elapsed focus time, omitted if 0 |
@@ -88,7 +90,12 @@ Address: `https://mono-sync.info249.workers.dev`
   duplicate texts don't exist, and renaming means: old task gone, new task added.
 - All times are milliseconds since 1970 (UTC), like `Date.now()`.
 - The order of fields in the JSON doesn't matter to other clients.
-- There is **no version field**. One should be added before the first additional client ships (open).
+- **Unknown fields are sent back unchanged.** A client keeps every field it doesn't know (e.g. `routines` from a newer
+  app) and writes it back with its next upload. The web app keeps them in `sync.extra`, not in its state.
+- **Version `v`:** a client writes its own `v`. If the server payload has a higher `v` than the client knows, the client
+  still reads it but doesn't upload anymore and asks to update (it could otherwise lose meaning it doesn't know about).
+  Raise `v` only for changes old clients can't handle safely; a new field alone doesn't need it.
+- Web apps installed before 13.12.2026 still drop unknown fields until they update themselves.
 - Not synced: theme choice, size, font, language and the remaining settings.
 
 ## 6. Flow and conflicts

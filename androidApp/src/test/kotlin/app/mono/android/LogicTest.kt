@@ -108,6 +108,26 @@ class LogicTest {
     }
 
     @Test
+    fun importTakesTheWebAppsLook() {
+        fun look(json: String) = WebImport.parse(json, null).prefs(Prefs())
+        // Bauhaus in the Stijl style, always dark
+        look("""{"theme":"bauhaus","variants":{"bauhaus":"stijl"},"looks":{"bauhaus":{"mode":"dark"}},"lookBase":{"mode":"auto"}}""").let {
+            assertEquals("bauhaus", it.tile)
+            assertEquals("stijl", it.style)
+            assertEquals(ThemeChoice.DARK, it.theme)
+            assertEquals("stijlDunkel", app.mono.android.ui.resolveTheme(it.tile, it.style, dark = true).id)
+        }
+        // A custom theme counts as its base; no own choice → the shared default (lookBase)
+        look("""{"theme":"c1","custom":[{"id":"c1","base":"taktik","look":{}}],"lookBase":{"mode":"light"}}""").let {
+            assertEquals("taktik", it.tile)
+            assertEquals(ThemeChoice.LIGHT, it.theme)
+            assertEquals("taktikHell", app.mono.android.ui.resolveTheme(it.tile, it.style, dark = false).id)
+        }
+        // Unknown tile: keep what the app has
+        assertEquals("papier", look("""{"theme":"glut"}""").tile)
+    }
+
+    @Test
     fun nothingToImportGivesNothing() {
         assertNull(WebImport.parse(null, null).data)
         assertNull(WebImport.parse("not json", null).data)

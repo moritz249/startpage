@@ -13,10 +13,12 @@ Kotlin for Java developers, where to change what.
 | [Architecture](architecture.md) | Building blocks, how they connect, repository layout, principles |
 | [Web app](web-app.md) | `deploy/index.html` from the inside: sections, stored data, languages, updates |
 | [Design](design.md) | Rules for UI and copy, themes, accessibility |
+| [Design tokens](design-tokens.md) | How the native apps get the web app's themes (generated, checked in CI) |
 | [Apps and focus lock](apps.md) | Android, Windows, the browser extension and the `MonoAndroid` bridge |
 | [Development and release](development.md) | Run locally, test, bump versions, build the apps, ship |
 | [Sync format](sync-format.md) | Encryption, server API, payload and merge rules, with [test vectors](sync-testdata.json) |
-| [Native app (draft)](native-app.md) | Planned iPhone app: stack, requirements, class diagrams, flows |
+| [Native app](native-app.md) | Native apps on the shared Kotlin core: stack, requirements, class diagrams, flows, core and Android status |
+| [Ideas and research](ideas.md) | Recorded ideas such as routines, and the research behind the core features |
 
 ## Other documents in the repository
 
@@ -34,4 +36,4 @@ Kotlin for Java developers, where to change what.
 
 - **how a feature works in detail:** in the code, `deploy/index.html`; sections are headed `/* ---------- Name ---------- */`, see [Web app](web-app.md#sections-of-the-script).
 - **why something is the way it is:** in [PROMPT.md](../PROMPT.md), at the corresponding entry.
-- **what is still open:** [PROMPT.md](../PROMPT.md) (web app) and [native-app.md](native-app.md#8-open-questions) (native app).
+- **what is still open:** [PROMPT.md](../PROMPT.md) (web app) and [native-app.md](native-app.md#8-open-questions) (native app), ideas not yet scheduled in [ideas.md](ideas.md).

@@ -46,6 +46,8 @@ sealed interface Action {
     data class Move(val text: String, val to: Column, val index: Int? = null) : Action
     data class Rename(val old: String, val new: String) : Action
     data class Remove(val text: String) : Action
+    /** Empties Next (the web app's “Clear Next”), undoable as one step. */
+    data object ClearNext : Action
     data class SetColor(val text: String, val color: TaskColor?) : Action
     data class SetNote(val text: String, val note: String) : Action
     data class Restore(val text: String) : Action
@@ -138,6 +140,7 @@ class MonoController(
                 is Action.Move -> Board.move(s, action.text, action.to, action.index)
                 is Action.Rename -> board(Board.rename(s, action.old, action.new), s)
                 is Action.Remove -> Board.remove(s, action.text)
+                Action.ClearNext -> Board.clearNext(s)
                 is Action.SetColor -> Board.setColor(s, action.text, action.color)
                 is Action.SetNote -> Board.setNote(s, action.text, action.note)
                 is Action.Restore -> board(Board.restore(s, action.text), s)
@@ -148,7 +151,7 @@ class MonoController(
                 is Action.SetDuration -> FocusTimer.setDuration(s, action.kind, action.minutes, now)
             }
         }
-        if (action is Action.Complete || action is Action.Remove || action is Action.Restore) {
+        if (action is Action.Complete || action is Action.Remove || action is Action.Restore || action == Action.ClearNext) {
             if (_state.value != before) undoSnapshot = before
         }
         return result

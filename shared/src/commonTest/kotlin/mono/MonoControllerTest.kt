@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import mono.model.Column
+import mono.model.TaskColor
 import mono.model.TimerMode
 import mono.store.MemoryStateStore
 import mono.sync.SyncCode
@@ -48,6 +49,22 @@ class MonoControllerTest {
         assertEquals(listOf("A"), c.state.value.now)
         assertEquals(listOf("B"), c.state.value.backlog)
         assertEquals(emptyList(), c.state.value.history)
+    }
+
+    @Test
+    fun clearNextEmptiesNextAndUndoBringsItAllBack() = runTest {
+        val c = controller()
+        c.dispatch(Action.Add("A"))
+        c.dispatch(Action.Add("B"))
+        c.dispatch(Action.Add("C"))
+        c.dispatch(Action.SetColor("B", TaskColor.RED))
+        c.dispatch(Action.ClearNext)
+        assertEquals(listOf("A"), c.state.value.now)
+        assertEquals(emptyList(), c.state.value.backlog)
+        assertEquals(emptyMap(), c.state.value.colors)
+        assertTrue(c.undo())
+        assertEquals(listOf("B", "C"), c.state.value.backlog)
+        assertEquals(TaskColor.RED, c.state.value.colors["B"])
     }
 
     @Test

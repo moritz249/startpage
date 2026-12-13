@@ -33,7 +33,7 @@ Free, no account, works offline. Available in English and German.
   - Windows (C#, WebView2): full-screen lock with a keyboard hook and a firewall rule, plus a SYSTEM helper that edits the `hosts` file for a user without admin rights.
   - Both expose the same JavaScript bridge, so the web app needs no platform-specific code.
 - **Accessibility checked in code.** [`tests/checks.js`](tests/checks.js) runs up to 284 checks in the browser: WCAG contrast in every theme (light and dark), 44 pt touch targets, keyboard flows and end-to-end task flows.
-- **Next: native apps.** A shared Kotlin Multiplatform core ([`shared/`](shared)), tested against the web app's sync test vectors. On top: a native Android app in Jetpack Compose ([`androidApp/`](androidApp), built, not yet tried on a device) and later SwiftUI for the iPhone. See [architecture and requirements](docs/native-app.md).
+- **Next: native apps.** A shared Kotlin Multiplatform core ([`shared/`](shared)), tested against the web app's sync test vectors. On top: a native Android app in Jetpack Compose ([`androidApp/`](androidApp), alpha running on a phone) and later SwiftUI for the iPhone. See [architecture and requirements](docs/native-app.md).
 
 ## Download
 
@@ -95,3 +95,11 @@ bash windows/build.sh    # → windows/build/Mono/ (needs only Windows and Node)
 Then copy the results to `deploy/download/` (the Windows folder as `Mono-Windows.zip`).
 
 **Sync server:** see [sync-worker/README.md](sync-worker/README.md).
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+The fonts in [`deploy/fonts/`](deploy/fonts/LICENSE.md) keep their own license, the SIL Open Font License 1.1.
+
+The name "Mono" and the Mono icon are not covered by the license. If you publish a modified version, please give it a different name and icon.

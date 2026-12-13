@@ -53,9 +53,9 @@
     <string name="complete">Erledigen</string>
     <string name="pause_continue">Weiter</string>
     <string name="done_pause">Erledigt: %1$s</string>
-    <string name="empty_now">Leer. Die oberste Aufgabe hier ist dein Fokus.</string>
-    <string name="empty_backlog">Nichts geplant.</string>
-    <string name="empty_later">Ideen für irgendwann.</string>
+    <string name="empty_now">Leer. Zieh eine Aufgabe aus „Als Nächstes“ hierher.</string>
+    <string name="empty_backlog">Leer. Neue Aufgaben legst du mit + an.</string>
+    <string name="empty_later">Leer – zieh Aufgaben hierher, die warten können.</string>
     <string name="hist_empty">Hier landen erledigte Aufgaben.</string>
     <string name="today">heute</string>
     <string name="yesterday">gestern</string>
@@ -64,7 +64,7 @@
     <string name="hours">%1$d h</string>
     <string name="lt1">&lt; 1 min</string>
     <string name="appearance">Aussehen</string>
-    <string name="theme_system">System</string>
+    <string name="theme_system">Automatisch</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="task_size">Größe der Aufgabe</string>
@@ -117,7 +117,7 @@
     <string name="back">Zurück</string>
     <string name="close">Schließen</string>
     <string name="more">Mehr</string>
-    <string name="board_tip">Aufgabe antippen für ihre Aktionen: Fokus, verschieben, Farbe, Notiz, löschen.</string>
+    <string name="board_tip">Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben. Antippen zeigt ihre Aktionen.</string>
     <string name="got_it">Verstanden</string>
     <string name="shared_added">In Als Nächstes: %1$s</string>
     <string name="scan_prompt">QR-Code aus Mono auf dem anderen Gerät scannen</string>
@@ -127,4 +127,53 @@
     <string name="colors_green">Grün</string>
     <string name="colors_blue">Blau</string>
     <string name="colors_purple">Lila</string>
+    <string name="tab_start">Start</string>
+    <string name="theme">Theme</string>
+    <string name="look_mode">Hell oder dunkel</string>
+    <string name="bauhaus_style">Stil</string>
+    <string name="tile_papier">Papier</string>
+    <string name="tile_kiosk">Kiosk</string>
+    <string name="tile_taktik">Taktik</string>
+    <string name="tile_anksbanks">anksbanks</string>
+    <string name="tile_standard">Standard</string>
+    <string name="tile_dracula">Dracula</string>
+    <string name="tile_catppuccin">Catppuccin</string>
+    <string name="tile_bauhaus">Bauhaus</string>
+    <string name="tile_nord">Nord</string>
+    <string name="style_raster">Raster</string>
+    <string name="style_quadrat">Quadrat</string>
+    <string name="style_stijl">Stijl</string>
+    <string name="clear_next">Als Nächstes leeren</string>
+    <plurals name="cleared">
+        <item quantity="one">Als Nächstes geleert (%d)</item>
+        <item quantity="other">Als Nächstes geleert (%d)</item>
+    </plurals>
+    <string name="bumped">„%1$s“ rückt nach „Als Nächstes“</string>
+    <!-- Start: Timer-Dauer, ruhige Ansicht, Größe -->
+    <string name="t_edit_title">Dauer ändern</string>
+    <string name="focus_minutes">Fokus in Minuten</string>
+    <string name="break_minutes">Pause in Minuten</string>
+    <string name="min_short">Min.</string>
+    <string name="zen_title">Ruhige Ansicht</string>
+    <string name="size_toast">Größe der Aufgabe: %d %%</string>
+    <string name="awake">Display anlassen, solange der Timer läuft</string>
+    <string name="new_day">Neuer Tag. Was bleibt, was kann weg, was kommt später?</string>
+    <!-- So geht’s (helpHtml der Web-App, Touch-Fassung) -->
+    <string name="help">So geht’s</string>
+    <string name="help_done_t">Erledigt</string>
+    <string name="help_done">Fertig? Antippen. Die nächste Aufgabe rückt nach.</string>
+    <string name="help_add_t">Neue Aufgabe</string>
+    <string name="help_add">Ist gerade nichts dran, wird sie sofort dein Fokus.</string>
+    <string name="help_timer_t">Timer</string>
+    <string name="help_timer">%1$d Min. Fokus, dann %2$d Min. Pause. Zeit antippen ändert sie.</string>
+    <string name="help_step_t">Farbiger Knopf</string>
+    <string name="help_step">Zeigt immer den nächsten Schritt.</string>
+    <string name="help_board_t">Board</string>
+    <string name="help_board">Jetzt (bis zu 3, die 1 ist dein Fokus), Als Nächstes, Irgendwann. Gedrückt halten und ziehen ordnet.</string>
+    <string name="help_zen_t">Ruhige Ansicht</string>
+    <string name="help_zen">Knopf mit den vier Ecken oben rechts: nur noch die Aufgabe. Tippen neben die Aufgabe holt alles zurück.</string>
+    <string name="help_size_t">Größe</string>
+    <string name="help_size">Aa oben rechts oder mit zwei Fingern zoomen.</string>
+    <string name="help_edit_t">Ändern</string>
+    <string name="help_edit">Aufgabe antippen. ⋯ im Board: verschieben, Farbe, löschen.</string>
 </resources>

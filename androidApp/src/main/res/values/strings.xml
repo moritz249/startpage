@@ -53,9 +53,9 @@
     <string name="complete">Complete</string>
     <string name="pause_continue">Continue</string>
     <string name="done_pause">Done: %1$s</string>
-    <string name="empty_now">Empty. The top task here is your focus.</string>
-    <string name="empty_backlog">Nothing planned next.</string>
-    <string name="empty_later">Ideas for some day.</string>
+    <string name="empty_now">Empty. Drag a task here from “Next”.</string>
+    <string name="empty_backlog">Empty. Add new tasks with +.</string>
+    <string name="empty_later">Empty – drag tasks here that can wait.</string>
     <string name="hist_empty">Completed tasks appear here.</string>
     <string name="today">today</string>
     <string name="yesterday">yesterday</string>
@@ -64,7 +64,7 @@
     <string name="hours">%1$d h</string>
     <string name="lt1">&lt; 1 min</string>
     <string name="appearance">Appearance</string>
-    <string name="theme_system">System</string>
+    <string name="theme_system">Auto</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="task_size">Task size</string>
@@ -117,7 +117,7 @@
     <string name="back">Back</string>
     <string name="close">Close</string>
     <string name="more">More</string>
-    <string name="board_tip">Tap a task for its actions: focus, move, colour, note, delete.</string>
+    <string name="board_tip">Tip: press and hold a task, then drag it to sort it or move it to another section. Tap it for its actions.</string>
     <string name="got_it">Got it</string>
     <string name="shared_added">Added to Next: %1$s</string>
     <string name="scan_prompt">Scan the QR code from Mono on your other device</string>
@@ -127,4 +127,53 @@
     <string name="colors_green">Green</string>
     <string name="colors_blue">Blue</string>
     <string name="colors_purple">Purple</string>
+    <string name="tab_start">Home</string>
+    <string name="theme">Theme</string>
+    <string name="look_mode">Light or dark</string>
+    <string name="bauhaus_style">Style</string>
+    <string name="tile_papier">Paper</string>
+    <string name="tile_kiosk">Kiosk</string>
+    <string name="tile_taktik">Tactical</string>
+    <string name="tile_anksbanks">anksbanks</string>
+    <string name="tile_standard">Slate</string>
+    <string name="tile_dracula">Dracula</string>
+    <string name="tile_catppuccin">Catppuccin</string>
+    <string name="tile_bauhaus">Bauhaus</string>
+    <string name="tile_nord">Nord</string>
+    <string name="style_raster">Grid</string>
+    <string name="style_quadrat">Square</string>
+    <string name="style_stijl">Stijl</string>
+    <string name="clear_next">Clear Next</string>
+    <plurals name="cleared">
+        <item quantity="one">Next cleared (%d)</item>
+        <item quantity="other">Next cleared (%d)</item>
+    </plurals>
+    <string name="bumped">“%1$s” moved to Next</string>
+    <!-- Home: timer duration, calm view, task size -->
+    <string name="t_edit_title">Change duration</string>
+    <string name="focus_minutes">Focus in minutes</string>
+    <string name="break_minutes">Break in minutes</string>
+    <string name="min_short">min</string>
+    <string name="zen_title">Calm view</string>
+    <string name="size_toast">Task size: %d %%</string>
+    <string name="awake">Keep the screen on while the timer runs</string>
+    <string name="new_day">New day. What stays, what goes, what can wait?</string>
+    <!-- How it works (helpHtml of the web app, touch variant) -->
+    <string name="help">How it works</string>
+    <string name="help_done_t">Done</string>
+    <string name="help_done">Finished? Tap it. The next task moves up.</string>
+    <string name="help_add_t">New task</string>
+    <string name="help_add">If nothing is on, it becomes your focus right away.</string>
+    <string name="help_timer_t">Timer</string>
+    <string name="help_timer">%1$d min focus, then a %2$d min break. Tap the time to change it.</string>
+    <string name="help_step_t">Coloured button</string>
+    <string name="help_step">Always shows the next step.</string>
+    <string name="help_board_t">Board</string>
+    <string name="help_board">Now (up to 3, the 1 is your focus), Next, Someday. Press, hold and drag to sort.</string>
+    <string name="help_zen_t">Calm view</string>
+    <string name="help_zen">Four-corners button at the top right: just the task. Tap next to the task to bring everything back.</string>
+    <string name="help_size_t">Size</string>
+    <string name="help_size">Aa at the top right, or pinch with two fingers.</string>
+    <string name="help_edit_t">Edit</string>
+    <string name="help_edit">Tap the task. ⋯ on the board: move, colour, delete.</string>
 </resources>
