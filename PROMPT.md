@@ -12,7 +12,7 @@ Was sie aktuell kann:
 - Anlass: Alpha 1 (Debug-Build, 37 MB, debuggable) installierte auf dem Galaxy S10e sehr langsam. Neu: Build-Typ „preview“ wie release mit R8 (isMinifyEnabled + isShrinkResources, proguard-rules.pro), Paket app.mono.android.preview → 3,4 MB, nicht debuggable. release ebenfalls mit R8. android-preview.yml baut jetzt assemblePreview; preview.properties alpha=2
 - Geprüft: assemblePreview/assembleRelease ohne Warnungen, 27/27 Tests; mapping.txt: JS-Brücke `result` behält ihren Namen, ServiceLoader von cryptography-kotlin (JDK-Provider) und Ktor (CIO) von R8 aufgelöst. Nicht geprüft: der optimierte Build auf einem Gerät
 - Alpha 2 ist mit einem anderen Schlüssel signiert als Alpha 1 → Alpha 1 vorher deinstallieren
-
+- Rückmeldung Nutzer: Alpha 2 installiert und läuft auf dem Galaxy S10e. Einzelne Punkte (Sync, Wecker, Seitensperre, QR, Teilen) noch nicht bestätigt
 
 **Stand 13.12.2026 (Info-Seite: native Android-App als Alpha)**:
 - deploy/info/: neue Karte „Android, neu“ (Etikett Alpha, APK · 37 MB, „Die native App zum Testen, installiert sich neben der bisherigen. Noch ohne Gerätesperre.“, Alpha 1 · 13.12.2026) direkt nach der Android-Karte → GitHub-Vorab-Release android-preview-1 / Mono-Preview.apk; in der Anleitungs-Zeile „Android Alpha: was testen“ → Release-Seite. Sechs Karten, also keine über beide Spalten. Kein VERSION-Sprung (Info-Seite gehört nicht zur App)
@@ -328,7 +328,6 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
 
   [hidden] { display: none !important; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-
 
   #current { min-height: 80px; width: max-content; max-width: min(1300px, 100%); }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); margin-bottom: 12px; }
@@ -1294,7 +1293,6 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
 </head>
 <body>
 
-
   <!-- Größe der Aufgabe direkt auf der Startseite: Aa oben rechts (wie in Safari) -->
   <button type="button" id="sizeBtn" hidden aria-haspopup="true" aria-expanded="false" aria-controls="sizePop" data-t-title="sizeTitle" data-t-aria="sizeTitle"><span class="aS" aria-hidden="true">A</span><span class="aL" aria-hidden="true">A</span></button>
   <div id="sizePop" role="group" data-t-aria="sizeTitle" hidden><button type="button" id="szDown" class="szStep" data-t-aria="smaller" data-t-title="smaller"><span aria-hidden="true">A</span></button><input type="range" id="szRange" min="60" max="250" step="5" data-t-aria="sizeTitle"><button type="button" id="szUp" class="szStep big" data-t-aria="larger" data-t-title="larger"><span aria-hidden="true">A</span></button><output id="szOut" for="szRange"></output></div>
@@ -1361,8 +1359,6 @@ Als Nächstes möchte ich: [HIER EINTRAGEN]
     </div></div>
   </div>
   </main>
-
-
 
   <!-- Neue Aufgabe -->
   <div class="overlay" id="addOv">

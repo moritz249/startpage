@@ -543,7 +543,6 @@ JVM target. Build and test commands, and what the app does compared with the she
 - `assembleRelease`, `assemblePreview` and `assembleDebug` build without warnings.
 
 **Not checked yet**
-- Nothing ran on a real device or emulator (no emulator in the build environment): device owner lock, VPN, alarms, notifications,
-  QR scanning and the WebView import still have to be tried on a phone, ideally the debug build (“Mono Preview”) first.
-- The optimised build (R8, about 3 MB) has only been checked in its mapping file (JS bridge, service loaders), not run.
+- Alpha 2 (optimised preview) installs and runs on a Galaxy S10e (13 Dec 2026). Not yet confirmed there: sync, alarms with the app
+  closed, notifications, site block, QR scanning, sharing; device owner lock and the import from the shell need the release build.
 - The web app's themes, calm view and language switch are not in the app (see the app README).
