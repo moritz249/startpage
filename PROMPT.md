@@ -25,6 +25,14 @@ Was sie aktuell kann:
 - Alpha 3 hing auf dem Galaxy S10e in einer Installationsschleife. APK geprüft: korrekt signiert, Manifest/Rechte/SDK wie Alpha 2 – einziger Unterschied ist der Signaturschlüssel (jeder CI-Lauf erzeugt einen neuen). Vermutete Ursache: Alpha 2 noch installiert → zuerst deinstallieren. Nicht bestätigt
 - Offen: (1) fester Preview-Schlüssel als Repo-Secret PREVIEW_DEBUG_KEYSTORE (Workflow kann das schon), dann Alpha 4; (2) Info-Seite auf main zeigt noch Alpha 2; (3) auf dem Gerät noch nicht bestätigt: Sync, Wecker bei geschlossener App, Seitensperre, QR, Teilen; (4) Release-Build auf dem PC des Nutzers (gleicher Schlüssel wie android/build.sh) für Gerätesperre und Übernahme aus der Shell
 
+**Stand 13.12.2026 (Sync: unbekannte Felder bleiben, Versionsfeld v, Version 72)**:
+- syncPayload() schreibt v: SYNC_V (1) und hängt alle Felder an, die die Web-App nicht kennt (SYNC_KNOWN). Diese liegen in sync.extra (localStorage 'startpage-sync'), nie in state (state.v ist die eigene Speicherversion, deshalb filtert applySync auf SYNC_KNOWN). Beim ersten Start mit dem neuen Code werden sie einmal aus sync.last übernommen; „Neuer Code“ nimmt sie mit
+- Hat der Server-Stand ein höheres v als SYNC_V, liest die Web-App nur noch (sync.newer, kein PUT) und zeigt syncNewer („Bitte Mono aktualisieren“)
+- docs/sync-format.md beschreibt v und die Regel; tests/sync-testdata.mjs hat einen Merge-Fall mit routines. Geprüft: --check grün, Browser-Test mit nachgebautem Server (unbekanntes Feld bleibt, v 2 → kein Upload, alter Stand ohne v, Übernahme aus sync.last)
+
+**Stand 13.12.2026 (Doku: native App läuft weiter)**:
+- Android Alpha 2 läuft auf dem Telefon, die Arbeit an der nativen App geht weiter (nicht mehr pausiert). docs/native-app.md: Status, offene Fragen zusammengeführt, Android-Stand „läuft auf dem Gerät“; README ebenso. Kein Code geändert
+
 **Stand 13.12.2026 (Info-Seite: Android Alpha 2)**:
 - Karte „Android, neu“ → android-preview-2 (optimierter Build, APK · 3,2 MB statt 37 MB, Alpha 2), „Android Alpha: was testen“ → Release-Seite android-preview-2. Anlass: Alpha 1 installierte auf dem Galaxy S10e sehr langsam
 - Geprüft: Release-Asset vorhanden (3 374 582 Bytes). Nicht geprüft: Installation auf dem Telefon
@@ -55,6 +63,10 @@ Was sie aktuell kann:
 - Geprüft: `./gradlew :shared:jvmTest` 53/53 grün (alle Fälle aus sync-testdata.json, Payload bytegleich zu JSON.stringify); einmalig 2000 Zufalls-Merges gegen mergeSync der Web-App: 0 Abweichungen; Kotlin-Blobs entschlüsselt mit decryptStr der Web-App; Ende-zu-Ende mit lokal laufendem sync-worker/worker.js: Web-App-Code lädt hoch, `./gradlew :shared:syncTool` fügt hinzu/erledigt, Web-App-Code liest zurück (Notizen, Emoji, eigene Themes bleiben). iOS-Klibs kompilieren unter Linux (Cross-Compilation); Framework linken nur auf dem Mac
 - Neu: .github/workflows/core.yml (Testdaten-Check, JVM-Tests, iOS-Klibs). Doku: native-app.md (Abschnitt 9 „Core status“), development.md, architecture.md, README
 - Nicht geprüft: Lauf gegen einen echten Test-Worker auf Cloudflare (workers.dev hier nicht erreichbar), iOS auf Gerät/Simulator. Offen: SKIE (Phase 2), Versionsfeld `v`
+
+**Stand 12.12.2026 (Ideen und Forschung in docs/)**:
+- Native App pausiert (docs/native-app.md: Status, Mac fehlt noch, neue offene Fragen). Neu docs/ideas.md: Routinen (in Mono integriert, eigener Tab, werden synchronisiert), Ideen aus der Forschung („Hier mach ich weiter“-Notiz, Timer „im Flow weitermachen“, optional „wann“), Forschungstabelle mit Quellen
+- Wichtig für Routinen: syncPayload() schickt nur feste Felder; eine Web-App ohne Routinen würde `routines` auf dem Server löschen. Vorher unbekannte Felder durchreichen und zusammen mit dem Versionsfeld `v` entscheiden. Kein Code geändert
 
 **Stand 10.12.2026 (Firefox-Signatur vorbereitet)**:
 - chrome/sign-firefox.mjs: fragt API-Schlüssel + Secret ab (nichts gespeichert, Übergabe nur per Umgebung), signiert per `npx web-ext sign --channel unlisted` beide Erweiterungen, legt deploy/download/Mono-Firefox.xpi und Mono-Firefox-Tab.xpi ab. Argument Mono / Mono-Tab signiert nur eine. Zwischenordner chrome/.signed/ in .gitignore
