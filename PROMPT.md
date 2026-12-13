@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 13.12.2026 (Info-Seite: native Android-App als Alpha)**:
+- deploy/info/: neue Karte „Android, neu“ (Etikett Alpha, APK · 37 MB, „Die native App zum Testen, installiert sich neben der bisherigen. Noch ohne Gerätesperre.“, Alpha 1 · 13.12.2026) direkt nach der Android-Karte → GitHub-Vorab-Release android-preview-1 / Mono-Preview.apk; in der Anleitungs-Zeile „Android Alpha: was testen“ → Release-Seite. Sechs Karten, also keine über beide Spalten. Kein VERSION-Sprung (Info-Seite gehört nicht zur App)
+- Die APK liegt nicht im Repo (≈ 37 MB), sondern im Release; gebaut von .github/workflows/android-preview.yml auf dem Branch der nativen App (Auslöser: alpha in androidApp/preview.properties erhöhen). Für die nächste Alpha Link, Nummer und Größe auf der Karte anpassen
+- Geprüft: Abschnitt bei 1200 und 390 px (Bilder), Download-Link liefert die Datei (Release von CI, Tests im Workflow grün). Nicht geprüft: Installation auf einem Telefon
+
 **Stand 10.12.2026 (Firefox-Signatur vorbereitet)**:
 - chrome/sign-firefox.mjs: fragt API-Schlüssel + Secret ab (nichts gespeichert, Übergabe nur per Umgebung), signiert per `npx web-ext sign --channel unlisted` beide Erweiterungen, legt deploy/download/Mono-Firefox.xpi und Mono-Firefox-Tab.xpi ab. Argument Mono / Mono-Tab signiert nur eine. Zwischenordner chrome/.signed/ in .gitignore
 - Manifeste: Firefox ab 140 (strict_min_version), gecko_android ab 142 → web-ext lint: 0 Fehler; einzige Warnung „service_worker ignoriert“ ist gewollt (Chrome)
