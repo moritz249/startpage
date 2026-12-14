@@ -48,6 +48,8 @@ As long as `SYNC_URL` is empty, the app doesn't show the “Sync” section at a
 - Synced are the tasks (Now, Next, Someday, Done list, colours, focus time, notes)
   and the timer including focus and break length (the most recent change wins). Custom themes only if turned on.
   Theme choice, size, font and the remaining settings stay per device.
+- Each device also writes a small entry (name, type, last active) into the encrypted data, so the app can show
+  “Connected devices”. The server still only sees the blob.
 - Conflicts: every state has a number (`rev`). If another device has saved in the meantime (the server then answers
   with 409), the app first fetches that state, adds its own new tasks that are missing there to their section,
   merges the Done lists and saves again.

@@ -16,8 +16,8 @@ object Merger {
     /**
      * `mergeSync(remote, local)` of the web app. The server state is the base; local tasks that are neither open nor
      * done there are appended to their section (Now only while it has fewer than [Board.MAX_NOW]) with colour, time and
-     * note; Done lists are united; the newer timer wins together with the focus and break length; custom themes are
-     * united by id.
+     * note; Done lists are united; the newer timer wins together with the focus and break length; connected devices
+     * and custom themes are united by id.
      */
     fun merge(remote: MonoState, local: MonoState): MonoState {
         val cols = Column.entries.associateWith { remote.column(it).toMutableList() }
@@ -49,11 +49,15 @@ object Merger {
             notes = notes,
         )
         if (local.timer.at > remote.timer.at) r = r.copy(timer = local.timer, focusMin = local.focusMin, breakMin = local.breakMin)
+        val localDevices = local.extras["devices"]
+        if (localDevices != null && localDevices !is JsonNull) {
+            r = r.copy(extras = JsonObject(r.extras + ("devices" to mergeDevices(remote.extras["devices"], localDevices))))
+        }
         val localThemes = local.extras["themes"]
         if (localThemes != null && localThemes !is JsonNull) {
             val del = (array(remote.extras["themesDel"]) + array(local.extras["themesDel"])).distinct()
             val themes = mergeThemes(array(remote.extras["themes"]), array(localThemes), del)
-            r = r.copy(extras = JsonObject(remote.extras + ("themesDel" to JsonArray(del)) + ("themes" to JsonArray(themes))))
+            r = r.copy(extras = JsonObject(r.extras + ("themesDel" to JsonArray(del)) + ("themes" to JsonArray(themes))))
         }
         return r
     }
@@ -92,6 +96,33 @@ object Merger {
         }
         return out.values.sortedBy { (it["id"] as JsonPrimitive).content }
     }
+
+    // Connected devices (`devices`, id → { name, kind, app, seen, out? }): per id the entry with the newer `seen` wins,
+    // `out` (signed out on another device) sticks with the later time. Sorted by id, like `mergeDevices` in the web app.
+    private fun mergeDevices(a: JsonElement?, b: JsonElement?): JsonObject {
+        val x = a as? JsonObject ?: JsonObject(emptyMap())
+        val y = b as? JsonObject ?: JsonObject(emptyMap())
+        val out = LinkedHashMap<String, JsonElement>()
+        for (id in (x.keys + y.keys).sorted()) {
+            val p = x[id] as? JsonObject
+            val q = y[id] as? JsonObject
+            var e = when {
+                p == null -> q
+                q == null -> p
+                num(q, "seen") > num(p, "seen") -> q
+                else -> p
+            } ?: continue
+            val po = num(p, "out")
+            val qo = num(q, "out")
+            val o = maxOf(po, qo)
+            if (o > 0 && num(e, "out") != o) e = JsonObject(e + ("out" to (if (qo > po) q else p)!!.getValue("out")))
+            out[id] = e
+        }
+        return JsonObject(out)
+    }
+
+    private fun num(o: JsonObject?, key: String): Double =
+        ((o?.get(key) as? JsonPrimitive)?.takeIf { !it.isString })?.doubleOrNull ?: 0.0
 
     private fun at(o: JsonObject): Double = ((o["at"] as? JsonPrimitive)?.takeIf { !it.isString })?.doubleOrNull ?: 0.0
 

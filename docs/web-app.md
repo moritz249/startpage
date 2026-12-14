@@ -36,7 +36,8 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Storage | Key | Contents |
 |---|---|---|
 | `localStorage` | `startpage-v1` | the whole `state` as JSON |
-| `localStorage` | `startpage-sync` | sync session `{ code, rev, last, at }` |
+| `localStorage` | `startpage-sync` | sync session `{ code, rev, last, at, extra, devices }` |
+| `localStorage` | `mono-device` | this device's id and optional own name for the device list in sync `{ id, name? }` |
 | `localStorage` | `startpage-sync-url` | testing only: a different sync server |
 | `sessionStorage` | `mono-reset` | state before “Reset everything”, for undo |
 
