@@ -555,7 +555,9 @@ JVM target. Build and test commands, and what the app does compared with the she
 Feature gaps against the web app, and the order in which they are closed: [android-parity.md](android-parity.md).
 
 **Not checked yet**
-- Alpha 5 and 6 on a phone (alphas 3 and 4 did not install over alpha 2 on the Galaxy S10e: each alpha had a new random key). Not yet confirmed on the device at all: sync, alarms with the app
+- Alpha 6 on a phone. Alpha 5 installs on the Galaxy S10e (14 Dec 2026) after uninstalling the old preview, opened from the file
+  manager (opened from Chrome, the installer hung). Alphas 3 and 4 had not installed over alpha 2: each alpha had a new random key.
+  Not yet confirmed on the device at all: sync, alarms with the app
   closed, notifications, site block, QR scanning, sharing; device owner lock and the import from the shell need the release build.
 - Custom themes, the appearance extras (accent colour, font, wallpaper, layout) and the tour are not in the app yet
   ([android-parity.md](android-parity.md)). In it: the 22 built-in themes (alpha 3); drag & drop on the board, Clear Next, durations
