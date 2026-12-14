@@ -1,6 +1,6 @@
 **Alpha zum Ausprobieren** der neuen, nativen Android-App (Kotlin, Jetpack Compose). Sie installiert sich als „Mono Preview“ **neben** der bisherigen Mono-App und ändert an ihr nichts.
 
-**Installieren:** `Mono-Preview.apk` unten auf dem Telefon antippen, „Aus dieser Quelle zulassen“ bestätigen.
+**Installieren:** `Mono-Preview.apk` unten auf dem Telefon antippen, „Aus dieser Quelle zulassen“ bestätigen. Hängt die Installation (so auf dem Galaxy S10e), die Datei stattdessen über „Eigene Dateien“ → Downloads öffnen.
 
 **Wichtig, einmalig:** Ist noch eine Mono Preview Alpha 1–4 installiert, diese zuerst deinstallieren (Einstellungen → Apps → Mono Preview → Deinstallieren; Aufgaben vorher per Sync sichern). Die alten Alphas hatten jedes Mal einen anderen Signaturschlüssel, deshalb lehnt Android das Drüberinstallieren ab. Ab Alpha 5 ist der Schlüssel fest: künftige Alphas installieren sich ohne Deinstallieren über die alte.
 
