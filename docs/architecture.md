@@ -27,6 +27,7 @@ flowchart LR
 ```
 
 - **Web app:** This is Mono. Everything you see and use lives in a single HTML file. Data is kept in `localStorage`.
+  It stays plain JavaScript; the native apps' Kotlin core reproduces its sync format, checked against shared [test vectors](sync-testdata.json).
 - **Info page:** Introduction and downloads, a separate HTML file under `/info/`.
 - **Android and Windows apps:** Shells that load the web app from GitHub Pages and display it. They add a focus lock
   (whole device or distracting sites). The web app talks to them through `window.MonoAndroid`, see [Apps](apps.md).
@@ -34,7 +35,7 @@ flowchart LR
   (`?mini`: task, timer, new task) in a small popup, embedded via `iframe`. Its only permission is host access to `moritz249.github.io`, so the popup shares storage with a
   normal tab instead of getting an empty one of its own.
 - **Sync worker:** Stores only encrypted blobs, see [Sync format](sync-format.md).
-- **iPhone:** So far the web app as a PWA (“Add to Home Screen”). A native app is planned, see [native-app.md](native-app.md); its shared Kotlin core is in `shared/`.
+- **iPhone:** So far the web app as a PWA (“Add to Home Screen”). The native app on the shared Kotlin core (`shared/`) is the next big step, see [native-app.md](native-app.md).
 
 ## Repository layout
 

@@ -1,8 +1,6 @@
 package app.mono.android.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -137,11 +135,4 @@ fun TextDialog(
         containerColor = LocalMono.current.panel,
         shape = LocalMono.current.cardShape,
     )
-}
-
-@Composable
-fun Centered(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        content()
-    }
 }

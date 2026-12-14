@@ -147,13 +147,6 @@ object FocusLock {
         }
     }
 
-    fun cancelAlarm(c: Context, code: Int, action: String?, receiver: Class<*>) {
-        val pi = PendingIntent.getBroadcast(
-            c, code, Intent(c, receiver).setAction(action), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE,
-        ) ?: return
-        c.getSystemService(AlarmManager::class.java).cancel(pi)
-    }
-
     private var tone: Ringtone? = null   // keep a reference, otherwise the sound cuts off
 
     /** Rings at alarm volume (audible even on silent) and vibrates. */

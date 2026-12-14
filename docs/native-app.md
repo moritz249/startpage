@@ -2,8 +2,10 @@
 
 [← Documentation](README.md) · [Project README](../README.md)
 
-As of 13 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); phase 4 (native Android) built in [`androidApp/`](../androidApp),
-alpha 2 runs on a phone; iPhone app not started (needs a Mac). The pause from 12 Dec 2026 is over.
+As of 14 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); phase 4 (native Android) built in [`androidApp/`](../androidApp),
+alpha 4 published, alpha 2 confirmed on a phone. **Next: the iPhone app (phase 2) on the core** (needs a Mac).
+**Decided 14 Dec 2026:** the web app stays plain JavaScript and does not move onto the Kotlin core. Web app and core are kept in
+step through the shared test vectors in [sync-testdata.json](sync-testdata.json), which both sides check in CI.
 Recorded ideas (routines, research on the core features) are in [ideas.md](ideas.md).
 The sync format is specified in [sync-format.md](sync-format.md), with test vectors in [sync-testdata.json](sync-testdata.json).
 
@@ -491,7 +493,7 @@ stateDiagram-v2
 | **2 · iPhone MVP** | Requirements marked M | yes | Runs on a real iPhone via TestFlight and syncs with the web app |
 | **3 · iPhone extensions** | Quick capture, Live Activity, focus lock | yes, paid account | Family Controls entitlement approved |
 | **4 · Native Android** | Jetpack Compose on the same core, replaces the WebView shell | no | Built, see [Android status](#10-android-status); still open: a real device, then replace `Mono.apk` |
-| **5 · Desktop (maybe)** | Compose Multiplatform; then decide whether the web app stays | – | – |
+| **5 · Desktop (maybe)** | Compose Multiplatform; the web app stays either way | – | – |
 
 ## 8. Open questions
 
@@ -507,7 +509,7 @@ stateDiagram-v2
 
 ## 9. Core status
 
-Built in [`shared/`](../shared), as of 12 Dec 2026. Run the tests with `./gradlew :shared:jvmTest`; see [development.md](development.md#native-core).
+Built in [`shared/`](../shared), as of 13 Dec 2026 (54 tests). Run the tests with `./gradlew :shared:jvmTest`; see [development.md](development.md#native-core).
 
 **Checked against the web app**
 - Every case in `sync-testdata.json` passes: codes, IDs, keys, normalising, decrypting the web app's blobs, and merging.
@@ -543,15 +545,15 @@ JVM target. Build and test commands, and what the app does compared with the she
 - First start: `WebImport` reads the shell's `localStorage` in a hidden WebView and takes over tasks, sync code and lock settings.
 
 **Checked**
-- `./gradlew :androidApp:testDebugUnitTest`: 27 tests on the JVM (Robolectric). Site codes against `BlockVpn`, lock time limits,
-  import of a real `localStorage` sample, the model's auto-start / pause / next task / lock on start, and 13 screens rendered with
-  Roborazzi (light, dark, German, lock view, add sheet, board menu, sync with QR) and looked at by eye.
+- `./gradlew :androidApp:testDebugUnitTest`: 46 tests on the JVM (Robolectric). Site codes against `BlockVpn`, lock time limits,
+  import of a real `localStorage` sample, the model's auto-start / pause / next task / lock on start, board drag with real touch
+  gestures, timer durations, calm view, task size, new day, and screens rendered with Roborazzi (light, dark, German, lock view,
+  add sheet, board menu, sync with QR, dragging) and looked at by eye.
 - `assembleRelease`, `assemblePreview` and `assembleDebug` build without warnings.
-
 - Alpha 2 (“Mono Preview”, optimised build) installs and works on a phone (Galaxy S10e, 13 Dec 2026).
 
 **Not checked yet**
-- Alpha 2 (optimised preview) installs and runs on a Galaxy S10e (13 Dec 2026). Not yet confirmed there: sync, alarms with the app
+- Alpha 3 and 4 on a phone. Not yet confirmed on the device at all: sync, alarms with the app
   closed, notifications, site block, QR scanning, sharing; device owner lock and the import from the shell need the release build.
 - Custom themes, the appearance extras (accent colour, font, wallpaper, layout), the tour and the language switch are not in the app
   (see the app README); the 22 built-in themes are (alpha 3), and since alpha 4 drag & drop on the board, Clear Next, durations at
