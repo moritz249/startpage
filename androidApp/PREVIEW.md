@@ -2,7 +2,11 @@
 
 **Installieren:** `Mono-Preview.apk` unten auf dem Telefon antippen, „Aus dieser Quelle zulassen“ bestätigen.
 
-**Neu in Alpha 4:** Board per Ziehen ordnen (Aufgabe gedrückt halten, dann ziehen), „Als Nächstes leeren“, Timer-Zeit antippen ändert die Dauer, ruhige Ansicht (Knopf mit den vier Ecken oder nach 30 s Fokus von selbst), Größe der Aufgabe mit Aa oder zwei Fingern, „So geht’s“ in den Einstellungen, an einem neuen Tag öffnet sich das Board zum Aufräumen, Display bleibt an, solange der Timer läuft.
+**Wichtig, einmalig:** Ist schon eine ältere Mono Preview (Alpha 1–4) installiert, diese zuerst deinstallieren (Einstellungen → Apps → Mono Preview → Deinstallieren; Aufgaben vorher per Sync sichern). Die alten Alphas hatten jedes Mal einen anderen Signaturschlüssel, deshalb lehnt Android das Drüberinstallieren ab. Ab Alpha 5 ist der Schlüssel fest: künftige Alphas installieren sich ohne Deinstallieren über die alte.
+
+**Neu in Alpha 5:** fester Signaturschlüssel und steigende Versionsnummer, damit Updates sich installieren lassen. Sonst wie Alpha 4.
+
+**Seit Alpha 4:** Board per Ziehen ordnen (Aufgabe gedrückt halten, dann ziehen), „Als Nächstes leeren“, Timer-Zeit antippen ändert die Dauer, ruhige Ansicht (Knopf mit den vier Ecken oder nach 30 s Fokus von selbst), Größe der Aufgabe mit Aa oder zwei Fingern, „So geht’s“ in den Einstellungen, an einem neuen Tag öffnet sich das Board zum Aufräumen, Display bleibt an, solange der Timer läuft.
 
 **Seit Alpha 3:** sieht aus wie die Web-App: alle Themes (Optionen → Aussehen), ihre Schriften, Tab-Leiste unten, Timer-Pille und das Board mit Karten.
 
@@ -18,7 +22,6 @@
 **Bekannt**
 - Die Sperre des ganzen Geräts geht in der Preview nicht (sie ist kein Geräteinhaber); die kommt mit der fertigen Version, die die bisherige App ersetzt.
 - Die Preview hat eigenen Speicher: Aufgaben am besten per Sync holen.
-- Lässt sich eine neue Alpha nicht drüberinstallieren, die alte Preview vorher deinstallieren (Aufgaben vorher per Sync sichern).
 - Noch ohne die gezeichneten Extras einzelner Themes (Körnung bei Papier, Sucherecken bei Taktik, Bauhaus-Balken); die Sprache folgt dem Telefon.
 
 Paket `app.mono.android.preview` · Android 9 oder neuer
