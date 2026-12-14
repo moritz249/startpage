@@ -22,6 +22,9 @@ import mono.model.TaskColor
 import mono.model.TimerMode
 import mono.store.Persisted
 import mono.store.StateStore
+import mono.sync.DeviceEntry
+import mono.sync.DeviceSelf
+import mono.sync.Devices
 import mono.sync.HttpSyncApi
 import mono.sync.LocalState
 import mono.sync.Merger
@@ -80,6 +83,18 @@ sealed interface SyncStatus {
 sealed interface MonoEvent {
     /** A phase ran out on its own (not skipped): time for a sound or notification. */
     data class PhaseEnded(val mode: TimerMode, val focusTask: String?) : MonoEvent
+
+    /** Another device removed this one from the device list: sync is off here now, the tasks stay. */
+    data object SignedOut : MonoEvent
+}
+
+/**
+ * This device for the list of connected devices: the app keeps the id and the name ([DeviceSelf]); after being removed
+ * by another device, [renew] gives it a new id, as the web app does.
+ */
+interface ThisDevice {
+    val self: DeviceSelf
+    fun renew()
 }
 
 /**
@@ -99,6 +114,8 @@ class MonoController(
     private val clock: Clock = Clock.System,
     syncApi: SyncApi = HttpSyncApi(),
     private val syncDelayMs: Long = 1500,
+    /** Null: this client doesn't add itself to the device list (it still keeps and merges the list). */
+    private val device: ThisDevice? = null,
 ) {
     private val engine = SyncEngine(syncApi, clock)
     private val saved = store.load()
@@ -187,6 +204,7 @@ class MonoController(
         val code = SyncCode.parse(input) ?: return false
         if (session?.code != code) {
             session = SyncSession(code)
+            change { s, _ -> Devices.clear(s) }   // a new code starts with its own device list
             persist()
         }
         _syncStatus.value = SyncStatus.Connecting(code)
@@ -237,19 +255,72 @@ class MonoController(
 
     /** Turns sync off on this device (the data on the server stays for the other devices). */
     fun stopSync() {
+        val s = session
         session = null
         debounceJob?.cancel()
-        persist()
         _syncStatus.value = SyncStatus.Off
+        val me = device?.self
+        if (s == null || me == null || !Devices.of(_state.value).containsKey(me.id)) {
+            change { st, _ -> Devices.clear(st) }
+            persist()
+            return
+        }
+        // Take this device off the others' list first (best effort, like the web app), then forget the list
+        change { st, now -> Devices.markOut(st, me.id, now) }
+        persist()
+        scope.launch {
+            try {
+                syncMutex.withLock { engine.sync(s, local, me, leaving = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // offline: the others keep showing this device until it is stale
+            }
+            if (session == null) change { st, _ -> Devices.clear(st) }
+        }
     }
+
+    // ---- Connected devices ----
+
+    /** The device list for display; this device first. */
+    fun devices(): List<DeviceEntry> = Devices.list(_state.value, device?.self, clock.now())
+
+    /** This device's name changed: write the new name with the next sync. */
+    fun deviceChanged() {
+        val me = device?.self ?: return
+        if (session != null) change { s, now -> Devices.touch(s, me, now, force = false) }
+    }
+
+    /**
+     * Removes another device from the list: it signs itself out at its next sync (only cooperative; “New code” really
+     * locks others out). Returns the entry's previous `out` for [undoRemoveDevice].
+     */
+    fun removeDevice(id: String): Long? {
+        val before = Devices.outOf(_state.value, id)
+        change { s, now -> Devices.markOut(s, id, now) }
+        return before
+    }
+
+    fun undoRemoveDevice(id: String, before: Long?) = change { s, _ -> Devices.markOut(s, id, before) }
 
     /** Syncs now; rounds never overlap. Returns false if it failed or sync is off. */
     suspend fun syncNow(): Boolean = syncMutex.withLock {
         val s = session ?: return false
         if (s.at == 0L) _syncStatus.value = SyncStatus.Connecting(s.code)
+        val me = device?.self
+        if (me != null) change { st, now -> Devices.touch(st, me, now, force = false) }
         try {
-            val next = engine.sync(s, local)
+            val next = engine.sync(s, local, me)
             if (session?.code != s.code) return false   // turned off or switched meanwhile
+            if (next.signedOut) {   // removed on another device: disconnect, keep the tasks, new device id from now on
+                session = null
+                change { st, _ -> Devices.clear(st) }
+                persist()
+                device?.renew()
+                _syncStatus.value = SyncStatus.Off
+                _events.tryEmit(MonoEvent.SignedOut)
+                return false
+            }
             session = next
             persist()
             _syncStatus.value = SyncStatus.Synced(next.code, next.at, next.newer)

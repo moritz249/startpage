@@ -163,6 +163,13 @@ class MainActivity : ComponentActivity(), AppHost {
 
     override fun restart() = recreate()
 
+    override val deviceName: String get() = app.device.self.name
+
+    override fun renameDevice(name: String) {
+        app.device.name = name
+        app.controller.deviceChanged()
+    }
+
     /** On the first timer start: ask for notifications (Android 13+), once. */
     private fun askNotify() {
         if (Build.VERSION.SDK_INT < 33 || app.settings.notifyAsked) return

@@ -15,7 +15,7 @@ the WebView shell in [`android/`](../android): same package `app.mono.android`, 
 | Continue on another device | Tasks as a `#take=` link and QR code, as in the web app; such a link opening in the app takes the tasks over (undo) | web app |
 | Board | Now / Next / Someday; press and hold a task, then drag it to another place or section (the list scrolls at the edges); tap a task for focus, move, colour, rename, note, complete, delete (with undo); clear Next (with undo) | web app |
 | Done list | Completed tasks with day, restore | web app |
-| Sync | Same code, QR, link and server as the web app (end-to-end encrypted); scan a QR code with the camera | web app |
+| Sync | Same code, QR, link and server as the web app (end-to-end encrypted); scan a QR code with the camera; list of connected devices (rename this one, remove others) | web app |
 | Lock during focus | Off / sites / whole device, identical behaviour (code taken over from the shell) | ✓ |
 | End of a phase | Exact alarm → sound, vibration, notification, also with the app closed | only while the WebView runs |
 | Share to Mono | Text shared from another app lands in Next | – |

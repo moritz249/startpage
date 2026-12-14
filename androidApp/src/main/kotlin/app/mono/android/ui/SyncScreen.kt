@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -109,12 +110,63 @@ fun SyncScreen(model: MonoModel, host: AppHost, onBack: () -> Unit) {
                     }
                 }
                 Text(stringResource(R.string.sync_new_hint), color = c.muted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                DeviceList(model, host)
                 TextButton(onClick = { model.controller.stopSync() }, modifier = Modifier.padding(top = 16.dp)) {
                     Text(stringResource(R.string.sync_stop), color = c.danger)
                 }
             }
         }
     }
+}
+
+/** Connected devices (the web app's #devSec): this device first with Rename, the others with Remove (undo). */
+@Composable
+private fun DeviceList(model: MonoModel, host: AppHost) {
+    val c = LocalMono.current
+    val ctx = LocalContext.current
+    val notify = LocalNotify.current
+    val state by model.state.collectAsStateWithLifecycle()
+    val list = remember(state) { model.controller.devices() }
+    val me = list.firstOrNull()?.id
+    var rename by remember { mutableStateOf(false) }
+    SectionTitle(stringResource(R.string.dev_sec), Modifier.fillMaxWidth().padding(top = 12.dp))
+    val today = remember { java.time.LocalDate.now() }
+    list.forEach { d ->
+        val mine = d.id == me
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(d.name, fontSize = 16.sp, maxLines = 1)
+                val days = java.time.temporal.ChronoUnit.DAYS.between(
+                    java.time.Instant.ofEpochMilli(d.seen).atZone(java.time.ZoneId.systemDefault()).toLocalDate(), today,
+                ).toInt().coerceAtLeast(0)
+                Text(
+                    when {
+                        mine -> stringResource(R.string.dev_this)
+                        days == 0 -> stringResource(R.string.dev_today)
+                        days == 1 -> stringResource(R.string.dev_yesterday)
+                        else -> stringResource(R.string.dev_ago, days)
+                    },
+                    color = c.muted, fontSize = 14.sp,
+                )
+            }
+            if (mine) {
+                OutlinedButton(onClick = { rename = true }) { Text(stringResource(R.string.dev_rename)) }
+            } else {
+                OutlinedButton(onClick = {
+                    val before = model.controller.removeDevice(d.id)
+                    notify.show(ctx.getString(R.string.dev_removed, d.name)) { model.controller.undoRemoveDevice(d.id, before) }
+                }) { Text(stringResource(R.string.dev_remove)) }
+            }
+        }
+    }
+    Text(
+        stringResource(if (list.size < 2) R.string.dev_none else R.string.dev_hint),
+        color = c.muted, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+    )
+    if (rename) TextDialog(
+        stringResource(R.string.dev_rename), host.deviceName, onDismiss = { rename = false },
+        onSave = { host.renameDevice(it); rename = false }, placeholder = stringResource(R.string.dev_name_ph), maxLength = 40,
+    )
 }
 
 /** QR code as a bitmap, one pixel per module (scaled up without smoothing). */

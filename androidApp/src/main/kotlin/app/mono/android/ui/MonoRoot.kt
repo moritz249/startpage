@@ -75,6 +75,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import mono.ActionResult
+import mono.MonoEvent
 import mono.board.Board
 import mono.model.Column as BoardColumn
 import mono.model.TimerMode
@@ -103,6 +104,9 @@ interface AppHost {
     fun open(url: String) {}
     /** Applies a new language: the screen is built again. */
     fun restart() {}
+    /** This device's name in the sync device list. */
+    val deviceName: String get() = ""
+    fun renameDevice(name: String) {}
 }
 
 /** Shows a short notice, optionally with “Undo”. */
@@ -155,6 +159,9 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
     }
     LaunchedEffect(host) { host.messages.collect { notify.show(it, null) } }
     LaunchedEffect(host) { host.undoables.collect { notify.show(it.message, it.undo) } }
+    LaunchedEffect(model) {   // removed from the device list on another device
+        model.controller.events.collect { if (it == MonoEvent.SignedOut) notify.show(ctx.getString(R.string.dev_out), null) }
+    }
 
     val now = clockTicker(model, state.timer.running || pauseUntil > 0 || lockedUntil > 0)
     val locked = lockedUntil > now

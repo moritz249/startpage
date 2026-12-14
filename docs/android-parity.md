@@ -24,7 +24,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | # | Web app | Android today | Step |
 |---|---|---|---|
 | 1 | Writes its own sync format version `v: 1`; uploads nothing over a payload with a higher `v` | ✓ done (core: `PayloadCodec.FORMAT`, `SyncSession.newer`) | 1 |
-| 2 | Device list in sync (PR #15: name, last seen, rename, remove) | Passes the list through, doesn't add itself | 1, after PR #15 |
+| 2 | Device list in sync (PR #15: name, last seen, rename, remove) | ✓ done (alpha 7): adds itself, lists, renames, removes, signs out | 1 |
 | 3 | Column names Now / Next / Someday | ✓ done: `Column.NEXT` / `Column.SOMEDAY` (JSON keys stay `backlog` / `later`) | 1 |
 | 4 | Language switch German / English in the settings | ✓ done (alpha 6): phone / Deutsch / English | 2 |
 | 5 | Continue on another device: tasks as a link `#take=…` and QR code, no server | ✓ done (alpha 6): sends and opens such links (`TaskLink` in the core) | 2 |

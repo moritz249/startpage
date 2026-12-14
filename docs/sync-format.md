@@ -122,7 +122,8 @@ Address: `https://mono-sync.info249.workers.dev`
   only “New code” really locks others out (the new code starts with an empty device list).
 - Entries not seen for 180 days and removed entries after 30 days are dropped by the web app when it writes.
 - The list is only for display; nothing else depends on it. A client that doesn't know `devices` just sends it back unchanged.
-- Open: the Kotlin core already merges `devices` (shared test data), but the Android app doesn't write its own entry yet.
+- The Kotlin core does the same (`mono/sync/Devices.kt`): the Android app writes its own entry (`app: "android"`, the phone's name),
+  lists the devices under Sync, removes others and signs itself out when it was removed.
 - Not synced: theme choice, size, font, language and the remaining settings.
 
 ## 6. Flow and conflicts
