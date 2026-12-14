@@ -64,7 +64,7 @@ src/main/kotlin/app/mono/android/
   WebImport.kt        one-time import from the shell's WebView storage
   ui/                 screens: Focus, Board, Done, Settings, Sync, lock view; theme, icons
 src/main/java/app/mono/android/BlockVpn.java   site block (taken over from the shell)
-src/test/kotlin/      LogicTest, MonoModelTest, UiTest (Roborazzi screenshots)
+src/test/kotlin/      LogicTest, MonoModelTest, HomeTest, BoardDragTest, UiTest (Roborazzi screenshots)
 ```
 
 The site short codes exist a fourth time here: `SITES` in `DeviceSettings.kt` must match `GROUPS` in `BlockVpn.java`

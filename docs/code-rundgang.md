@@ -350,4 +350,4 @@ Nur Vorschläge, nichts davon ist umgesetzt. Sie sollen den Code leichter lesbar
    parallel an `shared/` arbeitet, weil sich jede Datei ändert.
 5. **Spaltennamen im Kotlin-Code.** `BACKLOG`/`LATER` heißen in der Oberfläche „Als Nächstes“/„Irgendwann“. Im Kern
    könnte man `NEXT`/`SOMEDAY` verwenden und nur beim JSON-Schlüssel (`key = "backlog"`) beim alten Namen bleiben. Das
-   betrifft viele Stellen, also nur zusammen mit der Umstellung der Web-App auf den Kern.
+   betrifft viele Stellen, also am besten vor dem Start der iPhone-App, solange nur Android den Kern nutzt.

@@ -7,7 +7,7 @@
   const check = (name, ok, info = '') => results.push({ Test: name, Ergebnis: ok ? 'ok' : 'FEHLER', Info: info });
 
   // ---- Helpers: colours and contrast (WCAG 2.2: 4.5 for normal text) ----
-  const px = document.createElement('canvas'); px.width = px.height = 1; const ctx = px.getContext('2d');
+  const px = document.createElement('canvas'); px.width = px.height = 1; const ctx = px.getContext('2d', { willReadFrequently: true });
   const rgb = s => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#f0f'; ctx.fillStyle = s; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data]; };
   const lum = ([r, g, b]) => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
   const ratio = (a, b) => { const A = lum(a), B = lum(b); return (Math.max(A, B) + .05) / (Math.min(A, B) + .05); };
@@ -140,12 +140,16 @@
       check('TC18 Display an während Timer, danach frei', log[0] === 'an' && /^(an,frei,?)+$/.test(log.join()) && !wakeLock, log.join());
     }
 
-    // TC19 Calm view: during focus without input only the task is visible, never without focus
+    // TC19 Calm view: during focus without input only the task is visible, never without focus.
+    // On a fresh profile the welcome screen is open and the tour not done, both of which hold the calm view back: set them aside for this test
+    const wasWelcome = $('welcome').classList.contains('open'), tourWas = state.tour;
+    $('welcome').classList.remove('open'); state.tour = Math.max(state.tour, 3);
     document.body.classList.add('focusing'); document.activeElement?.blur(); zenGo();
     const zenOn = document.body.classList.contains('zen') && getComputedStyle($('actionsHome')).pointerEvents === 'none';
     zenWake(); const zenOff = !document.body.classList.contains('zen');
     document.body.classList.remove('focusing'); zenGo();
     check('TC19 ruhige Ansicht nur im Fokus', zenOn && zenOff && !document.body.classList.contains('zen'));
+    state.tour = tourWas; if (wasWelcome) $('welcome').classList.add('open');
     clearTimeout(zenTimer); zenTimer = null; renderTimer();
 
     // TC23 Custom theme: save, rename, switch, delete, sync merge
