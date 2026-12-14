@@ -308,7 +308,6 @@ class MonoController(
         val s = session ?: return false
         if (s.at == 0L) _syncStatus.value = SyncStatus.Connecting(s.code)
         val me = device?.self
-        if (me != null) change { st, now -> Devices.touch(st, me, now, force = false) }
         try {
             val next = engine.sync(s, local, me)
             if (session?.code != s.code) return false   // turned off or switched meanwhile

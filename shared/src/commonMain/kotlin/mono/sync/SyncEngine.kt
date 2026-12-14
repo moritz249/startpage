@@ -69,6 +69,8 @@ class SyncEngine(private val api: SyncApi, private val clock: Clock) {
                     s = s.copy(rev = remote.rev, last = PayloadCodec.encode(theirs), newer = PayloadCodec.formatOf(text) > PayloadCodec.FORMAT)
                 }
             }
+            // own entry in the device list: added when missing or renamed, otherwise refreshed at most every 6 hours
+            if (self != null && !s.newer) local.update { Devices.touch(it, self, clock.now(), force = false) }
             if (s.newer || PayloadCodec.samePayload(local.read(), s.last)) return s.copy(at = clock.now())
             if (self != null) local.update { Devices.touch(it, self, clock.now(), force = true) }   // uploading anyway: refresh "last active"
             val text = PayloadCodec.encode(local.read())
