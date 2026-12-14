@@ -3,7 +3,7 @@
 [← Documentation](README.md) · [Project README](../README.md)
 
 As of 14 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); phase 4 (native Android) built in [`androidApp/`](../androidApp),
-alpha 4 published, alpha 2 confirmed on a phone. **Next: the iPhone app (phase 2) on the core** (needs a Mac).
+alpha 5 published (fixed preview key, so later alphas install over it), alpha 2 confirmed on a phone. **Next: the iPhone app (phase 2) on the core** (needs a Mac).
 **Decided 14 Dec 2026:** the web app stays plain JavaScript and does not move onto the Kotlin core. Web app and core are kept in
 step through the shared test vectors in [sync-testdata.json](sync-testdata.json), which both sides check in CI.
 Recorded ideas (routines, research on the core features) are in [ideas.md](ideas.md).
@@ -553,7 +553,7 @@ JVM target. Build and test commands, and what the app does compared with the she
 - Alpha 2 (“Mono Preview”, optimised build) installs and works on a phone (Galaxy S10e, 13 Dec 2026).
 
 **Not checked yet**
-- Alpha 3 and 4 on a phone. Not yet confirmed on the device at all: sync, alarms with the app
+- Alpha 5 on a phone (alphas 3 and 4 did not install over alpha 2 on the Galaxy S10e: each alpha had a new random key). Not yet confirmed on the device at all: sync, alarms with the app
   closed, notifications, site block, QR scanning, sharing; device owner lock and the import from the shell need the release build.
 - Custom themes, the appearance extras (accent colour, font, wallpaper, layout), the tour and the language switch are not in the app
   (see the app README); the 22 built-in themes are (alpha 3), and since alpha 4 drag & drop on the board, Clear Next, durations at
