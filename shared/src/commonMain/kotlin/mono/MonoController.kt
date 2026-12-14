@@ -211,6 +211,30 @@ class MonoController(
         return code
     }
 
+    /**
+     * “Reset everything” on this device, as in the web app: empty board and timer, sync off (the server copy stays for
+     * the other devices, otherwise the tasks would come straight back). Returns what was there, for [restoreAll].
+     */
+    fun resetAll(): Persisted {
+        val before = Persisted(_state.value, session)
+        session = null
+        debounceJob?.cancel()
+        undoSnapshot = null
+        _syncStatus.value = SyncStatus.Off
+        change { _, _ -> MonoState() }
+        persist()   // also when the board was empty already: the session must go
+        return before
+    }
+
+    /** Undoes [resetAll]: the old state and sync session come back. */
+    fun restoreAll(p: Persisted) {
+        session = p.sync
+        change { _, _ -> p.state }
+        persist()
+        _syncStatus.value = statusFor(session)
+        if (session != null) syncSoon(0)
+    }
+
     /** Turns sync off on this device (the data on the server stays for the other devices). */
     fun stopSync() {
         session = null

@@ -71,6 +71,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.mono.android.MonoModel
 import app.mono.android.R
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import mono.ActionResult
@@ -81,7 +82,10 @@ import mono.timer.FocusTimer
 import java.time.Instant
 import java.time.ZoneId
 
-enum class Screen { FOCUS, BOARD, DONE, SETTINGS, SYNC, HELP }
+enum class Screen { FOCUS, BOARD, DONE, SETTINGS, SYNC, HELP, MOVE }
+
+/** A notice from outside the UI with “Undo”. */
+class Undoable(val message: String, val undo: () -> Unit)
 
 /** What only the activity can do. */
 interface AppHost {
@@ -90,6 +94,15 @@ interface AppHost {
     fun scanQr(onCode: (String) -> Unit)
     fun copy(text: String)
     val versionName: String
+
+    /** Notices with “Undo” (tasks taken over from a link). */
+    val undoables: SharedFlow<Undoable> get() = MutableSharedFlow()
+    /** The system share sheet with [text]. */
+    fun share(text: String) {}
+    /** Opens a link in the browser. */
+    fun open(url: String) {}
+    /** Applies a new language: the screen is built again. */
+    fun restart() {}
 }
 
 /** Shows a short notice, optionally with “Undo”. */
@@ -141,6 +154,7 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
         }
     }
     LaunchedEffect(host) { host.messages.collect { notify.show(it, null) } }
+    LaunchedEffect(host) { host.undoables.collect { notify.show(it.message, it.undo) } }
 
     val now = clockTicker(model, state.timer.running || pauseUntil > 0 || lockedUntil > 0)
     val locked = lockedUntil > now
@@ -190,7 +204,7 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
                         when (screen) {
                             Screen.FOCUS -> Tab.START
                             Screen.BOARD, Screen.DONE -> Tab.BOARD
-                            Screen.SETTINGS, Screen.SYNC, Screen.HELP -> Tab.SETTINGS
+                            Screen.SETTINGS, Screen.SYNC, Screen.HELP, Screen.MOVE -> Tab.SETTINGS
                         },
                         ::tab,
                     ) }
@@ -223,9 +237,12 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
                             )
                             Screen.BOARD -> BoardScreen(model, state, prefs, now, onDone = { go(Screen.DONE) }, onAdd = { addFor = AddTarget(it) }, hint = boardHint)
                             Screen.DONE -> DoneScreen(model, state, now, onBack = ::back)
-                            Screen.SETTINGS -> SettingsScreen(model, host, prefs, onSync = { go(Screen.SYNC) }, onHelp = { go(Screen.HELP) })
+                            Screen.SETTINGS -> SettingsScreen(
+                                model, host, prefs, onSync = { go(Screen.SYNC) }, onHelp = { go(Screen.HELP) }, onMove = { go(Screen.MOVE) },
+                            )
                             Screen.SYNC -> SyncScreen(model, host, onBack = ::back)
                             Screen.HELP -> HelpScreen(state, onBack = ::back)
+                            Screen.MOVE -> MoveScreen(model, host, onBack = ::back, onSync = { back(); go(Screen.SYNC) })
                         }
                     }
                 }

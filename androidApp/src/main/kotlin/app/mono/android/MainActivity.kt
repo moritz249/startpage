@@ -3,8 +3,10 @@ package app.mono.android
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -22,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import app.mono.android.ui.AppHost
 import app.mono.android.ui.MonoRoot
 import app.mono.android.ui.PapierLight
+import app.mono.android.ui.Undoable
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.delay
@@ -29,7 +32,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import mono.Action
 import mono.ActionResult
+import mono.board.RawDeflate
+import mono.board.TaskLink
 import mono.sync.SyncCode
 import java.text.DateFormat
 
@@ -41,6 +47,8 @@ class MainActivity : ComponentActivity(), AppHost {
     private val app get() = application as MonoApp
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     override val messages: SharedFlow<String> = _messages
+    private val _undoables = MutableSharedFlow<Undoable>(replay = 1, extraBufferCapacity = 4)
+    override val undoables: SharedFlow<Undoable> = _undoables
     override val versionName: String
         get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull().orEmpty()
 
@@ -63,6 +71,8 @@ class MainActivity : ComponentActivity(), AppHost {
         override fun releaseOwner() = FocusLock.releaseOwner(this@MainActivity)
     }
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -83,7 +93,7 @@ class MainActivity : ComponentActivity(), AppHost {
         handle(intent)
     }
 
-    /** Shared text → a task in Next; a sync link (…#sync=code) → join. */
+    /** Shared text → a task in Next; a sync link (…#sync=code) → join; a task link (…#take=…) → take the tasks over. */
     private fun handle(i: Intent?) {
         i ?: return
         when (i.action) {
@@ -97,13 +107,26 @@ class MainActivity : ComponentActivity(), AppHost {
             Intent.ACTION_VIEW -> {
                 val data = i.dataString ?: return
                 if ("#sync=" in data && SyncCode.parse(data) != null) app.controller.startSync(data)
+                if ("#take=" in data) take(data)
                 setIntent(Intent())
             }
         }
     }
 
+    /** As `takeFromHash()` in the web app: the link's tasks replace the open ones, with undo. */
+    private fun take(link: String) {
+        val tasks = TaskLink.codeOf(link)?.let { code -> runCatching { TaskLink.unpack(code, RawDeflate::inflate) }.getOrNull() }
+        if (tasks == null) {
+            _messages.tryEmit(getString(R.string.take_bad))
+            return
+        }
+        app.controller.dispatch(Action.Take(tasks))
+        _undoables.tryEmit(Undoable(getString(R.string.take_done, tasks.count)) { app.controller.undo() })
+    }
+
     override fun onResume() {
         super.onResume()
+        Updates.check(app.scope, versionName)
         current = this
         app.clearPhaseNotification()
         app.controller.tick()
@@ -128,6 +151,17 @@ class MainActivity : ComponentActivity(), AppHost {
     override fun copy(text: String) {
         getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mono", text))
     }
+
+    override fun share(text: String) {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        FocusLock.quiet { startActivity(Intent.createChooser(send, null)) }
+    }
+
+    override fun open(url: String) {
+        FocusLock.quiet { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
+
+    override fun restart() = recreate()
 
     /** On the first timer start: ask for notifications (Android 13+), once. */
     private fun askNotify() {

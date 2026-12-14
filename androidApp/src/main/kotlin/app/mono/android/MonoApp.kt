@@ -5,6 +5,7 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
@@ -39,6 +40,9 @@ class MonoApp : Application() {
     var clock: Clock = Clock.System
 
     val storeFile: File get() = File(filesDir, "mono.json")
+
+    /** The chosen language also for notification texts. */
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
 
     override fun onCreate() {
         super.onCreate()
@@ -86,7 +90,9 @@ class MonoApp : Application() {
         if (now < endsAt - 1500) return   // stale alarm
         controller.tick()
         val lockEnd = FocusLock.until(this)
-        if (kotlin.math.abs(lockEnd - endsAt) > 2000) FocusLock.signal(this)   // a device lock ending now rings by itself
+        val lockEnds = kotlin.math.abs(lockEnd - endsAt) <= 2000   // a device lock ending now rings by itself
+        if (!settings.prefs.value.notify) return   // switched off in the settings
+        if (!lockEnds) FocusLock.signal(this)
         notifyPhaseEnd(mode)
     }
 

@@ -19,6 +19,28 @@ class LogicTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
 
     @Test
+    fun languageAndNotifySurviveSaving() {
+        val p = Prefs(lang = "en", notify = false)
+        assertEquals(p, Prefs.fromJson(p.toJson()))
+        assertEquals("", Prefs.fromJson("""{"lang":"fr"}""").lang)   // unknown language → follow the phone
+        assertTrue(Prefs.fromJson("{}").notify)
+    }
+
+    @Test
+    fun theNewestAlphaIsFoundInTheReleaseList() {
+        assertEquals(5, Updates.alphaOf("2.0-alpha5"))
+        assertNull(Updates.alphaOf("2.0"))
+        val json = """[
+          {"tag_name":"android-preview-6","draft":true,"assets":[{"name":"Mono-Preview.apk","browser_download_url":"https://x/6.apk"}]},
+          {"tag_name":"android-preview-5","html_url":"https://x/r5","assets":[{"name":"Mono-Preview.apk","browser_download_url":"https://x/5.apk"}]},
+          {"tag_name":"android-preview-4","assets":[{"name":"Mono-Preview.apk","browser_download_url":"https://x/4.apk"}]},
+          {"tag_name":"v1.0","assets":[]}
+        ]"""
+        assertEquals(Updates.Available(5, "https://x/5.apk", "https://x/r5"), Updates.newest(json))
+        assertNull(Updates.newest("{}"))
+    }
+
+    @Test
     fun siteListsMatchTheBlocker() {
         // the UI's short codes must be exactly the blocker's groups (and the web app's SITES)
         assertEquals(BlockVpn.allIds().split(",").sorted(), SITES.map { it.first }.sorted())

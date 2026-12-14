@@ -177,4 +177,25 @@
     <string name="help_size">Aa oben rechts oder mit zwei Fingern zoomen.</string>
     <string name="help_edit_t">Ändern</string>
     <string name="help_edit">Aufgabe antippen. ⋯ im Board: verschieben, Farbe, löschen.</string>
+    <!-- Step 2 of docs/android-parity.md -->
+    <string name="notify">Benachrichtigung, wenn die Zeit um ist</string>
+    <string name="language">Sprache</string>
+    <string name="lang_system">Telefon</string>
+    <string name="move_sec">Auf anderem Gerät weitermachen</string>
+    <string name="move_sub">Einmalig kopieren per QR-Code oder Link</string>
+    <string name="move_scan">1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.</string>
+    <string name="move_too_big">Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.</string>
+    <string name="move_share">Link senden</string>
+    <string name="move_to_sync">Beide Geräte dauerhaft gleich halten: Sync</string>
+    <string name="move_how">Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich. Eine einmalige Kopie ohne Konto: Die Aufgaben stehen nur im Link.</string>
+    <string name="take_done">%1$d Aufgaben übernommen</string>
+    <string name="take_bad">Der Link ist unvollständig – bitte nochmal senden.</string>
+    <string name="share_app">App teilen</string>
+    <string name="share_text">Eine Aufgabe nach der anderen:</string>
+    <string name="reset_all">Alles zurücksetzen</string>
+    <string name="reset_btn">Zurücksetzen</string>
+    <string name="reset_sure">Wirklich?</string>
+    <string name="reset_done">Alles zurückgesetzt</string>
+    <string name="upd_avail">Neue Alpha %1$d verfügbar</string>
+    <string name="upd_get">Herunterladen</string>
 </resources>
