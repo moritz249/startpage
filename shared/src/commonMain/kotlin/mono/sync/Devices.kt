@@ -69,7 +69,7 @@ object Devices {
                 "name" to JsonPrimitive(name), "kind" to JsonPrimitive(self.kind), "app" to JsonPrimitive(self.app), "seen" to JsonPrimitive(now),
             ))
         } else e!!
-        val next = JsonObject(out.toSortedMap())
+        val next = JsonObject(out.entries.sortedBy { it.key }.associate { it.key to it.value })
         return if (next == d) s else with(s, next)
     }
 
