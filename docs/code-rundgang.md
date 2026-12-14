@@ -259,7 +259,7 @@ when (action) {
 | Kotlin | Bedeutung | Beispiel |
 |---|---|---|
 | `fun add(s: MonoState, text: String, column: Column? = null)` | Standardwert für Parameter, spart Überladungen | `Board.kt` |
-| `Action.Add(text, column = Column.BACKLOG)` | benannte Argumente | |
+| `Action.Add(text, column = Column.NEXT)` | benannte Argumente | |
 | `fun f(x: Int) = x * 2` | Funktion mit einem Ausdruck als Rumpf | `Board.clearDone` |
 | `liste.filter { it.t != t }` | Lambda; `it` ist der Parameter, wenn es nur einen gibt | überall |
 | `change { s, now -> … }` | „trailing lambda“: steht das Lambda als letzter Parameter, darf es hinter die Klammer | `MonoController.kt` |
@@ -306,8 +306,8 @@ mehr ändern lassen, ohne alte Daten zu brechen.
 |---|---|---|
 | Jetzt / Now | `Column.NOW`, `state.now` | höchstens 3 Aufgaben (`Board.MAX_NOW`) |
 | aktuelle Aufgabe, groß in der Mitte | `state.focus` = `now[0]` | |
-| Als Nächstes / Next | `Column.BACKLOG`, `state.backlog` | |
-| Irgendwann / Someday | `Column.LATER`, `state.later` | |
+| Als Nächstes / Next | `Column.NEXT`, `state.backlog` | |
+| Irgendwann / Someday | `Column.SOMEDAY`, `state.later` | |
 | Erledigt-Liste | `state.history`, Einträge vom Typ `Done` | Felder `t` (Text), `at` (Zeitpunkt), `ms` (Fokuszeit) wie im JSON |
 | kurze Pause nach „Erledigt“ | `state.doneText` | solange gesetzt, rückt die nächste Aufgabe noch nicht nach |
 | Fokuszeit einer Aufgabe | `state.spent[text]` | in Millisekunden |
@@ -348,6 +348,5 @@ Nur Vorschläge, nichts davon ist umgesetzt. Sie sollen den Code leichter lesbar
 4. **Pakete angleichen.** Der Kern heißt `mono.*`, die Android-App `app.mono.android.*`. Das funktioniert, aber
    `app.mono.core.*` für den Kern würde zeigen, dass beides zusammengehört. Erst sinnvoll, wenn gerade niemand
    parallel an `shared/` arbeitet, weil sich jede Datei ändert.
-5. **Spaltennamen im Kotlin-Code.** `BACKLOG`/`LATER` heißen in der Oberfläche „Als Nächstes“/„Irgendwann“. Im Kern
-   könnte man `NEXT`/`SOMEDAY` verwenden und nur beim JSON-Schlüssel (`key = "backlog"`) beim alten Namen bleiben. Das
-   betrifft viele Stellen, also am besten vor dem Start der iPhone-App, solange nur Android den Kern nutzt.
+5. ~~**Spaltennamen im Kotlin-Code.**~~ Erledigt (14.12.2026): `Column.NEXT`/`Column.SOMEDAY`, im JSON bleiben die
+   Schlüssel `backlog`/`later` (und die Felder `state.backlog`/`state.later`, wie in der Web-App).

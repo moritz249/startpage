@@ -8,6 +8,7 @@ import kotlinx.io.writeString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -34,7 +35,7 @@ class MemoryStateStore(var data: Persisted? = null) : StateStore {
 }
 
 /**
- * Everything in one JSON file: `{ "v": 1, "state": <payload with timer.runFrom>, "sync": { code, rev, last, at } }`.
+ * Everything in one JSON file: `{ "v": 1, "state": <payload with timer.runFrom>, "sync": { code, rev, last, at, newer? } }`.
  * Written to a temporary file first and then moved, so a crash never leaves half a file. A file that can't be read is
  * kept next to it as `<name>.broken` instead of being overwritten.
  * (On iOS the app and its extensions share the file through the App Group; coordinating their writes is the app's job.)
@@ -70,6 +71,7 @@ class FileStateStore(path: String) : StateStore {
                     put("rev", s.rev)
                     put("last", s.last)
                     put("at", s.at)
+                    if (s.newer) put("newer", true)
                 })
             }
         }.toString()
@@ -83,6 +85,7 @@ class FileStateStore(path: String) : StateStore {
                     rev = (s["rev"] as? JsonPrimitive)?.intOrNull ?: 0,
                     last = (s["last"] as? JsonPrimitive)?.contentOrNull,
                     at = (s["at"] as? JsonPrimitive)?.longOrNull ?: 0L,
+                    newer = (s["newer"] as? JsonPrimitive)?.booleanOrNull ?: false,
                 )
             }
             return Persisted(state, sync)

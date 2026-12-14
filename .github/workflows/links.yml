@@ -1,0 +1,23 @@
+# Checks that the download links on the info page and in the README match the repository
+# (alpha number, app versions, file sizes); regenerate with: node tests/release-links.mjs
+name: Download links
+
+on:
+  push:
+    paths: ['deploy/info/**', 'deploy/download/**', 'README.md', 'androidApp/preview.properties', 'android/AndroidManifest.xml', 'chrome/*/manifest.json', 'tests/release-links.mjs', '.github/workflows/links.yml']
+  pull_request:
+    paths: ['deploy/info/**', 'deploy/download/**', 'README.md', 'androidApp/preview.properties', 'android/AndroidManifest.xml', 'chrome/*/manifest.json', 'tests/release-links.mjs', '.github/workflows/links.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the dates on the info page come from the last commit of each download
+      - name: Download links up to date
+        run: node tests/release-links.mjs --check

@@ -23,7 +23,7 @@ class BoardTest {
         assertEquals(listOf("Write proposal"), s.now)
         s = ok(Board.add(s, "Taxes"))
         assertEquals(listOf("Taxes"), s.backlog)
-        s = ok(Board.add(s, "Japanese", Column.LATER))
+        s = ok(Board.add(s, "Japanese", Column.SOMEDAY))
         assertEquals(listOf("Japanese"), s.later)
     }
 
@@ -38,7 +38,7 @@ class BoardTest {
     @Test
     fun duplicatesAndEmptyTextAreRefused() {
         val s = MonoState(backlog = listOf("A"))
-        assertEquals(BoardResult.Duplicate(Column.BACKLOG), Board.add(s, " A "))
+        assertEquals(BoardResult.Duplicate(Column.NEXT), Board.add(s, " A "))
         assertEquals(BoardResult.Invalid, Board.add(s, "   "))
     }
 
@@ -92,7 +92,7 @@ class BoardTest {
 
     @Test
     fun moveWithinASection() {
-        val s = Board.move(MonoState(backlog = listOf("A", "B", "C")), "A", Column.BACKLOG, 2)
+        val s = Board.move(MonoState(backlog = listOf("A", "B", "C")), "A", Column.NEXT, 2)
         assertEquals(listOf("B", "C", "A"), s.backlog)
         assertEquals(listOf("B", "C", "A"), Board.move(MonoState(backlog = listOf("B", "C", "A")), "Z", Column.NOW).backlog)
     }

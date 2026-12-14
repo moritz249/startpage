@@ -47,6 +47,10 @@ data class Prefs(
     val awake: Boolean = true,
     /** Last day the app was opened (yyyy-mm-dd, local); a new one opens the board for tidying up. */
     val lastDay: String? = null,
+    /** Notification, sound and vibration at the end of a phase (state.notify in the web app). */
+    val notify: Boolean = true,
+    /** App language: "" follows the phone, otherwise "de" or "en" (state.lang in the web app). */
+    val lang: String = "",
 ) {
     val lockMode: LockMode get() = if (lockArm) LockMode.DEVICE else if (siteBlock) LockMode.SITES else LockMode.OFF
 
@@ -72,12 +76,17 @@ data class Prefs(
         put("boardTip", boardTip)
         put("awake", awake)
         lastDay?.let { put("lastDay", it) }
+        put("notify", notify)
+        if (lang.isNotEmpty()) put("lang", lang)
     }.toString()
 
     companion object {
         /** Task size in percent, as the web app (60–250, steps of 5). */
         const val SCALE_MIN = 60
         const val SCALE_MAX = 250
+
+        /** Languages the app has texts for. */
+        val LANGS = listOf("de", "en")
 
         fun fromJson(text: String?): Prefs {
             val o = text?.let { runCatching { Json.parseToJsonElement(it) as JsonObject }.getOrNull() } ?: return Prefs()
@@ -96,6 +105,8 @@ data class Prefs(
                 boardTip = bool("boardTip", false),
                 awake = bool("awake", true),
                 lastDay = (o["lastDay"] as? JsonPrimitive)?.contentOrNull,
+                notify = bool("notify", true),
+                lang = (o["lang"] as? JsonPrimitive)?.contentOrNull?.takeIf { it in LANGS } ?: "",
             )
         }
 
@@ -115,13 +126,13 @@ data class Prefs(
 }
 
 class DeviceSettings(context: Context) {
-    private val sp = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-    private val _prefs = MutableStateFlow(Prefs.fromJson(sp.getString("v", null)))
+    private val sp = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    private val _prefs = MutableStateFlow(Prefs.fromJson(sp.getString(KEY, null)))
     val prefs: StateFlow<Prefs> = _prefs.asStateFlow()
 
     fun update(f: (Prefs) -> Prefs) {
         _prefs.update(f)
-        sp.edit().putString("v", _prefs.value.toJson()).apply()
+        sp.edit().putString(KEY, _prefs.value.toJson()).apply()
     }
 
     var imported: Boolean
@@ -131,4 +142,16 @@ class DeviceSettings(context: Context) {
     var notifyAsked: Boolean
         get() = sp.getBoolean("notifyAsked", false)
         set(v) = sp.edit().putBoolean("notifyAsked", v).apply()
+
+    /** Back to the defaults (“Reset everything”); the import from the shell stays done. */
+    fun reset(): Prefs {
+        val before = _prefs.value
+        update { Prefs(lastDay = it.lastDay) }
+        return before
+    }
+
+    companion object {
+        const val FILE = "settings"
+        const val KEY = "v"
+    }
 }

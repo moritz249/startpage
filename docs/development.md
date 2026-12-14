@@ -48,7 +48,7 @@ bash windows/build.sh    # → windows/build/Mono/ (needs only Windows and Node)
 1. Bump the version: Android `versionCode` and `versionName` in `android/AndroidManifest.xml`; for Windows, `Helper.Version` in `MonoLock.cs` when the helper changes (triggers one new UAC prompt).
 2. Build.
 3. Copy `Mono.apk` to `deploy/download/`; zip the Windows folder there as `Mono-Windows.zip`.
-4. Update the version and size of the downloads on the info page (`deploy/info/index.html`).
+4. Run `node tests/release-links.mjs`: it writes versions, sizes, dates and the Android alpha link into the info page and the README (CI checks it with `--check`).
 5. Bump `VERSION` in `deploy/sw.js` and release as above.
 
 ## Sync server

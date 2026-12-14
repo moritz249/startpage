@@ -48,7 +48,7 @@ fun main(args: Array<String>) {
         var session = engine.sync(SyncSession(code), device)   // a fresh device: takes over what the server has
         when (cmd) {
             "show" -> Unit
-            "add" -> when (val r = Board.add(device.state, text, Column.BACKLOG)) {
+            "add" -> when (val r = Board.add(device.state, text, Column.NEXT)) {
                 is BoardResult.Ok -> device.state = r.state
                 is BoardResult.Duplicate -> fail("Already in ${r.column.key}")
                 BoardResult.Invalid -> fail("Empty text")

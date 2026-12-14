@@ -110,6 +110,7 @@
     <string name="sync_connecting">Connecting…</string>
     <string name="sync_ok_now">Synced just now</string>
     <string name="sync_ok_ago">Synced %1$d min ago</string>
+    <string name="sync_newer">Another device runs a newer Mono. Please update Mono; until then it only reads.</string>
     <string name="sync_offline">Offline – syncs once online</string>
     <string name="sync_off_state">Off</string>
     <string name="about">About</string>
@@ -176,4 +177,25 @@
     <string name="help_size">Aa at the top right, or pinch with two fingers.</string>
     <string name="help_edit_t">Edit</string>
     <string name="help_edit">Tap the task. ⋯ on the board: move, colour, delete.</string>
+    <!-- Step 2 of docs/android-parity.md -->
+    <string name="notify">Notify me when time is up</string>
+    <string name="language">Language</string>
+    <string name="lang_system">Phone</string>
+    <string name="move_sec">Continue on another device</string>
+    <string name="move_sub">One-time copy via QR code or link</string>
+    <string name="move_scan">1. Scan with the other device’s camera.\n2. Open the link. Done.</string>
+    <string name="move_too_big">Too many tasks for a QR code. Use “Send link”.</string>
+    <string name="move_share">Send link</string>
+    <string name="move_to_sync">Keep both devices in step: Sync</string>
+    <string name="move_how">The tasks replace the list on the other device, with undo. A one-time copy without an account: the tasks live only in the link.</string>
+    <string name="take_done">%1$d tasks taken over</string>
+    <string name="take_bad">The link is incomplete – please send it again.</string>
+    <string name="share_app">Share the app</string>
+    <string name="share_text">One task at a time:</string>
+    <string name="reset_all">Reset everything</string>
+    <string name="reset_btn">Reset</string>
+    <string name="reset_sure">Sure?</string>
+    <string name="reset_done">Everything was reset</string>
+    <string name="upd_avail">New alpha %1$d available</string>
+    <string name="upd_get">Download</string>
 </resources>
