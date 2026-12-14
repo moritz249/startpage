@@ -2,7 +2,7 @@
 
 [← Documentation](README.md) · [Native app](native-app.md) · [Android app](../androidApp/README.md)
 
-As of 14 Dec 2026 (alpha 5). Goal: the native Android app ([`androidApp/`](../androidApp)) can do everything the web app
+As of 14 Dec 2026 (alpha 6). Goal: the native Android app ([`androidApp/`](../androidApp)) can do everything the web app
 ([`deploy/index.html`](../deploy/index.html)) does, so it can replace the WebView shell ([`android/`](../android)).
 This list compares the two feature by feature and says in which step each gap is closed. Tick a row off in the same PR
 that closes it.
@@ -26,12 +26,12 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 1 | Writes its own sync format version `v: 1`; uploads nothing over a payload with a higher `v` | ✓ done (core: `PayloadCodec.FORMAT`, `SyncSession.newer`) | 1 |
 | 2 | Device list in sync (PR #15: name, last seen, rename, remove) | Passes the list through, doesn't add itself | 1, after PR #15 |
 | 3 | Column names Now / Next / Someday | ✓ done: `Column.NEXT` / `Column.SOMEDAY` (JSON keys stay `backlog` / `later`) | 1 |
-| 4 | Language switch German / English in the settings | Follows the phone | 2 |
-| 5 | Continue on another device: tasks as a link `#take=…` and QR code, no server | Neither sends nor opens such a link | 2 |
-| 6 | Reset everything (tap twice, undo afterwards) | Missing | 2 |
-| 7 | Share the app (WhatsApp, Telegram, mail, copy link) | Missing | 2 |
-| 8 | “New version available” notice | Missing; for the app: check GitHub for a newer alpha and link it | 2 |
-| 9 | Notification at the end of a phase can be switched off | Always on (alarm, sound, vibration) | 2 |
+| 4 | Language switch German / English in the settings | ✓ done (alpha 6): phone / Deutsch / English | 2 |
+| 5 | Continue on another device: tasks as a link `#take=…` and QR code, no server | ✓ done (alpha 6): sends and opens such links (`TaskLink` in the core) | 2 |
+| 6 | Reset everything (tap twice, undo afterwards) | ✓ done (alpha 6) | 2 |
+| 7 | Share the app (WhatsApp, Telegram, mail, copy link) | ✓ done (alpha 6): Android share sheet | 2 |
+| 8 | “New version available” notice | ✓ done (alpha 6): settings show a newer alpha from GitHub releases | 2 |
+| 9 | Notification at the end of a phase can be switched off | ✓ done (alpha 6): also sound and vibration | 2 |
 | 10 | Accent colour per theme | Theme's own accent only | 3 |
 | 11 | Font per theme | Theme's own font only | 3 |
 | 12 | Wallpaper (gradient, blobs, waves, dots, rings, halftone, crosses) | Missing | 3 |

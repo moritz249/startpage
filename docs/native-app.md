@@ -557,6 +557,6 @@ Feature gaps against the web app, and the order in which they are closed: [andro
 **Not checked yet**
 - Alpha 3 and 4 on a phone. Not yet confirmed on the device at all: sync, alarms with the app
   closed, notifications, site block, QR scanning, sharing; device owner lock and the import from the shell need the release build.
-- Custom themes, the appearance extras (accent colour, font, wallpaper, layout), the tour and the language switch are not in the app
+- Custom themes, the appearance extras (accent colour, font, wallpaper, layout) and the tour are not in the app; since alpha 6 the language switch, “continue on another device”, reset everything, share and the update notice are
   (see the app README); the 22 built-in themes are (alpha 3), and since alpha 4 drag & drop on the board, Clear Next, durations at
   the timer, the calm view, task size (Aa, pinch), help, the new-day board and keep-screen-on.

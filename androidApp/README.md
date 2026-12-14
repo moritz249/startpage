@@ -11,6 +11,8 @@ the WebView shell in [`android/`](../android): same package `app.mono.android`, 
 |---|---|---|
 | Focus screen | Task, timer (play/pause, skip, reset; tap the time to change the durations), progress, note, Done → short pause → next task; calm view (four-corners button, or by itself after 30 s of focus without a touch); task size with Aa or two fingers (60–250 %); keeps the screen on while the timer runs | web app |
 | Help, new day | “How it works” in Settings; on a new day with tasks in Next the board opens for tidying up | web app |
+| App settings | Language (phone / Deutsch / English), share the app, reset everything (undo), notice of a newer alpha | web app |
+| Continue on another device | Tasks as a `#take=` link and QR code, as in the web app; such a link opening in the app takes the tasks over (undo) | web app |
 | Board | Now / Next / Someday; press and hold a task, then drag it to another place or section (the list scrolls at the edges); tap a task for focus, move, colour, rename, note, complete, delete (with undo); clear Next (with undo) | web app |
 | Done list | Completed tasks with day, restore | web app |
 | Sync | Same code, QR, link and server as the web app (end-to-end encrypted); scan a QR code with the camera | web app |
@@ -24,7 +26,7 @@ including the sync code and the lock settings, so updating over the shell keeps 
 
 The app has the web app's 22 themes (colours and fonts generated from [design-tokens.json](../docs/design-tokens.json)), each in
 light and dark. Not taken over (deliberately, for now): custom themes (synced ones are kept, not shown), accent colour, font,
-wallpaper and layout options, the onboarding tour, keyboard shortcuts, the language switch (the app follows the phone's language, English or German).
+wallpaper and layout options, the onboarding tour, keyboard shortcuts. What is still missing and when it comes: [android-parity.md](../docs/android-parity.md).
 
 ## Build
 
