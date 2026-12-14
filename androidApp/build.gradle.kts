@@ -25,6 +25,14 @@ android {
     signingConfigs {
         // Like android/build.sh: signed with the local debug key, so it updates an installed shell
         getByName("debug")
+        // Fixed key for "Mono Preview", committed on purpose: every alpha (CI or local) is signed the same way and installs
+        // over the last one. Only for the preview package; the real app (release) keeps the local debug key of android/build.sh.
+        create("preview") {
+            storeFile = file("preview.keystore")
+            storePassword = "android"
+            keyAlias = "preview"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
@@ -47,6 +55,7 @@ android {
         // What testers get (android-preview.yml): optimised like release, but next to the shell like debug
         create("preview") {
             optimised()
+            signingConfig = signingConfigs.getByName("preview")
             applicationIdSuffix = ".preview"
             // CI passes -Palpha=N
             providers.gradleProperty("alpha").orNull?.let { versionNameSuffix = "-alpha$it" }
@@ -92,6 +101,14 @@ dependencies {
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.coroutines.test)
     debugImplementation(libs.compose.ui.test.manifest)
+}
+
+// Each alpha gets a higher versionCode (100 + N), so Android treats it as an update and never as a downgrade
+androidComponents {
+    onVariants(selector().withBuildType("preview")) { variant ->
+        val alpha = providers.gradleProperty("alpha").orNull?.toIntOrNull() ?: return@onVariants
+        variant.outputs.forEach { it.versionCode.set(100 + alpha) }
+    }
 }
 
 tasks.withType<Test>().configureEach {
