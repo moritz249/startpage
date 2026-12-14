@@ -21,7 +21,7 @@ function grab(name) {
   if (!line) throw new Error(`${name} not found in deploy/index.html`);
   return line[0];
 }
-const names = ['B32', 'MAX_NOW', 'normCode', 'fmtCode', 'b64', 'unb64', 'syncKeys', 'encryptStr', 'decryptStr', 'mergeSync'];
+const names = ['B32', 'MAX_NOW', 'normCode', 'fmtCode', 'b64', 'unb64', 'syncKeys', 'encryptStr', 'decryptStr', 'mergeDevices', 'mergeSync'];
 const web = new Function(`${names.map(grab).join('\n')}\nreturn { ${names.join(', ')} };`)();
 
 const hex = u8 => [...new Uint8Array(u8)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -76,7 +76,12 @@ const mergeCases = [
     local: st({ backlog: ['A'] }) },
   { name: 'Unknown fields from the server (here routines from a newer app) are kept',
     remote: st({ backlog: ['A'], routines: [{ id: 'r1', name: 'Morning', steps: ['Water'] }] }),
-    local: st({ backlog: ['A', 'B'] }) }
+    local: st({ backlog: ['A', 'B'] }) },
+  { name: 'Devices: per id the newer seen wins, a removed device (out) stays removed, sorted by id',
+    remote: st({ devices: { b2: { name: 'Windows · Chrome', kind: 'desktop', app: 'web', seen: 5000 },
+      c3: { name: 'iPhone · App', kind: 'phone', app: 'web', seen: 3000, out: 6000 } } }),
+    local: st({ devices: { a1: { name: 'Android', kind: 'phone', app: 'android', seen: 7000 },
+      b2: { name: 'Laptop', kind: 'desktop', app: 'web', seen: 4000 }, c3: { name: 'iPhone · App', kind: 'phone', app: 'web', seen: 8000 } } }) }
 ];
 
 // ---- Generate ----
@@ -96,7 +101,9 @@ async function build(old) {
 
 const check = process.argv.includes('--check');
 if (!check) {
-  writeFileSync(outFile, JSON.stringify(await build(null), null, 2) + '\n');
+  // keep the existing blobs (random IV), so regenerating only changes what the code changed
+  const old = (() => { try { return JSON.parse(readFileSync(outFile, 'utf8')); } catch { return null; } })();
+  writeFileSync(outFile, JSON.stringify(await build(old), null, 2) + '\n');
   console.log('wrote docs/sync-testdata.json');
 } else {
   const old = JSON.parse(readFileSync(outFile, 'utf8'));

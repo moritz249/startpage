@@ -87,6 +87,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `notes` | text → note (at most 2000 characters, empty ones are dropped) |
 | `timer` | `mode` `focus`/`break`; `running`; `endsAt` end time in ms (0 when paused); `left` remaining ms when paused, or `null`; `task` text of the task at start; `at` time of the last change |
 | `focusMin`, `breakMin` | Focus and break length in minutes |
+| `devices` | Connected devices: random device id (16 hex characters) → `{ "name", "kind", "app", "seen", "out"? }`. See below. |
 | `themes`, `themesDel` | Only if “sync custom themes” is on: custom themes and deleted theme IDs. Other clients may ignore them for now, but must send them back unchanged when writing. |
 
 **Important:**
@@ -100,6 +101,28 @@ Address: `https://mono-sync.info249.workers.dev`
   still reads it but doesn't upload anymore and asks to update (it could otherwise lose meaning it doesn't know about).
   Raise `v` only for changes old clients can't handle safely; a new field alone doesn't need it.
 - Web apps installed before 13.12.2026 still drop unknown fields until they update themselves.
+
+**Connected devices (`devices`, since 14.12.2026, web app version 74):**
+
+```json
+"devices": {
+  "3f9a0c1e7b2d4a65": { "name": "Windows · Chrome", "kind": "desktop", "app": "web", "seen": 1765352100000 },
+  "8c1d2e3f4a5b6c7d": { "name": "iPhone · App", "kind": "phone", "app": "web", "seen": 1765263600000, "out": 1765350000000 }
+}
+```
+
+- Every device creates a random id once (kept locally, in the web app under `mono-device`) and writes its own entry:
+  `name` (automatic like `Windows · Chrome`, can be renamed, at most 40 characters), `kind` `phone`/`tablet`/`desktop`,
+  `app` (`web`; a native client writes e.g. `android` or `ios`), `seen` = last active.
+- `seen` is refreshed with every upload, otherwise at most every 6 hours, so that a device that only reads doesn't cause
+  a write every 20 seconds (the free KV plan allows 1,000 writes per day).
+- **Remove:** another device sets `out` (time) on the entry. A device that finds `out` on its own entry in the server
+  payload disconnects itself (its tasks stay), and uses a new device id if it connects again. “Turn off” sets `out` on
+  the own entry first. This only works with the device's cooperation: whoever has the code can always reconnect,
+  only “New code” really locks others out (the new code starts with an empty device list).
+- Entries not seen for 180 days and removed entries after 30 days are dropped by the web app when it writes.
+- The list is only for display; nothing else depends on it. A client that doesn't know `devices` just sends it back unchanged.
+- Open: the Kotlin core already merges `devices` (shared test data), but the Android app doesn't write its own entry yet.
 - Not synced: theme choice, size, font, language and the remaining settings.
 
 ## 6. Flow and conflicts
@@ -120,6 +143,7 @@ Each device stores `{ code, rev, last, at }` locally: `rev` is the last known se
 - Tasks deleted locally that the server still has are therefore kept.
 - `history`: union, duplicates are equal in `t` and `at`; sorted by `at` descending, at most 300.
 - `timer`: if the local `timer.at` is newer, the local `timer`, `focusMin` and `breakMin` win.
+- `devices`: union by device id, the entry with the newer `seen` wins, `out` sticks (the later time counts), sorted by id.
 - `themes`: union by `id`, newer `at` wins, deleted IDs are dropped.
 
 **When applying** a state, the web app trims `now` to 3 (the extra ones go to the front of `backlog`).

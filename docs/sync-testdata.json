@@ -665,6 +665,125 @@
           }
         ]
       }
+    },
+    {
+      "name": "Devices: per id the newer seen wins, a removed device (out) stays removed, sorted by id",
+      "remote": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "devices": {
+          "b2": {
+            "name": "Windows · Chrome",
+            "kind": "desktop",
+            "app": "web",
+            "seen": 5000
+          },
+          "c3": {
+            "name": "iPhone · App",
+            "kind": "phone",
+            "app": "web",
+            "seen": 3000,
+            "out": 6000
+          }
+        }
+      },
+      "local": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "devices": {
+          "a1": {
+            "name": "Android",
+            "kind": "phone",
+            "app": "android",
+            "seen": 7000
+          },
+          "b2": {
+            "name": "Laptop",
+            "kind": "desktop",
+            "app": "web",
+            "seen": 4000
+          },
+          "c3": {
+            "name": "iPhone · App",
+            "kind": "phone",
+            "app": "web",
+            "seen": 8000
+          }
+        }
+      },
+      "expected": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "devices": {
+          "a1": {
+            "name": "Android",
+            "kind": "phone",
+            "app": "android",
+            "seen": 7000
+          },
+          "b2": {
+            "name": "Windows · Chrome",
+            "kind": "desktop",
+            "app": "web",
+            "seen": 5000
+          },
+          "c3": {
+            "name": "iPhone · App",
+            "kind": "phone",
+            "app": "web",
+            "seen": 8000,
+            "out": 6000
+          }
+        }
+      }
     }
   ]
 }

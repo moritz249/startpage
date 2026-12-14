@@ -889,6 +889,12 @@
   #syncState.bad { color: #e0705c; }
   .syncBtns { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px; }
   .syncBtns .pill { padding: 7px 14px; font-size: 13px; }
+  #devList .line { cursor: default; }
+  #devList .line + .line { border-top: 1px solid var(--line); }
+  #devList .pill { padding: 7px 14px; font-size: 13px; flex: none; }
+  .devName { overflow-wrap: anywhere; }
+  .devHint { text-align: left; padding: 4px 0 14px; }
+  .devRen { padding: 8px 0; }
   .shareMenu .pill { padding: 7px 14px; font-size: 13px; color: var(--fg); text-decoration: none; }
 
   /* ===== Board: the three sections clearly separated, ranking in “Now” ===== */
@@ -1312,6 +1318,10 @@
           </div>
         </div>
       </section>
+      <section class="sec" id="devSec" hidden>
+        <div class="secT" data-t="devSec">Verbundene Geräte</div>
+        <div class="card"><div id="devList"></div><div class="flsub devHint" data-t="devHint"></div></div>
+      </section>
       </div>
       <div class="sPage" data-page="move" hidden>
       <section class="sec">
@@ -1444,6 +1454,10 @@ const I18N = {
     syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
+    devSec: 'Verbundene Geräte', devThis: 'Dieses Gerät', devRemove: 'Entfernen', devRename: 'Umbenennen', devSave: 'OK', devNamePh: 'Name dieses Geräts', devExt: 'Erweiterung',
+    devToday: 'heute aktiv', devAgo: n => n === 1 ? 'gestern aktiv' : `vor ${n} Tagen aktiv`, devNone: 'Noch kein anderes Gerät – QR-Code oben scannen.',
+    devHint: '„Entfernen“ meldet ein Gerät beim nächsten Sync ab, die Aufgaben dort bleiben erhalten. Gerät verloren? „Neuer Code“ sperrt alle anderen aus.',
+    devRemoved: n => `${q(n)} wird abgemeldet`, devOut: 'Dieses Gerät wurde vom Sync abgemeldet. Deine Aufgaben bleiben hier.',
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nDer Timer läuft auf allen Geräten gemeinsam. Theme und Größen bleiben pro Gerät, eigene Themes auf Wunsch (Aussehen → Eigenes Theme).',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
@@ -1530,6 +1544,10 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
+    devSec: 'Connected devices', devThis: 'This device', devRemove: 'Remove', devRename: 'Rename', devSave: 'OK', devNamePh: 'Name of this device', devExt: 'Extension',
+    devToday: 'active today', devAgo: n => n === 1 ? 'active yesterday' : `active ${n} days ago`, devNone: 'No other device yet – scan the QR code above.',
+    devHint: '“Remove” signs a device out at its next sync; its tasks stay there. Lost a device? “New code” locks out all others.',
+    devRemoved: n => `${q(n)} will be signed out`, devOut: 'This device was signed out of sync. Your tasks stay here.',
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nThe timer runs on all devices together. Theme and sizes stay per device, your own themes if you like (Appearance → Your own theme).',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
@@ -3784,12 +3802,53 @@ const syncTimerOf = t => ({ mode: t.mode, running: !!t.running, endsAt: t.endsAt
 // Payload format version. A client never writes over a payload with a higher v (it would lose what it doesn't know).
 const SYNC_V = 1;
 // Fields this web app understands. Everything else (e.g. from a newer app) is kept in sync.extra and sent back unchanged.
-const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'colors', 'spent', 'notes', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel'];
+const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'colors', 'spent', 'notes', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel', 'devices'];
 const syncExtraOf = d => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !SYNC_KNOWN.includes(k)));
 const syncPayload = () => JSON.stringify({ v: SYNC_V, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent, notes: cleanNotes(),
   timer: syncTimerOf(T()), focusMin: state.focusMin, breakMin: state.breakMin,
   ...(state.syncThemes && { themes: state.custom, themesDel: state.customDel }),   // custom themes only if wanted
+  ...(sync && { devices: syncDevices() }),
   ...syncExtraOf(sync?.extra) });
+// Connected devices (payload field `devices`): every device keeps its own entry { name, kind, app, seen } under a random id.
+// Kept in sync.devices, not in state. The own `seen` is refreshed on every upload and otherwise at most every 6 hours,
+// so that a device that only reads doesn't cause a write every 20 seconds. `out` = signed out from another device.
+const DKEY = 'mono-device', DEV_FRESH = 6 * 3600e3, DEV_KEEP = 180 * 864e5, DEV_OUT_KEEP = 30 * 864e5;
+let myDev = (() => { try { return JSON.parse(localStorage.getItem(DKEY)) || {}; } catch { return {}; } })();
+const saveMyDev = () => { try { localStorage.setItem(DKEY, JSON.stringify(myDev)); } catch {} };
+function myDevId() {
+  if (!myDev.id) { myDev.id = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''); saveMyDev(); }
+  return myDev.id;
+}
+const devKind = () => /iPad|Tablet/.test(navigator.userAgent) || (document.documentElement.classList.contains('ios') && !/iPhone|iPod/.test(navigator.userAgent)) ? 'tablet'
+  : /iPhone|iPod|Android.*Mobile|Mobi/.test(navigator.userAgent) ? 'phone' : /Android/.test(navigator.userAgent) ? 'tablet' : 'desktop';
+function devAutoName() {   // e.g. "Windows · Chrome", "iPhone · App"
+  const ua = navigator.userAgent, ios = document.documentElement.classList.contains('ios');
+  const os = /iPhone|iPod/.test(ua) ? 'iPhone' : ios ? 'iPad' : /Android/.test(ua) ? 'Android' : /CrOS/.test(ua) ? 'ChromeOS'
+    : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  const ext = /-extension:$/.test(location.protocol), app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const client = ext ? tr('devExt') : app ? 'App' : /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+    : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
+  return os ? os + ' · ' + client : client;
+}
+function syncDevices(touch) {
+  const d = sync.devices ||= {}, id = myDevId(), name = myDev.name || devAutoName(), now = Date.now(), e = d[id];
+  if (!e || e.name !== name || touch || now - (e.seen || 0) > DEV_FRESH) d[id] = { ...e, name, kind: devKind(), app: 'web', seen: now };
+  for (const [k, v] of Object.entries(d)) if (k !== id && (now - (v?.seen || 0) > DEV_KEEP || (v?.out && now - v.out > DEV_OUT_KEEP))) delete d[k];
+  return d;
+}
+// Devices from two payloads: per id the entry with the newer `seen` wins; `out` sticks (the later time counts). Sorted by id.
+function mergeDevices(a, b) {
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : null, out = {};
+  for (const id of [...new Set([...Object.keys(obj(a) || {}), ...Object.keys(obj(b) || {})])].sort()) {
+    const x = obj(a?.[id]), y = obj(b?.[id]);
+    if (!x && !y) continue;
+    let e = !x ? y : !y ? x : (+y.seen || 0) > (+x.seen || 0) ? y : x;
+    const o = Math.max(+x?.out || 0, +y?.out || 0);
+    if (o && e.out !== o) e = { ...e, out: o };
+    out[id] = e;
+  }
+  return out;
+}
 // Before unknown fields were kept, the server's last payload already sat in sync.last: take them from there once
 if (sync && !sync.extra) { try { sync.extra = syncExtraOf(JSON.parse(sync.last)); } catch { sync.extra = {}; } }
 const newSyncCode = () => [...crypto.getRandomValues(new Uint8Array(26))].map(b => B32[b & 31]).join('');
@@ -3828,14 +3887,15 @@ function mergeSync(remote, local) {
   local.history.forEach(h => { if (!seen.has(h.t + '|' + h.at)) r.history.push(h); });
   r.history.sort((a, b) => b.at - a.at); r.history = r.history.slice(0, 300);
   if ((local.timer?.at || 0) > (r.timer?.at || 0)) { r.timer = local.timer; r.focusMin = local.focusMin; r.breakMin = local.breakMin; }
+  if (local.devices) r.devices = mergeDevices(r.devices, local.devices);
   if (local.themes) { r.themesDel = [...new Set([...(r.themesDel || []), ...(local.themesDel || [])])]; r.themes = mergeThemes(r.themes, local.themes, r.themesDel); }
   return r;
 }
 function applySync(data) {
   applyingRemote = true;
-  if (sync) sync.extra = syncExtraOf(data);   // unknown fields: keep them for the next upload, never in state
+  if (sync) { sync.extra = syncExtraOf(data); sync.devices = data.devices || {}; }   // unknown fields and devices: kept for the next upload, never in state
   const { themes: th, themesDel: thDel } = data;
-  data = Object.fromEntries(Object.entries(data).filter(([k]) => SYNC_KNOWN.includes(k) && !['v', 'themes', 'themesDel'].includes(k)));
+  data = Object.fromEntries(Object.entries(data).filter(([k]) => SYNC_KNOWN.includes(k) && !['v', 'themes', 'themesDel', 'devices'].includes(k)));
   if (state.syncThemes && (th || thDel)) {   // take over the other devices' custom themes
     state.customDel = [...new Set([...state.customDel, ...(thDel || [])])];
     state.custom = mergeThemes(state.custom, th, state.customDel);
@@ -3869,12 +3929,14 @@ async function syncNow() {
       if (remote.rev > sync.rev) {
         const theirs = JSON.parse(await decryptStr(key, remote.data)), mine = syncPayload();
         sync.newer = (+theirs.v || 0) > SYNC_V;   // written by a newer app: read it, but don't write over it
+        if (theirs.devices?.[myDevId()]?.out && !sync.leaving) { devSignedOut(); return; }   // removed on another device
         const next = mine !== sync.last ? mergeSync(theirs, JSON.parse(mine)) : theirs;
         sync.rev = remote.rev; sync.last = JSON.stringify(theirs);
         if (JSON.stringify(next) !== mine) applySync(next);
       }
-      const cur = syncPayload();
+      let cur = syncPayload();
       if (cur === sync.last || sync.newer) break;
+      syncDevices(true); cur = syncPayload();   // uploading anyway: refresh "last active" for free
       const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base: sync.rev, data: await encryptStr(key, cur) }) });
       if (res.status === 409) { remote = await res.json(); continue; }   // another device was faster → merge, try again
       if (!res.ok) throw res;
@@ -3888,7 +3950,7 @@ async function syncNow() {
   }
 }
 function startSync(code) {
-  sync = { code, rev: 0, last: null, at: 0, extra: sync?.extra || {} };   // "New code" takes the unknown fields along
+  sync = { code, rev: 0, last: null, at: 0, extra: sync?.extra || {}, devices: {} };   // "New code" takes the unknown fields along, but no devices
   saveSync(); renderSync(); syncNow();
 }
 function renderSync() {
@@ -3901,6 +3963,57 @@ function renderSync() {
   const min = sync.at ? Math.floor((Date.now() - sync.at) / 60000) : -1;
   $('syncState').textContent = sync.newer ? tr('syncNewer') : syncErr ? tr('syncOffline') : !sync.at ? tr('syncConnecting') : min < 1 ? tr('syncOkNow') : tr('syncOkAgo', min);
   $('syncState').classList.toggle('bad', syncErr || !!sync.newer);
+  renderDevices();
+}
+function devSignedOut() {   // another device removed this one: disconnect, keep the tasks, use a new device id from now on
+  sync = null; myDev = { name: myDev.name }; saveMyDev(); infoToast(tr('devOut'));
+}
+function renderDevices() {
+  const list = $('devList'), id = myDevId();
+  $('devSec').hidden = !sync;
+  if (!sync || list.contains(document.activeElement) && list.querySelector('form')) return;   // don't redraw while renaming
+  const now = Date.now(), day = 864e5, today = new Date().setHours(0, 0, 0, 0);
+  const all = Object.entries(sync.devices || {}).filter(([k, e]) => e && typeof e === 'object' && (!e.out || k === id && sync.leaving));
+  if (!all.some(([k]) => k === id)) all.push([id, { name: myDev.name || devAutoName(), seen: now }]);
+  all.sort(([a, x], [b, y]) => (b === id) - (a === id) || (+y.seen || 0) - (+x.seen || 0));   // own device first, then most recently active
+  list.replaceChildren(...all.map(([k, e]) => {
+    const row = document.createElement('div'), mine = k === id;
+    row.className = 'line';
+    const txt = document.createElement('span'), name = document.createElement('span'), sub = document.createElement('span');
+    name.className = 'devName'; name.textContent = String(e.name || '?');
+    const days = Math.max(0, Math.ceil((today - (+e.seen || 0)) / day));
+    sub.className = 'flsub moveSub'; sub.textContent = mine ? tr('devThis') : days === 0 ? tr('devToday') : tr('devAgo', days);
+    txt.append(name, sub);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'pill'; btn.textContent = tr(mine ? 'devRename' : 'devRemove');
+    btn.setAttribute('aria-label', tr(mine ? 'devRename' : 'devRemove') + ': ' + name.textContent);
+    btn.onclick = mine ? () => renameDevice(row) : () => removeDevice(k);
+    row.append(txt, btn);
+    return row;
+  }), ...(all.length < 2 ? [Object.assign(document.createElement('div'), { className: 'flsub devHint', textContent: tr('devNone') })] : []));
+}
+function renameDevice(row) {
+  const f = document.createElement('form'), inp = document.createElement('input'), ok = document.createElement('button');
+  f.className = 'syncJoin devRen';
+  inp.type = 'text'; inp.maxLength = 40; inp.value = myDev.name || devAutoName(); inp.placeholder = tr('devNamePh'); inp.setAttribute('aria-label', inp.placeholder);
+  ok.type = 'submit'; ok.className = 'pill'; ok.textContent = tr('devSave');
+  f.append(inp, ok); row.replaceWith(f); inp.focus(); inp.select();
+  f.onsubmit = e => {
+    e.preventDefault();
+    const v = inp.value.trim().slice(0, 40);
+    myDev.name = v && v !== devAutoName() ? v : undefined; saveMyDev();
+    f.remove(); renderDevices(); syncSoon();
+  };
+}
+function removeDevice(k) {   // signs the device out at its next sync (it can't be forced: whoever has the code can reconnect)
+  const e = sync?.devices?.[k];
+  if (!e) return;
+  const before = e.out;
+  e.out = Date.now(); renderDevices(); syncSoon();
+  toastWith(tr('devRemoved', e.name || '?'), tr('undo'), () => {
+    if (sync?.devices?.[k]) { if (before) sync.devices[k].out = before; else delete sync.devices[k].out; }
+    hideToast(); renderDevices(); syncSoon();
+  }, 7000);
 }
 if (SYNC_URL) {
   // link from the QR code: take #sync=<code> and remove it from the address bar right away
@@ -3939,7 +4052,11 @@ if (SYNC_URL) {
     startSync(newSyncCode());
     try { const { id } = await syncKeys(old); fetch(SYNC_URL.replace(/\/$/, '') + '/v1/' + id, { method: 'DELETE' }); } catch {}
   };
-  $('syncStop').onclick = () => { sync = null; saveSync(); renderSync(); };
+  $('syncStop').onclick = async () => {   // take this device off the list of the others first (best effort)
+    const e = sync?.devices?.[myDevId()];
+    if (e && navigator.onLine) { e.out = Date.now(); sync.leaving = true; await syncNow(); }
+    sync = null; saveSync(); renderSync();
+  };
   renderSync();
   if (location.hash.startsWith('#sync=')) fromHash(); else syncNow();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });

@@ -14,8 +14,6 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      HAS_KEY: ${{ secrets.PREVIEW_DEBUG_KEYSTORE != '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Alpha number
@@ -39,19 +37,20 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
-      # Optional: the same key for every preview, so a new alpha installs over the last one. Without the secret,
-      # each run signs with a fresh debug key and the preview has to be uninstalled first.
-      - name: Preview signing key
-        env:
-          KEY: ${{ secrets.PREVIEW_DEBUG_KEYSTORE }}
-        if: env.HAS_KEY == 'true' && steps.alpha.outputs.exists != 'true'
-        run: mkdir -p ~/.android && echo "$KEY" | base64 -d > ~/.android/debug.keystore
       - name: Test and build
         if: steps.alpha.outputs.exists != 'true'
         run: |
           n="${{ steps.alpha.outputs.n }}"
           ./gradlew :androidApp:testDebugUnitTest :androidApp:assemblePreview -Palpha="$n"
           cp androidApp/build/outputs/apk/preview/androidApp-preview.apk Mono-Preview.apk
+      # Every alpha must carry the fixed preview key (androidApp/preview.keystore), or it would not install over the last one
+      - name: Check signature
+        if: steps.alpha.outputs.exists != 'true'
+        run: |
+          certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs Mono-Preview.apk)
+          echo "$certs"
+          echo "$certs" | grep -qi "SHA-256 digest: e4557e50823da468f69abf4d245857cc4fbed138c48fdd8ac041ae18784e1504" \
+            || { echo "::error::Mono-Preview.apk is not signed with androidApp/preview.keystore"; exit 1; }
       - name: Pre-release
         if: steps.alpha.outputs.exists != 'true'
         env:
