@@ -589,8 +589,14 @@
     radial-gradient(at 12% 18%, color-mix(in srgb, var(--accent2) 32%, transparent), transparent 42%),
     radial-gradient(at 88% 28%, var(--wpf), transparent 40%),
     radial-gradient(at 55% 96%, color-mix(in srgb, var(--accent2) 22%, transparent), transparent 45%); }
+  /* Waves: two layers, each one seamless tile (start and end of the curve match), so they can drift sideways.
+     Moving: body.wpMove (setting, on by default); never with reduced motion. */
   body[data-wp=wellen]::before, .wpp[data-wp=wellen] { background: var(--wpc);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 560C240 480 480 640 720 560S1200 480 1440 560V900H0Z' fill-opacity='.5'/%3E%3Cpath d='M0 700C300 640 520 780 820 700S1240 640 1440 700V900H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 560C240 480 480 640 720 560S1200 480 1440 560V900H0Z' fill-opacity='.5'/%3E%3Cpath d='M0 700C300 640 520 780 820 700S1240 640 1440 700V900H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 560C360 470 360 470 720 560S1080 650 1440 560V900H0Z' fill-opacity='.5'/%3E%3C/svg%3E") 0 0 / 100% 100% repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 700C360 630 360 630 720 700S1080 770 1440 700V900H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% repeat-x;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 560C360 470 360 470 720 560S1080 650 1440 560V900H0Z' fill-opacity='.5'/%3E%3C/svg%3E") 0 0 / 100% 100% repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 700C360 630 360 630 720 700S1080 770 1440 700V900H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% repeat-x; }
+  body.wpMove[data-wp=wellen]::before { -webkit-mask-size: 100vw 100%; mask-size: 100vw 100%; animation: wpWaves 90s linear infinite; }
+  @keyframes wpWaves { from { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; } to { -webkit-mask-position: 100vw 0, -100vw 0; mask-position: 100vw 0, -100vw 0; } }
+  @media (prefers-reduced-motion: reduce) { body.wpMove[data-wp=wellen]::before { animation: none !important; } }
   body[data-wp=punkte]::before, .wpp[data-wp=punkte] { background: radial-gradient(var(--wpf) 1.2px, transparent 1.7px) 0 0 / 22px 22px; }
   body[data-wp=ringe]::before, .wpp[data-wp=ringe] { background: repeating-radial-gradient(circle at 88% 12%, transparent 0 21px, var(--wpc) 21px 22.5px); }
   body[data-wp=halbton]::before, .wpp[data-wp=halbton] { background: radial-gradient(var(--wpc) 2.4px, transparent 2.9px) 0 0 / 12px 12px;
@@ -1261,7 +1267,7 @@
         <div class="lookFor" id="lookFor"></div>
         <section class="sec"><div class="secT" data-t="modeLbl">Hell oder dunkel</div><div class="card"><div class="field"><div class="seg" id="modes"></div></div><div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div></div></section>
         <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
-        <section class="sec"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div></div></section>
+        <section class="sec"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow" hidden><span data-t="wpMoveLbl">Wellen langsam bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
         <section class="sec"><div class="secT" data-t="font">Schriftart</div><div class="card"><div class="field"><div class="seg" id="fonts"></div></div></div></section>
         <section class="sec"><div class="secT"><span data-t="ownSec">Eigenes Theme</span><button type="button" class="info" data-t-aria="ownInfoAria" data-t-tip="ownTip">i</button></div><div class="card">
           <div class="line"><span data-t="ownLbl">Diese Anpassung behalten</span><button type="button" class="pill" id="ownSave">Speichern</button></div>
@@ -1434,7 +1440,7 @@ const I18N = {
     ownSyncLbl: 'Eigene Themes per Sync teilen', ownSyncAria: 'Info zum Teilen eigener Themes', ownSyncTip: 'Ist Sync eingeschaltet, erscheinen deine eigenen Themes auch auf deinen anderen Geräten (dort ebenfalls einschalten). Ohne Sync bleiben sie auf diesem Gerät.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
-    btnSize: 'Knöpfe', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Wellen langsam bewegen', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', m ? 'Ist gerade nichts dran, wird sie sofort dein Fokus.' : 'Oder einfach lostippen. Ist nichts dran, wird sie dein Fokus.') +
@@ -1524,7 +1530,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     ownSyncLbl: 'Share your themes via Sync', ownSyncAria: 'About sharing your themes', ownSyncTip: 'With Sync turned on, your own themes also appear on your other devices (turn this on there too). Without Sync they stay on this device.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
-    btnSize: 'Buttons', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the waves slowly', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', timerSize: 'Timer', manual: 'How it works', open: 'Open',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', m ? 'If nothing is on, it becomes your focus right away.' : 'Or just start typing. If nothing is on, it becomes your focus.') +
@@ -1814,6 +1820,10 @@ const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'ringe', 'halbton'
 function renderWallpapers() {
   const cur = lookOf().wallpaper, wp = WALLPAPERS.includes(cur) ? cur : null, box = $('wps');
   if (wp) document.body.dataset.wp = wp; else delete document.body.dataset.wp;
+  // Moving waves: one switch for all themes, on unless switched off
+  document.body.classList.toggle('wpMove', state.wpMove !== false);
+  $('wpMoveOn').checked = state.wpMove !== false;
+  $('wpMoveRow').hidden = wp !== 'wellen';
   box.innerHTML = '';
   [null, ...WALLPAPERS].forEach(key => {
     const b = document.createElement('button'); b.type = 'button';
@@ -2567,6 +2577,7 @@ function applyLayout() {
 $('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout(); fitTask(); };
 $('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i in the label: don't flip the switch
 $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
+$('wpMoveOn').onchange = e => { state.wpMove = e.target.checked; save(); renderWallpapers(); };
 /* ---------- Calm view: only task and progress ----------
    By hand: the button at the top right (or the F key) turns it on, a tap next to the task turns it off – even without a running timer.
    Automatically: when focus is running and there is no input for ZEN_MS; then any movement brings everything back. */

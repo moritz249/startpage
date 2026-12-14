@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mono – eine Aufgabe nach der anderen</title>
 <meta name="description" content="Minimale Aufgaben-App mit Fokus-Timer und Board. Kostenlos, ohne Konto, funktioniert offline. Im Browser, als Android- und Windows-App und als Chrome-Erweiterung.">
-<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef1f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f2a30" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <meta property="og:type" content="website">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  /* Paper: editorial like a well-set magazine, based on the app's “Papier” theme.
+  /* Editorial like a well-set magazine; colours from the app's “Standard” theme (light: “Standard hell”, dark: “Standard”, docs/design-tokens.json).
      Fine grain, headings in Instrument Serif (second part muted italic), body text in Space Grotesk,
      small labels in Space Mono, hairlines. Windows and cards use the theme's set:
      1.5px border, 4px corners, hard shadow 6px 6px 0; buttons with 6px corners. Follows the device's light/dark setting. */
@@ -27,9 +27,9 @@
   @font-face { font-family: "Space Mono"; src: url(../fonts/space-mono.woff2) format("woff2"); font-display: swap; }
   @font-face { font-family: "Space Mono"; src: url(../fonts/space-mono-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 
-  :root { --bg: #f4f1ea; --fg: #1b1a17; --muted: #6b675f; --line: rgba(27,26,23,.18); --card: #fffdf8; --edge: #1b1a17; --shadow: #1b1a17; --hi: #c8d6c0; --hi-fg: #1b1a17; --grain: .07; }
+  :root { --bg: #eef1f2; --fg: #1f2a30; --muted: #1f2a30a6; --line: #1f2a3029; --card: #ffffff; --edge: #1f2a30; --shadow: #1f2a30; --hi: #c9d6fb; --hi-fg: #1f2a30; --acc: #2457e6; --acc-fg: #ffffff; --grain: .07; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #12110f; --fg: #f4f1ea; --muted: #a29e95; --line: rgba(244,241,234,.16); --card: #1c1b18; --edge: #4a4740; --shadow: #000; --hi: #3c4a37; --hi-fg: #e4ecdf; }
+    :root { --bg: #1f2a30; --fg: #f3f1ea; --muted: #f3f1ea99; --line: #f3f1ea29; --card: #26333a; --edge: #f3f1ea55; --shadow: #0e1418; --hi: #6d93ff; --hi-fg: #0e1014; --acc: #6d93ff; --acc-fg: #0e1014; }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -47,15 +47,20 @@
 
   nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
   nav b { font: 400 28px/1 "Instrument Serif", serif; }
-  nav a { font: 13px "Space Mono", monospace; text-decoration: none; }
-  nav a:hover { text-decoration: underline; }
+  nav a { font: 13px "Space Mono", monospace; text-decoration: none; padding: 8px 14px; border: 1.5px solid var(--edge); border-radius: 6px; background: var(--card); }
+  nav a:hover { background: var(--acc); color: var(--acc-fg); }
 
   .hero { padding: 13vh 0 9vh; }
   h1 { font: 400 clamp(60px, 11vw, 132px)/.92 "Instrument Serif", serif; letter-spacing: -.02em; margin: 22px 0 36px; text-wrap: balance; }
   .hero p { max-width: 440px; font-size: 19px; margin: 0 0 36px; text-wrap: pretty; }
-  .act { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; }
-  .btn { display: inline-block; padding: 13px 22px; background: var(--fg); color: var(--bg); text-decoration: none; font-weight: 600; border-radius: 6px; transition: transform .12s, box-shadow .12s; }
-  .btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--hi), 4px 4px 0 1.5px var(--fg); }
+  .act { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 28px; }
+  /* Main call to action: accent colour, hard shadow, arrow */
+  .btn { display: inline-flex; align-items: center; gap: 12px; padding: 18px 32px; font-size: 19px; background: var(--acc); color: var(--acc-fg); text-decoration: none; font-weight: 600;
+    border: 1.5px solid var(--edge); border-radius: 8px; box-shadow: 5px 5px 0 var(--shadow); transition: transform .12s, box-shadow .12s; }
+  .btn::after { content: "→"; font-family: "Space Mono", monospace; transition: transform .12s; }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--shadow); }
+  .btn:hover::after { transform: translateX(4px); }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--shadow); }
   .link { font: 13px "Space Mono", monospace; }
 
   .win { border: 1.5px solid var(--edge); border-radius: 4px; overflow: hidden; box-shadow: 6px 6px 0 var(--shadow); background: var(--card); margin: 0 6px 12vh 0; }
@@ -173,7 +178,7 @@
     dd { border-top: 0; padding-top: 0; }
     dt { padding-bottom: 2px; }
   }
-  @media (prefers-reduced-motion: reduce) { .btn, .card { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .btn, .btn::after, .card { transition: none; } }
 </style>
 </head>
 <body>
