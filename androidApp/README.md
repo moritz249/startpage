@@ -44,8 +44,12 @@ Needs JDK 17+ and the Android SDK (platform 37.2, build-tools 37). Point Gradle 
   the site block does.
 - **Preview for testers:** raise `alpha` in [`preview.properties`](preview.properties) and push; [`android-preview.yml`](../.github/workflows/android-preview.yml)
   runs the tests, builds the preview APK as version 2.0-alphaN and publishes it as the GitHub pre-release `android-preview-N` with `Mono-Preview.apk`
-  (notes: [PREVIEW.md](PREVIEW.md)). Then update the link and number on the info page's “Android, neu” card. With the repository
-  secret `PREVIEW_DEBUG_KEYSTORE` (a debug keystore, base64) every alpha is signed with the same key and installs over the last one.
+  (notes: [PREVIEW.md](PREVIEW.md)). Then update the link and number on the info page's “Android, neu” card.
+- **Preview signing:** every preview is signed with [`preview.keystore`](preview.keystore) (alias `preview`, password `android`),
+  committed on purpose, and gets `versionCode` 100 + N. So alpha N+1 installs over alpha N, built in CI or locally, and the
+  workflow fails if the APK carries another key. Alphas 1–4 were signed with a new random key on each run: the first time,
+  uninstall an old Mono Preview before installing alpha 5 or later (Android refuses an update with a different key). The key only
+  covers the preview package; the real app keeps the local debug key above.
 - **R8** shrinks release and preview to about 3 MB (debug: ~39 MB, installs slowly and runs noticeably slower). Rules beyond the
   libraries' own: [`proguard-rules.pro`](proguard-rules.pro), mainly the `@JavascriptInterface` in `WebImport`. After a library
   update, check `build/outputs/mapping/preview/mapping.txt`: `result(…)` must keep its name, and the `META-INF/services` entries of
