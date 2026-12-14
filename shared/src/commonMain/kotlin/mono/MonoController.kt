@@ -15,6 +15,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import mono.board.Board
 import mono.board.BoardResult
+import mono.board.TakenTasks
 import mono.model.Column
 import mono.model.MonoState
 import mono.model.TaskColor
@@ -56,6 +57,8 @@ sealed interface Action {
     data object SkipPhase : Action
     data object ResetTimer : Action
     data class SetDuration(val kind: TimerMode, val minutes: Int) : Action
+    /** Replaces the open tasks with those from a “continue on another device” link ([mono.board.TaskLink]), undoable. */
+    data class Take(val tasks: TakenTasks) : Action
 }
 
 sealed interface ActionResult {
@@ -150,15 +153,18 @@ class MonoController(
                 Action.SkipPhase -> FocusTimer.skip(s, now)
                 Action.ResetTimer -> FocusTimer.reset(s, now)
                 is Action.SetDuration -> FocusTimer.setDuration(s, action.kind, action.minutes, now)
+                is Action.Take -> action.tasks.let { t ->
+                    s.copy(now = t.now, backlog = t.backlog, later = t.later, doneText = t.doneText, colors = t.colors, notes = t.notes)
+                }
             }
         }
-        if (action is Action.Complete || action is Action.Remove || action is Action.Restore || action == Action.ClearNext) {
+        if (action is Action.Complete || action is Action.Remove || action is Action.Restore || action == Action.ClearNext || action is Action.Take) {
             if (_state.value != before) undoSnapshot = before
         }
         return result
     }
 
-    /** Takes back the last completion, deletion or restore (the timer stays as it is). */
+    /** Takes back the last completion, deletion, restore or taken link (the timer stays as it is). */
     fun undo(): Boolean {
         val snap = undoSnapshot ?: return false
         undoSnapshot = null
