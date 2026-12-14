@@ -15,6 +15,8 @@ import mono.sync.SyncKeys
 import mono.sync.SyncSession
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SyncEngineTest {
     private val code = "0123456789abcdefghjkmnpqrs"
@@ -114,12 +116,46 @@ class SyncEngineTest {
     }
 
     @Test
+    fun theUploadCarriesTheFormatVersion() = runTest {
+        val server = FakeSyncServer()
+        val a = Device(MonoState(now = listOf("A")), SyncSession(code))
+        a.session = SyncEngine(server, Clock { 0 }).sync(a.session, a)
+        val text = SyncCrypto.decrypt(keys.key, server.blobs.getValue(keys.id).data!!)
+        assertTrue(text.startsWith("{\"v\":1,"), text)
+    }
+
+    @Test
+    fun aPayloadFromANewerAppIsReadButNotOverwritten() = runTest {
+        val server = FakeSyncServer()
+        val engine = SyncEngine(server, Clock { 0 })
+        val newer = PayloadCodec.encode(MonoState(backlog = listOf("From the future"))).replace("{\"v\":1,", "{\"v\":2,")
+        server.blobs[keys.id] = RemoteBlob(1, SyncCrypto.encrypt(keys.key, newer))
+        val a = Device(MonoState(backlog = listOf("Mine")), SyncSession(code))
+        server.requests = 0
+        a.session = engine.sync(a.session, a)
+        assertTrue(a.session.newer)
+        assertEquals(listOf("From the future", "Mine"), a.state.backlog)   // read and merged locally
+        assertEquals(1, server.requests)   // only the GET, no PUT
+        a.add("More")
+        a.session = engine.sync(a.session, a)
+        assertTrue(a.session.newer)   // still only reading
+        assertEquals(newer, SyncCrypto.decrypt(keys.key, server.blobs.getValue(keys.id).data!!))
+
+        // once the other device writes v 1 again (both updated), uploading resumes
+        server.blobs[keys.id] = RemoteBlob(2, SyncCrypto.encrypt(keys.key, PayloadCodec.encode(MonoState(backlog = listOf("From the future")))))
+        a.session = engine.sync(a.session, a)
+        assertFalse(a.session.newer)
+        assertEquals(3, a.session.rev)
+        assertEquals(a.state, serverState(server))
+    }
+
+    @Test
     fun aRacingDeviceDuringPutIsHandled() = runTest {
         val server = FakeSyncServer()
         val engine = SyncEngine(server, Clock { 0 })
         val a = Device(MonoState(backlog = listOf("A")), SyncSession(code))
         a.session = engine.sync(a.session, a)
-        a.add("Mine", Column.BACKLOG)
+        a.add("Mine", Column.NEXT)
         server.beforePut = {   // someone else writes rev 2 just before A's PUT
             val other = MonoState(backlog = listOf("A", "Theirs"))
             server.blobs[keys.id] = RemoteBlob(2, SyncCrypto.encrypt(keys.key, PayloadCodec.encode(other)))

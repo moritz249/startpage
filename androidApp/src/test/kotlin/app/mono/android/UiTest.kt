@@ -63,7 +63,7 @@ class UiTest {
         model.add("Write the project proposal")
         model.add("Answer Lena's email")
         model.add("Book train tickets")
-        model.dispatch(Action.Add("Learn Italian", Column.LATER))
+        model.dispatch(Action.Add("Learn Italian", Column.SOMEDAY))
         model.dispatch(Action.SetColor("Book train tickets", TaskColor.BLUE))
         model.dispatch(Action.SetNote("Write the project proposal", "Budget section first"))
     }

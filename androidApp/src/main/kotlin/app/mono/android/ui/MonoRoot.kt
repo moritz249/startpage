@@ -330,8 +330,8 @@ fun AddSheet(model: MonoModel, target: AddTarget, onDismiss: () -> Unit) {
 
 fun colRes(c: BoardColumn) = when (c) {
     BoardColumn.NOW -> R.string.now
-    BoardColumn.BACKLOG -> R.string.backlog
-    BoardColumn.LATER -> R.string.later
+    BoardColumn.NEXT -> R.string.backlog
+    BoardColumn.SOMEDAY -> R.string.later
 }
 
 /** The device lock: only the task, progress and minutes, black and dimmed; “+ New task” still works. */

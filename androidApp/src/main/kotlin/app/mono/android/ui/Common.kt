@@ -70,8 +70,8 @@ fun whenText(at: Long, now: Long): String {
 fun columnName(c: BoardColumn): String = stringResource(
     when (c) {
         BoardColumn.NOW -> R.string.now
-        BoardColumn.BACKLOG -> R.string.backlog
-        BoardColumn.LATER -> R.string.later
+        BoardColumn.NEXT -> R.string.backlog
+        BoardColumn.SOMEDAY -> R.string.later
     },
 )
 

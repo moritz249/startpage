@@ -3,6 +3,7 @@ package mono
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -80,9 +81,16 @@ class SyncTestDataTest {
         assertFailsWith<SyncDecryptException> { SyncCrypto.decrypt(other, b.str("data")) }
     }
 
+    /** The web app's `syncPayload()` puts `v` first; the hand-written test payloads and `mergeSync` results have none. */
+    private fun withV(o: JsonObject): JsonObject =
+        if ("v" in o) o else JsonObject(mapOf("v" to JsonPrimitive(PayloadCodec.FORMAT)) + o)
+
     @Test
     fun payloadIsWrittenExactlyLikeTheWebApp() {
-        for (b in list("blocks")) assertEquals(b.str("plaintext"), PayloadCodec.encode(PayloadCodec.decode(b.str("plaintext"))))
+        for (b in list("blocks")) {
+            val expected = withV(Json.parseToJsonElement(b.str("plaintext")).jsonObject).toString()
+            assertEquals(expected, PayloadCodec.encode(PayloadCodec.decode(b.str("plaintext"))))
+        }
     }
 
     @Test
@@ -91,9 +99,10 @@ class SyncTestDataTest {
             val remote = PayloadCodec.fromJson(m.getValue("remote").jsonObject)
             val local = PayloadCodec.fromJson(m.getValue("local").jsonObject)
             val got = PayloadCodec.toJson(Merger.merge(remote, local))
-            assertEquals(m.getValue("expected"), got, m.str("name"))
+            val expected = withV(m.getValue("expected").jsonObject)
+            assertEquals(expected, got, m.str("name"))
             // same text, field for field, as JSON.stringify in the web app
-            assertEquals(m.getValue("expected").toString(), got.toString(), m.str("name"))
+            assertEquals(expected.toString(), got.toString(), m.str("name"))
         }
     }
 

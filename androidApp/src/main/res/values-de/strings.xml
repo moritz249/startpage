@@ -110,6 +110,7 @@
     <string name="sync_connecting">Verbinde …</string>
     <string name="sync_ok_now">Gerade synchronisiert</string>
     <string name="sync_ok_ago">Vor %1$d min synchronisiert</string>
+    <string name="sync_newer">Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.</string>
     <string name="sync_offline">Offline – synchronisiert, sobald online</string>
     <string name="sync_off_state">Aus</string>
     <string name="about">Info</string>

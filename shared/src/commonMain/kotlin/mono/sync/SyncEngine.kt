@@ -6,8 +6,10 @@ import mono.model.MonoState
 /**
  * What a device remembers about sync: the code, the last known server revision [rev], the payload of that revision
  * [last] (JSON text, null before the first sync) and the time of the last successful sync [at].
+ * [newer]: the server's payload was written by a newer app (higher `v`, see [PayloadCodec.FORMAT]). Then this device
+ * still reads and merges it but uploads nothing, so it can't overwrite fields it doesn't know (`sync.newer` in the web app).
  */
-data class SyncSession(val code: String, val rev: Int = 0, val last: String? = null, val at: Long = 0)
+data class SyncSession(val code: String, val rev: Int = 0, val last: String? = null, val at: Long = 0, val newer: Boolean = false)
 
 /** Access to the local state during a sync. */
 interface LocalState {
@@ -25,6 +27,8 @@ interface LocalState {
  * nothing changed here); then upload if the local state differs from the server's. On a conflict, start over with the
  * state the server sent along, at most [MAX_ATTEMPTS] times.
  *
+ * A payload from a newer app (higher `v`) is read and merged, but nothing is uploaded over it ([SyncSession.newer]).
+ *
  * Unlike the web app, a server revision *below* the known one (the blob expired or was deleted) is treated like a new
  * one, so the device uploads again instead of getting stuck on conflicts.
  *
@@ -41,19 +45,20 @@ class SyncEngine(private val api: SyncApi, private val clock: Clock) {
             if (remote.rev != s.rev) {
                 val data = remote.data
                 if (data == null) {
-                    s = s.copy(rev = remote.rev, last = null)
+                    s = s.copy(rev = remote.rev, last = null, newer = false)
                 } else {
-                    val theirs = PayloadCodec.decode(SyncCrypto.decrypt(keys.key, data))
+                    val text = SyncCrypto.decrypt(keys.key, data)
+                    val theirs = PayloadCodec.decode(text)
                     val last = s.last
                     local.update { mine ->
                         val next = if (PayloadCodec.samePayload(mine, last)) theirs else Merger.merge(theirs, mine)
                         if (PayloadCodec.toJson(next) == PayloadCodec.toJson(mine)) mine else next
                     }
-                    s = s.copy(rev = remote.rev, last = PayloadCodec.encode(theirs))
+                    s = s.copy(rev = remote.rev, last = PayloadCodec.encode(theirs), newer = PayloadCodec.formatOf(text) > PayloadCodec.FORMAT)
                 }
             }
             val cur = local.read()
-            if (PayloadCodec.samePayload(cur, s.last)) return s.copy(at = clock.now())
+            if (s.newer || PayloadCodec.samePayload(cur, s.last)) return s.copy(at = clock.now())
             val text = PayloadCodec.encode(cur)
             when (val res = api.put(keys.id, s.rev, SyncCrypto.encrypt(keys.key, text))) {
                 is PutResult.Stored -> return s.copy(rev = res.rev, last = text, at = clock.now())

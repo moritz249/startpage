@@ -36,7 +36,7 @@ class MonoModelTest {
         assertTrue(model.state.value.timer.running)
         model.add("Taxes")
         assertEquals(listOf("Taxes"), model.state.value.backlog)
-        assertEquals(ActionResult.Duplicate(Column.BACKLOG), model.add("Taxes"))
+        assertEquals(ActionResult.Duplicate(Column.NEXT), model.add("Taxes"))
     }
 
     @Test
@@ -60,8 +60,8 @@ class MonoModelTest {
     @Test
     fun nextTaskPullsFromNext() {
         settings.update { it.copy(timerOn = false) }
-        model.add("X", Column.LATER)
-        model.add("Y", Column.BACKLOG)
+        model.add("X", Column.SOMEDAY)
+        model.add("Y", Column.NEXT)
         model.nextTask()
         assertEquals(listOf("Y"), model.state.value.now)
         model.completeFocus(); model.endPause()

@@ -190,7 +190,7 @@ fun syncLine(s: SyncStatus, now: Long): String = when (s) {
     SyncStatus.Off -> stringResource(R.string.sync_off_state)
     is SyncStatus.Connecting -> stringResource(R.string.sync_connecting)
     is SyncStatus.Failed -> stringResource(R.string.sync_offline)
-    is SyncStatus.Synced -> {
+    is SyncStatus.Synced -> if (s.newer) stringResource(R.string.sync_newer) else {
         val min = ((now - s.at) / 60_000).toInt()
         if (min < 1) stringResource(R.string.sync_ok_now) else stringResource(R.string.sync_ok_ago, min)
     }

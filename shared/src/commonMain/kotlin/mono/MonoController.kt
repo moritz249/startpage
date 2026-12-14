@@ -67,7 +67,8 @@ sealed interface ActionResult {
 sealed interface SyncStatus {
     data object Off : SyncStatus
     data class Connecting(val code: String) : SyncStatus
-    data class Synced(val code: String, val at: Long) : SyncStatus
+    /** [newer]: another device runs a newer app; this one only reads until it is updated. */
+    data class Synced(val code: String, val at: Long, val newer: Boolean = false) : SyncStatus
 
     /** The last attempt failed (offline, server error); [lastAt] is the last success, 0 if none. */
     data class Failed(val code: String, val lastAt: Long, val reason: String?) : SyncStatus
@@ -221,7 +222,7 @@ class MonoController(
             if (session?.code != s.code) return false   // turned off or switched meanwhile
             session = next
             persist()
-            _syncStatus.value = SyncStatus.Synced(next.code, next.at)
+            _syncStatus.value = SyncStatus.Synced(next.code, next.at, next.newer)
             true
         } catch (e: CancellationException) {
             throw e
@@ -284,6 +285,6 @@ class MonoController(
     private fun statusFor(s: SyncSession?): SyncStatus = when {
         s == null -> SyncStatus.Off
         s.at == 0L -> SyncStatus.Connecting(s.code)
-        else -> SyncStatus.Synced(s.code, s.at)
+        else -> SyncStatus.Synced(s.code, s.at, s.newer)
     }
 }

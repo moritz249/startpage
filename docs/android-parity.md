@@ -23,9 +23,9 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 
 | # | Web app | Android today | Step |
 |---|---|---|---|
-| 1 | Writes its own sync format version `v: 1`; uploads nothing over a payload with a higher `v` | Core passes `v` through but doesn't write it and uploads anyway | 1 |
+| 1 | Writes its own sync format version `v: 1`; uploads nothing over a payload with a higher `v` | ✓ done (core: `PayloadCodec.FORMAT`, `SyncSession.newer`) | 1 |
 | 2 | Device list in sync (PR #15: name, last seen, rename, remove) | Passes the list through, doesn't add itself | 1, after PR #15 |
-| 3 | Column names Now / Next / Someday | Core calls them `BACKLOG` / `LATER` (JSON keys stay `backlog` / `later`) | 1 |
+| 3 | Column names Now / Next / Someday | ✓ done: `Column.NEXT` / `Column.SOMEDAY` (JSON keys stay `backlog` / `later`) | 1 |
 | 4 | Language switch German / English in the settings | Follows the phone | 2 |
 | 5 | Continue on another device: tasks as a link `#take=…` and QR code, no server | Neither sends nor opens such a link | 2 |
 | 6 | Reset everything (tap twice, undo afterwards) | Missing | 2 |

@@ -92,7 +92,7 @@ class MonoControllerTest {
         assertEquals(1, server.blobs[id]?.rev)
 
         c.dispatch(Action.Add("A"))
-        c.dispatch(Action.Add("B", Column.LATER))
+        c.dispatch(Action.Add("B", Column.SOMEDAY))
         advanceTimeBy(1_000)
         assertEquals(1, server.blobs[id]?.rev)
         advanceTimeBy(600)

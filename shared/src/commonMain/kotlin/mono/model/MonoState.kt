@@ -4,7 +4,7 @@ import kotlinx.serialization.json.JsonObject
 
 /** The three board sections. [key] is the field name in the sync payload. */
 enum class Column(val key: String) {
-    NOW("now"), BACKLOG("backlog"), LATER("later");
+    NOW("now"), NEXT("backlog"), SOMEDAY("later");
 
     companion object {
         fun fromKey(key: String): Column? = entries.firstOrNull { it.key == key }
@@ -77,14 +77,14 @@ data class MonoState(
 
     fun column(c: Column): List<String> = when (c) {
         Column.NOW -> now
-        Column.BACKLOG -> backlog
-        Column.LATER -> later
+        Column.NEXT -> backlog
+        Column.SOMEDAY -> later
     }
 
     fun withColumn(c: Column, list: List<String>): MonoState = when (c) {
         Column.NOW -> copy(now = list)
-        Column.BACKLOG -> copy(backlog = list)
-        Column.LATER -> copy(later = list)
+        Column.NEXT -> copy(backlog = list)
+        Column.SOMEDAY -> copy(later = list)
     }
 
     /** The section an open task is in, or null. */

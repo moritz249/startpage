@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity(), AppHost {
         when (i.action) {
             Intent.ACTION_SEND -> {
                 val text = i.getStringExtra(Intent.EXTRA_TEXT)?.lines()?.firstOrNull { it.isNotBlank() } ?: return
-                if (app.controller.dispatch(mono.Action.Add(text, mono.model.Column.BACKLOG)) == ActionResult.Ok) {
+                if (app.controller.dispatch(mono.Action.Add(text, mono.model.Column.NEXT)) == ActionResult.Ok) {
                     _messages.tryEmit(getString(R.string.shared_added, mono.board.Board.cleanText(text)))
                 }
                 setIntent(Intent())
