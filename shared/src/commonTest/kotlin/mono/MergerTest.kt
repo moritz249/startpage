@@ -28,10 +28,11 @@ class MergerTest {
 
     @Test
     fun unknownFieldsSurviveAReadWriteRound() {
-        val json = """{"now":[],"backlog":[],"later":[],"doneText":null,"history":[],"colors":{},"spent":{},"notes":{},""" +
+        // v is known: written as this client's format first, whatever was read (a newer v is handled by SyncEngine)
+        val json = """{"v":2,"now":[],"backlog":[],"later":[],"doneText":null,"history":[],"colors":{},"spent":{},"notes":{},""" +
             """"timer":{"mode":"focus","running":false,"endsAt":0,"left":null,"task":null,"at":0},"focusMin":25,"breakMin":5,""" +
-            """"themes":[{"id":"t1"}],"v":2}"""
-        assertEquals(json, PayloadCodec.encode(PayloadCodec.decode(json)))
+            """"themes":[{"id":"t1"}]}"""
+        assertEquals(json.replace("{\"v\":2,", "{\"v\":1,"), PayloadCodec.encode(PayloadCodec.decode(json)))
     }
 
     @Test

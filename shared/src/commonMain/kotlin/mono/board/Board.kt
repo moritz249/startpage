@@ -37,14 +37,14 @@ object Board {
 
     /**
      * Adds a task. [column] null: as in the web app, it becomes the focus if Now is empty, otherwise it goes to Next.
-     * [Column.NOW]: it becomes the focus (front of Now); [Column.BACKLOG], [Column.LATER]: appended.
+     * [Column.NOW]: it becomes the focus (front of Now); [Column.NEXT], [Column.SOMEDAY]: appended.
      * A text that is already open is refused; one from the Done list leaves the Done list.
      */
     fun add(s: MonoState, text: String, column: Column? = null): BoardResult {
         val t = cleanText(text)
         if (t.isEmpty()) return BoardResult.Invalid
         s.columnOf(t)?.let { return BoardResult.Duplicate(it) }
-        val target = column ?: if (s.now.isEmpty()) Column.NOW else Column.BACKLOG
+        val target = column ?: if (s.now.isEmpty()) Column.NOW else Column.NEXT
         var n = s.copy(history = s.history.filter { it.t != t })
         n = if (target == Column.NOW) n.copy(now = listOf(t) + n.now, doneText = null)
         else n.withColumn(target, n.column(target) + t)

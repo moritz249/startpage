@@ -54,7 +54,7 @@ class BoardDragTest {
         model.add("Write the proposal")
         model.add("Answer Lena")
         model.add("Book tickets")
-        model.dispatch(Action.Add("Learn Italian", Column.LATER))
+        model.dispatch(Action.Add("Learn Italian", Column.SOMEDAY))
         model.dispatch(Action.SetColor("Book tickets", TaskColor.BLUE))
         compose.setContent { MonoRoot(model, host, Screen.BOARD) }
     }
@@ -141,7 +141,7 @@ class BoardDragTest {
     @Test
     fun holdingATaskAtTheBottomEdgeScrollsTheListAlong() {
         model.add("Focus task")
-        repeat(25) { model.dispatch(Action.Add("Someday $it", Column.LATER)) }
+        repeat(25) { model.dispatch(Action.Add("Someday $it", Column.SOMEDAY)) }
         compose.setContent { MonoRoot(model, host, Screen.BOARD) }
         compose.waitForIdle()
         val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
@@ -155,7 +155,7 @@ class BoardDragTest {
         compose.onRoot().performTouchInput { up() }
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
-        assertEquals(Column.LATER, model.state.value.columnOf("Focus task"))
+        assertEquals(Column.SOMEDAY, model.state.value.columnOf("Focus task"))
         assertEquals("Someday 24", model.state.value.later[model.state.value.later.indexOf("Focus task") - 1])
     }
 

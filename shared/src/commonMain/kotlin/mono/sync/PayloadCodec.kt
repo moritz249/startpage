@@ -26,14 +26,17 @@ class PayloadException(message: String, cause: Throwable? = null) : Exception(me
 
 /**
  * The sync payload (docs/sync-format.md, section 5) ↔ [MonoState].
- * Writes the fields in the web app's order (so the JSON matches `syncPayload()`), drops blank notes and `ms: 0`, and
- * writes unknown fields from [MonoState.extras] back unchanged. Reading is lenient: missing or malformed fields get
+ * Writes the format version [FORMAT] as `v` and the fields in the web app's order (so the JSON matches `syncPayload()`),
+ * drops blank notes and `ms: 0`, and writes unknown fields from [MonoState.extras] back unchanged. Reading is lenient: missing or malformed fields get
  * their defaults, as the web app would treat them.
  */
 object PayloadCodec {
+    /** Payload format version this client writes (`SYNC_V` in the web app). A payload with a higher `v` is only read. */
+    const val FORMAT = 1
+
     /** Fields this client understands; everything else goes to [MonoState.extras]. */
     val KNOWN = setOf(
-        "now", "backlog", "later", "doneText", "history", "colors", "spent", "notes", "timer", "focusMin", "breakMin",
+        "v", "now", "backlog", "later", "doneText", "history", "colors", "spent", "notes", "timer", "focusMin", "breakMin",
     )
 
     /** Payload as JSON text. */
@@ -41,6 +44,7 @@ object PayloadCodec {
 
     /** Payload as JSON tree; [local] adds `timer.runFrom`, which only exists on this device (for local storage). */
     fun toJson(s: MonoState, local: Boolean = false): JsonObject = buildJsonObject {
+        put("v", FORMAT)
         putJsonArray("now") { s.now.forEach { add(JsonPrimitive(it)) } }
         putJsonArray("backlog") { s.backlog.forEach { add(JsonPrimitive(it)) } }
         putJsonArray("later") { s.later.forEach { add(JsonPrimitive(it)) } }
@@ -110,6 +114,12 @@ object PayloadCodec {
             breakMin = o["breakMin"].long()?.toInt() ?: 5,
             extras = JsonObject(o.filterKeys { it !in KNOWN }),
         )
+    }
+
+    /** Format version of a payload as JSON text: its `v`, 0 if missing (web app before 13 Dec 2026) or unreadable. */
+    fun formatOf(json: String): Int {
+        val o = runCatching { Json.parseToJsonElement(json) }.getOrNull() as? JsonObject ?: return 0
+        return o["v"].long()?.toInt() ?: 0
     }
 
     /** Same payload (ignores field order and anything that isn't synced). [last] is a payload as JSON text. */

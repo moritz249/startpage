@@ -34,6 +34,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,14 +62,17 @@ import app.mono.android.R
 import app.mono.android.SITES
 import app.mono.android.SITE_MAX
 import app.mono.android.ThemeChoice
+import app.mono.android.Updates
 import mono.Action
 import mono.SyncStatus
 import mono.model.TimerMode
 import mono.timer.FocusTimer
+import mono.board.TaskLink
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> Unit, onHelp: () -> Unit = {}) {
+fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> Unit, onHelp: () -> Unit = {}, onMove: () -> Unit = {}) {
     val c = LocalMono.current
     val ctx = LocalContext.current
     val notify = LocalNotify.current
@@ -121,6 +125,8 @@ fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> 
                 Icon(MonoIcons.Chevron, null, tint = c.muted)
             }
             HorizontalDivider(color = c.line)
+            NavRow(stringResource(R.string.move_sec), stringResource(R.string.move_sub), onMove)
+            HorizontalDivider(color = c.line)
 
             // Timer
             SectionTitle(stringResource(R.string.timer))
@@ -141,6 +147,10 @@ fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> 
                 Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.awake), fontSize = 16.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
                     Switch(colors = monoSwitchColors(), checked = prefs.awake, onCheckedChange = { on -> model.settings.update { it.copy(awake = on) } })
+                }
+                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.notify), fontSize = 16.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                    Switch(colors = monoSwitchColors(), checked = prefs.notify, onCheckedChange = { on -> model.settings.update { it.copy(notify = on) } })
                 }
             }
 
@@ -173,14 +183,67 @@ fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> 
             }
 
             SectionTitle(stringResource(R.string.about))
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onHelp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.help), fontSize = 16.sp, modifier = Modifier.weight(1f))
-                Icon(MonoIcons.Chevron, null, tint = c.muted)
+            Text(stringResource(R.string.language), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(bottom = 6.dp))
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                val langs = listOf("" to stringResource(R.string.lang_system), "de" to "Deutsch", "en" to "English")
+                langs.forEachIndexed { i, (l, label) ->
+                    SegmentedButton(
+                        selected = prefs.lang == l,
+                        onClick = { if (prefs.lang != l) { model.settings.update { it.copy(lang = l) }; host.restart() } },
+                        shape = SegmentedButtonDefaults.itemShape(i, langs.size), colors = monoSegColors(),
+                    ) { Text(label) }
+                }
             }
-            Text("Mono · " + stringResource(R.string.version, host.versionName), color = c.muted, fontSize = 14.sp)
+            val update by Updates.available.collectAsStateWithLifecycle()
+            update?.let { u ->
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.upd_avail, u.alpha), fontSize = 16.sp, color = c.step, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = { host.open(u.apk) }) { Text(stringResource(R.string.upd_get)) }
+                }
+            }
+            NavRow(stringResource(R.string.help), null, onHelp)
+            NavRow(stringResource(R.string.share_app), null) {
+                host.share(ctx.getString(R.string.share_text) + " " + TaskLink.APP_URL)
+            }
+            ResetRow(onReset = {
+                val before = model.controller.resetAll()
+                val prefsBefore = model.settings.reset()
+                notify.show(ctx.getString(R.string.reset_done)) {
+                    model.controller.restoreAll(before)
+                    model.settings.update { prefsBefore }
+                }
+            })
+            Text("Mono · " + stringResource(R.string.version, host.versionName), color = c.muted, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}
+
+/** A row that opens something, with an optional second line. */
+@Composable
+private fun NavRow(title: String, sub: String?, onClick: () -> Unit) {
+    val c = LocalMono.current
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 16.sp)
+            if (sub != null) Text(sub, color = c.muted, fontSize = 14.sp)
+        }
+        Icon(MonoIcons.Chevron, null, tint = c.muted)
+    }
+}
+
+/** “Reset everything”: tap twice within 4 s (the web app's #resetBtn); undo comes as a notice afterwards. */
+@Composable
+private fun ResetRow(onReset: () -> Unit) {
+    val c = LocalMono.current
+    var armed by remember { mutableStateOf(false) }
+    LaunchedEffect(armed) { if (armed) { delay(4000); armed = false } }
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.reset_all), fontSize = 16.sp, modifier = Modifier.weight(1f))
+        OutlinedButton(onClick = { if (armed) { armed = false; onReset() } else armed = true }) {
+            Text(stringResource(if (armed) R.string.reset_sure else R.string.reset_btn), color = if (armed) c.danger else c.fg)
         }
     }
 }
@@ -190,7 +253,7 @@ fun syncLine(s: SyncStatus, now: Long): String = when (s) {
     SyncStatus.Off -> stringResource(R.string.sync_off_state)
     is SyncStatus.Connecting -> stringResource(R.string.sync_connecting)
     is SyncStatus.Failed -> stringResource(R.string.sync_offline)
-    is SyncStatus.Synced -> {
+    is SyncStatus.Synced -> if (s.newer) stringResource(R.string.sync_newer) else {
         val min = ((now - s.at) / 60_000).toInt()
         if (min < 1) stringResource(R.string.sync_ok_now) else stringResource(R.string.sync_ok_ago, min)
     }

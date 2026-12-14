@@ -28,7 +28,7 @@ object Merger {
         val done = remote.history.map { it.t }.toSet()
         for (col in Column.entries) for (t in local.column(col)) {
             if (t in open || t in done) continue
-            val target = if (col == Column.NOW && cols.getValue(Column.NOW).size >= Board.MAX_NOW) Column.BACKLOG else col
+            val target = if (col == Column.NOW && cols.getValue(Column.NOW).size >= Board.MAX_NOW) Column.NEXT else col
             cols.getValue(target).add(t)
             open.add(t)
             local.colors[t]?.let { colors[t] = it }
@@ -41,8 +41,8 @@ object Merger {
             .take(Board.HISTORY_MAX)
         var r = remote.copy(
             now = cols.getValue(Column.NOW),
-            backlog = cols.getValue(Column.BACKLOG),
-            later = cols.getValue(Column.LATER),
+            backlog = cols.getValue(Column.NEXT),
+            later = cols.getValue(Column.SOMEDAY),
             history = history,
             colors = colors,
             spent = spent,

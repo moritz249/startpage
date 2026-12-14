@@ -68,6 +68,38 @@ class MonoControllerTest {
     }
 
     @Test
+    fun takingALinkReplacesTheOpenTasksAndCanBeUndone() = runTest {
+        val c = controller()
+        c.dispatch(Action.Add("Old"))
+        c.dispatch(Action.SetColor("Old", TaskColor.RED))
+        val taken = mono.board.TakenTasks(listOf("New"), listOf("Next"), emptyList(), null, mapOf("New" to TaskColor.BLUE), mapOf("Next" to "a note"))
+        c.dispatch(Action.Take(taken))
+        assertEquals(listOf("New"), c.state.value.now)
+        assertEquals(listOf("Next"), c.state.value.backlog)
+        assertEquals(mapOf("New" to TaskColor.BLUE), c.state.value.colors)
+        assertEquals("a note", c.state.value.notes["Next"])
+        assertTrue(c.undo())
+        assertEquals(listOf("Old"), c.state.value.now)
+        assertEquals(TaskColor.RED, c.state.value.colors["Old"])
+    }
+
+    @Test
+    fun resetAllEmptiesEverythingTurnsSyncOffAndCanBeRestored() = runTest {
+        val store = MemoryStateStore()
+        val c = controller(store)
+        c.dispatch(Action.Add("A"))
+        c.startSync(SyncCode.generate())
+        val before = c.resetAll()
+        assertEquals(emptyList(), c.state.value.open)
+        assertNull(c.syncCode)
+        assertEquals(SyncStatus.Off, c.syncStatus.value)
+        assertNull(store.data?.sync)
+        c.restoreAll(before)
+        assertEquals(listOf("A"), c.state.value.now)
+        assertNotNull(c.syncCode)
+    }
+
+    @Test
     fun thePhaseEndsOnTimeAndAnnouncesIt() = runTest {
         val c = controller()
         c.dispatch(Action.Add("A"))
@@ -92,7 +124,7 @@ class MonoControllerTest {
         assertEquals(1, server.blobs[id]?.rev)
 
         c.dispatch(Action.Add("A"))
-        c.dispatch(Action.Add("B", Column.LATER))
+        c.dispatch(Action.Add("B", Column.SOMEDAY))
         advanceTimeBy(1_000)
         assertEquals(1, server.blobs[id]?.rev)
         advanceTimeBy(600)

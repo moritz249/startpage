@@ -163,7 +163,7 @@ fun BoardScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
-                                when (col) { BoardColumn.NOW -> MonoIcons.SecNow; BoardColumn.BACKLOG -> MonoIcons.SecNext; BoardColumn.LATER -> MonoIcons.SecLater },
+                                when (col) { BoardColumn.NOW -> MonoIcons.SecNow; BoardColumn.NEXT -> MonoIcons.SecNext; BoardColumn.SOMEDAY -> MonoIcons.SecLater },
                                 null, tint = if (isNow) c.step else c.fg, modifier = Modifier.size(15.dp),
                             )
                             Text(
@@ -175,7 +175,7 @@ fun BoardScreen(
                                 color = c.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp).weight(1f),
                             )
                             // “Clear Next” (#clearAll), undoable
-                            if (col == BoardColumn.BACKLOG && tasks.isNotEmpty()) Text(
+                            if (col == BoardColumn.NEXT && tasks.isNotEmpty()) Text(
                                 stringResource(R.string.clear_next), color = c.muted, fontSize = 13.sp,
                                 modifier = Modifier.clip(c.smallShape).clickable(role = Role.Button) {
                                     val n = tasks.size
@@ -200,7 +200,7 @@ fun BoardScreen(
                                         .padding(horizontal = 16.dp, vertical = 14.dp),
                                 ) {
                                     Text(
-                                        stringResource(when (col) { BoardColumn.NOW -> R.string.empty_now; BoardColumn.BACKLOG -> R.string.empty_backlog; BoardColumn.LATER -> R.string.empty_later }),
+                                        stringResource(when (col) { BoardColumn.NOW -> R.string.empty_now; BoardColumn.NEXT -> R.string.empty_backlog; BoardColumn.SOMEDAY -> R.string.empty_later }),
                                         color = c.muted, fontSize = 14.sp,
                                     )
                                 }
@@ -315,7 +315,7 @@ private fun TaskRow(model: MonoModel, state: MonoState, col: BoardColumn, text: 
             if (color != null) Box(Modifier.padding(end = 8.dp).size(9.dp).background(color.color(), CircleShape))
             Text(
                 text, fontSize = 16.sp, fontWeight = if (isFocus) FontWeight.Bold else FontWeight.Normal,
-                color = if (col == BoardColumn.LATER) c.muted else c.fg,
+                color = if (col == BoardColumn.SOMEDAY) c.muted else c.fg,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             if (state.notes[text] != null) Icon(MonoIcons.Note, stringResource(R.string.note), tint = c.muted, modifier = Modifier.size(16.dp))

@@ -15,6 +15,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import mono.board.Board
 import mono.board.BoardResult
+import mono.board.TakenTasks
 import mono.model.Column
 import mono.model.MonoState
 import mono.model.TaskColor
@@ -56,6 +57,8 @@ sealed interface Action {
     data object SkipPhase : Action
     data object ResetTimer : Action
     data class SetDuration(val kind: TimerMode, val minutes: Int) : Action
+    /** Replaces the open tasks with those from a “continue on another device” link ([mono.board.TaskLink]), undoable. */
+    data class Take(val tasks: TakenTasks) : Action
 }
 
 sealed interface ActionResult {
@@ -67,7 +70,8 @@ sealed interface ActionResult {
 sealed interface SyncStatus {
     data object Off : SyncStatus
     data class Connecting(val code: String) : SyncStatus
-    data class Synced(val code: String, val at: Long) : SyncStatus
+    /** [newer]: another device runs a newer app; this one only reads until it is updated. */
+    data class Synced(val code: String, val at: Long, val newer: Boolean = false) : SyncStatus
 
     /** The last attempt failed (offline, server error); [lastAt] is the last success, 0 if none. */
     data class Failed(val code: String, val lastAt: Long, val reason: String?) : SyncStatus
@@ -149,15 +153,18 @@ class MonoController(
                 Action.SkipPhase -> FocusTimer.skip(s, now)
                 Action.ResetTimer -> FocusTimer.reset(s, now)
                 is Action.SetDuration -> FocusTimer.setDuration(s, action.kind, action.minutes, now)
+                is Action.Take -> action.tasks.let { t ->
+                    s.copy(now = t.now, backlog = t.backlog, later = t.later, doneText = t.doneText, colors = t.colors, notes = t.notes)
+                }
             }
         }
-        if (action is Action.Complete || action is Action.Remove || action is Action.Restore || action == Action.ClearNext) {
+        if (action is Action.Complete || action is Action.Remove || action is Action.Restore || action == Action.ClearNext || action is Action.Take) {
             if (_state.value != before) undoSnapshot = before
         }
         return result
     }
 
-    /** Takes back the last completion, deletion or restore (the timer stays as it is). */
+    /** Takes back the last completion, deletion, restore or taken link (the timer stays as it is). */
     fun undo(): Boolean {
         val snap = undoSnapshot ?: return false
         undoSnapshot = null
@@ -204,6 +211,30 @@ class MonoController(
         return code
     }
 
+    /**
+     * “Reset everything” on this device, as in the web app: empty board and timer, sync off (the server copy stays for
+     * the other devices, otherwise the tasks would come straight back). Returns what was there, for [restoreAll].
+     */
+    fun resetAll(): Persisted {
+        val before = Persisted(_state.value, session)
+        session = null
+        debounceJob?.cancel()
+        undoSnapshot = null
+        _syncStatus.value = SyncStatus.Off
+        change { _, _ -> MonoState() }
+        persist()   // also when the board was empty already: the session must go
+        return before
+    }
+
+    /** Undoes [resetAll]: the old state and sync session come back. */
+    fun restoreAll(p: Persisted) {
+        session = p.sync
+        change { _, _ -> p.state }
+        persist()
+        _syncStatus.value = statusFor(session)
+        if (session != null) syncSoon(0)
+    }
+
     /** Turns sync off on this device (the data on the server stays for the other devices). */
     fun stopSync() {
         session = null
@@ -221,7 +252,7 @@ class MonoController(
             if (session?.code != s.code) return false   // turned off or switched meanwhile
             session = next
             persist()
-            _syncStatus.value = SyncStatus.Synced(next.code, next.at)
+            _syncStatus.value = SyncStatus.Synced(next.code, next.at, next.newer)
             true
         } catch (e: CancellationException) {
             throw e
@@ -284,6 +315,6 @@ class MonoController(
     private fun statusFor(s: SyncSession?): SyncStatus = when {
         s == null -> SyncStatus.Off
         s.at == 0L -> SyncStatus.Connecting(s.code)
-        else -> SyncStatus.Synced(s.code, s.at)
+        else -> SyncStatus.Synced(s.code, s.at, s.newer)
     }
 }

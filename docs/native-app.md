@@ -3,7 +3,7 @@
 [← Documentation](README.md) · [Project README](../README.md)
 
 As of 14 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); phase 4 (native Android) built in [`androidApp/`](../androidApp),
-alpha 5 published (fixed preview key, so later alphas install over it), alpha 2 confirmed on a phone. **Next: the iPhone app (phase 2) on the core** (needs a Mac).
+alpha 6 published (fixed preview key since alpha 5, so later alphas install over it), alpha 2 confirmed on a phone. **Next: the iPhone app (phase 2) on the core** (needs a Mac).
 **Decided 14 Dec 2026:** the web app stays plain JavaScript and does not move onto the Kotlin core. Web app and core are kept in
 step through the shared test vectors in [sync-testdata.json](sync-testdata.json), which both sides check in CI.
 Recorded ideas (routines, research on the core features) are in [ideas.md](ideas.md).
@@ -211,8 +211,8 @@ classDiagram
   class Column {
     <<enumeration>>
     NOW
-    BACKLOG
-    LATER
+    NEXT
+    SOMEDAY
   }
   MonoState *-- Done
   MonoState *-- TimerState
@@ -400,9 +400,9 @@ sequenceDiagram
   participant F as FileStateStore
   participant S as SyncEngine
   U->>I: "Mono: prepare taxes"
-  I->>C: dispatch(Add "prepare taxes", BACKLOG)
+  I->>C: dispatch(Add "prepare taxes", NEXT)
   C->>F: load()
-  C->>B: add(state, text, BACKLOG)
+  C->>B: add(state, text, NEXT)
   alt text already exists
     B-->>C: Duplicate(column)
     C-->>I: error
@@ -498,8 +498,7 @@ stateDiagram-v2
 ## 8. Open questions
 
 - Confirm on a real iPhone that the CryptoKit provider decrypts the web app's blobs (the JVM does; iOS compiles but hasn't run yet)
-- Version field `v`: the web app writes `v: 1` and keeps unknown fields ([sync-format.md](sync-format.md#5-payload)); the core
-  still has to write its own `v` and stop uploading over a higher one. How routines extend the payload: [ideas.md](ideas.md#1-routines)
+- How routines extend the payload (and when `v` goes to 2): [ideas.md](ideas.md#1-routines)
 - Confirm iOS 17 as the minimum version
 - Which themes go into the MVP
 - Repository: keep building here or create a separate `mono` repository
@@ -516,6 +515,8 @@ Built in [`shared/`](../shared), as of 13 Dec 2026 (54 tests). Run the tests wit
   The payload the core writes is byte for byte the web app's `JSON.stringify` output.
 - 2000 random merge cases computed with the web app's own `mergeSync` gave identical results (one-off check, not part of the tests).
 - Blobs encrypted by the core decrypt with the web app's `decryptStr`.
+- Like the web app, the core writes `v: 1` first and only reads a payload with a higher `v`: it merges it locally but uploads
+  nothing over it (`SyncSession.newer`; the Android app then says another device runs a newer Mono).
 - End to end with `sync-worker/worker.js` running locally: the web app's sync code uploads, `syncTool` adds and completes tasks,
   the web app's code reads the result back; notes, emoji and custom themes survive.
 
@@ -527,7 +528,6 @@ Built in [`shared/`](../shared), as of 13 Dec 2026 (54 tests). Run the tests wit
 
 **Not covered yet**
 - iOS: the code compiles for iOS (klibs), but the framework is only linked on a Mac; SKIE is added then.
-- The core passes `v` and unknown fields through but doesn't write its own `v` yet (open question above).
 - Device settings (theme, size, language, timer on/off) are not part of the core; they stay per device in the app.
 
 ## 10. Android status
@@ -552,9 +552,12 @@ JVM target. Build and test commands, and what the app does compared with the she
 - `assembleRelease`, `assemblePreview` and `assembleDebug` build without warnings.
 - Alpha 2 (“Mono Preview”, optimised build) installs and works on a phone (Galaxy S10e, 13 Dec 2026).
 
+Feature gaps against the web app, and the order in which they are closed: [android-parity.md](android-parity.md).
+
 **Not checked yet**
-- Alpha 5 on a phone (alphas 3 and 4 did not install over alpha 2 on the Galaxy S10e: each alpha had a new random key). Not yet confirmed on the device at all: sync, alarms with the app
+- Alpha 5 and 6 on a phone (alphas 3 and 4 did not install over alpha 2 on the Galaxy S10e: each alpha had a new random key). Not yet confirmed on the device at all: sync, alarms with the app
   closed, notifications, site block, QR scanning, sharing; device owner lock and the import from the shell need the release build.
-- Custom themes, the appearance extras (accent colour, font, wallpaper, layout), the tour and the language switch are not in the app
-  (see the app README); the 22 built-in themes are (alpha 3), and since alpha 4 drag & drop on the board, Clear Next, durations at
-  the timer, the calm view, task size (Aa, pinch), help, the new-day board and keep-screen-on.
+- Custom themes, the appearance extras (accent colour, font, wallpaper, layout) and the tour are not in the app yet
+  ([android-parity.md](android-parity.md)). In it: the 22 built-in themes (alpha 3); drag & drop on the board, Clear Next, durations
+  at the timer, the calm view, task size (Aa, pinch), help, the new-day board and keep-screen-on (alpha 4); the language switch,
+  “continue on another device”, reset everything, share and the update notice (alpha 6).

@@ -1,0 +1,58 @@
+# Android app: feature parity with the web app
+
+[← Documentation](README.md) · [Native app](native-app.md) · [Android app](../androidApp/README.md)
+
+As of 14 Dec 2026 (alpha 6). Goal: the native Android app ([`androidApp/`](../androidApp)) can do everything the web app
+([`deploy/index.html`](../deploy/index.html)) does, so it can replace the WebView shell ([`android/`](../android)).
+This list compares the two feature by feature and says in which step each gap is closed. Tick a row off in the same PR
+that closes it.
+
+## Already in the Android app
+
+Focus screen (task, up next, note, rename by tapping), Done → pause → next task, undo, focus timer with start / pause / skip / reset,
+durations at the timer, progress bar, calm view, task size (Aa, pinch), keep the screen on, end of a phase as an exact alarm
+(also with the app closed), board with Now / Next / Someday, drag & drop, action menu (focus, move, colour, rename, note,
+complete, delete), clear Next, Done list with restore, suggestions from the Done list while adding, new-day board,
+sync (code, QR, link, camera scan), focus lock (sites, whole device), share text into Mono, 22 themes in light and dark
+with the Bauhaus styles, help (“How it works”), timer on/off.
+
+## Gaps
+
+**Step** says where the gap is closed: **1** sync and core, **2** everyday functions, **3** appearance, **4** first start.
+**–** means deliberately not planned for the phone.
+
+| # | Web app | Android today | Step |
+|---|---|---|---|
+| 1 | Writes its own sync format version `v: 1`; uploads nothing over a payload with a higher `v` | ✓ done (core: `PayloadCodec.FORMAT`, `SyncSession.newer`) | 1 |
+| 2 | Device list in sync (PR #15: name, last seen, rename, remove) | Passes the list through, doesn't add itself | 1, after PR #15 |
+| 3 | Column names Now / Next / Someday | ✓ done: `Column.NEXT` / `Column.SOMEDAY` (JSON keys stay `backlog` / `later`) | 1 |
+| 4 | Language switch German / English in the settings | ✓ done (alpha 6): phone / Deutsch / English | 2 |
+| 5 | Continue on another device: tasks as a link `#take=…` and QR code, no server | ✓ done (alpha 6): sends and opens such links (`TaskLink` in the core) | 2 |
+| 6 | Reset everything (tap twice, undo afterwards) | ✓ done (alpha 6) | 2 |
+| 7 | Share the app (WhatsApp, Telegram, mail, copy link) | ✓ done (alpha 6): Android share sheet | 2 |
+| 8 | “New version available” notice | ✓ done (alpha 6): settings show a newer alpha from GitHub releases | 2 |
+| 9 | Notification at the end of a phase can be switched off | ✓ done (alpha 6): also sound and vibration | 2 |
+| 10 | Accent colour per theme | Theme's own accent only | 3 |
+| 11 | Font per theme | Theme's own font only | 3 |
+| 12 | Wallpaper (gradient, blobs, waves, dots, rings, halftone, crosses) | Missing | 3 |
+| 13 | Light / dark per theme (`looks`) | One setting for all themes | 3 |
+| 14 | Button size and timer size | Task size only | 3 |
+| 15 | Layout: align left (grid), shapes instead of symbols ● ▲ ■ | Missing | 3 |
+| 16 | Drawn theme extras (grain on Papier, viewfinder corners on Taktik, Bauhaus bars) | Missing | 3 |
+| 17 | Own themes: save, rename, delete, sync (`custom`, `syncThemes`) | Synced ones are kept but not shown | 3 |
+| 18 | Welcome (pick a theme) and tour on the very first start | Missing (import from the shell instead) | 4 |
+| 19 | Board hint on first open, fold Someday | Hint yes, folding no | 4 |
+| 20 | Keyboard shortcuts, compact view `?mini`, several windows | – (phone; the share sheet covers quick capture) | – |
+| 21 | Focus lock of the whole device in the preview | Needs device owner, so only in the release build that replaces the shell | release |
+
+## Steps
+
+1. **Sync and core** (`shared/`): `v` (#1), column names (#3), then the device list (#2) once PR #15 is merged.
+   Checked against [sync-testdata.json](sync-testdata.json).
+2. **Everyday functions** (#4–#9).
+3. **Appearance** (#10–#17): the per-theme look (`looks`) first, the rest builds on it; generated from the web app where possible,
+   like the themes ([design-tokens.md](design-tokens.md)).
+4. **First start** (#18, #19).
+
+Each step is one or more PRs and a new alpha; the info page and the README follow automatically
+([release-links.mjs](../tests/release-links.mjs)).
