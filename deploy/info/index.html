@@ -489,7 +489,7 @@
       let best = null;
       for (const r of list) {
         const m = /^android-preview-(\d+)$/.exec(r.tag_name || '');
-        const apk = m && !r.draft && (r.assets || []).find(a => a.name === 'Mono-Preview.apk');
+        const assets = r.assets || [], apk = m && !r.draft && (assets.find(a => a.name === `Mono-Preview-alpha${m[1]}.apk`) || assets.find(a => a.name === 'Mono-Preview.apk'));
         if (apk && (!best || +m[1] > best.n)) best = { n: +m[1], r, apk };
       }
       if (!best || best.n < shown) return;

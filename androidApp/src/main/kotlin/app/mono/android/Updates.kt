@@ -61,8 +61,9 @@ object Updates {
             val r = e as? JsonObject ?: return@mapNotNull null
             if ((r["draft"] as? JsonPrimitive)?.booleanOrNull == true) return@mapNotNull null
             val n = TAG.find((r["tag_name"] as? JsonPrimitive)?.contentOrNull ?: "")?.groupValues?.get(1)?.toIntOrNull() ?: return@mapNotNull null
-            val apk = (r["assets"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
-                .firstOrNull { (it["name"] as? JsonPrimitive)?.contentOrNull == "Mono-Preview.apk" }
+            val assets = (r["assets"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+            fun named(name: String) = assets.firstOrNull { (it["name"] as? JsonPrimitive)?.contentOrNull == name }
+            val apk = (named("Mono-Preview-alpha$n.apk") ?: named("Mono-Preview.apk"))
                 ?.let { (it["browser_download_url"] as? JsonPrimitive)?.contentOrNull } ?: return@mapNotNull null
             Available(n, apk, (r["html_url"] as? JsonPrimitive)?.contentOrNull ?: apk)
         }.maxByOrNull { it.alpha }

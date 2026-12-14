@@ -45,7 +45,7 @@ Needs JDK 17+ and the Android SDK (platform 37.2, build-tools 37). Point Gradle 
 - **Preview** and **debug** have their own package and install next to the shell, for trying out. The device lock does not work there (not device owner);
   the site block does.
 - **Preview for testers:** raise `alpha` in [`preview.properties`](preview.properties) and push; [`android-preview.yml`](../.github/workflows/android-preview.yml)
-  runs the tests, builds the preview APK as version 2.0-alphaN and publishes it as the GitHub pre-release `android-preview-N` with `Mono-Preview.apk`
+  runs the tests, builds the preview APK as version 2.0-alphaN and publishes it as the GitHub pre-release `android-preview-N` with `Mono-Preview-alphaN.apk` (plus a copy as `Mono-Preview.apk` for alpha 6's update check)
   (notes: [PREVIEW.md](PREVIEW.md)). Before pushing, run `node tests/release-links.mjs`: it points the info page and the README at the new alpha (CI checks this).
 - **Preview signing:** every preview is signed with [`preview.keystore`](preview.keystore) (alias `preview`, password `android`),
   committed on purpose, and gets `versionCode` 100 + N. So alpha N+1 installs over alpha N, built in CI or locally, and the
