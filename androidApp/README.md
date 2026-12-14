@@ -44,7 +44,7 @@ Needs JDK 17+ and the Android SDK (platform 37.2, build-tools 37). Point Gradle 
   the site block does.
 - **Preview for testers:** raise `alpha` in [`preview.properties`](preview.properties) and push; [`android-preview.yml`](../.github/workflows/android-preview.yml)
   runs the tests, builds the preview APK as version 2.0-alphaN and publishes it as the GitHub pre-release `android-preview-N` with `Mono-Preview.apk`
-  (notes: [PREVIEW.md](PREVIEW.md)). Then update the link and number on the info page's “Android, neu” card.
+  (notes: [PREVIEW.md](PREVIEW.md)). Before pushing, run `node tests/release-links.mjs`: it points the info page and the README at the new alpha (CI checks this).
 - **Preview signing:** every preview is signed with [`preview.keystore`](preview.keystore) (alias `preview`, password `android`),
   committed on purpose, and gets `versionCode` 100 + N. So alpha N+1 installs over alpha N, built in CI or locally, and the
   workflow fails if the APK carries another key. Alphas 1–4 were signed with a new random key on each run: the first time,

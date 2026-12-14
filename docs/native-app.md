@@ -552,6 +552,8 @@ JVM target. Build and test commands, and what the app does compared with the she
 - `assembleRelease`, `assemblePreview` and `assembleDebug` build without warnings.
 - Alpha 2 (“Mono Preview”, optimised build) installs and works on a phone (Galaxy S10e, 13 Dec 2026).
 
+Feature gaps against the web app, and the order in which they are closed: [android-parity.md](android-parity.md).
+
 **Not checked yet**
 - Alpha 3 and 4 on a phone. Not yet confirmed on the device at all: sync, alarms with the app
   closed, notifications, site block, QR scanning, sharing; device owner lock and the import from the shell need the release build.
