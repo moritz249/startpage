@@ -1120,6 +1120,10 @@
   .rrBody[hidden], .rrEnd[hidden] { display: none; }
   #rrStep { font-family: var(--tf, inherit); font-weight: var(--tw, 600); font-size: clamp(40px, 7.5vw, 104px); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: balance; max-width: min(1100px, 100%); }
   #rrCount { margin: 0; }
+  .rrHead { display: grid; grid-template-columns: 44px auto 44px; align-items: center; gap: 8px; }
+  #rrBack { justify-self: end; }
+  #rrBack[hidden] { display: grid; visibility: hidden; }
+  #rrUndo::before { content: "‹ "; }
   .rrTimer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: calc(var(--br) + 2px); background: var(--tint, var(--card)); }
   .rrTimer[hidden] { display: none; }
   #rrTime { font-size: 20px; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: left; }
@@ -1159,7 +1163,14 @@
     .reStep { gap: 4px; }
     .reStep .reMin, .reStep .reNo { display: none; }
     .reStep input[type=number] { width: 50px; padding-left: 8px; padding-right: 2px; }
-    .reStep .more { width: 28px; }
+    .reStep .more { width: 36px; height: 44px; }
+  }
+  /* Apple HIG: at least 44 pt to tap, enlarged invisibly like the rest of the app */
+  @media (pointer: coarse) {
+    :is(#rrPlay, #rrPlus, #rrBack, .reStep .more) { position: relative; }
+    :is(#rrPlay, #rrPlus, #rrBack, .reStep .more)::after { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
+    .rrTimer { gap: 14px; }
+    .reStep input { min-height: 44px; }
   }
   html.mini :is(#routOv, #routEdOv, #routRun, #routBtn) { display: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
@@ -1340,7 +1351,7 @@
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="routStop" data-t-title="routStopTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="rrName"></h2></div>
       <div class="rrBody" id="rrBody">
-        <div class="label" id="rrCount"></div>
+        <div class="rrHead"><button type="button" class="tround ghost" id="rrBack" data-t-title="routBackTitle" data-t-aria="routBackTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="label" id="rrCount"></div><span aria-hidden="true"></span></div>
         <div class="rrTimer" id="rrTimer"><span id="rrTime">0:00</span><button type="button" class="tround" id="rrPlay"></button><button type="button" class="tround ghost" id="rrPlus" data-t-title="routPlusTitle" data-t-aria="routPlusTitle">+1</button></div>
         <div id="rrStep" role="status" aria-live="polite"></div>
         <div class="rrDots" id="rrDots" aria-hidden="true"></div>
@@ -1350,7 +1361,7 @@
       <div class="rrEnd" id="rrEnd" hidden>
         <p id="rrEndT" data-t="routDoneT">Geschafft</p>
         <p id="rrEndSub"></p>
-        <button type="button" class="pill rGo" id="rrClose" data-t="routClose">Fertig</button>
+        <div class="rrBtns"><button type="button" class="pill" id="rrUndo" data-t="routUndoEnd" data-t-title="routBackTitle">Zurück</button><button type="button" class="pill rGo" id="rrClose" data-t="routClose">Fertig</button></div>
       </div>
     </div>
   </div>
@@ -1747,7 +1758,7 @@ Object.assign(I18N.de, {
   routPlusTitle: 'Eine Minute mehr', routStop: 'Routine beenden', routStopTitle: 'Routine beenden (Esc)', routNext: 'Danach:', routLastStep: 'Letzter Schritt',
   routNoTimer: 'ohne Timer', routDoneT: 'Geschafft', routClose: 'Fertig', routDoneSub: (n, d) => `${n} erledigt` + (d ? ` · ${d}` : ''),
   routStopped: x => `${q(x)} beendet`, routResume: 'Fortsetzen', routNotifTitle: 'Zeit für den nächsten Schritt', routNotifBody: x => `${q(x)} ist um.`,
-  routPause: 'Pause', routPlay: 'Weiter',
+  routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt (←)', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
   routTpls: [
     { name: 'Morgens', when: 'Nach dem Aufstehen', steps: [['Ein Glas Wasser trinken', 1], ['Bett machen', 2], ['Strecken', 5], ['Duschen', 10], ['Den Tag planen', 5]] },
     { name: 'Feierabend', when: 'Nach der Arbeit', steps: [['Schreibtisch aufräumen', 3], ['Aufgaben für morgen notieren', 5], ['Kurz rausgehen', 15]] },
@@ -1767,7 +1778,7 @@ Object.assign(I18N.en, {
   routPlusTitle: 'One more minute', routStop: 'End routine', routStopTitle: 'End routine (Esc)', routNext: 'Then:', routLastStep: 'Last step',
   routNoTimer: 'no timer', routDoneT: 'Done', routClose: 'Close', routDoneSub: (n, d) => `${n} done` + (d ? ` · ${d}` : ''),
   routStopped: x => `${q(x)} ended`, routResume: 'Resume', routNotifTitle: 'Time for the next step', routNotifBody: x => `${q(x)} is up.`,
-  routPause: 'Pause', routPlay: 'Continue',
+  routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step (←)', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
   routTpls: [
     { name: 'Morning', when: 'After getting up', steps: [['Drink a glass of water', 1], ['Make the bed', 2], ['Stretch', 5], ['Shower', 10], ['Plan the day', 5]] },
     { name: 'End of work', when: 'After work', steps: [['Tidy the desk', 3], ['Note tomorrow’s tasks', 5], ['Go outside for a bit', 15]] },
@@ -3817,7 +3828,7 @@ function editRoutine(id, tpl) {
 $('reSteps').addEventListener('input', () => { $('reStart').hidden = ![...$('reSteps').children].some(r => r.querySelector('input').value.trim()); });
 $('reAdd').onclick = () => { const r = reStepRow(); $('reSteps').appendChild(r); reNumber(); r.querySelector('input').focus(); };
 // Write the editor into state. Returns the routine (or null if nothing was entered for a new one)
-function reCommit() {
+function reCommit(viaDone) {
   if (!rEd) return null;
   const steps = [...$('reSteps').children].map(row => { const [t, m] = row.querySelectorAll('input'); return { t: t.value.trim(), min: Math.max(0, Math.min(R_MAX_MIN, Math.round(+m.value || 0))) }; }).filter(s => s.t);
   const name = $('reName').value.trim(), when = $('reWhen').value.trim(), old = rFind(rEd.id);
@@ -3829,10 +3840,16 @@ function reCommit() {
   if (old) state.routines[state.routines.indexOf(old)] = r; else state.routines.push(r);
   state.routines = mergeRoutines(state.routines, [], state.routinesDel);
   save(); renderRoutBtn(); renderRoutines();
+  // Closed with ✕, Esc or next to it: saved anyway (nothing gets lost), but one tap takes it back
+  if (!viaDone) toastWith(tr('routSaved', rName(r)), tr('undo'), () => {
+    if (old) state.routines = state.routines.map(x => x.id === r.id ? { ...old, at: Date.now() } : x);
+    else { state.routines = state.routines.filter(x => x.id !== r.id); state.routinesDel = [...state.routinesDel, r.id].slice(-200); }
+    save(); renderRoutBtn(); renderRoutines(); hideToast();
+  }, 7000);
   return r;
 }
-$('routEdForm').onsubmit = e => { e.preventDefault(); close('routEdOv'); };
-$('reStart').onclick = () => { const r = reCommit(); close('routEdOv'); if (r && rSteps(r).length) startRoutine(r.id); };
+$('routEdForm').onsubmit = e => { e.preventDefault(); reCommit(true); close('routEdOv'); };
+$('reStart').onclick = () => { const r = reCommit(true); close('routEdOv'); if (r && rSteps(r).length) startRoutine(r.id); };
 $('reDel').onclick = () => {
   const r = rFind(rEd?.id); rEd = null; close('routEdOv');
   if (!r) return;
@@ -3876,6 +3893,7 @@ function renderRun() {
   $('rrName').textContent = rName(r);
   if (!s) return;
   $('rrCount').textContent = tr('routStepOf', run.i + 1, st.length);
+  $('rrBack').hidden = run.i === 0;
   if ($('rrStep').textContent !== s.t) $('rrStep').textContent = s.t;
   const nx = st[run.i + 1];
   $('rrNext').innerHTML = '';
@@ -3918,6 +3936,13 @@ function routTick() {
     } else if (left > 0) rrEndT = setTimeout(routTick, left + 50);
   }
 }
+// One step back: the previous step starts again (its timer from the beginning)
+function rrBackStep() {
+  const run = RR(); if (!run || run.i === 0) return;
+  run.marks.length = run.i - 1; rrBeginStep(run.i - 1); save(); renderRun(); routTick();
+}
+$('rrBack').onclick = rrBackStep;
+let rrFinished = null;   // { run, last } right after the last step, so “Back” on the end screen can undo it
 function rrAdvance(mark) {
   const run = RR(); if (!run) return;
   const st = rSteps(rFind(run.id));
@@ -3925,10 +3950,12 @@ function rrAdvance(mark) {
   if (run.i + 1 < st.length) { rrBeginStep(run.i + 1); save(); renderRun(); routTick(); return; }
   // last step → done: the routine remembers when it was last completed (no streaks)
   const r = rFind(run.id), took = Date.now() - run.t0, n = run.marks.filter(m => m === 'd').length;
+  rrFinished = { run: JSON.stringify(run), last: r?.last };
   if (r) { r.last = Date.now(); r.at = Date.now(); }
   state.rrun = null; save(); syncWake(timerVisible() && T().running);
   $('rrBody').hidden = true; $('rrEnd').hidden = false;
   $('rrEndSub').textContent = tr('routDoneSub', tr('routStepsN', n), durText(took));
+  $('rrUndo').hidden = false;
   $('rrClose').focus({ preventScroll: true });
 }
 $('rrDone').onclick = () => rrAdvance('d');
@@ -3943,10 +3970,18 @@ $('rrPlus').onclick = () => {
   if (run.endsAt) run.endsAt = Math.max(run.endsAt, Date.now()) + 60000; else run.left = Math.max(run.left, 0) + 60000;
   run.rang = false; save(); routTick(); renderRunTimer();
 };
-$('rrClose').onclick = () => close('routRun');
+$('rrClose').onclick = () => { rrFinished = null; close('routRun'); };
+$('rrUndo').onclick = () => {   // finished by mistake: back to the last step
+  if (!rrFinished) return;
+  const f = rrFinished, run = JSON.parse(f.run), r = rFind(run.id); rrFinished = null;
+  if (!r) return;
+  if (f.last) r.last = f.last; else delete r.last;
+  r.at = Date.now(); state.rrun = run; run.marks.length = run.i; rrBeginStep(run.i);
+  save(); $('rrBody').hidden = false; $('rrEnd').hidden = true; renderRun(); routTick(); syncWake(true); $('routRun').querySelector('.panel').focus();
+};
 // Closing while it runs ends it – with “Resume” for a few seconds
 function routRunClosed() {
-  clearTimeout(rrEndT);
+  clearTimeout(rrEndT); rrFinished = null;
   const run = RR();
   if (!run) { syncWake(timerVisible() && T().running); return; }
   const snap = JSON.stringify(run), r = rFind(run.id);
@@ -3961,11 +3996,12 @@ window.rrAwake = () => !!RR() && $('routRun').classList.contains('open');
 // Keys while it runs: Enter = step done, Space = pause, → = skip
 function routKey(e) {
   if (e.ctrlKey || e.metaKey || e.altKey) return false;
-  if (!$('rrEnd').hidden) { if (e.key === 'Enter' && e.target === document.body) { $('rrClose').click(); return true; } return false; }
+  if (!$('rrEnd').hidden) { if (e.key === 'ArrowLeft') { $('rrUndo').click(); return true; } return false; }
   if (e.target.closest?.('button') && (e.key === 'Enter' || e.key === ' ')) return false;   // a focused button does its own thing
   if (e.key === 'Enter') { rrAdvance('d'); return true; }
   if (e.key === ' ' && rrStepMs()) { $('rrPlay').click(); return true; }
   if (e.key === 'ArrowRight') { rrAdvance('s'); return true; }
+  if (e.key === 'ArrowLeft') { rrBackStep(); return true; }
   return false;
 }
 renderRoutBtn();
