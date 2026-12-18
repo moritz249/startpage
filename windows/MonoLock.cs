@@ -328,7 +328,7 @@ class MainForm : Form {
     blockSites: (e, s) => window.chrome.webview.postMessage('block:' + Math.round(e) + ':' + String(s).replace(/[^a-z0-9.,-]/g, '')),
     siteApi: () => 2,
     lockedUntil: () => window.__monoUntil > Date.now() ? window.__monoUntil : 0,
-    bar: () => {}, isOwner: () => false, releaseOwner: () => false, pc: true
+    bar: c => window.chrome.webview.postMessage('bar:' + c), isOwner: () => false, releaseOwner: () => false, pc: true
   };
 })();";
 
@@ -340,10 +340,13 @@ class MainForm : Form {
     bool locked;
     int saveCount;
     Rectangle normalBounds;
+    Color bar = Color.FromArgb(0xfa, 0xfa, 0xf9);   // title bar = background colour of the current theme
+    static readonly string BarFile = Path.Combine(LockState.Dir, "bar.txt");   // last colour, so the start doesn't flash white
 
     public MainForm() {
         Text = "Mono";
-        BackColor = Color.FromArgb(0xfa, 0xfa, 0xf9);
+        LockState.Quiet(() => { Color c; if (TryHex(File.ReadAllText(BarFile), out c)) bar = c; });
+        BackColor = bar;
         LockState.Quiet(() => Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath));
         StartPosition = FormStartPosition.CenterScreen;
         Size = new Size(1200, 820);
@@ -396,6 +399,15 @@ class MainForm : Form {
         try { m = a.TryGetWebMessageAsString(); } catch { return; }
         if (m == null) return;
         long end;
+        if (m.StartsWith("bar:")) {   // theme changed: title bar in the theme colour
+            Color c;
+            if (!TryHex(m.Substring(4), out c) || c == bar) return;
+            bar = c;
+            if (!locked) BackColor = c;
+            ApplyBar();
+            LockState.Quiet(() => { Directory.CreateDirectory(LockState.Dir); File.WriteAllText(BarFile, m.Substring(4).Trim()); });
+            return;
+        }
         if (m.StartsWith("block:")) {   // block:end or block:end:yt,x,… (selected sites)
             var parts = m.Substring(6).Split(':');
             if (!long.TryParse(parts[0], out end)) return;
@@ -462,7 +474,7 @@ class MainForm : Form {
         blackouts.Clear();
         TopMost = false;
         FormBorderStyle = FormBorderStyle.Sizable;
-        BackColor = Color.FromArgb(0xfa, 0xfa, 0xf9);
+        BackColor = bar;
         Bounds = normalBounds.Width > 0 ? normalBounds : new Rectangle(100, 100, 1200, 820);
         WindowState = FormWindowState.Maximized;
         PushState();
@@ -495,6 +507,33 @@ class MainForm : Form {
         LockState.Quiet(() => web.CoreWebView2.ExecuteScriptAsync(js + " window.monoLockChanged && monoLockChanged();"));
     }
 
+    // Title bar: colour and text from the theme (Windows 11); dark mode for the buttons (also Windows 10)
+    protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); ApplyBar(); }
+
+    void ApplyBar() {
+        if (!IsHandleCreated) return;
+        bool dark = bar.R * 0.2126 + bar.G * 0.7152 + bar.B * 0.0722 < 128;
+        int on = dark ? 1 : 0;
+        int caption = bar.R | bar.G << 8 | bar.B << 16;   // COLORREF: 0x00BBGGRR
+        int text = dark ? 0xf9fafa : 0x0a0a0a;
+        LockState.Quiet(() => {
+            if (DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4);   // DWMWA_USE_IMMERSIVE_DARK_MODE (19 = older Windows 10)
+            DwmSetWindowAttribute(Handle, 35, ref caption, 4);   // DWMWA_CAPTION_COLOR
+            DwmSetWindowAttribute(Handle, 36, ref text, 4);      // DWMWA_TEXT_COLOR
+        });
+    }
+
+    static bool TryHex(string s, out Color c) {   // #rgb or #rrggbb
+        c = Color.Empty;
+        s = (s ?? "").Trim().TrimStart('#');
+        if (s.Length == 3) s = new string(new[] { s[0], s[0], s[1], s[1], s[2], s[2] });
+        int v;
+        if (s.Length != 6 || !int.TryParse(s, System.Globalization.NumberStyles.HexNumber, null, out v)) return false;
+        c = Color.FromArgb(v >> 16 & 0xff, v >> 8 & 0xff, v & 0xff);
+        return true;
+    }
+
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
     const uint ES_CONTINUOUS = 0x80000000, ES_SYSTEM_REQUIRED = 0x1, ES_DISPLAY_REQUIRED = 0x2;
     [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();

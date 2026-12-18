@@ -38,6 +38,8 @@
   @font-face { font-family: "Basteleur"; src: url(fonts/basteleur-bold.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
   :root { --bg: #1f2a30; --fg: #f3f1ea; --muted: rgba(243,241,234,.55); --line: rgba(243,241,234,.18); --card: rgba(0,0,0,.18); }
   * { box-sizing: border-box; }
+  /* Scrollbars: thin and in the theme colour instead of the light system bar (Windows) */
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 28%, transparent) transparent; }
   html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
   /* Feels like an app: no double-tap zoom, no text enlargement by iOS */
   html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
