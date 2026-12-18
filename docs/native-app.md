@@ -498,7 +498,7 @@ stateDiagram-v2
 ## 8. Open questions
 
 - Confirm on a real iPhone that the CryptoKit provider decrypts the web app's blobs (the JVM does; iOS compiles but hasn't run yet)
-- How routines extend the payload (and when `v` goes to 2): [ideas.md](ideas.md#1-routines)
+- ~~How routines extend the payload~~ solved 18.12.2026: fields `routines`/`routinesDel`, `v` stays 1 ([sync-format.md](sync-format.md#5-payload)); the core merges them, the native apps don't show them yet
 - Confirm iOS 17 as the minimum version
 - Which themes go into the MVP
 - Repository: keep building here or create a separate `mono` repository

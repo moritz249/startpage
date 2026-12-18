@@ -24,7 +24,9 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Notification, Keep the screen awake | Notification at the end of a phase, wake lock while the timer runs |
 | Android app | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
 | Board, Action menu, Dragging | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
-| Overlays, Settings, Narrow | Dialogs, settings with sub-pages, three tabs at the bottom on the iPhone |
+| Overlays, Settings | Dialogs, settings with sub-pages |
+| Routines | Library, editor, run view step by step with its own timer, `mergeRoutines` for sync |
+| Narrow | Four tabs at the bottom on the iPhone: Start · Board · Routines · Options |
 | Continue on another device | Tasks compressed into a link `#take=…`, no server |
 | QR code | Encoder (byte mode, level M, versions 1–10) |
 | Sync | see [Sync format](sync-format.md) |
@@ -46,6 +48,7 @@ Fields in `state` (defaults are at `let state = Object.assign(…)`):
 | Group | Fields | Synced? |
 |---|---|---|
 | Tasks | `now`, `backlog`, `later`, `doneText`, `history`, `colors`, `spent`, `notes` | yes |
+| Routines | `routines`, `routinesDel` (yes); `rrun` = running routine `{ id, i, t0, endsAt, left, marks, rang }` (no) | partly |
 | Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `awake` (no) | partly |
 | Appearance | `theme`, `looks`, `lookBase`, `variants`, `accents`, `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes` | no |
 | Custom themes | `custom`, `customDel`, `syncThemes` | only if `syncThemes` is on |

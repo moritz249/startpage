@@ -16,8 +16,8 @@ object Merger {
     /**
      * `mergeSync(remote, local)` of the web app. The server state is the base; local tasks that are neither open nor
      * done there are appended to their section (Now only while it has fewer than [Board.MAX_NOW]) with colour, time and
-     * note; Done lists are united; the newer timer wins together with the focus and break length; connected devices
-     * and custom themes are united by id.
+     * note; Done lists are united; the newer timer wins together with the focus and break length; connected devices,
+     * custom themes and routines are united by id.
      */
     fun merge(remote: MonoState, local: MonoState): MonoState {
         val cols = Column.entries.associateWith { remote.column(it).toMutableList() }
@@ -56,8 +56,17 @@ object Merger {
         val localThemes = local.extras["themes"]
         if (localThemes != null && localThemes !is JsonNull) {
             val del = (array(remote.extras["themesDel"]) + array(local.extras["themesDel"])).distinct()
-            val themes = mergeThemes(array(remote.extras["themes"]), array(localThemes), del)
+            val themes = mergeById(array(remote.extras["themes"]), array(localThemes), del)
             r = r.copy(extras = JsonObject(r.extras + ("themesDel" to JsonArray(del)) + ("themes" to JsonArray(themes))))
+        }
+        // Routines (`routines`, `routinesDel`): like custom themes, per id the newer `at` wins, deleted ids stay deleted.
+        // Only when this device has ever used routines; otherwise the server's routines stay as they are.
+        val localRoutines = local.extras["routines"]
+        val localRoutinesDel = local.extras["routinesDel"]
+        if ((localRoutines != null && localRoutines !is JsonNull) || (localRoutinesDel != null && localRoutinesDel !is JsonNull)) {
+            val del = (array(remote.extras["routinesDel"]) + array(localRoutinesDel)).distinct()
+            val routines = mergeById(array(remote.extras["routines"]), array(localRoutines), del)
+            r = r.copy(extras = JsonObject(r.extras + ("routinesDel" to JsonArray(del)) + ("routines" to JsonArray(routines))))
         }
         return r
     }
@@ -82,9 +91,9 @@ object Merger {
         return Board.tidy(data)
     }
 
-    // Custom themes: per id the newer `at` wins, deleted ids stay deleted, sorted by id.
-    // (The web app also drops themes whose base theme it doesn't know; that check stays with the web app.)
-    private fun mergeThemes(a: List<JsonElement>, b: List<JsonElement>, del: List<JsonElement>): List<JsonElement> {
+    // Custom themes and routines: per id the newer `at` wins, deleted ids stay deleted, sorted by id.
+    // (For themes the web app also drops those whose base theme it doesn't know; that check stays with the web app.)
+    private fun mergeById(a: List<JsonElement>, b: List<JsonElement>, del: List<JsonElement>): List<JsonElement> {
         val deleted = del.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }.toSet()
         val out = LinkedHashMap<String, JsonObject>()
         for (e in a + b) {

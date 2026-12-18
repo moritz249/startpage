@@ -578,7 +578,90 @@
       }
     },
     {
-      "name": "Unknown fields from the server (here routines from a newer app) are kept",
+      "name": "Unknown fields from the server (here lists from a newer app) are kept",
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "lists": [
+          {
+            "id": "l1",
+            "name": "Shopping"
+          }
+        ]
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "lists": [
+          {
+            "id": "l1",
+            "name": "Shopping"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A device without routines keeps the server's routines unchanged",
       "remote": {
         "now": [],
         "backlog": [
@@ -608,7 +691,8 @@
               "Water"
             ]
           }
-        ]
+        ],
+        "routinesDel": []
       },
       "local": {
         "now": [],
@@ -663,6 +747,170 @@
               "Water"
             ]
           }
+        ],
+        "routinesDel": []
+      }
+    },
+    {
+      "name": "Routines: per id the newer change (at) wins, deleted ones stay deleted, sorted by id",
+      "remote": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "routines": [
+          {
+            "id": "b",
+            "name": "Evening",
+            "steps": [
+              {
+                "t": "Tidy the desk",
+                "min": 3
+              }
+            ],
+            "at": 200
+          },
+          {
+            "id": "c",
+            "name": "Old",
+            "steps": [
+              {
+                "t": "x",
+                "min": 0
+              }
+            ],
+            "at": 50
+          }
+        ],
+        "routinesDel": [
+          "x"
+        ]
+      },
+      "local": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "routines": [
+          {
+            "id": "a",
+            "name": "Morning",
+            "when": "After getting up",
+            "steps": [
+              {
+                "t": "Water",
+                "min": 1
+              },
+              {
+                "t": "Stretch",
+                "min": 5
+              }
+            ],
+            "at": 100,
+            "last": 90
+          },
+          {
+            "id": "b",
+            "name": "Evening 2",
+            "steps": [
+              {
+                "t": "Tidy the desk",
+                "min": 5
+              }
+            ],
+            "at": 300
+          },
+          {
+            "id": "x",
+            "name": "Gone",
+            "steps": [],
+            "at": 999
+          }
+        ],
+        "routinesDel": [
+          "c"
+        ]
+      },
+      "expected": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "routines": [
+          {
+            "id": "a",
+            "name": "Morning",
+            "when": "After getting up",
+            "steps": [
+              {
+                "t": "Water",
+                "min": 1
+              },
+              {
+                "t": "Stretch",
+                "min": 5
+              }
+            ],
+            "at": 100,
+            "last": 90
+          },
+          {
+            "id": "b",
+            "name": "Evening 2",
+            "steps": [
+              {
+                "t": "Tidy the desk",
+                "min": 5
+              }
+            ],
+            "at": 300
+          }
+        ],
+        "routinesDel": [
+          "x",
+          "c"
         ]
       }
     },
