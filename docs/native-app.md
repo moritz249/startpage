@@ -515,6 +515,8 @@ Built in [`shared/`](../shared), as of 13 Dec 2026 (54 tests). Run the tests wit
   The payload the core writes is byte for byte the web app's `JSON.stringify` output.
 - 2000 random merge cases computed with the web app's own `mergeSync` gave identical results (one-off check, not part of the tests).
 - Blobs encrypted by the core decrypt with the web app's `decryptStr`.
+- Like the web app, the core keeps the device list (`devices`): `Devices.touch` writes this device's entry before an upload,
+  a removed device signs itself out (`SyncSession.signedOut`, `MonoEvent.SignedOut`).
 - Like the web app, the core writes `v: 1` first and only reads a payload with a higher `v`: it merges it locally but uploads
   nothing over it (`SyncSession.newer`; the Android app then says another device runs a newer Mono).
 - End to end with `sync-worker/worker.js` running locally: the web app's sync code uploads, `syncTool` adds and completes tasks,
