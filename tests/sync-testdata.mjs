@@ -21,7 +21,7 @@ function grab(name) {
   if (!line) throw new Error(`${name} not found in deploy/index.html`);
   return line[0];
 }
-const names = ['B32', 'MAX_NOW', 'normCode', 'fmtCode', 'b64', 'unb64', 'syncKeys', 'encryptStr', 'decryptStr', 'mergeDevices', 'mergeSync'];
+const names = ['B32', 'MAX_NOW', 'normCode', 'fmtCode', 'b64', 'unb64', 'syncKeys', 'encryptStr', 'decryptStr', 'mergeDevices', 'mergeRoutines', 'mergeSync'];
 const web = new Function(`${names.map(grab).join('\n')}\nreturn { ${names.join(', ')} };`)();
 
 const hex = u8 => [...new Uint8Array(u8)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -74,9 +74,17 @@ const mergeCases = [
   { name: 'A task deleted locally that the server still has stays (server wins)',
     remote: st({ backlog: ['A', 'B'] }),
     local: st({ backlog: ['A'] }) },
-  { name: 'Unknown fields from the server (here routines from a newer app) are kept',
-    remote: st({ backlog: ['A'], routines: [{ id: 'r1', name: 'Morning', steps: ['Water'] }] }),
+  { name: 'Unknown fields from the server (here lists from a newer app) are kept',
+    remote: st({ backlog: ['A'], lists: [{ id: 'l1', name: 'Shopping' }] }),
     local: st({ backlog: ['A', 'B'] }) },
+  { name: 'A device without routines keeps the server\'s routines unchanged',
+    remote: st({ backlog: ['A'], routines: [{ id: 'r1', name: 'Morning', steps: ['Water'] }], routinesDel: [] }),
+    local: st({ backlog: ['A', 'B'] }) },
+  { name: 'Routines: per id the newer change (at) wins, deleted ones stay deleted, sorted by id',
+    remote: st({ routines: [{ id: 'b', name: 'Evening', steps: [{ t: 'Tidy the desk', min: 3 }], at: 200 },
+      { id: 'c', name: 'Old', steps: [{ t: 'x', min: 0 }], at: 50 }], routinesDel: ['x'] }),
+    local: st({ routines: [{ id: 'a', name: 'Morning', when: 'After getting up', steps: [{ t: 'Water', min: 1 }, { t: 'Stretch', min: 5 }], at: 100, last: 90 },
+      { id: 'b', name: 'Evening 2', steps: [{ t: 'Tidy the desk', min: 5 }], at: 300 }, { id: 'x', name: 'Gone', steps: [], at: 999 }], routinesDel: ['c'] }) },
   { name: 'Devices: per id the newer seen wins, a removed device (out) stays removed, sorted by id',
     remote: st({ devices: { b2: { name: 'Windows · Chrome', kind: 'desktop', app: 'web', seen: 5000 },
       c3: { name: 'iPhone · App', kind: 'phone', app: 'web', seen: 3000, out: 6000 } } }),

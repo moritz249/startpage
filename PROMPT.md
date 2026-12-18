@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 18.12.2026 (Routinen, Version 77)**:
+- Neu: Routinen nach der Idee aus docs/ideas.md (Anstoß: App Routinery, nichts übernommen außer dem Prinzip). Eine Routine = Name, optional „Wann?“ (fester Auslöser), Schritte mit eigener Dauer in Minuten (leer = ohne Timer). Bleibt nach dem Abschluss erhalten, merkt sich nur „zuletzt“ (keine Streaks)
+- Zugang: iPhone eigener Tab „Routinen“ (vier Tabs), Desktop Knopf „Routinen“ im Board-Kopf, auf dem Startbildschirm erst, wenn es eine Routine gibt; Taste R. Leere Liste bietet drei Vorlagen (Morgens, Feierabend, Vor dem Fokus)
+- Editor: Schritte ordnen (↑ ↓), entfernen, Enter = neuer Schritt; Schließen speichert, leere neue Routine wird verworfen; Löschen mit Rückgängig
+- Ablauf: Vollbild wie die Startansicht, ein Schritt groß, eigener Timer (Pause, +1 Min.), Fortschritt in Segmenten, „Danach: …“. Zeit um → Ton, Vibration, Benachrichtigung, dann zählt er weiter (+0:12) statt selbst weiterzuspringen. Enter = erledigt, Leertaste = Pause, → = überspringen, Esc beendet (Toast „Fortsetzen“). Läuft nach Neuladen weiter, Display bleibt an (Einstellung „Display anlassen“)
+- Sync: Felder routines/routinesDel (pro id gewinnt die neuere Änderung at, gelöschte bleiben gelöscht), v bleibt 1, nur gesendet, wenn das Gerät Routinen benutzt hat; ein Stand ohne die Felder lässt die eigenen Routinen in Ruhe. Laufende Routine wird nicht synchronisiert. Kotlin-Kern (Merger) führt sie genauso zusammen; zwei neue Merge-Fälle in sync-testdata.json
+- Geprüft: eigener Browser-Test (22 Fälle: Anlegen, Esc speichert, Timer, Überzeit, +1, Neuladen, Beenden/Fortsetzen, Abschluss, Sync-Merge/-Löschen/-Schutz, Löschen + Rückgängig), checks.js 239/239 (Desktop) und 284/284 (iPhone 13), sync-testdata --check, `:shared:jvmTest` 61/61 (lokal ohne Android-Plugin gebaut), Kontrast im Ablauf in allen Themes wie auf dem Startbildschirm. Nicht geprüft: echtes iPhone, Benachrichtigung im Hintergrund
+- Offen: Routinen in der nativen Android-App anzeigen; Code-Kopie unten nicht aktualisiert
+
 **Stand 14.12.2026 (Politur und Prüfung, Entscheidung: Web-App bleibt JavaScript)**:
 - Entscheidung Moritz: Die Web-App wird nicht auf den Kotlin-Kern umgestellt. Web-App und Kern bleiben über die gemeinsamen Testdaten (docs/sync-testdata.json) im Gleichschritt; core.yml prüft bei jeder Änderung an deploy/index.html oder shared/ beide Seiten. Nächster großer Schritt: iPhone-App auf dem Kern. Doku (README, architecture, native-app, sync-format, code-rundgang) entsprechend angepasst
 - tests/checks.js: TC19 (ruhige Ansicht) schlug in einem frischen Browserprofil fehl, weil Willkommen-Fenster und Tour die ruhige Ansicht zurückhalten; der Test stellt beides jetzt kurz beiseite. Canvas mit willReadFrequently (keine Konsolen-Warnung mehr)

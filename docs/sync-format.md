@@ -88,6 +88,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `timer` | `mode` `focus`/`break`; `running`; `endsAt` end time in ms (0 when paused); `left` remaining ms when paused, or `null`; `task` text of the task at start; `at` time of the last change |
 | `focusMin`, `breakMin` | Focus and break length in minutes |
 | `devices` | Connected devices: random device id (16 hex characters) → `{ "name", "kind", "app", "seen", "out"? }`. See below. |
+| `routines`, `routinesDel` | Routines and deleted routine IDs, see below. Only present once a device has used routines. |
 | `themes`, `themesDel` | Only if “sync custom themes” is on: custom themes and deleted theme IDs. Other clients may ignore them for now, but must send them back unchanged when writing. |
 
 **Important:**
@@ -125,6 +126,26 @@ Address: `https://mono-sync.info249.workers.dev`
 - Open: the Kotlin core already merges `devices` (shared test data), but the Android app doesn't write its own entry yet.
 - Not synced: theme choice, size, font, language and the remaining settings.
 
+**Routines (`routines`, `routinesDel`, since 18.12.2026, web app version 77):**
+
+```json
+"routines": [
+  { "id": "mj8k2f1xa9c3", "name": "Morning", "when": "After getting up", "steps": [{ "t": "Drink water", "min": 1 }, { "t": "Plan the day", "min": 0 }], "at": 1765352100000, "last": 1765350000000 }
+],
+"routinesDel": ["mj7a0b2c4d5e"]
+```
+
+- A routine is a recurring sequence of steps. Unlike a task it has an `id` (random, the web app uses base-36 time + 4 characters)
+  and stays after it is completed.
+- `name` at most 80 characters, `when` optional trigger (“after getting up”, at most 80), `steps[].t` at most 200 characters,
+  `steps[].min` minutes 0–180 (`0` = step without a timer). `at` = last change; `last` = last completed (optional, no streaks).
+- Readers should be tolerant: a step may also be a plain string (= `{ "t": …, "min": 0 }`).
+- `routinesDel`: IDs of deleted routines, so they don't come back from another device (the web app keeps the last 200).
+- Both fields are only written once a device has used routines. A payload without them leaves the local routines alone
+  (protection against clients that didn't keep unknown fields yet).
+- Which routine is running right now and at which step is not synced (device only).
+- `v` stays `1`: clients from 13.12.2026 on keep the fields unchanged.
+
 ## 6. Flow and conflicts
 
 Each device stores `{ code, rev, last, at }` locally: `rev` is the last known server revision, `last` the payload of that revision.
@@ -145,6 +166,8 @@ Each device stores `{ code, rev, last, at }` locally: `rev` is the last known se
 - `timer`: if the local `timer.at` is newer, the local `timer`, `focusMin` and `breakMin` win.
 - `devices`: union by device id, the entry with the newer `seen` wins, `out` sticks (the later time counts), sorted by id.
 - `themes`: union by `id`, newer `at` wins, deleted IDs are dropped.
+- `routines` (only if the local payload has `routines` or `routinesDel`): `routinesDel` is the union (server first),
+  `routines` the union by `id`, newer `at` wins, deleted IDs are dropped, sorted by `id`.
 
 **When applying** a state, the web app trims `now` to 3 (the extra ones go to the front of `backlog`).
 

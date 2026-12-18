@@ -3,11 +3,13 @@
 [← Documentation](README.md)
 
 As of 12 Dec 2026. Ideas that are recorded but not scheduled, and the research behind Mono's core features.
-Nothing here is implemented yet. Planning for the native app is in [native-app.md](native-app.md).
+Apart from routines, nothing here is implemented yet. Planning for the native app is in [native-app.md](native-app.md).
 
 ## 1. Routines
 
-Prompted by the app *Routinery* (12 Dec 2026). Not to be implemented yet, only recorded.
+Prompted by the app *Routinery* (12 Dec 2026). **In the web app since 18 Dec 2026** (version 77): Routines tab on the
+iPhone, “Routines” in the board header and on the home screen (once there is one), key R; run view step by step with its
+own timer; synced ([sync-format.md](sync-format.md#5-payload)). The Kotlin core merges them; the native apps don't show them yet.
 
 - **Part of Mono, not a separate app.** Mono stays simple; routines are optional. Anyone who creates none sees nothing of them.
 - **A routine is a task with steps**, optionally with a duration per step. Unlike a normal task it does not disappear when
