@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 18.12.2026 (Routinen-Vorlagen mit Quellen, Version 80)**:
+- Vorlagen stehen jetzt immer unter der Routinen-Liste, in zwei Gruppen. Alltag: Morgens, Vor dem Fokus, Feierabend (nach Cal Newports Shutdown Ritual), Wochenrückblick (nach David Allens GTD Weekly Review), Abend runterfahren (nach Harvard Health, Sleep hygiene). Berühmte Tagesabläufe: Morgen und Abend nach Benjamin Franklin (Autobiografie, Tagesplan), Vormittag nach Charles Darwin (Francis Darwin, Life and Letters 1887, Kap. 3), Tag nach Haruki Murakami (Paris Review 2004)
+- Jede Vorlage mit Quelle trägt `src: { t, u }` (nur https-Links) in die Routine; der Editor zeigt „Vorlage nach: …“ mit Link. Dauern sind auf Schritte verkürzt und gerundet
+- Geprüft: Quellen gegengelesen (Franklin: Fragen und Abfolge aus dem Tagesplan; Murakami: Zitat über die Paris Review; Darwin: Zeiten über Mason Currey, Daily Rituals, Primärtext nicht direkt eingesehen; Newport und GTD aus den Original-Seiten). checks.js 239/239 und 284/284, Browser-Tests grün
+
 **Stand 18.12.2026 (Routinen, Version 77)**:
 - Neu: Routinen nach der Idee aus docs/ideas.md (Anstoß: App Routinery, nichts übernommen außer dem Prinzip). Eine Routine = Name, optional „Wann?“ (fester Auslöser), Schritte mit eigener Dauer in Minuten (leer = ohne Timer). Bleibt nach dem Abschluss erhalten, merkt sich nur „zuletzt“ (keine Streaks)
 - Zugang: iPhone eigener Tab „Routinen“ (vier Tabs), Desktop Knopf „Routinen“ im Board-Kopf, auf dem Startbildschirm erst, wenn es eine Routine gibt; Taste R. Leere Liste bietet drei Vorlagen (Morgens, Feierabend, Vor dem Fokus)
