@@ -1168,6 +1168,10 @@
   .rPlay svg { width: 16px; height: 16px; pointer-events: none; }
   .rEmpty { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 4px 0 16px; }
   .rTpls { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rTplT { margin: 20px 2px 10px; }
+  .rTplNote { font-size: 13px; color: var(--muted); margin: 8px 2px 4px; }
+  #reSrc { font-size: 13px; color: var(--muted); margin: 0 2px 4px; }
+  #reSrc a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .rFoot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
   #routEdOv .panel { overflow-y: auto; }
   #routEdOv label.fl { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 14px 2px 6px; }
@@ -1401,6 +1405,7 @@
   <div class="overlay" id="routEdOv">
     <form class="panel" id="routEdForm">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="reTitle" data-t="routEdit">Routine</h2></div>
+      <p id="reSrc" hidden></p>
       <label class="fl" for="reName" data-t="routName">Name</label>
       <input type="text" id="reName" maxlength="80" autocomplete="off" data-t-ph="routNamePh">
       <label class="fl" for="reWhen" data-t="routWhen">Wann?</label>
@@ -1827,11 +1832,24 @@ Object.assign(I18N.de, {
   routPlusTitle: 'Eine Minute mehr', routStop: 'Routine beenden', routStopTitle: 'Routine beenden (Esc)', routNext: 'Danach:', routLastStep: 'Letzter Schritt',
   routNoTimer: 'ohne Timer', routDoneT: 'Geschafft', routClose: 'Fertig', routDoneSub: (n, d) => `${n} erledigt` + (d ? ` · ${d}` : ''),
   routStopped: x => `${q(x)} beendet`, routResume: 'Fortsetzen', routNotifTitle: 'Zeit für den nächsten Schritt', routNotifBody: x => `${q(x)} ist um.`,
-  routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt (←)', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
+  routTplsT: 'Vorlagen', routFamousT: 'Berühmte Tagesabläufe', routFamousNote: 'Aus Autobiografien und Interviews, verkürzt auf Schritte.', routSrc: 'Vorlage nach', routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt (←)', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
   routTpls: [
     { name: 'Morgens', when: 'Nach dem Aufstehen', steps: [['Ein Glas Wasser trinken', 1], ['Bett machen', 2], ['Strecken', 5], ['Duschen', 10], ['Den Tag planen', 5]] },
-    { name: 'Feierabend', when: 'Nach der Arbeit', steps: [['Schreibtisch aufräumen', 3], ['Aufgaben für morgen notieren', 5], ['Kurz rausgehen', 15]] },
-    { name: 'Vor dem Fokus', when: 'Vor der ersten Fokus-Runde', steps: [['Handy weglegen', 1], ['Wasser holen', 2], ['Ein Ziel für heute festlegen', 3]] }
+    { name: 'Vor dem Fokus', when: 'Vor der ersten Fokus-Runde', steps: [['Handy weglegen', 1], ['Wasser holen', 2], ['Ein Ziel für heute festlegen', 3]] },
+    { name: 'Feierabend', when: 'Am Ende des Arbeitstags', steps: [['Neue Aufgaben ins Board übernehmen', 5], ['Kalender der nächsten zwei Wochen ansehen', 3], ['Wochenplan prüfen und anpassen', 5], ['Rechner aus, laut „Feierabend“ sagen', 1]],
+      src: ['Cal Newport: Shutdown Ritual', 'https://calnewport.com/drastically-reduce-stress-with-a-work-shutdown-ritual/'] },
+    { name: 'Wochenrückblick', when: 'Freitagnachmittag', steps: [['Lose Zettel und Notizen einsammeln', 5], ['Eingänge auf null bringen', 15], ['Kopf leeren: alles aufschreiben', 10], ['Board durchgehen: Jetzt und Als Nächstes', 10], ['Kalender: letzte und nächste Woche', 10], ['Irgendwann-Liste durchsehen', 5]],
+      src: ['David Allen: GTD Weekly Review', 'https://gettingthingsdone.com/wp-content/uploads/2014/10/Weekly_Review_Checklist.pdf'] },
+    { name: 'Abend runterfahren', when: 'Eine Stunde vor dem Schlafen', steps: [['Bildschirme weglegen', 1], ['Lesen bei gedämpftem Licht', 20], ['Dehnen oder ruhig atmen', 10], ['Ins Bett, jeden Tag zur gleichen Zeit', 0]],
+      src: ['Harvard Health: Sleep hygiene', 'https://www.health.harvard.edu/staying-healthy/sleep-hygiene-simple-practices-for-better-rest'] },
+    { famous: 1, name: 'Morgen nach Benjamin Franklin', when: '5 Uhr', steps: [['Aufstehen und waschen', 15], ['Fragen: Was will ich heute Gutes tun?', 5], ['Tag planen, Vorsatz fassen', 15], ['Lernen: aktuelles Studium', 60], ['Frühstücken', 30]],
+      src: ['Franklin, Autobiografie (1784), Tagesplan', 'https://www.gutenberg.org/ebooks/148'] },
+    { famous: 1, name: 'Abend nach Benjamin Franklin', when: '18 Uhr', steps: [['Dinge an ihren Platz räumen', 15], ['Abendessen, Musik oder Gespräch', 60], ['Fragen: Was habe ich heute Gutes getan?', 10]],
+      src: ['Franklin, Autobiografie (1784), Tagesplan', 'https://www.gutenberg.org/ebooks/148'] },
+    { famous: 1, name: 'Vormittag nach Charles Darwin', when: 'Vor 8 Uhr', steps: [['Kurzer Spaziergang', 15], ['Frühstück allein', 15], ['Konzentriert arbeiten', 90], ['Briefe lesen', 60], ['Weiterarbeiten', 90], ['Spaziergang', 30]],
+      src: ['Francis Darwin: Life and Letters of Charles Darwin (1887), Bd. 1, Kap. 3', 'https://www.gutenberg.org/ebooks/2087'] },
+    { famous: 1, name: 'Tag nach Haruki Murakami', when: '4 Uhr morgens', steps: [['Hauptarbeit (bei ihm 5–6 Std. Schreiben)', 180], ['10 km laufen oder 1.500 m schwimmen', 60], ['Etwas lesen', 30], ['Musik hören', 30]],
+      src: ['Murakami im Paris-Review-Interview (2004)', 'https://www.theparisreview.org/blog/2021/08/03/redux-the-runner-trying-to-disappear/'] }
   ]
 });
 Object.assign(I18N.en, {
@@ -1847,11 +1865,24 @@ Object.assign(I18N.en, {
   routPlusTitle: 'One more minute', routStop: 'End routine', routStopTitle: 'End routine (Esc)', routNext: 'Then:', routLastStep: 'Last step',
   routNoTimer: 'no timer', routDoneT: 'Done', routClose: 'Close', routDoneSub: (n, d) => `${n} done` + (d ? ` · ${d}` : ''),
   routStopped: x => `${q(x)} ended`, routResume: 'Resume', routNotifTitle: 'Time for the next step', routNotifBody: x => `${q(x)} is up.`,
-  routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step (←)', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
+  routTplsT: 'Templates', routFamousT: 'Famous daily routines', routFamousNote: 'From autobiographies and interviews, shortened to steps.', routSrc: 'Template based on', routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step (←)', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
   routTpls: [
     { name: 'Morning', when: 'After getting up', steps: [['Drink a glass of water', 1], ['Make the bed', 2], ['Stretch', 5], ['Shower', 10], ['Plan the day', 5]] },
-    { name: 'End of work', when: 'After work', steps: [['Tidy the desk', 3], ['Note tomorrow’s tasks', 5], ['Go outside for a bit', 15]] },
-    { name: 'Before focus', when: 'Before the first focus round', steps: [['Put the phone away', 1], ['Get water', 2], ['Set one goal for today', 3]] }
+    { name: 'Before focus', when: 'Before the first focus round', steps: [['Put the phone away', 1], ['Get water', 2], ['Set one goal for today', 3]] },
+    { name: 'End of work', when: 'At the end of the workday', steps: [['Move new tasks onto the board', 5], ['Check the calendar for the next two weeks', 3], ['Review and adjust the weekly plan', 5], ['Computer off, say “shutdown complete”', 1]],
+      src: ['Cal Newport: Shutdown Ritual', 'https://calnewport.com/drastically-reduce-stress-with-a-work-shutdown-ritual/'] },
+    { name: 'Weekly review', when: 'Friday afternoon', steps: [['Collect loose papers and notes', 5], ['Get inboxes to zero', 15], ['Empty your head: write it all down', 10], ['Go through the board: Now and Next', 10], ['Calendar: last and next week', 10], ['Look through Someday', 5]],
+      src: ['David Allen: GTD Weekly Review', 'https://gettingthingsdone.com/wp-content/uploads/2014/10/Weekly_Review_Checklist.pdf'] },
+    { name: 'Wind down', when: 'An hour before sleep', steps: [['Put screens away', 1], ['Read in soft light', 20], ['Stretch or breathe slowly', 10], ['Bed, same time every day', 0]],
+      src: ['Harvard Health: Sleep hygiene', 'https://www.health.harvard.edu/staying-healthy/sleep-hygiene-simple-practices-for-better-rest'] },
+    { famous: 1, name: 'Benjamin Franklin’s morning', when: '5 a.m.', steps: [['Rise and wash', 15], ['Ask: What good shall I do this day?', 5], ['Plan the day, take the resolution', 15], ['Study', 60], ['Breakfast', 30]],
+      src: ['Franklin, Autobiography (1784), daily scheme', 'https://www.gutenberg.org/ebooks/148'] },
+    { famous: 1, name: 'Benjamin Franklin’s evening', when: '6 p.m.', steps: [['Put things in their places', 15], ['Supper, music or conversation', 60], ['Ask: What good have I done today?', 10]],
+      src: ['Franklin, Autobiography (1784), daily scheme', 'https://www.gutenberg.org/ebooks/148'] },
+    { famous: 1, name: 'Charles Darwin’s morning', when: 'Before 8 a.m.', steps: [['Short walk', 15], ['Breakfast alone', 15], ['Focused work', 90], ['Read letters', 60], ['Work again', 90], ['Walk', 30]],
+      src: ['Francis Darwin: Life and Letters of Charles Darwin (1887), vol. 1, ch. 3', 'https://www.gutenberg.org/ebooks/2087'] },
+    { famous: 1, name: 'Haruki Murakami’s day', when: '4 a.m.', steps: [['Main work (for him 5–6 h of writing)', 180], ['Run 10 km or swim 1,500 m', 60], ['Read a bit', 30], ['Listen to music', 30]],
+      src: ['Murakami in The Paris Review interview (2004)', 'https://www.theparisreview.org/blog/2021/08/03/redux-the-runner-trying-to-disappear/'] }
   ]
 });
 // get a text; functions are passed the values (e.g. task text)
@@ -3980,17 +4011,7 @@ function renderRoutBtn() { $('routBtn').hidden = MINI || !state.routines.length;
 // Library
 function renderRoutines() {
   const list = $('routList'); list.innerHTML = '';
-  if (!state.routines.length) {
-    const p = document.createElement('p'); p.className = 'rEmpty'; p.textContent = tr('routEmpty');
-    const box = document.createElement('div'); box.className = 'rTpls';
-    tr('routTpls').forEach(tp => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.textContent = tp.name;
-      b.onclick = () => editRoutine(null, { name: tp.name, when: tp.when, steps: tp.steps.map(([t, min]) => ({ t, min })) });
-      box.appendChild(b);
-    });
-    list.append(p, box);
-    return;
-  }
+  if (!state.routines.length) { const p = document.createElement('p'); p.className = 'rEmpty'; p.textContent = tr('routEmpty'); list.appendChild(p); }
   state.routines.forEach(r => {
     const row = document.createElement('div'); row.className = 'rrow';
     const info = document.createElement('button'); info.type = 'button'; info.className = 'rInfo'; info.setAttribute('aria-label', tr('routEditAria', rName(r)));
@@ -4002,6 +4023,18 @@ function renderRoutines() {
     go.disabled = !rSteps(r).length;
     go.onclick = () => startRoutine(r.id);
     row.append(info, go); list.appendChild(row);
+  });
+  // Templates, always at the end: everyday ones, then famous daily routines (with their source)
+  [[tr('routTplsT'), tr('routTpls').filter(t => !t.famous)], [tr('routFamousT'), tr('routTpls').filter(t => t.famous), tr('routFamousNote')]].forEach(([title, tpls, note]) => {
+    const h = document.createElement('div'); h.className = 'secT rTplT'; h.textContent = title;
+    const box = document.createElement('div'); box.className = 'rTpls';
+    tpls.forEach(tp => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.textContent = tp.name;
+      b.onclick = () => editRoutine(null, { name: tp.name, when: tp.when, steps: tp.steps.map(([t, min]) => ({ t, min })), ...(tp.src && { src: { t: tp.src[0], u: tp.src[1] } }) });
+      box.appendChild(b);
+    });
+    list.append(h, box);
+    if (note) { const n = document.createElement('p'); n.className = 'rTplNote'; n.textContent = note; list.appendChild(n); }
   });
 }
 function openRoutines() {
@@ -4037,6 +4070,7 @@ function reNumber() {
   rows.forEach((r, i) => { r.querySelector('.reNo').textContent = i + 1; r.querySelector('.reUp').disabled = i === 0; r.querySelector('.reDn').disabled = i === rows.length - 1; });
   $('reStart').hidden = !rows.some(r => r.querySelector('input').value.trim());
 }
+const src0 = o => { const t = String(o?.src?.t || '').slice(0, 200); if (!t) return null; const u = /^https:\/\//.test(o.src.u || '') ? String(o.src.u).slice(0, 300) : ''; return { t, ...(u && { u }) }; };
 function editRoutine(id, tpl) {
   const r = id ? rFind(id) : null;
   rEd = { id: r ? r.id : rId(), isNew: !r };
@@ -4049,6 +4083,11 @@ function editRoutine(id, tpl) {
   (st.length ? st : [{ t: '', min: 0 }]).forEach(s => $('reSteps').appendChild(reStepRow(s)));
   reNumber();
   $('reDel').hidden = !r;
+  // Source of a template (kept with the routine): only https links
+  const from = src0(src);
+  $('reSrc').hidden = !from; $('reSrc').innerHTML = '';
+  if (from) { const a = document.createElement(from.u ? 'a' : 'span'); a.textContent = from.t; if (from.u) { a.href = from.u; a.target = '_blank'; a.rel = 'noopener'; } $('reSrc').append(tr('routSrc') + ': ', a); }
+  rEd.src = from;
   open('routEdOv');
   if (!touch) (r || tpl ? $('reSteps').querySelector('input') : $('reName')).focus();
 }
@@ -4064,6 +4103,7 @@ function reCommit(viaDone) {
   if (old && old.name === name && (old.when || '') === when && JSON.stringify(rSteps(old)) === JSON.stringify(steps)) return old;   // unchanged
   const r = { ...(old || {}), id: ed.id, name: name || tr('routUnnamed'), when, steps, at: Date.now() };
   if (!r.when) delete r.when;
+  if (!old && ed.src) r.src = ed.src;
   if (old) state.routines[state.routines.indexOf(old)] = r; else state.routines.push(r);
   state.routines = mergeRoutines(state.routines, [], state.routinesDel);
   save(); renderRoutBtn(); renderRoutines();
