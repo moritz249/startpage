@@ -4,12 +4,17 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 18.12.2026 (Symbole für Aufgaben, Version 80)**:
+**Stand 18.12.2026 (Symbole für Aufgaben, Version 81)**:
 - Neu: Jede Aufgabe kann ein Symbol bekommen (Wunsch Moritz, Vorbild: farbige Linien-Icons). Quelle: Lucide (lucide-static 1.94.0, ISC, Hinweis im Code bei TASK_ICONS), nur die inneren SVG-Elemente direkt in index.html, kein Build-Schritt, offline. 56 Standard-Symbole (Alltag, Arbeit, Haushalt, Sport, Geld …), dahinter „Mehr Symbole (120)“ für alle, die mit der Standardauswahl nicht zufrieden sind
 - Auswahl: Menü ⋯ → „Symbol…“ öffnet ein Raster an derselben Stelle (7 Spalten, Touch 44 pt), „Kein Symbol“ entfernt es. Das Symbol nimmt die Aufgabenfarbe an (ohne Farbe grau) und ersetzt im Board den Farbpunkt, auf dem Startbildschirm den Punkt über der Aufgabe
 - Daten: state.icons (Text → Lucide-Name) wie colors: wandert beim Umbenennen mit, Rückgängig stellt es wieder her, verwaiste Einträge werden aufgeräumt, unbekannte Namen bleiben erhalten. Sync-Feld icons (SYNC_KNOWN, mergeSync nimmt es für neue lokale Aufgaben mit), auch im Übertragungs-Link. docs/sync-format.md ergänzt; sync-testdata unverändert (kein neuer Fall, damit der Kotlin-Kern nicht abweicht)
 - Geprüft: Browser-Test Desktop und iPhone 13 (Auswahl, „Mehr Symbole“, Speichern, keine Konsolenfehler), Zusatztest (Aufräumen, unbekannter Name bleibt, Löschen + Rückgängig, Merge, Payload), checks.js 239/239 (Desktop) und 284/284 (iPhone 13), sync-testdata --check ok. Nicht geprüft: echtes iPhone
 - Offen: Symbole in der nativen Android-App (Kern behält das Feld nur als unbekanntes Feld; Pfade lassen sich als ImageVector in MonoIcons übernehmen); deutsche Namen nur für die 56 Standard-Symbole (die übrigen zeigen den Lucide-Namen als Tooltip)
+
+**Stand 18.12.2026 (Routinen-Vorlagen mit Quellen, Version 80)**:
+- Vorlagen stehen jetzt immer unter der Routinen-Liste, in zwei Gruppen. Alltag: Morgens, Vor dem Fokus, Feierabend (nach Cal Newports Shutdown Ritual), Wochenrückblick (nach David Allens GTD Weekly Review), Abend runterfahren (nach Harvard Health, Sleep hygiene). Berühmte Tagesabläufe: Morgen und Abend nach Benjamin Franklin (Autobiografie, Tagesplan), Vormittag nach Charles Darwin (Francis Darwin, Life and Letters 1887, Kap. 3), Tag nach Haruki Murakami (Paris Review 2004)
+- Jede Vorlage mit Quelle trägt `src: { t, u }` (nur https-Links) in die Routine; der Editor zeigt „Vorlage nach: …“ mit Link. Dauern sind auf Schritte verkürzt und gerundet
+- Geprüft: Quellen gegengelesen (Franklin: Fragen und Abfolge aus dem Tagesplan; Murakami: Zitat über die Paris Review; Darwin: Zeiten über Mason Currey, Daily Rituals, Primärtext nicht direkt eingesehen; Newport und GTD aus den Original-Seiten). checks.js 239/239 und 284/284, Browser-Tests grün
 
 **Stand 18.12.2026 (Routinen, Version 77)**:
 - Neu: Routinen nach der Idee aus docs/ideas.md (Anstoß: App Routinery, nichts übernommen außer dem Prinzip). Eine Routine = Name, optional „Wann?“ (fester Auslöser), Schritte mit eigener Dauer in Minuten (leer = ohne Timer). Bleibt nach dem Abschluss erhalten, merkt sich nur „zuletzt“ (keine Streaks)

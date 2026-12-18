@@ -84,7 +84,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `doneText` | Task just completed, shown during the short pause, otherwise `null` |
 | `history` | Done list, newest first, at most 300. `t` text, `at` timestamp (ms since 1970), `ms` elapsed focus time, omitted if 0 |
 | `colors` | text → `red`, `orange`, `yellow`, `green`, `blue` or `purple` |
-| `icons` | text → icon name from [Lucide](https://lucide.dev/icons/) (e.g. `house`, `receipt`). Drawn in the task colour. A client that doesn't know a name keeps it and doesn't draw it. Since 18.12.2026 (web app version 80); missing means no icons. |
+| `icons` | text → icon name from [Lucide](https://lucide.dev/icons/) (e.g. `house`, `receipt`). Drawn in the task colour. A client that doesn't know a name keeps it and doesn't draw it. Since 18.12.2026 (web app version 81); missing means no icons. |
 | `spent` | text → elapsed focus time in ms (open tasks only; on completion it moves to `history[].ms`) |
 | `notes` | text → note (at most 2000 characters, empty ones are dropped) |
 | `timer` | `mode` `focus`/`break`; `running`; `endsAt` end time in ms (0 when paused); `left` remaining ms when paused, or `null`; `task` text of the task at start; `at` time of the last change |
@@ -142,6 +142,7 @@ Address: `https://mono-sync.info249.workers.dev`
   and stays after it is completed.
 - `name` at most 80 characters, `when` optional trigger (“after getting up”, at most 80), `steps[].t` at most 200 characters,
   `steps[].min` minutes 0–180 (`0` = step without a timer). `at` = last change; `last` = last completed (optional, no streaks).
+- `src` (optional): `{ "t": title, "u": https link }` when the routine was made from a template with a source.
 - Readers should be tolerant: a step may also be a plain string (= `{ "t": …, "min": 0 }`).
 - `routinesDel`: IDs of deleted routines, so they don't come back from another device (the web app keeps the last 200).
 - Both fields are only written once a device has used routines. A payload without them leaves the local routines alone
