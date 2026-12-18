@@ -1768,6 +1768,8 @@ if (!state.looks) {
   state.looks = {};
   delete state.mode; delete state.wallpaper; delete state.font;
 }
+// Default look for new users: Papier with waves and Grotesk (light/dark follows the device)
+if (isNew) state.looks.papier = { wallpaper: 'wellen', font: 'Grotesk' };
 // Glut and Atelier no longer exist → Papier
 if (!tileOk(state.theme)) state.theme = famOf(state.theme) || 'papier';
 sysDark.addEventListener('change', () => { if (lookOf().mode === 'auto') applyTheme(); });
@@ -1851,6 +1853,7 @@ if (!state.accents) {
   const oldK = ['gruen', 'orange', 'lila', 'pink', 'blau'].indexOf(state.kioskColor);
   if (oldK > 0) state.accents.kiosk = KIOSK_COLORS[oldK];
   delete state.highlight; delete state.kioskColor;
+  if (isNew) { state.accents.papier = PAPIER_COLORS.light[4]; state.accents.papierDunkel = PAPIER_COLORS.dark[4]; }   // default accent: blue
 }
 const isHex = c => /^#[0-9a-f]{6}$/i.test(c || '');
 const accentFor = (id, tile = state.theme) => { const a = accentsOf(tile)[id]; return isHex(a) ? a : null; };
