@@ -1,12 +1,17 @@
 # Renders Mono's app icons in the standard colours (Papier with blue accent).
 # Run from the repo root: python3 tools/make-icons.py
+# The same shape is drawn live in deploy/index.html (themeFavicon) and as an Android adaptive icon (res/drawable-anydpi-v26/icon.xml):
+# change all three together.
 from PIL import Image, ImageDraw
 
-BG, ACCENT, CHECK = '#fafaf9', '#2f5fd0', '#fafaf9'
+# Light: Papier with blue accent. Dark: Papier dunkel with its lighter blue (favicon-32-dark.png only).
+LIGHT = ('#fafaf9', '#2f5fd0', '#fafaf9')
+DARK = ('#0a0a0a', '#86a8f0', '#0a0a0a')
 SS = 8   # supersampling for smooth edges
 
-def icon(size, full):
+def icon(size, full, colours=LIGHT):
     """full: square background without corners (maskable / iOS), else rounded tile with transparent edge."""
+    BG, ACCENT, CHECK = colours
     S = 512 * SS
     im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -28,6 +33,7 @@ def icon(size, full):
 
 OUT = {
     'deploy/icons/favicon-32.png': (32, False),
+    'deploy/icons/favicon-32-dark.png': (32, False, DARK),
     'deploy/icons/icon-180.png': (180, True),
     'deploy/icons/icon-192.png': (192, False),
     'deploy/icons/icon-512.png': (512, False),
@@ -43,6 +49,6 @@ OUT = {
     'androidApp/src/main/res/drawable-xxxhdpi/icon.png': (192, False),
     'android/res/drawable-xxxhdpi/icon.png': (192, False),
 }
-for path, (size, full) in OUT.items():
-    icon(size, full).save(path, optimize=True)
+for path, (size, full, *c) in OUT.items():
+    icon(size, full, *c).save(path, optimize=True)
     print(path)
