@@ -84,7 +84,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `doneText` | Task just completed, shown during the short pause, otherwise `null` |
 | `history` | Done list, newest first, at most 300. `t` text, `at` timestamp (ms since 1970), `ms` elapsed focus time, omitted if 0 |
 | `colors` | text → `red`, `orange`, `yellow`, `green`, `blue` or `purple` |
-| `icons` | text → icon name from [Lucide](https://lucide.dev/icons/) (e.g. `house`, `receipt`). Drawn in the task colour. A client that doesn't know a name keeps it and doesn't draw it. Since 18.12.2026 (web app version 79); missing means no icons. |
+| `icons` | text → icon name from [Lucide](https://lucide.dev/icons/) (e.g. `house`, `receipt`). Drawn in the task colour. A client that doesn't know a name keeps it and doesn't draw it. Since 18.12.2026 (web app version 80); missing means no icons. |
 | `spent` | text → elapsed focus time in ms (open tasks only; on completion it moves to `history[].ms`) |
 | `notes` | text → note (at most 2000 characters, empty ones are dropped) |
 | `timer` | `mode` `focus`/`break`; `running`; `endsAt` end time in ms (0 when paused); `left` remaining ms when paused, or `null`; `task` text of the task at start; `at` time of the last change |

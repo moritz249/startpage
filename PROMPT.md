@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 18.12.2026 (Symbole für Aufgaben, Version 79)**:
+**Stand 18.12.2026 (Symbole für Aufgaben, Version 80)**:
 - Neu: Jede Aufgabe kann ein Symbol bekommen (Wunsch Moritz, Vorbild: farbige Linien-Icons). Quelle: Lucide (lucide-static 1.94.0, ISC, Hinweis im Code bei TASK_ICONS), nur die inneren SVG-Elemente direkt in index.html, kein Build-Schritt, offline. 56 Standard-Symbole (Alltag, Arbeit, Haushalt, Sport, Geld …), dahinter „Mehr Symbole (120)“ für alle, die mit der Standardauswahl nicht zufrieden sind
 - Auswahl: Menü ⋯ → „Symbol…“ öffnet ein Raster an derselben Stelle (7 Spalten, Touch 44 pt), „Kein Symbol“ entfernt es. Das Symbol nimmt die Aufgabenfarbe an (ohne Farbe grau) und ersetzt im Board den Farbpunkt, auf dem Startbildschirm den Punkt über der Aufgabe
 - Daten: state.icons (Text → Lucide-Name) wie colors: wandert beim Umbenennen mit, Rückgängig stellt es wieder her, verwaiste Einträge werden aufgeräumt, unbekannte Namen bleiben erhalten. Sync-Feld icons (SYNC_KNOWN, mergeSync nimmt es für neue lokale Aufgaben mit), auch im Übertragungs-Link. docs/sync-format.md ergänzt; sync-testdata unverändert (kein neuer Fall, damit der Kotlin-Kern nicht abweicht)
