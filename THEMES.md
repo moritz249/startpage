@@ -29,6 +29,7 @@ New counterparts (Dec 2026): Kiosk dark (bg `#1b1b1b`, buttons `#333`, neon gree
 Glut and Atelier were removed in version 64 (a saved choice → Papier). Since then, Standard uses blue as its accent (dark `#6d93ff`, light `#2457e6`).
 
 ### Papier (light) – default
+New users start with Papier in Automatic (light/dark follows the device), accent blue (`#2f5fd0`, dark `#86a8f0`), wallpaper Wellen (moving) and font Grotesk.
 - Colours: bg `#fafaf9`, text `#0a0a0a`, muted `#6b6b6b`, line `#e5e5e5`, window `#ffffff`, error `#b42318`.
 - Font: **Space Grotesk**, task with `letter-spacing: -.035em`; timer in the system monospace font.
 - Accent: selectable highlight colour (lilac `#9b7fd4`, dark red `#8f1d2c`, light yellow `#e6c229`, sage `#4f7a52`, blue `#2f5fd0`); black without a highlight.
