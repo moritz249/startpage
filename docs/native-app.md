@@ -498,7 +498,7 @@ stateDiagram-v2
 ## 8. Open questions
 
 - Confirm on a real iPhone that the CryptoKit provider decrypts the web app's blobs (the JVM does; iOS compiles but hasn't run yet)
-- How routines extend the payload (and when `v` goes to 2): [ideas.md](ideas.md#1-routines)
+- ~~How routines extend the payload~~ solved 18.12.2026: fields `routines`/`routinesDel`, `v` stays 1 ([sync-format.md](sync-format.md#5-payload)); the core merges them, the native apps don't show them yet
 - Confirm iOS 17 as the minimum version
 - Which themes go into the MVP
 - Repository: keep building here or create a separate `mono` repository
@@ -515,6 +515,8 @@ Built in [`shared/`](../shared), as of 13 Dec 2026 (54 tests). Run the tests wit
   The payload the core writes is byte for byte the web app's `JSON.stringify` output.
 - 2000 random merge cases computed with the web app's own `mergeSync` gave identical results (one-off check, not part of the tests).
 - Blobs encrypted by the core decrypt with the web app's `decryptStr`.
+- Like the web app, the core keeps the device list (`devices`): `Devices.touch` writes this device's entry before an upload,
+  a removed device signs itself out (`SyncSession.signedOut`, `MonoEvent.SignedOut`).
 - Like the web app, the core writes `v: 1` first and only reads a payload with a higher `v`: it merges it locally but uploads
   nothing over it (`SyncSession.newer`; the Android app then says another device runs a newer Mono).
 - End to end with `sync-worker/worker.js` running locally: the web app's sync code uploads, `syncTool` adds and completes tasks,

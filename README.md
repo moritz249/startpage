@@ -23,6 +23,7 @@ Free, no account, works offline. In English and German.
 - **Focus timer (optional).** Focus, then a break, with adjustable lengths. Each phase ends with a short sound (plus a notification if Mono is in the background), and you start the next one yourself. Switch the timer off right at the timer or in the settings.
 - **Calm view.** Hide everything except the task (button at the top right, or F). During focus time this happens by itself after 30 seconds without input.
 - **Board.** Now · Next · Someday. Drag to sort, color tasks, see the focus time per task. Fully usable with the keyboard.
+- **Routines.** Recurring sequences such as a morning routine: steps one after another, large in the middle, each with its own timer. They stay after you finish them, no streaks.
 - **Your look.** Themes in light and dark, accent color, font, wallpaper, task size, and your own saved themes.
 - **Sync (optional).** End-to-end encrypted across your devices, no account. Or a one-time copy to another device via QR code or link.
 - **Focus lock** in the Android and Windows apps: lock the device until the focus time is over, or just block distracting sites.
@@ -35,7 +36,7 @@ Free, no account, works offline. In English and German.
 | Browser | [moritz249.github.io/startpage](https://moritz249.github.io/startpage/) | runs everywhere, installable as a PWA |
 | iPhone / iPad | open in Safari → Share → “Add to Home Screen” | |
 | Android | [Mono.apk](https://moritz249.github.io/startpage/download/Mono.apk) | version 1.5, with focus lock · [setup](android/SETUP.md) |
-| Android, native (alpha) | [Mono-Preview.apk](https://github.com/moritz249/startpage/releases/download/android-preview-6/Mono-Preview.apk) | alpha 6, installs next to the app above · [what's new and what to test](https://github.com/moritz249/startpage/releases/tag/android-preview-6) · [all alphas](https://github.com/moritz249/startpage/releases) |
+| Android, native (alpha) | [Mono-Preview-alpha7.apk](https://github.com/moritz249/startpage/releases/download/android-preview-7/Mono-Preview-alpha7.apk) | alpha 7, installs next to the app above · [what's new and what to test](https://github.com/moritz249/startpage/releases/tag/android-preview-7) · [all alphas](https://github.com/moritz249/startpage/releases) |
 | Windows 11 | [Mono-Windows.zip](https://moritz249.github.io/startpage/download/Mono-Windows.zip) | with focus lock · [setup](windows/SETUP.md) |
 | Chrome & Edge | [Mono-Chrome.zip](https://moritz249.github.io/startpage/download/Mono-Chrome.zip) | version 2.1, popup and new tab · [setup](chrome/SETUP.md) |
 <!-- /downloads -->

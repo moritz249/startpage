@@ -314,7 +314,7 @@
   .info.keys::after { top: auto; bottom: calc(100% + 8px); font-family: inherit; }
   .info.tipUp::after { top: auto; bottom: calc(100% + 8px); }
   .statSub.warn { color: #e0705c; }
-  .group { flex: 0 1 auto; min-height: 56px; overflow-y: auto; background: var(--tint); border-radius: 20px; padding-left: 16px; }
+  .group { position: relative; flex: 0 1 auto; min-height: 56px; overflow-y: auto; background: var(--tint); border-radius: 20px; padding-left: 16px; }
   .rowi { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line); cursor: grab;
           user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   /* drag handle appears on hover */
@@ -339,7 +339,12 @@
   .more svg { width: 18px; height: 18px; pointer-events: none; }
   /* Dragged row follows the pointer */
   .dragGhost { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; margin: 0; padding-left: 16px; border-radius: 14px; border: 0; will-change: transform;
-           background: var(--panel, var(--bg)); box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 1px var(--line); transform: rotate(1.5deg) scale(1.02); }
+           background: var(--panel, var(--bg)); box-shadow: 0 2px 8px rgba(0,0,0,.18), 0 0 0 1px var(--line); transition: rotate .15s ease, scale .15s ease, box-shadow .15s ease; }
+  .dragGhost.lifted { rotate: 1.5deg; scale: 1.02; box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 1px var(--line); }
+  /* Gap where the row will land: the other rows slide aside */
+  .dropSlot { position: relative; flex: none; pointer-events: none; }
+  .dropSlot::before { content: ""; position: absolute; inset: 4px 6px 4px -10px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 7%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 14%, transparent); }
+  .group:has(.dropSlot) > .emptyRow { display: none; }
   body.dragActive, body.dragActive * { cursor: grabbing !important; }
   /* Done list */
   .histBtn { flex: none; display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 4px 6px 2px; padding: 0 14px 0 16px; border-radius: 14px;
@@ -378,7 +383,7 @@
   /* Colour dot before “Now” on the home screen */
   #taskLabel[data-color]::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); margin-right: 8px; vertical-align: 1px; }
   .rowi.focus .t { font-weight: 600; }
-  .rowi.dragging { opacity: .35; }
+  :is(.rowi, .noteBox).dragging { display: none; }
   .rowi .tag { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 10px; font-weight: 600; letter-spacing: .08em; padding: 2px 8px; border-radius: 5px; background: var(--fg); color: var(--bg); }
   /* Theme picker */
   /* padding: room for the selection ring (4 px), otherwise the dialog clips it left and right */
@@ -624,7 +629,6 @@
   #toast.long #toastMsg { white-space: normal; line-height: 1.35; flex: 1; }
   #undoBtn { padding: 6px 14px; border-radius: var(--brs); background: var(--bg); color: var(--fg); font-weight: 600; flex: none; }
   .group > :last-child { border-bottom: 0; }
-  .dropline { height: 2px; margin: -1px 12px -1px 0; position: relative; z-index: 1; background: var(--fg); border-radius: 2px; pointer-events: none; }
   body.dragActive .col { transition: none; }
   body.dragActive .board, body.dragActive #boardOv .panel { scroll-behavior: auto; }
   .emptyRow { height: 52px; }
@@ -1079,6 +1083,100 @@
   html.mini #toast { position: static; transform: none; max-width: none; margin-top: 12px; display: none; }
   html.mini #toast.show { display: flex; }
   html.mini #toastMsg { white-space: normal; overflow-wrap: break-word; }
+  /* ===== Routines: library (list), editor, and a run view step by step with its own timer ===== */
+  #routOv .panel, #routEdOv .panel { max-width: 560px; }
+  #routOv .panel { overflow: hidden; }
+  .rList { overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+  .rrow { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .rrow:last-child { border-bottom: 0; }
+  .rrow .rInfo { flex: 1; min-width: 0; text-align: left; padding: 4px 6px; margin: -4px -6px; border-radius: 8px; }
+  .rrow .rInfo:hover { background: var(--tint2, var(--card)); }
+  .rrow .rName { display: block; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  .rrow .rMeta { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+  .rPlay { width: 44px; height: 44px; flex: none; border-radius: var(--br); display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); }
+  .rPlay:hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
+  .rPlay:disabled { opacity: .35; cursor: default; }
+  .rPlay svg { width: 16px; height: 16px; pointer-events: none; }
+  .rEmpty { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 4px 0 16px; }
+  .rTpls { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rFoot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+  #routEdOv .panel { overflow-y: auto; }
+  #routEdOv label.fl { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 14px 2px 6px; }
+  #routEdOv .phead { margin-bottom: 4px; }
+  .reStep { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .reStep .reNo { width: 18px; flex: none; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .panel .reStep input[type=text] { flex: 1; min-width: 0; padding: 10px 12px; }
+  .reStep input[type=number] { width: 62px; flex: none; padding: 10px 6px 10px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; outline: none; }
+  .reStep input[type=number]:focus { border-color: var(--fg); }
+  .reStep .reMin { font-size: 13px; color: var(--muted); flex: none; }
+  .reStep .more { width: 32px; height: 32px; }
+  .reStep .more:disabled { visibility: hidden; }
+  #reAdd { margin-top: 4px; }
+  #reHint { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
+  html body .rGo { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
+  /* Run view: full screen, like the home screen – one step large in the middle */
+  #routRun { padding: 0; z-index: 12; background: var(--bg); }
+  html body #routRun > .panel { max-width: none !important; max-height: none !important; height: 100%; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
+    padding: calc(18px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)) !important; overflow-y: auto; text-align: center; }
+  #routRun .phead { margin: 0; }
+  #routRun .phead h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); font-family: inherit; }
+  .rrBody, .rrEnd { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 22px; padding: 24px 0; }
+  .rrBody[hidden], .rrEnd[hidden] { display: none; }
+  #rrStep { font-family: var(--tf, inherit); font-weight: var(--tw, 600); font-size: clamp(40px, 7.5vw, 104px); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: balance; max-width: min(1100px, 100%); }
+  #rrCount { margin: 0; }
+  .rrHead { display: grid; grid-template-columns: 44px auto 44px; align-items: center; gap: 8px; }
+  #rrBack { justify-self: end; }
+  #rrBack[hidden] { display: grid; visibility: hidden; }
+  #rrUndo::before { content: "‹ "; }
+  .rrTimer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: calc(var(--br) + 2px); background: var(--tint, var(--card)); }
+  .rrTimer[hidden] { display: none; }
+  #rrTime { font-size: 20px; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: left; }
+  #rrTime.over { color: var(--muted); }
+  .rrTimer.paused #rrTime { color: var(--muted); }
+  html body #rrPlay { background: color-mix(in srgb, var(--fg) 12%, transparent) !important; color: var(--fg) !important; }
+  #rrPlus { width: auto; padding: 0 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .rrDots { display: flex; gap: 6px; width: min(420px, 80vw); }
+  .rrDots span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .rrDots span.done { background: var(--fg); }
+  .rrDots span.skip { background: color-mix(in srgb, var(--fg) 35%, transparent); }
+  .rrDots span i { display: block; height: 100%; background: var(--fg); transform-origin: left; transform: scaleX(0); transition: transform 1s linear; }
+  .rrBtns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .rrBtns .pill { padding: 12px 30px; font-size: 15px; }
+  #rrDone::before { content: "✓ "; font-weight: 700; }
+  .rrNext { font-size: 14px; color: var(--muted); min-height: 1.4em; }
+  .rrNext b { color: var(--fg); font-weight: 500; }
+  #rrEndT { font-family: var(--tf, inherit); font-weight: var(--tw, 600); font-size: clamp(40px, 7vw, 88px); letter-spacing: -.02em; margin: 0; }
+  #rrEndSub { color: var(--muted); margin: 0; font-size: 16px; }
+  /* Board header and home: entry to the routines (on phones a tab instead) */
+  #routFromBoard { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 44px; }
+  #routFromBoard svg, #routBtn svg { width: 17px; height: 17px; }
+  #actions .pill#routBtn { display: inline-flex; align-items: center; gap: 7px; }
+  #actions .pill#routBtn[hidden] { display: none; }
+  @media (max-width: 600px) {
+    #routFromBoard, #actions #routBtn { display: none !important; }
+    #routOv { bottom: var(--tabH); padding: 0; align-items: stretch; z-index: 8; background: var(--bg) !important; }
+    #routOv.open { animation: viewIn .16s ease; }
+    html body #routOv > .panel { height: 100% !important; max-height: none !important; max-width: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 12px !important; }
+    .ios #routOv > .panel { padding-top: calc(20px + env(safe-area-inset-top)) !important; }
+    #routOv .phead > .xbtn[data-close] { display: none; }
+    #routOv .phead h2 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+    #rrStep { font-size: clamp(34px, 11vw, 56px); }
+    .rrBtns { flex-direction: column; align-items: center; }
+    .rrBtns .pill { min-width: 220px; padding: 15px 30px; font-size: 16px; }
+    .reStep { gap: 4px; }
+    .reStep .reMin, .reStep .reNo { display: none; }
+    .reStep input[type=number] { width: 50px; padding-left: 8px; padding-right: 2px; }
+    .reStep .more { width: 36px; height: 44px; }
+  }
+  /* Apple HIG: at least 44 pt to tap, enlarged invisibly like the rest of the app */
+  @media (pointer: coarse) {
+    :is(#rrPlay, #rrPlus, #rrBack, .reStep .more) { position: relative; }
+    :is(#rrPlay, #rrPlus, #rrBack, .reStep .more)::after { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
+    .rrTimer { gap: 14px; }
+    .reStep input { min-height: 44px; }
+  }
+  html.mini :is(#routOv, #routEdOv, #routRun, #routBtn) { display: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
 </style>
 </head>
@@ -1105,6 +1203,7 @@
   <nav id="tabbar" data-t-aria="views">
     <button type="button" class="tab" id="tabStart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span data-t="tabStart">Start</span></button>
     <button type="button" class="tab" id="tabBoard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="11" rx="1.2"/><rect x="16" y="4" width="4.5" height="7" rx="1.2"/></svg><span data-t="board">Board</span></button>
+    <button type="button" class="tab" id="tabRout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span data-t="routines">Routinen</span></button>
     <button type="button" class="tab" id="tabOpt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-t="setShort">Optionen</span></button>
   </nav>
 
@@ -1152,6 +1251,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="newTask">Neue Aufgabe</span><span class="tbl" data-t="newShort">Neu</span>
       </button>
       <button class="pill" id="boardBtn" data-t-title="boardTitle"><span data-t="board">Board</span></button>
+      <button class="pill" id="routBtn" hidden data-t-title="routTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span data-t="routines">Routinen</span></button>
     </div></div>
   </div>
   </main>
@@ -1187,6 +1287,7 @@
       <header class="bhead">
         <h2 data-t="board">Board</h2>
         <div class="bhr">
+        <button type="button" class="pill" id="routFromBoard" data-t-title="routTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span data-t="routines">Routinen</span></button>
         <button type="button" class="round" id="boardAdd" data-t-aria="newTask" data-t-title="newTask">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
@@ -1220,6 +1321,52 @@
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="doneList">Erledigt</h2><button type="button" class="info" data-t-aria="info" data-t-tip="histTip">i</button></div>
       <div class="histList" id="histList"></div>
+    </div>
+  </div>
+
+
+  <!-- Routines: library – recurring sequences of steps, each optionally with its own duration -->
+  <div class="overlay" id="routOv">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="routines">Routinen</h2><button type="button" class="info" data-t-aria="info" data-t-tip="routTip">i</button></div>
+      <div class="rList" id="routList"></div>
+      <div class="rFoot"><button type="button" class="pill" id="routNew" data-t="routNew">+ Neue Routine</button></div>
+    </div>
+  </div>
+
+  <!-- Routine editor: name, trigger, steps with minutes -->
+  <div class="overlay" id="routEdOv">
+    <form class="panel" id="routEdForm">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="reTitle" data-t="routEdit">Routine</h2></div>
+      <label class="fl" for="reName" data-t="routName">Name</label>
+      <input type="text" id="reName" maxlength="80" autocomplete="off" data-t-ph="routNamePh">
+      <label class="fl" for="reWhen" data-t="routWhen">Wann?</label>
+      <input type="text" id="reWhen" maxlength="80" autocomplete="off" data-t-ph="routWhenPh">
+      <label class="fl" data-t="routSteps">Schritte</label>
+      <div id="reSteps"></div>
+      <button type="button" class="pill" id="reAdd" data-t="routAddStep">+ Schritt</button>
+      <p id="reHint" data-t="routMinHint">Minuten leer lassen = ohne Timer.</p>
+      <div class="rFoot"><button type="button" class="pill" id="reDel" data-t="routDel">Löschen</button><button type="button" class="pill" id="reStart" data-t="routStart">Starten</button><button type="submit" class="pill rGo" id="reSave" data-t="routSave">Fertig</button></div>
+    </form>
+  </div>
+
+  <!-- Routine running: one step large, its own timer, Done → next step -->
+  <div class="overlay" id="routRun">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="routStop" data-t-title="routStopTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="rrName"></h2></div>
+      <div class="rrBody" id="rrBody">
+        <div class="rrHead"><button type="button" class="tround ghost" id="rrBack" data-t-title="routBackTitle" data-t-aria="routBackTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="label" id="rrCount"></div><span aria-hidden="true"></span></div>
+        <div class="rrTimer" id="rrTimer"><span id="rrTime">0:00</span><button type="button" class="tround" id="rrPlay"></button><button type="button" class="tround ghost" id="rrPlus" data-t-title="routPlusTitle" data-t-aria="routPlusTitle">+1</button></div>
+        <div id="rrStep" role="status" aria-live="polite"></div>
+        <div class="rrDots" id="rrDots" aria-hidden="true"></div>
+        <div class="rrBtns"><button type="button" class="pill rGo" id="rrDone" data-t="routStepDone" data-t-title="routStepDoneTitle">Erledigt</button><button type="button" class="pill" id="rrSkip" data-t="routSkip" data-t-title="routSkipTitle">Überspringen</button></div>
+        <div class="rrNext" id="rrNext"></div>
+      </div>
+      <div class="rrEnd" id="rrEnd" hidden>
+        <p id="rrEndT" data-t="routDoneT">Geschafft</p>
+        <p id="rrEndSub"></p>
+        <div class="rrBtns"><button type="button" class="pill" id="rrUndo" data-t="routUndoEnd" data-t-title="routBackTitle">Zurück</button><button type="button" class="pill rGo" id="rrClose" data-t="routClose">Fertig</button></div>
+      </div>
     </div>
   </div>
 
@@ -1389,7 +1536,7 @@ const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grot
 const saved = load(), isNew = !Object.keys(saved).length;
 // New users: Papier – light or dark, depending on the system setting
 const defaultTheme = () => 'papier';   // Light or dark follows the device (Automatic)
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -1447,10 +1594,11 @@ const I18N = {
       helpRow('play', 'Timer', `${f} Min. Fokus, dann ${b} Min. Pause. ${m ? 'Zeit antippen' : 'Klick auf die Zeit'} ändert sie.`) +
       helpRow('step', 'Farbiger Knopf', 'Zeigt immer den nächsten Schritt.') +
       helpRow('board', 'Board', 'Jetzt (bis zu 3, die 1 ist dein Fokus), Als Nächstes, Irgendwann. ' + (m ? 'Gedrückt halten und ziehen ordnet.' : 'Zeilen ziehen ordnet, B öffnet es.')) +
+      helpRow('rout', 'Routinen', 'Feste Abläufe wie morgens: Schritt für Schritt, jeder mit eigenem Timer. ' + (m ? 'Eigener Tab unten.' : 'Im Board oben oder Taste R.')) +
       helpRow('zen', 'Ruhige Ansicht', m ? 'Knopf mit den vier Ecken oben rechts: nur noch die Aufgabe. Tippen neben die Aufgabe holt alles zurück.' : 'Knopf mit den vier Ecken oben rechts (oder F): nur noch die Aufgabe. Klick neben die Aufgabe holt alles zurück.') +
       helpRow('size', 'Größe', m ? 'Aa oben rechts oder mit zwei Fingern zoomen.' : 'Aa oben rechts oder Strg + Mausrad.') +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Aufgabe anklicken.') + ' ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
-      (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
+      (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
     syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
@@ -1537,10 +1685,11 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('play', 'Timer', `${f} min focus, then a ${b} min break. ${m ? 'Tap' : 'Click'} the time to change it.`) +
       helpRow('step', 'Colored button', 'Always shows the next step.') +
       helpRow('board', 'Board', 'Now (up to 3, no. 1 is your focus), Next, Someday. ' + (m ? 'Press, hold and drag to sort.' : 'Drag rows to sort, B opens it.')) +
+      helpRow('rout', 'Routines', 'Fixed sequences like a morning routine: step by step, each with its own timer. ' + (m ? 'Own tab at the bottom.' : 'At the top of the board, or press R.')) +
       helpRow('zen', 'Calm view', m ? 'Four-corners button at the top right: just the task. Tap next to the task to bring everything back.' : 'Four-corners button at the top right (or press F): just the task. Click next to the task to bring everything back.') +
       helpRow('size', 'Size', m ? 'Aa at the top right, or pinch with two fingers.' : 'Aa at the top right, or Ctrl + mouse wheel.') +
       helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Click the task.') + ' ⋯ on the board: move, color, delete.') + '</ul>' +
-      (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
+      (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
     syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
@@ -1599,6 +1748,47 @@ emptyLater: 'Empty – drag tasks here that can wait.',
     local: 'local', onlineOnly: 'Only in the online version.', searching: 'Checking …', noConn: 'No connection.', loadingNew: 'Loading new version …', latest: 'You’re up to date.'
   }
 };
+// Routines (texts kept together here)
+Object.assign(I18N.de, {
+  routines: 'Routinen', routTitle: 'Routinen: wiederkehrende Abläufe Schritt für Schritt (Taste R)', routNew: '+ Neue Routine', routEdit: 'Routine', routNewT: 'Neue Routine',
+  routTip: 'Eine Routine ist ein fester Ablauf aus Schritten, zum Beispiel morgens nach dem Aufstehen. Jeder Schritt kann eine eigene Dauer haben. Beim Starten läuft sie Schritt für Schritt groß in der Mitte. Anders als Aufgaben bleibt eine Routine nach dem Abschluss erhalten.',
+  routEmpty: 'Noch keine Routinen. Eine Routine ist ein fester Ablauf aus Schritten, jeder mit eigener Dauer. Nimm eine Vorlage als Anfang oder bau deine eigene.',
+  routName: 'Name', routNamePh: 'z. B. Morgens', routWhen: 'Wann?', routWhenPh: 'z. B. nach dem Aufstehen', routSteps: 'Schritte', routAddStep: '+ Schritt',
+  routStepPh: 'Schritt', routMinAria: 'Minuten', routUp: 'Nach oben', routDown: 'Nach unten', routStepDel: 'Schritt entfernen',
+  routMinHint: 'Minuten leer lassen = Schritt ohne Timer.', routDel: 'Löschen', routStart: 'Starten', routSave: 'Fertig',
+  routGone: x => `${q(x)} gelöscht`, routUnnamed: 'Routine', routStartAria: x => `${q(x)} starten`, routEditAria: x => `${q(x)} bearbeiten`,
+  routStepsN: n => n === 1 ? '1 Schritt' : `${n} Schritte`, routLast: d => `zuletzt ${d}`, routNoSteps: 'noch keine Schritte',
+  routStepOf: (i, n) => `Schritt ${i} von ${n}`, routStepDone: 'Erledigt', routStepDoneTitle: 'Schritt erledigt (Enter)', routSkip: 'Überspringen', routSkipTitle: 'Schritt überspringen (→)',
+  routPlusTitle: 'Eine Minute mehr', routStop: 'Routine beenden', routStopTitle: 'Routine beenden (Esc)', routNext: 'Danach:', routLastStep: 'Letzter Schritt',
+  routNoTimer: 'ohne Timer', routDoneT: 'Geschafft', routClose: 'Fertig', routDoneSub: (n, d) => `${n} erledigt` + (d ? ` · ${d}` : ''),
+  routStopped: x => `${q(x)} beendet`, routResume: 'Fortsetzen', routNotifTitle: 'Zeit für den nächsten Schritt', routNotifBody: x => `${q(x)} ist um.`,
+  routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt (←)', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
+  routTpls: [
+    { name: 'Morgens', when: 'Nach dem Aufstehen', steps: [['Ein Glas Wasser trinken', 1], ['Bett machen', 2], ['Strecken', 5], ['Duschen', 10], ['Den Tag planen', 5]] },
+    { name: 'Feierabend', when: 'Nach der Arbeit', steps: [['Schreibtisch aufräumen', 3], ['Aufgaben für morgen notieren', 5], ['Kurz rausgehen', 15]] },
+    { name: 'Vor dem Fokus', when: 'Vor der ersten Fokus-Runde', steps: [['Handy weglegen', 1], ['Wasser holen', 2], ['Ein Ziel für heute festlegen', 3]] }
+  ]
+});
+Object.assign(I18N.en, {
+  routines: 'Routines', routTitle: 'Routines: recurring sequences, step by step (key R)', routNew: '+ New routine', routEdit: 'Routine', routNewT: 'New routine',
+  routTip: 'A routine is a fixed sequence of steps, for example in the morning after getting up. Each step can have its own duration. When started, it runs step by step, large in the middle. Unlike tasks, a routine stays after you finish it.',
+  routEmpty: 'No routines yet. A routine is a fixed sequence of steps, each with its own duration. Start from a template or build your own.',
+  routName: 'Name', routNamePh: 'e.g. Morning', routWhen: 'When?', routWhenPh: 'e.g. after getting up', routSteps: 'Steps', routAddStep: '+ Step',
+  routStepPh: 'Step', routMinAria: 'Minutes', routUp: 'Move up', routDown: 'Move down', routStepDel: 'Remove step',
+  routMinHint: 'Leave minutes empty = step without a timer.', routDel: 'Delete', routStart: 'Start', routSave: 'Done',
+  routGone: x => `${q(x)} deleted`, routUnnamed: 'Routine', routStartAria: x => `Start ${q(x)}`, routEditAria: x => `Edit ${q(x)}`,
+  routStepsN: n => n === 1 ? '1 step' : `${n} steps`, routLast: d => `last ${d}`, routNoSteps: 'no steps yet',
+  routStepOf: (i, n) => `Step ${i} of ${n}`, routStepDone: 'Done', routStepDoneTitle: 'Step done (Enter)', routSkip: 'Skip', routSkipTitle: 'Skip step (→)',
+  routPlusTitle: 'One more minute', routStop: 'End routine', routStopTitle: 'End routine (Esc)', routNext: 'Then:', routLastStep: 'Last step',
+  routNoTimer: 'no timer', routDoneT: 'Done', routClose: 'Close', routDoneSub: (n, d) => `${n} done` + (d ? ` · ${d}` : ''),
+  routStopped: x => `${q(x)} ended`, routResume: 'Resume', routNotifTitle: 'Time for the next step', routNotifBody: x => `${q(x)} is up.`,
+  routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step (←)', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
+  routTpls: [
+    { name: 'Morning', when: 'After getting up', steps: [['Drink a glass of water', 1], ['Make the bed', 2], ['Stretch', 5], ['Shower', 10], ['Plan the day', 5]] },
+    { name: 'End of work', when: 'After work', steps: [['Tidy the desk', 3], ['Note tomorrow’s tasks', 5], ['Go outside for a bit', 15]] },
+    { name: 'Before focus', when: 'Before the first focus round', steps: [['Put the phone away', 1], ['Get water', 2], ['Set one goal for today', 3]] }
+  ]
+});
 // get a text; functions are passed the values (e.g. task text)
 // Help “How it works”: one line per topic – icon, keyword, one short sentence
 const HELP_ICO = {
@@ -1609,6 +1799,7 @@ const HELP_ICO = {
   board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="11" rx="1.2"/><rect x="16" y="4" width="4.5" height="7" rx="1.2"/></svg>',
   zen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   size: '<span style="font-size:12px">A</span><span style="font-size:18px">A</span>',
+  rout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>'
 };
 const helpRow = (ico, t, d) => `<li><i class="hi${ico === 'step' ? ' step' : ''}" aria-hidden="true">${HELP_ICO[ico]}</i><div><b>${t}</b><span>${d}</span></div></li>`;
@@ -1636,6 +1827,7 @@ function tick() {
   checkNewDay();
   renderTimer();
   tickBoardDur();
+  window.routTick?.();
 }
 
 /* ---------- Themes ---------- */
@@ -2629,7 +2821,7 @@ addEventListener('pointerup', () => setTimeout(() => { zenSwallow = false; }, 40
 /* ---------- Keep the screen awake while the timer runs (Screen Wake Lock; iPhone from iOS 18.4 also as a home screen app) ---------- */
 var canWake = 'wakeLock' in navigator, wakeLock = null, wakeWant = false;   // var: renderTimer may run earlier
 function syncWake(running) {
-  wakeWant = !!(canWake && state.awake && running);
+  wakeWant = !!(canWake && state.awake && (running || window.rrAwake?.()));   // also while a routine runs
   if (wakeWant && !wakeLock && document.visibilityState === 'visible') {
     wakeLock = 'pending';
     navigator.wakeLock.request('screen').then(l => {
@@ -3060,45 +3252,71 @@ function setFocus(i) {
 }
 
 /* ---------- Dragging: mouse immediately, touch after a short hold (otherwise it scrolls) ---------- */
+// Smooth like a native list: the row leaves a gap of its own height, the other rows slide aside (FLIP),
+// and on release it glides into the gap instead of jumping.
 let lastPointer = 'mouse';
-let pd = null;   // { col, i, row, x, y, id, active, timer, ghost, dx, dy, to, at }
+let pd = null;   // { col, i, row, x, y, id, active, timer, ghost, slot, dx, dy, to, at }
+let settling = false;   // drop animation still running → no new drag yet
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const DRAG_EASE = 'cubic-bezier(.2, .8, .2, 1)';
 addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
 function dragDown(e, col, i, row) {
-  if (e.button !== 0 || e.target.closest('button')) return;
+  if (e.button !== 0 || e.target.closest('button') || settling) return;
   closeMenu();
   pd = { col, i, row, x: e.clientX, y: e.clientY, id: e.pointerId, active: false, type: e.pointerType, to: null, at: 0 };
   if (e.pointerType !== 'mouse') pd.timer = setTimeout(() => pd && startDrag(pd.x, pd.y), 160);   // hold briefly, then it drags (longer = sluggish, shorter = scrolling accidentally starts a drag)
 }
 function startDrag(x, y) {
   const r = pd.row.getBoundingClientRect();
-  pd.active = true; pd.dx = x - r.left; pd.dy = y - r.top; pd.key = null; pd.raf = 0;
+  const note = pd.row.nextElementSibling?.classList.contains('noteBox') ? pd.row.nextElementSibling : null;
+  // the ghost has 16px padding on the left → place it 16px further left so the text doesn't jump
+  pd.active = true; pd.dx = x - (r.left - 16); pd.dy = y - r.top; pd.key = null; pd.raf = 0; pd.note = note;
   sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel');
   const g = pd.row.cloneNode(true); g.classList.add('dragGhost'); g.classList.remove('sel');
-  g.style.width = r.width + 'px'; document.body.appendChild(g); pd.ghost = g;
-  pd.line = document.createElement('div'); pd.line.className = 'dropline';
-  pd.row.classList.add('dragging'); document.body.classList.add('dragActive');
+  g.style.width = (r.width + 16) + 'px'; g.style.translate = `${r.left - 16}px ${r.top}px`;
+  document.body.appendChild(g); pd.ghost = g;
+  requestAnimationFrame(() => g.classList.add('lifted'));   // tilt and shadow fade in instead of popping
+  pd.slot = document.createElement('div'); pd.slot.className = 'dropSlot';
+  pd.slot.style.height = (r.height + (note ? note.getBoundingClientRect().height : 0)) + 'px';
+  pd.row.before(pd.slot);   // same height as the row → nothing moves when it lifts off
+  pd.row.classList.add('dragging'); note?.classList.add('dragging'); document.body.classList.add('dragActive');
   if (navigator.vibrate && pd.type === 'touch' && navigator.userActivation?.hasBeenActive) navigator.vibrate(10);
   pd.cx = x; pd.cy = y; dragFrame();
-  autoScroll();
+  pd.t = 0; pd.acc = 0; requestAnimationFrame(autoScroll);
 }
 // remember the pointer, calculate at most once per frame (otherwise it stutters on the iPhone)
 function dragMove(x, y) {
   pd.cx = x; pd.cy = y;
   if (!pd.raf) pd.raf = requestAnimationFrame(dragFrame);
 }
+// Move the gap and let every row that changes position slide there from where it is right now
+function flipRows(change) {
+  const els = [...document.querySelectorAll('#boardOv .group > :is(.rowi, .noteBox):not(.dragging)')];
+  const first = els.map(el => el.getBoundingClientRect().top);   // includes a slide that is still running
+  els.forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  change();
+  if (calm.matches) return;
+  els.forEach((el, n) => {
+    const d = first[n] - el.getBoundingClientRect().top;
+    if (Math.abs(d) > .5) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 180, easing: DRAG_EASE });
+  });
+}
+function slotHome(d) { if (d.row.isConnected) d.row.before(d.slot); }
 function dragFrame() {
   if (!pd || !pd.active) return;
   pd.raf = 0;
   const x = pd.cx, y = pd.cy;
-  pd.ghost.style.transform = `translate3d(${x - pd.dx}px, ${y - pd.dy}px, 0) rotate(1.5deg) scale(1.02)`;   // only move, no re-layout
+  pd.ghost.style.translate = `${x - pd.dx}px ${y - pd.dy}px`;   // only move, no re-layout
   const colEl = [...document.querySelectorAll('#boardOv .col')].find(c => { const b = c.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
   let to = null, at = 0, reject = false;
   if (colEl) {
     const col = colEl.dataset.col;
     if (!canAdd(col, pd.col)) reject = true;
     else {
-      const rows = [...$('list-' + col).querySelectorAll('.rowi:not(.dragging)')];
-      at = rows.findIndex(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+      // positions from the layout (offsetTop), not from the screen: a row that is still sliding must not change the target
+      const list = $('list-' + col), lb = list.getBoundingClientRect(), top0 = lb.top + list.clientTop - list.scrollTop;
+      const rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
+      at = rows.findIndex(r => y < top0 + r.offsetTop + r.offsetHeight / 2);
       if (at === -1) at = rows.length;
       to = col;
     }
@@ -3107,27 +3325,35 @@ function dragFrame() {
   if (key === pd.key) return;   // target unchanged → don't touch anything (no flicker)
   pd.key = key; pd.to = to; pd.at = at; pd.reject = reject;   // at: index in the data model (the dragged row doesn't count in its column)
   document.querySelectorAll('#boardOv .col').forEach(c => { c.classList.toggle('over', c === colEl && !reject); c.classList.toggle('reject', c === colEl && reject); });
-  if (!to) { pd.line.remove(); return; }
-  const list = $('list-' + to), rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
-  if (rows[at]) list.insertBefore(pd.line, rows[at]); else list.appendChild(pd.line);
+  flipRows(() => {
+    if (!to) return slotHome(pd);   // outside the board: the gap goes back home, that's where it lands
+    const list = $('list-' + to), rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
+    if (rows[at]) list.insertBefore(pd.slot, rows[at]); else list.appendChild(pd.slot);
+  });
 }
-function autoScroll() {   // scroll along at the top/bottom edge, faster the closer to the edge
+function autoScroll(t) {   // scroll along at the top/bottom edge, faster the closer to the edge – same speed at 60 and 144 Hz
   if (!pd || !pd.active) return;
+  const dt = pd.t ? Math.min(50, t - pd.t) : 16.7; pd.t = t;
   const under = document.elementFromPoint(pd.cx, pd.cy);
   const box = [under?.closest('.group'), document.querySelector('#boardOv .board'), document.querySelector('#boardOv .panel')].find(el => el && el.scrollHeight > el.clientHeight + 2);
   if (box) {
     const b = box.getBoundingClientRect(), edge = 64;
     const d = pd.cy < b.top + edge ? pd.cy - (b.top + edge) : pd.cy > b.bottom - edge ? pd.cy - (b.bottom - edge) : 0;
     if (d) {
-      const before = box.scrollTop;
-      box.scrollTop += Math.max(-16, Math.min(16, d / 4));
-      if (box.scrollTop !== before) dragMove(pd.cx, pd.cy);
-    }
+      pd.acc += Math.max(-16, Math.min(16, d / 4)) * dt / 16.7;
+      const step = Math.trunc(pd.acc);   // whole pixels only, the rest carries over (fractions would get lost)
+      if (step) {
+        pd.acc -= step;
+        const before = box.scrollTop;
+        box.scrollTop += step;
+        if (box.scrollTop !== before) { pd.key = null; dragMove(pd.cx, pd.cy); }
+      }
+    } else pd.acc = 0;
   }
   requestAnimationFrame(autoScroll);
 }
 function clearDrop() {
-  document.querySelectorAll('.dropline').forEach(el => el.remove());
+  document.querySelectorAll('.dropSlot').forEach(el => el.remove());
   document.querySelectorAll('.col').forEach(c => c.classList.remove('over', 'reject'));
 }
 function endDrag(drop) {
@@ -3139,23 +3365,41 @@ function endDrag(drop) {
     if (drop && d.type === 'mouse') { sel = { col: d.col, i: d.i }; renderBoard(); dismissBoardTip(); }
     return;
   }
-  d.ghost.remove(); d.row.classList.remove('dragging'); document.body.classList.remove('dragActive'); clearDrop();
-  if (drop && d.to) dismissBoardTip();   // dragged – understood
-  if (drop && d.to) {
-    if (d.to === d.col) {   // sort within the column
-      const list = state[d.col], [item] = list.splice(d.i, 1);
-      list.splice(d.at, 0, item);
-      if (d.col === 'now' && (d.i === 0 || d.at === 0)) state.doneText = null;
-      save(); render();
-    } else moveTo(d.col, d.i, d.to, d.at);
-  } else if (drop && d.reject) warn(tr('full'));
-  else renderBoard();
+  const commit = drop && d.to;
+  if (!commit) flipRows(() => slotHome(d));
+  // the click after releasing must not count: let go over the dark backdrop would otherwise close the board
+  const swallow = e => { e.stopPropagation(); e.preventDefault(); };
+  addEventListener('click', swallow, true); setTimeout(() => removeEventListener('click', swallow, true), 0);
+  document.querySelectorAll('#boardOv .col').forEach(c => c.classList.remove('over', 'reject'));
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true; settling = false;
+    d.row.classList.remove('dragging'); d.note?.classList.remove('dragging'); document.body.classList.remove('dragActive'); clearDrop();
+    if (commit) {
+      dismissBoardTip();   // dragged – understood
+      if (d.to === d.col) {   // sort within the column
+        const list = state[d.col], [item] = list.splice(d.i, 1);
+        list.splice(d.at, 0, item);
+        if (d.col === 'now' && (d.i === 0 || d.at === 0)) state.doneText = null;
+        save(); render();
+      } else moveTo(d.col, d.i, d.to, d.at);
+    } else if (drop && d.reject) { warn(tr('full')); renderBoard(); }
+    else renderBoard();
+    d.ghost.remove();   // only now: the row is already drawn exactly underneath
+  };
+  if (calm.matches || !d.slot.isConnected) return finish();
+  // glide into the gap and straighten up
+  settling = true;
+  const s = d.slot.getBoundingClientRect();
+  d.ghost.classList.remove('lifted');
+  d.ghost.animate([{ translate: d.ghost.style.translate }, { translate: `${s.left - 16}px ${s.top}px` }], { duration: 170, easing: DRAG_EASE, fill: 'forwards' }).onfinish = finish;
+  setTimeout(finish, 400);   // in case the animation never ends (tab in the background)
 }
 addEventListener('pointermove', e => {
   if (!pd || e.pointerId !== pd.id) return;
   if (!pd.active) {
     const dist = Math.hypot(e.clientX - pd.x, e.clientY - pd.y);
-    if (pd.type === 'mouse') { if (dist > 5) startDrag(pd.x, pd.y); }
+    if (pd.type === 'mouse') { if (dist > 5) { startDrag(pd.x, pd.y); dragMove(e.clientX, e.clientY); } }
     else if (dist > 10) { clearTimeout(pd.timer); pd = null; }   // finger moves before the hold → scrolling
     return;
   }
@@ -3163,6 +3407,8 @@ addEventListener('pointermove', e => {
 });
 addEventListener('pointerup', e => { if (pd && e.pointerId === pd.id) endDrag(true); });
 addEventListener('pointercancel', () => endDrag(false));
+// Esc while dragging: put it back (before anything else uses Esc, e.g. closing the board)
+addEventListener('keydown', e => { if (e.key === 'Escape' && pd?.active) { e.preventDefault(); e.stopImmediatePropagation(); endDrag(false); } }, true);
 // prevent page scrolling on touch while dragging
 addEventListener('touchmove', e => { if (pd && pd.active) e.preventDefault(); }, { passive: false });
 
@@ -3273,6 +3519,8 @@ function close(id, quiet) {
   $(id).classList.remove('open'); window.syncTabs?.();
   if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); }
   if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); }
+  if (id === 'routEdOv') reCommit();
+  if (id === 'routRun') routRunClosed();
   if (id === 'noteOv') { clearTimeout(kbT); $('noteOv').classList.remove('kbWait'); if (document.activeElement === $('noteE')) $('noteE').blur(); noteFor = null; renderNotes(); }
   window.tourCheck?.();
   const back = lastFocus[id]; delete lastFocus[id];
@@ -3299,6 +3547,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && pd) { endDrag(false); return; }
   if (e.key === 'Escape') { const top = [...document.querySelectorAll('.overlay.open')].pop(); if (top) close(top.id); return; }
   if (menuFor) return;
+  const topOv = [...document.querySelectorAll('.overlay.open')].pop();
+  if (topOv?.id === 'routRun') { if (routKey(e)) e.preventDefault(); return; }   // a routine runs: only its own keys
   const inField = e.target.closest?.('input, textarea, select, [contenteditable=true]');   // typing in fields doesn't trigger letter shortcuts
   // Home screen: Ctrl/⌘+Enter = Done (or Next task), B = Board
   if (!document.querySelector('.overlay.open')) {
@@ -3308,6 +3558,7 @@ document.addEventListener('keydown', e => {
       return;
     }
     if (!inField && (e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openBoard(); return; }
+    if (!inField && (e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openRoutines(); return; }
     if (!inField && (e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && (document.body.classList.contains('zen') || canZen())) { e.preventDefault(); zenToggle(); return; }
   }
   if ($('boardOv').classList.contains('open') && !$('addOv').classList.contains('open') && !$('histOv').classList.contains('open') && boardKey(e)) { e.preventDefault(); return; }
@@ -3534,12 +3785,294 @@ else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take
   $('welcome').classList.add('open'); setTimeout(() => $('welcomeGo').focus(), 50);
 } else if (state.tour < TOUR.length) setTimeout(showTour, 600);
 
+/* ---------- Routines: recurring sequences of steps, each optionally with its own timer ----------
+   state.routines = [{ id, name, when, steps: [{ t, min }], at, last }] (synced, per routine the newer `at` wins),
+   state.routinesDel = ids of deleted routines (synced, so they stay deleted), state.rrun = the routine running right now (this device only). */
+if (!Array.isArray(state.routines)) state.routines = [];
+if (!Array.isArray(state.routinesDel)) state.routinesDel = [];
+const R_MAX_MIN = 180;
+const rId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+// Tolerant reading (older or other clients): steps may be plain strings, minutes may be missing
+const rSteps = r => (Array.isArray(r?.steps) ? r.steps : []).map(s => typeof s === 'string' ? { t: s, min: 0 } : { t: String(s?.t ?? ''), min: Math.max(0, Math.min(R_MAX_MIN, Math.round(+s?.min || 0))) }).filter(s => s.t.trim());
+const rName = r => String(r?.name || '').trim() || tr('routUnnamed');
+const rFind = id => state.routines.find(r => r?.id === id);
+// Sync: merge both devices' routines – per routine the newer change wins, deleted ones stay deleted
+function mergeRoutines(a = [], b = [], del = []) {
+  const out = new Map();
+  [...(a || []), ...(b || [])].forEach(r => { if (!r?.id || del.includes(r.id)) return; const o = out.get(r.id); if (!o || (r.at || 0) > (o.at || 0)) out.set(r.id, r); });
+  return [...out.values()].sort((x, y) => x.id.localeCompare(y.id));
+}
+function rMeta(r) {
+  const st = rSteps(r), min = st.reduce((n, s) => n + s.min, 0), parts = [];
+  parts.push(st.length ? tr('routStepsN', st.length) : tr('routNoSteps'));
+  if (min) parts.push(durText(min * 60000));
+  if (String(r.when || '').trim()) parts.push(String(r.when).trim());
+  if (r.last) parts.push(tr('routLast', whenText(r.last)));
+  return parts.join(' · ');
+}
+function renderRoutBtn() { $('routBtn').hidden = MINI || !state.routines.length; }
+
+// Library
+function renderRoutines() {
+  const list = $('routList'); list.innerHTML = '';
+  if (!state.routines.length) {
+    const p = document.createElement('p'); p.className = 'rEmpty'; p.textContent = tr('routEmpty');
+    const box = document.createElement('div'); box.className = 'rTpls';
+    tr('routTpls').forEach(tp => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.textContent = tp.name;
+      b.onclick = () => editRoutine(null, { name: tp.name, when: tp.when, steps: tp.steps.map(([t, min]) => ({ t, min })) });
+      box.appendChild(b);
+    });
+    list.append(p, box);
+    return;
+  }
+  state.routines.forEach(r => {
+    const row = document.createElement('div'); row.className = 'rrow';
+    const info = document.createElement('button'); info.type = 'button'; info.className = 'rInfo'; info.setAttribute('aria-label', tr('routEditAria', rName(r)));
+    const n = document.createElement('span'); n.className = 'rName'; n.textContent = rName(r);
+    const m = document.createElement('span'); m.className = 'rMeta'; m.textContent = rMeta(r);
+    info.append(n, m); info.onclick = () => editRoutine(r.id);
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'rPlay'; go.innerHTML = HELP_ICO.play;
+    go.title = tr('routStartAria', rName(r)); go.setAttribute('aria-label', go.title);
+    go.disabled = !rSteps(r).length;
+    go.onclick = () => startRoutine(r.id);
+    row.append(info, go); list.appendChild(row);
+  });
+}
+function openRoutines() {
+  if (MINI) return;
+  renderRoutines(); open('routOv');
+}
+$('routBtn').onclick = openRoutines;
+$('routFromBoard').onclick = openRoutines;
+$('routNew').onclick = () => editRoutine(null);
+
+// Editor: works on a copy; closing (✕, Esc, Done) saves, an empty new routine is dropped
+let rEd = null;   // { id, isNew }
+function reStepRow(s = { t: '', min: 0 }) {
+  const row = document.createElement('div'); row.className = 'reStep';
+  const no = document.createElement('span'); no.className = 'reNo';
+  const t = document.createElement('input'); t.type = 'text'; t.maxLength = 200; t.autocomplete = 'off'; t.placeholder = tr('routStepPh'); t.value = s.t; t.setAttribute('aria-label', tr('routStepPh'));
+  const m = document.createElement('input'); m.type = 'number'; m.min = 0; m.max = R_MAX_MIN; m.inputMode = 'numeric'; m.value = s.min || ''; m.placeholder = tr('minShort'); m.setAttribute('aria-label', tr('routMinAria'));
+  const u = document.createElement('span'); u.className = 'reMin'; u.textContent = tr('minShort');
+  const btn = (cls, label, svg, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'more ' + cls; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = svg; b.onclick = fn; return b; };
+  const sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const up = btn('reUp', tr('routUp'), sv('M6 15l6-6 6 6'), () => { row.previousElementSibling?.before(row); reNumber(); up.focus(); });
+  const dn = btn('reDn', tr('routDown'), sv('M6 9l6 6 6-6'), () => { row.nextElementSibling?.after(row); reNumber(); dn.focus(); });
+  const x = btn('reX', tr('routStepDel'), sv('M7 7l10 10M17 7L7 17'), () => { const f = row.nextElementSibling || row.previousElementSibling; row.remove(); reNumber(); (f?.querySelector('input') || $('reAdd')).focus(); });
+  // Enter in a step: new step below (like a list)
+  t.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const r2 = reStepRow(); row.after(r2); reNumber(); r2.querySelector('input').focus(); } };
+  m.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); t.onkeydown(e); } };
+  row.append(no, t, m, u, up, dn, x);
+  return row;
+}
+function reNumber() {
+  const rows = [...$('reSteps').children];
+  rows.forEach((r, i) => { r.querySelector('.reNo').textContent = i + 1; r.querySelector('.reUp').disabled = i === 0; r.querySelector('.reDn').disabled = i === rows.length - 1; });
+  $('reStart').hidden = !rows.some(r => r.querySelector('input').value.trim());
+}
+function editRoutine(id, tpl) {
+  const r = id ? rFind(id) : null;
+  rEd = { id: r ? r.id : rId(), isNew: !r };
+  const src = r || tpl || {};
+  $('reTitle').textContent = r ? tr('routEdit') : tr('routNewT');
+  $('reName').value = r || tpl ? String(src.name || '') : '';
+  $('reWhen').value = String(src.when || '');
+  $('reSteps').innerHTML = '';
+  const st = rSteps(src);
+  (st.length ? st : [{ t: '', min: 0 }]).forEach(s => $('reSteps').appendChild(reStepRow(s)));
+  reNumber();
+  $('reDel').hidden = !r;
+  open('routEdOv');
+  if (!touch) (r || tpl ? $('reSteps').querySelector('input') : $('reName')).focus();
+}
+$('reSteps').addEventListener('input', () => { $('reStart').hidden = ![...$('reSteps').children].some(r => r.querySelector('input').value.trim()); });
+$('reAdd').onclick = () => { const r = reStepRow(); $('reSteps').appendChild(r); reNumber(); r.querySelector('input').focus(); };
+// Write the editor into state. Returns the routine (or null if nothing was entered for a new one)
+function reCommit(viaDone) {
+  if (!rEd) return null;
+  const steps = [...$('reSteps').children].map(row => { const [t, m] = row.querySelectorAll('input'); return { t: t.value.trim(), min: Math.max(0, Math.min(R_MAX_MIN, Math.round(+m.value || 0))) }; }).filter(s => s.t);
+  const name = $('reName').value.trim(), when = $('reWhen').value.trim(), old = rFind(rEd.id);
+  const ed = rEd; rEd = null;
+  if (!old && !name && !steps.length) return null;
+  if (old && old.name === name && (old.when || '') === when && JSON.stringify(rSteps(old)) === JSON.stringify(steps)) return old;   // unchanged
+  const r = { ...(old || {}), id: ed.id, name: name || tr('routUnnamed'), when, steps, at: Date.now() };
+  if (!r.when) delete r.when;
+  if (old) state.routines[state.routines.indexOf(old)] = r; else state.routines.push(r);
+  state.routines = mergeRoutines(state.routines, [], state.routinesDel);
+  save(); renderRoutBtn(); renderRoutines();
+  // Closed with ✕, Esc or next to it: saved anyway (nothing gets lost), but one tap takes it back
+  if (!viaDone) toastWith(tr('routSaved', rName(r)), tr('undo'), () => {
+    if (old) state.routines = state.routines.map(x => x.id === r.id ? { ...old, at: Date.now() } : x);
+    else { state.routines = state.routines.filter(x => x.id !== r.id); state.routinesDel = [...state.routinesDel, r.id].slice(-200); }
+    save(); renderRoutBtn(); renderRoutines(); hideToast();
+  }, 7000);
+  return r;
+}
+$('routEdForm').onsubmit = e => { e.preventDefault(); reCommit(true); close('routEdOv'); };
+$('reStart').onclick = () => { const r = reCommit(true); close('routEdOv'); if (r && rSteps(r).length) startRoutine(r.id); };
+$('reDel').onclick = () => {
+  const r = rFind(rEd?.id); rEd = null; close('routEdOv');
+  if (!r) return;
+  const snap = JSON.stringify({ routines: state.routines, routinesDel: state.routinesDel });
+  state.routines = state.routines.filter(x => x !== r);
+  state.routinesDel = [...state.routinesDel.filter(x => x !== r.id), r.id].slice(-200);
+  if (state.rrun?.id === r.id) { state.rrun = null; close('routRun', true); }
+  save(); renderRoutBtn(); renderRoutines();
+  toastWith(tr('routGone', rName(r)), tr('undo'), () => {
+    const s = JSON.parse(snap); state.routines = s.routines.map(x => x.id === r.id ? { ...x, at: Date.now() } : x); state.routinesDel = s.routinesDel.filter(x => x !== r.id);
+    save(); renderRoutBtn(); renderRoutines(); hideToast();
+  }, 7000);
+};
+
+// Running: one step large in the middle. A step with minutes counts down; when it runs out there is a signal,
+// then it counts on (+0:12) until Done – it doesn't jump ahead on its own.
+// state.rrun = { id, i, t0, endsAt, left, marks: ['d'|'s'], rang }
+const RR = () => state.rrun;
+function rrStepMs() { const s = rSteps(rFind(RR()?.id))[RR()?.i]; return s?.min ? s.min * 60000 : 0; }
+function rrLeft() { const run = RR(); if (!run || !rrStepMs()) return 0; return run.endsAt ? run.endsAt - Date.now() : run.left; }
+function rrBeginStep(i) {
+  const run = RR(); run.i = i; run.rang = false;
+  const ms = rrStepMs(); run.endsAt = ms ? Date.now() + ms : 0; run.left = ms;
+}
+function startRoutine(id) {
+  const r = rFind(id); if (!r || !rSteps(r).length) return;
+  unlockAudio(); askNotify();
+  state.rrun = { id, i: 0, t0: Date.now(), endsAt: 0, left: 0, marks: [], rang: false };
+  rrBeginStep(0); save();
+  if (barMQ.matches) ['routOv', 'boardOv', 'setOv'].forEach(v => close(v, true));
+  close('routOv', true); close('routEdOv', true);
+  $('rrBody').hidden = false; $('rrEnd').hidden = true;
+  open('routRun'); renderRun(); syncWake(true);   // focus stays on the view: Enter = done, Space = pause
+}
+function renderRun() {
+  const run = RR(), r = rFind(run?.id);
+  if (!run || !r) return;
+  const st = rSteps(r);
+  if (run.i >= st.length) run.i = Math.max(0, st.length - 1);   // steps removed meanwhile (other device)
+  const s = st[run.i];
+  $('rrName').textContent = rName(r);
+  if (!s) return;
+  $('rrCount').textContent = tr('routStepOf', run.i + 1, st.length);
+  $('rrBack').hidden = run.i === 0;
+  if ($('rrStep').textContent !== s.t) $('rrStep').textContent = s.t;
+  const nx = st[run.i + 1];
+  $('rrNext').innerHTML = '';
+  if (nx) { const b = document.createElement('b'); b.textContent = nx.t; $('rrNext').append(tr('routNext') + ' ', b); } else $('rrNext').textContent = tr('routLastStep');
+  const dots = $('rrDots');
+  if (dots.children.length !== st.length) { dots.innerHTML = ''; st.forEach(() => dots.appendChild(document.createElement('span'))); }
+  [...dots.children].forEach((d, k) => {
+    d.className = k < run.i ? (run.marks[k] === 's' ? 'skip' : 'done') : '';
+    if (k === run.i) { if (!d.firstChild) d.appendChild(document.createElement('i')); } else d.innerHTML = '';
+  });
+  renderRunTimer();
+}
+function renderRunTimer() {
+  const run = RR(); if (!run || $('rrBody').hidden) return;
+  const ms = rrStepMs(), box = $('rrTimer');
+  box.hidden = !ms;
+  const bar = $('rrDots').children[run.i]?.firstChild;
+  if (!ms) { if (bar) bar.style.transform = 'scaleX(0)'; return; }
+  const left = rrLeft(), over = left <= 0;
+  $('rrTime').textContent = over ? '+' + fmt(-left).replace(/^0(\d:)/, '$1') : fmt(left).replace(/^0(\d:)/, '$1');
+  $('rrTime').classList.toggle('over', over);
+  box.classList.toggle('paused', !run.endsAt);
+  const p = !run.endsAt ? tr('routPlay') : tr('routPause');
+  $('rrPlay').innerHTML = run.endsAt ? ICON_PAUSE : ICON_PLAY; $('rrPlay').title = p; $('rrPlay').setAttribute('aria-label', p);
+  if (bar) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, 1 - left / ms)).toFixed(3)})`;
+}
+// every second (tick) and exactly at the end of a step
+let rrEndT = null;
+function routTick() {
+  if (!state.rrun || !$('routRun').classList.contains('open')) return;   // also guards the tick before this section has run
+  const run = state.rrun;
+  renderRunTimer();
+  clearTimeout(rrEndT);
+  if (run.endsAt && rrStepMs()) {
+    const left = run.endsAt - Date.now();
+    if (left <= 0 && !run.rang) {
+      run.rang = true; save(); beep(); try { navigator.vibrate?.([200, 100, 200]); } catch {}
+      const s = rSteps(rFind(run.id))[run.i];
+      notify(tr('routNotifTitle'), tr('routNotifBody', s?.t || ''));
+    } else if (left > 0) rrEndT = setTimeout(routTick, left + 50);
+  }
+}
+// One step back: the previous step starts again (its timer from the beginning)
+function rrBackStep() {
+  const run = RR(); if (!run || run.i === 0) return;
+  run.marks.length = run.i - 1; rrBeginStep(run.i - 1); save(); renderRun(); routTick();
+}
+$('rrBack').onclick = rrBackStep;
+let rrFinished = null;   // { run, last } right after the last step, so “Back” on the end screen can undo it
+function rrAdvance(mark) {
+  const run = RR(); if (!run) return;
+  const st = rSteps(rFind(run.id));
+  run.marks[run.i] = mark;
+  if (run.i + 1 < st.length) { rrBeginStep(run.i + 1); save(); renderRun(); routTick(); return; }
+  // last step → done: the routine remembers when it was last completed (no streaks)
+  const r = rFind(run.id), took = Date.now() - run.t0, n = run.marks.filter(m => m === 'd').length;
+  rrFinished = { run: JSON.stringify(run), last: r?.last };
+  if (r) { r.last = Date.now(); r.at = Date.now(); }
+  state.rrun = null; save(); syncWake(timerVisible() && T().running);
+  $('rrBody').hidden = true; $('rrEnd').hidden = false;
+  $('rrEndSub').textContent = tr('routDoneSub', tr('routStepsN', n), durText(took));
+  $('rrUndo').hidden = false;
+  $('rrClose').focus({ preventScroll: true });
+}
+$('rrDone').onclick = () => rrAdvance('d');
+$('rrSkip').onclick = () => rrAdvance('s');
+$('rrPlay').onclick = () => {
+  const run = RR(); if (!run) return;
+  if (run.endsAt) { run.left = run.endsAt - Date.now(); run.endsAt = 0; } else { run.endsAt = Date.now() + run.left; }
+  save(); routTick(); renderRunTimer();
+};
+$('rrPlus').onclick = () => {
+  const run = RR(); if (!run) return;
+  if (run.endsAt) run.endsAt = Math.max(run.endsAt, Date.now()) + 60000; else run.left = Math.max(run.left, 0) + 60000;
+  run.rang = false; save(); routTick(); renderRunTimer();
+};
+$('rrClose').onclick = () => { rrFinished = null; close('routRun'); };
+$('rrUndo').onclick = () => {   // finished by mistake: back to the last step
+  if (!rrFinished) return;
+  const f = rrFinished, run = JSON.parse(f.run), r = rFind(run.id); rrFinished = null;
+  if (!r) return;
+  if (f.last) r.last = f.last; else delete r.last;
+  r.at = Date.now(); state.rrun = run; run.marks.length = run.i; rrBeginStep(run.i);
+  save(); $('rrBody').hidden = false; $('rrEnd').hidden = true; renderRun(); routTick(); syncWake(true); $('routRun').querySelector('.panel').focus();
+};
+// Closing while it runs ends it – with “Resume” for a few seconds
+function routRunClosed() {
+  clearTimeout(rrEndT); rrFinished = null;
+  const run = RR();
+  if (!run) { syncWake(timerVisible() && T().running); return; }
+  const snap = JSON.stringify(run), r = rFind(run.id);
+  state.rrun = null; save(); syncWake(timerVisible() && T().running);
+  if (r) toastWith(tr('routStopped', rName(r)), tr('routResume'), () => {
+    hideToast(); state.rrun = JSON.parse(snap);
+    if (state.rrun.endsAt) state.rrun.endsAt = Math.max(state.rrun.endsAt, Date.now());
+    save(); $('rrBody').hidden = false; $('rrEnd').hidden = true; open('routRun'); renderRun(); routTick(); syncWake(true);
+  }, 7000);
+}
+window.rrAwake = () => !!RR() && $('routRun').classList.contains('open');
+// Keys while it runs: Enter = step done, Space = pause, → = skip
+function routKey(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (!$('rrEnd').hidden) { if (e.key === 'ArrowLeft') { $('rrUndo').click(); return true; } return false; }
+  if (e.target.closest?.('button') && (e.key === 'Enter' || e.key === ' ')) return false;   // a focused button does its own thing
+  if (e.key === 'Enter') { rrAdvance('d'); return true; }
+  if (e.key === ' ' && rrStepMs()) { $('rrPlay').click(); return true; }
+  if (e.key === 'ArrowRight') { rrAdvance('s'); return true; }
+  if (e.key === 'ArrowLeft') { rrBackStep(); return true; }
+  return false;
+}
+renderRoutBtn();
+
 /* ---------- Narrow (iPhone): three views as tabs at the bottom – Home · Board · Settings ---------- */
 // The bar never changes: Board and Settings are full-page views over the home screen there, Home closes them
-function curView() { return $('setOv').classList.contains('open') ? 'opt' : $('boardOv').classList.contains('open') ? 'board' : 'start'; }
+function curView() { return $('setOv').classList.contains('open') ? 'opt' : $('routOv').classList.contains('open') ? 'rout' : $('boardOv').classList.contains('open') ? 'board' : 'start'; }
 function syncTabs() {
   const v = curView();
-  [['start', 'tabStart'], ['board', 'tabBoard'], ['opt', 'tabOpt']].forEach(([k, id]) => {
+  [['start', 'tabStart'], ['board', 'tabBoard'], ['rout', 'tabRout'], ['opt', 'tabOpt']].forEach(([k, id]) => {
     const on = k === v; $(id).classList.toggle('on', on);
     if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
   });
@@ -3548,16 +4081,20 @@ function showView(v) {
   if (v === curView()) {   // tapping the active tab again: scroll to top or back to the overview (like in iOS)
     if (v === 'board') document.querySelector('#boardOv .board').scrollTo({ top: 0, behavior: 'smooth' });
     if (v === 'opt') setGo('main');
+    if (v === 'rout') $('routList').scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
+  if (v !== 'rout' && $('routOv').classList.contains('open')) close('routOv', true);
   if (v !== 'board' && $('boardOv').classList.contains('open')) close('boardOv', true);
   if (v !== 'opt' && $('setOv').classList.contains('open')) close('setOv', true);
   if (v === 'board') openBoard();
   if (v === 'opt') openSettings();
+  if (v === 'rout') openRoutines();
 }
 $('tabStart').onclick = () => showView('start');
 $('tabBoard').onclick = () => showView('board');
 $('tabOpt').onclick = () => showView('opt');
+$('tabRout').onclick = () => showView('rout');
 syncTabs();
 
 // Keyboard on phones: remember the visible height so the input field sits right above it
@@ -3805,11 +4342,12 @@ const syncTimerOf = t => ({ mode: t.mode, running: !!t.running, endsAt: t.endsAt
 // Payload format version. A client never writes over a payload with a higher v (it would lose what it doesn't know).
 const SYNC_V = 1;
 // Fields this web app understands. Everything else (e.g. from a newer app) is kept in sync.extra and sent back unchanged.
-const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'colors', 'spent', 'notes', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel', 'devices'];
+const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'colors', 'spent', 'notes', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel', 'devices', 'routines', 'routinesDel'];
 const syncExtraOf = d => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !SYNC_KNOWN.includes(k)));
 const syncPayload = () => JSON.stringify({ v: SYNC_V, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, spent: state.spent, notes: cleanNotes(),
   timer: syncTimerOf(T()), focusMin: state.focusMin, breakMin: state.breakMin,
   ...(state.syncThemes && { themes: state.custom, themesDel: state.customDel }),   // custom themes only if wanted
+  ...((state.routines.length || state.routinesDel.length) && { routines: state.routines, routinesDel: state.routinesDel }),   // only once routines were ever used
   ...(sync && { devices: syncDevices() }),
   ...syncExtraOf(sync?.extra) });
 // Connected devices (payload field `devices`): every device keeps its own entry { name, kind, app, seen } under a random id.
@@ -3891,14 +4429,21 @@ function mergeSync(remote, local) {
   r.history.sort((a, b) => b.at - a.at); r.history = r.history.slice(0, 300);
   if ((local.timer?.at || 0) > (r.timer?.at || 0)) { r.timer = local.timer; r.focusMin = local.focusMin; r.breakMin = local.breakMin; }
   if (local.devices) r.devices = mergeDevices(r.devices, local.devices);
+  if (local.routines || local.routinesDel) { r.routinesDel = [...new Set([...(r.routinesDel || []), ...(local.routinesDel || [])])]; r.routines = mergeRoutines(r.routines, local.routines, r.routinesDel); }
   if (local.themes) { r.themesDel = [...new Set([...(r.themesDel || []), ...(local.themesDel || [])])]; r.themes = mergeThemes(r.themes, local.themes, r.themesDel); }
   return r;
 }
 function applySync(data) {
   applyingRemote = true;
   if (sync) { sync.extra = syncExtraOf(data); sync.devices = data.devices || {}; }   // unknown fields and devices: kept for the next upload, never in state
-  const { themes: th, themesDel: thDel } = data;
-  data = Object.fromEntries(Object.entries(data).filter(([k]) => SYNC_KNOWN.includes(k) && !['v', 'themes', 'themesDel', 'devices'].includes(k)));
+  const { themes: th, themesDel: thDel, routines: rt, routinesDel: rtDel } = data;
+  data = Object.fromEntries(Object.entries(data).filter(([k]) => SYNC_KNOWN.includes(k) && !['v', 'themes', 'themesDel', 'devices', 'routines', 'routinesDel'].includes(k)));
+  if (rt || rtDel) {   // routines: the merged state wins; a payload without them (older app) leaves the own ones alone
+    state.routinesDel = [...new Set([...(Array.isArray(rtDel) ? rtDel : [])])].slice(-200);
+    state.routines = mergeRoutines(Array.isArray(rt) ? rt : [], [], state.routinesDel);
+    renderRoutBtn(); if ($('routOv').classList.contains('open')) renderRoutines();
+    if (state.rrun && !rFind(state.rrun.id)) { state.rrun = null; close('routRun', true); }
+  }
   if (state.syncThemes && (th || thDel)) {   // take over the other devices' custom themes
     state.customDel = [...new Set([...state.customDel, ...(thDel || [])])];
     state.custom = mergeThemes(state.custom, th, state.customDel);
@@ -4122,6 +4667,8 @@ applyFont();
 applyTimerSettings();
 applyTaskScale();
 applyNotifySetting();
+// A routine was running when the page was closed: carry on where it was
+if (state.rrun && !MINI) { if (rFind(state.rrun.id)) { open('routRun'); renderRun(); routTick(); syncWake(true); } else { state.rrun = null; save(); } }
 /* ---------- Several windows (tabs, extension popup): take over changes from another window ---------- */
 // Otherwise the next save() here would overwrite what was just changed there (e.g. a task added in the popup)
 addEventListener('storage', e => {
@@ -4130,7 +4677,8 @@ addEventListener('storage', e => {
   const t = T(), nt = d.timer || {};
   if (t.running !== nt.running || t.endsAt !== nt.endsAt || t.mode !== nt.mode) tAlert = '';
   Object.assign(state, d);
-  render(); scheduleEnd();
+  render(); scheduleEnd(); renderRoutBtn();
+  if ($('routOv').classList.contains('open')) renderRoutines();
 });
 
 /* ---------- Browser extension popup (?mini): task, timer, new task – board, notes, settings via ↗ in Mono ---------- */

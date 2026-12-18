@@ -1,10 +1,21 @@
 **Alpha zum Ausprobieren** der neuen, nativen Android-App (Kotlin, Jetpack Compose). Sie installiert sich als „Mono Preview“ **neben** der bisherigen Mono-App und ändert an ihr nichts.
 
-**Installieren:** `Mono-Preview.apk` unten auf dem Telefon antippen, „Aus dieser Quelle zulassen“ bestätigen.
+**Installieren:** `Mono-Preview-alphaN.apk` unten auf dem Telefon antippen, „Aus dieser Quelle zulassen“ bestätigen.
 
 **Wichtig, einmalig:** Ist noch eine Mono Preview Alpha 1–4 installiert, diese zuerst deinstallieren (Einstellungen → Apps → Mono Preview → Deinstallieren; Aufgaben vorher per Sync sichern). Die alten Alphas hatten jedes Mal einen anderen Signaturschlüssel, deshalb lehnt Android das Drüberinstallieren ab. Ab Alpha 5 ist der Schlüssel fest: künftige Alphas installieren sich ohne Deinstallieren über die alte.
 
-**Neu in Alpha 6:** Sprache umschalten (Optionen → App), „Auf anderem Gerät weitermachen“ (QR-Code oder Link, wie in der Web-App; ein solcher Link öffnet sich auch in der App), „Alles zurücksetzen“ (zweimal tippen, Rückgängig möglich), „App teilen“, Benachrichtigung am Ende einer Phase abschaltbar, Hinweis in den Optionen, wenn eine neuere Alpha da ist. Sync schreibt jetzt die Format-Version und überschreibt nichts, was eine neuere Mono-Version geschrieben hat.
+**Was sie kann**
+- Start: eine Aufgabe groß, „Als Nächstes“ darunter, Notiz, Umbenennen durch Antippen, Erledigt → kurze Pause → nächste Aufgabe, Rückgängig
+- Timer: Fokus und Pause, Dauer durch Antippen der Zeit ändern, Alarm mit Ton und Vibration auch bei geschlossener App (abschaltbar), Display bleibt an
+- Ansicht: ruhige Ansicht, Größe der Aufgabe (Aa oder zwei Finger), 22 Themes hell/dunkel/automatisch, Deutsch/Englisch
+- Board: Jetzt / Als Nächstes / Irgendwann, Ziehen zum Sortieren, Farbe, Notiz, Erledigt-Liste mit Wiederherstellen
+- Sync mit der Web-App (Code, QR-Code, Geräteliste), „Auf anderem Gerät weitermachen“ per QR/Link
+- Sperre von Seiten während des Fokus, Text aus anderen Apps teilen → „Als Nächstes“
+- Noch nicht: Sperre des ganzen Geräts, Akzentfarbe, Schrift, Wallpaper, eigene Themes, Willkommens-Tour
+
+**Neu in Alpha 7:** Optionen → Sync zeigt die verbundenen Geräte (dieses umbenennen, andere entfernen); ein auf einem anderen Gerät entferntes Telefon meldet sich selbst ab. Die APK heißt jetzt `Mono-Preview-alpha7.apk`.
+
+**Seit Alpha 6:** Sprache umschalten (Optionen → App), „Auf anderem Gerät weitermachen“ (QR-Code oder Link, wie in der Web-App; ein solcher Link öffnet sich auch in der App), „Alles zurücksetzen“ (zweimal tippen, Rückgängig möglich), „App teilen“, Benachrichtigung am Ende einer Phase abschaltbar, Hinweis in den Optionen, wenn eine neuere Alpha da ist. Sync schreibt jetzt die Format-Version und überschreibt nichts, was eine neuere Mono-Version geschrieben hat.
 
 **Seit Alpha 5:** fester Signaturschlüssel und steigende Versionsnummer, damit Updates sich installieren lassen.
 
@@ -13,6 +24,7 @@
 **Seit Alpha 3:** sieht aus wie die Web-App: alle Themes (Optionen → Aussehen), ihre Schriften, Tab-Leiste unten, Timer-Pille und das Board mit Karten.
 
 **Was zu testen ist**
+- Alpha 7: Sync an → Geräteliste in Web-App und App vergleichen; App umbenennen; in der Web-App das Telefon entfernen → meldet sich die App ab?
 - Alpha 6: Sprache wechseln; in der Web-App „Auf anderem Gerät weitermachen“ → QR-Code mit dem Telefon scannen, Link mit Mono Preview öffnen; umgekehrt den QR-Code der App mit dem Laptop scannen; Alles zurücksetzen und Rückgängig
 - Board: Aufgaben gedrückt halten und ziehen – innerhalb einer Spalte, in andere Spalten, nach oben in „Jetzt“, bei langen Listen an den Rand
 - Start: Zeit antippen, Dauer ändern; ruhige Ansicht an und aus; mit zwei Fingern zoomen
