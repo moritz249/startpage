@@ -38,6 +38,9 @@ class LogicTest {
         ]"""
         assertEquals(Updates.Available(5, "https://x/5.apk", "https://x/r5"), Updates.newest(json))
         assertNull(Updates.newest("{}"))
+        val named = """[{"tag_name":"android-preview-7","assets":[{"name":"Mono-Preview.apk","browser_download_url":"https://x/p.apk"},
+          {"name":"Mono-Preview-alpha7.apk","browser_download_url":"https://x/a7.apk"}]}]"""
+        assertEquals("https://x/a7.apk", Updates.newest(named)?.apk)
     }
 
     @Test

@@ -8,8 +8,14 @@ import mono.model.MonoState
  * [last] (JSON text, null before the first sync) and the time of the last successful sync [at].
  * [newer]: the server's payload was written by a newer app (higher `v`, see [PayloadCodec.FORMAT]). Then this device
  * still reads and merges it but uploads nothing, so it can't overwrite fields it doesn't know (`sync.newer` in the web app).
+ *
+ * [signedOut]: another device removed this one from the list of connected devices (set by [SyncEngine.sync]; the
+ * caller then turns sync off on this device and forgets it).
  */
-data class SyncSession(val code: String, val rev: Int = 0, val last: String? = null, val at: Long = 0, val newer: Boolean = false)
+data class SyncSession(
+    val code: String, val rev: Int = 0, val last: String? = null, val at: Long = 0, val newer: Boolean = false,
+    val signedOut: Boolean = false,
+)
 
 /** Access to the local state during a sync. */
 interface LocalState {
@@ -36,8 +42,13 @@ interface LocalState {
  * [PayloadCodec] (JSON ↔ [MonoState]), [Merger] (combining two states).
  */
 class SyncEngine(private val api: SyncApi, private val clock: Clock) {
-    /** Runs one round and returns the updated session. Network and server errors are thrown. */
-    suspend fun sync(session: SyncSession, local: LocalState): SyncSession {
+    /**
+     * Runs one round and returns the updated session. Network and server errors are thrown.
+     * With [self], this device's entry in the device list is refreshed before every upload ([Devices.touch]); a server
+     * payload that marks it as removed ends the round without merging ([SyncSession.signedOut]), unless [leaving]
+     * (this device is signing itself out).
+     */
+    suspend fun sync(session: SyncSession, local: LocalState, self: DeviceSelf? = null, leaving: Boolean = false): SyncSession {
         val keys = SyncKeys.derive(session.code)
         var s = session
         var remote = api.get(keys.id)
@@ -49,6 +60,7 @@ class SyncEngine(private val api: SyncApi, private val clock: Clock) {
                 } else {
                     val text = SyncCrypto.decrypt(keys.key, data)
                     val theirs = PayloadCodec.decode(text)
+                    if (self != null && !leaving && Devices.isOut(theirs, self.id)) return s.copy(rev = remote.rev, signedOut = true)
                     val last = s.last
                     local.update { mine ->
                         val next = if (PayloadCodec.samePayload(mine, last)) theirs else Merger.merge(theirs, mine)
@@ -57,9 +69,11 @@ class SyncEngine(private val api: SyncApi, private val clock: Clock) {
                     s = s.copy(rev = remote.rev, last = PayloadCodec.encode(theirs), newer = PayloadCodec.formatOf(text) > PayloadCodec.FORMAT)
                 }
             }
-            val cur = local.read()
-            if (s.newer || PayloadCodec.samePayload(cur, s.last)) return s.copy(at = clock.now())
-            val text = PayloadCodec.encode(cur)
+            // own entry in the device list: added when missing or renamed, otherwise refreshed at most every 6 hours
+            if (self != null && !s.newer) local.update { Devices.touch(it, self, clock.now(), force = false) }
+            if (s.newer || PayloadCodec.samePayload(local.read(), s.last)) return s.copy(at = clock.now())
+            if (self != null) local.update { Devices.touch(it, self, clock.now(), force = true) }   // uploading anyway: refresh "last active"
+            val text = PayloadCodec.encode(local.read())
             when (val res = api.put(keys.id, s.rev, SyncCrypto.encrypt(keys.key, text))) {
                 is PutResult.Stored -> return s.copy(rev = res.rev, last = text, at = clock.now())
                 is PutResult.Conflict -> remote = res.remote

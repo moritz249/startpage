@@ -41,6 +41,9 @@ class MonoApp : Application() {
 
     val storeFile: File get() = File(filesDir, "mono.json")
 
+    /** This phone in the sync device list. */
+    val device: AndroidDevice by lazy { AndroidDevice(this) }
+
     /** The chosen language also for notification texts. */
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
 
@@ -72,7 +75,7 @@ class MonoApp : Application() {
 
     private fun createController(): MonoController {
         settings.imported = true   // from now on the app's own data counts
-        val c = MonoController(FileStateStore(storeFile.path), scope, clock, syncApi)
+        val c = MonoController(FileStateStore(storeFile.path), scope, clock, syncApi, device = device)
         _controller = c
         // Alarm at the end of every running phase, so it is announced even when the app is closed
         scope.launch {

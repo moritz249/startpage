@@ -198,4 +198,17 @@
     <string name="reset_done">Alles zurückgesetzt</string>
     <string name="upd_avail">Neue Alpha %1$d verfügbar</string>
     <string name="upd_get">Herunterladen</string>
+    <!-- Connected devices (sync) -->
+    <string name="dev_sec">Verbundene Geräte</string>
+    <string name="dev_this">Dieses Gerät</string>
+    <string name="dev_remove">Entfernen</string>
+    <string name="dev_rename">Umbenennen</string>
+    <string name="dev_name_ph">Name dieses Geräts</string>
+    <string name="dev_today">heute aktiv</string>
+    <string name="dev_yesterday">gestern aktiv</string>
+    <string name="dev_ago">vor %1$d Tagen aktiv</string>
+    <string name="dev_none">Noch kein anderes Gerät – QR-Code oben scannen.</string>
+    <string name="dev_hint">„Entfernen“ meldet ein Gerät beim nächsten Sync ab, die Aufgaben dort bleiben erhalten. Gerät verloren? „Neuer Code“ sperrt alle anderen aus.</string>
+    <string name="dev_removed">„%1$s“ wird abgemeldet</string>
+    <string name="dev_out">Dieses Gerät wurde vom Sync abgemeldet. Deine Aufgaben bleiben hier.</string>
 </resources>

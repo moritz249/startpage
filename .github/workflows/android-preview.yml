@@ -1,5 +1,6 @@
 # Publishes the native Android app as "Mono Preview" (optimised build, own package) when the alpha number in
-# androidApp/preview.properties changes: a GitHub pre-release android-preview-N with Mono-Preview.apk, linked from the
+# androidApp/preview.properties changes: a GitHub pre-release android-preview-N with Mono-Preview-alphaN.apk (and the same
+# file as Mono-Preview.apk, which alpha 6 looks for in its update check), linked from the
 # info page. Release notes: androidApp/PREVIEW.md. Does nothing if that release already exists.
 name: Android preview
 
@@ -57,5 +58,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           n="${{ steps.alpha.outputs.n }}"
-          gh release create "android-preview-$n" Mono-Preview.apk --prerelease --target "$GITHUB_SHA" \
+          cp Mono-Preview.apk "Mono-Preview-alpha$n.apk"
+          gh release create "android-preview-$n" "Mono-Preview-alpha$n.apk" Mono-Preview.apk --prerelease --target "$GITHUB_SHA" \
             --title "Mono Preview für Android – Alpha $n" --notes-file androidApp/PREVIEW.md

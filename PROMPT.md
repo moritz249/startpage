@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 18.12.2026 (Routinen-Vorlagen mit Quellen, Version 78)**:
+**Stand 18.12.2026 (Routinen-Vorlagen mit Quellen, Version 80)**:
 - Vorlagen stehen jetzt immer unter der Routinen-Liste, in zwei Gruppen. Alltag: Morgens, Vor dem Fokus, Feierabend (nach Cal Newports Shutdown Ritual), Wochenrückblick (nach David Allens GTD Weekly Review), Abend runterfahren (nach Harvard Health, Sleep hygiene). Berühmte Tagesabläufe: Morgen und Abend nach Benjamin Franklin (Autobiografie, Tagesplan), Vormittag nach Charles Darwin (Francis Darwin, Life and Letters 1887, Kap. 3), Tag nach Haruki Murakami (Paris Review 2004)
 - Jede Vorlage mit Quelle trägt `src: { t, u }` (nur https-Links) in die Routine; der Editor zeigt „Vorlage nach: …“ mit Link. Dauern sind auf Schritte verkürzt und gerundet
 - Geprüft: Quellen gegengelesen (Franklin: Fragen und Abfolge aus dem Tagesplan; Murakami: Zitat über die Paris Review; Darwin: Zeiten über Mason Currey, Daily Rituals, Primärtext nicht direkt eingesehen; Newport und GTD aus den Original-Seiten). checks.js 239/239 und 284/284, Browser-Tests grün
@@ -255,7 +255,7 @@ Was sie aktuell kann:
 
 **Startseite**
 - Bereich "Jetzt": zeigt NUR die Fokus-Aufgabe (oberste in Current), groß und mittig. Kein „Jetzt“-Label mehr über der Aufgabe (nur noch der Farbpunkt, falls die Aufgabe eine Farbe hat; „Aufgabe erledigt“ erscheint weiterhin). Darunter die Knöpfe in zwei Reihen: oben groß allein „✓ Erledigt“ (bzw. „Nächste Aufgabe →“), darunter „+ Neue Aufgabe“ · „Board“ mit Spalten-Symbol (Umbruch über span.brk, nur sichtbar wenn Erledigt/Nächste da ist). Erledigt ist immer leicht in der Akzentfarbe getönt (--step 18 %), Neue Aufgabe und Board neutral; Symbole per CSS ::before, Kiosk ersetzt sie durch Emojis. Das Zahnrad (Einstellungen) steht immer fest oben rechts, der Hilfe-Knopf (i im Kreis, #helpBtn) fest unten rechts: Fenster #helpOv mit Kurzanleitung und allen Tastenkürzeln (Text in tr('helpHtml')), auch erreichbar über Einstellungen → App → „Anleitung & Kürzel“.
-- App-Symbole: icons/icon-180, -192, -512 (Mint, gelber Kreis, dunkler Haken); icon-512 war beschädigt und wurde im Dez. 2026 neu gezeichnet
+- App-Symbole in den Standardfarben (Papier #fafaf9, blauer Kreis #2f5fd0, heller Haken), alle PNGs aus tools/make-icons.py. Tab-Symbol folgt dem Theme: themeFavicon() zeichnet es bei jedem applyTheme mit Hintergrund und Akzent neu; vor dem Start favicon-32 bzw. favicon-32-dark je nach Gerätemodus. Installierte Symbole (Manifest, iOS, Windows, Chrome) bleiben fest. Android (beide Apps): adaptives Symbol mit monochrome-Ebene, ab Android 13 als „Designsymbol“ eingefärbt
 - Schalter unter Einstellungen → Aussehen, für jedes Theme: „Links ausrichten (Raster)“ (state.grid, body.grid – die Anordnung des Themes Raster, dort ausgeblendet) und „Formen statt Symbole ● ▲ ■“ (state.shapes, body.shapes – Bauhaus-Formen: ● Erledigt, ▲ Neue Aufgabe, ■ Board)
 - „Danach“ (#upNext, alle Themes): klein unten rechts neben dem Hilfe-Knopf die nächste Aufgabe – zweite in Jetzt, sonst oberste aus Als Nächstes, nach Erledigt die neue Fokus-Aufgabe; Klick öffnet das Board; tritt beim Fokus mit zurück
 - Lange Wörter: Silbentrennung (hyphens: auto) und fitTask() – passt das längste Wort nicht in die Breite, wird die Schrift per --fit verkleinert, nie Bruch mitten im Wort

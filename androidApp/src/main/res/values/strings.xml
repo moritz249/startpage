@@ -198,4 +198,17 @@
     <string name="reset_done">Everything was reset</string>
     <string name="upd_avail">New alpha %1$d available</string>
     <string name="upd_get">Download</string>
+    <!-- Connected devices (sync) -->
+    <string name="dev_sec">Connected devices</string>
+    <string name="dev_this">This device</string>
+    <string name="dev_remove">Remove</string>
+    <string name="dev_rename">Rename</string>
+    <string name="dev_name_ph">Name of this device</string>
+    <string name="dev_today">active today</string>
+    <string name="dev_yesterday">active yesterday</string>
+    <string name="dev_ago">active %1$d days ago</string>
+    <string name="dev_none">No other device yet – scan the QR code above.</string>
+    <string name="dev_hint">“Remove” signs a device out at its next sync; its tasks stay there. Lost a device? “New code” locks out all others.</string>
+    <string name="dev_removed">“%1$s” will be signed out</string>
+    <string name="dev_out">This device was signed out of sync. Your tasks stay here.</string>
 </resources>
