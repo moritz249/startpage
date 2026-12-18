@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#fafaf9">
 <meta name="description" content="Mono – eine Aufgabe nach der anderen.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" id="favicon">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2003,6 +2005,7 @@ function applyTheme() {
   const tc = document.querySelector('meta[name=theme-color]');   // colour of the browser bar on phones
   if (tc) tc.content = th.vars['--bg'];
   try { window.MonoAndroid?.bar(th.vars['--bg']); } catch {}   // Android app: bars in the theme colour
+  themeFavicon(th.vars['--bg'], ac || th.vars[accentVars(id)[0]]);
   renderThemes();
   renderVariants();
   renderHighlights();
@@ -2065,6 +2068,27 @@ function accentPresets(id) {
   return list.filter(c => c.toLowerCase() !== def);
 }
 // Text on the colour: black or white – whichever has more contrast
+// Tab icon in the colours of the current theme: same shape as icons/*.png (tools/make-icons.py), drawn on a canvas.
+// Installed apps keep the fixed icon from the manifest; that one cannot change at runtime.
+function themeFavicon(bg, accent) {
+  const hex = c => /^#[0-9a-f]{6}$/i.test(c || '');
+  if (!hex(bg) || !hex(accent)) return;
+  const key = bg + accent;
+  if (themeFavicon.key === key) return;
+  themeFavicon.key = key;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d'); if (!g) return;
+  g.scale(64 / 512, 64 / 512);
+  g.fillStyle = bg; g.beginPath();
+  g.roundRect ? g.roundRect(20, 20, 472, 472, 92) : g.rect(20, 20, 472, 472); g.fill();
+  g.fillStyle = accent; g.beginPath(); g.arc(256, 256, 180.5, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = readableOn(accent); g.lineWidth = 32; g.lineCap = g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(186, 256); g.lineTo(232, 302); g.lineTo(331, 203); g.stroke();
+  // the theme decides, not the device: drop the light/dark links once a theme is set
+  document.querySelectorAll('link[rel=icon][media]').forEach(l => l.remove());
+  const link = document.getElementById('favicon');
+  if (link) link.href = cv.toDataURL('image/png');
+}
 function readableOn(hex) {
   const n = parseInt(hex.slice(1), 16), l = [n >> 16, (n >> 8) & 255, n & 255]
     .map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; })
