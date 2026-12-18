@@ -31,8 +31,13 @@ This is checked by [`tests/checks.js`](../tests/checks.js), see [Development](de
 - The native apps take these values from the web app through generated [design tokens](design-tokens.md), never by hand.
 - Custom themes save the current adjustments of a theme under a name of your own and can be shared via sync.
 
+## Tabs and screen widths
+
+- Four tabs at the bottom on every screen, like in the apps: Start · Board · Routines · Options. Help lives in Options
+- Phone (up to 600 px): bar across the full width. Wider: a floating capsule in the middle; Board, Routines and Options are a calm column (760 px) in the middle
+- From 1000 px, Start shows all tasks on the right beside the current one (Now · Next · Someday, circle = done, click = menu); can be switched off under Options → Layout & size
+
 ## Narrow screens (iPhone)
 
-- Three tabs at the bottom: Home · Board · Settings
 - The note opens in a field right above the keyboard, so iOS doesn't shift the layout
 - Tests run at iPhone width with touch and on desktop (both runs of `checks.js`)

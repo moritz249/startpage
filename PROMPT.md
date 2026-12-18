@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 18.12.2026 (Vier Tabs auch am Desktop, Aufgabenliste neben der Aufgabe, Version 79)**:
+- Wunsch Moritz: Website mehr wie die App, vier Tabs, gleiches Verhalten; Aufgaben immer als Übersicht, nicht nur die aktuelle
+- Tab-Leiste Start · Board · Routinen · Optionen jetzt auf jeder Breite. Bis 600 px wie bisher über die ganze Breite; breiter als schwebende Kapsel unten in der Mitte (460 px). Board, Routinen und Optionen sind dort ganze Seiten als ruhige Spalte (760 px) statt Dialoge; Esc oder Start führt zurück. Knöpfe Board, Routinen, Optionen und Hilfe auf dem Startbildschirm entfallen (Hilfe steckt in Optionen → So geht’s), Tasten B und R bleiben
+- Ab 1000 px: rechts neben der Aufgabe die Liste aller Aufgaben (Jetzt, Als Nächstes, Irgendwann einklappbar wie im Board). Kreis = erledigt (mit Rückgängig), Klick oder ⋯ = das Menü aus dem Board (Als Fokus, verschieben, Farbe, löschen). Aufgabengröße richtet sich nach dem Platz links davon; „Danach“ entfällt, solange die Liste sichtbar ist; blendet in der ruhigen Ansicht aus und wird während des Fokus gedämpft. Abschaltbar unter Optionen → Anordnung & Größe („Alle Aufgaben neben der aktuellen“, Feld `side`, nicht synchronisiert)
+- Ansichten sind keine modalen Dialoge mehr (kein aria-modal, Tab läuft weiter zur Tab-Leiste)
+- checks.js TC1 prüft jetzt auch den Kontrast der Liste (Überschriften, Zeilen, Irgendwann) in allen Themes
+- Geprüft: checks.js 305/305 (Desktop 1400 px, vorher 239 ohne die neuen Kontrastfälle) und 284/284 (iPhone 13), Screenshots in sechs Themes bei 1280 px, 820 px ohne Liste, Handy unverändert; Klick-Test Liste (Menü, Als Fokus, Abhaken), B/Esc/Tabs. Nicht geprüft: Windows-App und Browser-Erweiterung im echten Fenster
+
 **Stand 18.12.2026 (Routinen, Version 77)**:
 - Neu: Routinen nach der Idee aus docs/ideas.md (Anstoß: App Routinery, nichts übernommen außer dem Prinzip). Eine Routine = Name, optional „Wann?“ (fester Auslöser), Schritte mit eigener Dauer in Minuten (leer = ohne Timer). Bleibt nach dem Abschluss erhalten, merkt sich nur „zuletzt“ (keine Streaks)
 - Zugang: iPhone eigener Tab „Routinen“ (vier Tabs), Desktop Knopf „Routinen“ im Board-Kopf, auf dem Startbildschirm erst, wenn es eine Routine gibt; Taste R. Leere Liste bietet drei Vorlagen (Morgens, Feierabend, Vor dem Fokus)
