@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 18.12.2026 (Symbole für Aufgaben, Version 82)**:
+- Neu: Jede Aufgabe kann ein Symbol bekommen (Wunsch Moritz, Vorbild: farbige Linien-Icons). Quelle: Lucide (lucide-static 1.94.0, ISC, Hinweis im Code bei TASK_ICONS), nur die inneren SVG-Elemente direkt in index.html, kein Build-Schritt, offline. 56 Standard-Symbole (Alltag, Arbeit, Haushalt, Sport, Geld …), dahinter „Mehr Symbole (120)“ für alle, die mit der Standardauswahl nicht zufrieden sind
+- Auswahl: Menü ⋯ → „Symbol…“ öffnet ein Raster an derselben Stelle (7 Spalten, Touch 44 pt), „Kein Symbol“ entfernt es. Das Symbol nimmt die Aufgabenfarbe an (ohne Farbe grau) und ersetzt im Board den Farbpunkt, auf dem Startbildschirm den Punkt über der Aufgabe
+- Daten: state.icons (Text → Lucide-Name) wie colors: wandert beim Umbenennen mit, Rückgängig stellt es wieder her, verwaiste Einträge werden aufgeräumt, unbekannte Namen bleiben erhalten. Sync-Feld icons (SYNC_KNOWN, mergeSync nimmt es für neue lokale Aufgaben mit), auch im Übertragungs-Link. docs/sync-format.md ergänzt; sync-testdata unverändert (kein neuer Fall, damit der Kotlin-Kern nicht abweicht)
+- Geprüft: Browser-Test Desktop und iPhone 13 (Auswahl, „Mehr Symbole“, Speichern, keine Konsolenfehler), Zusatztest (Aufräumen, unbekannter Name bleibt, Löschen + Rückgängig, Merge, Payload), checks.js 283/283 (Desktop, nach Merge mit den vier Tabs) und 284/284 (iPhone 13), sync-testdata --check ok; Symbole auch in der neuen Aufgabenliste neben der Aufgabe. Nicht geprüft: echtes iPhone
+- Offen: Symbole in der nativen Android-App (Kern behält das Feld nur als unbekanntes Feld; Pfade lassen sich als ImageVector in MonoIcons übernehmen); deutsche Namen nur für die 56 Standard-Symbole (die übrigen zeigen den Lucide-Namen als Tooltip)
+
 **Stand 18.12.2026 (Vier Tabs auch am Desktop, Aufgabenliste neben der Aufgabe, Version 81)**:
 - Wunsch Moritz: Website mehr wie die App, vier Tabs, gleiches Verhalten; Aufgaben immer als Übersicht, nicht nur die aktuelle
 - Tab-Leiste Start · Board · Routinen · Optionen jetzt auf jeder Breite. Bis 600 px wie bisher über die ganze Breite; breiter als schwebende Kapsel unten in der Mitte (460 px). Board, Routinen und Optionen sind dort ganze Seiten als ruhige Spalte (760 px) statt Dialoge; Esc oder Start führt zurück. Knöpfe Board, Routinen, Optionen und Hilfe auf dem Startbildschirm entfallen (Hilfe steckt in Optionen → So geht’s), Tasten B und R bleiben

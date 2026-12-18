@@ -23,7 +23,7 @@ Free, no account, works offline. In English and German.
 - **Four tabs, like an app.** Start · Board · Routines · Options at the bottom, on the phone and on the desktop.
 - **Focus timer (optional).** Focus, then a break, with adjustable lengths. Each phase ends with a short sound (plus a notification if Mono is in the background), and you start the next one yourself. Switch the timer off right at the timer or in the settings.
 - **Calm view.** Hide everything except the task (button at the top right, or F). During focus time this happens by itself after 30 seconds without input.
-- **Board.** Now · Next · Someday. Drag to sort, color tasks, see the focus time per task. Fully usable with the keyboard.
+- **Board.** Now · Next · Someday. Drag to sort, give tasks a color and an icon, see the focus time per task. Fully usable with the keyboard.
 - **Routines.** Recurring sequences such as a morning routine: steps one after another, large in the middle, each with its own timer. They stay after you finish them, no streaks.
 - **Your look.** Themes in light and dark, accent color, font, wallpaper, task size, and your own saved themes.
 - **Sync (optional).** End-to-end encrypted across your devices, no account. Or a one-time copy to another device via QR code or link.
@@ -73,6 +73,6 @@ Every push to `main` publishes `deploy/` via [GitHub Actions](.github/workflows/
 
 ## License
 
-The code is under the [MIT License](LICENSE). The fonts in [`deploy/fonts/`](deploy/fonts/LICENSE.md) keep their own license (SIL Open Font License 1.1).
+The code is under the [MIT License](LICENSE). The fonts in [`deploy/fonts/`](deploy/fonts/LICENSE.md) keep their own license (SIL Open Font License 1.1). The task icons are from [Lucide](https://lucide.dev) (ISC License, notice in `deploy/index.html` next to `TASK_ICONS`).
 
 The name "Mono" and the Mono icon are not covered by the license. If you publish a modified version, please give it a different name and icon.
