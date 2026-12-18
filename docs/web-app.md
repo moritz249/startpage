@@ -23,10 +23,11 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Pomodoro timer | Start, pause, skip, reset, focus time per task |
 | Notification, Keep the screen awake | Notification at the end of a phase, wake lock while the timer runs |
 | Android app | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
+| Task list beside the current task | `renderSide()`: the three sections compact on the right of Start in wide windows (from 1000 px, settings `side` and `sidePos`: right or below) |
 | Board, Action menu, Dragging | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
 | Overlays, Settings | Dialogs, settings with sub-pages |
 | Routines | Library, editor, run view step by step with its own timer, `mergeRoutines` for sync |
-| Narrow | Four tabs at the bottom on the iPhone: Start · Board · Routines · Options |
+| Tabs | Four tabs at the bottom on every screen: Start · Board · Routines · Options (`showView`, `syncTabs`) |
 | Continue on another device | Tasks compressed into a link `#take=…`, no server |
 | QR code | Encoder (byte mode, level M, versions 1–10) |
 | Sync | see [Sync format](sync-format.md) |
@@ -50,7 +51,7 @@ Fields in `state` (defaults are at `let state = Object.assign(…)`):
 | Tasks | `now`, `backlog`, `later`, `doneText`, `history`, `colors`, `spent`, `notes` | yes |
 | Routines | `routines`, `routinesDel` (yes); `rrun` = running routine `{ id, i, t0, endsAt, left, marks, rang }` (no) | partly |
 | Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `awake` (no) | partly |
-| Appearance | `theme`, `looks`, `lookBase`, `variants`, `accents`, `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes` | no |
+| Appearance | `theme`, `looks`, `lookBase`, `variants`, `accents`, `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes`, `side`, `sidePos` | no |
 | Custom themes | `custom`, `customDel`, `syncThemes` | only if `syncThemes` is on |
 | Lock (apps) | `siteBlock`, `lockArm`, `blockOff`, `blockCustom` | no |
 | Onboarding | `tour`, `welcomed`, `boardTip`, `glowed`, `laterOpen` | no |
