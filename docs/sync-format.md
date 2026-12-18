@@ -68,6 +68,7 @@ Address: `https://mono-sync.info249.workers.dev`
   "doneText": null,
   "history": [{ "t": "Answer emails", "at": 1765350000000, "ms": 1500000 }],
   "colors": { "Write proposal": "red" },
+  "icons": { "Write proposal": "file-text" },
   "spent": { "Write proposal": 900000 },
   "notes": { "Write proposal": "- prices from 2026" },
   "timer": { "mode": "focus", "running": true, "endsAt": 1765353600000, "left": null, "task": "Write proposal", "at": 1765352100000 },
@@ -83,6 +84,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `doneText` | Task just completed, shown during the short pause, otherwise `null` |
 | `history` | Done list, newest first, at most 300. `t` text, `at` timestamp (ms since 1970), `ms` elapsed focus time, omitted if 0 |
 | `colors` | text → `red`, `orange`, `yellow`, `green`, `blue` or `purple` |
+| `icons` | text → icon name from [Lucide](https://lucide.dev/icons/) (e.g. `house`, `receipt`). Drawn in the task colour. A client that doesn't know a name keeps it and doesn't draw it. Since 18.12.2026 (web app version 79); missing means no icons. |
 | `spent` | text → elapsed focus time in ms (open tasks only; on completion it moves to `history[].ms`) |
 | `notes` | text → note (at most 2000 characters, empty ones are dropped) |
 | `timer` | `mode` `focus`/`break`; `running`; `endsAt` end time in ms (0 when paused); `left` remaining ms when paused, or `null`; `task` text of the task at start; `at` time of the last change |
@@ -92,7 +94,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `themes`, `themesDel` | Only if “sync custom themes” is on: custom themes and deleted theme IDs. Other clients may ignore them for now, but must send them back unchanged when writing. |
 
 **Important:**
-- **The task text is the key.** There are no IDs. `colors`, `spent`, `notes` and `timer.task` refer to tasks by text;
+- **The task text is the key.** There are no IDs. `colors`, `icons`, `spent`, `notes` and `timer.task` refer to tasks by text;
   duplicate texts don't exist, and renaming means: old task gone, new task added.
 - All times are milliseconds since 1970 (UTC), like `Date.now()`.
 - The order of fields in the JSON doesn't matter to other clients.
