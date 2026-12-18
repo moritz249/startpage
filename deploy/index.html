@@ -1044,12 +1044,23 @@
     body.withSide #side { display: flex; flex-direction: column; gap: 18px; position: fixed; z-index: 4; top: 72px; right: 24px; bottom: calc(var(--tabH) + 8px); width: 300px; box-sizing: border-box;
       padding: 16px 10px 16px 16px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; text-align: left; transition: opacity .4s;
       border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--fg) 3%, transparent); }
-    body.withSide #stage { right: 324px; }
-    body.withSide #task:not(.empty) { font-size: calc(clamp(58px, (100vw - 324px) * .1, 144px) * var(--ts, 1) * var(--fit, 1)); }   /* sized to the room left of the list */
+    body.withSide:not(.sideBottom) #stage { right: 324px; }
+    body.withSide:not(.sideBottom) #task:not(.empty) { font-size: calc(clamp(58px, (100vw - 324px) * .1, 144px) * var(--ts, 1) * var(--fit, 1)); }   /* sized to the room left of the list */
     body.withSide #upNext { display: none !important; }
+    /* Below instead: the three sections as columns across the width, like a small board under the task */
+    body.withSide.sideBottom { --sbH: clamp(140px, 22vh, 220px); }
+    body.withSide.sideBottom #side { top: auto; left: 24px; width: auto; height: var(--sbH); flex-direction: row; gap: 28px; padding-right: 46px; }
+    body.withSide.sideBottom #side .sSec { flex: 1 1 0; min-width: 0; }
+    body.withSide.sideBottom #stage { bottom: calc(var(--sbH) + var(--tabH) + 8px); padding-top: 36px; padding-bottom: 16px; }
+    body.withSide.sideBottom #task:not(.empty) { font-size: calc(clamp(44px, min(10vw, 10vh), 144px) * var(--ts, 1) * var(--fit, 1)); }   /* the height is shared with the list */
     body.focusing #side { opacity: .28; }
     body.focusing #side:is(:hover, :focus-within) { opacity: 1; }
   }
+  #side .sSec:first-of-type .sHead { margin-right: 34px; }   /* room for the position button */
+  body.sideBottom #side .sSec:first-of-type .sHead { margin-right: 0; }
+  #sidePosBtn { position: absolute; top: 10px; right: 8px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+  #sidePosBtn:hover, #sidePosBtn:focus-visible { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  #sidePosBtn svg { width: 18px; height: 18px; }
   #side .sSec { display: flex; flex-direction: column; gap: 2px; }
   #side .sHead { display: flex; align-items: center; gap: 6px; margin: 0 0 4px 2px; padding: 0; border: 0; background: none; color: color-mix(in srgb, var(--muted) 80%, var(--fg));
     font: 600 11px/1.2 inherit; letter-spacing: .14em; text-transform: uppercase; text-align: left; }
@@ -1475,7 +1486,8 @@
         <section class="sec"><div class="secT" data-t="arrangeSec">Anordnung</div><div class="card">
           <label class="line" id="gridRow"><span><span data-t="gridLbl">Links ausrichten (Raster)</span> <button type="button" class="info" data-t-aria="gridInfoAria" data-t-tip="gridTip">i</button></span><input type="checkbox" class="switch" id="gridOn"></label>
           <label class="line"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
-          <label class="line"><span><span data-t="sideLbl">Alle Aufgaben neben der aktuellen</span> <button type="button" class="info" data-t-aria="sideInfoAria" data-t-tip="sideTip">i</button></span><input type="checkbox" class="switch" id="sideOn"></label>
+          <label class="line"><span><span data-t="sideLbl">Alle Aufgaben auf Start zeigen</span> <button type="button" class="info" data-t-aria="sideInfoAria" data-t-tip="sideTip">i</button></span><input type="checkbox" class="switch" id="sideOn"></label>
+          <div class="line" id="sidePosRow"><span data-t="sidePosLbl">Liste steht</span><div class="seg" id="sidePos" role="radiogroup" data-t-aria="sidePosLbl"><button type="button" role="radio" data-pos="right" data-t="sideRight">Rechts</button><button type="button" role="radio" data-pos="bottom" data-t="sideBottom">Unten</button></div></div>
         </div></section>
         <section class="sec"><div class="secT" data-t="sizeSec">Größe</div><div class="card">
           <div class="field"><div class="fl"><span id="taskSizeL" data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut" for="taskScale"></output></div><input type="range" id="taskScale" aria-labelledby="taskSizeL" min="60" max="250" step="5"></div>
@@ -1587,7 +1599,7 @@ const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grot
 const saved = load(), isNew = !Object.keys(saved).length;
 // New users: Papier – light or dark, depending on the system setting
 const defaultTheme = () => 'papier';   // Light or dark follows the device (Automatic)
-let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, side: true, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, side: true, sidePos: 'right', lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -1638,7 +1650,7 @@ const I18N = {
     ownSyncLbl: 'Eigene Themes per Sync teilen', ownSyncAria: 'Info zum Teilen eigener Themes', ownSyncTip: 'Ist Sync eingeschaltet, erscheinen deine eigenen Themes auch auf deinen anderen Geräten (dort ebenfalls einschalten). Ohne Sync bleiben sie auf diesem Gerät.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
-    btnSize: 'Knöpfe', wpMoveLbl: 'Wellen langsam bewegen', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', sideLbl: 'Alle Aufgaben neben der aktuellen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht rechts neben deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort.', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Wellen langsam bewegen', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe.', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', m ? 'Ist gerade nichts dran, wird sie sofort dein Fokus.' : 'Oder einfach lostippen. Ist nichts dran, wird sie dein Fokus.') +
@@ -1729,7 +1741,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     ownSyncLbl: 'Share your themes via Sync', ownSyncAria: 'About sharing your themes', ownSyncTip: 'With Sync turned on, your own themes also appear on your other devices (turn this on there too). Without Sync they stay on this device.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
-    btnSize: 'Buttons', wpMoveLbl: 'Move the waves slowly', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', sideLbl: 'All tasks beside the current one', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits to the right of your task: Now, Next and Someday. Check off, open the menu and switch focus right there.', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the waves slowly', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall.', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', timerSize: 'Timer', manual: 'How it works', open: 'Open',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', m ? 'If nothing is on, it becomes your focus right away.' : 'Or just start typing. If nothing is on, it becomes your focus.') +
@@ -2647,8 +2659,9 @@ const fitCtx = document.createElement('canvas').getContext('2d');
 function fitTask() {
   const t = $('task');
   if (t.classList.contains('empty')) { t.style.removeProperty('--fit'); return; }
-  const sideW = $('side').offsetWidth ? 324 : 0;   // the task list on the right takes this much room
-  const cs = getComputedStyle(t), base = Math.min(144, Math.max(58, (innerWidth - sideW) * .1)) * state.taskScale / 100;   // like #task: clamp(58px, 10vw, 144px) * --ts
+  const shown = !!$('side').offsetWidth, below = shown && document.body.classList.contains('sideBottom');
+  const sideW = shown && !below ? 324 : 0;   // the task list on the right takes this much room
+  const cs = getComputedStyle(t), base = (below ? Math.min(144, Math.max(44, Math.min(innerWidth * .1, innerHeight * .1))) : Math.min(144, Math.max(58, (innerWidth - sideW) * .1))) * state.taskScale / 100;   // like #task: clamp(58px, 10vw, 144px) * --ts
   fitCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${base}px ${cs.fontFamily}`;
   const longest = Math.max(0, ...(cs.textTransform === 'uppercase' ? t.textContent.toUpperCase() : t.textContent).split(/\s+/).map(w => fitCtx.measureText(w).width));
   const avail = Math.min(innerWidth - 40 - sideW, 1300), fit = longest > avail ? (avail / longest).toFixed(3) : '';
@@ -2821,12 +2834,16 @@ function applyLayout() {
   $('gridOn').checked = !!state.grid || themeId() === 'raster';
   $('shapesOn').checked = !!state.shapes;
   $('sideOn').checked = state.side !== false;
+  $('sidePosRow').hidden = state.side === false;
+  $('sidePos').querySelectorAll('button').forEach(b => { const on = b.dataset.pos === (state.sidePos === 'bottom' ? 'bottom' : 'right'); b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
   $('gridRow').hidden = themeId() === 'raster';   // grid is already built in there
 }
 $('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout(); fitTask(); };
 $('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i in the label: don't flip the switch
 $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
-$('sideOn').onchange = e => { state.side = e.target.checked; save(); renderSide(); fitTask(); };
+$('sideOn').onchange = e => { state.side = e.target.checked; save(); applyLayout(); renderSide(); fitTask(); };
+function setSidePos(pos) { state.sidePos = pos; save(); applyLayout(); renderSide(); fitTask(); }
+$('sidePos').querySelectorAll('button').forEach(b => b.onclick = () => setSidePos(b.dataset.pos));
 $('sideOn').closest('.line').querySelector('.info').onclick = e => e.preventDefault();
 $('wpMoveOn').onchange = e => { state.wpMove = e.target.checked; save(); renderWallpapers(); };
 /* ---------- Calm view: only task and progress ----------
@@ -3202,13 +3219,27 @@ let menuFor = null;
 // The same three sections as the board, compact: circle = done, click or ⋯ = the board's menu (focus, move, colour, delete)
 const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.5 3.5 7.5-8"/></svg>';
+// Below only fits from 720 px height; in lower windows the list stands on the right until the window grows again
+const sideBelow = () => state.sidePos === 'bottom' && innerHeight >= 720;
+addEventListener('resize', () => { if (document.body.classList.contains('sideBottom') !== sideBelow() && document.body.classList.contains('withSide')) { renderSide(); fitTask(); } });
 function renderSide() {
   const box = $('side');
   const on = !MINI && state.side !== false && COLS.some(c => state[c].length);
   document.body.classList.toggle('withSide', on);
+  document.body.classList.toggle('sideBottom', sideBelow());
   if (!on) { box.textContent = ''; return; }
   const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   box.textContent = '';
+  // Top right: move the list between right and below (also in Options → Layout & size)
+  const below = state.sidePos === 'bottom', pos = document.createElement('button');
+  if (below && !sideBelow()) pos.hidden = true;   // too low for the list below: it stands on the right for now, nothing to switch
+  pos.type = 'button'; pos.id = 'sidePosBtn'; pos.dataset.k = 'pos';
+  pos.title = tr(below ? 'sideToRight' : 'sideToBottom'); pos.setAttribute('aria-label', pos.title);
+  pos.innerHTML = below
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 13.5h17"/></svg>';
+  pos.onclick = () => setSidePos(below ? 'right' : 'bottom');
+  box.appendChild(pos);
   COLS.forEach(col => {
     const list = state[col]; if (!list.length) return;
     const sec = document.createElement('section'); sec.className = 'sSec';
