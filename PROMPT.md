@@ -4,10 +4,22 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 19.12.2026 (Wischen zum Löschen, Vorschläge nur beim Tippen, Version 86)**:
+**Stand 19.12.2026 (Wischen zum Löschen, Vorschläge nur beim Tippen, Version 88)**:
 - Wunsch Moritz: Im Board auf dem iPhone eine Aufgabe nach links wischen → roter „Löschen“-Knopf dahinter (wie iOS). Über die halbe Knopfbreite oder schnell → bleibt offen, über ~60 % der Zeilenbreite → sofort gelöscht (Rückgängig im Hinweis wie beim Menü). Tippen woanders schließt; Tippen auf die offene Zeile schließt nur. Senkrecht scrollt wie bisher, Halten zieht wie bisher. Nur Touch-Events, Maus unverändert
 - Wunsch Moritz: „Neue Aufgabe“ zeigt bei leerem Feld keine Vorschläge mehr, nur noch bereits erledigte Aufgaben, die zum Getippten passen (Anfang zuerst, dann enthält)
 - Geprüft: Playwright iPhone 13 mit Touch (wischen öffnet, Tippen schließt ohne Erledigen, Knopf löscht, ganz durchwischen löscht, kurzes Wischen springt zurück, Halten + Ziehen sortiert weiter), Vorschläge (leer: keine, „jog“: Joggen, kein Treffer: keine), checks.js 306/306 (iPhone 13) und 305/305 (Desktop 1400 px). Nicht geprüft: echtes iPhone
+
+**Stand 19.12.2026 (Routinen ausgebaut: Symbole, Zeitplan, Verlauf, Kurzversion, Version 87)**:
+- Wunsch Moritz: Funktionen der Routinen nach dem Vorbild Routinery übernehmen (nur Funktionen, kein Design/Branding), Symbole bei Routinen, Vorlagen klar von eigenen Routinen trennen
+- Symbole: Routine und jeder Schritt können ein Lucide-Symbol haben (gleicher Satz wie Aufgaben, `iconMenu`), Routine zusätzlich eine Farbe (TASK_COLORS) für die Icon-Kachel; Vorlagen bringen Symbole und Farben mit; im Ablauf groß über dem Schritt
+- Liste: „Meine Routinen“ mit „Heute“ (nach Uhrzeit) und „Weitere“; Vorlagen in eigener gestrichelter Box als Karten mit Icon, Schrittzahl und Dauer
+- Zeitplan: Wochentage + Uhrzeit (`days` 0–6 wie getDay, `time` "HH:MM"); Erinnerung (Ton, Benachrichtigung, Toast „Starten“) nur solange Mono offen ist, einmal pro Tag (`state.rremind`, lokal)
+- Ablauf: Schritte vorlesen (speechSynthesis, `state.rvoice`, lokal), Kurzversion (Schritte als optional markieren, ▶ fragt Ganz/Kurz), Verlauf `log` (max. 30: Zeitpunkt, Gesamtdauer, echte Dauer je Schritt ohne Pausen) im Editor als „Diese Woche n× · letzte 30 Tage n× · ⌀“ und geplant vs. ⌀ je Schritt
+- Editor: Schritt-Menü ⋯ (Symbol, Optional, Duplizieren, verschieben, entfernen), auf dem Handy ohne ↑↓-Knöpfe; Start-Link `#routine=<id>` kopieren (startet sofort, z. B. aus Kalender oder Kurzbefehl)
+- Bewusst weggelassen: Streak-Pflanze (widerspricht „keine strengen Streaks“), Stimmung, Teilen, KI. Nur nativ möglich (später): Widgets, Live Activity, Watch, Siri, Erinnerung bei geschlossener App
+- „+ Neue Routine“ in der Akzentfarbe (Wunsch Moritz), die Liste selbst hat keinen anderen farbigen Knopf
+- Nebenbei behoben: „Schritt 1 von n“ brach beim ersten Schritt um (versteckter Zurück-Knopf nahm die Spalte weg)
+- Geprüft: eigener Browser-Test 38/38 (Desktop + iPhone 13), checks.js 283/283 und 284/284, Screenshots hell/dunkel
 
 **Stand 19.12.2026 (Daumen-Layout auf dem Handy, Version 85)**:
 - Wunsch Moritz (Entwurf C aus drei Varianten, plus „Aufgabe zentrierter“ und „Danach ganz nach oben“): nur bis 600 px Breite, Desktop unverändert
