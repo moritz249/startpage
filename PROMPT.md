@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 19.12.2026 (Routinen ausgebaut: Symbole, Zeitplan, Verlauf, Kurzversion, Version 84)**:
+**Stand 19.12.2026 (Routinen ausgebaut: Symbole, Zeitplan, Verlauf, Kurzversion, Version 85)**:
 - Wunsch Moritz: Funktionen der Routinen nach dem Vorbild Routinery übernehmen (nur Funktionen, kein Design/Branding), Symbole bei Routinen, Vorlagen klar von eigenen Routinen trennen
 - Symbole: Routine und jeder Schritt können ein Lucide-Symbol haben (gleicher Satz wie Aufgaben, `iconMenu`), Routine zusätzlich eine Farbe (TASK_COLORS) für die Icon-Kachel; Vorlagen bringen Symbole und Farben mit; im Ablauf groß über dem Schritt
 - Liste: „Meine Routinen“ mit „Heute“ (nach Uhrzeit) und „Weitere“; Vorlagen in eigener gestrichelter Box als Karten mit Icon, Schrittzahl und Dauer
@@ -14,6 +14,16 @@ Was sie aktuell kann:
 - Bewusst weggelassen: Streak-Pflanze (widerspricht „keine strengen Streaks“), Stimmung, Teilen, KI. Nur nativ möglich (später): Widgets, Live Activity, Watch, Siri, Erinnerung bei geschlossener App
 - Nebenbei behoben: „Schritt 1 von n“ brach beim ersten Schritt um (versteckter Zurück-Knopf nahm die Spalte weg)
 - Geprüft: eigener Browser-Test 38/38 (Desktop + iPhone 13), checks.js 283/283 und 284/284, Screenshots hell/dunkel
+
+**Stand 19.12.2026 (Symbole: Suche und mehr Auswahl, Version 84)**:
+- Wunsch Moritz: Symbole durchsuchbar, mehr Symbole. Suchfeld oben im Symbol-Raster („Symbol suchen“); jedes eingetippte Wort muss den Anfang eines Wortes treffen (Lucide-Name, deutsche Suchbegriffe, englische Lucide-Tags), Groß/klein und Umlaute egal („wasche“ findet Wäsche, „sport“ nicht „transport“). Enter nimmt den ersten Treffer; Desktop: Fokus im Suchfeld, Touch: nicht (keine Tastatur ungefragt)
+- 183 weitere Lucide-Symbole (jetzt 359: 56 Standard + 303 hinter „Mehr Symbole“). ICON_WORDS: pro Symbol deutsche Begriffe (erster = deutsches Etikett, eindeutig) | englische Tags aus tags.json. iconNames.de entfällt (leer, Etikett aus ICON_WORDS). index.html jetzt ~527 KB
+- Geprüft: Suchtest Desktop und iPhone 13 (sport, wasche, steuer, gym, katze, kein Treffer, zwei Wörter, Enter wählt), checks.js 283/283 und 284/284, sync-testdata --check ok
+
+**Stand 19.12.2026 (Symbol direkt beim Anlegen, Version 84)**:
+- Wunsch Moritz: Beim Erstellen einer Aufgabe ein Symbol wählen können. Im Fenster „Neue Aufgabe“ steht links vom Eingabefeld ein Knopf (gestrichelt, Lucide smile-plus); er öffnet dasselbe Symbol-Raster wie im Menü ⋯ (56 Standard, „Mehr Symbole“, „Kein Symbol“). Gewähltes Symbol erscheint im Knopf und wird mit der Aufgabe gespeichert; nach „+ Weitere“ und beim nächsten Öffnen ist es wieder leer
+- Technik: openIconPicker zu iconPicker({ cur, color, pick, keep }) verallgemeinert; auf Touch bleibt der Fokus im Feld (Tastatur bleibt offen). placeMenu: beim Knopf links ausgerichtet; ist das Raster höher als der Platz über oder unter dem Knopf, scrollt das Raster, statt den Knopf zu verdecken. Schließen des Fensters schließt das Raster; Esc schließt zuerst das Raster. Gesperrt (Fokus-Sperre): Knopf ausgeblendet
+- Geprüft: Browser-Test Desktop und iPhone 13 (wählen, „+ Weitere“ setzt zurück, Enter speichert, Knopf schaltet um, Esc, keine Konsolenfehler), checks.js 283/283 (Desktop) und 284/284 (iPhone 13), sync-testdata --check ok. Nicht geprüft: echtes iPhone mit Bildschirmtastatur
 
 **Stand 18.12.2026 (Symbole für Aufgaben, Version 82)**:
 - Neu: Jede Aufgabe kann ein Symbol bekommen (Wunsch Moritz, Vorbild: farbige Linien-Icons). Quelle: Lucide (lucide-static 1.94.0, ISC, Hinweis im Code bei TASK_ICONS), nur die inneren SVG-Elemente direkt in index.html, kein Build-Schritt, offline. 56 Standard-Symbole (Alltag, Arbeit, Haushalt, Sport, Geld …), dahinter „Mehr Symbole (120)“ für alle, die mit der Standardauswahl nicht zufrieden sind
