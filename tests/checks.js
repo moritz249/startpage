@@ -44,8 +44,8 @@
       // actually displayed background
       const shown = [document.body, document.documentElement].map(e => rgb(getComputedStyle(e).backgroundColor)).find(c => c[3] === 255);
       const base = (shown || rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).slice(0, 3);
-      for (const sel of ['#done', '#add', '#boardBtn', '#upNext small', '#upNextT', '#side .sHead span', '#side .sRow .t', '#side .sRow.later .t']) {
-        const el = document.querySelector(sel); if (!el?.offsetParent) continue;
+      for (const sel of ['#done', '#add', '#addTop', '#tOn', '#noteAdd', '#boardBtn', '#upNext small', '#upNextT', '#side .sHead span', '#side .sRow .t', '#side .sRow.later .t']) {
+        const el = document.querySelector(sel); if (!el?.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue;   // fixed elements (+ at the top) have no offsetParent
         const r = contrast(el, base);
         check(`TC1 Kontrast ${sel} – ${key}`, r >= 4.5, r.toFixed(1));
       }
