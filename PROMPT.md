@@ -4,6 +4,17 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 19.12.2026 (Routinen ausgebaut: Symbole, Zeitplan, Verlauf, Kurzversion, Version 84)**:
+- Wunsch Moritz: Funktionen der Routinen nach dem Vorbild Routinery übernehmen (nur Funktionen, kein Design/Branding), Symbole bei Routinen, Vorlagen klar von eigenen Routinen trennen
+- Symbole: Routine und jeder Schritt können ein Lucide-Symbol haben (gleicher Satz wie Aufgaben, `iconMenu`), Routine zusätzlich eine Farbe (TASK_COLORS) für die Icon-Kachel; Vorlagen bringen Symbole und Farben mit; im Ablauf groß über dem Schritt
+- Liste: „Meine Routinen“ mit „Heute“ (nach Uhrzeit) und „Weitere“; Vorlagen in eigener gestrichelter Box als Karten mit Icon, Schrittzahl und Dauer
+- Zeitplan: Wochentage + Uhrzeit (`days` 0–6 wie getDay, `time` "HH:MM"); Erinnerung (Ton, Benachrichtigung, Toast „Starten“) nur solange Mono offen ist, einmal pro Tag (`state.rremind`, lokal)
+- Ablauf: Schritte vorlesen (speechSynthesis, `state.rvoice`, lokal), Kurzversion (Schritte als optional markieren, ▶ fragt Ganz/Kurz), Verlauf `log` (max. 30: Zeitpunkt, Gesamtdauer, echte Dauer je Schritt ohne Pausen) im Editor als „Diese Woche n× · letzte 30 Tage n× · ⌀“ und geplant vs. ⌀ je Schritt
+- Editor: Schritt-Menü ⋯ (Symbol, Optional, Duplizieren, verschieben, entfernen), auf dem Handy ohne ↑↓-Knöpfe; Start-Link `#routine=<id>` kopieren (startet sofort, z. B. aus Kalender oder Kurzbefehl)
+- Bewusst weggelassen: Streak-Pflanze (widerspricht „keine strengen Streaks“), Stimmung, Teilen, KI. Nur nativ möglich (später): Widgets, Live Activity, Watch, Siri, Erinnerung bei geschlossener App
+- Nebenbei behoben: „Schritt 1 von n“ brach beim ersten Schritt um (versteckter Zurück-Knopf nahm die Spalte weg)
+- Geprüft: eigener Browser-Test 38/38 (Desktop + iPhone 13), checks.js 283/283 und 284/284, Screenshots hell/dunkel
+
 **Stand 18.12.2026 (Symbole für Aufgaben, Version 82)**:
 - Neu: Jede Aufgabe kann ein Symbol bekommen (Wunsch Moritz, Vorbild: farbige Linien-Icons). Quelle: Lucide (lucide-static 1.94.0, ISC, Hinweis im Code bei TASK_ICONS), nur die inneren SVG-Elemente direkt in index.html, kein Build-Schritt, offline. 56 Standard-Symbole (Alltag, Arbeit, Haushalt, Sport, Geld …), dahinter „Mehr Symbole (120)“ für alle, die mit der Standardauswahl nicht zufrieden sind
 - Auswahl: Menü ⋯ → „Symbol…“ öffnet ein Raster an derselben Stelle (7 Spalten, Touch 44 pt), „Kein Symbol“ entfernt es. Das Symbol nimmt die Aufgabenfarbe an (ohne Farbe grau) und ersetzt im Board den Farbpunkt, auf dem Startbildschirm den Punkt über der Aufgabe
