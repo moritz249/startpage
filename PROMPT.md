@@ -4,6 +4,10 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 19.12.2026 (Sechs neue Promi-Vorlagen, Version 90)**:
+- Wunsch Moritz: mehr Vorlagen von aktuellen Promis, nur selbst beschriebene Abläufe mit Quelle. Neu: Jeff Bezos (Economic Club 2018), Andrew Huberman (Huberman Lab „Daily Tools“), Tim Ferriss (5 Morning Rituals, drei davon optional → Kurzversion), Arnold Schwarzenegger (Newsletter / The Atlantic), Bill Gates Abend (Reddit-AMA, Seattle Times), Tim Cook (Axios 2018, Sport optional, weil nur von Artikeln belegt). Oprah weggelassen (keine eigene Beschreibung gefunden). Minuten geschätzt, wo die Person keine nennt
+- Vorlagen-Schritte können jetzt ein viertes Feld tragen (1 = optional)
+
 **Stand 19.12.2026 (Routinen verständlicher und barrierefrei, Version 89)**:
 - Wunsch Moritz: Routinen beim ersten Mal erklären, Routinen optisch von Aufgaben unterscheiden („warum keine Wellen?“), Animationen, die beim Verstehen helfen, alles als neuer oder beeinträchtigter Nutzer prüfen
 - Erklärung: Beim ersten Öffnen steht oben in der Liste „So funktionieren Routinen“ (3 Punkte: einmal anlegen, ▶ startet Schritt für Schritt, bleibt erhalten) mit einer kleinen Endlos-Vorschau des Ablaufs (Schritt wechselt, Balken füllen sich, Welle steigt). „Verstanden“ blendet sie aus (`state.routIntro`, lokal), das i neben „Routinen“ holt sie zurück (aria-controls/aria-expanded statt Tooltip)
