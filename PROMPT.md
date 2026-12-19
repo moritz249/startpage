@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 19.12.2026 (Start auf dem Desktop: Aufgabe mittig, Liste ausblendbar, Version 90)**:
+- Wunsch Moritz (Screenshot): Die Aufgabe stand neben der Liste rechts nicht in der Fenstermitte, und die Liste soll sich ausblenden lassen
+- Mitte: `#stage` bekommt links so viel Platz wie die Liste rechts (324 px), in Fenstern unter 1400 px weniger (`clamp(0px, 100vw - 1076px, 324px)`), damit die Aufgabe genug Breite behält. `fitTask` rechnet mit derselben Breite. Liste unten unverändert
+- Ausblenden: neuer Knopf oben rechts neben „Ruhige Ansicht“ (`#listBtn`, ab 1000 px Breite und nur wenn es Aufgaben gibt), schaltet denselben Wert wie Optionen → „Alle Aufgaben auf Start zeigen“ (`state.side`), bleibt also nach dem Neuladen. Ist die Liste aus, erscheint wie früher „Danach“ unten rechts. Verschwindet in der ruhigen Ansicht mit den anderen Knöpfen
+- Geprüft: Playwright 1920 und 1200 px (Mitte der Aufgabe = Fenstermitte bei 1920, Knopf blendet aus und ein, Zustand bleibt nach Neuladen, keine JS-Fehler). Nicht geprüft: checks.js, echte Geräte
+
 **Stand 19.12.2026 (Routinen verständlicher und barrierefrei, Version 89)**:
 - Wunsch Moritz: Routinen beim ersten Mal erklären, Routinen optisch von Aufgaben unterscheiden („warum keine Wellen?“), Animationen, die beim Verstehen helfen, alles als neuer oder beeinträchtigter Nutzer prüfen
 - Erklärung: Beim ersten Öffnen steht oben in der Liste „So funktionieren Routinen“ (3 Punkte: einmal anlegen, ▶ startet Schritt für Schritt, bleibt erhalten) mit einer kleinen Endlos-Vorschau des Ablaufs (Schritt wechselt, Balken füllen sich, Welle steigt). „Verstanden“ blendet sie aus (`state.routIntro`, lokal), das i neben „Routinen“ holt sie zurück (aria-controls/aria-expanded statt Tooltip)
