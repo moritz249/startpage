@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 19.12.2026 (Daumen-Layout auf dem Handy, Version 84)**:
+- Wunsch Moritz (Entwurf C aus drei Varianten, plus „Danach über Erledigt“ und „Aufgabe zentrierter“): nur bis 600 px Breite, Desktop unverändert
+- Aufgabe mittig im freien Raum zwischen oben und den Knöpfen. „Danach“ als antippbare Karte mit › (öffnet weiter das Board) direkt über „Erledigt“; „Erledigt“ breit ganz unten über der Tab-Leiste (Daumen). placeHome() hängt #upNext dafür in #actions und den Timer-Knopf #tOn in #notes, beim Wechsel der Breite zurück
+- „Neue Aufgabe“ als rundes + oben rechts (#addTop), solange es eine Aufgabe gibt; ohne Aufgabe bleibt der breite Knopf unten. Symbol über der Aufgabe 40 px, ohne Aufgabenfarbe in der Akzentfarbe. Timer (wenn aus) und + Notiz als zwei Chips unter der Aufgabe
+- checks.js TC1 prüft jetzt auch #addTop, #tOn, #noteAdd und erkennt feste Elemente (getClientRects statt offsetParent)
+- Geprüft: checks.js 306/306 (iPhone 13) und 305/305 (Desktop 1400 px), Screenshots iPhone (Timer an/aus, Notiz, leer, erledigt), 820 px unverändert, Wechsel der Breite. Nicht geprüft: echtes iPhone
+
 **Stand 18.12.2026 (Symbole für Aufgaben, Version 82)**:
 - Neu: Jede Aufgabe kann ein Symbol bekommen (Wunsch Moritz, Vorbild: farbige Linien-Icons). Quelle: Lucide (lucide-static 1.94.0, ISC, Hinweis im Code bei TASK_ICONS), nur die inneren SVG-Elemente direkt in index.html, kein Build-Schritt, offline. 56 Standard-Symbole (Alltag, Arbeit, Haushalt, Sport, Geld …), dahinter „Mehr Symbole (120)“ für alle, die mit der Standardauswahl nicht zufrieden sind
 - Auswahl: Menü ⋯ → „Symbol…“ öffnet ein Raster an derselben Stelle (7 Spalten, Touch 44 pt), „Kein Symbol“ entfernt es. Das Symbol nimmt die Aufgabenfarbe an (ohne Farbe grau) und ersetzt im Board den Farbpunkt, auf dem Startbildschirm den Punkt über der Aufgabe
