@@ -1142,7 +1142,7 @@
      New task as + at the top right (while there is a task), Timer and Note as chips below the task ===== */
   #addTop { display: none; }
   @media (max-width: 600px) {
-    html body #stage, html.ios body #stage { justify-content: safe center; padding-top: calc(72px + env(safe-area-inset-top)); padding-bottom: calc(var(--tabH) + 150px); }   /* centred in the room above Up next and Done */
+    html body #stage, html.ios body #stage { justify-content: safe center; padding-top: calc(150px + env(safe-area-inset-top)); padding-bottom: calc(var(--tabH) + 96px); }   /* centred between Up next at the top and Done at the bottom */
     #actionsHome { position: fixed; z-index: 5; left: 20px; right: 20px; bottom: calc(var(--tabH) + 14px); margin: 0; }
     html body #current #actions { align-items: stretch; width: 100%; }
     html body #current #actions :is(#done, #next, #add) { width: 100%; min-width: 0; justify-content: center; padding: 17px 20px; font-size: 17px; border-radius: 16px; }
@@ -1156,14 +1156,15 @@
     body:has(#done:not([hidden])) #zenBtn { right: calc(114px + env(safe-area-inset-right)); }
     body.focusing #addTop { opacity: .28; }
     html body.zen #addTop { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
-    /* Up next sits in the button group (moved by placeHome), as a card right above Done */
-    #actions #upNext:not([hidden]), html body[data-style] #actions #upNext:not([hidden]) { position: static; display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; max-width: none;
-      margin: 0 0 2px; padding: 12px 16px; text-align: left; border-radius: 14px; color: var(--fg); background: color-mix(in srgb, var(--bg) 60%, transparent);
+    /* Up next: a tappable card at the top, below the row of buttons */
+    #upNext:not([hidden]), html body[data-style] #upNext:not([hidden]) { position: fixed; display: flex; align-items: center; gap: 12px; left: 20px; right: 20px; top: calc(70px + env(safe-area-inset-top)); bottom: auto;
+      box-sizing: border-box; max-width: none; padding: 12px 16px; text-align: left; border-radius: 14px; color: var(--fg); background: color-mix(in srgb, var(--bg) 60%, transparent);
       border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-    #actions #upNext small { flex: none; font-size: 14px; letter-spacing: 0; text-transform: none; }
-    #actions #upNext span { flex: 1; font-size: 17px; font-weight: 500; text-transform: none; letter-spacing: 0; }
-    #actions #upNext::after { content: "›"; flex: none; font: 400 26px/1 system-ui, -apple-system, sans-serif; color: var(--muted); margin-top: -3px; }
-    #actions #upNext:hover span { text-decoration: none; }
+    .ios #upNext:not([hidden]), html.ios body[data-style] #upNext:not([hidden]) { top: calc(78px + env(safe-area-inset-top)); }
+    #upNext small { flex: none; font-size: 14px; letter-spacing: 0; text-transform: none; }
+    #upNext span { flex: 1; font-size: 17px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+    #upNext::after { content: "›"; flex: none; font: 400 26px/1 system-ui, -apple-system, sans-serif; color: var(--muted); margin-top: -3px; }
+    #upNext:hover span { text-decoration: none; }
     /* Icon above the task: larger, in the task colour or the accent colour */
     #taskLabel svg { width: 40px; height: 40px; vertical-align: 0; color: var(--step); }
     /* Timer (while switched off) and + Note as two chips in one row below the task */
@@ -1173,7 +1174,7 @@
     #notes:has(> #tOn:not([hidden])) > #noteX { top: 52px; }   /* stays in the corner of the note, below the chip row */
     #notes > :is(#tOn, #noteAdd):not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px;
       color: color-mix(in srgb, var(--muted) 55%, var(--fg)); background: color-mix(in srgb, var(--fg) 8%, transparent); }
-    #toast, .ios #toast { bottom: calc(var(--tabH) + 150px); }
+    #toast, .ios #toast { bottom: calc(var(--tabH) + 90px); }
   }
   @keyframes viewIn { from { opacity: 0; } }
   @keyframes kbIn { from { opacity: 0; transform: translateY(14px); } }
@@ -4084,11 +4085,10 @@ function openAdd(first) {
 }
 $('add').onclick = () => openAdd();
 $('addTop').onclick = () => openAdd();
-// Narrow screens (thumb layout): Up next moves into the button group above Done, the Timer button next to + Note
+// Narrow screens (thumb layout): the Timer button moves next to + Note
 function placeHome() {
   const narrow = barMQ.matches;
-  if (narrow) { $('actions').prepend($('upNext')); $('notes').prepend($('tOn')); }
-  else { $('side').before($('upNext')); $('timer').after($('tOn')); }
+  if (narrow) $('notes').prepend($('tOn')); else $('timer').after($('tOn'));
 }
 placeHome(); barMQ.addEventListener('change', placeHome);
 // Enter: add and close – if “Now” is empty, it becomes the focus and the timer starts.
