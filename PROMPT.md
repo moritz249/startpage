@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 19.12.2026 (Routinen ausgebaut: Symbole, Zeitplan, Verlauf, Kurzversion, Version 85)**:
+**Stand 19.12.2026 (Routinen ausgebaut: Symbole, Zeitplan, Verlauf, Kurzversion, Version 86)**:
 - Wunsch Moritz: Funktionen der Routinen nach dem Vorbild Routinery übernehmen (nur Funktionen, kein Design/Branding), Symbole bei Routinen, Vorlagen klar von eigenen Routinen trennen
 - Symbole: Routine und jeder Schritt können ein Lucide-Symbol haben (gleicher Satz wie Aufgaben, `iconMenu`), Routine zusätzlich eine Farbe (TASK_COLORS) für die Icon-Kachel; Vorlagen bringen Symbole und Farben mit; im Ablauf groß über dem Schritt
 - Liste: „Meine Routinen“ mit „Heute“ (nach Uhrzeit) und „Weitere“; Vorlagen in eigener gestrichelter Box als Karten mit Icon, Schrittzahl und Dauer
@@ -12,6 +12,7 @@ Was sie aktuell kann:
 - Ablauf: Schritte vorlesen (speechSynthesis, `state.rvoice`, lokal), Kurzversion (Schritte als optional markieren, ▶ fragt Ganz/Kurz), Verlauf `log` (max. 30: Zeitpunkt, Gesamtdauer, echte Dauer je Schritt ohne Pausen) im Editor als „Diese Woche n× · letzte 30 Tage n× · ⌀“ und geplant vs. ⌀ je Schritt
 - Editor: Schritt-Menü ⋯ (Symbol, Optional, Duplizieren, verschieben, entfernen), auf dem Handy ohne ↑↓-Knöpfe; Start-Link `#routine=<id>` kopieren (startet sofort, z. B. aus Kalender oder Kurzbefehl)
 - Bewusst weggelassen: Streak-Pflanze (widerspricht „keine strengen Streaks“), Stimmung, Teilen, KI. Nur nativ möglich (später): Widgets, Live Activity, Watch, Siri, Erinnerung bei geschlossener App
+- „+ Neue Routine“ in der Akzentfarbe (Wunsch Moritz), die Liste selbst hat keinen anderen farbigen Knopf
 - Nebenbei behoben: „Schritt 1 von n“ brach beim ersten Schritt um (versteckter Zurück-Knopf nahm die Spalte weg)
 - Geprüft: eigener Browser-Test 38/38 (Desktop + iPhone 13), checks.js 283/283 und 284/284, Screenshots hell/dunkel
 
