@@ -1079,6 +1079,19 @@
     #upNext:not([hidden]) { right: calc(24px + env(safe-area-inset-right)); bottom: calc(var(--tabH) + 10px); }
   }
 
+  /* Below the task, when it can be completed: Done alone as the main button, the two side actions together below it
+     as quiet text buttons (+ Note · + New task). Phones have their own thumb layout. */
+  #noteBtn { display: none; }
+  @media (min-width: 601px) {
+    body:has(#done:not([hidden])):has(#notes:not([hidden]) > #noteAdd:not([hidden])) #noteBtn { display: inline-flex; }
+    body:has(#done:not([hidden])) #notes > #noteAdd { display: none; }
+    #actions:has(> #done:not([hidden])) { row-gap: 14px; column-gap: 6px; }
+    #actions #done:not([hidden]) { padding: 14px 44px; font-size: 16px; }
+    html body #actions:has(> #done:not([hidden])) :is(#add, #noteBtn):not(.isStep) { align-items: center; gap: 5px; min-height: 32px; padding: 4px 12px !important; border: 0 !important; border-radius: 6px;
+      background: none !important; box-shadow: none !important; color: color-mix(in srgb, var(--muted) 75%, var(--fg)) !important; font-size: 14px !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
+    html body #actions:has(> #done:not([hidden])) :is(#add, #noteBtn):not(.isStep):hover { color: var(--fg) !important; background: color-mix(in srgb, var(--fg) 8%, transparent) !important; }
+    #actions:has(> #done:not([hidden])) #add svg { width: 13px; height: 13px; }
+  }
   /* ===== Start on wide screens: all tasks at a glance beside the current one ===== */
   #side { display: none; }
   @media (min-width: 1000px) {
@@ -1099,8 +1112,8 @@
     body.focusing #side { opacity: .28; }
     body.focusing #side:is(:hover, :focus-within) { opacity: 1; }
   }
-  #side .sSec:first-of-type .sHead { margin-right: 34px; }   /* room for the position button */
-  body.sideBottom #side .sSec:first-of-type .sHead { margin-right: 0; }
+  #side .sSec.first .sHead, #side.dragOn .sSec:first-of-type .sHead { margin-right: 34px; }   /* room for the position button */
+  body.sideBottom #side .sSec .sHead { margin-right: 0; }
   #sidePosBtn { position: absolute; top: 10px; right: 8px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
   #sidePosBtn:hover, #sidePosBtn:focus-visible { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
   #sidePosBtn svg { width: 18px; height: 18px; }
@@ -1131,6 +1144,15 @@
   #side .sRow .more svg { width: 16px; height: 16px; }
   #side .sRow .more:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
   @media (pointer: coarse) { #side .sRow .more { opacity: 1; } }
+  /* Drag and drop in the list */
+  #side .sRow[draggable=true] { cursor: grab; }
+  #side .sRow.sDragging { opacity: .35; }
+  #side .sSec.empty { display: none; }
+  #side.dragOn .sSec.empty { display: flex; }
+  #side .sZone { min-height: 40px; display: grid; place-items: center; border: 1.5px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 13px; }
+  #side .sSec.over .sZone, #side .sSec.folded.over .sHead { border-color: var(--step); color: var(--fg); }
+  #side .sSec.folded.over .sHead { outline: 1.5px dashed var(--step); outline-offset: 3px; border-radius: 6px; }
+  #side .sDrop { height: 2px; margin: -1px 4px; border-radius: 2px; background: var(--step); }
 
   /* ===== iPhone / narrow: Done right at the task ===== */
   @media (max-width: 600px) {
@@ -1519,6 +1541,7 @@
     <!-- Button group right at the task: Done · New task · Board (on phones the board is a tab at the bottom) -->
     <div id="actionsHome"><div id="actions">
       <button id="done" hidden data-t-title="doneTitle"><span data-t="doneBtn">Erledigt</span></button><button id="next" class="ghost" hidden data-t-title="nextTitle">Nächste Aufgabe →</button><span class="brk" aria-hidden="true"></span>
+      <button type="button" id="noteBtn" data-t="noteAdd">+ Notiz</button>
       <button class="pill" id="add" data-t-title="newTaskTitle" data-t-aria="newTask">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="newTask">Neue Aufgabe</span><span class="tbl" data-t="newShort">Neu</span>
       </button>
@@ -2608,7 +2631,7 @@ const I18N = {
     ownSyncLbl: 'Eigene Themes per Sync teilen', ownSyncAria: 'Info zum Teilen eigener Themes', ownSyncTip: 'Ist Sync eingeschaltet, erscheinen deine eigenen Themes auch auf deinen anderen Geräten (dort ebenfalls einschalten). Ohne Sync bleiben sie auf diesem Gerät.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
-    btnSize: 'Knöpfe', wpMoveLbl: 'Wellen langsam bewegen', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe.', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Wellen langsam bewegen', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe.', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', m ? 'Ist gerade nichts dran, wird sie sofort dein Fokus.' : 'Oder einfach lostippen. Ist nichts dran, wird sie dein Fokus.') +
@@ -2700,7 +2723,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     ownSyncLbl: 'Share your themes via Sync', ownSyncAria: 'About sharing your themes', ownSyncTip: 'With Sync turned on, your own themes also appear on your other devices (turn this on there too). Without Sync they stay on this device.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
-    btnSize: 'Buttons', wpMoveLbl: 'Move the waves slowly', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall.', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the waves slowly', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall.', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', m ? 'If nothing is on, it becomes your focus right away.' : 'Or just start typing. If nothing is on, it becomes your focus.') +
@@ -3389,8 +3412,9 @@ $('noteX').onclick = e => {   // delete note (with undo)
   const task = state.now[0]; if (!task) return;
   if (state.notes[task]?.trim()) undoable(tr('noteGone'));
   delete state.notes[task]; $('noteT').value = ''; save(); renderBoard();
-  $('noteT').blur(); renderNotes(); $('noteAdd').focus();
+  $('noteT').blur(); renderNotes(); ($('noteBtn').offsetWidth ? $('noteBtn') : $('noteAdd')).focus();
 };
+$('noteBtn').onclick = () => $('noteAdd').click();   // the same as + Note below the task, sits next to New task on wide screens
 $('noteAdd').onclick = e => {
   e.stopPropagation();
   if (noteSheet()) { openNote(); return; }
@@ -4321,8 +4345,9 @@ function renderSide() {
   pos.onclick = () => setSidePos(below ? 'right' : 'bottom');
   box.appendChild(pos);
   COLS.forEach(col => {
-    const list = state[col]; if (!list.length) return;
-    const sec = document.createElement('section'); sec.className = 'sSec';
+    const list = state[col];
+    const sec = document.createElement('section'); sec.className = 'sSec'; sec.dataset.col = col;
+    sec.classList.toggle('empty', !list.length);   // empty sections only show up while dragging, as a place to drop
     const folded = col === 'later' && !state.laterOpen;
     sec.classList.toggle('folded', folded);
     const head = document.createElement(col === 'later' ? 'button' : 'div'); head.className = 'sHead';
@@ -4354,12 +4379,72 @@ function renderSide() {
       row.appendChild(more);
       row.onclick = () => openMenu(col, i, more);
       row.addEventListener('contextmenu', e => { e.preventDefault(); openMenu(col, i, null, e.clientX, e.clientY); });
+      row.draggable = true;
+      row.addEventListener('dragstart', e => sideDragStart(e, col, i, row));
       sec.appendChild(row);
     });
+    if (!list.length) { const z = document.createElement('div'); z.className = 'sZone'; z.textContent = tr('sideDropHere'); sec.appendChild(z); }
     box.appendChild(sec);
   });
+  box.querySelector('.sSec:not(.empty)')?.classList.add('first');
   if (keep) box.querySelector(`[data-k="${keep}"]`)?.focus({ preventScroll: true });
 }
+// Drag and drop in the list (mouse; the list only exists on wide screens): sort within a section or move to another one.
+// Native HTML drag: the list isn't re-rendered while dragging, only a line shows where the task will land.
+let sdrag = null;   // { col, i, row, to, at }
+function sideDragStart(e, col, i, row) {
+  closeMenu();
+  sdrag = { col, i, row, to: null, at: 0 };
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', state[col][i]);
+  requestAnimationFrame(() => { row.classList.add('sDragging'); $('side').classList.add('dragOn'); });   // after the browser took its picture of the row
+}
+function sideDropTarget(x, y) {
+  const sec = document.elementFromPoint(x, y)?.closest('#side .sSec');
+  if (!sec) return null;
+  const to = sec.dataset.col;
+  if (sec.classList.contains('folded')) return { to, at: state[to].length, sec, before: null };   // folded: to the end
+  const rows = [...sec.querySelectorAll('.sRow:not(.sDragging)')];
+  let at = rows.findIndex(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+  if (at === -1) at = rows.length;
+  return { to, at, sec, before: rows[at] || null };
+}
+$('side').addEventListener('dragover', e => {
+  if (!sdrag) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  const t = sideDropTarget(e.clientX, e.clientY);
+  const key = t ? t.to + ':' + t.at : '';
+  if (key === sdrag.key) return;
+  sdrag.key = key; sdrag.to = t?.to ?? null; sdrag.at = t?.at ?? 0;
+  document.querySelectorAll('#side .sDrop').forEach(el => el.remove());
+  document.querySelectorAll('#side .sSec.over').forEach(el => el.classList.remove('over'));
+  if (!t) return;
+  t.sec.classList.add('over');
+  if (t.sec.classList.contains('folded') || t.sec.classList.contains('empty')) return;   // the whole section lights up instead of a line
+  const line = document.createElement('div'); line.className = 'sDrop';
+  if (t.before) t.before.before(line); else t.sec.appendChild(line);
+});
+$('side').addEventListener('drop', e => {
+  if (!sdrag) return;
+  e.preventDefault();
+  const d = sdrag; sideDragEnd();
+  if (!d.to || state[d.col][d.i] == null) return;
+  if (d.to === d.col) {
+    if (d.at === d.i) return;   // dropped where it was
+    const list = state[d.col], [item] = list.splice(d.i, 1);
+    list.splice(d.at, 0, item);
+    if (d.col === 'now' && (d.i === 0 || d.at === 0)) state.doneText = null;
+    save(); render();
+  } else moveTo(d.col, d.i, d.to, d.at);
+});
+function sideDragEnd() {
+  if (!sdrag) return;
+  sdrag.row.classList.remove('sDragging'); sdrag = null;
+  $('side').classList.remove('dragOn');
+  document.querySelectorAll('#side .sDrop').forEach(el => el.remove());
+  document.querySelectorAll('#side .sSec.over').forEach(el => el.classList.remove('over'));
+}
+$('side').addEventListener('dragend', sideDragEnd);
 function openMenu(col, i, anchor, x, y) {
   closeMenu();
   const text = state[col][i]; if (text == null) return;
