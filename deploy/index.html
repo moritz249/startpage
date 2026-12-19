@@ -412,6 +412,13 @@
   body.touch #rowMenu .icons button { width: 44px; height: 44px; }
   .rowi.focus .t { font-weight: 600; }
   :is(.rowi, .noteBox).dragging { display: none; }
+  /* Swipe left on touch: a red Delete button appears behind the row (like iOS) */
+  .group:has(.rowi.swiped) { overflow-x: hidden; }   /* hidden, not clip: keeps the rounded corners */
+  .rowi.swiped { transition: transform .22s cubic-bezier(.2,.8,.2,1); }
+  .rowi.swiping { transition: none; }
+  .rowi .swDel { position: absolute; top: 0; bottom: 0; left: 100%; min-width: 88px; padding: 0 16px; display: grid; place-items: center;
+                 background: var(--danger, #e5484d); color: #fff; font-size: 15px; font-weight: 600; border-radius: 0; }
+  @media (prefers-reduced-motion: reduce) { .rowi.swiped { transition: none; } }
   .rowi .tag { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 10px; font-weight: 600; letter-spacing: .08em; padding: 2px 8px; border-radius: 5px; background: var(--fg); color: var(--bg); }
   /* Theme picker */
   /* padding: room for the selection ring (4 px), otherwise the dialog clips it left and right */
@@ -3366,13 +3373,13 @@ function renderHistory() {
 }
 $('histBtn').onclick = () => { renderHistory(); open('histOv'); };
 
-/* ---------- Suggestions while adding: known (completed) tasks ---------- */
+/* ---------- Suggestions while adding: known (completed) tasks that match what is typed ---------- */
 let suggHi = -1;
 function suggestions(q) {
   const active = new Set([...state.now, ...state.backlog, ...state.later]);
   const known = state.history.map(h => h.t).filter(t => !active.has(t));
   q = q.trim().toLowerCase();
-  if (!q) return known.slice(0, 5);
+  if (!q) return [];   // empty field: no suggestions, only once something typed matches a known task
   const starts = known.filter(t => t.toLowerCase().startsWith(q));
   const contains = known.filter(t => !t.toLowerCase().startsWith(q) && t.toLowerCase().includes(q));
   return [...starts, ...contains].filter(t => t.toLowerCase() !== q).slice(0, 5);
@@ -4497,6 +4504,84 @@ addEventListener('pointercancel', () => endDrag(false));
 addEventListener('keydown', e => { if (e.key === 'Escape' && pd?.active) { e.preventDefault(); e.stopImmediatePropagation(); endDrag(false); } }, true);
 // prevent page scrolling on touch while dragging
 addEventListener('touchmove', e => { if (pd && pd.active) e.preventDefault(); }, { passive: false });
+
+/* ---------- Swipe left on a board row (touch): red Delete button, like iOS ----------
+   Horizontal swipe → the row follows the finger and the button shows behind it. Let go past half the button → it stays open,
+   past ~60 % of the row → delete right away. Tap anywhere else closes it. Vertical movement scrolls as before, hold → drag as before. */
+const SW_W = 88;
+let sw = null, swOpen = null;   // sw: gesture in progress { row, x, y, base, dx, on }; swOpen: row that shows its button
+function swSet(row, x, anim) {
+  row.classList.toggle('swiping', !anim);
+  row.style.transform = x ? `translateX(${x}px)` : '';
+}
+function swClose(anim = true) {
+  const r = swOpen; swOpen = null; if (!r || !r.isConnected) return;
+  swSet(r, 0, anim);
+  setTimeout(() => { if (swOpen !== r && !r.style.transform) { r.classList.remove('swiped'); r.querySelector('.swDel')?.remove(); } }, anim && !calm.matches ? 240 : 0);
+}
+function swDelete(row) {
+  const col = row.dataset.col, text = row.querySelector('.t')?.textContent;
+  swOpen = null;
+  const go = () => { const at = state[col]?.indexOf(text); if (at >= 0) deleteAt(col, at); };
+  if (calm.matches) return go();
+  swSet(row, -row.offsetWidth - SW_W, true); row.style.opacity = '0'; row.style.transition = 'transform .2s ease, opacity .2s ease';
+  setTimeout(go, 180);
+}
+function swButton(row) {
+  let b = row.querySelector('.swDel'); if (b) return b;
+  b = document.createElement('button'); b.type = 'button'; b.className = 'swDel'; b.textContent = tr('mDelete');
+  b.setAttribute('aria-label', tr('mDelete') + ': ' + (row.querySelector('.t')?.textContent || ''));
+  b.onclick = e => { e.stopPropagation(); swDelete(row); };
+  row.appendChild(b); row.classList.add('swiped'); return b;
+}
+$('boardOv').addEventListener('touchstart', e => {
+  const row = e.target.closest('.rowi');
+  if (swOpen && !swOpen.isConnected) swOpen = null;
+  if (!row || e.touches.length !== 1 || e.target.closest('.swDel') || settling) { sw = null; return; }
+  sw = { row, x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), base: row === swOpen ? -SW_W : 0, dx: 0, on: false };
+}, { passive: true });
+$('boardOv').addEventListener('touchmove', e => {
+  if (!sw) return;
+  if (pd && pd.active) { sw = null; return; }   // held → it's a drag
+  const dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
+  if (!sw.on) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }   // vertical → scroll normally
+    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx > 0 && !sw.base) { sw = null; return; }   // to the right on a closed row: nothing to do
+    sw.on = true; sw.x += Math.sign(dx) * 12;
+    if (pd) { clearTimeout(pd.timer); pd = null; }   // no drag from this touch
+    if (swOpen && swOpen !== sw.row) swClose();
+    swButton(sw.row);
+  }
+  e.preventDefault();
+  const w = sw.row.offsetWidth;
+  let x = sw.base + e.touches[0].clientX - sw.x;
+  if (x > 0) x = x / 4;                       // a little give past the start
+  x = Math.max(x, -w - SW_W);
+  sw.dx = x; swSet(sw.row, x, false);
+}, { passive: false });
+const swEnd = () => {
+  const g = sw; sw = null;
+  if (!g?.on) return;
+  const row = g.row, w = row.offsetWidth, v = (g.dx - g.base) / Math.max(1, Date.now() - g.t);   // px per ms, negative = to the left
+  if (g.dx < -w * .6) return swDelete(row);
+  if (g.dx < -SW_W / 2 && v < .5 || v < -.5) { swOpen = row; swSet(row, -SW_W, true); }
+  else { swOpen = row; swClose(); }
+};
+$('boardOv').addEventListener('touchend', swEnd); $('boardOv').addEventListener('touchcancel', swEnd);
+// Open button: the next tap anywhere else only closes it (a tap on the row itself does nothing else)
+document.addEventListener('pointerdown', e => {
+  if (!swOpen) return;
+  if (!swOpen.isConnected) { swOpen = null; return; }
+  if (e.target.closest('.swDel')) return;
+  const inRow = swOpen.contains(e.target);
+  swClose();
+  if (inRow) {
+    e.stopPropagation();
+    const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    addEventListener('click', swallow, true); setTimeout(() => removeEventListener('click', swallow, true), 400);
+  }
+}, true);
 
 $('boardAdd').onclick = () => openAdd();   // board stays open – after adding you're back there
 if (touch) {   // no keyboard shortcuts on touch – explain how to move instead

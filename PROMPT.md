@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 19.12.2026 (Wischen zum Löschen, Vorschläge nur beim Tippen, Version 86)**:
+- Wunsch Moritz: Im Board auf dem iPhone eine Aufgabe nach links wischen → roter „Löschen“-Knopf dahinter (wie iOS). Über die halbe Knopfbreite oder schnell → bleibt offen, über ~60 % der Zeilenbreite → sofort gelöscht (Rückgängig im Hinweis wie beim Menü). Tippen woanders schließt; Tippen auf die offene Zeile schließt nur. Senkrecht scrollt wie bisher, Halten zieht wie bisher. Nur Touch-Events, Maus unverändert
+- Wunsch Moritz: „Neue Aufgabe“ zeigt bei leerem Feld keine Vorschläge mehr, nur noch bereits erledigte Aufgaben, die zum Getippten passen (Anfang zuerst, dann enthält)
+- Geprüft: Playwright iPhone 13 mit Touch (wischen öffnet, Tippen schließt ohne Erledigen, Knopf löscht, ganz durchwischen löscht, kurzes Wischen springt zurück, Halten + Ziehen sortiert weiter), Vorschläge (leer: keine, „jog“: Joggen, kein Treffer: keine), checks.js 306/306 (iPhone 13) und 305/305 (Desktop 1400 px). Nicht geprüft: echtes iPhone
+
 **Stand 19.12.2026 (Daumen-Layout auf dem Handy, Version 85)**:
 - Wunsch Moritz (Entwurf C aus drei Varianten, plus „Aufgabe zentrierter“ und „Danach ganz nach oben“): nur bis 600 px Breite, Desktop unverändert
 - Aufgabe mittig im freien Raum zwischen oben und den Knöpfen. „Danach“ als antippbare Karte mit › (öffnet weiter das Board) oben unter der Symbolleiste (Wunsch Moritz); „Erledigt“ breit ganz unten über der Tab-Leiste (Daumen). placeHome() hängt den Timer-Knopf #tOn in #notes, beim Wechsel der Breite zurück
