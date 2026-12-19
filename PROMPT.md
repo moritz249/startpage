@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 19.12.2026 (Routinen ausgebaut: Symbole, Zeitplan, Verlauf, Kurzversion, Version 86)**:
+**Stand 19.12.2026 (Routinen ausgebaut: Symbole, Zeitplan, Verlauf, Kurzversion, Version 87)**:
 - Wunsch Moritz: Funktionen der Routinen nach dem Vorbild Routinery übernehmen (nur Funktionen, kein Design/Branding), Symbole bei Routinen, Vorlagen klar von eigenen Routinen trennen
 - Symbole: Routine und jeder Schritt können ein Lucide-Symbol haben (gleicher Satz wie Aufgaben, `iconMenu`), Routine zusätzlich eine Farbe (TASK_COLORS) für die Icon-Kachel; Vorlagen bringen Symbole und Farben mit; im Ablauf groß über dem Schritt
 - Liste: „Meine Routinen“ mit „Heute“ (nach Uhrzeit) und „Weitere“; Vorlagen in eigener gestrichelter Box als Karten mit Icon, Schrittzahl und Dauer
@@ -15,6 +15,13 @@ Was sie aktuell kann:
 - „+ Neue Routine“ in der Akzentfarbe (Wunsch Moritz), die Liste selbst hat keinen anderen farbigen Knopf
 - Nebenbei behoben: „Schritt 1 von n“ brach beim ersten Schritt um (versteckter Zurück-Knopf nahm die Spalte weg)
 - Geprüft: eigener Browser-Test 38/38 (Desktop + iPhone 13), checks.js 283/283 und 284/284, Screenshots hell/dunkel
+
+**Stand 19.12.2026 (Daumen-Layout auf dem Handy, Version 85)**:
+- Wunsch Moritz (Entwurf C aus drei Varianten, plus „Aufgabe zentrierter“ und „Danach ganz nach oben“): nur bis 600 px Breite, Desktop unverändert
+- Aufgabe mittig im freien Raum zwischen oben und den Knöpfen. „Danach“ als antippbare Karte mit › (öffnet weiter das Board) oben unter der Symbolleiste (Wunsch Moritz); „Erledigt“ breit ganz unten über der Tab-Leiste (Daumen). placeHome() hängt den Timer-Knopf #tOn in #notes, beim Wechsel der Breite zurück
+- „Neue Aufgabe“ als rundes + oben rechts (#addTop), solange es eine Aufgabe gibt; ohne Aufgabe bleibt der breite Knopf unten. Symbol über der Aufgabe 40 px, ohne Aufgabenfarbe in der Akzentfarbe. Timer (wenn aus) und + Notiz als zwei Chips unter der Aufgabe
+- checks.js TC1 prüft jetzt auch #addTop, #tOn, #noteAdd und erkennt feste Elemente (getClientRects statt offsetParent)
+- Geprüft: checks.js 306/306 (iPhone 13) und 305/305 (Desktop 1400 px), Screenshots iPhone (Timer an/aus, Notiz, leer, erledigt), 820 px unverändert, Wechsel der Breite. Nicht geprüft: echtes iPhone
 
 **Stand 19.12.2026 (Symbole: Suche und mehr Auswahl, Version 84)**:
 - Wunsch Moritz: Symbole durchsuchbar, mehr Symbole. Suchfeld oben im Symbol-Raster („Symbol suchen“); jedes eingetippte Wort muss den Anfang eines Wortes treffen (Lucide-Name, deutsche Suchbegriffe, englische Lucide-Tags), Groß/klein und Umlaute egal („wasche“ findet Wäsche, „sport“ nicht „transport“). Enter nimmt den ersten Treffer; Desktop: Fokus im Suchfeld, Touch: nicht (keine Tastatur ungefragt)
