@@ -95,9 +95,9 @@
     const unnamed = [...document.querySelectorAll('button')].filter(b => b.offsetParent && !(b.getAttribute('aria-label') || b.textContent.trim() || b.title));
     check('TC6 alle Knöpfe benannt', unnamed.length === 0, unnamed.map(b => b.id || b.className).join(', '));
 
-    // TC7 Every i button has a help text and a name
+    // TC7 Every i button has a help text (or opens one, aria-controls: the routine explanation) and a name
     const infos = [...document.querySelectorAll('.info')];
-    const badInfo = infos.filter(b => !b.dataset.tip || !b.getAttribute('aria-label'));
+    const badInfo = infos.filter(b => !(b.dataset.tip || b.hasAttribute('aria-controls')) || !b.getAttribute('aria-label'));
     check('TC7 i-Knöpfe mit Text und Namen', badInfo.length === 0, `${infos.length} Knöpfe, ${badInfo.length} ohne`);
 
     // TC8 Clicking i next to the grid switch doesn't flip the switch

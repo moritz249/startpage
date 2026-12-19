@@ -267,8 +267,8 @@
   .panel p.hint:empty { display: none; }
   .phead { margin-bottom: 16px; }
   #setOv .phead { margin-bottom: 0; }
-  .panel input[type=text] { width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; outline: none; }
-  .panel input[type=text]:focus { border-color: var(--fg); }
+  .panel :is(input[type=text], textarea.reT) { width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; outline: none; }
+  .panel :is(input[type=text], textarea.reT):focus { border-color: var(--fg); }
   .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
   /* Board: three columns side by side, styled after iOS Health (label, big number, grouped list) */
   #boardOv .panel { max-width: 1120px; height: min(86vh, 860px); padding: 18px 22px 20px; border-radius: 28px; }
@@ -452,7 +452,7 @@
   body[data-accent] #tBar span { background: var(--accent2); }
   body[data-accent] #pause span { background: var(--accent2); }
   body[data-accent] #toast { background: var(--panel); color: var(--fg); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
-  body[data-accent] .panel input[type=text] { background: var(--tint); }
+  body[data-accent] .panel :is(input[type=text], textarea.reT) { background: var(--tint); }
   body[data-accent] input[type=range] { accent-color: var(--accent2); }
   /* ===== Theme “anksbanks”: mint, lavender, lime – like a playful keyboard ===== */
   body[data-style=anks] { --key: #f7f6fa; --keyfg: #3b3550; --lav: #cbb6ee; --lav-d: #8f6fcf; --lime: #e1e65a; --ksh: rgba(70,60,100,.18); --keyshadow: 0 3px 0 var(--ksh);
@@ -488,7 +488,7 @@
   body[data-style=anks] #pause span { background: var(--lav-d); }
   body[data-style=anks] #toast { background: var(--atoast); color: var(--atoastfg); }
   body[data-style=anks] #undoBtn { background: var(--lime); color: #3b3550; }
-  body[data-style=anks] .panel input[type=text] { background: var(--ainput); border-color: transparent; box-shadow: inset 0 2px 0 rgba(70,60,100,.08); }
+  body[data-style=anks] .panel :is(input[type=text], textarea.reT) { background: var(--ainput); border-color: transparent; box-shadow: inset 0 2px 0 rgba(70,60,100,.08); }
 
   /* ===== Theme “Papier”: off-white, hairlines, small corners, black as the only accent colour ===== */
   body[data-theme=papier] { --surface: #ffffff; --seg: #f2f2f0; --lineh: #c8c8c6; --scrim: rgba(10,10,10,.18); }
@@ -512,8 +512,8 @@
   body[data-style=papier] .seg button { border-radius: 6px; }
   body[data-style=papier] .seg button.active { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.06); }
   body[data-style=papier] .themeTile .sw { border-radius: 8px; }
-  body[data-style=papier] .panel input[type=text], body[data-style=papier] .num input { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
-  body[data-style=papier] .panel input[type=text]:focus { border-color: var(--fg); }
+  body[data-style=papier] .panel :is(input[type=text], textarea.reT), body[data-style=papier] .num input { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+  body[data-style=papier] .panel :is(input[type=text], textarea.reT):focus { border-color: var(--fg); }
   body[data-style=papier] #toast { border-radius: 8px; background: var(--fg); color: var(--bg); }
   body[data-style=papier] #undoBtn { background: var(--bg); color: var(--fg); }
   body[data-style=papier] #rowMenu { border-radius: 8px; background: var(--surface); }
@@ -549,7 +549,7 @@
   body[data-style=kiosk] :is(.col, .group, .card, .seg, #toast, #rowMenu, #addSugg, #boardTip, .themeTile .sw, .info::after) { border-radius: 6px; }
   body[data-style=kiosk] .group:not(.isEmpty) { box-shadow: inset 0 0 0 1px var(--line); }
   body[data-style=kiosk] .seg button.active { background: var(--kseg); color: var(--kfg); }
-  body[data-style=kiosk] .panel input[type=text], body[data-style=kiosk] .num input { background: var(--kinput); border: 1px solid var(--line); border-radius: 6px; }
+  body[data-style=kiosk] .panel :is(input[type=text], textarea.reT), body[data-style=kiosk] .num input { background: var(--kinput); border: 1px solid var(--line); border-radius: 6px; }
   body[data-style=kiosk] #toast { background: var(--ktoast); color: var(--ktoastfg); }
 
   /* ===== Papier in retro look: grain, windows with a striped title bar and hard shadow ===== */
@@ -566,7 +566,7 @@
   body[data-style=taktik] #task { text-transform: uppercase; letter-spacing: .01em; }
   body[data-style=taktik] :is(.pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn) { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 500; }
   body[data-style=taktik] :is(.pill, #done, #next, #boardBtn, #add, #addGo, #undoBtn, #upd button, #boardTip button, .histBtn, .xbtn, .round, .tround, .more, .seg, .seg button, #timer,
-    .col, .group, .card, #rowMenu, #toast, #boardTip, #addSugg, .themeTile .sw, .info::after, .panel input[type=text], .num input) { border-radius: 2px; }
+    .col, .group, .card, #rowMenu, #toast, #boardTip, #addSugg, .themeTile .sw, .info::after, .panel :is(input[type=text], textarea.reT), .num input) { border-radius: 2px; }
   body[data-style=taktik] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo) { background: var(--tkbtn); color: var(--fg); border: 1px solid var(--tkbord); }
   body[data-style=taktik] :is(.pill, #done, #next, #actions .pill#boardBtn):not(#add, #addGo):hover { border-color: var(--accent); }
   body[data-style=taktik] :is(#add, #addGo) { background: var(--accent); color: var(--accent-fg); border: 1px solid var(--accent); }
@@ -1274,12 +1274,16 @@
   .reTimeL { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
   .reTimeL input { min-height: 40px; padding: 6px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; outline: none; }
   .reTimeL input:focus { border-color: var(--fg); }
+  .reTimeW { position: relative; display: inline-flex; }
+  .reTimePh { display: none; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; pointer-events: none; }
+  .ios .reTimeW.empty .reTimePh { display: block; }
+  .ios .reTimeW input { min-width: 96px; }
   .reNote { font-size: 12.5px; color: var(--muted); margin: 6px 2px 0; line-height: 1.45; }
   .reSIco { width: 32px; height: 32px; flex: none; border-radius: 8px; display: grid; place-items: center; color: var(--fg); }
   .reSIco.none { box-shadow: inset 0 0 0 1px var(--line); }
   .reSIco.none::before { content: '+'; color: var(--muted); font-size: 15px; }
   .reSIco svg { width: 18px; height: 18px; }
-  .reStep.isOpt input[type=text] { font-style: italic; }
+  .reStep.isOpt .reT { font-style: italic; }
   .reStep.isOpt .reNo { opacity: .55; }
   table.rStats { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
   table.rStats td { padding: 5px 2px; border-bottom: 1px solid var(--line); }
@@ -1304,19 +1308,79 @@
   #routEdOv .panel { overflow-y: auto; }
   #routEdOv label.fl { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 14px 2px 6px; }
   #routEdOv .phead { margin-bottom: 4px; }
-  .reStep { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .reStep { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
+  .reStep > :not(.reT) { margin-top: 6px; }   /* icon, minutes and menu stay at the first line when the name wraps */
+  .reStep > input[type=number] { margin-top: 0; }
+  .reStep .reNo { line-height: 32px; }
   .reStep .reNo { width: 18px; flex: none; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .panel .reStep input[type=text] { flex: 1; min-width: 0; padding: 10px 12px; }
+  /* step names wrap onto more lines instead of being cut off (textarea that grows with its text) */
+  .panel .reStep textarea.reT { flex: 1; min-width: 0; padding: 10px 12px; line-height: 1.35; resize: none; overflow: hidden; display: block; height: 44px; overflow-wrap: anywhere; }
   .reStep input[type=number] { width: 62px; flex: none; padding: 10px 6px 10px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; outline: none; }
   .reStep input[type=number]:focus { border-color: var(--fg); }
-  .reStep .reMin { font-size: 13px; color: var(--muted); flex: none; }
+  .reStep .reMin { font-size: 13px; color: var(--muted); flex: none; line-height: 32px; }
   .reStep .more { width: 32px; height: 32px; }
   .reStep .more:disabled { visibility: hidden; }
   #reAdd { margin-top: 4px; }
   #reHint { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
   html body .rGo { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
   /* Run view: full screen, like the home screen – one step large in the middle */
-  #routRun { padding: 0; z-index: 12; background: var(--bg); }
+  #routInfo::after { display: none; }
+  #routRun { padding: 0; z-index: 12; background: var(--bg); overflow: hidden; }
+  html body #routRun > .panel { position: relative; z-index: 1; }
+  /* Water in the routine's colour: sets a routine apart from a task at a glance and rises with the progress
+     (low at step 1, full at the end). Three layers, each a seamless wave crest over a solid block. */
+  .rrWave { --rwc: var(--step); position: absolute; left: 0; right: 0; bottom: 0; height: calc(12vh + var(--rp, 0) * 62vh); pointer-events: none; transition: height 1.1s cubic-bezier(.3,.7,.3,1); }
+  .rwL { position: absolute; left: 0; right: 0; bottom: 0; }
+  .rwL svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 28px; display: block; animation: rwDrift 14s linear infinite; }
+  .rwL.l1 { top: 0; background: color-mix(in srgb, var(--rwc) 8%, var(--bg)); fill: color-mix(in srgb, var(--rwc) 8%, var(--bg)); }
+  .rwL.l2 { top: 22px; background: color-mix(in srgb, var(--rwc) 13%, var(--bg)); fill: color-mix(in srgb, var(--rwc) 13%, var(--bg)); }
+  .rwL.l3 { top: 44px; background: color-mix(in srgb, var(--rwc) 18%, var(--bg)); fill: color-mix(in srgb, var(--rwc) 18%, var(--bg)); }
+  .rwL.l2 svg { animation-duration: 10s; animation-direction: reverse; }
+  .rwL.l3 svg { animation-duration: 7s; }
+  @keyframes rwDrift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .rwL svg { animation: none !important; } .rrWave { transition: none !important; } }
+  .rrHint { max-width: 420px; margin: 0; padding: 10px 14px; border-radius: var(--br, 12px); font-size: 14px; line-height: 1.45; color: var(--fg); background: color-mix(in srgb, var(--fg) 7%, var(--bg)); }
+  .rrHint[hidden] { display: none; }
+  .rrBody:has(> .rrHint:not([hidden])) { gap: 14px; padding-top: 8px; }   /* first run: room for the hint on a phone */
+  .rrHint kbd { font: inherit; font-size: 12px; padding: 1px 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); }
+  /* First visit: what a routine is, with a small looping demo of the run view */
+  .rIntro { margin: 4px 0 18px; padding: 16px; border-radius: calc(var(--br, 12px) + 4px); background: color-mix(in srgb, var(--fg) 6%, transparent); }
+  .rIntro h3 { margin: 0 0 10px; font-size: 17px; }
+  .rIntro ol { margin: 0; padding: 0; list-style: none; counter-reset: ri; display: grid; gap: 10px; }
+  .rIntro li { counter-increment: ri; display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 14.5px; line-height: 1.45; }
+  .rIntro li::before { content: counter(ri); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--fg); color: var(--bg); }
+  .rIntro li b { font-weight: 600; }
+  .rIntroBtns { display: flex; justify-content: flex-end; margin-top: 14px; }
+  .rDemo { position: relative; height: 150px; margin: 0 0 16px; border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); text-align: center; --rwc: var(--step); }
+  .rdCount { position: absolute; top: 14px; left: 0; right: 0; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .rdCount span { position: absolute; left: 0; right: 0; opacity: 0; }
+  .rdCount span:first-child { opacity: 1; }
+  .rdStep { position: absolute; left: 12px; right: 12px; top: 40px; font-size: 21px; font-weight: 600; letter-spacing: -.01em; opacity: 0; }
+  .rdStep.k0 { opacity: 1; }
+  .rdDots { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: flex; gap: 5px; width: 132px; }
+  .rdDots i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; position: relative; }
+  .rdDots i::after { content: ''; position: absolute; inset: 0; background: var(--fg); transform-origin: left; transform: scaleX(0); }
+  .rdDots i:first-child::after { transform: scaleX(.5); }
+  .rdBtn { position: absolute; left: 50%; top: 100px; transform: translateX(-50%); padding: 5px 16px; border-radius: 7px; font-size: 12px; font-weight: 600; background: var(--step); color: var(--step-fg); }
+  .rdWave { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: color-mix(in srgb, var(--rwc) 22%, var(--bg)); }
+  /* the loop (9 s): step 1 → Done → step 2 → Done → step 3 → Done, the water rises; static frame with reduced motion */
+  @media (prefers-reduced-motion: no-preference) {
+    .rdStep { animation: rdStep 9s infinite both; }
+    .rdStep.k1 { animation-delay: 3s; } .rdStep.k2 { animation-delay: 6s; }
+    .rdCount span { animation: rdCnt 9s infinite both; }
+    .rdCount span:nth-child(2) { animation-delay: 3s; } .rdCount span:nth-child(3) { animation-delay: 6s; }
+    .rdDots i::after { animation: rdFill 9s infinite both; }
+    .rdDots i:nth-child(2)::after { animation-name: rdFill2; } .rdDots i:nth-child(3)::after { animation-name: rdFill3; }
+    .rdBtn { animation: rdTap 3s infinite; }
+    .rdWave { animation: rdRise 9s infinite; }
+  }
+  @keyframes rdStep { 0% { opacity: 0; transform: translateY(14px); } 5%, 30% { opacity: 1; transform: none; } 35%, 100% { opacity: 0; transform: translateY(-14px); } }
+  @keyframes rdCnt { 0% { opacity: 0; } 4%, 31% { opacity: 1; } 35%, 100% { opacity: 0; } }
+  @keyframes rdFill { 0% { transform: scaleX(0); } 28%, 100% { transform: scaleX(1); } }
+  @keyframes rdFill2 { 0%, 33% { transform: scaleX(0); } 61%, 100% { transform: scaleX(1); } }
+  @keyframes rdFill3 { 0%, 66% { transform: scaleX(0); } 94%, 100% { transform: scaleX(1); } }
+  @keyframes rdTap { 0%, 80%, 100% { transform: translateX(-50%) scale(1); } 88% { transform: translateX(-50%) scale(.92); } }
+  @keyframes rdRise { 0% { height: 10px; } 33% { height: 18px; } 66% { height: 26px; } 95% { height: 34px; } 100% { height: 10px; } }
   html body #routRun > .panel { max-width: none !important; max-height: none !important; height: 100%; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
     padding: calc(18px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)) !important; overflow-y: auto; text-align: center; }
   #routRun .phead { margin: 0; }
@@ -1344,8 +1408,8 @@
   .rrBtns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
   .rrBtns .pill { padding: 12px 30px; font-size: 15px; }
   #rrDone::before { content: "✓ "; font-weight: 700; }
-  .rrNext { font-size: 14px; color: var(--muted); min-height: 1.4em; }
-  .rrNext b { color: var(--fg); font-weight: 500; }
+  .rrNext { font-size: 14px; color: var(--fg); min-height: 1.4em; }   /* full colour: it can sit on the water */
+  .rrNext b { color: var(--fg); font-weight: 600; }
   #rrEndT { font-family: var(--tf, inherit); font-weight: var(--tw, 600); font-size: clamp(40px, 7vw, 88px); letter-spacing: -.02em; margin: 0; }
   #rrEndSub { color: var(--muted); margin: 0; font-size: 16px; }
   /* Board header and home: entry to the routines (on phones a tab instead) */
@@ -1361,6 +1425,7 @@
     .reStep .reMin, .reStep .reNo { display: none; }
     .reStep input[type=number] { width: 50px; padding-left: 8px; padding-right: 2px; }
     .reStep .more { width: 36px; height: 44px; }
+    .reStep > .more { margin-top: 0; }
   }
   /* Apple HIG: at least 44 pt to tap, enlarged invisibly like the rest of the app */
   @media (pointer: coarse) {
@@ -1529,7 +1594,7 @@
   <!-- Routines: library – recurring sequences of steps, each optionally with its own duration -->
   <div class="overlay" id="routOv">
     <div class="panel">
-      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="routines">Routinen</h2><button type="button" class="info" data-t-aria="info" data-t-tip="routTip">i</button></div>
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="routines">Routinen</h2><button type="button" class="info" id="routInfo" aria-controls="rIntro" data-t-aria="routIntroAria" data-t-title="routIntroAria">i</button></div>
       <div class="rList" id="routList"></div>
       <div class="rFoot"><button type="button" class="pill rGo" id="routNew" data-t="routNew">+ Neue Routine</button></div>
     </div>
@@ -1544,7 +1609,7 @@
       <div class="reNameRow"><button type="button" class="reIco" id="reIcon" aria-haspopup="true" data-t-title="routIconPick" data-t-aria="routIconPick"></button><input type="text" id="reName" maxlength="80" autocomplete="off" data-t-ph="routNamePh"></div>
       <label class="fl" for="reWhen" data-t="routWhen">Wann?</label>
       <input type="text" id="reWhen" maxlength="80" autocomplete="off" data-t-ph="routWhenPh">
-      <div class="reSched"><div class="reDays" id="reDays" role="group" data-t-aria="routDays"></div><label class="reTimeL"><span data-t="routTime">Uhrzeit</span><input type="time" id="reTime"></label></div>
+      <div class="reSched"><div class="reDays" id="reDays" role="group" data-t-aria="routDays"></div><label class="reTimeL"><span data-t="routTime">Uhrzeit</span><span class="reTimeW"><input type="time" id="reTime"><span class="reTimePh" aria-hidden="true" data-t="routTimePh">keine</span></span></label></div>
       <p class="reNote" id="reSchedHint" data-t="routSchedHint">Tage und Uhrzeit: Die Routine steht an diesen Tagen oben unter „Heute“. Ist Mono offen, erinnert es dich zur Uhrzeit.</p>
       <label class="fl" data-t="routSteps">Schritte</label>
       <div id="reSteps"></div>
@@ -1558,6 +1623,7 @@
 
   <!-- Routine running: one step large, its own timer, Done → next step -->
   <div class="overlay" id="routRun">
+    <div class="rrWave" id="rrWave" aria-hidden="true"><div class="rwL l1"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 Q180 8 360 40 T720 40 T1080 40 T1440 40 V80 H0 Z"/></svg></div><div class="rwL l2"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 Q180 8 360 40 T720 40 T1080 40 T1440 40 V80 H0 Z"/></svg></div><div class="rwL l3"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 Q180 8 360 40 T720 40 T1080 40 T1440 40 V80 H0 Z"/></svg></div></div>
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="routStop" data-t-title="routStopTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="rrName"></h2><button type="button" class="xbtn" id="rrVoice" aria-pressed="false" data-t-title="routVoice" data-t-aria="routVoice"></button></div>
       <div class="rrBody" id="rrBody">
@@ -1568,6 +1634,7 @@
         <div class="rrDots" id="rrDots" aria-hidden="true"></div>
         <div class="rrBtns"><button type="button" class="pill rGo" id="rrDone" data-t="routStepDone" data-t-title="routStepDoneTitle">Erledigt</button><button type="button" class="pill" id="rrSkip" data-t="routSkip" data-t-title="routSkipTitle">Überspringen</button></div>
         <div class="rrNext" id="rrNext"></div>
+        <p class="rrHint" id="rrHint" hidden></p>
       </div>
       <div class="rrEnd" id="rrEnd" hidden>
         <p id="rrEndT" data-t="routDoneT">Geschafft</p>
@@ -2719,6 +2786,15 @@ Object.assign(I18N.de, {
   routOptional: 'Optional (fällt in der Kurzversion weg)', routDup: 'Duplizieren', routStepIcon: 'Symbol', routStepMenu: 'Mehr zum Schritt',
   routStatsLine: (w, m, d) => `Diese Woche ${w}× · letzte 30 Tage ${m}×` + (d ? ` · ⌀ ${d}` : ''), routStatsStep: (p, r) => `geplant ${p} · ⌀ ${r} Min.`,
   routRemind: x => `Zeit für ${q(x)}`, routRemindBody: 'Deine Routine steht jetzt an.',
+  routIntroAria: 'So funktionieren Routinen', routIntroT: 'So funktionieren Routinen', routIntroOk: 'Verstanden',
+  routIntro: ['<b>Einmal anlegen:</b> ein fester Ablauf, zum Beispiel für morgens. Jeder Schritt kann eine Dauer haben.',
+    '<b>Starten mit ▶:</b> Du siehst immer nur einen Schritt, groß und mit eigenem Timer. „Erledigt“ holt den nächsten. Die Welle steigt, je weiter du bist.',
+    '<b>Bleibt erhalten:</b> Anders als eine Aufgabe ist die Routine danach nicht weg. Am nächsten Tag startest du sie wieder.'],
+  routDemo: ['Wasser trinken', 'Bett machen', 'Duschen'], routDemoDone: 'Erledigt',
+  routHintTouch: 'Mach den Schritt, dann tippe auf „Erledigt“. Ist die Zeit um, kommt ein Ton.',
+  routHintKeys: 'Mach den Schritt und drück dann <kbd>Enter</kbd> für „Erledigt“. <kbd>→</kbd> überspringt, <kbd>←</kbd> geht zurück, <kbd>Leertaste</kbd> pausiert.',
+  routTimePh: 'keine', routStepN: n => `Schritt ${n}`, routMinN: n => `Minuten für Schritt ${n}`,
+  routDayFull: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
   routTpls: [
     { icon: 'sun', color: 'yellow', name: 'Morgens', when: 'Nach dem Aufstehen', steps: [['Ein Glas Wasser trinken', 1, 'glass-water'], ['Bett machen', 2, 'bed'], ['Strecken', 5, 'activity'], ['Duschen', 10, 'shower-head'], ['Den Tag planen', 5, 'calendar']] },
     { icon: 'target', color: 'blue', name: 'Vor dem Fokus', when: 'Vor der ersten Fokus-Runde', steps: [['Handy weglegen', 1, 'smartphone'], ['Wasser holen', 2, 'glass-water'], ['Ein Ziel für heute festlegen', 3, 'flag']] },
@@ -2773,6 +2849,15 @@ Object.assign(I18N.en, {
   routOptional: 'Optional (left out in the short version)', routDup: 'Duplicate', routStepIcon: 'Icon', routStepMenu: 'More for this step',
   routStatsLine: (w, m, d) => `This week ${w}× · last 30 days ${m}×` + (d ? ` · ⌀ ${d}` : ''), routStatsStep: (p, r) => `planned ${p} · ⌀ ${r} min`,
   routRemind: x => `Time for ${q(x)}`, routRemindBody: 'Your routine is up now.',
+  routIntroAria: 'How routines work', routIntroT: 'How routines work', routIntroOk: 'Got it',
+  routIntro: ['<b>Set it up once:</b> a fixed sequence, for example for the morning. Each step can have a duration.',
+    '<b>Start with ▶:</b> you only see one step, large and with its own timer. “Done” brings the next one. The wave rises as you go.',
+    '<b>It stays:</b> unlike a task, a routine is still there afterwards. Start it again the next day.'],
+  routDemo: ['Drink water', 'Make the bed', 'Shower'], routDemoDone: 'Done',
+  routHintTouch: 'Do the step, then tap “Done”. When the time is up, you hear a sound.',
+  routHintKeys: 'Do the step, then press <kbd>Enter</kbd> for “Done”. <kbd>→</kbd> skips, <kbd>←</kbd> goes back, <kbd>Space</kbd> pauses.',
+  routTimePh: 'none', routStepN: n => `Step ${n}`, routMinN: n => `Minutes for step ${n}`,
+  routDayFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   routTpls: [
     { icon: 'sun', color: 'yellow', name: 'Morning', when: 'After getting up', steps: [['Drink a glass of water', 1, 'glass-water'], ['Make the bed', 2, 'bed'], ['Stretch', 5, 'activity'], ['Shower', 10, 'shower-head'], ['Plan the day', 5, 'calendar']] },
     { icon: 'target', color: 'blue', name: 'Before focus', when: 'Before the first focus round', steps: [['Put the phone away', 1, 'smartphone'], ['Get water', 2, 'glass-water'], ['Set one goal for today', 3, 'flag']] },
@@ -4799,12 +4884,17 @@ function close(id, quiet) {
   $(id).classList.remove('open'); window.syncTabs?.();
   if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); }
   if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); }
+  const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
   if (id === 'routEdOv') reCommit();
   if (id === 'routRun') routRunClosed();
   if (id === 'noteOv') { clearTimeout(kbT); $('noteOv').classList.remove('kbWait'); if (document.activeElement === $('noteE')) $('noteE').blur(); noteFor = null; renderNotes(); }
   window.tourCheck?.();
-  const back = lastFocus[id]; delete lastFocus[id];
-  if (!quiet && back && document.contains(back) && !back.closest('.overlay:not(.open)')) back.focus({ preventScroll: true });
+  let back = lastFocus[id]; delete lastFocus[id];
+  if (quiet) return;
+  // the element that opened it may have been re-rendered (routine list): the routine just edited, else the open view, else the active tab
+  if (!back || !document.contains(back) || back.closest('.overlay:not(.open)'))
+    back = (edited && $('routList').querySelector(`.rrow[data-id="${edited}"] .rInfo`)) || [...document.querySelectorAll('.overlay.open > .panel')].pop() || $('tabbar').querySelector('[aria-current]');
+  back?.focus({ preventScroll: true });
 }
 // Tab stays in the topmost open dialog
 document.addEventListener('keydown', e => {
@@ -5176,7 +5266,7 @@ function rMenu(anchor, items) {
 
 // Library: scheduled for today first (by time), then the rest; templates at the end
 function rRow(r) {
-  const row = document.createElement('div'); row.className = 'rrow' + (rDoneToday(r) ? ' doneToday' : '');
+  const row = document.createElement('div'); row.className = 'rrow' + (rDoneToday(r) ? ' doneToday' : ''); row.dataset.id = r.id;
   const ico = document.createElement('span'); ico.className = 'rIco'; ico.innerHTML = iconSvg(rIcon(r.icon) || 'repeat'); rTint(ico, r.color);
   const info = document.createElement('button'); info.type = 'button'; info.className = 'rInfo'; info.setAttribute('aria-label', tr('routEditAria', rName(r)));
   const n = document.createElement('span'); n.className = 'rName'; n.textContent = rName(r);
@@ -5189,9 +5279,36 @@ function rRow(r) {
   row.append(ico, info, go);
   return row;
 }
+// First visit: three short points and a small looping demo of the run view. The i next to the title brings it back.
+function rIntroBox() {
+  const box = document.createElement('section'); box.className = 'rIntro'; box.id = 'rIntro'; box.setAttribute('aria-labelledby', 'rIntroT'); box.tabIndex = -1;
+  const demo = document.createElement('div'); demo.className = 'rDemo'; demo.setAttribute('aria-hidden', 'true');
+  const steps = tr('routDemo'), cnt = document.createElement('div'); cnt.className = 'rdCount';
+  steps.forEach((x, k) => { const sp = document.createElement('span'); sp.textContent = tr('routStepOf', k + 1, steps.length); cnt.appendChild(sp); });
+  demo.appendChild(cnt);
+  steps.forEach((x, k) => { const d = document.createElement('div'); d.className = 'rdStep k' + k; d.textContent = x; demo.appendChild(d); });
+  const dots = document.createElement('div'); dots.className = 'rdDots'; steps.forEach(() => dots.appendChild(document.createElement('i')));
+  const btn = document.createElement('div'); btn.className = 'rdBtn'; btn.textContent = '✓ ' + tr('routDemoDone');
+  const wave = document.createElement('div'); wave.className = 'rdWave';
+  demo.prepend(wave); demo.append(dots, btn);
+  const h = document.createElement('h3'); h.id = 'rIntroT'; h.textContent = tr('routIntroT');
+  const ol = document.createElement('ol'); tr('routIntro').forEach(x => { const li = document.createElement('li'); li.innerHTML = `<span>${x}</span>`; ol.appendChild(li); });
+  const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'pill rGo'; ok.id = 'rIntroOk'; ok.textContent = tr('routIntroOk');
+  ok.onclick = () => { state.routIntro = 1; save(); renderRoutines(); $('routInfo').focus(); };
+  const foot = document.createElement('div'); foot.className = 'rIntroBtns'; foot.appendChild(ok);
+  box.append(demo, h, ol, foot);
+  return box;
+}
+$('routInfo').addEventListener('click', e => {
+  e.stopPropagation();   // not an i tooltip: it shows the explanation in the list
+  state.routIntro = state.routIntro ? 0 : 1; save(); renderRoutines();
+  if (!state.routIntro) { $('routList').scrollTop = 0; $('rIntro')?.focus({ preventScroll: true }); }
+});
 function renderRoutines() {
   const list = $('routList'); list.innerHTML = '';
   const head = (t, box = list) => { const h = document.createElement('div'); h.className = 'secT rTplT'; h.textContent = t; box.appendChild(h); };
+  if (!state.routIntro) list.appendChild(rIntroBox());
+  $('routInfo').setAttribute('aria-expanded', !state.routIntro);
   // Own routines: scheduled for today first (by time), then the rest
   head(tr('routMine'));
   if (!state.routines.length) { const p = document.createElement('p'); p.className = 'rEmpty'; p.textContent = tr('routEmpty'); list.appendChild(p); }
@@ -5250,7 +5367,8 @@ function reStepRow(s = { t: '', min: 0 }) {
   const ic = document.createElement('button'); ic.type = 'button'; ic.className = 'reSIco'; ic.title = tr('routStepIcon'); ic.setAttribute('aria-label', tr('routStepIcon')); ic.setAttribute('aria-haspopup', 'true');
   setIcoBtn(ic, s.icon, '');
   ic.onclick = () => iconMenu(ic, ic.dataset.icon, n => { setIcoBtn(ic, n, ''); ic.focus(); });
-  const t = document.createElement('input'); t.type = 'text'; t.maxLength = 200; t.autocomplete = 'off'; t.placeholder = tr('routStepPh'); t.value = s.t; t.setAttribute('aria-label', tr('routStepPh'));
+  const t = document.createElement('textarea'); t.className = 'reT'; t.rows = 1; t.maxLength = 200; t.autocomplete = 'off'; t.placeholder = tr('routStepPh'); t.value = s.t; t.setAttribute('aria-label', tr('routStepPh'));
+  t.addEventListener('input', () => { if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); reGrow(t); });   // pasted line breaks → spaces
   const m = document.createElement('input'); m.type = 'number'; m.min = 0; m.max = R_MAX_MIN; m.inputMode = 'numeric'; m.value = s.min || ''; m.placeholder = tr('minShort'); m.setAttribute('aria-label', tr('routMinAria'));
   const u = document.createElement('span'); u.className = 'reMin'; u.textContent = tr('minShort');
   const btn = (cls, label, svg, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'more ' + cls; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = svg; b.onclick = fn; return b; };
@@ -5264,34 +5382,39 @@ function reStepRow(s = { t: '', min: 0 }) {
     rMenu(more, [
       [tr('routStepIcon'), () => iconMenu(ic, ic.dataset.icon, n => { setIcoBtn(ic, n, ''); ic.focus(); })],
       [tr('routOptional'), () => { setOpt(!row.dataset.opt); more.focus(); }, !!row.dataset.opt],
-      [tr('routDup'), () => { const c = reStepRow(readStep(row)); row.after(c); reNumber(); c.querySelector('input[type=text]').focus(); }],
+      [tr('routDup'), () => { const c = reStepRow(readStep(row)); row.after(c); reNumber(); c.querySelector('.reT').focus(); }],
       ...(i > 0 ? [[tr('routUp'), () => { moveUp(); more.focus(); }]] : []),
       ...(i < rows.length - 1 ? [[tr('routDown'), () => { moveDn(); more.focus(); }]] : []),
       null,
-      [tr('routStepDel'), () => { const f = row.nextElementSibling || row.previousElementSibling; row.remove(); reNumber(); (f?.querySelector('input[type=text]') || $('reAdd')).focus(); }, null, true]
+      [tr('routStepDel'), () => { const f = row.nextElementSibling || row.previousElementSibling; row.remove(); reNumber(); (f?.querySelector('.reT') || $('reAdd')).focus(); }, null, true]
     ]);
   });
   more.setAttribute('aria-haspopup', 'true');
   // Enter in a step: new step below (like a list)
-  t.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const r2 = reStepRow(); row.after(r2); reNumber(); r2.querySelector('input[type=text]').focus(); } };
+  t.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const r2 = reStepRow(); row.after(r2); reNumber(); r2.querySelector('.reT').focus(); } };
   m.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); t.onkeydown(e); } };
   row.append(no, ic, t, m, u, up, dn, more);
   return row;
 }
+// A step name wraps instead of being cut off: the field grows with its text
+function reGrow(t) { t.style.height = 'auto'; t.style.height = Math.max(44, t.scrollHeight + 2) + 'px'; }
+const reGrowAll = () => $('reSteps').querySelectorAll('.reT').forEach(reGrow);
+addEventListener('resize', () => { if ($('routEdOv').classList.contains('open')) reGrowAll(); });
 function readStep(row) {
-  const t = row.querySelector('input[type=text]').value.trim(), m = row.querySelector('input[type=number]').value, icon = rIcon(row.querySelector('.reSIco').dataset.icon);
+  const t = row.querySelector('.reT').value.replace(/\s+/g, ' ').trim(), m = row.querySelector('input[type=number]').value, icon = rIcon(row.querySelector('.reSIco').dataset.icon);
   return { t, min: Math.max(0, Math.min(R_MAX_MIN, Math.round(+m || 0))), ...(icon && { icon }), ...(row.dataset.opt && { opt: 1 }) };
 }
 function reNumber() {
   const rows = [...$('reSteps').children];
-  rows.forEach((r, i) => { r.querySelector('.reNo').textContent = i + 1; r.querySelector('.reUp').disabled = i === 0; r.querySelector('.reDn').disabled = i === rows.length - 1; });
-  $('reStart').hidden = !rows.some(r => r.querySelector('input[type=text]').value.trim());
+  rows.forEach((r, i) => { r.querySelector('.reNo').textContent = i + 1; r.querySelector('.reT').setAttribute('aria-label', tr('routStepN', i + 1)); r.querySelector('input[type=number]').setAttribute('aria-label', tr('routMinN', i + 1)); r.querySelector('.reUp').disabled = i === 0; r.querySelector('.reDn').disabled = i === rows.length - 1; });
+  if ($('routEdOv').classList.contains('open')) reGrowAll();
+  $('reStart').hidden = !rows.some(r => r.querySelector('.reT').value.trim());
   $('reOptHint').hidden = !rows.some(r => r.dataset.opt);
 }
 function renderDays(days) {
   const box = $('reDays'); box.innerHTML = '';
   R_WEEK.forEach(d => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = tr('routDayNames')[d]; b.dataset.d = d;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = tr('routDayNames')[d]; b.dataset.d = d; b.setAttribute('aria-label', tr('routDayFull')[d]);
     b.setAttribute('aria-pressed', days.includes(d)); b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
     box.appendChild(b);
   });
@@ -5323,6 +5446,18 @@ function renderStats(r) {
 }
 const src0 = o => { const t = String(o?.src?.t || '').slice(0, 200); if (!t) return null; const u = /^https:\/\//.test(o.src.u || '') ? String(o.src.u).slice(0, 300) : ''; return { t, ...(u && { u }) }; };
 const R_ICON_EMPTY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3"><circle cx="12" cy="12" r="9"/></svg>';
+// An exact clock time at the start of a template's “When?” (“5 Uhr”, “4 Uhr morgens”, “6 p.m.”), not “Vor 8 Uhr”
+function whenTime(w) {
+  const m = String(w || '').trim().match(/^(?:um |at )?(\d{1,2})(?:[:.](\d{2}))?\s*(uhr|h|a\.?m\.?|p\.?m\.?)(?![a-zäöü])(.*)$/i);
+  if (!m) return '';
+  let h = +m[1]; const mi = +(m[2] || 0), u = m[3].toLowerCase(), rest = m[4].toLowerCase();
+  if (u.startsWith('p') && h < 12) h += 12;
+  if (u.startsWith('a') && h === 12) h = 0;
+  if (u === 'uhr' && h < 12 && /abends|nachmittags/.test(rest)) h += 12;
+  return h < 24 && mi < 60 ? String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : '';
+}
+const reTimeEmpty = () => $('reTime').parentElement.classList.toggle('empty', !$('reTime').value);
+$('reTime').addEventListener('input', reTimeEmpty); $('reTime').addEventListener('change', reTimeEmpty);
 function editRoutine(id, tpl) {
   const r = id ? rFind(id) : null;
   rEd = { id: r ? r.id : rId(), isNew: !r };
@@ -5331,7 +5466,8 @@ function editRoutine(id, tpl) {
   $('reName').value = r || tpl ? String(src.name || '') : '';
   setIcoBtn($('reIcon'), rIcon(src.icon), R_ICON_EMPTY); rEd.color = rColor(src.color); rTint($('reIcon'), rEd.color);
   $('reWhen').value = String(src.when || '');
-  renderDays(rDays(src)); $('reTime').value = rTime(src);
+  renderDays(rDays(src)); $('reTime').value = rTime(src) || (tpl && !r ? whenTime(src.when) : '');   // template “4 Uhr morgens” → 04:00
+  reTimeEmpty();
   $('reSteps').innerHTML = '';
   const st = rSteps(src);
   (st.length ? st : [{ t: '', min: 0 }]).forEach(s => $('reSteps').appendChild(reStepRow(s)));
@@ -5343,13 +5479,13 @@ function editRoutine(id, tpl) {
   $('reSrc').hidden = !from; $('reSrc').innerHTML = '';
   if (from) { const a = document.createElement(from.u ? 'a' : 'span'); a.textContent = from.t; if (from.u) { a.href = from.u; a.target = '_blank'; a.rel = 'noopener'; } $('reSrc').append(tr('routSrc') + ': ', a); }
   rEd.src = from;
-  open('routEdOv');
-  if (!touch) (r || tpl ? $('reSteps').querySelector('input[type=text]') : $('reName')).focus();
+  open('routEdOv'); reGrowAll();
+  if (!touch) (r || tpl ? $('reSteps').querySelector('.reT') : $('reName')).focus();
 }
 $('reIcon').onclick = () => iconMenu($('reIcon'), $('reIcon').dataset.icon, n => { setIcoBtn($('reIcon'), n, R_ICON_EMPTY); $('reIcon').focus(); }, false,
   { cur: rEd?.color || '', onPick: c => { if (rEd) rEd.color = c; rTint($('reIcon'), c); } });
-$('reSteps').addEventListener('input', () => { $('reStart').hidden = ![...$('reSteps').children].some(r => r.querySelector('input[type=text]').value.trim()); });
-$('reAdd').onclick = () => { const r = reStepRow(); $('reSteps').appendChild(r); reNumber(); r.querySelector('input[type=text]').focus(); };
+$('reSteps').addEventListener('input', () => { $('reStart').hidden = ![...$('reSteps').children].some(r => r.querySelector('.reT').value.trim()); });
+$('reAdd').onclick = () => { const r = reStepRow(); $('reSteps').appendChild(r); reNumber(); r.querySelector('.reT').focus(); };
 // The comparable part of a routine (what the editor can change)
 const rShape = r => JSON.stringify({ name: String(r.name || '').trim(), icon: rIcon(r.icon), color: rColor(r.color), when: String(r.when || ''), days: rDays(r), time: rTime(r), steps: rSteps(r) });
 // Write the editor into state. Returns the routine (or null if nothing was entered for a new one)
@@ -5452,6 +5588,10 @@ function renderRun() {
   $('rrName').innerHTML = rIcon(r.icon) ? iconSvg(r.icon, rColor(r.color) && TASK_COLORS[r.color].c) : ''; $('rrName').append(rName(r) + (run.short ? ' · ' + tr('routShortTag') : ''));
   if (!s) return;
   $('rrCount').textContent = tr('routStepOf', run.i + 1, st.length);
+  if (rColor(r.color)) $('rrWave').style.setProperty('--rwc', TASK_COLORS[r.color].c); else $('rrWave').style.removeProperty('--rwc');
+  // first run ever: one line on what to do, gone after the first step
+  const hint = !state.rrHint && run.i === 0 && !run.marks.length;
+  $('rrHint').hidden = !hint; if (hint) $('rrHint').innerHTML = tr(touch ? 'routHintTouch' : 'routHintKeys');
   $('rrBack').hidden = run.i === 0;
   if ($('rrStep').textContent !== s.t) $('rrStep').textContent = s.t;
   $('rrIco').innerHTML = s.icon ? iconSvg(s.icon) : ''; $('rrIco').hidden = !s.icon;
@@ -5468,8 +5608,9 @@ function renderRun() {
 }
 function renderRunTimer() {
   const run = RR(); if (!run || $('rrBody').hidden) return;
-  const ms = rrStepMs(), box = $('rrTimer');
+  const ms = rrStepMs(), box = $('rrTimer'), n = rrSteps(run).length || 1;
   box.hidden = !ms;
+  $('rrWave').style.setProperty('--rp', ((run.i + (ms ? Math.min(1, Math.max(0, 1 - rrLeft() / ms)) : 0)) / n).toFixed(3));
   const bar = $('rrDots').children[run.i]?.firstChild;
   if (!ms) { if (bar) bar.style.transform = 'scaleX(0)'; return; }
   const left = rrLeft(), over = left <= 0;
@@ -5512,9 +5653,19 @@ function routSchedTick() {
   toastWith(tr('routRemind', rName(due)), tr('routStart'), () => { hideToast(); startOrChoose(due.id, $('undoBtn')); }, 60000);
 }
 // One step back: the previous step starts again (its timer from the beginning)
+// Step change: the new step comes up from where “Then:” was (back: from above), the finished bar flashes once.
+// Shows that the steps form a queue. Nothing moves with reduced motion.
+function rrAnim(dir) {
+  if (calm.matches) return;
+  const e = 'cubic-bezier(.2,.7,.2,1)';
+  [$('rrStep'), $('rrIco')].forEach((el, k) => el.animate([{ opacity: 0, transform: `translateY(${dir * 36}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: k ? 0 : 40, easing: e, fill: 'backwards' }));
+  $('rrNext').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 160, fill: 'backwards' });
+  const d = $('rrDots').children[RR().i - (dir > 0 ? 1 : 0)];
+  if (d && dir > 0) d.animate([{ transform: 'scaleY(2.2)' }, { transform: 'none' }], { duration: 450, easing: e });
+}
 function rrBackStep() {
   const run = RR(); if (!run || run.i === 0) return;
-  run.marks.length = run.i - 1; run.st = (run.st || []).slice(0, run.i - 1); rrBeginStep(run.i - 1); save(); renderRun(); routTick(); rrSayStep();
+  run.marks.length = run.i - 1; run.st = (run.st || []).slice(0, run.i - 1); rrBeginStep(run.i - 1); save(); renderRun(); routTick(); rrSayStep(); rrAnim(-1);
 }
 $('rrBack').onclick = rrBackStep;
 let rrFinished = null;   // { run, last, log } right after the last step, so “Back” on the end screen can undo it
@@ -5522,7 +5673,8 @@ function rrAdvance(mark) {
   const run = RR(); if (!run) return;
   const st = rrSteps(run);
   run.marks[run.i] = mark; (run.st ||= [])[run.i] = mark === 'd' ? rrTaken(run) : null;
-  if (run.i + 1 < st.length) { rrBeginStep(run.i + 1); save(); renderRun(); routTick(); rrSayStep(); return; }
+  if (!state.rrHint) state.rrHint = 1;
+  if (run.i + 1 < st.length) { rrBeginStep(run.i + 1); save(); renderRun(); routTick(); rrSayStep(); rrAnim(1); return; }
   // last step → done: the routine remembers when it was completed (no streaks) and how long each step took
   const r = rFind(run.id), took = Date.now() - run.t0, n = run.marks.filter(m => m === 'd').length;
   rrFinished = { run: JSON.stringify(run), last: r?.last, log: JSON.stringify(r?.log || null) };
@@ -5536,6 +5688,8 @@ function rrAdvance(mark) {
   $('rrEndSub').textContent = tr('routDoneSub', tr('routStepsN', n), durText(took));
   $('rrUndo').hidden = false;
   $('rrClose').focus({ preventScroll: true });
+  $('rrWave').style.setProperty('--rp', 1);
+  if (!calm.matches) $('rrEndT').animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1.2)' });
   rrSay(tr('routDoneT'));
 }
 $('rrDone').onclick = () => rrAdvance('d');

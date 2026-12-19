@@ -4,9 +4,20 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 19.12.2026 (Sechs neue Promi-Vorlagen, Version 89)**:
+**Stand 19.12.2026 (Sechs neue Promi-Vorlagen, Version 90)**:
 - Wunsch Moritz: mehr Vorlagen von aktuellen Promis, nur selbst beschriebene Abläufe mit Quelle. Neu: Jeff Bezos (Economic Club 2018), Andrew Huberman (Huberman Lab „Daily Tools“), Tim Ferriss (5 Morning Rituals, drei davon optional → Kurzversion), Arnold Schwarzenegger (Newsletter / The Atlantic), Bill Gates Abend (Reddit-AMA, Seattle Times), Tim Cook (Axios 2018, Sport optional, weil nur von Artikeln belegt). Oprah weggelassen (keine eigene Beschreibung gefunden). Minuten geschätzt, wo die Person keine nennt
 - Vorlagen-Schritte können jetzt ein viertes Feld tragen (1 = optional)
+
+**Stand 19.12.2026 (Routinen verständlicher und barrierefrei, Version 89)**:
+- Wunsch Moritz: Routinen beim ersten Mal erklären, Routinen optisch von Aufgaben unterscheiden („warum keine Wellen?“), Animationen, die beim Verstehen helfen, alles als neuer oder beeinträchtigter Nutzer prüfen
+- Erklärung: Beim ersten Öffnen steht oben in der Liste „So funktionieren Routinen“ (3 Punkte: einmal anlegen, ▶ startet Schritt für Schritt, bleibt erhalten) mit einer kleinen Endlos-Vorschau des Ablaufs (Schritt wechselt, Balken füllen sich, Welle steigt). „Verstanden“ blendet sie aus (`state.routIntro`, lokal), das i neben „Routinen“ holt sie zurück (aria-controls/aria-expanded statt Tooltip)
+- Erster Ablauf: einmal ein kurzer Hinweis unter den Knöpfen (Touch: „Erledigt“ und Ton; Tastatur: Enter, →, ←, Leertaste), weg nach dem ersten Schritt (`state.rrHint`, lokal)
+- Ablauf-Ansicht: Welle in der Farbe der Routine (sonst Akzentfarbe) von unten, steigt mit dem Fortschritt (Schritte + Timer), am Ende voll. Unterscheidet Routine und Aufgabe auf einen Blick. Driftet langsam, steht still bei „Bewegung reduzieren“
+- Schrittwechsel animiert: neuer Schritt kommt von unten (wo „Danach“ stand), zurück von oben, fertiger Balken blinkt kurz, „Geschafft“ springt sanft auf. Bei „Bewegung reduzieren“ keine Animation
+- Editor (Screenshot Moritz): lange Schrittnamen brechen jetzt um statt abgeschnitten (textarea, wächst mit, Zeilenumbrüche beim Einfügen → Leerzeichen). Vorlagen mit fester Uhrzeit im „Wann?“ („4 Uhr morgens“, „18 Uhr“, „6 p.m.“, nicht „Vor 8 Uhr“) füllen das Uhrzeit-Feld vor. Leeres Uhrzeit-Feld zeigt auf iOS „keine“ statt eines leeren Kastens
+- Barrierefreiheit: Wochentage mit vollem Namen für Screenreader, Schritt- und Minutenfelder als „Schritt 3“ / „Minuten für Schritt 3“; Fokus springt nach dem Schließen des Editors auf die bearbeitete Routine, nach dem Beenden eines Ablaufs auf den aktiven Tab (vorher landete er im Nichts); „Danach:“ im Ablauf in voller Textfarbe (auf der Welle sonst unter 4,5:1)
+- tests/checks.js TC7: ein i-Knopf darf statt Tooltip eine Erklärung öffnen (aria-controls)
+- Geprüft: axe-core (WCAG 2.2 AA + Best Practice) auf Liste, Editor, Ablauf (Schritt 1, 3, 4) und Ende, hell und dunkel: keine Fehler außer einem alten (role=dialog auf dem form des Editors, minor); nur Tastatur (R, Tab, Enter, Esc, →, ←); 320 px Breite mit 200 % Schrift ohne waagrechtes Scrollen; „Bewegung reduzieren“ (keine CSS-Animationen, Vorschau als Standbild); checks.js 306/306 (iPhone 13) und 305/305 (Desktop). Nicht geprüft: echtes iPhone mit VoiceOver
 
 **Stand 19.12.2026 (Wischen zum Löschen, Vorschläge nur beim Tippen, Version 88)**:
 - Wunsch Moritz: Im Board auf dem iPhone eine Aufgabe nach links wischen → roter „Löschen“-Knopf dahinter (wie iOS). Über die halbe Knopfbreite oder schnell → bleibt offen, über ~60 % der Zeilenbreite → sofort gelöscht (Rückgängig im Hinweis wie beim Menü). Tippen woanders schließt; Tippen auf die offene Zeile schließt nur. Senkrecht scrollt wie bisher, Halten zieht wie bisher. Nur Touch-Events, Maus unverändert
