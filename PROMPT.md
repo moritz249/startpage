@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 19.12.2026 (Knöpfe unter der Aufgabe gruppiert, Ziehen in der Liste, Version 92)**:
+- Wunsch Moritz (Kommentar am Screenshot): Knöpfe unter der Aufgabe einfacher zu verstehen anordnen. Aus drei Varianten gewählt: „Gruppiert“
+- Knöpfe (ab 601 px, solange „Erledigt“ sichtbar ist): „Erledigt“ allein und etwas größer als Hauptknopf, darunter „+ Notiz“ und „+ Neue Aufgabe“ nebeneinander als leise Textknöpfe. Dafür neuer `#noteBtn` in `#actions` (klickt `#noteAdd`), `#noteAdd` unter der Aufgabe ist dann ausgeblendet. Gibt es schon eine Notiz, fehlt „+ Notiz“ wie vorher. Ohne Aufgabe bleibt „Neue Aufgabe“ der farbige nächste Schritt. iPhone-Layout unverändert
+- Wunsch Moritz: Drag and Drop in der Liste rechts auf Start. Natives HTML-Drag (nur Maus, die Liste gibt es nur auf breiten Fenstern): innerhalb eines Abschnitts sortieren oder in einen anderen ziehen (`moveTo`, also mit der Grenze von 3 in Jetzt). Eine Linie in der Schrittfarbe zeigt die Zielstelle; leere Abschnitte erscheinen beim Ziehen als „Hierher ziehen“, eingeklappte nehmen am Ende auf
+- Geprüft: Playwright 1600 px hell und dunkel, 900 px, iPhone 390 px (unverändert); + Notiz öffnet das Feld mit Fokus, verschwindet mit Notiz; Ziehen: sortieren in Jetzt, Als Nächstes → Jetzt, in leeres Irgendwann; keine JS-Fehler. Nicht geprüft: checks.js, Touch-Ziehen auf Tablets
+
 **Stand 19.12.2026 (Start auf dem Desktop: Aufgabe mittig, Liste ausblendbar, Version 91)**:
 - Wunsch Moritz (Screenshot): Die Aufgabe stand neben der Liste rechts nicht in der Fenstermitte, und die Liste soll sich ausblenden lassen
 - Mitte: `#stage` bekommt links so viel Platz wie die Liste rechts (324 px), in Fenstern unter 1400 px weniger (`clamp(0px, 100vw - 1076px, 324px)`), damit die Aufgabe genug Breite behält. `fitTask` rechnet mit derselben Breite. Liste unten unverändert
