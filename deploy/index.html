@@ -396,6 +396,14 @@
   #rowMenu .icons button:hover, #rowMenu .icons button:focus-visible { background: var(--tint2, var(--card)); outline: none; }
   #rowMenu .icons button.on { box-shadow: inset 0 0 0 2px var(--fg); }
   #rowMenu .icons svg { width: 20px; height: 20px; }
+  /* “New task”: icon button in front of the field */
+  #addOv .addLine { display: flex; gap: 8px; align-items: stretch; }
+  #addOv .addLine input { flex: 1; min-width: 0; }
+  #addIcon { flex: none; width: 48px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); border: 1px dashed var(--line); background: none; }
+  #addIcon:hover, #addIcon[aria-expanded=true] { color: var(--fg); border-color: var(--fg); }
+  #addIcon.set { border-style: solid; background: var(--card); }
+  #addIcon svg { width: 22px; height: 22px; pointer-events: none; }
+  body.locked #addIcon { display: none; }
   #rowMenu .icons.all { max-height: min(46vh, 340px); overflow-y: auto; overscroll-behavior: contain; }
   body.touch #rowMenu .icons { grid-template-columns: repeat(7, 44px); gap: 2px; }
   body.touch #rowMenu .icons button { width: 44px; height: 44px; }
@@ -1346,7 +1354,10 @@
     <form class="panel" id="addForm">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="newTask">Neue Aufgabe</h2><button type="button" class="info" id="addInfo" data-t-aria="info">i</button></div>
       <p class="hint" id="addHint" role="status"></p>
-      <input type="text" id="addInput" data-t-ph="addPh" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
+      <div class="addLine">
+        <button type="button" id="addIcon" aria-haspopup="menu" aria-expanded="false" data-t-title="addIconTitle" data-t-aria="addIconTitle"></button>
+        <input type="text" id="addInput" data-t-ph="addPh" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
+      </div>
       <div id="addSugg" role="listbox" data-t-aria="knownTasks" hidden></div>
       <div class="row">
         <button type="button" class="pill" id="addMore" data-t="addMore" data-t-title="addMoreTitle">+ Weitere</button>
@@ -1922,7 +1933,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     task1: 'Aufgabe', tasksN: 'Aufgaben',
     kDone: 'erledigen', kFocus: 'Fokus', kArrow: '⇧ + ↑↓', kMove: 'verschieben', kColor: 'Farbe', kMenu: 'Menü', kDel: 'Entf', kDelete: 'löschen',
     focusTagTitle: 'Steht auf der Startseite', actions: 'Aktionen', actionsFor: x => `Aktionen für ${q(x)}`, doneFor: x => `${q(x)} erledigen`, chkTitle: 'Erledigt',
-    mDone: '✓ Erledigt', mSetFocus: 'Als Fokus setzen', mMoveTo: c => `Nach ${c} verschieben`, mColor: 'Farbe', mColorAria: c => `Farbe: ${c}`, mNoColor: 'Keine Farbe', mIcon: 'Symbol', mIconAria: c => `Symbol: ${c}`, mNoIcon: 'Kein Symbol', mMoreIcons: n => `Mehr Symbole (${n})`, mDelete: 'Löschen',
+    mDone: '✓ Erledigt', mSetFocus: 'Als Fokus setzen', mMoveTo: c => `Nach ${c} verschieben`, mColor: 'Farbe', mColorAria: c => `Farbe: ${c}`, mNoColor: 'Keine Farbe', mIcon: 'Symbol', mIconAria: c => `Symbol: ${c}`, mNoIcon: 'Kein Symbol', addIconTitle: 'Symbol wählen', mMoreIcons: n => `Mehr Symbole (${n})`, mDelete: 'Löschen',
     deleted: x => `${q(x)} gelöscht`, bumped: x => `${q(x)} rückt nach ${q('Als Nächstes')}`, pauseSkip: 'Überspringen', pauseSkipTitle: 'Pause überspringen (Strg+Enter)', mUp: 'Nach oben', mDown: 'Nach unten',
     help: 'So geht’s', foldShow: 'Aufklappen', foldHide: 'Einklappen',
     newDay: 'Neuer Tag. Was bleibt, was kann weg, was kommt später?',
@@ -2014,7 +2025,7 @@ emptyLater: 'Empty – drag tasks here that can wait.',
     task1: 'task', tasksN: 'tasks',
     kDone: 'done', kFocus: 'focus', kArrow: '⇧ + ↑↓', kMove: 'move', kColor: 'color', kMenu: 'menu', kDel: 'Del', kDelete: 'delete',
     focusTagTitle: 'Shown on the start page', actions: 'Actions', actionsFor: x => `Actions for ${q(x)}`, doneFor: x => `Mark ${q(x)} as done`, chkTitle: 'Done',
-    mDone: '✓ Done', mSetFocus: 'Set as focus', mMoveTo: c => `Move to ${c}`, mColor: 'Color', mColorAria: c => `Color: ${c}`, mNoColor: 'No color', mIcon: 'Icon', mIconAria: c => `Icon: ${c}`, mNoIcon: 'No icon', mMoreIcons: n => `More icons (${n})`, mDelete: 'Delete',
+    mDone: '✓ Done', mSetFocus: 'Set as focus', mMoveTo: c => `Move to ${c}`, mColor: 'Color', mColorAria: c => `Color: ${c}`, mNoColor: 'No color', mIcon: 'Icon', mIconAria: c => `Icon: ${c}`, mNoIcon: 'No icon', addIconTitle: 'Choose an icon', mMoreIcons: n => `More icons (${n})`, mDelete: 'Delete',
     deleted: x => `${q(x)} deleted`, bumped: x => `${q(x)} moved to ${q('Next')}`, pauseSkip: 'Skip', pauseSkipTitle: 'Skip the break (Ctrl+Enter)', mUp: 'Move up', mDown: 'Move down',
     help: 'How it works', foldShow: 'Show', foldHide: 'Hide',
     newDay: 'New day. What stays, what goes, what can wait?',
@@ -3590,62 +3601,72 @@ function openMenu(col, i, anchor, x, y) {
 
   placeMenu(anchor, x, y);
 }
-// Icon grid: replaces the menu content, same place; Esc/click outside closes like the menu
-function openIconPicker(col, i, anchor, x, y, opts) {
-  const text = state[col][i]; if (text == null) return;
-  menuFor = { col, i, anchor };
+// Icon grid: replaces the menu content, same place; Esc/click outside closes like the menu.
+// t = { cur, color, pick(name | null), keep }: keep = leave the focus where it is (“New task” on touch: keyboard stays)
+function iconPicker(t, anchor, x, y, opts) {
+  menuFor = { anchor };
   const m = $('rowMenu'); m.innerHTML = '';
   const lbl = document.createElement('div'); lbl.className = 'mlabel'; lbl.textContent = tr('mIcon'); m.appendChild(lbl);
   const grid = document.createElement('div'); grid.className = 'icons';
-  const cur = state.icons[text], color = TASK_COLORS[state.colors[text]];
+  const { cur, color } = t;
+  const btn = (cls, label, fn) => { const b = document.createElement('button'); b.type = 'button'; if (cls) b.className = cls; if (label) b.textContent = label;
+    if (t.keep) b.onmousedown = e => e.preventDefault();
+    b.onclick = fn; return b; };
   const names = Object.keys(TASK_ICONS), more = names.indexOf(cur) >= ICON_BASE || !!opts?.more;
   (more ? names : names.slice(0, ICON_BASE)).forEach(name => {
-    const b = document.createElement('button'); b.type = 'button';
+    const b = btn('', '', () => { closeMenu(); t.pick(name); });
     const label = tr('iconNames')[name] || name.replace(/-\d$/, '').replace(/-/g, ' ');
     b.title = label; b.setAttribute('aria-label', tr('mIconAria', label));
     if (cur === name) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
-    b.innerHTML = iconSvg(name, color && color.c);
-    b.onclick = () => { closeMenu(); setIcon(text, name); };
+    b.innerHTML = iconSvg(name, color);
     grid.appendChild(b);
   });
   if (more) grid.classList.add('all');
   m.appendChild(grid);
   if (!more) {   // standard choice first; the rest only on request
-    const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'mi'; mb.setAttribute('role', 'menuitem');
-    mb.textContent = tr('mMoreIcons', names.length - ICON_BASE);
-    mb.onclick = () => {   // same grid, now with all icons, scrolled to the first new one
-      openIconPicker(col, i, anchor, x, y, { more: true });
+    const mb = btn('mi', tr('mMoreIcons', names.length - ICON_BASE), () => {   // same grid, now with all icons, scrolled to the first new one
+      iconPicker(t, anchor, x, y, { more: true });
       const g = $('rowMenu').querySelector('.icons'), b = g.children[ICON_BASE];
-      if (b) { g.scrollTop = b.offsetTop - g.offsetTop - 4; b.focus({ preventScroll: true }); }
-    };
-    m.appendChild(mb);
+      if (b) { g.scrollTop = b.offsetTop - g.offsetTop - 4; if (!t.keep) b.focus({ preventScroll: true }); }
+    });
+    mb.setAttribute('role', 'menuitem'); m.appendChild(mb);
   }
   m.appendChild(document.createElement('hr'));
-  const none = document.createElement('button'); none.type = 'button'; none.className = 'mi'; none.setAttribute('role', 'menuitem');
-  none.textContent = tr('mNoIcon'); none.onclick = () => { closeMenu(); setIcon(text, null); };
-  m.appendChild(none);
+  const none = btn('mi', tr('mNoIcon'), () => { closeMenu(); t.pick(null); });
+  none.setAttribute('role', 'menuitem'); m.appendChild(none);
   placeMenu(anchor, x, y);
-  (grid.querySelector('.on') || grid.querySelector('button')).focus({ preventScroll: true });
+  if (!t.keep) (grid.querySelector('.on') || grid.querySelector('button')).focus({ preventScroll: true });
+}
+function openIconPicker(col, i, anchor, x, y) {
+  const text = state[col][i]; if (text == null) return;
+  iconPicker({ cur: state.icons[text], color: TASK_COLORS[state.colors[text]]?.c, pick: name => setIcon(text, name) }, anchor, x, y);
 }
 function placeMenu(anchor, x, y) {
   const m = $('rowMenu');
   m.style.left = m.style.top = '0px';   // measure at full width, not squeezed at the old place
   m.hidden = false;
-  if (anchor) { anchor.setAttribute('aria-expanded', 'true'); const r = anchor.getBoundingClientRect(); x = r.right; y = r.bottom + 6; }
+  const ar = anchor?.getBoundingClientRect(), left0 = anchor?.id === 'addIcon';   // “New task”: left-aligned with its icon button
+  if (anchor) { anchor.setAttribute('aria-expanded', 'true'); x = left0 ? ar.left : ar.right; y = ar.bottom + 6; }
+  const grid = m.querySelector('.icons');
+  if (grid && anchor) {   // icon grid taller than the space above and below the button: the grid scrolls instead of covering the button
+    grid.style.maxHeight = '';
+    const room = Math.max(innerHeight - 8 - y, ar.top - 6 - 8), over = m.offsetHeight - room;
+    if (over > 0) { grid.style.maxHeight = Math.max(120, grid.offsetHeight - over) + 'px'; grid.style.overflowY = 'auto'; }
+  }
   const w = m.offsetWidth, h = m.offsetHeight;
   // right-aligned below the ⋯, but always on screen
-  let left = anchor ? x - w : x, top = y;
+  let left = anchor && !left0 ? x - w : x, top = y;
   if (top + h > innerHeight - 8) top = Math.max(8, (anchor ? anchor.getBoundingClientRect().top - 6 : y) - h);
   m.style.left = Math.min(Math.max(8, left), innerWidth - w - 8) + 'px';
   m.style.top = top + 'px';
-  if (!m.querySelector('.icons')) m.querySelector('button').focus({ preventScroll: true });
+  if (!m.querySelector('.icons')) m.querySelector('button').focus({ preventScroll: true });   // the icon grid focuses itself
 }
 function closeMenu() {
   if (!menuFor) return;
   menuFor.anchor?.setAttribute('aria-expanded', 'false');
   menuFor = null; $('rowMenu').hidden = true;
 }
-document.addEventListener('pointerdown', e => { if (menuFor && !e.target.closest('#rowMenu, .more')) closeMenu(); }, true);
+document.addEventListener('pointerdown', e => { if (menuFor && !e.target.closest('#rowMenu, .more, #addIcon')) closeMenu(); }, true);
 $('rowMenu').addEventListener('keydown', e => {   // arrow keys in the menu
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   e.preventDefault(); e.stopPropagation();
@@ -3974,6 +3995,7 @@ function open(id) {
 }
 // quiet: don't return focus (switching between tabs on the phone)
 function close(id, quiet) {
+  if (menuFor && $(id).contains(menuFor.anchor)) closeMenu();   // e.g. the icon grid of “New task”
   if (!$(id).classList.contains('open')) return;
   $(id).classList.remove('open'); window.syncTabs?.();
   if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); }
@@ -4034,8 +4056,25 @@ document.addEventListener('keydown', e => {
 const ADD_HINT = tr('addHint') + '\n' + (matchMedia('(pointer: coarse)').matches ? tr('addHintTouch') : tr('addHintKeys'));
 $('addInfo').dataset.tip = ADD_HINT;
 let kbT = null;
+// Icon for the new task, chosen in the dialog (empty again for the next one)
+let addIcon = null;
+const SMILE_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.267 2.08a10 10 0 1 0 8.653 8.653"/><path d="M15 10V9"/><path d="M16 5h6"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M19 2v6"/><path d="M9 10V9"/></svg>';   // Lucide smile-plus
+function setAddIcon(name) {
+  addIcon = name && TASK_ICONS[name] ? name : null;
+  const b = $('addIcon');
+  b.innerHTML = addIcon ? iconSvg(addIcon) : SMILE_PLUS;
+  b.classList.toggle('set', !!addIcon);
+  const label = addIcon ? (tr('iconNames')[addIcon] || addIcon.replace(/-\d$/, '').replace(/-/g, ' ')) : '';
+  b.title = addIcon ? tr('mIconAria', label) : tr('addIconTitle'); b.setAttribute('aria-label', b.title);
+}
+$('addIcon').onmousedown = e => { if (touch) e.preventDefault(); };   // touch: keyboard stays open
+$('addIcon').onclick = () => {
+  if (menuFor) { closeMenu(); return; }
+  iconPicker({ cur: addIcon, keep: touch, pick: name => { setAddIcon(name); if (!touch) $('addInput').focus(); } }, $('addIcon'));
+};
 function openAdd(first) {
   const inp = $('addInput');
+  setAddIcon(null);
   inp.value = typeof first === 'string' ? first : '';
   $('addHint').textContent = '';
   suggHi = -1; renderSugg();
@@ -4051,9 +4090,10 @@ function submitAdd(v, more) {
   // don't add the same task twice
   const dup = COLS.find(c => state[c].includes(v));
   if (dup) { $('addHint').textContent = tr('dup', v, COL[dup].name); $('addInput').focus(); return; }
+  if (addIcon) state.icons[v] = addIcon;   // saved by addTask
   if (more) {
     const toFocus = addTask(v);
-    $('addInput').value = ''; suggHi = -1; renderSugg(); $('addInput').focus();
+    $('addInput').value = ''; suggHi = -1; renderSugg(); setAddIcon(null); $('addInput').focus();
     $('addHint').textContent = toFocus ? tr('addedFocus', v) : tr('addedBacklog', v);
     flashRow(v);
     return;

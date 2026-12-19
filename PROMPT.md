@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 19.12.2026 (Symbol direkt beim Anlegen, Version 84)**:
+- Wunsch Moritz: Beim Erstellen einer Aufgabe ein Symbol wählen können. Im Fenster „Neue Aufgabe“ steht links vom Eingabefeld ein Knopf (gestrichelt, Lucide smile-plus); er öffnet dasselbe Symbol-Raster wie im Menü ⋯ (56 Standard, „Mehr Symbole“, „Kein Symbol“). Gewähltes Symbol erscheint im Knopf und wird mit der Aufgabe gespeichert; nach „+ Weitere“ und beim nächsten Öffnen ist es wieder leer
+- Technik: openIconPicker zu iconPicker({ cur, color, pick, keep }) verallgemeinert; auf Touch bleibt der Fokus im Feld (Tastatur bleibt offen). placeMenu: beim Knopf links ausgerichtet; ist das Raster höher als der Platz über oder unter dem Knopf, scrollt das Raster, statt den Knopf zu verdecken. Schließen des Fensters schließt das Raster; Esc schließt zuerst das Raster. Gesperrt (Fokus-Sperre): Knopf ausgeblendet
+- Geprüft: Browser-Test Desktop und iPhone 13 (wählen, „+ Weitere“ setzt zurück, Enter speichert, Knopf schaltet um, Esc, keine Konsolenfehler), checks.js 283/283 (Desktop) und 284/284 (iPhone 13), sync-testdata --check ok. Nicht geprüft: echtes iPhone mit Bildschirmtastatur
+
 **Stand 18.12.2026 (Symbole für Aufgaben, Version 82)**:
 - Neu: Jede Aufgabe kann ein Symbol bekommen (Wunsch Moritz, Vorbild: farbige Linien-Icons). Quelle: Lucide (lucide-static 1.94.0, ISC, Hinweis im Code bei TASK_ICONS), nur die inneren SVG-Elemente direkt in index.html, kein Build-Schritt, offline. 56 Standard-Symbole (Alltag, Arbeit, Haushalt, Sport, Geld …), dahinter „Mehr Symbole (120)“ für alle, die mit der Standardauswahl nicht zufrieden sind
 - Auswahl: Menü ⋯ → „Symbol…“ öffnet ein Raster an derselben Stelle (7 Spalten, Touch 44 pt), „Kein Symbol“ entfernt es. Das Symbol nimmt die Aufgabenfarbe an (ohne Farbe grau) und ersetzt im Board den Farbpunkt, auf dem Startbildschirm den Punkt über der Aufgabe
