@@ -4,6 +4,10 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 19.12.2026 (Sechs neue Promi-Vorlagen, Version 89)**:
+- Wunsch Moritz: mehr Vorlagen von aktuellen Promis, nur selbst beschriebene Abläufe mit Quelle. Neu: Jeff Bezos (Economic Club 2018), Andrew Huberman (Huberman Lab „Daily Tools“), Tim Ferriss (5 Morning Rituals, drei davon optional → Kurzversion), Arnold Schwarzenegger (Newsletter / The Atlantic), Bill Gates Abend (Reddit-AMA, Seattle Times), Tim Cook (Axios 2018, Sport optional, weil nur von Artikeln belegt). Oprah weggelassen (keine eigene Beschreibung gefunden). Minuten geschätzt, wo die Person keine nennt
+- Vorlagen-Schritte können jetzt ein viertes Feld tragen (1 = optional)
+
 **Stand 19.12.2026 (Wischen zum Löschen, Vorschläge nur beim Tippen, Version 88)**:
 - Wunsch Moritz: Im Board auf dem iPhone eine Aufgabe nach links wischen → roter „Löschen“-Knopf dahinter (wie iOS). Über die halbe Knopfbreite oder schnell → bleibt offen, über ~60 % der Zeilenbreite → sofort gelöscht (Rückgängig im Hinweis wie beim Menü). Tippen woanders schließt; Tippen auf die offene Zeile schließt nur. Senkrecht scrollt wie bisher, Halten zieht wie bisher. Nur Touch-Events, Maus unverändert
 - Wunsch Moritz: „Neue Aufgabe“ zeigt bei leerem Feld keine Vorschläge mehr, nur noch bereits erledigte Aufgaben, die zum Getippten passen (Anfang zuerst, dann enthält)
