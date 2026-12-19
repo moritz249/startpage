@@ -143,6 +143,10 @@ Address: `https://mono-sync.info249.workers.dev`
 - `name` at most 80 characters, `when` optional trigger (“after getting up”, at most 80), `steps[].t` at most 200 characters,
   `steps[].min` minutes 0–180 (`0` = step without a timer). `at` = last change; `last` = last completed (optional, no streaks).
 - `src` (optional): `{ "t": title, "u": https link }` when the routine was made from a template with a source.
+- Since 19.12.2026 (web app version 84), all optional: `icon` (Lucide name, same set as task icons), `color` (`red`, `orange`,
+  `yellow`, `green`, `blue`, `purple`), `days` (weekdays as in JavaScript `getDay()`, `0` = Sunday), `time` (`"HH:MM"`),
+  `steps[].icon`, `steps[].opt` (`1` = optional, left out in the short version) and `log` (last 30 completions:
+  `{ "at": ms, "ms": total duration, "s": [[step text, ms actually taken], …], "short"?: 1 }`). Unknown icon/colour names are ignored when shown.
 - Readers should be tolerant: a step may also be a plain string (= `{ "t": …, "min": 0 }`).
 - `routinesDel`: IDs of deleted routines, so they don't come back from another device (the web app keeps the last 200).
 - Both fields are only written once a device has used routines. A payload without them leaves the local routines alone
