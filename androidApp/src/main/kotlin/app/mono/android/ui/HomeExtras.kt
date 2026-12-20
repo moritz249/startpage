@@ -190,7 +190,7 @@ fun SizePop(open: Boolean, scale: Int, onDismiss: () -> Unit, onScale: (Int) -> 
     }
 }
 
-/** Tap the time → change the durations right there (#tEdit): chips plus a field, focus 1–120, break 1–60 min. */
+/** Tap the time → change the durations right there (#tEdit): chips plus a field, focus 1–240, break 1–60 min. */
 @Composable
 fun TimerEdit(open: Boolean, focusMin: Int, breakMin: Int, onDismiss: () -> Unit, onFocus: (Int) -> Unit, onBreak: (Int) -> Unit) {
     val c = LocalMono.current
@@ -199,7 +199,7 @@ fun TimerEdit(open: Boolean, focusMin: Int, breakMin: Int, onDismiss: () -> Unit
         containerColor = c.panel, shape = c.cardShape,
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DurationRow(stringResource(R.string.focus), listOf(15, 25, 45, 60), focusMin, 120, stringResource(R.string.focus_minutes), onFocus)
+            DurationRow(stringResource(R.string.focus), listOf(15, 25, 45, 60), focusMin, 240, stringResource(R.string.focus_minutes), onFocus)
             DurationRow(stringResource(R.string.break_mode), listOf(5, 10, 15), breakMin, 60, stringResource(R.string.break_minutes), onBreak)
         }
     }

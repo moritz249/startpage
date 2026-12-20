@@ -13,6 +13,8 @@
 4. **Keep it simple.** Small usability improvements are welcome; new features or bigger redesigns get proposed first.
 5. **Calm while working.** During focus time everything fades out after a while, only the task remains.
 
+How these rules turn into screens (navigation, lists, buttons, type, spacing): [Style guide](style-guide.md).
+
 ## Accessibility
 
 - Text contrast at least **4.5 : 1** in every theme, light and dark
