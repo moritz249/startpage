@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import app.mono.android.ui.AppHost
+import app.mono.android.ui.LinkAsk
 import app.mono.android.ui.MonoRoot
 import app.mono.android.ui.PapierLight
 import app.mono.android.ui.Undoable
@@ -49,6 +50,8 @@ class MainActivity : ComponentActivity(), AppHost {
     override val messages: SharedFlow<String> = _messages
     private val _undoables = MutableSharedFlow<Undoable>(replay = 1, extraBufferCapacity = 4)
     override val undoables: SharedFlow<Undoable> = _undoables
+    private val _linkAsks = MutableSharedFlow<LinkAsk>(replay = 1, extraBufferCapacity = 2)
+    override val linkAsks: SharedFlow<LinkAsk> = _linkAsks
     override val versionName: String
         get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull().orEmpty()
 
@@ -106,7 +109,14 @@ class MainActivity : ComponentActivity(), AppHost {
             }
             Intent.ACTION_VIEW -> {
                 val data = i.dataString ?: return
-                if ("#sync=" in data && SyncCode.parse(data) != null) app.controller.startSync(data)
+                // Never join or take over silently: any app or message can hand us such a link
+                if ("#sync=" in data) SyncCode.parse(data)?.takeIf { it != app.controller.syncCode }?.let {
+                    _linkAsks.tryEmit(LinkAsk(
+                        getString(R.string.sync_ask_title),
+                        getString(if (app.controller.syncCode != null) R.string.sync_ask_switch else R.string.sync_ask_body),
+                        getString(R.string.sync_ask_go),
+                    ) { app.controller.startSync(data) })
+                }
                 if ("#take=" in data) take(data)
                 setIntent(Intent())
             }
@@ -120,8 +130,10 @@ class MainActivity : ComponentActivity(), AppHost {
             _messages.tryEmit(getString(R.string.take_bad))
             return
         }
-        app.controller.dispatch(Action.Take(tasks))
-        _undoables.tryEmit(Undoable(getString(R.string.take_done, tasks.count)) { app.controller.undo() })
+        _linkAsks.tryEmit(LinkAsk(getString(R.string.take_ask_title), getString(R.string.take_ask_body, tasks.count), getString(R.string.take_ask_go)) {
+            app.controller.dispatch(Action.Take(tasks))
+            _undoables.tryEmit(Undoable(getString(R.string.take_done, tasks.count)) { app.controller.undo() })
+        })
     }
 
     override fun onResume() {

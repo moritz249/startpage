@@ -25,13 +25,19 @@ android {
     signingConfigs {
         // Like android/build.sh: signed with the local debug key, so it updates an installed shell
         getByName("debug")
-        // Fixed key for "Mono Preview", committed on purpose: every alpha (CI or local) is signed the same way and installs
-        // over the last one. Only for the preview package; the real app (release) keeps the local debug key of android/build.sh.
+        // Fixed key for "Mono Preview", so every alpha installs over the last one. It is secret (a public key would let
+        // anyone build an "update" that takes over the app's data): CI writes it from the repository secrets
+        // PREVIEW_KEYSTORE / PREVIEW_KEYSTORE_PASSWORD and passes the path in MONO_PREVIEW_KEYSTORE. Without it (local
+        // builds) the preview is signed with the local debug key and won't install over a CI alpha.
+        val previewKs = System.getenv("MONO_PREVIEW_KEYSTORE")?.takeIf { it.isNotBlank() }
         create("preview") {
-            storeFile = file("preview.keystore")
-            storePassword = "android"
-            keyAlias = "preview"
-            keyPassword = "android"
+            if (previewKs != null) {
+                storeFile = file(previewKs)
+                storeType = "PKCS12"
+                storePassword = System.getenv("MONO_PREVIEW_KEYSTORE_PASSWORD")
+                keyAlias = "preview"
+                keyPassword = System.getenv("MONO_PREVIEW_KEYSTORE_PASSWORD")
+            } else initWith(getByName("debug"))
         }
     }
 

@@ -1,0 +1,13 @@
+# Weekly update PRs for the pinned GitHub Actions (commit SHAs) and the Gradle libraries (gradle/libs.versions.toml).
+# Security updates come additionally as soon as an advisory appears (Settings → Code security → Dependabot alerts).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

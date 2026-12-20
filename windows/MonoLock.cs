@@ -377,7 +377,7 @@ class MainForm : Form {
         cw.NavigationCompleted += (s, a) => PushState();
         cw.NavigationStarting += (s, a) => {
             Uri u;
-            if (!Uri.TryCreate(a.Uri, UriKind.Absolute, out u) || u.Host == Host) return;
+            if (!Uri.TryCreate(a.Uri, UriKind.Absolute, out u) || (u.Scheme == "https" && u.Host == Host && u.AbsolutePath.StartsWith("/startpage/"))) return;   // only Mono itself, not other pages on the same host
             a.Cancel = true;   // never other sites in the app – and none at all during the lock
             OpenOutside(u);
         };

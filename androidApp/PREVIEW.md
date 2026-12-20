@@ -2,7 +2,9 @@
 
 **Installieren:** `Mono-Preview-alphaN.apk` unten auf dem Telefon antippen, „Aus dieser Quelle zulassen“ bestätigen.
 
-**Wichtig, einmalig:** Ist noch eine Mono Preview Alpha 1–4 installiert, diese zuerst deinstallieren (Einstellungen → Apps → Mono Preview → Deinstallieren; Aufgaben vorher per Sync sichern). Die alten Alphas hatten jedes Mal einen anderen Signaturschlüssel, deshalb lehnt Android das Drüberinstallieren ab. Ab Alpha 5 ist der Schlüssel fest: künftige Alphas installieren sich ohne Deinstallieren über die alte.
+**Ab Alpha 8 neuer Signaturschlüssel (Sicherheit):** Der alte Schlüssel lag öffentlich im Repo. Wer Alpha 7 oder älter installiert hat, sichert die Aufgaben per Sync, deinstalliert Mono Preview einmal und installiert dann die neue Alpha.
+
+**Wichtig, einmalig (alte Alphas 1–4):** Ist noch eine Mono Preview Alpha 1–4 installiert, diese zuerst deinstallieren (Einstellungen → Apps → Mono Preview → Deinstallieren; Aufgaben vorher per Sync sichern). Die alten Alphas hatten jedes Mal einen anderen Signaturschlüssel, deshalb lehnt Android das Drüberinstallieren ab. Ab Alpha 5 ist der Schlüssel fest: künftige Alphas installieren sich ohne Deinstallieren über die alte.
 
 **Was sie kann**
 - Start: eine Aufgabe groß, „Als Nächstes“ darunter, Notiz, Umbenennen durch Antippen, Erledigt → kurze Pause → nächste Aufgabe, Rückgängig
