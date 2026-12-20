@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 20.12.2026 (Routinen aufgeräumt nach Style Guide, Version 95)**:
+**Stand 20.12.2026 (Routinen aufgeräumt nach Style Guide, Version 96)**:
 - Wunsch Moritz (Screenshot): Routinen-Ansicht zu unübersichtlich. Nur die eigenen Routinen zeigen, ein Knopf „Neue Routine“, Klick auf eine Routine öffnet sie so groß wie der Routinen-Screen, Verlauf erstmal weg. Bedienung an iOS/macOS orientieren (Apple HIG), Style Guide anlegen, auch aus dem „Handbuch Grafikdesign“ abgeleitet
 - Neu: [docs/style-guide.md](docs/style-guide.md) (Navigation, Listen, Knöpfe, Schrift, Abstände, Farbe, Checkliste), geprüft gegen die HIG-Seiten Toolbars, Lists and tables, Sheets
 - Liste: nur eigene Routinen als gruppierte Liste wie in den iOS-Einstellungen (Abschnitte „Heute“ / „Weitere“, Trennlinien ab dem Text, ▶ rechts). „+ Neue Routine“ oben rechts neben dem Titel statt unten
@@ -19,6 +19,13 @@ Was sie aktuell kann:
 - Bewusst nicht übernommen: Ton während des Schritts, Auto-Weiter, Kontext, Notiz pro Schritt, Statistik (neue Funktionen, erst vorschlagen)
 - tests/checks.js scannt auch die Seiten „Neue Routine“, Vorlage und das Schritt-Fenster
 - Geprüft: Playwright Desktop 1400 px und iPhone 13, hell und dunkel (Liste, Neue Routine, Vorlage mit Auswahl → Editor, Detailseite, Zeitplan aufklappen, Schritt bearbeiten/anlegen/verwerfen, ⋯-Menü, Tab-Wechsel schließt die Seiten), keine JS-Fehler; checks.js 306/306 (iPhone 13) und 277/283 (Desktop): die 6 Fehler sind TC2 „Neue Aufgabe und Board gleich stark“ und kommen schon auf main vor (seit den gruppierten Knöpfen, Version 92). Nicht geprüft: echtes iPhone, VoiceOver
+
+**Stand 20.12.2026 (Routinen-Vorlagen nach Studienlage, Version 95)**:
+- Wunsch Moritz: Jeff Bezos und Abläufe streichen, die für die meisten nicht passen; Vorlagen auf das stützen, was laut Studien wirkt (Recherche mit Consensus)
+- Gestrichen: Bezos, Tim Cook und Murakami (Start gegen 4 Uhr), Franklin morgens (5 Uhr), Schwarzenegger (vor 6 Uhr, Stall), Darwin (5-Std.-Blöcke), Huberman (Salzwasser, „Kaffee erst nach 90 Min.“ ohne Beleg). Berühmte Abläufe bleiben nur drei: Franklin Abend, Tim Ferriss, Bill Gates Abend
+- Geschärft: Morgens mit Tageslicht-Gang und Wenn-dann-Plan (Burns 2021, Gollwitzer 2006); Abend runterfahren mit To-do-Liste für morgen (Scullin 2018) und optional „Drei gute Dinge“ (Choi 2025), Quelle jetzt Chaput 2020 (Schlafregelmäßigkeit)
+- Neu: Kurze Pause (Albulescu 2022), Bewegungsrunde (Pearce 2022), Durchatmen (Fincham 2023). Quellen-Links: DOI (Albulescu, Fincham) oder PubMed (Burns, Pearce, Chaput). Feierabend, Wochenrückblick, Vor dem Fokus unverändert (bewährte Methoden, nicht untersucht)
+- Geprüft: Playwright, alle Vorlagen DE/EN laden, alle Symbole vorhanden, keine JS-Fehler. Nicht geprüft: checks.js, echte Geräte
 
 **Stand 19.12.2026 (Knöpfe unter der Aufgabe gruppiert, Ziehen in der Liste, Version 92)**:
 - Wunsch Moritz (Kommentar am Screenshot): Knöpfe unter der Aufgabe einfacher zu verstehen anordnen. Aus drei Varianten gewählt: „Gruppiert“
