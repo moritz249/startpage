@@ -6,13 +6,15 @@ cd "$(dirname "$0")"
 
 CSC=/c/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe
 WV2=1.0.4370.26
+WV2_SHA256=1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4   # of the .nupkg; matches the SHA-512 in nuget.org's catalog. New version → new hash
 OUT=build/Mono
 
 # WebView2 (Microsoft, NuGet) – only fetched the first time
 if [ ! -f lib/WebView2Loader.dll ]; then
   echo "WebView2 $WV2 holen"
   T=$(mktemp -d)
-  curl -sSL -o "$T/wv2.zip" "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$WV2/microsoft.web.webview2.$WV2.nupkg"
+  curl -fsSL -o "$T/wv2.zip" "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$WV2/microsoft.web.webview2.$WV2.nupkg"
+  echo "$WV2_SHA256  $T/wv2.zip" | sha256sum -c --quiet - || { echo "WebView2 package has the wrong checksum – stopped"; rm -rf "$T"; exit 1; }
   unzip -q "$T/wv2.zip" -d "$T/x"
   mkdir -p lib
   cp "$T/x/lib/net462/Microsoft.Web.WebView2.Core.dll" "$T/x/lib/net462/Microsoft.Web.WebView2.WinForms.dll" "$T/x/runtimes/win-x64/native/WebView2Loader.dll" lib/
