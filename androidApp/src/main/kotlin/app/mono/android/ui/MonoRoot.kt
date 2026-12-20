@@ -389,13 +389,19 @@ fun LockView(model: MonoModel, now: Long, until: Long, onAdd: () -> Unit) {
     }
 }
 
+/** Locking asks twice: what it means, then a last confirmation with the length, so nobody locks by accident (same as the web app). */
 @Composable
 fun ConfirmLockDialog(minutes: Int, onDismiss: () -> Unit, onLock: () -> Unit) {
+    var sure by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.lock_ask_title)) },
-        text = { Text(stringResource(R.string.lock_ask_body, minutes)) },
-        confirmButton = { Button(onClick = onLock) { Text(stringResource(R.string.lock_go)) } },
+        title = { Text(stringResource(if (sure) R.string.lock_ask2_title else R.string.lock_ask_title)) },
+        text = { Text(if (sure) stringResource(R.string.lock_ask2_body, minutes) else stringResource(R.string.lock_ask_body, minutes)) },
+        confirmButton = {
+            Button(onClick = { if (sure) onLock() else sure = true }) {
+                Text(if (sure) stringResource(R.string.lock_go2, minutes) else stringResource(R.string.lock_go))
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
