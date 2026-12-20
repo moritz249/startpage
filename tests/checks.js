@@ -215,7 +215,15 @@
       openTpl(tr('routTpls')[0]); await tick(); scan($('routTplOv'), 'routTpl'); close('routTplOv', true);
       editRoutine('zzcheck'); await tick(); scan($('routEdOv'), 'routEditor');
       openStep($('reSteps').firstElementChild); await tick(); scan($('stepOv'), 'routStep'); close('stepOv', true); rEd = null; close('routEdOv');
-      startRoutine('zzcheck'); rrAdvance('d'); await tick(); scan($('routRun'), 'routRun');
+      startRoutine('zzcheck'); await tick();
+      // TC27 The water only moves while a step's timer runs: Pause stops all motion (WCAG 2.2.2 Pause, Stop, Hide)
+      const movRun = $('routRun').classList.contains('rrMoving'); $('rrPlay').click(); await tick();
+      const movPaused = $('routRun').classList.contains('rrMoving'); $('rrPlay').click(); await tick();
+      check('TC27 Wellen stehen bei Pause still', movRun === (state.wpMove !== false) && !movPaused, `läuft ${movRun}, Pause ${movPaused}`);
+      rrAdvance('d'); await tick(); scan($('routRun'), 'routRun');
+      // TC28 Text that can sit on the water is in full text colour (muted would drop below 4.5 : 1 on the darkest layer)
+      const fgNow = getComputedStyle($('rrStep')).color;
+      check('TC28 Text über den Wellen in voller Farbe', ['rrNext', 'rrEndSub'].every(id => getComputedStyle($(id)).color === fgNow), ['rrNext', 'rrEndSub'].map(id => getComputedStyle($(id)).color).join(' / '));
       // TC24 A running routine is the Start tab: other tabs stay usable, the mini bar leads back, the run keeps going
       showView('board'); await tick();
       const miniOn = !$('rrMini').hidden && !!state.rrun && $('routRun').classList.contains('open');

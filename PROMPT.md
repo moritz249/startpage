@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 20.12.2026 (Wellen im Routinen-Ablauf barrierefrei, Version 100)**:
+- Frage Moritz: Ist die Wellen-Animation barrierefrei? Geprüft: „Bewegung reduzieren“ stoppte sie schon, Schritt und Zeit sind für VoiceOver erreichbar (Schritt als Live-Region, Wellen `aria-hidden`)
+- Neu: Die Wellen treiben nur, solange der Timer eines Schritts läuft. Pause hält alle Bewegung an (WCAG 2.2.2 „Pausieren, Beenden, Ausblenden“), Schritte ohne Timer und das Ende stehen still. Der Schalter „Wellen bewegen (Hintergrund und Routinen)“ unter Aussehen ist jetzt immer sichtbar und gilt auch für den Ablauf
+- „Geschafft“-Zeile am Ende (`#rrEndSub`) in voller Textfarbe: gedämpfter Text lag auf der vollen Welle in mehreren Themes unter 4,5 : 1 (z. B. Papier 3,9)
+- checks.js: TC27 (Pause stoppt die Wellen), TC28 (Text über den Wellen in voller Farbe). iPhone 13: 397/397, Desktop 365/371 (bekanntes TC2 von main)
+
 **Stand 20.12.2026 (HIG-Prüfung: laufende Routine auf Start, ein +-Knopf, Kontrast, Version 99)**:
 - Wunsch Moritz: ganze App gegen die Apple HIG prüfen, einheitliche Bedienung iOS first, alle Designs barrierefrei (Handreichung „Barrierefreie mobile Apps“ der BFIT-Bund), laufende Routinen auf dem Start-Screen
 - Laufende Routine ist jetzt der Inhalt des Start-Tabs: Die Tab-Leiste bleibt sichtbar, Board/Routinen/Optionen lassen sich öffnen, die Routine läuft weiter. Auf den anderen Tabs zeigt eine Mini-Leiste über der Tab-Leiste Routine, Schritt und Zeit (wie der Mini-Player in iOS Musik); Antippen führt zurück. `#routRun` liegt dafür unter den Views (z-index 7), gilt nicht mehr als modaler Dialog (Tab erreicht die Tab-Leiste), `--tabH` wächst um `--miniH`. Dieselbe Routine nochmal starten führt nur zurück. ✕ beendet weiterhin (mit „Fortsetzen“)
