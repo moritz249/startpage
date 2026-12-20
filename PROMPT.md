@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 20.12.2026 (Routinen-Vorlagen nach Studienlage, Version 94)**:
+**Stand 20.12.2026 (Routinen-Vorlagen nach Studienlage, Version 95)**:
 - Wunsch Moritz: Jeff Bezos und Abläufe streichen, die für die meisten nicht passen; Vorlagen auf das stützen, was laut Studien wirkt (Recherche mit Consensus)
 - Gestrichen: Bezos, Tim Cook und Murakami (Start gegen 4 Uhr), Franklin morgens (5 Uhr), Schwarzenegger (vor 6 Uhr, Stall), Darwin (5-Std.-Blöcke), Huberman (Salzwasser, „Kaffee erst nach 90 Min.“ ohne Beleg). Berühmte Abläufe bleiben nur drei: Franklin Abend, Tim Ferriss, Bill Gates Abend
 - Geschärft: Morgens mit Tageslicht-Gang und Wenn-dann-Plan (Burns 2021, Gollwitzer 2006); Abend runterfahren mit To-do-Liste für morgen (Scullin 2018) und optional „Drei gute Dinge“ (Choi 2025), Quelle jetzt Chaput 2020 (Schlafregelmäßigkeit)
