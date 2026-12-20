@@ -67,6 +67,16 @@
       const badFont = Object.keys(FONTS).filter(f => { setL('font', f); const want = f === 'Theme' ? FONTS[THEMES[key].display || 'Standard'] : FONTS[f]; return getComputedStyle(document.documentElement).getPropertyValue('--tf').trim() !== want; });
       delete state.looks[state.theme].wallpaper; delete state.looks[state.theme].font; applyTheme();
       check(`TC22 Wallpaper und Schriften – ${key}`, !badWp.length && !badFont.length, [...badWp, ...badFont].join(', '));
+
+      // TC23 Muted text and red (delete, errors) stay readable on the background and on windows, not only the elements above
+      const probe = document.createElement('i'); document.body.append(probe);
+      const col = v => { probe.style.color = `var(${v})`; return rgb(getComputedStyle(probe).color); };
+      const panelBg = mix(col('--panel'), base);
+      for (const v of ['--muted', '--danger']) for (const [where, bg] of [['bg', base], ['panel', panelBg]]) {
+        const r = ratio(mix(col(v), bg), bg);
+        check(`TC23 Kontrast ${v} auf ${where} – ${key}`, r >= 4.5, r.toFixed(1));
+      }
+      probe.remove();
     }
 
     // TC15 Every theme has a light and a dark variant
@@ -206,6 +216,12 @@
       editRoutine('zzcheck'); await tick(); scan($('routEdOv'), 'routEditor');
       openStep($('reSteps').firstElementChild); await tick(); scan($('stepOv'), 'routStep'); close('stepOv', true); rEd = null; close('routEdOv');
       startRoutine('zzcheck'); rrAdvance('d'); await tick(); scan($('routRun'), 'routRun');
+      // TC24 A running routine is the Start tab: other tabs stay usable, the mini bar leads back, the run keeps going
+      showView('board'); await tick();
+      const miniOn = !$('rrMini').hidden && !!state.rrun && $('routRun').classList.contains('open');
+      if (touch && $('rrMini').getBoundingClientRect().height < 43.5) tiny.push('rrMini');
+      $('rrMini').click(); await tick();
+      check('TC24 Routine läuft weiter beim Tabwechsel, Mini-Leiste führt zurück', miniOn && curView() === 'start' && $('rrMini').hidden && state.rrun?.i === 1, `mini ${miniOn}, view ${curView()}`);
       state.rrun = null; close('routRun'); close('routOv');
       check('TC21 Tippflächen ≥ 44 pt (Touch)', tiny.length === 0, [...new Set(tiny)].join(', '));
     }

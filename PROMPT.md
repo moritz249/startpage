@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 20.12.2026 (HIG-Prüfung: laufende Routine auf Start, ein +-Knopf, Kontrast, Version 99)**:
+- Wunsch Moritz: ganze App gegen die Apple HIG prüfen, einheitliche Bedienung iOS first, alle Designs barrierefrei (Handreichung „Barrierefreie mobile Apps“ der BFIT-Bund), laufende Routinen auf dem Start-Screen
+- Laufende Routine ist jetzt der Inhalt des Start-Tabs: Die Tab-Leiste bleibt sichtbar, Board/Routinen/Optionen lassen sich öffnen, die Routine läuft weiter. Auf den anderen Tabs zeigt eine Mini-Leiste über der Tab-Leiste Routine, Schritt und Zeit (wie der Mini-Player in iOS Musik); Antippen führt zurück. `#routRun` liegt dafür unter den Views (z-index 7), gilt nicht mehr als modaler Dialog (Tab erreicht die Tab-Leiste), `--tabH` wächst um `--miniH`. Dieselbe Routine nochmal starten führt nur zurück. ✕ beendet weiterhin (mit „Fortsetzen“)
+- Ein Hinzufügen-Knopf überall: runder 44-pt-+ oben rechts auf Start, Board und Routinen (`.addBtn`); „+ Neue Routine“ als Text entfällt (Label jetzt per aria-label). Farbig nur, wenn er der nächste Schritt ist
+- Entscheidung Moritz: alle 13 Themes bleiben, nur Kontrast repariert: Standard hell (gedämpfter Text, Rot), Alucard (gedämpfter Text, Rot), Catppuccin Latte (gedämpfter Text, Rot), Nord hell (Rot), anksbanks (Rot). Jetzt alle ≥ 4,5 : 1 auf Hintergrund und Fenster
+- checks.js: TC23 (gedämpfter Text und Rot je Theme auf Hintergrund und Fenster), TC24 (Routine läuft beim Tabwechsel weiter, Mini-Leiste führt zurück, ≥ 44 pt)
+- Geprüft: Playwright iPhone 13 und Desktop 1280 px, keine JS-Fehler; checks.js 395/395 (iPhone 13) und 365/371 (Desktop): die 6 Fehler sind das bekannte TC2 von main. Nicht geprüft: echtes iPhone, VoiceOver
+
 **Stand 20.12.2026 (Routinen aufgeräumt nach Style Guide, Version 96)**:
 - Wunsch Moritz (Screenshot): Routinen-Ansicht zu unübersichtlich. Nur die eigenen Routinen zeigen, ein Knopf „Neue Routine“, Klick auf eine Routine öffnet sie so groß wie der Routinen-Screen, Verlauf erstmal weg. Bedienung an iOS/macOS orientieren (Apple HIG), Style Guide anlegen, auch aus dem „Handbuch Grafikdesign“ abgeleitet
 - Neu: [docs/style-guide.md](docs/style-guide.md) (Navigation, Listen, Knöpfe, Schrift, Abstände, Farbe, Checkliste), geprüft gegen die HIG-Seiten Toolbars, Lists and tables, Sheets
