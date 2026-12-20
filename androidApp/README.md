@@ -47,8 +47,8 @@ Needs JDK 17+ and the Android SDK (platform 37.2, build-tools 37). Point Gradle 
 - **Preview for testers:** raise `alpha` in [`preview.properties`](preview.properties) and push; [`android-preview.yml`](../.github/workflows/android-preview.yml)
   runs the tests, builds the preview APK as version 2.0-alphaN and publishes it as the GitHub pre-release `android-preview-N` with `Mono-Preview-alphaN.apk` (plus a copy as `Mono-Preview.apk` for alpha 6's update check)
   (notes: [PREVIEW.md](PREVIEW.md)). Before pushing, run `node tests/release-links.mjs`: it points the info page and the README at the new alpha (CI checks this).
-- **Preview signing:** every preview is signed with a fixed key that lives only in the repository secrets `PREVIEW_KEYSTORE`
-  (PKCS12, base64) and `PREVIEW_KEYSTORE_PASSWORD` (alias `preview`). Until alpha 7 the key was committed (`preview.keystore`,
+- **Preview signing:** every preview is signed with a fixed key that lives only in the repository secrets `MONO_PREVIEW`
+  (PKCS12, base64) and `MONO_PREVIEW_PASSWORD` (alias `preview`). Until alpha 7 the key was committed (`preview.keystore`,
   password `android`); because anyone could sign an "update" with it, it was replaced for alpha 8, which means uninstalling
   alpha 7 or older once. Local builds of the preview fall back to the debug key. Every preview gets `versionCode` 100 + N. So alpha N+1 installs over alpha N, built in CI or locally, and the
   workflow fails if the APK carries another key. Alphas 1–4 were signed with a new random key on each run: the first time,

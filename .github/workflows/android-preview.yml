@@ -42,27 +42,27 @@ jobs:
       - name: Signing key
         if: steps.alpha.outputs.exists != 'true'
         env:
-          KS: ${{ secrets.PREVIEW_KEYSTORE }}
+          KS: ${{ secrets.MONO_PREVIEW }}
         run: |
-          [ -n "$KS" ] || { echo "::error::Repository secret PREVIEW_KEYSTORE is missing"; exit 1; }
+          [ -n "$KS" ] || { echo "::error::Repository secret MONO_PREVIEW is missing"; exit 1; }
           echo "$KS" | base64 -d > "$RUNNER_TEMP/preview.p12"
           echo "MONO_PREVIEW_KEYSTORE=$RUNNER_TEMP/preview.p12" >> "$GITHUB_ENV"
       - name: Test and build
         if: steps.alpha.outputs.exists != 'true'
         env:
-          MONO_PREVIEW_KEYSTORE_PASSWORD: ${{ secrets.PREVIEW_KEYSTORE_PASSWORD }}
+          MONO_PREVIEW_KEYSTORE_PASSWORD: ${{ secrets.MONO_PREVIEW_PASSWORD }}
         run: |
           n="${{ steps.alpha.outputs.n }}"
           ./gradlew :androidApp:testDebugUnitTest :androidApp:assemblePreview -Palpha="$n"
           cp androidApp/build/outputs/apk/preview/androidApp-preview.apk Mono-Preview.apk
-      # Every alpha must carry the fixed preview key (secret PREVIEW_KEYSTORE, since alpha 8), or it would not install over the last one
+      # Every alpha must carry the fixed preview key (secret MONO_PREVIEW, since alpha 8), or it would not install over the last one
       - name: Check signature
         if: steps.alpha.outputs.exists != 'true'
         run: |
           certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs Mono-Preview.apk)
           echo "$certs"
           echo "$certs" | grep -qi "SHA-256 digest: c6dd729a3aeadf5891962947124fa44ed318dd287547b01b9523fd61af8f5453" \
-            || { echo "::error::Mono-Preview.apk is not signed with the preview key (secret PREVIEW_KEYSTORE)"; exit 1; }
+            || { echo "::error::Mono-Preview.apk is not signed with the preview key (secret MONO_PREVIEW)"; exit 1; }
       - name: Pre-release
         if: steps.alpha.outputs.exists != 'true'
         env:
