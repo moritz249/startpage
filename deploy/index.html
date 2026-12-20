@@ -1357,6 +1357,11 @@
   .reRow .reT { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
   .reRow .reT.ph { color: var(--muted); font-weight: 400; }
   .reRow .reMin { flex: none; font-size: 15px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .reStep { position: relative; }
+  .reStep.lifted { z-index: 3; }
+  .reStep.lifted .reRow { background: var(--pbg, var(--panel, var(--bg))); box-shadow: 0 12px 32px rgba(0,0,0,.22), 0 0 0 1px var(--line); transform: scale(1.02); transition: transform .15s, box-shadow .15s; }
+  body.stDragging, body.stDragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+  @media (pointer: coarse) { .reRow { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } }
   .reStep.isOpt .reT { font-style: italic; }
   .reStep.isOpt .reNo { opacity: .55; }
   #reHint { font-size: 14px; color: var(--muted); margin: 18px 2px 0; text-align: center; }
@@ -5388,7 +5393,7 @@ else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take
    This device only: state.rrun = the routine running right now, state.rvoice = read steps aloud, state.rremind = reminded today. */
 if (!Array.isArray(state.routines)) state.routines = [];
 if (!Array.isArray(state.routinesDel)) state.routinesDel = [];
-const R_MAX_MIN = 180, R_LOG_MAX = 30;
+const R_MAX_MIN = 720, R_LOG_MAX = 30;
 const rId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const rIcon = n => typeof n === 'string' && TASK_ICONS[n] ? n : '';
 const rColor = c => typeof c === 'string' && TASK_COLORS[c] ? c : '';
@@ -5611,7 +5616,8 @@ function reStepRow(s = { t: '', min: 0 }) {
   row._s = { t: String(s.t || ''), min: s.min || 0, ...(s.icon && { icon: s.icon }), ...(s.opt && { opt: 1 }) };
   const b = document.createElement('button'); b.type = 'button'; b.className = 'reRow';
   b.innerHTML = '<span class="reNo"></span><span class="reSIco"></span><span class="reT"></span><span class="reMin"></span>';
-  b.onclick = () => openStep(row);
+  b.onclick = () => { if (!stDragJustEnded) openStep(row); };
+  b.addEventListener('pointerdown', e => stDragDown(e, row));
   row.appendChild(b); reDrawStep(row);
   return row;
 }
@@ -5633,6 +5639,69 @@ function reNumber() {
   $('reHint').hidden = steps.length > 0;
   reSummary();
 }
+// Drag and drop to sort the steps: with the mouse right away, on touch after holding briefly (otherwise it scrolls).
+// The card itself follows the pointer; the others slide out of the way.
+let sd = null, stDragJustEnded = false;
+function stDragDown(e, row) {
+  if (e.button !== 0 || sd) return;
+  sd = { row, id: e.pointerId, type: e.pointerType, x: e.clientX, y: e.clientY, active: false };
+  if (e.pointerType !== 'mouse') sd.timer = setTimeout(() => sd && !sd.active && stDragStart(), 220);
+}
+function stDragStart() {
+  const r = sd.row.getBoundingClientRect();
+  sd.active = true; sd.grab = sd.y - r.top; sd.cy = sd.y;
+  sd.row.classList.add('lifted'); document.body.classList.add('stDragging');
+  try { sd.row.querySelector('.reRow').setPointerCapture(sd.id); } catch {}
+  if (navigator.vibrate && sd.type === 'touch' && navigator.userActivation?.hasBeenActive) navigator.vibrate(10);
+  requestAnimationFrame(stDragScroll);
+}
+// The others slide from where they were to where they are now
+function stFlip(els, change) {
+  const first = els.map(el => el.getBoundingClientRect().top);
+  change();
+  if (calm.matches) return;
+  els.forEach((el, n) => { const d = first[n] - el.getBoundingClientRect().top; if (Math.abs(d) > .5) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 180, easing: DRAG_EASE }); });
+}
+function stDragFrame() {
+  const row = sd.row; row.style.translate = '';
+  const nat = row.getBoundingClientRect().top, top = sd.cy - sd.grab, mid = top + row.offsetHeight / 2;
+  const others = [...$('reSteps').children].filter(x => x !== row);
+  let nx = row.nextElementSibling, pv = row.previousElementSibling;
+  if (nx && mid > nx.getBoundingClientRect().top + nx.offsetHeight / 2) stFlip(others, () => nx.after(row));
+  else if (pv && mid < pv.getBoundingClientRect().top + pv.offsetHeight / 2) stFlip(others, () => pv.before(row));
+  row.style.translate = `0 ${top - row.getBoundingClientRect().top}px`;
+}
+// Near the top or bottom edge the page scrolls along
+function stDragScroll() {
+  if (!sd?.active) return;
+  const f = $('routEdForm'), b = f.getBoundingClientRect(), bar = f.querySelector('.reBar').getBoundingClientRect().top;
+  const v = sd.cy < b.top + 90 ? -8 : sd.cy > Math.min(b.bottom, bar) - 30 ? 8 : 0;
+  if (v) { f.scrollTop += v; stDragFrame(); }
+  requestAnimationFrame(stDragScroll);
+}
+addEventListener('pointermove', e => {
+  if (!sd || e.pointerId !== sd.id) return;
+  if (!sd.active) {
+    const d = Math.hypot(e.clientX - sd.x, e.clientY - sd.y);
+    if (sd.type === 'mouse' && d > 5) stDragStart();
+    else if (sd.type !== 'mouse' && d > 8) { clearTimeout(sd.timer); sd = null; }   // moved before holding: that is scrolling
+    if (!sd?.active) return;
+  }
+  sd.cy = e.clientY; stDragFrame();
+});
+addEventListener('touchmove', e => { if (sd?.active) e.preventDefault(); }, { passive: false });   // no scrolling while a card is held
+function stDragEnd() {
+  if (!sd) return;
+  const d = sd; sd = null; clearTimeout(d.timer);
+  if (!d.active) return;
+  const row = d.row, off = parseFloat((row.style.translate || '0 0').split(' ')[1]) || 0;
+  row.style.translate = ''; row.classList.remove('lifted'); document.body.classList.remove('stDragging');
+  if (!calm.matches && off) row.animate([{ transform: `translateY(${off}px)` }, { transform: 'none' }], { duration: 180, easing: DRAG_EASE });
+  stDragJustEnded = true; setTimeout(() => { stDragJustEnded = false; });   // the click after the drop doesn't open the step
+  reNumber();
+}
+addEventListener('pointerup', e => { if (sd && e.pointerId === sd.id) stDragEnd(); });
+addEventListener('pointercancel', e => { if (sd && e.pointerId === sd.id) stDragEnd(); });
 // Line under the title: days and time, or the “When?” text, and the total time. Tap opens the schedule.
 function reSummary() {
   const steps = [...$('reSteps').children].map(readStep).filter(s => s.t), min = steps.reduce((n, s) => n + s.min, 0);
@@ -5868,7 +5937,9 @@ function renderRunTimer() {
   const bar = $('rrDots').children[run.i]?.firstChild;
   if (!ms) { if (bar) bar.style.transform = 'scaleX(0)'; return; }
   const left = rrLeft(), over = left <= 0;
-  $('rrTime').textContent = over ? '+' + fmt(-left).replace(/^0(\d:)/, '$1') : fmt(left).replace(/^0(\d:)/, '$1');
+  // an hour or more: 2:05:00 instead of 125:00
+  const rf = ms => { const t = Math.ceil(ms / 1000); return t >= 3600 ? Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0') : fmt(ms).replace(/^0(\d:)/, '$1'); };
+  $('rrTime').textContent = over ? '+' + rf(-left) : rf(left);
   $('rrTime').classList.toggle('over', over);
   box.classList.toggle('paused', !run.endsAt);
   const p = !run.endsAt ? tr('routPlay') : tr('routPause');
