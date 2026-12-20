@@ -27,7 +27,7 @@ android {
         getByName("debug")
         // Fixed key for "Mono Preview", so every alpha installs over the last one. It is secret (a public key would let
         // anyone build an "update" that takes over the app's data): CI writes it from the repository secrets
-        // PREVIEW_KEYSTORE / PREVIEW_KEYSTORE_PASSWORD and passes the path in MONO_PREVIEW_KEYSTORE. Without it (local
+        // MONO_PREVIEW / MONO_PREVIEW_PASSWORD and passes the path in MONO_PREVIEW_KEYSTORE. Without it (local
         // builds) the preview is signed with the local debug key and won't install over a CI alpha.
         val previewKs = System.getenv("MONO_PREVIEW_KEYSTORE")?.takeIf { it.isNotBlank() }
         create("preview") {
