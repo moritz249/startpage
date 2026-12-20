@@ -4,6 +4,16 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 20.12.2026 (Routinen aufgeräumt nach Style Guide, Version 93)**:
+- Wunsch Moritz (Screenshot): Routinen-Ansicht zu unübersichtlich. Nur die eigenen Routinen zeigen, ein Knopf „Neue Routine“, Klick auf eine Routine öffnet sie so groß wie der Routinen-Screen, Verlauf erstmal weg. Bedienung an iOS/macOS orientieren (Apple HIG), Style Guide anlegen, auch aus dem „Handbuch Grafikdesign“ abgeleitet
+- Neu: [docs/style-guide.md](docs/style-guide.md) (Navigation, Listen, Knöpfe, Schrift, Abstände, Farbe, Checkliste), geprüft gegen die HIG-Seiten Toolbars, Lists and tables, Sheets
+- Liste: nur eigene Routinen als gruppierte Liste wie in den iOS-Einstellungen (Abschnitte „Heute“ / „Weitere“, Trennlinien ab dem Text, ▶ rechts). „+ Neue Routine“ oben rechts neben dem Titel statt unten
+- „+ Neue Routine“ öffnet eine eigene Seite (`#routNewOv`): „Leere Routine“, darunter Vorlagen und Berühmte Tagesabläufe als gruppierte Listen mit › (vorher gestrichelte Box mit Karten in der Liste)
+- Editor (`#routEdOv`) ist jetzt eine Seite statt eines Dialogs: gleiche Fläche wie die Routinen-Ansicht (Handy: bis zur Tab-Leiste, Desktop: 760-px-Spalte), Leiste oben mit ‹ (zurück, speichert wie bisher mit Rückgängig), Titel, „Fertig“. Unten Starten und Start-Link, „Routine löschen“ als rote Zeile ganz unten. Seiten schieben sich von rechts herein; anderer Tab schließt sie, erneutes Tippen auf „Routinen“ führt zur Liste zurück
+- Verlauf im Editor entfernt (Anzeige, Texte, CSS). Die Daten (`log`) werden weiter gespeichert, die Anzeige kann zurückkommen
+- tests/checks.js scannt auch die neue Seite „Neue Routine“
+- Geprüft: Playwright Desktop 1400 px und iPhone 13, hell und dunkel (Liste, Neue Routine, Vorlage → Editor, Editor, Tab-Wechsel schließt Editor), keine JS-Fehler; checks.js 306/306 (iPhone 13) und 277/283 (Desktop): die 6 Fehler sind TC2 „Neue Aufgabe und Board gleich stark“ und kommen schon auf main vor (seit den gruppierten Knöpfen, Version 92). Nicht geprüft: echtes iPhone, VoiceOver
+
 **Stand 19.12.2026 (Knöpfe unter der Aufgabe gruppiert, Ziehen in der Liste, Version 92)**:
 - Wunsch Moritz (Kommentar am Screenshot): Knöpfe unter der Aufgabe einfacher zu verstehen anordnen. Aus drei Varianten gewählt: „Gruppiert“
 - Knöpfe (ab 601 px, solange „Erledigt“ sichtbar ist): „Erledigt“ allein und etwas größer als Hauptknopf, darunter „+ Notiz“ und „+ Neue Aufgabe“ nebeneinander als leise Textknöpfe. Dafür neuer `#noteBtn` in `#actions` (klickt `#noteAdd`), `#noteAdd` unter der Aufgabe ist dann ausgeblendet. Gibt es schon eine Notiz, fehlt „+ Notiz“ wie vorher. Ohne Aufgabe bleibt „Neue Aufgabe“ der farbige nächste Schritt. iPhone-Layout unverändert

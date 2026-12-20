@@ -198,9 +198,10 @@
       state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick(); scan($('stage'), 'start'); scan($('tabbar'), 'tabs');
       openSettings(); for (const pg of ['main', 'look', 'layout', 'timer', 'sync', 'move', 'general']) { setGo(pg, false); await tick(); scan($('setOv'), pg); } setGo('main', false); close('setOv');
       openBoard(); await tick(); scan($('boardOv'), 'board'); close('boardOv');
-      // Routines: library, editor and run view
+      // Routines: library, new routine (templates), editor and run view
       state.routines = [...state.routines, { id: 'zzcheck', name: 'Check', steps: [{ t: 'a', min: 1 }, { t: 'b', min: 0 }], at: 1 }];
       openRoutines(); await tick(); scan($('routOv'), 'routines');
+      renderRoutNew(); open('routNewOv'); await tick(); scan($('routNewOv'), 'routNew'); close('routNewOv', true);
       editRoutine('zzcheck'); await tick(); scan($('routEdOv'), 'routEditor'); rEd = null; close('routEdOv');
       startRoutine('zzcheck'); rrAdvance('d'); await tick(); scan($('routRun'), 'routRun');
       state.rrun = null; close('routRun'); close('routOv');
