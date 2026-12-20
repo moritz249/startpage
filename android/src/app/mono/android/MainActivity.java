@@ -38,7 +38,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     static final String URL = "https://moritz249.github.io/startpage/";
     static final String HOST = "moritz249.github.io";
-    static final long MAX_MS = 125 * 60_000L;   // Mono allows at most 120 min of focus
+    static final long MAX_MS = 245 * 60_000L;   // Mono allows at most 240 min of focus
 
     static MainActivity current;
     WebView web;

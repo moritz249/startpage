@@ -316,7 +316,7 @@ static class Helper {
 class MainForm : Form {
     const string Url = "https://moritz249.github.io/startpage/";
     const string Host = "moritz249.github.io";
-    const long MaxMs = 125 * 60000L;   // Mono allows at most 120 min of focus
+    const long MaxMs = 245 * 60000L;   // Mono allows at most 240 min of focus
 
     // Same bridge as the Android app, so Mono doesn't need to learn anything new
     const string Shim = @"(() => {

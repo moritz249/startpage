@@ -33,7 +33,7 @@ class AdminReceiver : DeviceAdminReceiver()
  * Once started, a lock can neither be shortened nor lifted early.
  */
 object FocusLock {
-    const val MAX_MS = 125 * 60_000L   // focus is at most 120 min
+    const val MAX_MS = 245 * 60_000L   // focus is at most 240 min
 
     private val _lockedUntil = MutableStateFlow(0L)
     /** End of the running device lock, 0 if none (for the UI). */

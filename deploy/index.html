@@ -1595,7 +1595,7 @@
         </button>
       </div>
       <div id="tEdit" hidden role="group" data-t-aria="tEditTitle">
-        <div class="teRow"><span class="teL" data-t="focus">Fokus</span><span class="teChips" data-kind="focusMin"><button type="button">15</button><button type="button">25</button><button type="button">45</button><button type="button">60</button></span><span class="num"><input type="number" id="teFocus" min="1" max="120" inputmode="numeric" data-t-aria="focusLen"> <span data-t="minShort">Min.</span></span></div>
+        <div class="teRow"><span class="teL" data-t="focus">Fokus</span><span class="teChips" data-kind="focusMin"><button type="button">15</button><button type="button">25</button><button type="button">45</button><button type="button">60</button></span><span class="num"><input type="number" id="teFocus" min="1" max="240" inputmode="numeric" data-t-aria="focusLen"> <span data-t="minShort">Min.</span></span></div>
         <div class="teRow"><span class="teL" data-t="breakLbl">Pause</span><span class="teChips" data-kind="breakMin"><button type="button">5</button><button type="button">10</button><button type="button">15</button></span><span class="num"><input type="number" id="teBreak" min="1" max="60" inputmode="numeric" data-t-aria="breakLen"> <span data-t="minShort">Min.</span></span></div>
         <label class="teRow teSw"><span data-t="timerSwitch">Timer</span><input type="checkbox" class="switch" id="teOn" checked></label>
       </div>
@@ -1853,7 +1853,7 @@
         <div class="secT"><span data-t="timerSec">Timer (Pomodoro)</span><button type="button" class="info" data-t-aria="timerInfoAria" data-t-tip="timerTip">i</button></div>
         <div class="card">
           <label class="line"><span data-t="timerShow">Timer über der Aufgabe anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
-          <label class="line" data-dep="timer"><span data-t="focus">Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="120" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
+          <label class="line" data-dep="timer"><span data-t="focus">Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="240" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer"><span data-t="breakLbl">Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer" id="notifyRow"><span><span data-t="notifyLbl">Benachrichtigung, wenn die Zeit um ist</span><span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn"></label>
           <label class="line" data-dep="timer" id="awakeRow" hidden><span data-t="awakeLbl">Display anlassen, solange der Timer läuft</span><input type="checkbox" class="switch" id="awakeOn"></label>
@@ -4205,12 +4205,12 @@ $('timerOn').onchange = e => setTimerOn(e.target.checked);
 // right at the timer: switch in the duration field turns it off, the quiet button in its place turns it back on
 $('teOn').onchange = e => { if (e.target.checked) return; setTimerOn(false); $('tOn').focus(); };
 $('tOn').onclick = () => { setTimerOn(true); $('tStart').focus(); };
-[['focusMin', 1, 120], ['breakMin', 1, 60]].forEach(([id, min, max]) => {
+[['focusMin', 1, 240], ['breakMin', 1, 60]].forEach(([id, min, max]) => {
   $(id).onchange = e => { setDuration(id, e.target.value); e.target.value = state[id]; };   // same logic as at the timer
 });
 
 /* ---------- Change the duration right at the timer: tap the time ---------- */
-const DUR_MAX = { focusMin: 120, breakMin: 60 };
+const DUR_MAX = { focusMin: 240, breakMin: 60 };
 function setDuration(kind, val) {
   if (String(val).trim() === '') { renderTEdit(); return; }   // empty field: change nothing
   const v = Math.round(+val);
