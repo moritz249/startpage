@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 20.12.2026 (Routinen-Vorlagen nach Studienlage, Version 94)**:
+- Wunsch Moritz: Jeff Bezos und Abläufe streichen, die für die meisten nicht passen; Vorlagen auf das stützen, was laut Studien wirkt (Recherche mit Consensus)
+- Gestrichen: Bezos, Tim Cook und Murakami (Start gegen 4 Uhr), Franklin morgens (5 Uhr), Schwarzenegger (vor 6 Uhr, Stall), Darwin (5-Std.-Blöcke), Huberman (Salzwasser, „Kaffee erst nach 90 Min.“ ohne Beleg). Berühmte Abläufe bleiben nur drei: Franklin Abend, Tim Ferriss, Bill Gates Abend
+- Geschärft: Morgens mit Tageslicht-Gang und Wenn-dann-Plan (Burns 2021, Gollwitzer 2006); Abend runterfahren mit To-do-Liste für morgen (Scullin 2018) und optional „Drei gute Dinge“ (Choi 2025), Quelle jetzt Chaput 2020 (Schlafregelmäßigkeit)
+- Neu: Kurze Pause (Albulescu 2022), Bewegungsrunde (Pearce 2022), Durchatmen (Fincham 2023). Quellen-Links zeigen auf die Paper-Seiten bei Consensus. Feierabend, Wochenrückblick, Vor dem Fokus unverändert (bewährte Methoden, nicht untersucht)
+- Geprüft: Playwright, alle Vorlagen DE/EN laden, alle Symbole vorhanden, keine JS-Fehler. Nicht geprüft: checks.js, echte Geräte
+
 **Stand 19.12.2026 (Knöpfe unter der Aufgabe gruppiert, Ziehen in der Liste, Version 92)**:
 - Wunsch Moritz (Kommentar am Screenshot): Knöpfe unter der Aufgabe einfacher zu verstehen anordnen. Aus drei Varianten gewählt: „Gruppiert“
 - Knöpfe (ab 601 px, solange „Erledigt“ sichtbar ist): „Erledigt“ allein und etwas größer als Hauptknopf, darunter „+ Notiz“ und „+ Neue Aufgabe“ nebeneinander als leise Textknöpfe. Dafür neuer `#noteBtn` in `#actions` (klickt `#noteAdd`), `#noteAdd` unter der Aufgabe ist dann ausgeblendet. Gibt es schon eine Notiz, fehlt „+ Notiz“ wie vorher. Ohne Aufgabe bleibt „Neue Aufgabe“ der farbige nächste Schritt. iPhone-Layout unverändert
