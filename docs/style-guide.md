@@ -29,7 +29,7 @@ When this guide and [Design](design.md) disagree, Design wins (one coloured next
 
 | Level | Example | Top bar |
 |---|---|---|
-| Tab (root) | Routines, Board, Options | Large title on the left, at most one primary action on the right (e.g. **+ New routine**) |
+| Tab (root) | Routines, Board, Options | Large title on the left, at most one primary action on the right (the round **+**) |
 | Page (pushed) | New routine, a template, a routine | Back chevron on the left, ⋯ for rare actions on the right. The page starts with a large title; the small title in the bar appears once it has scrolled away |
 | Dialog / sheet | One step of a routine, new task, note | Short, single-object input. Close on top, **Done** at the bottom |
 
@@ -47,6 +47,11 @@ When this guide and [Design](design.md) disagree, Design wins (one coloured next
 - **Pages slide in from the right**, tabs fade. With "reduce motion" both appear without animation.
 - **Tapping the active tab again** returns to its root (closes pushed pages) or scrolls to the top.
 - Titles are short (HIG: under 15 characters), never the app name.
+- **Adding is the same everywhere:** a round 44 pt **+** on the trailing side of the top bar (Start, Board, Routines),
+  with an `aria-label` that names the object ("New task", "New routine"). It is coloured only when it is the next step.
+- **Something that runs belongs to Start, not to a modal.** A running routine is the content of the Start tab: the tab
+  bar stays, other tabs stay usable, and while you are on another tab a mini bar above the tab bar shows the step and
+  time (like the mini player in iOS Music, or a Live Activity). Tapping it returns to Start. Ending is an explicit ✕.
 
 ## 3. Lists
 
@@ -83,6 +88,7 @@ and **Use all** (or **Use 2 steps**) at the bottom. Picking never changes anythi
 | Secondary | Neutral pill (`.pill`) | Other actions, e.g. Start, Start link |
 | Destructive | Red text (`--danger`), no fill colour, behind ⋯ or next to Duplicate in a sheet | Delete, Remove. Deleting a routine offers Undo |
 | Round secondary | 60 px circle, neutral fill | One frequent secondary action next to the main one, e.g. + step |
+| Add (bar) | 44 px circle with +, `.addBtn` | Adding on a tab root: task, routine |
 | Bar icon | Symbol only, no border, 44 px touch area | Back, close, info |
 
 - Touch targets at least 44 pt (see [Design](design.md#accessibility)).
@@ -113,7 +119,8 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
 - Exactly one coloured action per screen: the next step (see [Design](design.md#rules)).
 - Icon tiles may carry a routine's or task's colour, tinted at 16 % behind the symbol. That is content, not an action.
 - Red only for destructive actions and errors.
-- Contrast at least 4.5 : 1 in every theme, light and dark (checked by `tests/checks.js`).
+- Contrast at least 4.5 : 1 in every theme, light and dark, for normal, muted and red text, on the background and on
+  windows (checked by `tests/checks.js`, TC1, TC20, TC23). Symbols and control edges at least 3 : 1 (WCAG 1.4.11).
 
 ## 8. Checklist for a new or reworked screen
 
@@ -132,3 +139,6 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
   ⋯ for start link and delete); a step opens as a sheet (icon, name, duration, optional, move, duplicate, remove,
   Done); history hidden for now (the data is still recorded). Layout ideas came from looking at Routinery; nothing
   of its look, names or content was copied.
+- **Whole app (20.12.2026):** checked against the HIG and the BFIT-Bund guide *Barrierefreie mobile Apps* (WCAG 2.1 AA
+  / EN 301 549). A running routine stays on Start with a mini bar on the other tabs; one round + for adding on every
+  tab; muted and red text raised to 4.5 : 1 in Standard light, Alucard, Catppuccin Latte, Nord light and anksbanks.
