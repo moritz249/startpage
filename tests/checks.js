@@ -202,7 +202,9 @@
       state.routines = [...state.routines, { id: 'zzcheck', name: 'Check', steps: [{ t: 'a', min: 1 }, { t: 'b', min: 0 }], at: 1 }];
       openRoutines(); await tick(); scan($('routOv'), 'routines');
       renderRoutNew(); open('routNewOv'); await tick(); scan($('routNewOv'), 'routNew'); close('routNewOv', true);
-      editRoutine('zzcheck'); await tick(); scan($('routEdOv'), 'routEditor'); rEd = null; close('routEdOv');
+      openTpl(tr('routTpls')[0]); await tick(); scan($('routTplOv'), 'routTpl'); close('routTplOv', true);
+      editRoutine('zzcheck'); await tick(); scan($('routEdOv'), 'routEditor');
+      openStep($('reSteps').firstElementChild); await tick(); scan($('stepOv'), 'routStep'); close('stepOv', true); rEd = null; close('routEdOv');
       startRoutine('zzcheck'); rrAdvance('d'); await tick(); scan($('routRun'), 'routRun');
       state.rrun = null; close('routRun'); close('routOv');
       check('TC21 Tippflächen ≥ 44 pt (Touch)', tiny.length === 0, [...new Set(tiny)].join(', '));

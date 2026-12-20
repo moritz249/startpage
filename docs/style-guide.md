@@ -30,15 +30,17 @@ When this guide and [Design](design.md) disagree, Design wins (one coloured next
 | Level | Example | Top bar |
 |---|---|---|
 | Tab (root) | Routines, Board, Options | Large title on the left, at most one primary action on the right (e.g. **+ New routine**) |
-| Page (pushed) | New routine, routine editor | Back chevron on the left, short title in the middle, primary action (**Done**) on the right |
-| Dialog | New task, note, menus | Only for short, single-step input. Cancel/close on one side, Done on the other |
+| Page (pushed) | New routine, a template, a routine | Back chevron on the left, ⋯ for rare actions on the right. The page starts with a large title; the small title in the bar appears once it has scrolled away |
+| Dialog / sheet | One step of a routine, new task, note | Short, single-object input. Close on top, **Done** at the bottom |
 
 - **Back is a chevron, without the word "Back"** (HIG Toolbars: "use the standard Back and Close buttons … don't use
   a text label that says Back"). It has an `aria-label`.
-- **Exactly one prominent action per bar, on the trailing side** (HIG: "Only specify one primary action, and put it on
-  the trailing side").
-- **Done always has an alternative** (HIG Sheets): on a pushed page that is Back. Back saves, like iOS Settings, and
-  the toast offers Undo.
+- **Exactly one prominent action per screen.** In a bar it sits on the trailing side (HIG: "Only specify one primary
+  action, and put it on the trailing side"). On a detail page it is the main thing you do there (Start, Use all) and
+  stays at the bottom while the page scrolls, next to at most one round secondary button (+).
+- **Rare or destructive actions go behind ⋯** (HIG Toolbars: "Add a More menu to contain additional actions").
+- **Done always has an alternative** (HIG Sheets): on a pushed page that is Back, in a sheet the close button. Both
+  save, like iOS Settings; deleting offers Undo.
 - **Longer tasks are pages, not floating dialogs** (HIG Sheets: "For complex or prolonged user flows, consider
   alternatives to sheets"). A page takes exactly the place of its tab view: the tab bar stays visible, on wide
   screens it is the same 760 px column.
@@ -61,13 +63,26 @@ Use the **inset grouped** list (iOS Settings style):
 - A row title wraps instead of being cut off. Keep it short in the data.
 - Empty list: one muted sentence that says where to start.
 
+## 3b. Detail pages
+
+A detail page shows one thing so it can be read at a glance and acted on:
+
+1. Large title (the name; editable in place where it can be changed), icon tile on the left.
+2. One muted summary line below (schedule · total time). Tapping it opens the details (the schedule fields) in place.
+3. The parts as cards: number · icon · name · minutes. Tapping a card opens that part on its own (a sheet).
+4. The main action at the bottom, with the useful consequence as a second line ("ends at 8:36", "2 steps · 30 min").
+
+Templates follow the same pattern: name, short description and source, the steps with a round + to pick single ones,
+and **Use all** (or **Use 2 steps**) at the bottom. Picking never changes anything until that button is pressed.
+
 ## 4. Buttons
 
 | Kind | Look | Use |
 |---|---|---|
 | Primary | Filled, `--step` colour (`.rGo` / `.isStep`) | The one next step or Done. One per screen |
 | Secondary | Neutral pill (`.pill`) | Other actions, e.g. Start, Start link |
-| Destructive | Full-width row at the very end, red text (`--danger`), no fill colour | Delete. Always with Undo in the toast |
+| Destructive | Red text (`--danger`), no fill colour, behind ⋯ or next to Duplicate in a sheet | Delete, Remove. Deleting a routine offers Undo |
+| Round secondary | 60 px circle, neutral fill | One frequent secondary action next to the main one, e.g. + step |
 | Bar icon | Symbol only, no border, 44 px touch area | Back, close, info |
 
 - Touch targets at least 44 pt (see [Design](design.md#accessibility)).
@@ -112,5 +127,8 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
 ## Applied so far
 
 - **Routines (20.12.2026):** list shows only your own routines in grouped lists, **+ New routine** at the top right;
-  templates and famous routines on the "New routine" page; the editor is a pushed page the size of the Routines view
-  with Back · title · Done, delete as a red row at the end; history hidden for now (the data is still recorded).
+  templates on the "New routine" page, each with its own template page (pick steps or use all); a routine is a
+  detail page the size of the Routines view (large title, schedule line, step cards, Start with end time, + step,
+  ⋯ for start link and delete); a step opens as a sheet (icon, name, duration, optional, move, duplicate, remove,
+  Done); history hidden for now (the data is still recorded). Layout ideas came from looking at Routinery; nothing
+  of its look, names or content was copied.

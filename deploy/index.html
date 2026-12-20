@@ -1049,9 +1049,9 @@
   /* Help and settings live in Options, Board and Routines are tabs */
   #helpBtn, #settingsBtn, #actions #boardBtn, #actions #routBtn, #routFromBoard { display: none !important; }
   /* Board, Routines and Options: full view over the home screen, the tabs stay visible */
-  :is(#boardOv, #setOv, #routOv, #routNewOv, #routEdOv) { bottom: var(--tabH); padding: 0; align-items: stretch; z-index: 8; background: var(--bg) !important; }
+  :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) { bottom: var(--tabH); padding: 0; align-items: stretch; z-index: 8; background: var(--bg) !important; }
   :is(#boardOv, #setOv, #routOv).open { animation: viewIn .16s ease; }
-  html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routEdOv) > .panel { height: 100% !important; max-height: none !important; max-width: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; }
+  html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) > .panel { height: 100% !important; max-height: none !important; max-width: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; }
   html body #boardOv > .panel { padding: calc(14px + env(safe-area-inset-top)) 14px 12px !important; }
   html body #routOv > .panel { padding: calc(14px + env(safe-area-inset-top)) 16px 12px !important; }
   html body #setOv > .panel { padding: 0 16px 16px !important; }
@@ -1059,8 +1059,9 @@
   .ios :is(#boardOv, #routOv) > .panel { padding-top: calc(20px + env(safe-area-inset-top)) !important; }
   .ios #setOv .phead { padding-top: calc(18px + env(safe-area-inset-top)); }
   #boardOv .bhr .xbtn, :is(#setOv, #routOv) .phead > .xbtn[data-close] { display: none; }
-  html body :is(#routNewOv, #routEdOv) > .panel { padding: 0 16px 24px !important; overflow-y: auto; }
-  :is(#routNewOv, #routEdOv).open { animation: pushIn .24s cubic-bezier(.2, .8, .2, 1); }
+  html body :is(#routNewOv, #routTplOv, #routEdOv) > .panel { padding: 0 16px 24px !important; overflow-y: auto; }
+  html body :is(#routEdOv, #routTplOv) > .panel { padding-bottom: 12px !important; }
+  :is(#routNewOv, #routTplOv, #routEdOv).open { animation: pushIn .24s cubic-bezier(.2, .8, .2, 1); }
   .rNav { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 0 -16px 8px !important; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; background: inherit; }
   html body .rNav > .rBack { order: 0; margin: 0 0 0 -12px; justify-self: start; width: 44px; height: 44px; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--fg); }
   html body .rNav > .rBack:hover { background: color-mix(in srgb, var(--fg) 6%, transparent) !important; }
@@ -1078,11 +1079,13 @@
       border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 34px rgba(0,0,0,.14); }
     #tabbar .tab { max-width: none; height: 54px; font-size: 12px; }
     #tabbar .tab:not(.on):hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 5%, transparent); }
-    :is(#boardOv, #setOv, #routOv, #routNewOv, #routEdOv) { bottom: 0; }
-    html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routEdOv) > .panel { max-width: 760px !important; margin: 0 auto; padding: 44px 28px var(--tabH) !important; border-left: 1px solid var(--line) !important; border-right: 1px solid var(--line) !important; }
-    @media (max-width: 820px) { html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routEdOv) > .panel { border-left: 0 !important; border-right: 0 !important; } }
+    :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) { bottom: 0; }
+    html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) > .panel { max-width: 760px !important; margin: 0 auto; padding: 44px 28px var(--tabH) !important; border-left: 1px solid var(--line) !important; border-right: 1px solid var(--line) !important; }
+    @media (max-width: 820px) { html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) > .panel { border-left: 0 !important; border-right: 0 !important; } }
     html body #setOv > .panel { padding: 0 28px var(--tabH) !important; }
-    html body :is(#routNewOv, #routEdOv) > .panel { padding: 0 28px var(--tabH) !important; }
+    html body :is(#routNewOv, #routTplOv, #routEdOv) > .panel { padding: 0 28px var(--tabH) !important; }
+    html body :is(#routEdOv, #routTplOv) > .panel { padding-bottom: 0 !important; }
+    .reBar { margin: 24px -28px 0; padding: 16px 28px var(--tabH); }
     .rNav { margin: 0 -28px 8px !important; padding: 28px 28px 10px; }
     html body #setOv .phead { margin: 0 -28px; padding: 44px 28px 12px; }
     #stage { padding-bottom: calc(var(--tabH) + 24px); }
@@ -1300,8 +1303,6 @@
   .rIco svg { width: 22px; height: 22px; }
   .rrow.doneToday .rName::after { content: ' ✓'; color: var(--muted); font-weight: 400; }
   /* editor */
-  .reNameRow { display: flex; gap: 10px; align-items: center; }
-  .reNameRow input { flex: 1; min-width: 0; }
   .reIco { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--rc, var(--fg)); background: color-mix(in srgb, var(--rc, var(--fg)) 16%, transparent); }
   .reIco.none { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
   .reIco svg { width: 22px; height: 22px; }
@@ -1317,12 +1318,6 @@
   .ios .reTimeW.empty .reTimePh { display: block; }
   .ios .reTimeW input { min-width: 96px; }
   .reNote { font-size: 12.5px; color: var(--muted); margin: 6px 2px 0; line-height: 1.45; }
-  .reSIco { width: 32px; height: 32px; flex: none; border-radius: 8px; display: grid; place-items: center; color: var(--fg); }
-  .reSIco.none { box-shadow: inset 0 0 0 1px var(--line); }
-  .reSIco.none::before { content: '+'; color: var(--muted); font-size: 15px; }
-  .reSIco svg { width: 18px; height: 18px; }
-  .reStep.isOpt .reT { font-style: italic; }
-  .reStep.isOpt .reNo { opacity: .55; }
   /* running */
   #rrName { display: flex; align-items: center; gap: 8px; }
   #rrName svg { width: 20px; height: 20px; flex: none; }
@@ -1335,30 +1330,99 @@
   #rrIco svg { width: 44px; height: 44px; color: var(--muted); }
   #rrIco { display: flex; justify-content: center; margin-bottom: 6px; }
   #rrIco[hidden] { display: none; }
-  @media (pointer: coarse) { html body .reStep .reUp, html body .reStep .reDn { display: none; } }
   #reSrc { font-size: 13px; color: var(--muted); margin: 0 2px 4px; }
   #reSrc a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   #routEdOv .panel { overflow-y: auto; }
-  .reActs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
-  .reDel { display: block; width: 100%; min-height: 48px; margin: 24px 0 8px; border-radius: calc(var(--br, 12px) + 2px); background: color-mix(in srgb, var(--fg) 5%, transparent); color: var(--danger); font: inherit; font-size: 16px; }
-  .reDel:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
-  .reDel[hidden] { display: none; }
+  /* Routine page: large name as title, schedule as one line below, steps as calm rows, Start at the bottom */
   #routEdOv label.fl { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 14px 2px 6px; }
-  #routEdOv .phead { margin-bottom: 4px; }
-  .reStep { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
-  .reStep > :not(.reT) { margin-top: 6px; }   /* icon, minutes and menu stay at the first line when the name wraps */
-  .reStep > input[type=number] { margin-top: 0; }
-  .reStep .reNo { line-height: 32px; }
-  .reStep .reNo { width: 18px; flex: none; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #reTitle { opacity: 0; transition: opacity .2s; }
+  #routEdForm.scrolled #reTitle { opacity: 1; }
+  html body .rNav > .reMenu { grid-column: 3; justify-self: end; margin: 0 -12px 0 0; }
+  .rNav > .reMenu[hidden] { display: none; }
+  .reHead { display: flex; align-items: flex-start; gap: 12px; margin: 4px 0 0; }
+  html body .panel #reName { flex: 1; min-width: 0; padding: 2px 0; resize: none; overflow: hidden; line-height: 1.15; color: var(--fg); outline: none; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-family: var(--tf, inherit); }
+  html body .panel #reName:focus { box-shadow: inset 0 -1px 0 var(--line); }
+  .reSum { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 2px 0 0 56px; padding: 0; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; text-align: left; }
+  .reSum:hover { color: var(--fg); }
+  .reSum svg { width: 16px; height: 16px; flex: none; transition: transform .2s; }
+  .reSum[aria-expanded=true] svg { transform: rotate(180deg); }
+  #reSrc { margin: 0 2px 4px 56px; }
+  #reSchedBox { margin-bottom: 8px; }
+  #reSteps { display: grid; gap: 8px; margin-top: 16px; }
+  .reRow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border-radius: calc(var(--br, 12px) + 4px); background: color-mix(in srgb, var(--fg) 5%, transparent); color: var(--fg); font: inherit; text-align: left; }
+  .reRow:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  .reRow .reNo { width: 16px; flex: none; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .reRow .reSIco { width: 28px; height: 28px; flex: none; display: grid; place-items: center; }
+  .reRow .reSIco svg { width: 22px; height: 22px; }
+  .reRow .reT { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .reRow .reT.ph { color: var(--muted); font-weight: 400; }
+  .reRow .reMin { flex: none; font-size: 15px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .reStep.isOpt .reT { font-style: italic; }
+  .reStep.isOpt .reNo { opacity: .55; }
+  #reHint { font-size: 14px; color: var(--muted); margin: 18px 2px 0; text-align: center; }
+  #reHint[hidden], #reOptHint[hidden] { display: none; }
+  .reBar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 12px; margin: 24px -16px 0; padding: 16px 16px 4px; background: linear-gradient(transparent, var(--pbg, var(--panel, var(--bg))) 28%); }
+  html body .reBar #reStart { flex: 1; min-height: 60px; display: flex; align-items: center; gap: 14px; padding: 8px 22px; border-radius: 999px; }
+  .reBar #reStart[hidden] { display: none; }
+  .reBar #reStart svg { width: 22px; height: 22px; flex: none; }
+  .reBar #reStart span { flex: 1; text-align: center; padding-right: 36px; }
+  .reBar #reStart b { display: block; font-size: 17px; }
+  .reBar #reStart small { display: block; font-size: 13px; font-weight: 500; opacity: .8; }
+  .reBar #reStart small:empty { display: none; }
+  .reAddR { width: 60px; height: 60px; flex: none; margin-left: auto; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--fg); }
+  .reAddR:hover { background: color-mix(in srgb, var(--fg) 16%, transparent); }
+  .reAddR svg { width: 24px; height: 24px; }
+  /* Template page */
+  #tpNavT { opacity: 0; transition: opacity .2s; }
+  #routTplOv.scrolled #tpNavT { opacity: 1; }
+  .tpTitle { flex: 1; min-width: 0; margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-family: var(--tf, inherit); overflow-wrap: anywhere; }
+  .tpDesc { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .tpDesc:empty { display: none; }
+  .tpSrc { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .tpSrc a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .tpSrc[hidden] { display: none; }
+  #tpSteps { display: grid; gap: 8px; margin-top: 18px; }
+  .tpStep { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 8px 8px 16px; border-radius: calc(var(--br, 12px) + 4px); background: color-mix(in srgb, var(--fg) 5%, transparent); }
+  .tpStep .reSIco { width: 28px; height: 28px; flex: none; display: grid; place-items: center; }
+  .tpStep .reSIco svg { width: 22px; height: 22px; }
+  .tpStep .reT { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+  .tpStep.isOpt .reT { font-style: italic; }
+  .tpStep .reMin { flex: none; font-size: 15px; color: var(--muted); white-space: nowrap; }
+  .tpPick { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); }
+  .tpPick:hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
+  .tpPick svg { width: 20px; height: 20px; }
+  .tpPick .c, .tpPick[aria-pressed=true] .p { display: none; }
+  .tpPick[aria-pressed=true] .c { display: inline; }
+  .tpPick[aria-pressed=true] { background: var(--fg); color: var(--bg); }
+  html body .reBar .tpAdd { flex: 1; min-height: 60px; border-radius: 999px; justify-content: center; text-align: center; }
+  .tpAdd b { display: block; font-size: 17px; }
+  .tpAdd small { display: block; font-size: 13px; font-weight: 500; opacity: .8; }
+  /* One step on its own: big icon, name, then settings in a group; Duplicate · Remove; Done */
+  #stepOv .panel { overflow-y: auto; }
+  #stepOv .phead h2 { font-size: 15px; color: var(--muted); font-weight: 600; }
+  .stHead { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 0 0 20px; }
+  .stIco { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg); }
+  .stIco.none { color: var(--muted); }
+  .stIco svg { width: 40px; height: 40px; }
+  html body .panel #stName { min-height: 48px; text-align: center; font-size: 22px; font-weight: 700; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+  html body .panel #stName:focus { border-bottom-color: var(--fg); }
+  .stGrp { margin-top: 8px; }
+  .stGrp > * + *::before { left: 16px; }
+  .stGrp[hidden] { display: none; }
+  .stRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 6px 16px; color: var(--fg); font: inherit; font-size: 16px; font-weight: 600; text-align: left; background: none; }
+  button.stRow:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+  .stRow[hidden] { display: none; }
+  .stMinW { display: flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 400; }
+  #stMin { width: 96px; min-height: 44px; padding: 8px 4px; border: 0; background: none; color: var(--fg); font: inherit; font-size: 16px; text-align: right; outline: none; }
+  #stMin:focus { box-shadow: inset 0 -1px 0 var(--fg); }
+  .stPair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .stPair .pill { min-height: 48px; justify-content: center; }
+  html body .stPair .stDel { color: var(--danger, #e5484d) !important; }
+  :is(#stepOv, #routEdOv, #routTplOv) .panel > * { flex-shrink: 0; }
+  #stepOv .stDone { position: sticky; bottom: 0; width: 100%; min-height: 52px; margin-top: 12px; justify-content: center; box-shadow: 0 -12px 16px var(--pbg, var(--panel, var(--bg))); }
+  #stMin { -moz-appearance: textfield; }
+  #stMin::-webkit-inner-spin-button, #stMin::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   /* step names wrap onto more lines instead of being cut off (textarea that grows with its text) */
-  .panel .reStep textarea.reT { flex: 1; min-width: 0; padding: 10px 12px; line-height: 1.35; resize: none; overflow: hidden; display: block; height: 44px; overflow-wrap: anywhere; }
-  .reStep input[type=number] { width: 62px; flex: none; padding: 10px 6px 10px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; outline: none; }
-  .reStep input[type=number]:focus { border-color: var(--fg); }
-  .reStep .reMin { font-size: 13px; color: var(--muted); flex: none; line-height: 32px; }
-  .reStep .more { width: 32px; height: 32px; }
-  .reStep .more:disabled { visibility: hidden; }
-  #reAdd { margin-top: 4px; }
-  #reHint { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
   html body .rGo { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
   /* Run view: full screen, like the home screen – one step large in the middle */
   #routInfo::after { display: none; }
@@ -1458,22 +1522,17 @@
     #rrStep { font-size: clamp(34px, 11vw, 56px); }
     .rrBtns { flex-direction: column; align-items: center; }
     .rrBtns .pill { min-width: 220px; padding: 15px 30px; font-size: 16px; }
-    .reStep { gap: 4px; }
-    .reStep .reMin, .reStep .reNo { display: none; }
-    .reStep input[type=number] { width: 50px; padding-left: 8px; padding-right: 2px; }
-    .reStep .more { width: 36px; height: 44px; }
-    .reStep > .more { margin-top: 0; }
   }
   /* Apple HIG: at least 44 pt to tap, enlarged invisibly like the rest of the app */
   @media (pointer: coarse) {
-    :is(#rrPlay, #rrPlus, #rrBack, .reStep .more, .reSIco) { position: relative; }
-    :is(#rrPlay, #rrPlus, #rrBack, .reStep .more, .reSIco)::after { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
+    :is(#rrPlay, #rrPlus, #rrBack) { position: relative; }
+    :is(#rrPlay, #rrPlus, #rrBack)::after { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
     .rrTimer { gap: 14px; }
-    .reStep input, .reTimeL input { min-height: 44px; }
+    .reTimeL input { min-height: 44px; }
     .reDays button { min-width: 44px; height: 44px; border-radius: 22px; }
     .reDays { gap: 3px; }
   }
-  html.mini :is(#routOv, #routNewOv, #routEdOv, #routRun, #routBtn) { display: none !important; }
+  html.mini :is(#routOv, #routNewOv, #routTplOv, #routEdOv, #stepOv, #routRun, #routBtn) { display: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
 </style>
 </head>
@@ -1646,25 +1705,55 @@
     </div>
   </div>
 
+  <!-- A template: what it is, its steps (pick single ones with +), take all or the picked ones -->
+  <div class="overlay" id="routTplOv">
+    <div class="panel">
+      <div class="phead rNav"><button type="button" class="xbtn rBack" data-close data-t-aria="routBack" data-t-title="routBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="tpNavT"></h2></div>
+      <div class="reHead"><span class="rIco" id="tpIco"></span><h3 class="tpTitle" id="tpName"></h3></div>
+      <p class="tpDesc" id="tpDesc"></p>
+      <p class="tpSrc" id="tpSrc"></p>
+      <div id="tpSteps" role="list"></div>
+      <div class="reBar"><button type="button" class="pill rGo tpAdd" id="tpAdd"><span><b id="tpAddT"></b><small id="tpAddS"></small></span></button></div>
+    </div>
+  </div>
+
   <!-- Routine editor: name, trigger, steps with minutes -->
   <div class="overlay" id="routEdOv">
     <form class="panel" id="routEdForm">
-      <div class="phead rNav"><button type="button" class="xbtn rBack" data-close data-t-aria="routBack" data-t-title="routBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="reTitle" data-t="routEdit">Routine</h2><button type="submit" class="pill rGo" id="reSave" data-t="routSave">Fertig</button></div>
+      <div class="phead rNav"><button type="button" class="xbtn rBack" data-close data-t-aria="routBack" data-t-title="routBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="reTitle" data-t="routEdit">Routine</h2><button type="button" class="xbtn rBack reMenu" id="reMenu" aria-haspopup="true" data-t-aria="routMenu" data-t-title="routMenu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+      <div class="reHead"><button type="button" class="reIco" id="reIcon" aria-haspopup="true" data-t-title="routIconPick" data-t-aria="routIconPick"></button><textarea id="reName" rows="1" maxlength="80" autocomplete="off" data-t-ph="routNamePh" data-t-aria="routName"></textarea></div>
+      <button type="button" class="reSum" id="reSum" aria-expanded="false" aria-controls="reSchedBox"><span id="reSumT"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <p id="reSrc" hidden></p>
-      <label class="fl" for="reName" data-t="routName">Name</label>
-      <div class="reNameRow"><button type="button" class="reIco" id="reIcon" aria-haspopup="true" data-t-title="routIconPick" data-t-aria="routIconPick"></button><input type="text" id="reName" maxlength="80" autocomplete="off" data-t-ph="routNamePh"></div>
-      <label class="fl" for="reWhen" data-t="routWhen">Wann?</label>
-      <input type="text" id="reWhen" maxlength="80" autocomplete="off" data-t-ph="routWhenPh">
-      <div class="reSched"><div class="reDays" id="reDays" role="group" data-t-aria="routDays"></div><label class="reTimeL"><span data-t="routTime">Uhrzeit</span><span class="reTimeW"><input type="time" id="reTime"><span class="reTimePh" aria-hidden="true" data-t="routTimePh">keine</span></span></label></div>
-      <p class="reNote" id="reSchedHint" data-t="routSchedHint">Tage und Uhrzeit: Die Routine steht an diesen Tagen oben unter „Heute“. Ist Mono offen, erinnert es dich zur Uhrzeit.</p>
-      <label class="fl" data-t="routSteps">Schritte</label>
-      <div id="reSteps"></div>
-      <button type="button" class="pill" id="reAdd" data-t="routAddStep">+ Schritt</button>
+      <div id="reSchedBox" hidden>
+        <label class="fl" for="reWhen" data-t="routWhen">Wann?</label>
+        <input type="text" id="reWhen" maxlength="80" autocomplete="off" data-t-ph="routWhenPh">
+        <div class="reSched"><div class="reDays" id="reDays" role="group" data-t-aria="routDays"></div><label class="reTimeL"><span data-t="routTime">Uhrzeit</span><span class="reTimeW"><input type="time" id="reTime"><span class="reTimePh" aria-hidden="true" data-t="routTimePh">keine</span></span></label></div>
+        <p class="reNote" id="reSchedHint" data-t="routSchedHint">Tage und Uhrzeit: Die Routine steht an diesen Tagen oben unter „Heute“. Ist Mono offen, erinnert es dich zur Uhrzeit.</p>
+      </div>
+      <div id="reSteps" role="list" data-t-aria="routSteps"></div>
       <p id="reHint" data-t="routMinHint">Minuten leer lassen = ohne Timer.</p>
       <p class="reNote" id="reOptHint" hidden data-t="routOptHint">Kursiv = optional: entfällt, wenn du die Kurzversion startest.</p>
-      <div class="reActs"><button type="button" class="pill" id="reStart" data-t="routStart">Starten</button><button type="button" class="pill" id="reLink" data-t="routLink">Start-Link</button></div>
-      <button type="button" class="reDel" id="reDel" data-t="routDel">Routine löschen</button>
+      <div class="reBar"><button type="button" class="pill rGo" id="reStart"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span><b data-t="routStart">Starten</b><small id="reEnds"></small></span></button><button type="button" class="reAddR" id="reAdd" data-t-aria="routAddStep" data-t-title="routAddStep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
     </form>
+  </div>
+
+  <!-- One step of a routine: icon, name, minutes, optional; opened by tapping the step -->
+  <div class="overlay" id="stepOv">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="stTitle"></h2></div>
+      <div class="stHead"><button type="button" class="stIco" id="stIcon" aria-haspopup="true" data-t-title="routStepIcon" data-t-aria="routStepIcon"></button><input type="text" id="stName" maxlength="200" autocomplete="off" data-t-ph="routStepPh" data-t-aria="routStepPh"></div>
+      <div class="rGrp stGrp">
+        <label class="stRow"><span data-t="routDur">Dauer</span><span class="stMinW"><input type="number" id="stMin" min="0" inputmode="numeric" data-t-ph="routNoTimer" data-t-aria="routMinAria"><span data-t="minShort">Min.</span></span></label>
+        <label class="stRow"><span data-t="routOptShort">Optional</span><input type="checkbox" class="switch" id="stOpt"></label>
+      </div>
+      <p class="rGrpNote" data-t="routStepNote">Ohne Minuten läuft kein Timer. Optionale Schritte fallen in der Kurzversion weg.</p>
+      <div class="rGrp stGrp" id="stMoves">
+        <button type="button" class="stRow" id="stUp" data-t="routUp">Nach oben</button>
+        <button type="button" class="stRow" id="stDn" data-t="routDown">Nach unten</button>
+      </div>
+      <div class="stPair"><button type="button" class="pill" id="stDup" data-t="routDup">Duplizieren</button><button type="button" class="pill stDel" id="stDel" data-t="routStepDel">Entfernen</button></div>
+      <button type="button" class="pill rGo stDone" id="stDone" data-t="routSave">Fertig</button>
+    </div>
   </div>
 
   <!-- Routine running: one step large, its own timer, Done → next step -->
@@ -2814,7 +2903,7 @@ Object.assign(I18N.de, {
   routTip: 'Eine Routine ist ein fester Ablauf aus Schritten, zum Beispiel morgens nach dem Aufstehen. Jeder Schritt kann eine eigene Dauer haben. Beim Starten läuft sie Schritt für Schritt groß in der Mitte. Anders als Aufgaben bleibt eine Routine nach dem Abschluss erhalten.',
   routEmpty: 'Noch keine Routinen. Eine Routine ist ein fester Ablauf aus Schritten, jeder mit eigener Dauer. Unter „Neue Routine“ findest du Vorlagen oder fängst leer an.',
   routName: 'Name', routNamePh: 'z. B. Morgens', routWhen: 'Wann?', routWhenPh: 'z. B. nach dem Aufstehen', routSteps: 'Schritte', routAddStep: '+ Schritt',
-  routStepPh: 'Schritt', routMinAria: 'Minuten', routUp: 'Nach oben', routDown: 'Nach unten', routStepDel: 'Schritt entfernen',
+  routStepPh: 'Schritt', routTakeAll: 'Alle übernehmen', routTakeN: n => n === 1 ? '1 Schritt übernehmen' : `${n} Schritte übernehmen`, routPickStep: x => `${q(x)} auswählen`, routNoTimer: 'kein Timer', routMenu: 'Mehr zur Routine', routNoSched: 'Ohne Zeitplan', routEnds: t => `endet um ${t}`, routDur: 'Dauer', routOptShort: 'Optional', routStepNote: 'Ohne Minuten läuft kein Timer. Optionale Schritte fallen in der Kurzversion weg.', routMinAria: 'Minuten', routUp: 'Nach oben', routDown: 'Nach unten', routStepDel: 'Entfernen',
   routMinHint: 'Minuten leer lassen = Schritt ohne Timer.', routDel: 'Routine löschen', routBack: 'Zurück zu Routinen', routBlank: 'Leere Routine', routBlankSub: 'Eigene Schritte, ohne Vorlage', routStart: 'Starten', routSave: 'Fertig',
   routGone: x => `${q(x)} gelöscht`, routUnnamed: 'Routine', routStartAria: x => `${q(x)} starten`, routEditAria: x => `${q(x)} bearbeiten`,
   routStepsN: n => n === 1 ? '1 Schritt' : `${n} Schritte`, routLast: d => `zuletzt ${d}`, routNoSteps: 'noch keine Schritte',
@@ -2876,7 +2965,7 @@ Object.assign(I18N.en, {
   routTip: 'A routine is a fixed sequence of steps, for example in the morning after getting up. Each step can have its own duration. When started, it runs step by step, large in the middle. Unlike tasks, a routine stays after you finish it.',
   routEmpty: 'No routines yet. A routine is a fixed sequence of steps, each with its own duration. Under “New routine” you will find templates, or start empty.',
   routName: 'Name', routNamePh: 'e.g. Morning', routWhen: 'When?', routWhenPh: 'e.g. after getting up', routSteps: 'Steps', routAddStep: '+ Step',
-  routStepPh: 'Step', routMinAria: 'Minutes', routUp: 'Move up', routDown: 'Move down', routStepDel: 'Remove step',
+  routStepPh: 'Step', routTakeAll: 'Use all', routTakeN: n => n === 1 ? 'Use 1 step' : `Use ${n} steps`, routPickStep: x => `Pick ${q(x)}`, routNoTimer: 'no timer', routMenu: 'More for this routine', routNoSched: 'No schedule', routEnds: t => `ends at ${t}`, routDur: 'Duration', routOptShort: 'Optional', routStepNote: 'Without minutes there is no timer. Optional steps are left out of the short version.', routMinAria: 'Minutes', routUp: 'Move up', routDown: 'Move down', routStepDel: 'Remove',
   routMinHint: 'Leave minutes empty = step without a timer.', routDel: 'Delete routine', routBack: 'Back to routines', routBlank: 'Empty routine', routBlankSub: 'Your own steps, no template', routStart: 'Start', routSave: 'Done',
   routGone: x => `${q(x)} deleted`, routUnnamed: 'Routine', routStartAria: x => `Start ${q(x)}`, routEditAria: x => `Edit ${q(x)}`,
   routStepsN: n => n === 1 ? '1 step' : `${n} steps`, routLast: d => `last ${d}`, routNoSteps: 'no steps yet',
@@ -4973,7 +5062,7 @@ document.querySelectorAll('.overlay').forEach(ov => {
   p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.tabIndex = -1;
   const h = p.querySelector('h2'); if (h) { h.id = h.id || ov.id + 'Title'; p.setAttribute('aria-labelledby', h.id); }
 });
-const VIEWS = ['boardOv', 'routOv', 'setOv', 'routNewOv', 'routEdOv'];   // full pages behind the tabs, not dialogs
+const VIEWS = ['boardOv', 'routOv', 'setOv', 'routNewOv', 'routTplOv', 'routEdOv'];   // full pages behind the tabs, not dialogs
 VIEWS.forEach(v => $(v).querySelector('.panel')?.removeAttribute('aria-modal'));
 function open(id) {
   if (id !== 'addOv' && isLocked()) return;
@@ -4996,7 +5085,8 @@ function close(id, quiet) {
   if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); }
   if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); }
   const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
-  if (id === 'routEdOv') reCommit();
+  if (id === 'stepOv') stepClosed();
+  if (id === 'routEdOv') { if ($('stepOv').classList.contains('open')) close('stepOv', true); reCommit(); }
   if (id === 'routRun') routRunClosed();
   if (id === 'noteOv') { clearTimeout(kbT); $('noteOv').classList.remove('kbWait'); if (document.activeElement === $('noteE')) $('noteE').blur(); noteFor = null; renderNotes(); }
   window.tourCheck?.();
@@ -5452,15 +5542,47 @@ function renderRoutNew() {
   [[tr('routTplsT'), tr('routTpls').filter(t => !t.famous), tr('routTplIntro')], [tr('routFamousT'), tr('routTpls').filter(t => t.famous), tr('routFamousNote')]].forEach(([title, tpls, note]) => {
     rGroup(list, title, tpls.map(tp => {
       const min = tp.steps.reduce((x, s) => x + (s[1] || 0), 0);
-      return rPickRow(tp.icon || 'repeat', tp.color, tp.name, [tr('routStepsN', tp.steps.length), durText(min * 60000)].filter(Boolean).join(' · '), tr('routTplAria', tp.name), () => {
-        close('routNewOv', true);
-        editRoutine(null, { name: tp.name, when: tp.when, ...(tp.icon && { icon: tp.icon }), ...(tp.color && { color: tp.color }), steps: tp.steps.map(([t, min, icon, opt]) => ({ t, min, ...(icon && { icon }), ...(opt && { opt: 1 }) })), ...(tp.src && { src: { t: tp.src[0], u: tp.src[1] } }) });
-      });
+      return rPickRow(tp.icon || 'repeat', tp.color, tp.name, [tr('routStepsN', tp.steps.length), durText(min * 60000)].filter(Boolean).join(' · '), tr('routTplAria', tp.name), () => openTpl(tp));
     }), note);
   });
 }
+// Template page: what it is, its steps; + picks single steps, the button takes all or the picked ones as a new routine
+let tpCur = null;
+function openTpl(tp) {
+  tpCur = tp;
+  $('tpName').textContent = $('tpNavT').textContent = tp.name;
+  $('tpIco').innerHTML = iconSvg(tp.icon && TASK_ICONS[tp.icon] ? tp.icon : 'repeat'); rTint($('tpIco'), tp.color);
+  $('tpDesc').textContent = [tp.desc, tp.when ? tr('routWhen') + ' ' + tp.when : ''].filter(Boolean).join(' · ');
+  $('tpSrc').innerHTML = ''; $('tpSrc').hidden = !tp.src;
+  if (tp.src) { const a = document.createElement(tp.src[1] ? 'a' : 'span'); a.textContent = tp.src[0]; if (tp.src[1]) { a.href = tp.src[1]; a.target = '_blank'; a.rel = 'noopener'; } $('tpSrc').append(tr('routSrc') + ': ', a); }
+  const box = $('tpSteps'); box.innerHTML = '';
+  tp.steps.forEach(([t, min, icon, opt], k) => {
+    const row = document.createElement('div'); row.className = 'tpStep' + (opt ? ' isOpt' : ''); row.setAttribute('role', 'listitem');
+    const ic = document.createElement('span'); ic.className = 'reSIco'; ic.innerHTML = icon && TASK_ICONS[icon] ? iconSvg(icon) : '';
+    const n = document.createElement('span'); n.className = 'reT'; n.textContent = t;
+    const m = document.createElement('span'); m.className = 'reMin'; m.textContent = min ? min + ' ' + tr('minShort') : '';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tpPick'; b.dataset.k = k; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', tr('routPickStep', t));
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="p" d="M12 5v14M5 12h14"/><path class="c" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); tpCount(); };
+    row.append(ic, n, m, b); box.appendChild(row);
+  });
+  tpCount();
+  open('routTplOv'); $('routTplOv').querySelector('.panel').scrollTop = 0;
+}
+const tpPicked = () => [...$('tpSteps').querySelectorAll('.tpPick[aria-pressed=true]')].map(b => +b.dataset.k);
+function tpCount() {
+  const ks = tpPicked(), steps = ks.length ? ks.map(k => tpCur.steps[k]) : tpCur.steps, min = steps.reduce((n, s) => n + (s[1] || 0), 0);
+  $('tpAddT').textContent = ks.length ? tr('routTakeN', ks.length) : tr('routTakeAll');
+  $('tpAddS').textContent = [ks.length ? '' : tr('routStepsN', steps.length), durText(min * 60000)].filter(Boolean).join(' · ');
+}
+$('tpAdd').onclick = () => {
+  const tp = tpCur, ks = tpPicked(), steps = (ks.length ? ks.map(k => tp.steps[k]) : tp.steps);
+  close('routTplOv', true); close('routNewOv', true);
+  editRoutine(null, { name: tp.name, when: tp.when, ...(tp.icon && { icon: tp.icon }), ...(tp.color && { color: tp.color }), steps: steps.map(([t, min, icon, opt]) => ({ t, min, ...(icon && { icon }), ...(opt && { opt: 1 }) })), ...(tp.src && { src: { t: tp.src[0], u: tp.src[1] } }) });
+};
+$('routTplOv').querySelector('.panel').addEventListener('scroll', e => $('routTplOv').classList.toggle('scrolled', e.target.scrollTop > 60), { passive: true });
 // The pages above the list (new routine, editor) belong to the Routines tab: other tabs close them
-function closeRoutPages() { ['routNewOv', 'routEdOv'].forEach(v => close(v, true)); }
+function closeRoutPages() { ['stepOv', 'routTplOv', 'routNewOv', 'routEdOv'].forEach(v => close(v, true)); }
 function openRoutines() {
   if (MINI) return;
   ['boardOv', 'setOv'].forEach(v => close(v, true));
@@ -5482,55 +5604,90 @@ function startOrChoose(id, anchor) {
 let rEd = null;   // { id, isNew, src }
 const sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 function setIcoBtn(b, name, empty) { b.dataset.icon = name || ''; b.innerHTML = name ? iconSvg(name) : empty; b.classList.toggle('none', !name); }
+// Steps: each one a calm row (number, icon, name, minutes). Tapping it opens the step on its own (stepOv).
+// The step's data lives on the row (row._s); readStep() returns it.
 function reStepRow(s = { t: '', min: 0 }) {
-  const row = document.createElement('div'); row.className = 'reStep';
-  const no = document.createElement('span'); no.className = 'reNo';
-  const ic = document.createElement('button'); ic.type = 'button'; ic.className = 'reSIco'; ic.title = tr('routStepIcon'); ic.setAttribute('aria-label', tr('routStepIcon')); ic.setAttribute('aria-haspopup', 'true');
-  setIcoBtn(ic, s.icon, '');
-  ic.onclick = () => iconMenu(ic, ic.dataset.icon, n => { setIcoBtn(ic, n, ''); ic.focus(); });
-  const t = document.createElement('textarea'); t.className = 'reT'; t.rows = 1; t.maxLength = 200; t.autocomplete = 'off'; t.placeholder = tr('routStepPh'); t.value = s.t; t.setAttribute('aria-label', tr('routStepPh'));
-  t.addEventListener('input', () => { if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); reGrow(t); });   // pasted line breaks → spaces
-  const m = document.createElement('input'); m.type = 'number'; m.min = 0; m.max = R_MAX_MIN; m.inputMode = 'numeric'; m.value = s.min || ''; m.placeholder = tr('minShort'); m.setAttribute('aria-label', tr('routMinAria'));
-  const u = document.createElement('span'); u.className = 'reMin'; u.textContent = tr('minShort');
-  const btn = (cls, label, svg, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'more ' + cls; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = svg; b.onclick = fn; return b; };
-  const moveUp = () => { row.previousElementSibling?.before(row); reNumber(); }, moveDn = () => { row.nextElementSibling?.after(row); reNumber(); };
-  const up = btn('reUp', tr('routUp'), sv('M6 15l6-6 6 6'), () => { moveUp(); up.focus(); });
-  const dn = btn('reDn', tr('routDown'), sv('M6 9l6 6 6-6'), () => { moveDn(); dn.focus(); });
-  const setOpt = on => { row.classList.toggle('isOpt', !!on); row.dataset.opt = on ? '1' : ''; reNumber(); };
-  setOpt(s.opt);
-  const more = btn('reMore', tr('routStepMenu'), '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>', () => {
-    const rows = [...$('reSteps').children], i = rows.indexOf(row);
-    rMenu(more, [
-      [tr('routStepIcon'), () => iconMenu(ic, ic.dataset.icon, n => { setIcoBtn(ic, n, ''); ic.focus(); })],
-      [tr('routOptional'), () => { setOpt(!row.dataset.opt); more.focus(); }, !!row.dataset.opt],
-      [tr('routDup'), () => { const c = reStepRow(readStep(row)); row.after(c); reNumber(); c.querySelector('.reT').focus(); }],
-      ...(i > 0 ? [[tr('routUp'), () => { moveUp(); more.focus(); }]] : []),
-      ...(i < rows.length - 1 ? [[tr('routDown'), () => { moveDn(); more.focus(); }]] : []),
-      null,
-      [tr('routStepDel'), () => { const f = row.nextElementSibling || row.previousElementSibling; row.remove(); reNumber(); (f?.querySelector('.reT') || $('reAdd')).focus(); }, null, true]
-    ]);
-  });
-  more.setAttribute('aria-haspopup', 'true');
-  // Enter in a step: new step below (like a list)
-  t.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const r2 = reStepRow(); row.after(r2); reNumber(); r2.querySelector('.reT').focus(); } };
-  m.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); t.onkeydown(e); } };
-  row.append(no, ic, t, m, u, up, dn, more);
+  const row = document.createElement('div'); row.className = 'reStep'; row.setAttribute('role', 'listitem');
+  row._s = { t: String(s.t || ''), min: s.min || 0, ...(s.icon && { icon: s.icon }), ...(s.opt && { opt: 1 }) };
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'reRow';
+  b.innerHTML = '<span class="reNo"></span><span class="reSIco"></span><span class="reT"></span><span class="reMin"></span>';
+  b.onclick = () => openStep(row);
+  row.appendChild(b); reDrawStep(row);
   return row;
 }
-// A step name wraps instead of being cut off: the field grows with its text
-function reGrow(t) { t.style.height = 'auto'; t.style.height = Math.max(44, t.scrollHeight + 2) + 'px'; }
-const reGrowAll = () => $('reSteps').querySelectorAll('.reT').forEach(reGrow);
-addEventListener('resize', () => { if ($('routEdOv').classList.contains('open')) reGrowAll(); });
-function readStep(row) {
-  const t = row.querySelector('.reT').value.replace(/\s+/g, ' ').trim(), m = row.querySelector('input[type=number]').value, icon = rIcon(row.querySelector('.reSIco').dataset.icon);
-  return { t, min: Math.max(0, Math.min(R_MAX_MIN, Math.round(+m || 0))), ...(icon && { icon }), ...(row.dataset.opt && { opt: 1 }) };
+function reDrawStep(row) {
+  const s = row._s, b = row.querySelector('.reRow');
+  const ic = b.querySelector('.reSIco'); ic.innerHTML = s.icon && TASK_ICONS[s.icon] ? iconSvg(s.icon) : ''; ic.classList.toggle('none', !ic.innerHTML);
+  b.querySelector('.reT').textContent = s.t || tr('routStepPh');
+  b.querySelector('.reT').classList.toggle('ph', !s.t);
+  b.querySelector('.reMin').textContent = s.min ? s.min + ' ' + tr('minShort') : '';
+  row.classList.toggle('isOpt', !!s.opt);
 }
+const readStep = row => { const s = row._s; const t = s.t.replace(/\s+/g, ' ').trim(), icon = rIcon(s.icon); return { t, min: Math.max(0, Math.min(R_MAX_MIN, Math.round(+s.min || 0))), ...(icon && { icon }), ...(s.opt && { opt: 1 }) }; };
 function reNumber() {
   const rows = [...$('reSteps').children];
-  rows.forEach((r, i) => { r.querySelector('.reNo').textContent = i + 1; r.querySelector('.reT').setAttribute('aria-label', tr('routStepN', i + 1)); r.querySelector('input[type=number]').setAttribute('aria-label', tr('routMinN', i + 1)); r.querySelector('.reUp').disabled = i === 0; r.querySelector('.reDn').disabled = i === rows.length - 1; });
-  if ($('routEdOv').classList.contains('open')) reGrowAll();
-  $('reStart').hidden = !rows.some(r => r.querySelector('.reT').value.trim());
-  $('reOptHint').hidden = !rows.some(r => r.dataset.opt);
+  rows.forEach((r, i) => { r.querySelector('.reNo').textContent = i + 1; r.querySelector('.reRow').setAttribute('aria-label', tr('routStepN', i + 1) + ': ' + (r._s.t || tr('routStepPh')) + (r._s.min ? ', ' + r._s.min + ' ' + tr('minShort') : '')); });
+  const steps = rows.map(readStep).filter(s => s.t);
+  $('reStart').hidden = !steps.length;
+  $('reOptHint').hidden = !steps.some(s => s.opt);
+  $('reHint').hidden = steps.length > 0;
+  reSummary();
+}
+// Line under the title: days and time, or the “When?” text, and the total time. Tap opens the schedule.
+function reSummary() {
+  const steps = [...$('reSteps').children].map(readStep).filter(s => s.t), min = steps.reduce((n, s) => n + s.min, 0);
+  const days = readDays(), time = $('reTime').value, when = $('reWhen').value.trim();
+  const sched = [days.length ? rDaysText(days) : '', time].filter(Boolean).join(' ') || when || tr('routNoSched');
+  $('reSumT').textContent = sched + (min ? ' · ' + durText(min * 60000) : '');
+  // “Ends at 5:27”: now plus the full routine
+  $('reEnds').textContent = min ? tr('routEnds', new Date(Date.now() + min * 60000).toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-US', { hour: 'numeric', minute: '2-digit' })) : '';
+}
+// The name is the large title: it wraps instead of being cut off, Enter only leaves the field
+const reNameGrow = () => { const t = $('reName'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+$('reName').addEventListener('input', () => { const t = $('reName'); if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); reNameGrow(); });
+$('reName').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('reName').blur(); } });
+addEventListener('resize', () => { if ($('routEdOv').classList.contains('open')) reNameGrow(); });
+$('reSum').onclick = () => { const on = $('reSchedBox').hidden; $('reSchedBox').hidden = !on; $('reSum').setAttribute('aria-expanded', on); if (on && !touch) $('reWhen').focus(); };
+['reWhen', 'reTime'].forEach(id => $(id).addEventListener('input', reSummary));
+$('reDays').addEventListener('click', () => setTimeout(reSummary));
+// The large title shows small in the bar once it has scrolled away (like iOS)
+$('routEdForm').addEventListener('scroll', () => { const f = $('routEdForm'); f.classList.toggle('scrolled', f.scrollTop > 70); $('reTitle').textContent = $('reName').value.trim() || (rEd?.isNew ? tr('routNewT') : tr('routEdit')); }, { passive: true });
+
+// The step on its own: icon, name, minutes, optional, move, duplicate, remove. Changes go straight to the row.
+let stRow = null;
+function openStep(row, isNew) {
+  stRow = row; stRow._new = !!isNew; const s = row._s, rows = [...$('reSteps').children], i = rows.indexOf(row);
+  $('stTitle').textContent = tr('routStepN', i + 1);
+  setIcoBtn($('stIcon'), s.icon, R_ICON_EMPTY);
+  $('stName').value = s.t; $('stMin').value = s.min || ''; $('stOpt').checked = !!s.opt;
+  $('stUp').hidden = i === 0; $('stDn').hidden = i === rows.length - 1; $('stDup').hidden = isNew;
+  $('stMoves').hidden = $('stUp').hidden && $('stDn').hidden;
+  open('stepOv');
+  if (!touch || isNew) $('stName').focus();
+}
+function stSync() {
+  if (!stRow) return;
+  const s = stRow._s; s.t = $('stName').value; s.min = Math.max(0, Math.min(R_MAX_MIN, Math.round(+$('stMin').value || 0)));
+  const icon = $('stIcon').dataset.icon; if (icon) s.icon = icon; else delete s.icon;
+  if ($('stOpt').checked) s.opt = 1; else delete s.opt;
+  reDrawStep(stRow); reNumber();
+}
+['stName', 'stMin'].forEach(id => $(id).addEventListener('input', stSync));
+$('stOpt').addEventListener('change', stSync);
+$('stName').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); close('stepOv'); } });
+$('stMin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); close('stepOv'); } });
+$('stIcon').onclick = () => iconMenu($('stIcon'), $('stIcon').dataset.icon, n => { setIcoBtn($('stIcon'), n, R_ICON_EMPTY); stSync(); $('stIcon').focus(); });
+$('stDone').onclick = () => close('stepOv');
+const stMove = up => { const row = stRow; if (up) row.previousElementSibling?.before(row); else row.nextElementSibling?.after(row); reNumber(); close('stepOv', true); openStep(row); };
+$('stUp').onclick = () => stMove(true);
+$('stDn').onclick = () => stMove(false);
+$('stDup').onclick = () => { const c = reStepRow(readStep(stRow)); stRow.after(c); reNumber(); close('stepOv', true); openStep(c); };
+$('stDel').onclick = () => { const row = stRow; stRow = null; const f = row.nextElementSibling || row.previousElementSibling; row.remove(); reNumber(); close('stepOv', true); (f?.querySelector('.reRow') || $('reAdd')).focus(); };
+// Closing the step: a new step without a name is dropped; focus goes back to its row
+function stepClosed() {
+  const row = stRow; stRow = null; if (!row) return;
+  if (!row._s.t.trim() && row._new) { row.remove(); reNumber(); $('reAdd').focus(); return; }
+  row.querySelector('.reRow')?.focus({ preventScroll: true });
 }
 function renderDays(days) {
   const box = $('reDays'); box.innerHTML = '';
@@ -5567,21 +5724,21 @@ function editRoutine(id, tpl) {
   reTimeEmpty();
   $('reSteps').innerHTML = '';
   const st = rSteps(src);
-  (st.length ? st : [{ t: '', min: 0 }]).forEach(s => $('reSteps').appendChild(reStepRow(s)));
+  st.forEach(s => $('reSteps').appendChild(reStepRow(s)));
   reNumber();
-  $('reDel').hidden = $('reLink').hidden = !r;
+  $('reMenu').hidden = !r;
+  $('reSchedBox').hidden = true; $('reSum').setAttribute('aria-expanded', false); $('routEdForm').classList.remove('scrolled'); $('reTitle').textContent = r ? tr('routEdit') : tr('routNewT');
   // Source of a template (kept with the routine): only https links
   const from = src0(src);
   $('reSrc').hidden = !from; $('reSrc').innerHTML = '';
   if (from) { const a = document.createElement(from.u ? 'a' : 'span'); a.textContent = from.t; if (from.u) { a.href = from.u; a.target = '_blank'; a.rel = 'noopener'; } $('reSrc').append(tr('routSrc') + ': ', a); }
   rEd.src = from;
-  open('routEdOv'); reGrowAll();
-  if (!touch) (r || tpl ? $('reSteps').querySelector('.reT') : $('reName')).focus();
+  open('routEdOv'); $('routEdForm').scrollTop = 0; reSummary(); reNameGrow();
+  if (!touch && !r && !tpl) $('reName').focus();
 }
 $('reIcon').onclick = () => iconMenu($('reIcon'), $('reIcon').dataset.icon, n => { setIcoBtn($('reIcon'), n, R_ICON_EMPTY); $('reIcon').focus(); }, false,
   { cur: rEd?.color || '', onPick: c => { if (rEd) rEd.color = c; rTint($('reIcon'), c); } });
-$('reSteps').addEventListener('input', () => { $('reStart').hidden = ![...$('reSteps').children].some(r => r.querySelector('.reT').value.trim()); });
-$('reAdd').onclick = () => { const r = reStepRow(); $('reSteps').appendChild(r); reNumber(); r.querySelector('.reT').focus(); };
+$('reAdd').onclick = () => { const r = reStepRow(); $('reSteps').appendChild(r); reNumber(); openStep(r, true); };
 // The comparable part of a routine (what the editor can change)
 const rShape = r => JSON.stringify({ name: String(r.name || '').trim(), icon: rIcon(r.icon), color: rColor(r.color), when: String(r.when || ''), days: rDays(r), time: rTime(r), steps: rSteps(r) });
 // Write the editor into state. Returns the routine (or null if nothing was entered for a new one)
@@ -5610,7 +5767,7 @@ function reCommit(viaDone) {
 }
 $('routEdForm').onsubmit = e => { e.preventDefault(); reCommit(true); close('routEdOv'); };
 $('reStart').onclick = () => { const r = reCommit(true); close('routEdOv'); if (r && rSteps(r).length) startOrChoose(r.id, $('routOv').classList.contains('open') ? [...$('routList').querySelectorAll('.rrow')].find(x => x.querySelector('.rName')?.textContent === rName(r))?.querySelector('.rPlay') || $('routNew') : $('routNew')); };
-$('reDel').onclick = () => {
+const reDelete = () => {
   const r = rFind(rEd?.id); rEd = null; close('routEdOv');
   if (!r) return;
   const snap = JSON.stringify({ routines: state.routines, routinesDel: state.routinesDel });
@@ -5625,11 +5782,12 @@ $('reDel').onclick = () => {
 };
 // Start link: opening it starts the routine right away (calendar entry, note, iOS Shortcuts)
 const routLink = id => APP_URL + '#routine=' + id;
-$('reLink').onclick = async () => {
+const reCopyLink = async () => {
   const id = rEd?.id; if (!id) return;
   try { await navigator.clipboard.writeText(routLink(id)); toastWith(tr('routLinkDone'), tr('gotIt'), hideToast, 6000); }
   catch { prompt(tr('routLink'), routLink(id)); }
 };
+$('reMenu').onclick = () => rMenu($('reMenu'), [[tr('routLink'), reCopyLink], null, [tr('routDel'), reDelete, null, true]]);
 function routFromHash() {
   const m = location.hash.match(/^#routine=([a-z0-9]+)$/);
   if (!m) return;
@@ -5671,7 +5829,7 @@ function startRoutine(id, short) {
   state.rrun = { id, idx, ...(short && { short: 1 }), i: 0, t0: Date.now(), endsAt: 0, left: 0, marks: [], st: [], rang: false };
   rrBeginStep(0); save();
   ['routOv', 'boardOv', 'setOv'].forEach(v => close(v, true));
-  close('routOv', true); close('routEdOv', true); close('routNewOv', true);
+  close('routOv', true); close('routEdOv', true); close('routTplOv', true); close('routNewOv', true);
   $('rrBody').hidden = false; $('rrEnd').hidden = true;
   open('routRun'); renderRun(); renderVoice(); syncWake(true); rrSayStep();   // focus stays on the view: Enter = done, Space = pause
 }
@@ -5852,7 +6010,7 @@ function showView(v) {
   if (v === curView()) {   // tapping the active tab again: scroll to top or back to the overview (like in iOS)
     if (v === 'board') document.querySelector('#boardOv .board').scrollTo({ top: 0, behavior: 'smooth' });
     if (v === 'opt') setGo('main');
-    if (v === 'rout') { const pg = ['routEdOv', 'routNewOv'].filter(x => $(x).classList.contains('open')); if (pg.length) pg.forEach(x => close(x)); else $('routList').scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (v === 'rout') { const pg = ['routEdOv', 'routTplOv', 'routNewOv'].filter(x => $(x).classList.contains('open')); if (pg.length) pg.forEach(x => close(x)); else $('routList').scrollTo({ top: 0, behavior: 'smooth' }); }
     return;
   }
   if (v !== 'rout') { closeRoutPages(); if ($('routOv').classList.contains('open')) close('routOv', true); }
