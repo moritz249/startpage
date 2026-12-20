@@ -88,6 +88,9 @@ enum class Screen { FOCUS, BOARD, DONE, SETTINGS, SYNC, HELP, MOVE }
 /** A notice from outside the UI with “Undo”. */
 class Undoable(val message: String, val undo: () -> Unit)
 
+/** A question before a link changes data (sync code, tasks): a link can come from anyone. */
+class LinkAsk(val title: String, val body: String, val go: String, val onGo: () -> Unit)
+
 /** What only the activity can do. */
 interface AppHost {
     /** Short notices from outside the UI (site block running, shared task added …). */
@@ -98,6 +101,8 @@ interface AppHost {
 
     /** Notices with “Undo” (tasks taken over from a link). */
     val undoables: SharedFlow<Undoable> get() = MutableSharedFlow()
+    /** Links that change data, asked about before they act. */
+    val linkAsks: SharedFlow<LinkAsk> get() = MutableSharedFlow()
     /** The system share sheet with [text]. */
     fun share(text: String) {}
     /** Opens a link in the browser. */
@@ -159,6 +164,9 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
     }
     LaunchedEffect(host) { host.messages.collect { notify.show(it, null) } }
     LaunchedEffect(host) { host.undoables.collect { notify.show(it.message, it.undo) } }
+    var linkAsk by remember { mutableStateOf<LinkAsk?>(null) }
+    LaunchedEffect(host) { host.linkAsks.collect { linkAsk = it } }
+    linkAsk?.let { a -> LinkAskDialog(a, onDismiss = { linkAsk = null }, onGo = { linkAsk = null; a.onGo() }) }
     LaunchedEffect(model) {   // removed from the device list on another device
         model.controller.events.collect { if (it == MonoEvent.SignedOut) notify.show(ctx.getString(R.string.dev_out), null) }
     }
@@ -387,6 +395,17 @@ fun LockView(model: MonoModel, now: Long, until: Long, onAdd: () -> Unit) {
         Spacer(Modifier.height(48.dp))
         TextButton(onClick = onAdd) { Text("+ " + stringResource(R.string.new_task), color = Color(0xFFBDBDBD)) }
     }
+}
+
+@Composable
+fun LinkAskDialog(ask: LinkAsk, onDismiss: () -> Unit, onGo: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(ask.title) },
+        text = { Text(ask.body) },
+        confirmButton = { Button(onClick = onGo) { Text(ask.go) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

@@ -190,6 +190,13 @@
     <string name="move_how">Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich. Eine einmalige Kopie ohne Konto: Die Aufgaben stehen nur im Link.</string>
     <string name="take_done">%1$d Aufgaben übernommen</string>
     <string name="take_bad">Der Link ist unvollständig – bitte nochmal senden.</string>
+    <string name="take_ask_title">Aufgaben aus dem Link übernehmen?</string>
+    <string name="take_ask_body">Der Link enthält %1$d Aufgaben. Sie ersetzen deine offenen Aufgaben (Rückgängig ist danach möglich). Nur übernehmen, wenn du den Link selbst erstellt hast oder dem Absender vertraust.</string>
+    <string name="take_ask_go">Übernehmen</string>
+    <string name="sync_ask_title">Mit diesem Sync-Code verbinden?</string>
+    <string name="sync_ask_body">Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.</string>
+    <string name="sync_ask_switch">Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.</string>
+    <string name="sync_ask_go">Verbinden</string>
     <string name="share_app">App teilen</string>
     <string name="share_text">Eine Aufgabe nach der anderen:</string>
     <string name="reset_all">Alles zurücksetzen</string>

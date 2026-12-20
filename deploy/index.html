@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<!-- Second line of defence: even if a bug ever let foreign code into the page, it could only talk to the sync server (and the test servers from docs/development.md), never send tasks elsewhere. frame-ancestors can't be set by a meta tag. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' https://mono-sync.info249.workers.dev https://*.workers.dev http://localhost:* http://127.0.0.1:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fafaf9">
 <meta name="description" content="Mono – eine Aufgabe nach der anderen.">
@@ -85,9 +87,9 @@
   body::after { content: ''; position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
   body.zen::after { opacity: .25; transition: opacity 2.4s ease; }
   /* Android app: focus locks the phone – black and dimmed, only task, bar and minutes; new tasks work, nothing else */
-  #lockAskB { margin: 4px 0 18px; line-height: 1.45; }
+  #lockAskB, #linkAskB { margin: 4px 0 18px; line-height: 1.45; }
   .lockBtns { display: flex; gap: 10px; justify-content: flex-end; }
-  #lockAsk #lockGo { background: var(--fg) !important; color: var(--bg) !important; border: 1px solid var(--fg) !important; font-weight: 600; }   /* readable in every theme */
+  #lockAsk #lockGo, #linkAsk #linkGo { background: var(--fg) !important; color: var(--bg) !important; border: 1px solid var(--fg) !important; font-weight: 600; }   /* readable in every theme */
   #lockV { display: none; }
   body.locked #lockV { display: flex; position: fixed; inset: 0; z-index: 9; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
                        padding: 24px; background: #000; color: #8c8c8c; text-align: center; user-select: none; }
@@ -1685,6 +1687,14 @@
     </div>
   </div>
 
+  <!-- Links that change data (#sync=, #take=) only act after this question: a link can come from anyone -->
+  <div class="overlay" id="linkAsk" role="dialog" aria-modal="true" aria-labelledby="linkAskT">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="linkAskT"></h2></div>
+      <p id="linkAskB"></p>
+      <div class="lockBtns"><button type="button" class="pill" data-close data-t="lockNo">Abbrechen</button><button type="button" class="pill" id="linkGo"></button></div>
+    </div>
+  </div>
   <div class="overlay" id="helpOv">
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="help">Hilfe</h2></div>
@@ -2660,7 +2670,7 @@ const I18N = {
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
-    takeDone: n => `${n} Aufgaben übernommen`, takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `Der Link enthält ${n} Aufgaben. Sie ersetzen deine offenen Aufgaben (Rückgängig ist danach möglich). Nur übernehmen, wenn du den Link selbst erstellt hast oder dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskSwitch: 'Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Papier', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -2752,7 +2762,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
-    takeDone: n => `${n} tasks taken over`, takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `The link contains ${n} tasks. They replace your open tasks (you can undo it afterwards). Only take them over if you made the link yourself or trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.', syncAskSwitch: 'This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -5947,9 +5957,27 @@ async function packTasks() {
   const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
   return 'z' + b64u(z);
 }
+// A data-changing link only acts after this question (a link can come from anyone)
+function askLink(title, body, go, fn) {
+  $('linkAskT').textContent = title; $('linkAskB').textContent = body; $('linkGo').textContent = go;
+  $('linkGo').onclick = () => { close('linkAsk', true); fn(); };
+  open('linkAsk');
+}
+const TAKE_MAX = 1 << 20;   // unpacked size limit: a crafted link must not blow up to gigabytes
+async function inflateCapped(bytes) {
+  const r = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await r.read(); if (done) break;
+    n += value.length; if (n > TAKE_MAX) { r.cancel().catch(() => {}); throw new Error('too large'); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n); let o = 0; parts.forEach(p => { out.set(p, o); o += p.length; }); return out;
+}
 async function unpackTasks(code) {
   let bytes = unb64u(code.slice(1));
-  if (code[0] === 'z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  if (code[0] === 'z') bytes = await inflateCapped(bytes);
+  if (bytes.length > TAKE_MAX) throw new Error('too large');
   const d = JSON.parse(new TextDecoder().decode(bytes));
   const list = a => Array.isArray(a) ? a.filter(t => typeof t === 'string').map(t => t.slice(0, 200)) : [];
   return { now: list(d.now), backlog: list(d.backlog), later: list(d.later), doneText: typeof d.doneText === 'string' ? d.doneText : null, colors: d.colors && typeof d.colors === 'object' ? d.colors : {}, icons: d.icons && typeof d.icons === 'object' ? d.icons : {}, notes: safeNotes(d.notes) };
@@ -5983,8 +6011,10 @@ async function takeFromHash() {
   try {
     const d = await unpackTasks(m[1]);
     const n = d.now.length + d.backlog.length + d.later.length;
-    undoable(tr('takeDone', n));   // remembers the old state → undo
-    Object.assign(state, d); state.welcomed = true; save(); render(); updateStep();
+    askLink(tr('takeAskT'), tr('takeAskB', n), tr('takeAskGo'), () => {
+      undoable(tr('takeDone', n));   // remembers the old state → undo
+      Object.assign(state, d); state.welcomed = true; save(); render(); updateStep();
+    });
   } catch { $('toastMsg').textContent = tr('takeBad'); $('undoBtn').hidden = true; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 5000); }
 }
 takeFromHash();
@@ -6345,7 +6375,7 @@ if (SYNC_URL) {
     if (!m) return;
     history.replaceState(null, '', location.pathname + location.search);
     const code = normCode(m[1]);
-    if (code.length === 26 && code !== sync?.code) startSync(code);
+    if (code.length === 26 && code !== sync?.code) askLink(tr('syncAskT'), tr(sync ? 'syncAskSwitch' : 'syncAskB'), tr('syncAskGo'), () => startSync(code));
     // iPhone: QR codes always open Safari, never the home screen app → offer the code for pasting there
     if (code.length === 26 && document.documentElement.classList.contains('ios') && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches)
       setTimeout(() => toastWith(tr('syncSafari'), tr('copyCode'), async () => {
@@ -6381,7 +6411,8 @@ if (SYNC_URL) {
     sync = null; saveSync(); renderSync();
   };
   renderSync();
-  if (location.hash.startsWith('#sync=')) fromHash(); else syncNow();
+  if (location.hash.startsWith('#sync=')) fromHash();   // asks first; an existing connection syncs meanwhile
+  syncNow();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
   addEventListener('online', () => syncNow());
   setInterval(() => { if (document.visibilityState === 'visible') syncNow(); else renderSync(); }, 20000);

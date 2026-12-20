@@ -6,6 +6,7 @@ name: Android preview
 
 on:
   push:
+    branches: [main]   # only reviewed code becomes a release that the app offers as an update
     paths: ['androidApp/preview.properties']
   workflow_dispatch:
 

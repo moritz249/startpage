@@ -190,6 +190,13 @@
     <string name="move_how">The tasks replace the list on the other device, with undo. A one-time copy without an account: the tasks live only in the link.</string>
     <string name="take_done">%1$d tasks taken over</string>
     <string name="take_bad">The link is incomplete – please send it again.</string>
+    <string name="take_ask_title">Take over the tasks from this link?</string>
+    <string name="take_ask_body">The link contains %1$d tasks. They replace your open tasks (you can undo it afterwards). Only take them over if you made the link yourself or trust the sender.</string>
+    <string name="take_ask_go">Take over</string>
+    <string name="sync_ask_title">Connect with this sync code?</string>
+    <string name="sync_ask_body">Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.</string>
+    <string name="sync_ask_switch">This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.</string>
+    <string name="sync_ask_go">Connect</string>
     <string name="share_app">Share the app</string>
     <string name="share_text">One task at a time:</string>
     <string name="reset_all">Reset everything</string>

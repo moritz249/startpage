@@ -28,6 +28,13 @@ export default {
     if (!m) return json({ error: 'not found' }, 404);
     const id = m[1];
 
+    // Writes per IP are limited (binding WRITES in wrangler.toml): the free KV plan allows 1,000 writes a day,
+    // a script without a limit could use them up and stop sync for everyone. Reads stay free.
+    if ((req.method === 'PUT' || req.method === 'DELETE') && env.WRITES) {
+      const { success } = await env.WRITES.limit({ key: req.headers.get('CF-Connecting-IP') || 'unknown' });
+      if (!success) return json({ error: 'too many requests' }, 429);
+    }
+
     if (req.method === 'GET') {
       const cur = await env.MONO.get(id, 'json');
       return json(cur || { rev: 0, data: null });

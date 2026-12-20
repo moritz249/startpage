@@ -6,3 +6,14 @@ compatibility_date = "2026-12-01"
 [[kv_namespaces]]
 binding = "MONO"
 id = "98189174b09a44be9e17f5fcf6e26063"
+
+# Rate limit for PUT/DELETE per IP (worker.js). A device writes at most every 1.5 seconds while typing, normal use is a few
+# writes an hour; a 429 only delays the sync. Slows down abuse, but one IP could still use up the daily KV quota over hours.
+# Period may only be 10 or 60 seconds.
+[[ratelimits]]
+name = "WRITES"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
