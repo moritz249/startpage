@@ -8,7 +8,7 @@ Was sie aktuell kann:
 - Wunsch Moritz: Jeff Bezos und Abläufe streichen, die für die meisten nicht passen; Vorlagen auf das stützen, was laut Studien wirkt (Recherche mit Consensus)
 - Gestrichen: Bezos, Tim Cook und Murakami (Start gegen 4 Uhr), Franklin morgens (5 Uhr), Schwarzenegger (vor 6 Uhr, Stall), Darwin (5-Std.-Blöcke), Huberman (Salzwasser, „Kaffee erst nach 90 Min.“ ohne Beleg). Berühmte Abläufe bleiben nur drei: Franklin Abend, Tim Ferriss, Bill Gates Abend
 - Geschärft: Morgens mit Tageslicht-Gang und Wenn-dann-Plan (Burns 2021, Gollwitzer 2006); Abend runterfahren mit To-do-Liste für morgen (Scullin 2018) und optional „Drei gute Dinge“ (Choi 2025), Quelle jetzt Chaput 2020 (Schlafregelmäßigkeit)
-- Neu: Kurze Pause (Albulescu 2022), Bewegungsrunde (Pearce 2022), Durchatmen (Fincham 2023). Quellen-Links zeigen auf die Paper-Seiten bei Consensus. Feierabend, Wochenrückblick, Vor dem Fokus unverändert (bewährte Methoden, nicht untersucht)
+- Neu: Kurze Pause (Albulescu 2022), Bewegungsrunde (Pearce 2022), Durchatmen (Fincham 2023). Quellen-Links: DOI (Albulescu, Fincham) oder PubMed (Burns, Pearce, Chaput). Feierabend, Wochenrückblick, Vor dem Fokus unverändert (bewährte Methoden, nicht untersucht)
 - Geprüft: Playwright, alle Vorlagen DE/EN laden, alle Symbole vorhanden, keine JS-Fehler. Nicht geprüft: checks.js, echte Geräte
 
 **Stand 19.12.2026 (Knöpfe unter der Aufgabe gruppiert, Ziehen in der Liste, Version 92)**:
