@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 20.12.2026 (Routinen aufgeräumt nach Style Guide, Version 93)**:
+**Stand 20.12.2026 (Routinen aufgeräumt nach Style Guide, Version 95)**:
 - Wunsch Moritz (Screenshot): Routinen-Ansicht zu unübersichtlich. Nur die eigenen Routinen zeigen, ein Knopf „Neue Routine“, Klick auf eine Routine öffnet sie so groß wie der Routinen-Screen, Verlauf erstmal weg. Bedienung an iOS/macOS orientieren (Apple HIG), Style Guide anlegen, auch aus dem „Handbuch Grafikdesign“ abgeleitet
 - Neu: [docs/style-guide.md](docs/style-guide.md) (Navigation, Listen, Knöpfe, Schrift, Abstände, Farbe, Checkliste), geprüft gegen die HIG-Seiten Toolbars, Lists and tables, Sheets
 - Liste: nur eigene Routinen als gruppierte Liste wie in den iOS-Einstellungen (Abschnitte „Heute“ / „Weitere“, Trennlinien ab dem Text, ▶ rechts). „+ Neue Routine“ oben rechts neben dem Titel statt unten
