@@ -141,7 +141,7 @@ Address: `https://mono-sync.info249.workers.dev`
 - A routine is a recurring sequence of steps. Unlike a task it has an `id` (random, the web app uses base-36 time + 4 characters)
   and stays after it is completed.
 - `name` at most 80 characters, `when` optional trigger (“after getting up”, at most 80), `steps[].t` at most 200 characters,
-  `steps[].min` minutes 0–180 (`0` = step without a timer). `at` = last change; `last` = last completed (optional, no streaks).
+  `steps[].min` minutes 0–720 (`0` = step without a timer). `at` = last change; `last` = last completed (optional, no streaks).
 - `src` (optional): `{ "t": title, "u": https link }` when the routine was made from a template with a source.
 - Since 19.12.2026 (web app version 84), all optional: `icon` (Lucide name, same set as task icons), `color` (`red`, `orange`,
   `yellow`, `green`, `blue`, `purple`), `days` (weekdays as in JavaScript `getDay()`, `0` = Sunday), `time` (`"HH:MM"`),

@@ -89,6 +89,9 @@
     <string name="lock_ask_title">Lock the phone?</string>
     <string name="lock_ask_body">For %1$d minutes only this task is available: no other apps, no notifications, no internet.</string>
     <string name="lock_go">Lock</string>
+    <string name="lock_ask2_title">Last confirmation</string>
+    <string name="lock_ask2_body">Once it is locked, you cannot end it early. Are you sure about %1$d minutes?</string>
+    <string name="lock_go2">Yes, lock for %1$d min</string>
     <string name="locked_left">%1$d min</string>
     <string name="block_ok">Distracting sites blocked until %1$s</string>
     <string name="block_failed">Sites could not be blocked (VPN not allowed)</string>

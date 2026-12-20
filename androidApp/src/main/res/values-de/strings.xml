@@ -89,6 +89,9 @@
     <string name="lock_ask_title">Handy sperren?</string>
     <string name="lock_ask_body">%1$d Minuten lang gibt es nur diese Aufgabe: keine anderen Apps, keine Mitteilungen, kein Internet.</string>
     <string name="lock_go">Sperren</string>
+    <string name="lock_ask2_title">Letzte Bestätigung</string>
+    <string name="lock_ask2_body">Ist die Sperre an, kannst du sie nicht vorzeitig beenden. Sicher für %1$d Minuten?</string>
+    <string name="lock_go2">Ja, %1$d Min. sperren</string>
     <string name="locked_left">%1$d min</string>
     <string name="block_ok">Ablenkende Seiten gesperrt bis %1$s</string>
     <string name="block_failed">Seiten konnten nicht gesperrt werden (VPN nicht erlaubt)</string>

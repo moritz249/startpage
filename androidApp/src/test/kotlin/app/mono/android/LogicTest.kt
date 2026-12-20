@@ -84,7 +84,7 @@ class LogicTest {
     fun theLockCanNeitherBeShortenedNorExtended() {
         val now = System.currentTimeMillis()
         assertFalse(FocusLock.lock(ctx, now + 500, now))                    // too short
-        assertFalse(FocusLock.lock(ctx, now + 3 * 60 * 60_000L, now))       // longer than any focus
+        assertFalse(FocusLock.lock(ctx, now + 5 * 60 * 60_000L, now))       // longer than any focus (max 240 min)
         assertTrue(FocusLock.lock(ctx, now + 25 * 60_000L, now))
         assertFalse(FocusLock.lock(ctx, now + 5 * 60_000L, now))           // already running
         assertTrue(FocusLock.locked(ctx))

@@ -13,7 +13,7 @@ data class Settled(val state: MonoState, val ended: TimerMode?)
  * Times are `Long` milliseconds since 1970, like `System.currentTimeMillis()`.
  */
 object FocusTimer {
-    const val FOCUS_MAX_MIN = 120
+    const val FOCUS_MAX_MIN = 240
     const val BREAK_MAX_MIN = 60
     private const val MINUTE = 60_000L
 
@@ -81,7 +81,7 @@ object FocusTimer {
     }
 
     /**
-     * Changes the focus or break length (clamped to 1..120 or 1..60 minutes). If that phase is under way, the time already
+     * Changes the focus or break length (clamped to 1..240 or 1..60 minutes). If that phase is under way, the time already
      * elapsed counts against the new length; if it is already exceeded, the phase ends now.
      */
     fun setDuration(s: MonoState, kind: TimerMode, minutes: Int, now: Long): MonoState {
