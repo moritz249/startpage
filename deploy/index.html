@@ -1203,22 +1203,22 @@
     #noteE { max-height: calc(var(--vvH, 100dvh) - 150px); }
     #histOv, #helpOv { z-index: 12; }
   }
-  /* ===== iPhone / narrow: thumb layout – task in the upper half, Up next and Done at the bottom above the tabs,
-     New task as + at the top right (while there is a task), Timer and Note as chips below the task ===== */
+  /* ===== iPhone / narrow: thumb layout – Up next at the top, Done at the bottom above the tabs,
+     New task as + at the bottom right above Done (while there is a task), the task centred between them,
+     Timer and Note as chips below the task ===== */
   #addTop { display: none; }
   @media (max-width: 600px) {
     html body #stage, html.ios body #stage { justify-content: safe center; padding-top: calc(150px + env(safe-area-inset-top)); padding-bottom: calc(var(--tabH) + 96px); }   /* centred between Up next at the top and Done at the bottom */
+    html body:has(#upNext[hidden]) #stage, html.ios body:has(#upNext[hidden]) #stage { padding-top: calc(76px + env(safe-area-inset-top)); }   /* no Up next: only the button row above */
+    html body:has(#done:not([hidden])) #stage, html.ios body:has(#done:not([hidden])) #stage { padding-bottom: calc(var(--tabH) + 150px); }   /* + sits above Done */
     #actionsHome { position: fixed; z-index: 5; left: 20px; right: 20px; bottom: calc(var(--tabH) + 14px); margin: 0; }
     html body #current #actions { align-items: stretch; width: 100%; }
     html body #current #actions :is(#done, #next, #add) { width: 100%; min-width: 0; justify-content: center; padding: 17px 20px; font-size: 17px; border-radius: 16px; }
     html body #current #actions:has(#done:not([hidden])) #add { display: none; }
-    body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
+    body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; bottom: calc(var(--tabH) + 82px); right: calc(20px + env(safe-area-inset-right));
       width: 44px; height: 44px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); transition: opacity .4s; }
     #addTop svg { width: 22px; height: 22px; }
     #addTop:hover, #addTop:focus-visible { background: color-mix(in srgb, var(--fg) 16%, transparent); }
-    .ios #addTop { top: calc(22px + env(safe-area-inset-top)) !important; }
-    body:has(#done:not([hidden])) #sizeBtn { right: calc(66px + env(safe-area-inset-right)); }
-    body:has(#done:not([hidden])) #zenBtn { right: calc(114px + env(safe-area-inset-right)); }
     body.focusing #addTop { opacity: .28; }
     html body.zen #addTop { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
     /* Up next: a tappable card at the top, below the row of buttons */
@@ -1240,6 +1240,7 @@
     #notes > :is(#tOn, #noteAdd):not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px;
       color: color-mix(in srgb, var(--muted) 55%, var(--fg)); background: color-mix(in srgb, var(--fg) 8%, transparent); }
     #toast, .ios #toast { bottom: calc(var(--tabH) + 90px); }
+    body:has(#done:not([hidden])) #toast { bottom: calc(var(--tabH) + 140px); }   /* above the + */
   }
   @keyframes viewIn { from { opacity: 0; } }
   @keyframes pushIn { from { opacity: 0; transform: translateX(28px); } }
@@ -1873,6 +1874,7 @@
         <section class="sec"><div class="secT" data-t="arrangeSec">Anordnung</div><div class="card">
           <label class="line" id="gridRow"><span><span data-t="gridLbl">Links ausrichten (Raster)</span> <button type="button" class="info" data-t-aria="gridInfoAria" data-t-tip="gridTip">i</button></span><input type="checkbox" class="switch" id="gridOn"></label>
           <label class="line"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
+          <label class="line"><span data-t="upNextLbl">Nächste Aufgabe auf Start zeigen</span><input type="checkbox" class="switch" id="upNextOn"></label>
           <label class="line"><span><span data-t="sideLbl">Alle Aufgaben auf Start zeigen</span> <button type="button" class="info" data-t-aria="sideInfoAria" data-t-tip="sideTip">i</button></span><input type="checkbox" class="switch" id="sideOn"></label>
           <div class="line" id="sidePosRow"><span data-t="sidePosLbl">Liste steht</span><div class="seg" id="sidePos" role="radiogroup" data-t-aria="sidePosLbl"><button type="button" role="radio" data-pos="right" data-t="sideRight">Rechts</button><button type="button" role="radio" data-pos="bottom" data-t="sideBottom">Unten</button></div></div>
         </div></section>
@@ -2773,7 +2775,7 @@ const I18N = {
     ownSyncLbl: 'Eigene Themes per Sync teilen', ownSyncAria: 'Info zum Teilen eigener Themes', ownSyncTip: 'Ist Sync eingeschaltet, erscheinen deine eigenen Themes auch auf deinen anderen Geräten (dort ebenfalls einschalten). Ohne Sync bleiben sie auf diesem Gerät.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
-    btnSize: 'Knöpfe', wpMoveLbl: 'Wellen bewegen (Hintergrund und Routinen)', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe.', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Wellen bewegen (Hintergrund und Routinen)', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe.', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', m ? 'Ist gerade nichts dran, wird sie sofort dein Fokus.' : 'Oder einfach lostippen. Ist nichts dran, wird sie dein Fokus.') +
@@ -2865,7 +2867,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     ownSyncLbl: 'Share your themes via Sync', ownSyncAria: 'About sharing your themes', ownSyncTip: 'With Sync turned on, your own themes also appear on your other devices (turn this on there too). Without Sync they stay on this device.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
-    btnSize: 'Buttons', wpMoveLbl: 'Move the waves (background and routines)', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall.', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the waves (background and routines)', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall.', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', m ? 'If nothing is on, it becomes your focus right away.' : 'Or just start typing. If nothing is on, it becomes your focus.') +
@@ -3894,7 +3896,7 @@ function updateStep() {
   fitTask();
   // Up next: what comes after the focus task (second in Now, otherwise top of Next)
   const after = state.doneText ? state.now[0] : (state.now[1] ?? state.backlog[0]);
-  $('upNext').hidden = !after; $('upNextT').textContent = after || '';
+  $('upNext').hidden = !after || state.upNext === false; $('upNextT').textContent = after || '';
   let el = null;
   if (state.doneText) el = $('next').hidden ? null : $('next');                       // just completed → Next task
   else if (!state.now.length) el = $('next').hidden ? $('add') : $('next');           // nothing in focus → Continue with … / New task
@@ -4064,6 +4066,7 @@ function applyLayout() {
   document.body.classList.toggle('shapes', !!state.shapes);
   $('gridOn').checked = !!state.grid || themeId() === 'raster';
   $('shapesOn').checked = !!state.shapes;
+  $('upNextOn').checked = state.upNext !== false;
   $('sideOn').checked = state.side !== false;
   $('sidePosRow').hidden = state.side === false;
   $('sidePos').querySelectorAll('button').forEach(b => { const on = b.dataset.pos === (state.sidePos === 'bottom' ? 'bottom' : 'right'); b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
@@ -4072,6 +4075,7 @@ function applyLayout() {
 $('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout(); fitTask(); };
 $('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i in the label: don't flip the switch
 $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
+$('upNextOn').onchange = e => { state.upNext = e.target.checked; save(); updateStep(); };   // Up next ("Danach") on Start, on by default
 function setSide(on) { state.side = on; save(); applyLayout(); renderSide(); fitTask(); }
 $('sideOn').onchange = e => setSide(e.target.checked);
 $('listBtn').onclick = () => setSide(state.side === false);   // top right on wide screens: the same switch as in Options
