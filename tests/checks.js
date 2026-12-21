@@ -239,12 +239,14 @@
     for (const key of Object.keys(THEMES)) {
       useTheme(key); applyTheme(); await tick();
       openBoard(); await tick();
+      const bBg = getComputedStyle(document.querySelector('#boardOv > .panel')).backgroundColor;
       const bAdd = getComputedStyle($('boardAdd')), bLeft = document.querySelector('#boardOv .group').getBoundingClientRect().left, bHead = getComputedStyle(document.querySelector('#boardOv .col .statLabel'));
       close('boardOv'); openRoutines(); await tick();
+      const rBg = getComputedStyle(document.querySelector('#routOv > .panel')).backgroundColor;
       const rAdd = getComputedStyle($('routNew')), g = document.querySelector('#routList .group'), rHead = getComputedStyle(document.querySelector('#routList .statLabel'));
-      const same = g && Math.abs(g.getBoundingClientRect().left - bLeft) < 1 && rAdd.backgroundColor === bAdd.backgroundColor && rAdd.boxShadow === bAdd.boxShadow
+      const same = rBg === bBg && g && Math.abs(g.getBoundingClientRect().left - bLeft) < 1 && rAdd.backgroundColor === bAdd.backgroundColor && rAdd.boxShadow === bAdd.boxShadow
         && rHead.fontSize === bHead.fontSize && rHead.fontWeight === bHead.fontWeight && rHead.color === bHead.color;
-      check(`TC29 Routinen wie Board – ${key}`, same, `Rand ${g && Math.round(g.getBoundingClientRect().left)}/${Math.round(bLeft)}, + ${rAdd.backgroundColor === bAdd.backgroundColor}, Kopf ${rHead.fontSize}/${bHead.fontSize}`);
+      check(`TC29 Routinen wie Board – ${key}`, same, `Grund ${rBg === bBg ? 'gleich' : rBg + ' / ' + bBg}, Rand ${g && Math.round(g.getBoundingClientRect().left)}/${Math.round(bLeft)}, + ${rAdd.backgroundColor === bAdd.backgroundColor}, Kopf ${rHead.fontSize}/${bHead.fontSize}`);
       const shown = [document.body, document.documentElement].map(e => rgb(getComputedStyle(e).backgroundColor)).find(c => c[3] === 255);
       const base = (shown || rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).slice(0, 3);
       for (const sel of ['#routList .statLabel span', '#routList .statNum', '#routList .rName', '#routList .rMeta', '#routList .rPlay']) {
