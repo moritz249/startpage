@@ -1457,7 +1457,9 @@
      (low at step 1, full at the end). Three layers, each a seamless wave crest over a solid block. */
   .rrWave { --rwc: var(--step); position: absolute; left: 0; right: 0; bottom: 0; height: calc(12vh + var(--rp, 0) * 62vh); pointer-events: none; transition: height 1.1s cubic-bezier(.3,.7,.3,1); }
   .rwL { position: absolute; left: 0; right: 0; bottom: 0; }
-  .rwL svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 28px; display: block; animation: rwDrift 14s linear infinite; }
+  .rwL svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 28px; display: block; animation: rwDrift 14s linear infinite paused; }
+  /* The water drifts only while a step's timer runs, so Pause stops all motion (WCAG 2.2.2); off with “Move the waves” or reduced motion */
+  #routRun.rrMoving .rwL svg { animation-play-state: running; }
   .rwL.l1 { top: 0; background: color-mix(in srgb, var(--rwc) 8%, var(--bg)); fill: color-mix(in srgb, var(--rwc) 8%, var(--bg)); }
   .rwL.l2 { top: 22px; background: color-mix(in srgb, var(--rwc) 13%, var(--bg)); fill: color-mix(in srgb, var(--rwc) 13%, var(--bg)); }
   .rwL.l3 { top: 44px; background: color-mix(in srgb, var(--rwc) 18%, var(--bg)); fill: color-mix(in srgb, var(--rwc) 18%, var(--bg)); }
@@ -1538,7 +1540,7 @@
   .rrNext { font-size: 14px; color: var(--fg); min-height: 1.4em; }   /* full colour: it can sit on the water */
   .rrNext b { color: var(--fg); font-weight: 600; }
   #rrEndT { font-family: var(--tf, inherit); font-weight: var(--tw, 600); font-size: clamp(40px, 7vw, 88px); letter-spacing: -.02em; margin: 0; }
-  #rrEndSub { color: var(--muted); margin: 0; font-size: 16px; }
+  #rrEndSub { color: var(--fg); margin: 0; font-size: 16px; }   /* full colour: at the end it sits on the full water */
   /* Board header and home: entry to the routines (on phones a tab instead) */
   #routFromBoard { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 44px; }
   #routFromBoard svg, #routBtn svg { width: 17px; height: 17px; }
@@ -1858,7 +1860,7 @@
         <div class="lookFor" id="lookFor"></div>
         <section class="sec"><div class="secT" data-t="modeLbl">Hell oder dunkel</div><div class="card"><div class="field"><div class="seg" id="modes"></div></div><div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div></div></section>
         <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
-        <section class="sec"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow" hidden><span data-t="wpMoveLbl">Wellen langsam bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
+        <section class="sec"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow"><span data-t="wpMoveLbl">Wellen langsam bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
         <section class="sec"><div class="secT" data-t="font">Schriftart</div><div class="card"><div class="field"><div class="seg" id="fonts"></div></div></div></section>
         <section class="sec"><div class="secT"><span data-t="ownSec">Eigenes Theme</span><button type="button" class="info" data-t-aria="ownInfoAria" data-t-tip="ownTip">i</button></div><div class="card">
           <div class="line"><span data-t="ownLbl">Diese Anpassung behalten</span><button type="button" class="pill" id="ownSave">Speichern</button></div>
@@ -2769,7 +2771,7 @@ const I18N = {
     ownSyncLbl: 'Eigene Themes per Sync teilen', ownSyncAria: 'Info zum Teilen eigener Themes', ownSyncTip: 'Ist Sync eingeschaltet, erscheinen deine eigenen Themes auch auf deinen anderen Geräten (dort ebenfalls einschalten). Ohne Sync bleiben sie auf diesem Gerät.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
-    btnSize: 'Knöpfe', wpMoveLbl: 'Wellen langsam bewegen', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe.', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Wellen bewegen (Hintergrund und Routinen)', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe.', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', m ? 'Ist gerade nichts dran, wird sie sofort dein Fokus.' : 'Oder einfach lostippen. Ist nichts dran, wird sie dein Fokus.') +
@@ -2861,7 +2863,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     ownSyncLbl: 'Share your themes via Sync', ownSyncAria: 'About sharing your themes', ownSyncTip: 'With Sync turned on, your own themes also appear on your other devices (turn this on there too). Without Sync they stay on this device.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
-    btnSize: 'Buttons', wpMoveLbl: 'Move the waves slowly', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall.', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the waves (background and routines)', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall.', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', m ? 'If nothing is on, it becomes your focus right away.' : 'Or just start typing. If nothing is on, it becomes your focus.') +
@@ -3272,7 +3274,6 @@ function renderWallpapers() {
   // Moving waves: one switch for all themes, on unless switched off
   document.body.classList.toggle('wpMove', state.wpMove !== false);
   $('wpMoveOn').checked = state.wpMove !== false;
-  $('wpMoveRow').hidden = wp !== 'wellen';
   box.innerHTML = '';
   [null, ...WALLPAPERS].forEach(key => {
     const b = document.createElement('button'); b.type = 'button';
@@ -4075,7 +4076,7 @@ $('listBtn').onclick = () => setSide(state.side === false);   // top right on wi
 function setSidePos(pos) { state.sidePos = pos; save(); applyLayout(); renderSide(); fitTask(); }
 $('sidePos').querySelectorAll('button').forEach(b => b.onclick = () => setSidePos(b.dataset.pos));
 $('sideOn').closest('.line').querySelector('.info').onclick = e => e.preventDefault();
-$('wpMoveOn').onchange = e => { state.wpMove = e.target.checked; save(); renderWallpapers(); };
+$('wpMoveOn').onchange = e => { state.wpMove = e.target.checked; save(); renderWallpapers(); window.renderRunTimer?.(); };
 /* ---------- Calm view: only task and progress ----------
    By hand: the button at the top right (or the F key) turns it on, a tap next to the task turns it off – even without a running timer.
    Automatically: when focus is running and there is no input for ZEN_MS; then any movement brings everything back. */
@@ -5973,18 +5974,19 @@ function renderRrMini() {
 }
 $('rrMini').onclick = () => showView('start');
 function renderRunTimer() {
-  const run = RR(); if (!run || $('rrBody').hidden) return renderRrMini();
+  const run = RR(); if (!run || $('rrBody').hidden) { $('routRun').classList.remove('rrMoving'); return renderRrMini(); }
   const ms = rrStepMs(), box = $('rrTimer'), n = rrSteps(run).length || 1;
   box.hidden = !ms;
   $('rrWave').style.setProperty('--rp', ((run.i + (ms ? Math.min(1, Math.max(0, 1 - rrLeft() / ms)) : 0)) / n).toFixed(3));
   const bar = $('rrDots').children[run.i]?.firstChild;
-  if (!ms) { if (bar) bar.style.transform = 'scaleX(0)'; return renderRrMini(); }
+  if (!ms) { $('routRun').classList.remove('rrMoving'); if (bar) bar.style.transform = 'scaleX(0)'; return renderRrMini(); }
   const left = rrLeft(), over = left <= 0;
   // an hour or more: 2:05:00 instead of 125:00
   const rf = ms => { const t = Math.ceil(ms / 1000); return t >= 3600 ? Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0') : fmt(ms).replace(/^0(\d:)/, '$1'); };
   $('rrTime').textContent = over ? '+' + rf(-left) : rf(left);
   $('rrTime').classList.toggle('over', over);
   box.classList.toggle('paused', !run.endsAt);
+  $('routRun').classList.toggle('rrMoving', !!run.endsAt && state.wpMove !== false);
   const p = !run.endsAt ? tr('routPlay') : tr('routPause');
   $('rrPlay').innerHTML = run.endsAt ? ICON_PAUSE : ICON_PLAY; $('rrPlay').title = p; $('rrPlay').setAttribute('aria-label', p);
   if (bar) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, 1 - left / ms)).toFixed(3)})`;
