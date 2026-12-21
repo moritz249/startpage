@@ -142,3 +142,5 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
 - **Whole app (20.12.2026):** checked against the HIG and the BFIT-Bund guide *Barrierefreie mobile Apps* (WCAG 2.1 AA
   / EN 301 549). A running routine stays on Start with a mini bar on the other tabs; one round + for adding on every
   tab; muted and red text raised to 4.5 : 1 in Standard light, Alucard, Catppuccin Latte, Nord light and anksbanks.
+- **Start on the iPhone (21.12.2026):** the round + sits at the bottom right, right above Done, within thumb reach;
+  the task is centred between the button row (or Up next) at the top and the + at the bottom.
