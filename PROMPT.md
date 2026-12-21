@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 21.12.2026 (Routinen-Tab wie das Board, Version 102)**:
+- Wunsch Moritz: „allgemein konsistenz routinen tab soll von ui an board angepasst werden“
+- Gleicher Rand (14 px), gleicher runder + (Schrittfarbe mit Schatten wie `#boardAdd`), Abschnitte wie im Board: Symbol · Name · Anzahl über einer Karte (Heute = Sonne, Weitere/Alle = Wiederholen), gleiche Kartenfläche, Zeilenhöhe und Trennlinien
+- Zeilen: Symbol ohne Kachel (in Routinenfarbe), Name 16 px normal, ▶ als schlichter Knopf wie ⋯. Meta-Zeile etwas kräftiger, weil gedämpfter Text in Nord dunkel nur 4,0 : 1 hatte
+- Neu: nach links wischen löscht eine Routine (roter Knopf wie im Board, mit Rückgängig). Für VoiceOver/Tastatur bleibt Löschen im ⋯ der Routine
+- Unterseiten (Neue Routine, Vorlagen, Editor) unverändert
+- checks.js: TC29 (Rand, +, Abschnittskopf wie Board, Kontrast der Liste in allen Themes). iPhone 13: 529/529, Desktop 497/503 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 20.12.2026 (Wellen im Routinen-Ablauf barrierefrei, Version 100)**:
 - Frage Moritz: Ist die Wellen-Animation barrierefrei? Geprüft: „Bewegung reduzieren“ stoppte sie schon, Schritt und Zeit sind für VoiceOver erreichbar (Schritt als Live-Region, Wellen `aria-hidden`)
 - Neu: Die Wellen treiben nur, solange der Timer eines Schritts läuft. Pause hält alle Bewegung an (WCAG 2.2.2 „Pausieren, Beenden, Ausblenden“), Schritte ohne Timer und das Ende stehen still. Der Schalter „Wellen bewegen (Hintergrund und Routinen)“ unter Aussehen ist jetzt immer sichtbar und gilt auch für den Ablauf

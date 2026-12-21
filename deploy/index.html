@@ -837,7 +837,7 @@
   html body:is([data-style=anks], [data-theme=latte]) #actions #done:not(.isStep) { color: var(--fg) !important; }   /* yellow text would be too pale */
   html body #actions #done:not(.isStep):hover, html body #clearAll:hover { background: color-mix(in srgb, var(--step) 28%, transparent) !important; }
   /* New task in the board: accent colour */
-  html body #boardAdd { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; }
+  html body :is(#boardAdd, #routNew) { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; }
   /* the next step */
   html body .isStep { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
   html body #actions .isStep { box-shadow: 0 0 0 4px color-mix(in srgb, var(--step) 22%, transparent); }
@@ -1009,7 +1009,7 @@
   .col[data-col=later] .statLabel { opacity: .8; }
   .group { border-radius: 16px; padding-left: 14px; }
   html body .col[data-col=now] .group:not(.isEmpty) { background: color-mix(in srgb, var(--step) 13%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--step) 50%, transparent); }
-  .col[data-col=backlog] .group:not(.isEmpty) { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+  .col:is([data-col=backlog], .rCol) .group:not(.isEmpty) { background: color-mix(in srgb, var(--fg) 6%, transparent); }
   html body .col[data-col=later] .group:not(.isEmpty) { background: none; box-shadow: inset 0 0 0 1px var(--line); }
   html body .group.isEmpty { background: none; box-shadow: none; border: 1.5px dashed var(--line); }
   .col[data-col=now] .rowi .t { font-weight: 500; }
@@ -1055,7 +1055,7 @@
   :is(#boardOv, #setOv, #routOv).open { animation: viewIn .16s ease; }
   html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) > .panel { height: 100% !important; max-height: none !important; max-width: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; }
   html body #boardOv > .panel { padding: calc(14px + env(safe-area-inset-top)) 14px 12px !important; }
-  html body #routOv > .panel { padding: calc(14px + env(safe-area-inset-top)) 16px 12px !important; }
+  html body #routOv > .panel { padding: calc(14px + env(safe-area-inset-top)) 14px 12px !important; }   /* same edge as the Board */
   html body #setOv > .panel { padding: 0 16px 16px !important; }
   html body #setOv .phead { top: 0; margin: 0 -16px; padding: calc(12px + env(safe-area-inset-top)) 16px 10px; }
   .ios :is(#boardOv, #routOv) > .panel { padding-top: calc(20px + env(safe-area-inset-top)) !important; }
@@ -1307,6 +1307,27 @@
           background: color-mix(in srgb, var(--rc, var(--fg)) 16%, transparent); }
   .rIco svg { width: 22px; height: 22px; }
   .rrow.doneToday .rName::after { content: ' ✓'; color: var(--muted); font-weight: 400; }
+  /* Routines tab: the list looks and behaves like the Board – sections with icon · name · count, the same groups and rows,
+     a plain trailing button like ⋯, swipe left to delete (with Undo). The pages one level deeper keep the grouped list. */
+  #routList { display: flex; flex-direction: column; gap: 30px; }   /* as .board */
+  #routList > .rIntro, #routList > .rEmpty { margin-bottom: 0; }
+  #routList .rCol { --ci: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M11.5%201.5l2.5%202.5-2.5%202.5%27%2F%3E%3Cpath%20d%3D%27M2%207.5v-.5a3%203%200%200%201%203-3h9%27%2F%3E%3Cpath%20d%3D%27M4.5%2014.5L2%2012l2.5-2.5%27%2F%3E%3Cpath%20d%3D%27M14%208.5v.5a3%203%200%200%201-3%203H2%27%2F%3E%3C%2Fsvg%3E"); }
+  #routList .rCol[data-rcol=today] { --ci: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%278%27%20r%3D%273%27%2F%3E%3Cpath%20d%3D%27M8%201v1.5M8%2013.5V15M1%208h1.5M13.5%208H15M3%203l1%201M12%2012l1%201M3%2013l1-1M12%204l1-1%27%2F%3E%3C%2Fsvg%3E"); }
+  #routList .group > .rrow { min-height: 52px; gap: 10px; padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line); }
+  #routList .group > .rrow:last-child { border-bottom: 0; }
+  #routList .rrow .rIco { width: 26px; height: 26px; border-radius: 0; background: none; color: var(--rc, var(--muted)); }
+  #routList .rrow .rIco svg { width: 20px; height: 20px; }
+  #routList .rrow .rInfo { padding: 6px; margin: 0 -6px; }
+  #routList .rrow .rName { font-weight: 400; }
+  #routList .rrow .rMeta { margin-top: 2px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); }   /* muted alone is under 4.5 : 1 on the group fill in Nord dark */
+  #routList .rrow .rPlay { color: var(--fg); background: none; }
+  #routList .rrow .rPlay:hover { background: var(--tint2); }
+  .group:has(.rrow.swiped) { overflow-x: hidden; }
+  .rrow.swiped { transition: transform .22s cubic-bezier(.2,.8,.2,1); }
+  .rrow.swiping { transition: none; }
+  .rrow .swDel { position: absolute; top: 0; bottom: 0; left: 100%; min-width: 88px; padding: 0 16px; display: grid; place-items: center;
+                 background: var(--danger, #e5484d); color: #fff; font-size: 15px; font-weight: 600; border-radius: 0; }
+  @media (prefers-reduced-motion: reduce) { .rrow.swiped { transition: none; } }
   /* editor */
   .reIco { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--rc, var(--fg)); background: color-mix(in srgb, var(--rc, var(--fg)) 16%, transparent); }
   .reIco.none { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
@@ -1721,7 +1742,7 @@
   <!-- Routines: library – recurring sequences of steps, each optionally with its own duration -->
   <div class="overlay" id="routOv">
     <div class="panel">
-      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="routines">Routinen</h2><button type="button" class="info" id="routInfo" aria-controls="rIntro" data-t-aria="routIntroAria" data-t-title="routIntroAria">i</button><button type="button" class="addBtn rGo" id="routNew" data-t-aria="routNewT" data-t-title="routNewT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="routines">Routinen</h2><button type="button" class="info" id="routInfo" aria-controls="rIntro" data-t-aria="routIntroAria" data-t-title="routIntroAria">i</button><button type="button" class="round addBtn" id="routNew" data-t-aria="routNewT" data-t-title="routNewT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
       <div class="rList" id="routList"></div>
     </div>
   </div>
@@ -2953,7 +2974,7 @@ Object.assign(I18N.de, {
   routIconPick: 'Symbol und Farbe', routDays: 'Wochentage', routTime: 'Uhrzeit', routSchedHint: 'Mit Tagen und Uhrzeit steht die Routine oben unter „Heute“. Solange Mono offen ist, erinnert es dich zur Uhrzeit.',
   routOptHint: 'Kursive Schritte sind optional: Beim Start wählst du die ganze oder die kurze Version.', routLink: 'Start-Link', routLinkDone: 'Start-Link kopiert. Öffnen startet die Routine sofort, z. B. aus dem Kalender oder einem Kurzbefehl.',
   routVoice: 'Schritte vorlesen', routVoiceUp: 'Zeit um.', routSayMin: n => n === 1 ? '1 Minute' : `${n} Minuten`, routDayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
-  routDaily: 'täglich', routWeekdays: 'Mo–Fr', routWeekend: 'Sa + So', routToday: 'Heute', routOther: 'Weitere', routDoneToday: 'heute erledigt',
+  routDaily: 'täglich', routWeekdays: 'Mo–Fr', routWeekend: 'Sa + So', routToday: 'Heute', routOther: 'Weitere', routAll: 'Alle', routDoneToday: 'heute erledigt',
   routFull: (n, d) => `Ganz: ${n}` + (d ? ` · ${d}` : ''), routShort: (n, d) => `Kurz: ${n}` + (d ? ` · ${d}` : ''), routShortTag: 'kurz',
   routOptional: 'Optional (fällt in der Kurzversion weg)', routDup: 'Duplizieren', routStepIcon: 'Symbol', routStepMenu: 'Mehr zum Schritt',
   routRemind: x => `Zeit für ${q(x)}`, routRemindBody: 'Deine Routine steht jetzt an.',
@@ -3008,7 +3029,7 @@ Object.assign(I18N.en, {
   routIconPick: 'Icon and color', routDays: 'Weekdays', routTime: 'Time', routSchedHint: 'With days and a time, the routine shows at the top under “Today”. While Mono is open, it reminds you at that time.',
   routOptHint: 'Italic steps are optional: when you start, you pick the full or the short version.', routLink: 'Start link', routLinkDone: 'Start link copied. Opening it starts the routine right away, e.g. from your calendar or a shortcut.',
   routVoice: 'Read steps aloud', routVoiceUp: 'Time is up.', routSayMin: n => n === 1 ? '1 minute' : `${n} minutes`, routDayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-  routDaily: 'daily', routWeekdays: 'Mon–Fri', routWeekend: 'Sat + Sun', routToday: 'Today', routOther: 'Other', routDoneToday: 'done today',
+  routDaily: 'daily', routWeekdays: 'Mon–Fri', routWeekend: 'Sat + Sun', routToday: 'Today', routOther: 'Other', routAll: 'All', routDoneToday: 'done today',
   routFull: (n, d) => `Full: ${n}` + (d ? ` · ${d}` : ''), routShort: (n, d) => `Short: ${n}` + (d ? ` · ${d}` : ''), routShortTag: 'short',
   routOptional: 'Optional (left out in the short version)', routDup: 'Duplicate', routStepIcon: 'Icon', routStepMenu: 'More for this step',
   routRemind: x => `Time for ${q(x)}`, routRemindBody: 'Your routine is up now.',
@@ -4927,7 +4948,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && pd?.active) { e.pre
 // prevent page scrolling on touch while dragging
 addEventListener('touchmove', e => { if (pd && pd.active) e.preventDefault(); }, { passive: false });
 
-/* ---------- Swipe left on a board row (touch): red Delete button, like iOS ----------
+/* ---------- Swipe left on a board row or a routine in the Routines tab (touch): red Delete button, like iOS ----------
    Horizontal swipe → the row follows the finger and the button shows behind it. Let go past half the button → it stays open,
    past ~60 % of the row → delete right away. Tap anywhere else closes it. Vertical movement scrolls as before, hold → drag as before. */
 const SW_W = 88;
@@ -4941,10 +4962,11 @@ function swClose(anim = true) {
   swSet(r, 0, anim);
   setTimeout(() => { if (swOpen !== r && !r.style.transform) { r.classList.remove('swiped'); r.querySelector('.swDel')?.remove(); } }, anim && !calm.matches ? 240 : 0);
 }
+const SW_ROWS = '#boardOv .rowi, #routList .rrow';
 function swDelete(row) {
-  const col = row.dataset.col, text = row.querySelector('.t')?.textContent;
+  const col = row.dataset.col, text = row.querySelector('.t')?.textContent, rid = row.matches('.rrow') && row.dataset.id;
   swOpen = null;
-  const go = () => { const at = state[col]?.indexOf(text); if (at >= 0) deleteAt(col, at); };
+  const go = rid ? () => rDelete(rid) : () => { const at = state[col]?.indexOf(text); if (at >= 0) deleteAt(col, at); };
   if (calm.matches) return go();
   swSet(row, -row.offsetWidth - SW_W, true); row.style.opacity = '0'; row.style.transition = 'transform .2s ease, opacity .2s ease';
   setTimeout(go, 180);
@@ -4952,17 +4974,17 @@ function swDelete(row) {
 function swButton(row) {
   let b = row.querySelector('.swDel'); if (b) return b;
   b = document.createElement('button'); b.type = 'button'; b.className = 'swDel'; b.textContent = tr('mDelete');
-  b.setAttribute('aria-label', tr('mDelete') + ': ' + (row.querySelector('.t')?.textContent || ''));
+  b.setAttribute('aria-label', tr('mDelete') + ': ' + (row.querySelector('.t, .rName')?.textContent || ''));
   b.onclick = e => { e.stopPropagation(); swDelete(row); };
   row.appendChild(b); row.classList.add('swiped'); return b;
 }
-$('boardOv').addEventListener('touchstart', e => {
-  const row = e.target.closest('.rowi');
+const swStart = e => {
+  const row = e.target.closest(SW_ROWS);
   if (swOpen && !swOpen.isConnected) swOpen = null;
   if (!row || e.touches.length !== 1 || e.target.closest('.swDel') || settling) { sw = null; return; }
   sw = { row, x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), base: row === swOpen ? -SW_W : 0, dx: 0, on: false };
-}, { passive: true });
-$('boardOv').addEventListener('touchmove', e => {
+};
+const swMove = e => {
   if (!sw) return;
   if (pd && pd.active) { sw = null; return; }   // held → it's a drag
   const dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
@@ -4981,7 +5003,7 @@ $('boardOv').addEventListener('touchmove', e => {
   if (x > 0) x = x / 4;                       // a little give past the start
   x = Math.max(x, -w - SW_W);
   sw.dx = x; swSet(sw.row, x, false);
-}, { passive: false });
+};
 const swEnd = () => {
   const g = sw; sw = null;
   if (!g?.on) return;
@@ -4990,7 +5012,9 @@ const swEnd = () => {
   if (g.dx < -SW_W / 2 && v < .5 || v < -.5) { swOpen = row; swSet(row, -SW_W, true); }
   else { swOpen = row; swClose(); }
 };
-$('boardOv').addEventListener('touchend', swEnd); $('boardOv').addEventListener('touchcancel', swEnd);
+['boardOv', 'routOv'].forEach(id => { const v = $(id);
+  v.addEventListener('touchstart', swStart, { passive: true }); v.addEventListener('touchmove', swMove, { passive: false });
+  v.addEventListener('touchend', swEnd); v.addEventListener('touchcancel', swEnd); });
 // Open button: the next tap anywhere else only closes it (a tap on the row itself does nothing else)
 document.addEventListener('pointerdown', e => {
   if (!swOpen) return;
@@ -5505,7 +5529,7 @@ function rRow(r) {
   const n = document.createElement('span'); n.className = 'rName'; n.textContent = rName(r);
   const m = document.createElement('span'); m.className = 'rMeta'; m.textContent = rMeta(r);
   info.append(n, m); info.onclick = () => editRoutine(r.id);
-  const go = document.createElement('button'); go.type = 'button'; go.className = 'rPlay'; go.innerHTML = HELP_ICO.play;
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'rPlay more'; go.innerHTML = HELP_ICO.play;
   go.title = tr('routStartAria', rName(r)); go.setAttribute('aria-label', go.title);
   go.disabled = !rSteps(r).length;
   go.onclick = () => startOrChoose(r.id, go);
@@ -5551,8 +5575,19 @@ function renderRoutines() {
   if (!state.routines.length) { const p = document.createElement('p'); p.className = 'rEmpty'; p.textContent = tr('routEmpty'); list.appendChild(p); }
   const today = state.routines.filter(rToday).sort((a, b) => (rTime(a) || '99').localeCompare(rTime(b) || '99'));
   const rest = state.routines.filter(r => !rToday(r));
-  if (today.length) { rGroup(list, tr('routToday'), today.map(rRow)); if (rest.length) rGroup(list, tr('routOther'), rest.map(rRow)); }
-  else if (rest.length) rGroup(list, '', rest.map(rRow));
+  if (today.length) rSection(list, 'today', tr('routToday'), today);
+  if (rest.length) rSection(list, 'other', tr(today.length ? 'routOther' : 'routAll'), rest);
+}
+// A section of the tab's list, built like a Board section: icon · name · count above one group of rows
+function rSection(box, key, title, routines) {
+  const sec = document.createElement('section'); sec.className = 'col rCol'; sec.dataset.rcol = key; sec.setAttribute('aria-labelledby', 'rSec-' + key);
+  const st = document.createElement('div'); st.className = 'stat';
+  const lab = document.createElement('div'); lab.className = 'statLabel';
+  const h = document.createElement('span'); h.id = 'rSec-' + key; h.textContent = title; lab.appendChild(h);
+  const num = document.createElement('div'); num.className = 'statNum'; num.textContent = routines.length;
+  st.append(lab, num);
+  const g = document.createElement('div'); g.className = 'group'; routines.forEach(r => g.appendChild(rRow(r)));
+  sec.append(st, g); box.appendChild(sec);
 }
 const R_CHEV = '<svg class="rChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 // One row that drills into the editor: icon, name, short info, chevron
@@ -5863,8 +5898,9 @@ function reCommit(viaDone) {
 }
 $('routEdForm').onsubmit = e => { e.preventDefault(); reCommit(true); close('routEdOv'); };
 $('reStart').onclick = () => { const r = reCommit(true); close('routEdOv'); if (r && rSteps(r).length) startOrChoose(r.id, $('routOv').classList.contains('open') ? [...$('routList').querySelectorAll('.rrow')].find(x => x.querySelector('.rName')?.textContent === rName(r))?.querySelector('.rPlay') || $('routNew') : $('routNew')); };
-const reDelete = () => {
-  const r = rFind(rEd?.id); rEd = null; close('routEdOv');
+const reDelete = () => { const id = rEd?.id; rEd = null; close('routEdOv'); rDelete(id); };
+function rDelete(id) {
+  const r = rFind(id);
   if (!r) return;
   const snap = JSON.stringify({ routines: state.routines, routinesDel: state.routinesDel });
   state.routines = state.routines.filter(x => x !== r);
@@ -5875,7 +5911,7 @@ const reDelete = () => {
     const s = JSON.parse(snap); state.routines = s.routines.map(x => x.id === r.id ? { ...x, at: Date.now() } : x); state.routinesDel = s.routinesDel.filter(x => x !== r.id);
     save(); renderRoutBtn(); renderRoutines(); hideToast();
   }, 7000);
-};
+}
 // Start link: opening it starts the routine right away (calendar entry, note, iOS Shortcuts)
 const routLink = id => APP_URL + '#routine=' + id;
 const reCopyLink = async () => {
