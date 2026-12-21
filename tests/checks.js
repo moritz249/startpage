@@ -84,9 +84,9 @@
     check('TC15 jedes Theme hell und dunkel', noPair.length === 0, noPair.join(', '));
     useTheme('papier'); applyTheme();
 
-    // TC16 Now holds 3; a fourth pushes the last one to “Next”, ranks 1–3 in the board
+    // TC16 Now holds 3; a fourth pushes the last one to “Next”, no rank numbers in the board (Mo, 21.12.2026)
     state.now = ['A1', 'A2', 'A3']; state.backlog = ['B1']; render(); moveTo('backlog', 0, 'now', 0); hideToast();
-    check('TC16 Jetzt max. 3, letzte rückt nach Als Nächstes', JSON.stringify(state.now) === '["B1","A1","A2"]' && state.backlog[0] === 'A3' && [...document.querySelectorAll('#list-now .rank')].map(r => r.textContent).join() === '1,2,3', JSON.stringify([state.now, state.backlog]));
+    check('TC16 Jetzt max. 3, letzte rückt nach Als Nächstes', JSON.stringify(state.now) === '["B1","A1","A2"]' && state.backlog[0] === 'A3' && !document.querySelector('#list-now .rank'), JSON.stringify([state.now, state.backlog]));
 
     // TC17 Done → skip the pause → the second task becomes the focus
     finishTask(); const paused = pausing && !$('pauseSkip').hidden; $('pauseSkip').click(); hideToast();
@@ -256,6 +256,11 @@
       close('routOv');
     }
     state.routines = state.routines.filter(r => r.id !== 'zzcheck');
+
+    // TC30 Routines pages like iOS: Back slides the page out and closes it, nothing stays shifted afterwards
+    renderRoutNew(); open('routNewOv'); await tick(); popPage('routNewOv');
+    await new Promise(r => setTimeout(r, 320));
+    check('TC30 Zurück schließt die Seite (mit Ausgleiten)', !$('routNewOv').classList.contains('open') && !$('routNewOv').style.transform && !$('routNewOv').dataset.popping, $('routNewOv').style.transform || 'ok');
 
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
