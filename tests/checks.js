@@ -257,6 +257,11 @@
     }
     state.routines = state.routines.filter(r => r.id !== 'zzcheck');
 
+    // TC30 Routines pages like iOS: Back slides the page out and closes it, nothing stays shifted afterwards
+    renderRoutNew(); open('routNewOv'); await tick(); popPage('routNewOv');
+    await new Promise(r => setTimeout(r, 320));
+    check('TC30 Zurück schließt die Seite (mit Ausgleiten)', !$('routNewOv').classList.contains('open') && !$('routNewOv').style.transform && !$('routNewOv').dataset.popping, $('routNewOv').style.transform || 'ok');
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

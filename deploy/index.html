@@ -1062,7 +1062,8 @@
   #boardOv .bhr .xbtn, :is(#setOv, #routOv) .phead > .xbtn[data-close] { display: none; }
   html body :is(#routNewOv, #routTplOv, #routEdOv) > .panel { padding: 0 16px 24px !important; overflow-y: auto; }
   html body :is(#routEdOv, #routTplOv) > .panel { padding-bottom: 12px !important; }
-  :is(#routNewOv, #routTplOv, #routEdOv).open { animation: pushIn .24s cubic-bezier(.2, .8, .2, 1); }
+  :is(#routNewOv, #routTplOv, #routEdOv).open { animation: pushIn .32s cubic-bezier(.2, .8, .2, 1); }   /* iOS push: the page slides in over the whole width */
+  :is(#routNewOv, #routTplOv, #routEdOv).swBack { box-shadow: -10px 0 28px rgba(0,0,0,.14); }
   .rNav { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 0 -16px 8px !important; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; background: inherit; }
   html body .rNav > .rBack { order: 0; margin: 0 0 0 -12px; justify-self: start; width: 44px; height: 44px; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--fg); }
   html body .rNav > .rBack:hover { background: color-mix(in srgb, var(--fg) 6%, transparent) !important; }
@@ -1240,7 +1241,8 @@
     body:has(#done:not([hidden])) #toast { bottom: calc(var(--tabH) + 140px); }   /* above the + */
   }
   @keyframes viewIn { from { opacity: 0; } }
-  @keyframes pushIn { from { opacity: 0; transform: translateX(28px); } }
+  @keyframes pushIn { from { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) { :is(#routNewOv, #routTplOv, #routEdOv).open { animation: viewIn .16s ease; } }
   @keyframes kbIn { from { opacity: 0; transform: translateY(14px); } }
   /* ===== Browser extension popup (?mini): only task, timer, new task – everything else via ↗ in Mono ===== */
   html.mini body > :not(#mini) { display: none !important; }
@@ -1375,6 +1377,25 @@
   #reSrc { margin: 0 2px 4px 56px; }
   #reSchedBox { margin-bottom: 8px; }
   #reSteps { display: grid; gap: 8px; margin-top: 16px; }
+  /* Steps (editor and template) as one card with separators, like a Board section */
+  :is(#reSteps, #tpSteps) { gap: 0 !important; border-radius: 16px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+  :is(#reSteps, #tpSteps):empty { display: none !important; }
+  body[data-style=papier] :is(#reSteps, #tpSteps) { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+  body[data-style=kiosk] :is(#reSteps, #tpSteps) { border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); }
+  body[data-style=taktik] :is(#reSteps, #tpSteps) { border-radius: 2px; }
+  :is(#reSteps, #tpSteps) > * + * { box-shadow: inset 0 1px 0 var(--line); }
+  #reSteps .reStep:not(.lifted) .reRow, #tpSteps .tpStep { background: none; border-radius: 0; }
+  #reSteps .reStep:not(.lifted) .reRow:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+  #reSteps .reStep:first-child:not(.lifted) .reRow { border-radius: 16px 16px 0 0; }
+  #reSteps .reStep:last-child:not(.lifted) .reRow { border-radius: 0 0 16px 16px; }
+  #reSteps .reStep:only-child:not(.lifted) .reRow { border-radius: 16px; }
+  /* Press feedback like iOS: rows darken while the finger is on them */
+  :is(#routList .rInfo, .rTpl, #reSteps .reRow, .rPlay):active { background: color-mix(in srgb, var(--fg) 9%, transparent) !important; }
+  /* Step sheet on phones: a grabber on top, drag it down to close (iOS sheet) */
+  @media (max-width: 600px) {
+    #stepOv .panel { position: relative; }
+    #stepOv .panel::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 22%, transparent); }
+  }
   .reRow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border-radius: calc(var(--br, 12px) + 4px); background: color-mix(in srgb, var(--fg) 5%, transparent); color: var(--fg); font: inherit; text-align: left; }
   .reRow:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
   .reRow .reNo { width: 16px; flex: none; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -5166,7 +5187,7 @@ document.addEventListener('keydown', e => {
   else if (!e.shiftKey && (a === last || !top.contains(a))) { e.preventDefault(); first.focus(); }
 });
 document.querySelectorAll('.overlay').forEach(ov => {
-  ov.addEventListener('click', e => { if ((e.target === ov && ov.id !== 'welcome') || e.target.hasAttribute('data-close')) close(ov.id); });
+  ov.addEventListener('click', e => { if ((e.target === ov && ov.id !== 'welcome') || e.target.hasAttribute('data-close')) (R_PAGES.includes(ov.id) ? popPage : close)(ov.id); });
 });
 document.addEventListener('keydown', e => {
   if (MINI) { miniKey(e); return; }        // the popup has its own, few shortcuts
@@ -5174,7 +5195,7 @@ document.addEventListener('keydown', e => {
   if (e.target.closest?.('#notes')) return;   // typing in the note opens nothing
   if (e.key === 'Escape' && menuFor) { const a = menuFor.anchor; closeMenu(); a?.focus(); return; }
   if (e.key === 'Escape' && pd) { endDrag(false); return; }
-  if (e.key === 'Escape') { const top = [...document.querySelectorAll('.overlay.open')].pop(); if (top) close(top.id); return; }
+  if (e.key === 'Escape') { const top = [...document.querySelectorAll('.overlay.open')].pop(); if (top) (R_PAGES.includes(top.id) ? popPage : close)(top.id); return; }
   if (menuFor) return;
   const topOv = [...document.querySelectorAll('.overlay.open')].pop();
   if (topOv?.id === 'routRun') { if (routKey(e)) e.preventDefault(); return; }   // a routine runs: only its own keys
@@ -5337,6 +5358,85 @@ $('setBack').onclick = () => setGo('main');
     pg.style.transition = 'transform .2s ease, opacity .2s ease';
     if (back) { pg.style.transform = 'translateX(' + panel.clientWidth + 'px)'; pg.style.opacity = '0'; setTimeout(() => { pg.style.cssText = ''; setGo('main'); }, 180); }
     else { pg.style.transform = ''; pg.style.opacity = ''; setTimeout(() => { pg.style.transition = ''; }, 220); }
+  };
+  panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
+})();
+/* ---------- Routines pages (New routine, template, editor) like iOS ----------
+   Back (chevron or Esc) slides the page out to the right. Swiping left to right anywhere on the page takes it back:
+   it follows the finger with the view below visible, past a third or with a fast swipe it goes, otherwise it springs back. */
+const R_PAGES = ['routNewOv', 'routTplOv', 'routEdOv'];
+function popPage(id) {
+  const ov = $(id);
+  if (!ov.classList.contains('open') || ov.dataset.popping) return;
+  if (calm.matches) return close(id);
+  ov.dataset.popping = '1'; ov.classList.add('swBack');
+  ov.style.transition = 'transform .26s cubic-bezier(.3, .7, .2, 1)'; ov.style.transform = 'translateX(100%)';
+  setTimeout(() => { delete ov.dataset.popping; ov.classList.remove('swBack'); ov.style.transition = ov.style.transform = ''; close(id); }, 250);
+}
+R_PAGES.forEach(id => {
+  const ov = $(id); let g = null;
+  ov.addEventListener('touchstart', e => {
+    g = null;
+    if (e.touches.length !== 1 || ov.dataset.popping || e.target.closest('input, textarea, select, .reDays')) return;
+    g = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), on: false, dx: 0 };
+  }, { passive: true });
+  ov.addEventListener('touchmove', e => {
+    if (!g || sd?.active) { g = null; return; }   // holding a step = sorting
+    const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+    if (!g.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }   // vertical → scroll normally
+      if (dx < 12 || dx < Math.abs(dy) * 1.5) return;
+      g.on = true; g.x += 12; ov.style.transition = 'none'; ov.classList.add('swBack');
+      if (sd) { clearTimeout(sd.timer); sd = null; }
+    }
+    e.preventDefault(); g.dx = Math.max(0, e.touches[0].clientX - g.x);
+    ov.style.transform = 'translateX(' + g.dx + 'px)';
+  }, { passive: false });
+  const end = () => {
+    const s = g; g = null;
+    if (!s?.on) return;
+    const w = ov.offsetWidth, fast = s.dx / Math.max(1, Date.now() - s.t) > .5;
+    if (s.dx > w / 3 || (fast && s.dx > 40)) {
+      ov.dataset.popping = '1'; ov.style.transition = calm.matches ? 'none' : 'transform .2s ease-out'; ov.style.transform = 'translateX(100%)';
+      setTimeout(() => { delete ov.dataset.popping; ov.classList.remove('swBack'); ov.style.transition = ov.style.transform = ''; close(id); }, calm.matches ? 0 : 190);
+    } else {
+      ov.style.transition = calm.matches ? 'none' : 'transform .22s cubic-bezier(.2, .8, .2, 1)'; ov.style.transform = '';
+      setTimeout(() => { ov.classList.remove('swBack'); ov.style.transition = ''; }, 230);
+    }
+  };
+  ov.addEventListener('touchend', end); ov.addEventListener('touchcancel', end);
+});
+// Step sheet (phone): drag down from the top of the sheet to close it, like an iOS sheet
+(() => {
+  const ov = $('stepOv'), panel = ov.querySelector('.panel'); let g = null;
+  panel.addEventListener('touchstart', e => {
+    g = null;
+    const onTop = e.touches[0]?.clientY - panel.getBoundingClientRect().top < 56;   // grabber and header always work
+    if (e.touches.length !== 1 || (panel.scrollTop > 0 && !onTop) || innerWidth > 600 || e.target.closest('input, textarea, select')) return;
+    g = { y: e.touches[0].clientY, x: e.touches[0].clientX, t: Date.now(), on: false, dy: 0 };
+  }, { passive: true });
+  panel.addEventListener('touchmove', e => {
+    if (!g) return;
+    const dy = e.touches[0].clientY - g.y, dx = e.touches[0].clientX - g.x;
+    if (!g.on) {
+      if (dy < 0 || Math.abs(dx) > Math.abs(dy)) { g = null; return; }
+      if (dy < 10) return;
+      g.on = true; g.y += 10; panel.style.transition = 'none';
+    }
+    e.preventDefault(); g.dy = Math.max(0, e.touches[0].clientY - g.y);
+    panel.style.transform = 'translateY(' + g.dy + 'px)';
+  }, { passive: false });
+  const end = () => {
+    const s = g; g = null;
+    if (!s?.on) return;
+    const fast = s.dy / Math.max(1, Date.now() - s.t) > .5;
+    if (s.dy > panel.offsetHeight / 4 || (fast && s.dy > 40)) {
+      panel.style.transition = calm.matches ? 'none' : 'transform .2s ease-out'; panel.style.transform = 'translateY(100%)';
+      setTimeout(() => { panel.style.transition = panel.style.transform = ''; close('stepOv'); }, calm.matches ? 0 : 190);
+    } else {
+      panel.style.transition = calm.matches ? 'none' : 'transform .22s cubic-bezier(.2, .8, .2, 1)'; panel.style.transform = '';
+      setTimeout(() => { panel.style.transition = ''; }, 230);
+    }
   };
   panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
 })();
