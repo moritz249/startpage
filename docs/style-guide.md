@@ -67,6 +67,9 @@ Use the **inset grouped** list (iOS Settings style):
   a single action button (e.g. ▶ start) when the row has one direct action. Never both.
 - A row title wraps instead of being cut off. Keep it short in the data.
 - Empty list: one muted sentence that says where to start.
+- **Tab roots look like the Board** (21.12.2026): the Routines tab uses the Board's sections (icon · name · count above
+  one card), the same card fill and row height, a plain trailing button (▶ like ⋯) and swipe left to delete with Undo.
+  Pages one level deeper (New routine, templates) keep the grouped list above.
 
 ## 3b. Detail pages
 

@@ -234,6 +234,27 @@
       check('TC21 Tippflächen ≥ 44 pt (Touch)', tiny.length === 0, [...new Set(tiny)].join(', '));
     }
 
+    // TC29 Routines tab built like the Board: same edge, same + and section heading, list text readable in every theme
+    state.routines = [...state.routines.filter(r => r.id !== 'zzcheck'), { id: 'zzcheck', name: 'Check', steps: [{ t: 'a', min: 1 }], at: 1 }];
+    for (const key of Object.keys(THEMES)) {
+      useTheme(key); applyTheme(); await tick();
+      openBoard(); await tick();
+      const bAdd = getComputedStyle($('boardAdd')), bLeft = document.querySelector('#boardOv .group').getBoundingClientRect().left, bHead = getComputedStyle(document.querySelector('#boardOv .col .statLabel'));
+      close('boardOv'); openRoutines(); await tick();
+      const rAdd = getComputedStyle($('routNew')), g = document.querySelector('#routList .group'), rHead = getComputedStyle(document.querySelector('#routList .statLabel'));
+      const same = g && Math.abs(g.getBoundingClientRect().left - bLeft) < 1 && rAdd.backgroundColor === bAdd.backgroundColor && rAdd.boxShadow === bAdd.boxShadow
+        && rHead.fontSize === bHead.fontSize && rHead.fontWeight === bHead.fontWeight && rHead.color === bHead.color;
+      check(`TC29 Routinen wie Board – ${key}`, same, `Rand ${g && Math.round(g.getBoundingClientRect().left)}/${Math.round(bLeft)}, + ${rAdd.backgroundColor === bAdd.backgroundColor}, Kopf ${rHead.fontSize}/${bHead.fontSize}`);
+      const shown = [document.body, document.documentElement].map(e => rgb(getComputedStyle(e).backgroundColor)).find(c => c[3] === 255);
+      const base = (shown || rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).slice(0, 3);
+      for (const sel of ['#routList .statLabel span', '#routList .statNum', '#routList .rName', '#routList .rMeta', '#routList .rPlay']) {
+        const el = document.querySelector(sel); if (!el?.getClientRects().length) continue;
+        const r = contrast(el, base); check(`TC29 Kontrast ${sel} – ${key}`, r >= 4.5, r.toFixed(1));
+      }
+      close('routOv');
+    }
+    state.routines = state.routines.filter(r => r.id !== 'zzcheck');
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

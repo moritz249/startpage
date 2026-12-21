@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 21.12.2026 (Routinen-Tab wie das Board, Version 104)**:
+- Wunsch Moritz: „allgemein konsistenz routinen tab soll von ui an board angepasst werden“
+- Gleicher Rand (14 px), gleicher runder + (Schrittfarbe mit Schatten wie `#boardAdd`), Abschnitte wie im Board: Symbol · Name · Anzahl über einer Karte (Heute = Sonne, Weitere/Alle = Wiederholen), gleiche Kartenfläche, Zeilenhöhe und Trennlinien
+- Zeilen: Symbol ohne Kachel (in Routinenfarbe), Name 16 px normal, ▶ als schlichter Knopf wie ⋯. Meta-Zeile etwas kräftiger, weil gedämpfter Text in Nord dunkel nur 4,0 : 1 hatte
+- Neu: nach links wischen löscht eine Routine (roter Knopf wie im Board, mit Rückgängig). Für VoiceOver/Tastatur bleibt Löschen im ⋯ der Routine
+- Unterseiten (Neue Routine, Vorlagen, Editor) unverändert
+- checks.js: TC29 (Rand, +, Abschnittskopf wie Board, Kontrast der Liste in allen Themes). iPhone 13: 529/529, Desktop 497/503 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 21.12.2026 (Start auf dem iPhone: + unten, Aufgabe mittig, „Danach“ abschaltbar, Version 102)**:
 - Wunsch Moritz (Screenshot mit Skizze): „Neue Aufgabe“ nach unten, Aufgabe zentriert
 - Der runde + (`#addTop`) sitzt jetzt unten rechts direkt über „Erledigt“ statt oben rechts. Ruhige Ansicht und Aa rücken oben wieder an den Rand
