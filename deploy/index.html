@@ -1201,22 +1201,22 @@
     #noteE { max-height: calc(var(--vvH, 100dvh) - 150px); }
     #histOv, #helpOv { z-index: 12; }
   }
-  /* ===== iPhone / narrow: thumb layout – task in the upper half, Up next and Done at the bottom above the tabs,
-     New task as + at the top right (while there is a task), Timer and Note as chips below the task ===== */
+  /* ===== iPhone / narrow: thumb layout – Up next at the top, Done at the bottom above the tabs,
+     New task as + at the bottom right above Done (while there is a task), the task centred between them,
+     Timer and Note as chips below the task ===== */
   #addTop { display: none; }
   @media (max-width: 600px) {
     html body #stage, html.ios body #stage { justify-content: safe center; padding-top: calc(150px + env(safe-area-inset-top)); padding-bottom: calc(var(--tabH) + 96px); }   /* centred between Up next at the top and Done at the bottom */
+    html body:has(#upNext[hidden]) #stage, html.ios body:has(#upNext[hidden]) #stage { padding-top: calc(76px + env(safe-area-inset-top)); }   /* no Up next: only the button row above */
+    html body:has(#done:not([hidden])) #stage, html.ios body:has(#done:not([hidden])) #stage { padding-bottom: calc(var(--tabH) + 150px); }   /* + sits above Done */
     #actionsHome { position: fixed; z-index: 5; left: 20px; right: 20px; bottom: calc(var(--tabH) + 14px); margin: 0; }
     html body #current #actions { align-items: stretch; width: 100%; }
     html body #current #actions :is(#done, #next, #add) { width: 100%; min-width: 0; justify-content: center; padding: 17px 20px; font-size: 17px; border-radius: 16px; }
     html body #current #actions:has(#done:not([hidden])) #add { display: none; }
-    body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
+    body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; bottom: calc(var(--tabH) + 82px); right: calc(20px + env(safe-area-inset-right));
       width: 44px; height: 44px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); transition: opacity .4s; }
     #addTop svg { width: 22px; height: 22px; }
     #addTop:hover, #addTop:focus-visible { background: color-mix(in srgb, var(--fg) 16%, transparent); }
-    .ios #addTop { top: calc(22px + env(safe-area-inset-top)) !important; }
-    body:has(#done:not([hidden])) #sizeBtn { right: calc(66px + env(safe-area-inset-right)); }
-    body:has(#done:not([hidden])) #zenBtn { right: calc(114px + env(safe-area-inset-right)); }
     body.focusing #addTop { opacity: .28; }
     html body.zen #addTop { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
     /* Up next: a tappable card at the top, below the row of buttons */
@@ -1238,6 +1238,7 @@
     #notes > :is(#tOn, #noteAdd):not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px;
       color: color-mix(in srgb, var(--muted) 55%, var(--fg)); background: color-mix(in srgb, var(--fg) 8%, transparent); }
     #toast, .ios #toast { bottom: calc(var(--tabH) + 90px); }
+    body:has(#done:not([hidden])) #toast { bottom: calc(var(--tabH) + 140px); }   /* above the + */
   }
   @keyframes viewIn { from { opacity: 0; } }
   @keyframes pushIn { from { opacity: 0; transform: translateX(28px); } }

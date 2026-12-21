@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 21.12.2026 (Start auf dem iPhone: + unten, Aufgabe mittig, Version 101)**:
+- Wunsch Moritz (Screenshot mit Skizze): „Neue Aufgabe“ nach unten, Aufgabe zentriert
+- Der runde + (`#addTop`) sitzt jetzt unten rechts direkt über „Erledigt“ statt oben rechts. Ruhige Ansicht und Aa rücken oben wieder an den Rand
+- Die Aufgabe steht mittig zwischen der Knopfleiste oben (bzw. „Danach“, wenn es angezeigt wird) und dem +. Vorher hielt `#stage` immer 150 px oben frei, auch ohne „Danach“, deshalb saß die Aufgabe zu tief
+- Toast rückt über den +
+- Geprüft: Playwright iPhone 14 Pro (mit und ohne „Danach“), checks.js iPhone 13 397/397, Desktop 365/371 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 20.12.2026 (Wellen im Routinen-Ablauf barrierefrei, Version 100)**:
 - Frage Moritz: Ist die Wellen-Animation barrierefrei? Geprüft: „Bewegung reduzieren“ stoppte sie schon, Schritt und Zeit sind für VoiceOver erreichbar (Schritt als Live-Region, Wellen `aria-hidden`)
 - Neu: Die Wellen treiben nur, solange der Timer eines Schritts läuft. Pause hält alle Bewegung an (WCAG 2.2.2 „Pausieren, Beenden, Ausblenden“), Schritte ohne Timer und das Ende stehen still. Der Schalter „Wellen bewegen (Hintergrund und Routinen)“ unter Aussehen ist jetzt immer sichtbar und gilt auch für den Ablauf
