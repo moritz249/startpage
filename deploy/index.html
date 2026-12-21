@@ -989,6 +989,8 @@
   .wWaves .w2 { fill: color-mix(in srgb, var(--wb) 42%, var(--bg)); animation-duration: 7s; animation-delay: -2s; }
   .wWaves .w3 { fill: var(--wb); animation-duration: 6s; animation-delay: -4s; }
   @keyframes wave { from { transform: translateX(-2.5%) scaleY(.96); } to { transform: translateX(2.5%) scaleY(1.06); } }
+  /* Reduced motion: the waves stand still (the global .01ms rule alone would make an infinite animation jump every frame) */
+  @media (prefers-reduced-motion: reduce) { .wWaves path { animation: none !important; } }
   /* Reset */
   #resetBtn.sure { background: var(--danger) !important; color: #fff !important; border-color: transparent; }
   #resetBtn { color: var(--danger); }
@@ -1562,7 +1564,7 @@
     .reDays { gap: 3px; }
   }
   html.mini :is(#routOv, #routNewOv, #routTplOv, #routEdOv, #stepOv, #routRun, #routBtn, #rrMini) { display: none !important; }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
 </style>
 </head>
 <body>
