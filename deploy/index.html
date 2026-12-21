@@ -651,7 +651,7 @@
     -webkit-mask: linear-gradient(135deg, #000, transparent 65%); mask: linear-gradient(135deg, #000, transparent 65%); }
   body[data-wp=kreuze]::before, .wpp[data-wp=kreuze] { background: var(--wpf); -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2728%27%20height%3D%2728%27%3E%3Cpath%20d%3D%27M14%2010v8M10%2014h8%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fsvg%3E") 0 0 / 28px 28px; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2728%27%20height%3D%2728%27%3E%3Cpath%20d%3D%27M14%2010v8M10%2014h8%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fsvg%3E") 0 0 / 28px 28px; }
   body[data-style=papier] .panel { --pbg: var(--panel); background-color: var(--pbg); border: 1.5px solid var(--outline); border-radius: 4px; box-shadow: 6px 6px 0 var(--hard); }
-  body[data-style=papier] :is(#boardOv, #setOv) .panel { --pbg: var(--bg); }
+  body[data-style=papier] :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) .panel { --pbg: var(--bg); }   /* tabs and their pages: the same paper tone */
   body[data-style=papier] :is(#boardOv, #setOv, #addOv, #noteOv, #histOv) .panel { border-radius: 4px; }
   /* Title bar plain, no decorative lines */
   body[data-style=papier] #setOv .phead { position: sticky; }
