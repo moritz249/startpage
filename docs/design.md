@@ -31,7 +31,7 @@ This is checked by [`tests/checks.js`](../tests/checks.js), see [Development](de
 - Colour roles as CSS variables: `--bg`, `--fg`, `--muted`, `--line`, `--panel`, `--accent2` / `--step`, `--danger`.
 - All values and fonts: [THEMES.md](../THEMES.md). Fonts live in `deploy/fonts/` (OFL).
 - The native apps take these values from the web app through generated [design tokens](design-tokens.md), never by hand.
-- Custom themes save the current adjustments of a theme under a name of your own and can be shared via sync.
+- Custom themes save the current adjustments of a theme under a name of your own and are shared via sync.
 
 ## Tabs and screen widths
 
