@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Smiley „Symbol wählen“ kräftiger, Version 122)**:
+- Wunsch Moritz: Kontrast in anksbanks hell prüfen. Gemessener Text überall ≥ 4,5 : 1, zu blass war nur das Smiley über der Aufgabe (2,2 : 1)
+- `#taskIcon.none`: Deckkraft 80 % statt 55 %, gilt für alle Themes. Jetzt überall ≥ 3 : 1 auf dem Hintergrund (vorher 24 Themes darunter), anksbanks hell 3,4 : 1
+- checks.js: TC44. iPhone 13 926/926, Desktop 877/883 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Board und Routinen auf dem iPhone: + unten wie auf Start, Version 121)**:
 - Wunsch Moritz (Kommentar im Board-Bild): „kannst du den plus knopf nach unten wie auf der start seite“
 - `#boardAdd` und `#routNew` sitzen bis 600 px Breite unten rechts, am selben rechten Rand und in derselben Größe wie `#addTop` auf Start, aber tiefer (Wunsch Moritz: „noch bisschen weiter nach unten“): knapp 20 px über der Tab-Leiste, weil dort kein „Erledigt“ liegt. Farbe bleibt der volle Akzent, weil die Liste darunter durchscrollt. Breitere Fenster unverändert (oben rechts)
