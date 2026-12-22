@@ -370,6 +370,7 @@
   #histOv .panel { overflow: hidden; }
   .histList { overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
   .histList.isEmpty { min-height: 56px; border: 1.5px dashed var(--line); border-radius: 16px; }
+  #histClear { flex: none; align-self: center; min-height: 44px; margin-top: 12px; }
   .hrow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 0; border-bottom: 1px solid var(--line); }
   .hrow:last-child { border-bottom: 0; }
   .hrow .t { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
@@ -2032,6 +2033,7 @@
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="doneList">Erledigt</h2><button type="button" class="info" data-t-aria="info" data-t-tip="histTip">i</button></div>
       <div class="histList" id="histList"></div>
+      <button type="button" class="pill" id="histClear" data-t="histClear">Liste leeren</button>
     </div>
   </div>
 
@@ -2183,7 +2185,9 @@
       </div>
       <div class="sPage" data-page="look" hidden>
         <section class="sec"><div class="secT" data-t="theme">Theme</div><div class="card"><div class="field"><div class="themes" id="themes"></div></div>
-          <div id="ownRow" hidden><div class="line"><input type="text" id="ownName" maxlength="40" autocomplete="off" data-t-aria="ownNameLbl" data-t-ph="ownNameLbl"><button type="button" class="pill" id="ownDel" data-t="ownDel">Löschen</button></div></div></div></section>
+          <div id="ownRow" hidden><div class="line"><input type="text" id="ownName" maxlength="40" autocomplete="off" data-t-aria="ownNameLbl" data-t-ph="ownNameLbl"><button type="button" class="pill" id="ownDel" data-t="ownDel">Löschen</button></div></div>
+          <label class="line" id="lookSyncRow" hidden><span><span data-t="lookSyncLbl">Auf allen Geräten gleich</span> <button type="button" class="info" data-t-aria="lookSyncAria" data-t-tip="lookSyncTip">i</button></span><input type="checkbox" class="switch" id="lookSync"></label>
+        </div></section>
         <div class="lookFor" id="lookFor"></div>
         <section class="sec"><div class="secT" data-t="modeLbl">Hell oder dunkel</div><div class="card"><div class="field"><div class="seg" id="modes"></div></div><div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div></div></section>
         <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
@@ -2194,7 +2198,6 @@
         </div></section>
         <section class="sec"><div class="secT"><span data-t="ownSec">Eigenes Theme</span><button type="button" class="info" data-t-aria="ownInfoAria" data-t-tip="ownTip">i</button></div><div class="card">
           <div class="line"><span data-t="ownLbl">Diese Anpassung behalten</span><button type="button" class="pill" id="ownSave">Speichern</button></div>
-          <label class="line" id="ownSyncRow" hidden><span><span data-t="ownSyncLbl">Eigene Themes per Sync teilen</span> <button type="button" class="info" data-t-aria="ownSyncAria" data-t-tip="ownSyncTip">i</button></span><input type="checkbox" class="switch" id="ownSync"></label>
         </div></section>
       </div>
       <div class="sPage" data-page="layout" hidden>
@@ -3116,7 +3119,7 @@ const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoj
   ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ colors: {}, icons: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, notify: true, sound: true, noteOff: [], awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, notify: true, sound: true, noteOff: [], awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -3158,7 +3161,7 @@ const I18N = {
     doneList: 'Erledigt', doneListTitle: 'Erledigte Aufgaben',
     keysAria: 'Tastenkürzel',
     keysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
-    clearBacklog: 'Als Nächstes leeren', tip: 'Tipp', boardTipText: 'Tipp: Aufgaben lassen sich ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben. Angeklickt geht alles auch per Taste (⌨).', gotIt: 'Verstanden',
+    clearBacklog: 'Als Nächstes leeren', histClear: 'Liste leeren', histCleared: '„Erledigt“ geleert', tip: 'Tipp', boardTipText: 'Tipp: Aufgaben lassen sich ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben. Angeklickt geht alles auch per Taste (⌨).', gotIt: 'Verstanden',
     histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Als Nächstes“.',
     appearance: 'Aussehen', theme: 'Theme', highlight: 'Akzentfarbe', hlInfoAria: 'Info zur Akzentfarbe', hlCustom: 'Eigene Farbe',
     hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Der erste Kreis ist die Farbe des Themes, der bunte am Ende öffnet den Farbwähler. Gilt nur für dieses Theme (hell und dunkel getrennt).',
@@ -3166,7 +3169,7 @@ const I18N = {
     upNext: 'Danach',
     lookFor: n => `Anpassen für ${n}`, ownSec: 'Eigenes Theme', ownLbl: 'Diese Anpassung als eigenes Theme', ownSave: 'Speichern', ownSaveCopy: 'Kopie speichern', ownName: n => n > 1 ? `Mein Theme ${n}` : 'Mein Theme', ownNameLbl: 'Name des Themes', ownDel: 'Löschen',
     ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert Theme, Hell oder dunkel, Akzentfarbe, Wallpaper und Schrift als eigenes Theme. Es steht dann bei den Themes und lässt sich umbenennen, weiter anpassen oder löschen.',
-    ownSyncLbl: 'Eigene Themes per Sync teilen', ownSyncAria: 'Info zum Teilen eigener Themes', ownSyncTip: 'Ist Sync eingeschaltet, erscheinen deine eigenen Themes auch auf deinen anderen Geräten (dort ebenfalls einschalten). Ohne Sync bleiben sie auf diesem Gerät.',
+    lookSyncLbl: 'Auf allen Geräten gleich', lookSyncAria: 'Info zum gemeinsamen Aussehen', lookSyncTip: 'An: Theme, Hell oder dunkel, Akzentfarbe, Wallpaper, Schriftart und eigene Themes gelten auf allen deinen Geräten. Änderst du etwas, ändert es sich überall.\nAus: Dieses Gerät hat sein eigenes Aussehen. Schaltest du wieder ein, übernimmt es das gemeinsame.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
@@ -3200,7 +3203,7 @@ const I18N = {
     devToday: 'heute aktiv', devAgo: n => n === 1 ? 'gestern aktiv' : `vor ${n} Tagen aktiv`, devNone: 'Noch kein anderes Gerät – QR-Code oben scannen.',
     devHint: '„Entfernen“ meldet ein Gerät beim nächsten Sync ab, die Aufgaben dort bleiben erhalten. Gerät verloren? „Neuer Code“ sperrt alle anderen aus.',
     devRemoved: n => `${q(n)} wird abgemeldet`, devOut: 'Dieses Gerät wurde vom Sync abgemeldet. Deine Aufgaben bleiben hier.',
-    syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nDer Timer läuft auf allen Geräten gemeinsam. Theme und Größen bleiben pro Gerät, eigene Themes auf Wunsch (Aussehen → Eigenes Theme).',
+    syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nDer Timer läuft auf allen Geräten gemeinsam. Das Theme ist überall gleich, unter Aussehen kannst du das für ein Gerät ausschalten. Größen bleiben pro Gerät.',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
     timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
@@ -3267,7 +3270,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     doneList: 'Done', doneListTitle: 'Completed tasks',
     keysAria: 'Keyboard shortcuts',
     keysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
-    clearBacklog: 'Clear Next', tip: 'Tip', boardTipText: 'Tip: drag tasks to sort them or move them to another section. Click one and everything also works with the keyboard (⌨).', gotIt: 'Got it',
+    clearBacklog: 'Clear Next', histClear: 'Clear list', histCleared: '“Done” cleared', tip: 'Tip', boardTipText: 'Tip: drag tasks to sort them or move them to another section. Click one and everything also works with the keyboard (⌨).', gotIt: 'Got it',
     histTip: 'Completed tasks end up here (the last 300).\nThe minutes show how long the focus timer ran for the task.\n↺ brings a task back – if “Now” is empty it becomes your focus, otherwise it goes to “Next”.',
     appearance: 'Appearance', theme: 'Theme', highlight: 'Accent color', hlInfoAria: 'About the accent color', hlCustom: 'Custom color',
     hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. The first circle is the theme’s own color, the rainbow one at the end opens a color picker. Applies to this theme only (light and dark separately).',
@@ -3275,7 +3278,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     upNext: 'Up next',
     lookFor: n => `Customize ${n}`, ownSec: 'Your own theme', ownLbl: 'Keep this customization as a theme', ownSave: 'Save', ownSaveCopy: 'Save a copy', ownName: n => n > 1 ? `My theme ${n}` : 'My theme', ownNameLbl: 'Theme name', ownDel: 'Delete',
     ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves theme, light or dark, accent color, wallpaper and font as your own theme. It then appears with the themes and can be renamed, adjusted further or deleted.',
-    ownSyncLbl: 'Share your themes via Sync', ownSyncAria: 'About sharing your themes', ownSyncTip: 'With Sync turned on, your own themes also appear on your other devices (turn this on there too). Without Sync they stay on this device.',
+    lookSyncLbl: 'Same on all devices', lookSyncAria: 'About the shared look', lookSyncTip: 'On: theme, light or dark, accent color, wallpaper, font and your own themes apply to all your devices. Change something and it changes everywhere.\nOff: this device has its own look. Turn it back on and it takes over the shared one.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
@@ -3309,7 +3312,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     devToday: 'active today', devAgo: n => n === 1 ? 'active yesterday' : `active ${n} days ago`, devNone: 'No other device yet – scan the QR code above.',
     devHint: '“Remove” signs a device out at its next sync; its tasks stay there. Lost a device? “New code” locks out all others.',
     devRemoved: n => `${q(n)} will be signed out`, devOut: 'This device was signed out of sync. Your tasks stay here.',
-    syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nThe timer runs on all devices together. Theme and sizes stay per device, your own themes if you like (Appearance → Your own theme).',
+    syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nThe timer runs on all devices together. The theme is the same everywhere; you can turn that off for a device under Appearance. Sizes stay per device.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
     timerShow: 'Show timer above the task', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
@@ -3635,7 +3638,7 @@ const THEMES = {
 THEMES.anksbanks.style = 'anks';
 // One tile per theme with a light and a dark variant. Bauhaus additionally has three styles.
 // Every theme can be customised (light/dark, accent colour, wallpaper, font) – the choice applies to that theme only.
-// Custom themes (state.custom) are saved customisations: base theme + style + own choices, optionally synced to all devices.
+// Custom themes (state.custom) are saved customisations: base theme + style + own choices, synced with the look (see touchLook).
 const TILES = {
   papier:     { light: 'papier', dark: 'papierDunkel' },
   kiosk:      { light: 'kiosk', dark: 'kioskDunkel' },
@@ -3671,7 +3674,7 @@ function setLook(k, v) {
   const c = customOf(state.theme);
   if (c) { c.look = { ...c.look, [k]: v }; c.at = Date.now(); }
   else (state.looks[state.theme] ||= {})[k] = v;
-  save(); applyTheme();
+  touchLook(); save(); applyTheme();
 }
 const accentsOf = (tile = state.theme) => { const c = customOf(tile); return c ? (c.accents ||= {}) : state.accents; };
 const curMode = (tile = state.theme) => { const m = lookOf(tile).mode; return m === 'auto' ? (sysDark.matches ? 'dark' : 'light') : m; };
@@ -3727,7 +3730,7 @@ function renderVariants() {
   const cur = styleOf(state.theme), c = customOf(state.theme);
   Object.keys(t.styles).forEach(k => segBtn(box, tr('variantNames')[k], k === cur, () => {
     if (c) { c.variant = k; c.at = Date.now(); } else state.variants[state.theme] = k;
-    save(); applyTheme();
+    touchLook(); save(); applyTheme();
   }));
 }
 function applyTheme() {
@@ -3836,7 +3839,7 @@ function readableOn(hex) {
 function setAccent(c) {
   accentsOf()[themeId()] = c;
   const cu = customOf(state.theme); if (cu) cu.at = Date.now();
-  save(); applyTheme();
+  touchLook(); save(); applyTheme();
 }
 function renderHighlights() {
   const id = themeId(), th = THEMES[id], box = $('hls');
@@ -3881,7 +3884,7 @@ function renderThemes() {
     b.innerHTML = `<span class="sw" style="background:${v['--bg']};color:${v['--fg']};--accent2:${v['--accent2']};--fg:${v['--fg']}">${WALLPAPERS.includes(wp) ? wpPreview(wp) : ''}<b>Aa</b><i style="background:${v['--accent2']}"></i><i style="background:${v['--accent']}"></i></span>`;
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = tileName(tile); b.appendChild(nm);
     b.dataset.tile = tile; b.setAttribute('aria-pressed', String(state.theme === tile));
-    b.onclick = () => { state.theme = tile; save(); applyTheme(); };
+    b.onclick = () => { state.theme = tile; touchLook(); save(); applyTheme(); };
     box.appendChild(b);
     if (had === tile) b.focus({ preventScroll: true, focusVisible: !touch });   // Keyboard: focus stays on the selected tile
   });
@@ -3889,20 +3892,20 @@ function renderThemes() {
   $('lookFor').textContent = tr('lookFor', tileName(state.theme));
 }
 /* ---------- Custom themes: save the current customisation, rename, delete, share via sync ---------- */
+const ownId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function renderCustom() {
   const c = customOf(state.theme);
   $('ownRow').hidden = !c;
   if (c && document.activeElement !== $('ownName')) $('ownName').value = c.name;
   $('ownSave').textContent = tr(c ? 'ownSaveCopy' : 'ownSave');
-  $('ownSyncRow').hidden = !SYNC_URL;
-  $('ownSync').checked = !!state.syncThemes;
+  $('lookSync').checked = !!state.syncThemes;   // the row itself only shows with sync turned on (renderSync)
 }
 $('ownSave').onclick = () => {
   const n = state.custom.length + 1, base = baseOf(state.theme), from = themeId();
   const pair = TILES[base].styles ? TILES[base].styles[styleOf(state.theme)] : TILES[base], acc = {};
   [pair.light, pair.dark].forEach(id => { const a = accentFor(id); if (a) acc[id] = a; });
-  const c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: tr('ownName', n), base, variant: styleOf(state.theme), look: { ...lookOf() }, accents: acc, at: Date.now() };
-  state.custom.push(c); state.theme = c.id; save(); applyTheme();
+  const c = { id: ownId(), name: tr('ownName', n), base, variant: styleOf(state.theme), look: { ...lookOf() }, accents: acc, at: Date.now() };
+  state.custom.push(c); state.theme = c.id; touchLook(); save(); applyTheme();
   infoToast(tr('ownSaved', c.name));
   if (from) setTimeout(() => $('ownName').focus({ preventScroll: true }), 50);
 };
@@ -3911,18 +3914,74 @@ $('ownName').onblur = () => renderCustom();
 $('ownDel').onclick = () => {
   const c = customOf(state.theme); if (!c) return;
   undoSnap = null;
-  const snap = JSON.stringify({ custom: state.custom, customDel: state.customDel, theme: state.theme });
+  const snap = JSON.stringify(c);
   state.custom = state.custom.filter(x => x !== c); state.customDel.push(c.id); state.theme = c.base;
-  save(); applyTheme();
-  toastWith(tr('ownGone', c.name), tr('undo'), () => { Object.assign(state, JSON.parse(snap)); save(); applyTheme(); hideToast(); }, 7000);
+  touchLook(); save(); applyTheme();
+  toastWith(tr('ownGone', c.name), tr('undo'), () => {   // comes back under a new id: the old one may already count as deleted on the other devices
+    const back = { ...JSON.parse(snap), id: ownId(), at: Date.now() };
+    state.custom.push(back); state.theme = back.id; touchLook(); save(); applyTheme(); hideToast();
+  }, 7000);
 };
-$('ownSync').onchange = e => { state.syncThemes = e.target.checked; save(); };
-$('ownSyncRow').querySelector('.info').onclick = e => e.preventDefault();   // i in the label: don't flip the switch
+$('lookSync').onchange = e => setLookSync(e.target.checked);
+$('lookSyncRow').querySelector('.info').onclick = e => e.preventDefault();   // i in the label: don't flip the switch
 // Sync: merge both devices' custom themes – per theme the newer change wins, deleted ones stay deleted
 function mergeThemes(a = [], b = [], del = []) {
   const out = new Map();
   [...a, ...b].forEach(c => { if (!c?.id || del.includes(c.id) || !TILES[c.base]) return; const o = out.get(c.id); if (!o || (c.at || 0) > (o.at || 0)) out.set(c.id, c); });
   return [...out.values()].sort((x, y) => x.id.localeCompare(y.id));
+}
+
+/* ---------- Same look on all devices (payload field `look`, on by default, state.syncThemes) ----------
+   The look = selected theme with its style, light/dark, wallpaper, font and accent colours. The newest choice wins as a whole:
+   state.lookAt = time of the choice this device shows, 0 = never chosen. The server's last look sits in sync.extra.look.
+   With the switch off, this device passes `look`, `themes` and `themesDel` on unchanged and keeps its own look. */
+const syncedLook = () => { const l = sync?.extra?.look; return l && typeof l === 'object' && !Array.isArray(l) ? l : null; };
+function touchLook() { if (state.syncThemes) state.lookAt = Math.max(Date.now(), (+syncedLook()?.at || 0) + 1); }   // + 1: a device whose clock is behind can still change it
+const lookPair = tile => TILES[tile].styles ? TILES[tile].styles[styleOf(tile)] : TILES[tile];
+function ownLook() {
+  const tile = state.theme, at = state.lookAt || 1;   // 1 = from before looks were synced: loses against every real choice
+  if (customOf(tile)) return { at, theme: tile };       // the rest is in `themes`
+  const { mode, wallpaper, font } = lookOf(tile), p = lookPair(tile), accents = {};
+  [p.light, p.dark].forEach(id => { if (isHex(state.accents[id])) accents[id] = state.accents[id]; });
+  return { at, theme: tile, ...(styleOf(tile) && { variant: styleOf(tile) }), mode, wallpaper, font, accents };
+}
+// A device that still has the look it came with has nothing to say: it must not repaint the others
+const isFactoryLook = l => l.theme === 'papier' && l.mode === 'auto' && l.wallpaper === 'wellen' && l.font === 'Grotesk'
+  && l.accents.papier === PAPIER_COLORS.light[4] && l.accents.papierDunkel === PAPIER_COLORS.dark[4];
+// The `look` to upload: the server's own copy unless this device has a newer choice (so nothing a newer app put in gets lost)
+function lookPayload() {
+  const theirs = syncedLook();
+  if (!state.syncThemes || theirs && (+theirs.at || 0) >= state.lookAt) return theirs;
+  const own = ownLook();
+  return state.lookAt || !isFactoryLook(own) ? own : theirs;
+}
+// Take over the synced look if it is newer. A theme this version doesn't know is left alone (and still passed on).
+function applyLook() {
+  const l = syncedLook();
+  if (!state.syncThemes || !l || !((+l.at || 0) > state.lookAt) || typeof l.theme !== 'string' || !(customOf(l.theme) || Object.hasOwn(TILES, l.theme))) return;
+  state.theme = l.theme; state.lookAt = +l.at;
+  if (customOf(l.theme)) return;
+  if (TILES[l.theme].styles?.[l.variant]) state.variants[l.theme] = l.variant;
+  state.looks[l.theme] = { mode: MODES.includes(l.mode) ? l.mode : 'auto', wallpaper: typeof l.wallpaper === 'string' ? l.wallpaper : null, font: typeof l.font === 'string' ? l.font : 'Theme' };
+  const p = lookPair(l.theme);
+  [p.light, p.dark].forEach(id => { if (isHex(l.accents?.[id])) state.accents[id] = l.accents[id]; else delete state.accents[id]; });
+}
+function setLookSync(on) {
+  if (on === !!state.syncThemes) return;
+  if (!on) {   // from now on only passed on: keep what the devices share at this moment
+    if (sync) { const look = lookPayload(); sync.extra = { ...sync.extra, ...(look && { look }), ...ownThemes() }; saveSync(); }
+    state.syncThemes = false;
+  } else {     // back to the shared look
+    const x = sync?.extra || {};
+    state.syncThemes = true; state.lookAt = 0;
+    takeThemes(x.themes, x.themesDel); applyLook();
+  }
+  save(); applyTheme();
+}
+const ownThemes = () => state.custom.length || state.customDel.length ? { themes: state.custom, themesDel: state.customDel } : {};
+function takeThemes(th, del) {   // the server's order first, so that all devices end up with the same list
+  state.customDel = [...new Set([...(Array.isArray(del) ? del : []), ...state.customDel])];
+  state.custom = mergeThemes(Array.isArray(th) ? th : [], state.custom, state.customDel);
 }
 
 /* ---------- Font (per theme) ---------- */
@@ -4116,7 +4175,7 @@ function toastWith(msg, label, fn, ms) {   // notice with its own button instead
   $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
 }
 function undoable(msg) {
-  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, icons: state.icons, spent: state.spent, notes: state.notes });
+  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, historyDel: state.historyDel, colors: state.colors, icons: state.icons, spent: state.spent, notes: state.notes });
   toastAct = null; $('undoBtn').textContent = tr('undo');
   $("toast").classList.remove("long");
   $('toastMsg').textContent = msg; $('undoBtn').hidden = false;
@@ -4201,6 +4260,7 @@ function renderHistory() {
   const list = $('histList'); list.innerHTML = '';
   list.classList.toggle('isEmpty', !state.history.length);
   list.title = state.history.length ? '' : tr('histEmpty');
+  $('histClear').hidden = !state.history.length;
   state.history.forEach(h => {
     const row = document.createElement('div'); row.className = 'hrow';
     const t = document.createElement('span'); t.className = 't'; t.textContent = h.t;
@@ -4220,6 +4280,13 @@ function renderHistory() {
   });
 }
 $('histBtn').onclick = () => { renderHistory(); open('histOv'); };
+// Clear the whole list. historyDel (time) tells the other devices, otherwise merging would bring the entries back from there.
+$('histClear').onclick = () => {
+  if (!state.history.length) return;
+  undoable(tr('histCleared'));
+  state.historyDel = Math.max(Date.now(), ...state.history.map(h => h.at));   // a device whose clock is ahead may have written later times
+  state.history = []; save(); render(); close('histOv');
+};
 
 /* ---------- Suggestions while adding: known (completed) tasks that match what is typed ---------- */
 let suggHi = -1;
@@ -5784,7 +5851,7 @@ function close(id, quiet) {
   if (task) { flashRow(task); back = boardRow(task)?.querySelector('.more') || back; }
   if (id === 'setOv' && document.body.classList.contains('simple')) { openBoard(); return; }
   // the element that opened it may have been re-rendered (routine list): the routine just edited, else the open view, else the active tab
-  if (!back || !document.contains(back) || back.closest('.overlay:not(.open)'))
+  if (!back || !document.contains(back) || back.hidden || back.closest('.overlay:not(.open)'))
     back = (edited && $('routList').querySelector(`.rrow[data-id="${edited}"] .rInfo`)) || [...document.querySelectorAll('.overlay.open > .panel')].pop() || $('tabbar').querySelector('[aria-current]');
   back?.focus({ preventScroll: true });
 }
@@ -7360,7 +7427,7 @@ function qrSvg(text) {
 
 /* ---------- Sync between devices: sync code + QR, end-to-end encrypted ----------
    The code (128 bits) stays on the device. The server only gets SHA-256('mono-id:'+code) as the ID and AES-GCM
-   encrypted data (key = SHA-256('mono-key:'+code)). Tasks and the timer are synced (newest change wins), not the other settings.
+   encrypted data (key = SHA-256('mono-key:'+code)). Tasks, the timer and the look are synced (newest change wins), not the other settings.
    Server: see sync-worker/ in the project. If SYNC_URL is empty, the whole section is hidden. */
 const SYNC_URL = SYNC_DEV_URL() || 'https://mono-sync.info249.workers.dev';   // Cloudflare Worker (sync-worker/)
 function SYNC_DEV_URL() { try { return localStorage.getItem('startpage-sync-url'); } catch { return null; } }   // for testing without changing the code
@@ -7373,14 +7440,16 @@ const syncTimerOf = t => ({ mode: t.mode, running: !!t.running, endsAt: t.endsAt
 // Payload format version. A client never writes over a payload with a higher v (it would lose what it doesn't know).
 const SYNC_V = 1;
 // Fields this web app understands. Everything else (e.g. from a newer app) is kept in sync.extra and sent back unchanged.
-const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'colors', 'icons', 'spent', 'notes', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel', 'devices', 'routines', 'routinesDel'];
-const syncExtraOf = d => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !SYNC_KNOWN.includes(k)));
+const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'historyDel', 'colors', 'icons', 'spent', 'notes', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel', 'devices', 'routines', 'routinesDel'];
+// `look` is kept there too (see lookPayload), and with “Same on all devices” off also the custom themes: this device only passes them on.
+const syncExtraOf = d => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !SYNC_KNOWN.includes(k) || !state.syncThemes && (k === 'themes' || k === 'themesDel')));
 const syncPayload = () => JSON.stringify({ v: SYNC_V, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, icons: state.icons, spent: state.spent, notes: cleanNotes(),
   timer: syncTimerOf(T()), focusMin: state.focusMin, breakMin: state.breakMin,
-  ...(state.syncThemes && { themes: state.custom, themesDel: state.customDel }),   // custom themes only if wanted
+  ...(state.historyDel && { historyDel: state.historyDel }),   // only once the Done list was ever cleared
+  ...(state.syncThemes ? ownThemes() : sync?.extra?.themes && { themes: sync.extra.themes, themesDel: sync.extra.themesDel }),   // same place either way: the text is compared
   ...((state.routines.length || state.routinesDel.length) && { routines: state.routines, routinesDel: state.routinesDel }),   // only once routines were ever used
   ...(sync && { devices: syncDevices() }),
-  ...syncExtraOf(sync?.extra) });
+  ...syncExtraOf(sync?.extra), ...(lookPayload() && { look: lookPayload() }) });
 // Connected devices (payload field `devices`): every device keeps its own entry { name, kind, app, seen } under a random id.
 // Kept in sync.devices, not in state. The own `seen` is refreshed on every upload and otherwise at most every 6 hours,
 // so that a device that only reads doesn't cause a write every 20 seconds. `out` = signed out from another device.
@@ -7423,6 +7492,8 @@ function mergeDevices(a, b) {
 }
 // Before unknown fields were kept, the server's last payload already sat in sync.last: take them from there once
 if (sync && !sync.extra) { try { sync.extra = syncExtraOf(JSON.parse(sync.last)); } catch { sync.extra = {}; } }
+// A look that arrived before this version could show it (kept as an unknown field, or with a theme that is new here)
+if (sync) { const was = state.lookAt; applyLook(); if (state.lookAt !== was) { applyingRemote = true; save(); applyTheme(); applyingRemote = false; } }
 const newSyncCode = () => [...crypto.getRandomValues(new Uint8Array(26))].map(b => B32[b & 31]).join('');
 const normCode = s => (s || '').toLowerCase().replace(/o/g, '0').replace(/[il]/g, '1').replace(/u/g, 'v').replace(/[^0-9a-z]/g, '').split('').filter(c => B32.includes(c)).join('');
 const fmtCode = c => c.match(/.{1,4}/g).join(' ');
@@ -7458,13 +7529,17 @@ function mergeSync(remote, local) {
   }));
   const seen = new Set(r.history.map(h => h.t + '|' + h.at));
   local.history.forEach(h => { if (!seen.has(h.t + '|' + h.at)) r.history.push(h); });
+  const del = Math.max(r.historyDel || 0, local.historyDel || 0);   // Done list cleared on one device: older entries stay gone
+  if (del) { r.historyDel = del; r.history = r.history.filter(h => h.at > del); }
   r.history.sort((a, b) => b.at - a.at); r.history = r.history.slice(0, 300);
   if ((local.timer?.at || 0) > (r.timer?.at || 0)) { r.timer = local.timer; r.focusMin = local.focusMin; r.breakMin = local.breakMin; }
   if (local.devices) r.devices = mergeDevices(r.devices, local.devices);
   if (local.routines || local.routinesDel) { r.routinesDel = [...new Set([...(r.routinesDel || []), ...(local.routinesDel || [])])]; r.routines = mergeRoutines(r.routines, local.routines, r.routinesDel); }
+  if (local.look && (!r.look || (+local.look.at || 0) > (+r.look.at || 0))) r.look = local.look;
   if (local.themes) { r.themesDel = [...new Set([...(r.themesDel || []), ...(local.themesDel || [])])]; r.themes = mergeThemes(r.themes, local.themes, r.themesDel); }
   return r;
 }
+const lookSig = () => JSON.stringify([state.theme, state.looks, state.variants, state.accents, state.custom]);
 function applySync(data) {
   applyingRemote = true;
   if (sync) { sync.extra = syncExtraOf(data); sync.devices = data.devices || {}; }   // unknown fields and devices: kept for the next upload, never in state
@@ -7476,11 +7551,12 @@ function applySync(data) {
     renderRoutBtn(); if ($('routOv').classList.contains('open')) renderRoutines();
     if (state.rrun && !rFind(state.rrun.id)) { state.rrun = null; close('routRun', true); }
   }
-  if (state.syncThemes && (th || thDel)) {   // take over the other devices' custom themes
-    state.customDel = [...new Set([...state.customDel, ...(thDel || [])])];
-    state.custom = mergeThemes(state.custom, th, state.customDel);
+  if (state.syncThemes) {   // take over the other devices' custom themes and look
+    const was = lookSig();
+    if (th || thDel) takeThemes(th, thDel);
+    applyLook();
     if (!tileOk(state.theme)) state.theme = 'papier';
-    applyTheme();
+    if (lookSig() !== was) applyTheme();
   }
   if (data.timer) {
     const t = T(), nt = data.timer;
@@ -7489,7 +7565,7 @@ function applySync(data) {
     data = { ...data, timer: { ...nt, runFrom: same ? t.runFrom : 0 } };
     if (!same) tAlert = '';
   }
-  Object.assign(state, data); migrateDetails();
+  Object.assign(state, { historyDel: 0 }, data); migrateDetails();   // without historyDel: never cleared, or the clearing was undone
   while (state.now.length > MAX_NOW) state.backlog.unshift(state.now.pop());
   save(); render(); scheduleEnd(); applyTimerSettings();
   applyingRemote = false;
@@ -7515,7 +7591,12 @@ async function syncNow() {
     delete sync.gone;
     for (let tries = 0; tries < 3; tries++) {
       if (remote.rev > sync.rev) {
-        const theirs = JSON.parse(await decryptStr(key, remote.data)), mine = syncPayload();
+        const theirs = JSON.parse(await decryptStr(key, remote.data));
+        if (!sync.rev) {   // just connected: the look the others already share wins, however new the one here is
+          if (theirs.look) { state.lookAt = 0; delete sync.extra.look; }
+          if (!state.syncThemes) { delete sync.extra.themes; delete sync.extra.themesDel; }
+        }
+        const mine = syncPayload();
         sync.newer = (+theirs.v || 0) > SYNC_V;   // written by a newer app: read it, but don't write over it
         if (theirs.devices?.[myDevId()]?.out && !sync.leaving) { devSignedOut(); return; }   // removed on another device
         const next = mine !== sync.last ? mergeSync(theirs, JSON.parse(mine)) : theirs;
@@ -7557,7 +7638,7 @@ async function deleteSync() {
 }
 function renderSync() {
   if (!SYNC_URL) return;
-  $('resetSync').hidden = !sync;
+  $('resetSync').hidden = !sync; $('lookSyncRow').hidden = !sync;
   $('syncSec').hidden = false; $('navSync').hidden = false;
   $('syncOff').hidden = !!sync; $('syncOn').hidden = !sync;
   if (!sync) return;
@@ -7818,8 +7899,9 @@ addEventListener('storage', e => {
   let d; try { d = JSON.parse(e.newValue); } catch { return; }
   const t = T(), nt = d.timer || {};
   if (t.running !== nt.running || t.endsAt !== nt.endsAt || t.mode !== nt.mode) tAlert = '';
-  const wasSimple = !!state.simple;
+  const wasSimple = !!state.simple, look = lookSig();
   Object.assign(state, d);
+  if (lookSig() !== look) applyTheme();
   if (!!state.simple !== wasSimple) applySimple();
   render(); scheduleEnd(); renderRoutBtn();
   if ($('routOv').classList.contains('open')) renderRoutines();

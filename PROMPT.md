@@ -4,12 +4,27 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 22.12.2026 („Aufgabe bearbeiten“ als ganze Seite, Version 129)**:
+**Stand 22.12.2026 („Aufgabe bearbeiten“ als ganze Seite, Version 130)**:
 - Wunsch Moritz: „Infos einfügen und das es eine ganze Seite ist? Ähnlich wie bei den Routinen“
 - Neue Seite `#taskOv` statt des kleinen Fensters, aufgebaut wie ein Routine-Schritt: Symbol, Name, Notiz, Farbe, Bereich, Fokuszeit, nach oben/unten, Erledigt, Löschen. Zurück per Pfeil, Wischen oder Esc. Im einfachen Modus ohne Bereich und Fokuszeit
 - Nur Angaben, die Mono schon kennt, keine neuen Datenfelder. Alles außer dem Namen speichert sofort, der Name beim Schließen. Gibt es den Namen schon, bleibt die Seite mit Hinweis offen
 - `addOv` ist nur noch für neue Aufgaben da
-- checks.js: TC34 neu, TC21 erweitert. iPhone 13 946/946, Desktop 935/941 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone mit Tastatur
+- checks.js: TC34 neu, TC21 erweitert. iPhone 13 956/956, Desktop 945/951 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone mit Tastatur
+
+**Stand 22.12.2026 (Theme auf allen Geräten gleich, Version 129)**:
+- Wunsch Moritz: „Theme synchronisieren ist Standard. Man kann es ausschalten oder noch anpassen“
+- Mit Sync gelten Theme, Stil, Hell/dunkel, Akzentfarbe, Wallpaper, Schrift und eigene Themes überall. Die neueste Wahl gewinnt. Neuer Schalter Optionen → Aussehen → „Auf allen Geräten gleich“ (nur mit Sync sichtbar), ab Werk an, pro Gerät. Er ersetzt „Eigene Themes per Sync teilen“ (`state.syncThemes`; wer den alten Schalter bewusst wieder ausgeschaltet hatte, bleibt aus)
+- Aus: Das Gerät behält sein eigenes Aussehen und reicht das gemeinsame nur weiter. Wieder an: Es übernimmt das gemeinsame
+- Neues Sync-Feld `look`. Neu verbundene Geräte übernehmen das vorhandene Aussehen, ein Gerät mit dem Aussehen ab Werk verteilt nichts. Haben verbundene Geräte beim Update verschiedene Themes, gewinnt das zuerst aktualisierte
+- Pro Gerät bleiben Größen, Layout, Emojis und „Hintergrund bewegen“. Die native Android-App reicht `look` nur weiter
+- Nebenbei behoben: Geräte mit und ohne geteilte eigene Themes überschrieben sich endlos gegenseitig; „Rückgängig“ nach dem Löschen eines eigenen Themes hielt nach einem Sync nicht; ein zweiter Tab zeigt ein neues Theme sofort
+- checks.js: TC49 neu. iPhone 13 955/955, Desktop 906/912 (bekanntes TC2 von main). Dazu 28 Fälle mit mehreren Browsern und lokalem Sync-Server, auch alte neben neuer Version. Sync-Testdaten und Kern-Tests (JVM) grün. Nicht geprüft: echtes iPhone
+
+**Stand 22.12.2026 (Liste „Erledigt“ leeren, Version 128)**:
+- Wunsch Moritz: „Liste soll man leeren können“
+- Unten in der Liste „Erledigt“ steht jetzt „Liste leeren“. Danach schließt sich die Liste, „Rückgängig“ holt alles zurück. Die offenen Aufgaben bleiben
+- Sync: neues Feld `historyDel` (Zeitpunkt des Leerens), damit ältere Einträge beim Zusammenführen nicht von einem anderen Gerät zurückkommen. Gilt auch im Kotlin-Kern (`Merger.kt`); die native Android-App hat noch keinen eigenen Knopf
+- checks.js: TC48 neu. iPhone 13 949/949, Desktop 900/906 (bekanntes TC2 von main). Sync-Testdaten und Kern-Tests (JVM) grün. Nicht geprüft: echtes iPhone, Sync zwischen zwei echten Geräten
 
 **Stand 22.12.2026 (Emojis in anksbanks ab Werk, Version 127)**:
 - Wunsch Moritz: „anks banks auch smileys statt symbol standart. sie heißen emojis und nicht smileys“

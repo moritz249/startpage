@@ -17,7 +17,7 @@ object Merger {
      * `mergeSync(remote, local)` of the web app. The server state is the base; local tasks that are neither open nor
      * done there are appended to their section (Now only while it has fewer than [Board.MAX_NOW]) with colour, time and
      * note; Done lists are united; the newer timer wins together with the focus and break length; connected devices,
-     * custom themes and routines are united by id.
+     * custom themes and routines are united by id; the newer look wins.
      */
     fun merge(remote: MonoState, local: MonoState): MonoState {
         val cols = Column.entries.associateWith { remote.column(it).toMutableList() }
@@ -36,7 +36,10 @@ object Merger {
             local.notes[t]?.takeIf { it.isNotEmpty() }?.let { notes[t] = it }
         }
         val seen = remote.history.map { it.t to it.at }.toSet()
+        // `historyDel` = when the Done list was last cleared (web app): entries up to then stay gone
+        val cleared = maxOf(num(remote.extras, "historyDel"), num(local.extras, "historyDel"))
         val history = (remote.history + local.history.filter { (it.t to it.at) !in seen })
+            .filter { cleared == 0.0 || it.at > cleared }
             .sortedByDescending { it.at }
             .take(Board.HISTORY_MAX)
         var r = remote.copy(
@@ -48,10 +51,19 @@ object Merger {
             spent = spent,
             notes = notes,
         )
+        if (cleared > num(remote.extras, "historyDel")) {
+            r = r.copy(extras = JsonObject(r.extras + ("historyDel" to local.extras.getValue("historyDel"))))
+        }
         if (local.timer.at > remote.timer.at) r = r.copy(timer = local.timer, focusMin = local.focusMin, breakMin = local.breakMin)
         val localDevices = local.extras["devices"]
         if (localDevices != null && localDevices !is JsonNull) {
             r = r.copy(extras = JsonObject(r.extras + ("devices" to mergeDevices(remote.extras["devices"], localDevices))))
+        }
+        // The shared look (`look`, web app): the newer choice wins as a whole. This client only passes it on.
+        val localLook = local.extras["look"] as? JsonObject
+        if (localLook != null) {
+            val remoteLook = remote.extras["look"] as? JsonObject
+            if (remoteLook == null || at(localLook) > at(remoteLook)) r = r.copy(extras = JsonObject(r.extras + ("look" to localLook)))
         }
         val localThemes = local.extras["themes"]
         if (localThemes != null && localThemes !is JsonNull) {
