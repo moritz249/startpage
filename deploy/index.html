@@ -1087,8 +1087,9 @@
   #helpBtn, #settingsBtn, #actions #boardBtn, #actions #routBtn, #routFromBoard { display: none !important; }
   /* Board, Routines and Options: full view over the home screen, the tabs stay visible */
   :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) { bottom: var(--tabH); padding: 0; align-items: stretch; z-index: 8; background: var(--bg) !important; }
-  :is(#boardOv, #setOv, #routOv).open { animation: viewIn .16s ease; }
+  :is(#boardOv, #setOv, #routOv).open { animation: none; }   /* covers the home screen from the first frame – fading the whole view let it shine through on every tab change */
   html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) > .panel { height: 100% !important; max-height: none !important; max-width: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; }
+  html body :is(#boardOv, #setOv, #routOv).open > .panel { animation: viewIn .16s ease !important; }   /* only the content fades in */
   html body #boardOv > .panel { padding: calc(14px + env(safe-area-inset-top)) 14px 12px !important; }
   html body #routOv > .panel { padding: calc(14px + env(safe-area-inset-top)) 14px 12px !important; }   /* same edge as the Board */
   html body #setOv > .panel { padding: 0 16px 16px !important; }
