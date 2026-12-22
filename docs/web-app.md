@@ -22,6 +22,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Done list, Suggestions | History (at most 300) and suggestions while adding |
 | Pomodoro timer | Start, pause, skip, reset, focus time per task |
 | Notifications, Keep the screen awake | `signal(kind, …)`: sound and system notification for focus end, break end, routine step and planned routine; each can be switched off (settings page `notes`). Wake lock while the timer runs |
+| Push | iPhone and iPad only: `pushItems()` lists the coming notifications, `pushNow()` encrypts them and leaves them with the server ([sync-worker/README.md](../sync-worker/README.md)), `push` in `sw.js` shows them |
 | Android app | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
 | Task list beside the current task | `renderSide()`: the three sections compact on the right of Start in wide windows (from 1000 px, settings `side` and `sidePos`: right or below; size set at its edges: `sideW`, `sideH`, `sideBH`, `null` = automatic) |
 | Board, Action menu, Dragging | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
@@ -41,6 +42,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 |---|---|---|
 | `localStorage` | `startpage-v1` | the whole `state` as JSON |
 | `localStorage` | `startpage-sync` | sync session `{ code, rev, last, at, extra, devices }` |
+| `localStorage` | `mono-push` | iPhone: random id for planned notifications and the last plan sent (only this device) |
 | `localStorage` | `mono-device` | this device's id and optional own name for the device list in sync `{ id, name? }` |
 | `localStorage` | `startpage-sync-url` | testing only: a different sync server |
 | `sessionStorage` | `mono-reset` | state before “Reset everything”, for undo |

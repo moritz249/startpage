@@ -1,6 +1,6 @@
 // Offline cache and updates (as in smkfree): network first, without network the last loaded version.
 // Bump VERSION on EVERY change to shipped files – that is how the app detects the update.
-const VERSION = 125;
+const VERSION = 126;
 const CACHE = 'jetzt-v' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'privacy/', 'support/', 'licenses/', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/favicon-32.png', 'icons/favicon-32-dark.png', 'og.png',
   'fonts/fraunces.woff2', 'fonts/instrument-serif.woff2', 'fonts/instrument-serif-italic.woff2', 'fonts/space-grotesk.woff2',
@@ -25,6 +25,11 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined)))
   );
+});
+// Notification from the server (iPhone: the app sleeps in the background). Safari demands that every push shows something.
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Mono', { body: d.body || '', tag: 'jetzt-timer', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' }));
 });
 // Click on the timer notification: bring an open window to the front, otherwise open the app
 self.addEventListener('notificationclick', e => {

@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Mitteilungen auf dem iPhone auch bei gesperrtem Display, Version 126)**:
+- Wunsch Moritz: „vor allem auf iphone wichtig“, Auswahl „Ja, mit Push-Server“
+- Nur iPhone und iPad (App auf dem Home-Bildschirm, ab iOS 16.4): Die App legt Zeitpunkte beim Sync-Worker ab (`/push/…`, Durable Object `Push` mit Wecker), der schickt zur Zeit einen Web-Push. Geplant werden Ende der Phase, Ende des Routine-Schritts und geplante Routinen der nächsten 14 Tage
+- Der Text wird auf dem Gerät verschlüsselt (RFC 8291). Der Server kennt Push-Adresse und Uhrzeiten und löscht beides, sobald nichts mehr geplant ist
+- **Worker einmal neu einspielen** (`npx wrangler deploy` in `sync-worker/`), sonst bleibt alles wie bisher. Schlüssel erzeugt er selbst
+- Grenzen: Wird ein synchronisierter Timer auf einem anderen Gerät pausiert, während Mono am iPhone zu ist, kommt die Meldung trotzdem. Routinen-Erinnerungen enden 14 Tage nach dem letzten Öffnen
+- Geprüft: 18 Fälle mit lokalem Worker (Miniflare) und Chromium als iPhone, Entschlüsselung mit unabhängiger Bibliothek, VAPID-Signatur. checks.js iPhone 13 944/944, Desktop 895/901 (bekanntes TC2 von main). Nicht geprüft: Apples Push-Dienst, echtes iPhone
+
 **Stand 22.12.2026 (Benachrichtigungen einstellbar, Version 125)**:
 - Wunsch Moritz: „benachrichtigungen in einstellungen, ein aus/ und welche. vor allem auf iphone wichtig“
 - Optionen → Benachrichtigungen: an/aus, Ton an/aus und vier Arten (Fokuszeit um, Pause um, Schritt einer Routine um, geplante Routine). Eine Art, die aus ist, macht auch keinen Ton. Der alte Schalter unter Timer ist hierher gezogen
