@@ -4,10 +4,17 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 22.12.2026 (Smiley „Symbol wählen“ kräftiger, Version 122)**:
+**Stand 22.12.2026 (Smiley „Symbol wählen“ kräftiger, Version 123)**:
 - Wunsch Moritz: Kontrast in anksbanks hell prüfen. Gemessener Text überall ≥ 4,5 : 1, zu blass war nur das Smiley über der Aufgabe (2,2 : 1)
 - `#taskIcon.none`: Deckkraft 80 % statt 55 %, gilt für alle Themes. Jetzt überall ≥ 3 : 1 auf dem Hintergrund (vorher 24 Themes darunter), anksbanks hell 3,4 : 1
-- checks.js: TC44. iPhone 13 926/926, Desktop 877/883 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+- checks.js: TC45. iPhone 13 936/936, Desktop 887/893 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
+**Stand 22.12.2026 (Einfacher Modus, Version 122)**:
+- Wunsch Moritz: „ultra simple modus, kein focus kein routinen nur board“, dazu „nur eine liste mit aufgaben“, Jetzt und Irgendwann fallen raus
+- Optionen → „Einfacher Modus“, Standard aus, gilt nur für dieses Gerät (`state.simple`, nicht im Sync). Dann gibt es nur die Tabs „Aufgaben“ und „Optionen“. Ausgeblendet: Start, Fokus, Timer, Fokuszeiten, Routinen samt Erinnerung und die Einstellungen, die nur Start betreffen
+- Jetzt, Als Nächstes und Irgendwann bleiben in den Daten und werden nur als eine Liste gezeichnet (CSS `body.simple`, `flatRows`/`moveFlat`). Zieht man eine Aufgabe an eine andere Stelle, übernimmt sie den Abschnitt dort. Neue Aufgaben kommen ans Ende von Als Nächstes, also vor die aus Irgendwann
+- Einschalten beendet eine laufende Routine und einen hier gestarteten Fokus. Notizen sind lesbar, neue lassen sich nur im normalen Modus anlegen
+- checks.js: TC44. iPhone 13 935/935, Desktop 886/892 (bekanntes TC2 von main). Ziehen mit der Maus und Tastatur in Chromium geprüft. Nicht geprüft: echtes iPhone. Native Android-App hat den Modus noch nicht
 
 **Stand 22.12.2026 (Board und Routinen auf dem iPhone: + unten wie auf Start, Version 121)**:
 - Wunsch Moritz (Kommentar im Board-Bild): „kannst du den plus knopf nach unten wie auf der start seite“
