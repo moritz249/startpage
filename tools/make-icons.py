@@ -1,54 +1,144 @@
-# Renders Mono's app icons in the standard colours (Papier with blue accent).
+# Renders Mono's app icon: a Papier window (black border, hard shadow, title bar with two dots) with a check,
+# on a dark red tile (#8f1d2c, the Papier highlight colour) so it stands out on the home screen.
 # Run from the repo root: python3 tools/make-icons.py
-# The same shape is drawn live in deploy/index.html (themeFavicon) and as an Android adaptive icon (res/drawable-anydpi-v26/icon.xml):
-# change all three together.
+# Writes every PNG (web, iOS, Windows source, Chrome extensions, Android fallback) and the Android adaptive icon layers.
+# The same shape is drawn live in deploy/index.html (themeFavicon): change both together.
 from PIL import Image, ImageDraw
 
-# Light: Papier with blue accent. Dark: Papier dunkel with its lighter blue (favicon-32-dark.png only).
-LIGHT = ('#fafaf9', '#2f5fd0', '#fafaf9')
-DARK = ('#0a0a0a', '#86a8f0', '#0a0a0a')
+# (tile, window, line, check)
+LIGHT = ('#8f1d2c', '#fafaf9', '#0a0a0a', '#8f1d2c')
+DARK = ('#e0707f', '#0a0a0a', '#fafaf9', '#e0707f')   # favicon-32-dark.png only: Papier dunkel with its lighter red
 SS = 8   # supersampling for smooth edges
 
-def icon(size, full, colours=LIGHT):
-    """full: square background without corners (maskable / iOS), else rounded tile with transparent edge."""
-    BG, ACCENT, CHECK = colours
+# The shape on a 180 × 180 square (iOS home screen size at 3x). All other sizes are scaled from it.
+WIN = (34, 36, 104, 98)        # x, y, w, h of the window
+SHADOW = (9, 9)                # hard shadow offset
+BAR = 24                       # title bar height
+R = 6                          # window corner radius
+LINE = 5                       # border width
+DOTS = ((48, 48), (60, 48), 4)
+CHECK = ((64, 95), (79, 110), (108, 81), 10)
+CENTER = (89.25, 88.25)        # middle of window + shadow, so the whole mark sits centred
+
+
+def draw(d, f, ox, oy, colours):
+    """Draw the mark at scale f (pixels per unit), with (ox, oy) the pixel position of unit (0, 0)."""
+    tile, window, line, check = colours
+    p = lambda x, y: (ox + x * f, oy + y * f)
+    x, y, w, h = WIN
+    sx, sy = SHADOW
+    d.rounded_rectangle([*p(x + sx, y + sy), *p(x + sx + w, y + sy + h)], radius=R * f, fill=line)
+    # border as an outer rounded rect in the line colour with the window inset by the border width
+    o = LINE / 2
+    d.rounded_rectangle([*p(x - o, y - o), *p(x + w + o, y + h + o)], radius=(R + o) * f, fill=line)
+    d.rounded_rectangle([*p(x + o, y + o), *p(x + w - o, y + h - o)], radius=(R - o) * f, fill=window)
+    d.rectangle([*p(x, y + BAR - o), *p(x + w, y + BAR + o)], fill=line)
+    (d1, d2, dr) = DOTS
+    for cx, cy in (d1, d2):
+        d.ellipse([*p(cx - dr, cy - dr), *p(cx + dr, cy + dr)], fill=line)
+    *pts, cw = CHECK
+    pts = [p(*q) for q in pts]
+    d.line(pts, fill=check, width=round(cw * f), joint='curve')
+    for cx, cy in (pts[0], pts[-1]):   # round caps
+        r = cw * f / 2
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=check)
+
+
+def icon(size, kind, colours=LIGHT):
+    """kind: 'ios' full square (iOS rounds it itself), 'maskable' full square with the mark in the safe zone,
+    'tile' rounded tile with a transparent edge (favicons, Chrome, Android fallback)."""
     S = 512 * SS
     im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    k = lambda v: v * SS
-    if full:
-        d.rectangle([0, 0, S, S], fill=BG)
-        r, scale = 152.5, 152.5 / 180.5
+    if kind == 'tile':
+        m = 20 * SS
+        d.rounded_rectangle([m, m, S - m, S - m], radius=92 * SS, fill=colours[0])
+        zoom = (S - 2 * m) / S
     else:
-        d.rounded_rectangle([k(20), k(20), k(492), k(492)], radius=k(92), fill=BG)
-        r, scale = 180.5, 1.0
-    d.ellipse([k(256 - r), k(256 - r), k(256 + r), k(256 + r)], fill=ACCENT)
-    pts = [(186, 256), (232, 302), (331, 203)]
-    pts = [(k(256 + (x - 256) * scale), k(256 + (y - 256) * scale)) for x, y in pts]
-    w = k(32 * scale)
-    d.line(pts, fill=CHECK, width=int(w), joint='curve')
-    for x, y in (pts[0], pts[-1]):   # round caps
-        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=CHECK)
+        d.rectangle([0, 0, S, S], fill=colours[0])
+        zoom = 0.8 if kind == 'maskable' else 1.0
+    f = S / 180 * zoom
+    draw(d, f, S / 2 - CENTER[0] * f, S / 2 - CENTER[1] * f, colours)
     return im.resize((size, size), Image.LANCZOS)
 
+
+# ---- Android adaptive icon (108 dp canvas, mark inside the 66 dp safe zone) ----
+A = 0.44   # dp per unit (the mark stays inside the visible 72 dp circle)
+ax = lambda x: round(54 + (x - CENTER[0]) * A, 2)
+ay = lambda y: round(54 + (y - CENTER[1]) * A, 2)
+
+
+def rrect(x, y, w, h, r):
+    x0, y0, x1, y1 = ax(x), ay(y), ax(x + w), ay(y + h)
+    r = round(r * A, 2)
+    x0r, x1r, y0r, y1r = (round(v, 2) for v in (x0 + r, x1 - r, y0 + r, y1 - r))
+    return (f'M{x0r},{y0}H{x1r}A{r},{r} 0 0 1 {x1},{y0r}V{y1r}A{r},{r} 0 0 1 {x1r},{y1}'
+            f'H{x0r}A{r},{r} 0 0 1 {x0},{y1r}V{y0r}A{r},{r} 0 0 1 {x0r},{y0}Z')
+
+def circle(cx, cy, r):
+    x, y, r = ax(cx), ay(cy), round(r * A, 2)
+    return f'M{round(x - r, 2)},{y}a{r},{r} 0 1 1 {round(2 * r, 2)},0a{r},{r} 0 1 1 {round(-2 * r, 2)},0Z'
+
+
+def vector(paths, comment):
+    head = ('<?xml version="1.0" encoding="utf-8"?>\n'
+            f'<!-- {comment} Generated by tools/make-icons.py, do not edit by hand. -->\n'
+            '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+            '    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n')
+    return head + ''.join(f'    <path {p} />\n' for p in paths) + '</vector>\n'
+
+
+def android_layers():
+    tile, window, line, check = (c.upper() for c in LIGHT)
+    x, y, w, h = WIN
+    sx, sy = SHADOW
+    (d1, d2, dr) = DOTS
+    *pts, cw = CHECK
+    chk = 'M' + 'L'.join(f'{ax(px)},{ay(py)}' for px, py in pts)
+    bar = f'M{ax(x)},{ay(y + BAR)}H{ax(x + w)}'
+    round_ = 'android:strokeLineCap="round" android:strokeLineJoin="round"'
+    bg = vector([f'android:fillColor="{tile}" android:pathData="M0,0h108v108h-108z"'], 'App icon background.')
+    fg = vector([
+        f'android:fillColor="{line}" android:pathData="{rrect(x + sx, y + sy, w, h, R)}"',
+        f'android:fillColor="{window}" android:strokeColor="{line}" android:strokeWidth="{LINE * A}" android:pathData="{rrect(x, y, w, h, R)}"',
+        f'android:strokeColor="{line}" android:strokeWidth="{LINE * A}" android:pathData="{bar}"',
+        f'android:fillColor="{line}" android:pathData="{circle(*d1, dr)}{circle(*d2, dr)}"',
+        f'android:strokeColor="{check}" android:strokeWidth="{cw * A}" {round_} android:pathData="{chk}"',
+    ], 'App icon foreground: window with check.')
+    # monochrome: outline only (Android 13+ tints it for "Themed icons"), slightly bolder lines so it reads small
+    mono = vector([
+        f'android:strokeColor="#FF000000" android:strokeWidth="{LINE * A * 1.3:.2f}" android:pathData="{rrect(x, y, w, h, R)}"',
+        f'android:strokeColor="#FF000000" android:strokeWidth="{LINE * A * 1.3:.2f}" android:pathData="{bar}"',
+        f'android:fillColor="#FF000000" android:pathData="{circle(*d1, dr)}{circle(*d2, dr)}"',
+        f'android:strokeColor="#FF000000" android:strokeWidth="{cw * A}" {round_} android:pathData="{chk}"',
+    ], 'App icon, monochrome layer for themed icons.')
+    return {'icon_bg.xml': bg, 'icon_fg.xml': fg, 'icon_mono.xml': mono}
+
+
 OUT = {
-    'deploy/icons/favicon-32.png': (32, False),
-    'deploy/icons/favicon-32-dark.png': (32, False, DARK),
-    'deploy/icons/icon-180.png': (180, True),
-    'deploy/icons/icon-192.png': (192, False),
-    'deploy/icons/icon-512.png': (512, False),
-    'deploy/icons/icon-maskable-512.png': (512, True),
-    'chrome/Mono/icons/icon-16.png': (16, False),
-    'chrome/Mono/icons/icon-32.png': (32, False),
-    'chrome/Mono/icons/icon-48.png': (48, False),
-    'chrome/Mono/icons/icon-128.png': (128, False),
-    'chrome/Mono-Tab/icons/icon-16.png': (16, False),
-    'chrome/Mono-Tab/icons/icon-32.png': (32, False),
-    'chrome/Mono-Tab/icons/icon-48.png': (48, False),
-    'chrome/Mono-Tab/icons/icon-128.png': (128, False),
-    'androidApp/src/main/res/drawable-xxxhdpi/icon.png': (192, False),
-    'android/res/drawable-xxxhdpi/icon.png': (192, False),
+    'deploy/icons/favicon-32.png': (32, 'tile'),
+    'deploy/icons/favicon-32-dark.png': (32, 'tile', DARK),
+    'deploy/icons/icon-180.png': (180, 'ios'),
+    'deploy/icons/icon-192.png': (192, 'tile'),
+    'deploy/icons/icon-512.png': (512, 'tile'),
+    'deploy/icons/icon-maskable-512.png': (512, 'maskable'),
+    'chrome/Mono/icons/icon-16.png': (16, 'tile'),
+    'chrome/Mono/icons/icon-32.png': (32, 'tile'),
+    'chrome/Mono/icons/icon-48.png': (48, 'tile'),
+    'chrome/Mono/icons/icon-128.png': (128, 'tile'),
+    'chrome/Mono-Tab/icons/icon-16.png': (16, 'tile'),
+    'chrome/Mono-Tab/icons/icon-32.png': (32, 'tile'),
+    'chrome/Mono-Tab/icons/icon-48.png': (48, 'tile'),
+    'chrome/Mono-Tab/icons/icon-128.png': (128, 'tile'),
+    'androidApp/src/main/res/drawable-xxxhdpi/icon.png': (192, 'tile'),
+    'android/res/drawable-xxxhdpi/icon.png': (192, 'tile'),
 }
-for path, (size, full, *c) in OUT.items():
-    icon(size, full, *c).save(path, optimize=True)
-    print(path)
+if __name__ == '__main__':
+    for path, (size, kind, *c) in OUT.items():
+        icon(size, kind, *c).save(path, optimize=True)
+        print(path)
+    for res in ('android/res/drawable', 'androidApp/src/main/res/drawable'):
+        for name, xml in android_layers().items():
+            with open(f'{res}/{name}', 'w') as fh:
+                fh.write(xml)
+            print(f'{res}/{name}')
