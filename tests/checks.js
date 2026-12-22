@@ -470,6 +470,19 @@
       } finally { beep = b0; notify = n0; setGo('main', false); showView('start'); }
     }
 
+    // TC50 First start: choose simple or with focus; the choice applies when the welcome closes
+    const wWas = $('welcome').classList.contains('open'), wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const simple of [true, false]) {
+      ['wStepMode', 'wStep2'].forEach(id => { $(id).hidden = true; }); $('wStep1').hidden = false; $('welcome').classList.remove('step2', 'wLock');
+      state.welcomed = false; showView('start'); $('welcome').classList.add('open');
+      $('welcomeGo').click(); $(simple ? 'wSimple' : 'wFull').click(); const locked = !$('wStepMode').hidden;   // a double tap picks nothing
+      await wait(450); $(simple ? 'wSimple' : 'wFull').click(); const look = !$('wStep2').hidden && !state.simple;
+      await wait(450); $('welcomeGo2').click(); await tick();
+      check(`TC50 Erster Start – ${simple ? 'einfach' : 'mit Fokus'}`, locked && look && !$('welcome').classList.contains('open') && state.welcomed && !!state.simple === simple && curView() === (simple ? 'board' : 'start'), [locked, look, state.simple, curView()].join());
+      setSimple(false); showView('start');
+    }
+    wSimple = false; ['wStepMode', 'wStep2'].forEach(id => { $(id).hidden = true; }); $('wStep1').hidden = false; $('welcome').classList.remove('step2', 'wLock'); $('welcome').classList.toggle('open', wWas);
+
     // TC48 Clear the Done list: closes the list, undo brings everything back, merging doesn't bring old entries back
     {
       const list = [{ t: 'Alt 1', at: 2000, ms: 60000 }, { t: 'Alt 2', at: 1000 }]; Object.assign(state, { history: list, historyDel: 0 }); render();

@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Einfacher Modus beim ersten Start wählbar, Version 131)**:
+- Wunsch Moritz: „Einfacher Modus muss am Anfang auswählbar sein“
+- Willkommen hat jetzt drei Schritte: Los geht’s, dann „Einfach“ oder „Mit Fokus“, dann Aussehen. Ein Tipp wählt und geht weiter. Der Modus greift erst beim Schließen des Willkommens (`wSimple`), damit sich dahinter nichts öffnet. Einfach führt direkt in die Liste, ohne Tour
+- Leere Liste im einfachen Modus zeigt jetzt „Noch keine Aufgabe. Neue legst du mit + an.“
+- Wer Mono schon nutzt, sieht die Auswahl nicht. Der Schalter in den Optionen bleibt
+- checks.js: TC50. iPhone 13 958/958, Desktop 909/915 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 („Aufgabe bearbeiten“ als ganze Seite, Version 130)**:
 - Wunsch Moritz: „Infos einfügen und das es eine ganze Seite ist? Ähnlich wie bei den Routinen“
 - Neue Seite `#taskOv` statt des kleinen Fensters, aufgebaut wie ein Routine-Schritt: Symbol, Name, Notiz, Farbe, Bereich, Fokuszeit, nach oben/unten, Erledigt, Löschen. Zurück per Pfeil, Wischen oder Esc. Im einfachen Modus ohne Bereich und Fokuszeit
