@@ -426,17 +426,35 @@
     }
     check('TC45 Smiley „Symbol wählen“ erkennbar (3 : 1)', !pale.length, pale.join(', ') || `min. ${Math.min(...icoMin).toFixed(1)}`);
 
-    // TC46 Notifications: sound and each kind can be switched off; a kind that is off makes no sound and sends nothing
+    // TC46 Emoji instead of icons: every icon has one, the switch changes board, Start and picker, colours stay visible, Kiosk always has them
+    {
+      useTheme('papier'); Object.assign(state, { emoji: false, now: ['Eins'], backlog: ['Zwei'], later: [], doneText: null, icons: { Eins: 'coffee', Zwei: 'house' }, colors: { Zwei: 'red' }, routines: [{ id: 'zz', name: 'R', icon: 'sun', steps: [{ t: 'a', min: 1 }], at: 1 }] });
+      applyTheme(); showView('board'); render(); renderBoard(); renderRoutines(); await tick();
+      const emo = sel => document.querySelector(sel)?.textContent || '', all = () => [emo('#taskIcon .emo'), emo('#boardOv .col[data-col=backlog] .rowi .emo'), emo('#routList .rrow .emo')].join('');
+      const noEmo = Object.keys(TASK_ICONS).filter(n => !ICON_EMOJI[n]), off = all();
+      $('emojiOn').click(); await tick(); const on = all(), dot = !!document.querySelector('#boardOv .col[data-col=backlog] .rowi .dot');
+      check('TC46 Jedes Symbol hat einen Smiley', !noEmo.length, noEmo.join());
+      check('TC46 Schalter tauscht Symbole gegen Smileys, Farbe bleibt als Punkt', off === '' && on === '☕🏠☀️' && dot && state.icons.Eins === 'coffee', `${off} / ${on} / ${dot}`);
+      const box = getComputedStyle(document.querySelector('#boardOv .col[data-col=now] .statLabel > span'), '::before');
+      check('TC46 🎯 ohne Kasten dahinter', rgb(box.backgroundColor)[3] === 0 && box.content.includes('🎯'), box.backgroundColor);
+      openIconPicker('backlog', 0, document.querySelector('#boardOv .rowi .more')); const pick = [...document.querySelectorAll('#rowMenu .icons .emo')].map(x => x.textContent); closeMenu();
+      check('TC46 Auswahl ohne doppelte Smileys', pick.length > 50 && new Set(pick).size === pick.length, String(pick.length));
+      $('emojiOn').click(); await tick(); const back = all(); useTheme('kiosk'); applyTheme(); await tick();
+      check('TC46 Kiosk immer mit Smileys', back === '' && all() === '☕🏠☀️' && $('emojiOn').checked && $('emojiOn').disabled && !state.emoji, `${back} / ${all()}`);
+      showView('start');
+    }
+
+    // TC47 Notifications: sound and each kind can be switched off; a kind that is off makes no sound and sends nothing
     {
       const b0 = beep, n0 = notify, got = []; beep = () => got.push('beep'); notify = () => got.push('note');
       try {
         const run = (kind, sound, off) => { got.length = 0; Object.assign(state, { sound, noteOff: off }); signal(kind, 'a', 'b'); return got.join('+'); };
         const bad = ['focus', 'break', 'step', 'rout'].filter(k => run(k, true, []) !== 'beep+note' || run(k, false, []) !== 'note' || run(k, true, [k]) !== '');
-        check('TC46 Ton und Arten einzeln abschaltbar', !bad.length, bad.join(', '));
+        check('TC47 Ton und Arten einzeln abschaltbar', !bad.length, bad.join(', '));
         Object.assign(state, { sound: true, noteOff: [] }); openSettings(); setGo('notes', false); await tick();
         const sw = document.querySelector('[data-note=break]'); sw.click();
-        check('TC46 Schalter „Pause ist um“ wirkt', state.noteOff.join() === 'break' && !sw.checked, state.noteOff.join());
-        check('TC46 Benachrichtigungen nur an, wenn erlaubt', $('notifyOn').checked === (canNotify && state.notify && Notification.permission === 'granted'));
+        check('TC47 Schalter „Pause ist um“ wirkt', state.noteOff.join() === 'break' && !sw.checked, state.noteOff.join());
+        check('TC47 Benachrichtigungen nur an, wenn erlaubt', $('notifyOn').checked === (canNotify && state.notify && Notification.permission === 'granted'));
       } finally { beep = b0; notify = n0; setGo('main', false); showView('start'); }
     }
 

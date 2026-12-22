@@ -630,10 +630,19 @@
   .col[data-col=backlog] { --ci: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2%208h11M9%204l4%204-4%204%27%2F%3E%3C%2Fsvg%3E"); }
   .col[data-col=later] { --ci: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M13.5%2010.2A6%206%200%200%201%205.8%202.5a6%206%200%201%200%207.7%207.7z%27%2F%3E%3C%2Fsvg%3E"); }
   .col[data-col=later] .rowi { color: var(--muted); }
-  html body[data-style=kiosk] .col[data-col] .statLabel > span:first-child::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; vertical-align: 0; }
-  body[data-style=kiosk] .col[data-col=now] .statLabel > span:first-child::before { content: "🎯"; }
-  body[data-style=kiosk] .col[data-col=backlog] .statLabel > span:first-child::before { content: "⏭️"; }
-  body[data-style=kiosk] .col[data-col=later] .statLabel > span:first-child::before { content: "💤"; }
+  html body.emoji .col:is([data-col], [data-rcol]) .statLabel > span:first-child::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; vertical-align: 0; }
+  body.emoji .col[data-col=now] .statLabel > span:first-child::before { content: "🎯"; }
+  body.emoji .col[data-col=backlog] .statLabel > span:first-child::before { content: "⏭️"; }
+  body.emoji .col[data-col=later] .statLabel > span:first-child::before { content: "💤"; }
+  body.emoji .rCol .statLabel > span:first-child::before { content: "🔁"; }
+  body.emoji .rCol[data-rcol=today] .statLabel > span:first-child::before { content: "☀️"; }
+  /* Emoji instead of icons: they bring their own colours, so a chosen colour shows as a dot or a tint next to them */
+  .emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-weight: 400; letter-spacing: 0; fill: #000; stroke: none; }
+  svg:has(> .emo) { overflow: visible; }
+  body.emoji .rowi .ic { width: 21px; height: 21px; }
+  body.emoji #side .sRow .ic { width: 18px; height: 18px; }
+  body.emoji #taskLabel[data-color] #taskIcon:not(.none)::before { content: ""; position: absolute; right: -5px; bottom: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--tc); box-shadow: 0 0 0 2px var(--bg); }
+  html body.emoji #routList .rrow .rIco { width: 32px; height: 32px; border-radius: 9px; background: color-mix(in srgb, var(--rc, transparent) 22%, transparent); }
 
   /* ===== Wallpaper: abstract patterns in the theme's colours, as a layer behind everything ===== */
   body { --wpc: color-mix(in srgb, var(--accent2) 26%, transparent); --wpf: color-mix(in srgb, var(--fg) 14%, transparent); }
@@ -1133,6 +1142,7 @@
   /* Reset */
   #resetBtn.sure { background: var(--danger) !important; color: #fff !important; border-color: transparent; }
   #resetBtn, #syncDel { color: var(--danger); }
+  .switch:disabled { opacity: .5; cursor: default; }
   .moveSub { display: block; margin-top: 2px; text-align: left; }
   #moveHint { white-space: pre-line; text-align: left; }
 
@@ -2132,6 +2142,9 @@
         <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
         <section class="sec startOnly"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow"><span data-t="wpMoveLbl">Hintergrund bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
         <section class="sec"><div class="secT" data-t="font">Schriftart</div><div class="card"><div class="field"><div class="seg" id="fonts"></div></div></div></section>
+        <section class="sec"><div class="card">
+          <label class="line" id="emojiRow"><span><span data-t="emojiLbl">Smileys statt Symbole 🏠 ☕ 🎯</span><span class="flsub moveSub" id="emojiKiosk" data-t="emojiKiosk" hidden></span></span><input type="checkbox" class="switch" id="emojiOn"></label>
+        </div></section>
         <section class="sec"><div class="secT"><span data-t="ownSec">Eigenes Theme</span><button type="button" class="info" data-t-aria="ownInfoAria" data-t-tip="ownTip">i</button></div><div class="card">
           <div class="line"><span data-t="ownLbl">Diese Anpassung behalten</span><button type="button" class="pill" id="ownSave">Speichern</button></div>
           <label class="line" id="ownSyncRow" hidden><span><span data-t="ownSyncLbl">Eigene Themes per Sync teilen</span> <button type="button" class="info" data-t-aria="ownSyncAria" data-t-tip="ownSyncTip">i</button></span><input type="checkbox" class="switch" id="ownSync"></label>
@@ -2655,6 +2668,36 @@ const TASK_ICONS = {
   'person-walking': '<path d="m17 21-1.774-4.119a2 2 0 0 0-.694-.85l-2.275-1.584a2 2 0 0 1-.74-2.317L13 8"/><path d="m6 21 2.429-1.62a2 2 0 0 0 .788-1.031l.442-1.325"/><path d="m7 12 1.16-2.32a2 2 0 0 1 1.046-.962l1.436-.575A2 2 0 0 1 11.385 8h2.174a2 2 0 0 1 1.897 1.367l.282.847a2 2 0 0 0 1.003 1.156L18 12"/><circle cx="14" cy="4" r="1" fill="currentColor"/>',
   'person-arms-spread': '<path d="M12 8v6"/><path d="m16 21-.59-1.27A32.6 32.6 0 0 0 12 14a32.6 32.6 0 0 0-3.41 5.73L8 21"/><path d="M5 6s3.5 2 7 2 7-2 7-2"/><circle cx="12" cy="4" r="1" fill="currentColor"/>'
 };
+// The same icons as emoji (Options → “Smileys statt Symbole”, always in Kiosk): “name emoji” pairs, drawn by the device, so on an iPhone they are Apple's.
+// state.icons keeps the Lucide name either way. Only up to Emoji 14 (iOS 15.4). A few icons share an emoji; the picker then shows the first one.
+const ICON_EMOJI = Object.fromEntries(`
+  house 🏠 briefcase 💼 laptop 💻 code 🧑‍💻 mail ✉️ phone ☎️ message-circle 💬 calendar 📅 clock 🕒 book-open 📖 graduation-cap 🎓 pencil ✏️ file-text 📄
+  clipboard 📋 list-checks ☑️ shopping-cart 🛒 utensils 🍴 coffee ☕ dumbbell 🏋️ bike 🚲 footprints 👣 heart ❤️ pill 💊 bed 🛌 bath 🛁 shirt 👕 washing-machine 🧺
+  sparkles ✨ trash-2 🗑️ wrench 🔧 hammer 🔨 car 🚗 plane ✈️ train-front 🚆 map-pin 📍 wallet 👛 piggy-bank 🐷 receipt 🧾 gift 🎁 users 👥 baby 👶 dog 🐶 cat 🐱
+  sprout 🌱 music 🎵 gamepad-2 🎮 camera 📷 palette 🎨 tv 📺 lightbulb 💡 star ⭐ flag 🚩 target 🎯 brain 🧠 accessibility ♿ globe 🌍 alarm-clock ⏰ apple 🍎 banana 🍌
+  carrot 🥕 cookie 🍪 pizza 🍕 salad 🥗 sandwich 🥪 soup 🍲 cake-slice 🍰 wine 🍷 beer 🍺 cup-soda 🥤 glass-water 🚰 milk 🥛 egg 🥚 bone 🦴 bird 🐦 fish 🐟 rabbit 🐰
+  paw-print 🐾 flower 🌸 flower-2 🌷 tree-pine 🌲 trees 🏞️ leaf 🍃 sun ☀️ moon 🌙 cloud-rain 🌧️ umbrella ☂️ snowflake ❄️ mountain ⛰️ tent ⛺ sailboat ⛵ bus 🚌
+  tram-front 🚊 fuel ⛽ parking-meter 🅿️ key 🔑 lock 🔒 house-plug ⚡ lamp 🪔 sofa 🛋️ armchair 💺 bed-double 🛏️ shower-head 🚿 refrigerator 🧊 microwave ♨️
+  cooking-pot 🍳 chef-hat 🧑‍🍳 scissors ✂️ ruler 📏 paintbrush 🖌️ pen-tool ✒️ printer 🖨️ monitor 🖥️ smartphone 📱 tablet 📲 headphones 🎧 mic 🎙️ radio 📻
+  guitar 🎸 piano 🎹 drum 🥁 book 📕 notebook-pen 📓 library 📚 newspaper 📰 sticky-note 🗒️ folder 📁 archive 🗄️ inbox 📥 send 📤 at-sign 📧 video 📹
+  presentation 🧑‍🏫 chart-line 📈 calculator 🧮 landmark 🏛️ building-2 🏢 store 🏪 shopping-basket 🧺 package 📦 truck 🚚 credit-card 💳 banknote 💶 coins 🪙
+  hand-coins 💸 handshake 🤝 heart-pulse 💓 stethoscope 🩺 syringe 💉 activity 🏃 scale ⚖️ smile 😊 party-popper 🎉 cake 🎂 trophy 🏆 medal 🏅 crown 👑 rocket 🚀
+  zap ⚡ flame 🔥 droplet 💧 recycle ♻️ shield 🛡️ bell 🔔 bookmark 🔖 tag 🏷️ hourglass ⏳ timer ⏱️ repeat 🔁 user 👤 church ⛪ gamepad 👾 puzzle 🧩 dices 🎲
+  ticket 🎟️ clapperboard 🎬 popcorn 🍿 alarm-clock-check ⏰ backpack 🎒 badge-check ✅ bandage 🩹 battery-charging 🔋 bean 🫘 beef 🥩 bell-ring 🛎️ biceps-flexed 💪
+  binoculars 🔭 bluetooth 🔵 bolt 🔩 book-heart 📗 bookmark-check 📑 bot 🤖 box 🗃️ brick-wall 🧱 briefcase-medical ⛑️ brush 🧹 bug 🐛 cable 🔗 calendar-check 📆
+  calendar-heart 💕 candy 🍬 car-front 🚘 caravan 🚐 castle 🏰 chart-pie 📊 check-check ✔️ cherry 🍒 chess-knight ♟️ circle-dollar-sign 💲 citrus 🍋
+  clipboard-check ✅ cloud ☁️ cloud-sun ⛅ compass 🧭 computer 🖥️ construction 🚧 contact 📇 croissant 🥐 cross ✝️ dessert 🍮 diamond 🔷 donut 🍩 door-open 🚪
+  drama 🎭 droplets 💦 ear 👂 eye 👁️ feather 🪶 fence 🏡 ferris-wheel 🎡 file-check 📃 file-signature 📝 fingerprint 👆 fire-extinguisher 🧯 flask-conical 🧪
+  forklift 🏗️ frame 🖼️ gauge 🎛️ gem 💎 ghost 👻 glasses 👓 goal 🥅 grape 🍇 hand-heart 🫶 hand-helping 🤲 hand-platter 🍽️ hard-hat 👷 helicopter 🚁 highlighter 🖍️
+  hospital 🏥 hotel 🏨 house-heart 👪 ice-cream-cone 🍦 id-card 🪪 infinity ♾️ joystick 🕹️ key-round 🔐 keyboard ⌨️ languages 🔤 laugh 😂 layers 🗂️ leafy-green 🥬
+  life-buoy 🛟 lollipop 🍭 luggage 🧳 magnet 🧲 mail-check 📩 map 🗺️ megaphone 📣 message-square-heart 💌 mic-vocal 🎤 microscope 🔬 milestone 🏁 motorbike 🏍️
+  mouse-pointer 🖱️ mountain-snow 🎿 move ↔️ nut 🌰 orbit 🪐 paint-roller 🎨 paperclip 📎 pen-line 🖊️ pencil-ruler 📐 phone-call 📞 pill-bottle 💊 plug 🔌
+  podcast 🎙️ popsicle 🍧 pocket-knife 🔪 quote 🗨️ radar 📡 rainbow 🌈 receipt-euro 🧾 rocking-chair 🪑 rose 🌹 route 🛣️ router 🌐 ruler-dimension-line 📏
+  satellite 🛰️ save 💾 school 🏫 scooter 🛴 screwdriver 🪛 search 🔍 shield-check 🛡️ ship 🚢 shopping-bag 🛍️ shovel ⛏️ shrub 🪴 signature ✍️
+  sliders-horizontal 🎚️ snail 🐌 speech 🗣️ sparkle ❇️ speaker 🔊 spray-can 🧴 squirrel 🐿️ stamp 💮 sticker 🌟 sunrise 🌅 sunset 🌇 swords ⚔️ table 🔢 tablets 💊
+  tent-tree 🏕️ theater 🎭 thermometer 🌡️ thumbs-up 👍 timer-reset ⏲️ toilet 🚽 tornado 🌪️ tractor 🚜 traffic-cone 🚧 trash 🚮 train-track 🛤️ tree-deciduous 🌳
+  trending-up 📈 turtle 🐢 university 🏛️ utensils-crossed 🍽️ van 🚐 vegan 🥦 venetian-mask 🥸 volleyball 🏐 vote 🗳️ wallet-cards 🎴 wand-sparkles 🪄 warehouse 🏭
+  watch ⌚ waves 🌊 weight 🏋️ wheat 🌾 wifi 📶 wind 💨 worm 🪱 frown 😞 angry 😠 meh 😐 annoyed 😒 hand ✋ person-walking 🚶 person-arms-spread 🤸`.trim().split(/\s+/).map((x, i, a) => i % 2 ? null : [x, a[i + 1]]).filter(Boolean));
 // Search words per icon: German (first entry = German label) | English tags from Lucide (tags.json)
 const ICON_WORDS = {
   'house': 'Zuhause, Haus, Wohnung, Heim|home living building residence architecture homepage',
@@ -3021,9 +3064,12 @@ const ICON_WORDS = {
 };
 const ICON_BASE = 56;   // the first 56 are the standard choice
 const iconLabel = name => (lang === 'de' ? ICON_WORDS[name]?.split(/[,|]/)[0] : tr('iconNames')[name]) || name.replace(/-\d$/, '').replace(/-/g, ' ');
-const iconSvg = (name, color, cls) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
+const emojiOn = () => !!state.emoji || document.body.dataset.style === 'kiosk';
+const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoji inside an svg takes every size the icons have
+  ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
+  : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ colors: {}, icons: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, notify: true, sound: true, noteOff: [], awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, icons: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, notify: true, sound: true, noteOff: [], awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -3077,7 +3123,7 @@ const I18N = {
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
-    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', emojiLbl: 'Smileys statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
     simpleLbl: 'Einfacher Modus', simpleSub: 'Nur eine Liste, ohne Fokus, Timer und Routinen', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
     simpleAdded: x => `${q(x)} hinzugefügt`, simpleDup: x => `${q(x)} steht schon in der Liste.`,
     simpleAddHint: 'Die neue Aufgabe kommt in deine Liste.', simpleHistTip: 'Hier landen erledigte Aufgaben (die letzten 300).\n↺ holt eine Aufgabe zurück in die Liste.',
@@ -3186,7 +3232,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
-    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
     simpleLbl: 'Simple mode', simpleSub: 'Just one list, no focus, timer or routines', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
     simpleAdded: x => `${q(x)} added`, simpleDup: x => `${q(x)} is already in the list.`,
     simpleAddHint: 'The new task goes into your list.', simpleHistTip: 'Completed tasks end up here (the last 300).\n↺ brings a task back into the list.',
@@ -4492,6 +4538,10 @@ function applyLayout() {
   $('gridOn').checked = !!state.grid || themeId() === 'raster';
   $('shapesOn').checked = !!state.shapes;
   $('upNextOn').checked = state.upNext !== false;
+  const emo = emojiOn(), kiosk = document.body.dataset.style === 'kiosk', was = document.body.classList.contains('emoji');
+  document.body.classList.toggle('emoji', emo);
+  $('emojiOn').checked = emo; $('emojiOn').disabled = kiosk; $('emojiKiosk').hidden = !kiosk;   // Kiosk is the emoji theme: always on there
+  if (emo !== was) renderIcons();
   $('sideOn').checked = state.side !== false;
   $('sidePosRow').hidden = state.side === false;
   applySideSize();
@@ -4501,7 +4551,15 @@ function applyLayout() {
 $('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout(); fitTask(); };
 $('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i in the label: don't flip the switch
 $('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
+$('emojiOn').onchange = e => { state.emoji = e.target.checked; save(); applyLayout(); };
 $('upNextOn').onchange = e => { state.upNext = e.target.checked; save(); updateStep(); };   // Up next ("Danach") on Start, on by default
+// Everything that shows task or routine icons, after switching between icons and emoji
+function renderIcons() {
+  if (document.readyState === 'loading') return;   // first start: the normal rendering follows
+  render(); renderSide();
+  if ($('boardOv').classList.contains('open')) renderBoard();
+  renderRoutines(); if (RR()) { renderRun(); renderRrMini(); }
+}
 function setSide(on) { state.side = on; save(); applyLayout(); renderSide(); fitTask(); }
 $('sideOn').onchange = e => setSide(e.target.checked);
 $('listBtn').onclick = () => setSide(state.side === false);   // top right on wide screens: the same switch as in Options
@@ -4853,7 +4911,7 @@ function renderCol(col) {
     const color = TASK_COLORS[state.colors[text]];
     const icon = TASK_ICONS[state.icons[text]] && state.icons[text];
     if (icon) row.insertAdjacentHTML('beforeend', iconSvg(icon, color && color.c, 'ic'));
-    else if (color) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
+    if (color && (!icon || emojiOn())) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
     const span = document.createElement('span'); span.className = 't'; span.textContent = text;
     row.appendChild(span);
     if (col === 'now' && i === 0 && !state.doneText && !state.simple) {
@@ -4998,7 +5056,7 @@ function renderSide() {
       row.appendChild(chk);
       const color = TASK_COLORS[state.colors[text]], icon = TASK_ICONS[state.icons[text]] && state.icons[text];
       if (icon) row.insertAdjacentHTML('beforeend', iconSvg(icon, color && color.c, 'ic'));
-      else if (color) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
+      if (color && (!icon || emojiOn())) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
       const t = document.createElement('span'); t.className = 't'; t.textContent = text; row.appendChild(t);
       const more = document.createElement('button'); more.type = 'button'; more.className = 'more'; more.innerHTML = DOTS; more.dataset.k = 'm' + col + i;
       more.title = tr('actions'); more.setAttribute('aria-label', tr('actionsFor', text)); more.setAttribute('aria-haspopup', 'menu');
@@ -5140,17 +5198,19 @@ function iconPicker(t, anchor, x, y, opts) {
   q.autocomplete = 'off'; q.enterKeyHint = 'done'; if (opts?.q) q.value = opts.q;
   m.appendChild(q);
   const grid = document.createElement('div'); grid.className = 'icons'; grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', tr('mIcon'));
+  const oneEach = list => { if (!emojiOn()) return list; const has = new Set(cur && list.includes(cur) ? [ICON_EMOJI[cur]] : []);   // icons that share an emoji: once, the chosen one first
+    return list.filter(n => n === cur || (!has.has(ICON_EMOJI[n]) && has.add(ICON_EMOJI[n]))); };
   const names = Object.keys(TASK_ICONS);
   const showAll = sheet || names.indexOf(cur) >= ICON_BASE || !!opts?.more;   // the sheet has room to scroll through all of them
   const empty = document.createElement('p'); empty.className = 'mlabel inone'; empty.textContent = tr('iconNone'); empty.hidden = true;
-  const mb = btn('mi', tr('mMoreIcons', names.length - ICON_BASE), () => {   // same grid, now with all icons, scrolled to the first new one
+  const mb = btn('mi', tr('mMoreIcons', oneEach(names).length - oneEach(names.slice(0, ICON_BASE)).length), () => {   // same grid, now with all icons, scrolled to the first new one
     fill(names); mb.hidden = true; grid.classList.add('all');
-    const b = grid.children[ICON_BASE];
+    const b = grid.children[oneEach(names.slice(0, ICON_BASE)).length];
     if (b) { grid.scrollTop = b.offsetTop - grid.offsetTop - 4; b.focus({ preventScroll: true }); }
   });
   mb.setAttribute('role', 'menuitem');
   function fill(list) {
-    grid.innerHTML = '';
+    grid.innerHTML = ''; list = oneEach(list);
     list.forEach(name => {
       const b = btn('', '', () => { closeMenu(); t.pick(name); t.done?.(); });
       const label = iconLabel(name);

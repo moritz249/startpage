@@ -4,14 +4,22 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 22.12.2026 (Benachrichtigungen einstellbar, Version 124)**:
+**Stand 22.12.2026 (Benachrichtigungen einstellbar, Version 125)**:
 - Wunsch Moritz: „benachrichtigungen in einstellungen, ein aus/ und welche. vor allem auf iphone wichtig“
 - Optionen → Benachrichtigungen: an/aus, Ton an/aus und vier Arten (Fokuszeit um, Pause um, Schritt einer Routine um, geplante Routine). Eine Art, die aus ist, macht auch keinen Ton. Der alte Schalter unter Timer ist hierher gezogen
 - Der Schalter zeigt „an“ nur, wenn das Gerät es wirklich erlaubt. iPhone in Safari: Hinweis auf den Home-Bildschirm
 - `state.notify`, `state.sound`, `state.noteOff` pro Gerät, nicht im Sync. Alles läuft über `signal(kind, …)`
 - Grenze: Auf dem iPhone ruht die Web-App im Hintergrund, dort kommt ohne Push-Server keine Meldung. Der Hinweis steht auf der Seite
 - Im einfachen Modus ausgeblendet, dort gibt es weder Timer noch Routinen
-- checks.js: TC46. iPhone 13 939/939, Desktop 890/896 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, native Android-App unverändert
+- checks.js: TC47. iPhone 13 944/944, Desktop 895/901 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, native Android-App unverändert
+
+**Stand 22.12.2026 (Smileys statt Symbole, Version 124)**:
+- Wunsch Moritz: „einstellung normale smileys statt den aktuellen icons auch mit toggel, kiosk benutzt standard smileys des iphones“
+- Neuer Schalter „Smileys statt Symbole“ unter Optionen → Aussehen (dort auch im einfachen Modus erreichbar) (`state.emoji`, Standard aus, nicht im Sync). Aufgaben, Routinen, Symbol-Auswahl und die Abschnitte in Board und Routinen zeigen dann Emojis des Geräts, auf dem iPhone also die von Apple. Tabs und Knöpfe bleiben
+- Kiosk zeigt immer Smileys, der Schalter ist dort an und gesperrt
+- Gespeichert bleibt der Lucide-Name (`ICON_EMOJI` ordnet jedem der 361 Symbole ein Emoji zu, höchstens Emoji 14 = iOS 15.4). Umschalten ändert keine Daten. Teilen sich Symbole ein Emoji, zeigt die Auswahl es nur einmal
+- Die Farbe einer Aufgabe steht als Punkt neben dem Smiley, die einer Routine als getönte Kachel
+- checks.js: TC46. iPhone 13 941/941, Desktop 930/936 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone (Bilder mit Google-Emojis)
 
 **Stand 22.12.2026 (Smiley „Symbol wählen“ kräftiger, Version 123)**:
 - Wunsch Moritz: Kontrast in anksbanks hell prüfen. Gemessener Text überall ≥ 4,5 : 1, zu blass war nur das Smiley über der Aufgabe (2,2 : 1)
