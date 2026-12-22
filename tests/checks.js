@@ -281,11 +281,24 @@
     // TC33 A template time (“18 Uhr”) isn't repeated next to the set time 18:00
     check('TC33 Uhrzeit nicht doppelt', !rMeta({ steps: [{ t: 'a', min: 1 }], time: '18:00', when: '18 Uhr' }).includes('18 Uhr') && rMeta({ steps: [], time: '18:00', when: 'Nach dem Essen' }).includes('Nach dem Essen'));
 
-    // TC34 Privacy, help and licenses are linked in the settings; sync data can be deleted, after a question
-    check('TC34 Datenschutz, Hilfe, Lizenzen verlinkt', ['lnkPriv', 'lnkSupp', 'lnkLic'].every(id => $(id).href.startsWith(APP_URL)), $('lnkPriv').href);
+    // TC36 Privacy, help and licenses are linked in the settings; sync data can be deleted, after a question
+    check('TC36 Datenschutz, Hilfe, Lizenzen verlinkt', ['lnkPriv', 'lnkSupp', 'lnkLic'].every(id => $(id).href.startsWith(APP_URL)), $('lnkPriv').href);
     const hadSync = !!sync; $('syncDel').click(); await tick();
-    check('TC34 Sync-Daten löschen fragt vorher nach', $('linkAsk').classList.contains('open') && !!sync === hadSync, $('linkAskT').textContent);
+    check('TC36 Sync-Daten löschen fragt vorher nach', $('linkAsk').classList.contains('open') && !!sync === hadSync, $('linkAskT').textContent);
     close('linkAsk', true); await tick();
+
+    // TC34 Edit a task on the board: icon, colour, note, time and the running timer move along; an existing name is refused
+    Object.assign(state, { now: ['Alt'], backlog: ['Zwei'], later: [], doneText: null });
+    state.colors.Alt = 'red'; state.icons.Alt = 'coffee'; state.notes.Alt = 'N'; state.spent.Alt = 120000; state.timer.task = 'Alt'; render();
+    openEdit('Alt'); const editUi = $('addInput').value === 'Alt' && addIcon === 'coffee' && $('addMore').hidden && $('addOvTitle').textContent === tr('editTask');
+    submitAdd('Zwei'); const refused = state.now[0] === 'Alt' && $('addOv').classList.contains('open');
+    submitAdd('Neu'); await tick();
+    check('TC34 Bearbeiten im Board', editUi && refused && state.now[0] === 'Neu' && state.colors.Neu === 'red' && state.icons.Neu === 'coffee' && state.notes.Neu === 'N' && state.spent.Neu >= 120000 && state.timer.task === 'Neu' && !state.colors.Alt && !$('addOv').classList.contains('open'), JSON.stringify([editUi, refused, state.now, state.timer.task]));
+    // TC35 Start: tapping the icon above the task changes icon and colour, also when there is none yet
+    $('taskIcon').click(); $('rowMenu').querySelector('.swatches button').click(); const colNew = state.colors.Neu; $('rowMenu').querySelector('.icons button').click();
+    const first = state.icons.Neu; setIcon('Neu', null); const ph = $('taskIcon').classList.contains('none');
+    check('TC35 Symbol auf Start änderbar', colNew === COLOR_KEYS[0] && first === Object.keys(TASK_ICONS)[0] && ph && !menuFor, [colNew, first, ph].join());
+    openAdd(); check('TC34 Neue Aufgabe danach normal', $('addOvTitle').textContent === tr('newTask') && !$('addMore').hidden && !addEdit && !addIcon); close('addOv'); state.timer.task = null;
 
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
