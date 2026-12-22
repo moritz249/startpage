@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Passende Symbole in den Routine-Vorlagen, Version 116)**:
+- Meldung Moritz (Screenshot): „Kurz gehen oder dehnen“ in der Vorlage „Kurze Pause“ zeigte eine Person im Rollstuhl. Dasselbe bei „Dehnen“ in der „Bewegungsrunde“
+- Neu aus Lucide (1.95.0): `person-walking` fürs Gehen, `person-arms-spread` fürs Dehnen, beide auch in der freien Auswahl. Das Rollstuhl-Symbol bleibt dort, heißt jetzt „Barrierefrei“ statt „Gesundheit“
+- Schon übernommene Schritte werden einmalig korrigiert (`state.v` 5, `fixTplIcons`), nur wenn der Text noch der aus der Vorlage ist. `at` + 1, damit die Korrektur beim Sync gewinnt, eine echte Änderung aber nicht überschreibt
+- checks.js: TC39. iPhone 13 731/731, Desktop 691/697 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Neue Themes nach Plakat-Vorbildern, Version 115)**:
 - Wunsch Moritz: von 100-beste-plakate.de/plakate inspirieren lassen und noch ein paar Themes gestalten
 - Neu: Ultra (Ultramarin/Weiß, Neongrün), Flieder (Flieder/Ochsenblut, Fraunces), Signal (Gelb/Schwarz, Rot, Syne), Revue (Rosa/Flaschengrün, Basteleur). Prinzip: zwei Druckfarben, Hell und Dunkel tauschen sie. Nur Farbstimmung übernommen, keine Motive oder Titel. Werte in THEMES.md

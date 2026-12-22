@@ -325,6 +325,13 @@
     }
     showView('start'); noAnim.disabled = false;
 
+    // TC39 Templates: every icon exists, none uses the wheelchair; routines already made from them are corrected, own choices stay
+    const tplIcons = ['de', 'en'].flatMap(l => I18N[l].routTpls.flatMap(t => [t.icon, ...t.steps.map(s => s[2])])).filter(Boolean);
+    check('TC39 Symbole der Vorlagen', tplIcons.every(n => TASK_ICONS[n] && n !== 'accessibility'), tplIcons.filter(n => !TASK_ICONS[n] || n === 'accessibility').join());
+    const mineR = { id: 'b', at: 5, steps: [{ t: 'Arzt', icon: 'accessibility' }, { t: 'Dehnen', icon: 'flower-2' }, 'Dehnen'] };
+    const [fixed, kept] = fixTplIcons([{ id: 'a', at: 5, steps: [{ t: 'Dehnen', min: 5, icon: 'accessibility' }] }, mineR]);
+    check('TC39 Übernommene Schritte korrigiert, eigene bleiben', fixed.steps[0].icon === 'person-arms-spread' && fixed.steps[0].min === 5 && fixed.at === 6 && kept === mineR, JSON.stringify(fixed));
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

@@ -2489,7 +2489,9 @@ const TASK_ICONS = {
   'angry': '<path d="M15 12v-1.584"/><path d="M17 10a5 5 0 0 0-3 1"/><path d="M7 10a5 5 0 0 1 3 1"/><path d="M9 12v-1.584"/><path d="M9 17a5 5 0 0 1 6.001 0"/><circle cx="12" cy="12" r="10"/>',
   'meh': '<path d="M15 10V9"/><path d="M8 16h8"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/>',
   'annoyed': '<path d="M14 10h2"/><path d="M8 10h2"/><path d="M8 16h8"/><circle cx="12" cy="12" r="10"/>',
-  'hand': '<path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'
+  'hand': '<path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  'person-walking': '<path d="m17 21-1.774-4.119a2 2 0 0 0-.694-.85l-2.275-1.584a2 2 0 0 1-.74-2.317L13 8"/><path d="m6 21 2.429-1.62a2 2 0 0 0 .788-1.031l.442-1.325"/><path d="m7 12 1.16-2.32a2 2 0 0 1 1.046-.962l1.436-.575A2 2 0 0 1 11.385 8h2.174a2 2 0 0 1 1.897 1.367l.282.847a2 2 0 0 0 1.003 1.156L18 12"/><circle cx="14" cy="4" r="1" fill="currentColor"/>',
+  'person-arms-spread': '<path d="M12 8v6"/><path d="m16 21-.59-1.27A32.6 32.6 0 0 0 12 14a32.6 32.6 0 0 0-3.41 5.73L8 21"/><path d="M5 6s3.5 2 7 2 7-2 7-2"/><circle cx="12" cy="4" r="1" fill="currentColor"/>'
 };
 // Search words per icon: German (first entry = German label) | English tags from Lucide (tags.json)
 const ICON_WORDS = {
@@ -2547,7 +2549,7 @@ const ICON_WORDS = {
   'flag': 'Ziel, Flagge, Meilenstein|report marker notification warning milestone goal',
   'target': 'Fokus, Ziel, Zielscheibe|logo bullseye deadline projects overview work',
   'brain': 'Denken, Gehirn, Lernen, Kopf|medical mind mental intellect cerebral consciousness',
-  'accessibility': 'Gesundheit, Barrierefrei, Bewegung|',
+  'accessibility': 'Barrierefrei, Rollstuhl, Gesundheit|wheelchair disability health',
   'globe': 'Welt, Erde, Internet, Sprache|world browser language translate location country',
   'alarm-clock': 'Wecker, Aufstehen, Erinnerung|clock time hour minute second timestamp',
   'apple': 'Apfel, Obst, Gesund|fruit food healthy snack nutrition fresh',
@@ -2851,7 +2853,9 @@ const ICON_WORDS = {
   'angry': 'Wütend, Ärger|',
   'meh': 'Naja, Neutral|',
   'annoyed': 'Genervt|',
-  'hand': 'Hand, Melden, Stopp|wave move mouse grab welcome hello'
+  'hand': 'Hand, Melden, Stopp|wave move mouse grab welcome hello',
+  'person-walking': 'Spaziergang, Gehen, Spazieren, Zu Fuß, Bewegung|people human body walk pedestrian steps stroll hike hiking',
+  'person-arms-spread': 'Dehnen, Strecken, Gymnastik, Yoga, Bewegung|people human body stretching posture balance'
 };
 const ICON_BASE = 56;   // the first 56 are the standard choice
 const iconLabel = name => (lang === 'de' ? ICON_WORDS[name]?.split(/[,|]/)[0] : tr('iconNames')[name]) || name.replace(/-\d$/, '').replace(/-/g, ' ');
@@ -3037,7 +3041,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', ultra: 'Ultra', flieder: 'Lilac', signal: 'Signal', revue: 'Revue', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     hlNames: { none: 'Theme color' },
-    iconNames: { 'house': 'Home', 'briefcase': 'Work', 'message-circle': 'Message', 'book-open': 'Reading', 'graduation-cap': 'Learning', 'pencil': 'Writing', 'file-text': 'Document', 'list-checks': 'List', 'shopping-cart': 'Shopping', 'utensils': 'Food', 'dumbbell': 'Exercise', 'footprints': 'Walking', 'pill': 'Medicine', 'bed': 'Sleep', 'shirt': 'Clothes', 'washing-machine': 'Laundry', 'sparkles': 'Cleaning', 'trash-2': 'Trash', 'wrench': 'Repair', 'hammer': 'Tools', 'plane': 'Travel', 'train-front': 'Train', 'map-pin': 'Place', 'wallet': 'Money', 'piggy-bank': 'Savings', 'receipt': 'Bill', 'users': 'People', 'baby': 'Child', 'sprout': 'Plants', 'gamepad-2': 'Games', 'camera': 'Photo', 'palette': 'Creative', 'lightbulb': 'Idea', 'flag': 'Goal', 'target': 'Focus', 'brain': 'Thinking', 'accessibility': 'Health', 'globe': 'World', 'tv': 'TV' },
+    iconNames: { 'house': 'Home', 'briefcase': 'Work', 'message-circle': 'Message', 'book-open': 'Reading', 'graduation-cap': 'Learning', 'pencil': 'Writing', 'file-text': 'Document', 'list-checks': 'List', 'shopping-cart': 'Shopping', 'utensils': 'Food', 'dumbbell': 'Exercise', 'footprints': 'Walking', 'pill': 'Medicine', 'bed': 'Sleep', 'shirt': 'Clothes', 'washing-machine': 'Laundry', 'sparkles': 'Cleaning', 'trash-2': 'Trash', 'wrench': 'Repair', 'hammer': 'Tools', 'plane': 'Travel', 'train-front': 'Train', 'map-pin': 'Place', 'wallet': 'Money', 'piggy-bank': 'Savings', 'receipt': 'Bill', 'users': 'People', 'baby': 'Child', 'sprout': 'Plants', 'gamepad-2': 'Games', 'camera': 'Photo', 'palette': 'Creative', 'lightbulb': 'Idea', 'flag': 'Goal', 'target': 'Focus', 'brain': 'Thinking', 'accessibility': 'Accessibility', 'person-walking': 'Walk', 'person-arms-spread': 'Stretching', 'globe': 'World', 'tv': 'TV' },
     colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' },
     pausing: 'Take a breath', taskDone: 'Task done', clickToEdit: 'Click to edit',
     miniOpen: 'Open in Mono',
@@ -3110,9 +3114,9 @@ Object.assign(I18N.de, {
     { icon: 'sun', color: 'yellow', name: 'Morgens', when: 'Nach dem Aufstehen', steps: [['Ein Glas Wasser trinken', 1, 'glass-water'], ['Bett machen', 2, 'bed'], ['Raus ins Tageslicht, 10 Minuten gehen', 10, 'footprints'], ['Duschen', 10, 'shower-head'], ['Wichtigste Aufgabe: wann und wo?', 3, 'flag']],
       src: ['Burns u. a. (2021): Tageslicht, Stimmung und Schlaf, UK Biobank', 'https://pubmed.ncbi.nlm.nih.gov/34488088/'] },
     { icon: 'target', color: 'blue', name: 'Vor dem Fokus', when: 'Vor der ersten Fokus-Runde', steps: [['Handy weglegen', 1, 'smartphone'], ['Wasser holen', 2, 'glass-water'], ['Ein Ziel für heute festlegen', 3, 'flag']] },
-    { icon: 'timer', color: 'green', name: 'Kurze Pause', when: 'Zwischen zwei Fokus-Runden', steps: [['Weg vom Bildschirm, aufstehen', 1, 'monitor'], ['Kurz gehen oder dehnen', 4, 'accessibility'], ['Wasser trinken', 1, 'glass-water'], ['Langsam atmen', 2, 'wind']],
+    { icon: 'timer', color: 'green', name: 'Kurze Pause', when: 'Zwischen zwei Fokus-Runden', steps: [['Weg vom Bildschirm, aufstehen', 1, 'monitor'], ['Kurz gehen oder dehnen', 4, 'person-walking'], ['Wasser trinken', 1, 'glass-water'], ['Langsam atmen', 2, 'wind']],
       src: ['Albulescu u. a. (2022): Meta-Analyse zu kurzen Pausen', 'https://doi.org/10.1371/journal.pone.0272460'] },
-    { icon: 'footprints', color: 'red', name: 'Bewegungsrunde', when: 'Einmal am Tag, gern draußen', steps: [['Zügig gehen', 20, 'footprints'], ['Dehnen', 5, 'accessibility']],
+    { icon: 'footprints', color: 'red', name: 'Bewegungsrunde', when: 'Einmal am Tag, gern draußen', steps: [['Zügig gehen', 20, 'footprints'], ['Dehnen', 5, 'person-arms-spread']],
       src: ['Pearce u. a. (2022): Bewegung und Depressionsrisiko, Meta-Analyse', 'https://pubmed.ncbi.nlm.nih.gov/35416941/'] },
     { icon: 'wind', color: 'blue', name: 'Durchatmen', when: 'Wenn es stressig wird', steps: [['Langsam atmen, etwa 6 Atemzüge pro Minute', 5, 'wind']],
       src: ['Fincham u. a. (2023): Atemübungen und Stress, Meta-Analyse', 'https://doi.org/10.1038/s41598-022-27247-y'] },
@@ -3167,9 +3171,9 @@ Object.assign(I18N.en, {
     { icon: 'sun', color: 'yellow', name: 'Morning', when: 'After getting up', steps: [['Drink a glass of water', 1, 'glass-water'], ['Make the bed', 2, 'bed'], ['Go outside into daylight, walk 10 minutes', 10, 'footprints'], ['Shower', 10, 'shower-head'], ['Most important task: when and where?', 3, 'flag']],
       src: ['Burns et al. (2021): daylight, mood and sleep, UK Biobank', 'https://pubmed.ncbi.nlm.nih.gov/34488088/'] },
     { icon: 'target', color: 'blue', name: 'Before focus', when: 'Before the first focus round', steps: [['Put the phone away', 1, 'smartphone'], ['Get water', 2, 'glass-water'], ['Set one goal for today', 3, 'flag']] },
-    { icon: 'timer', color: 'green', name: 'Short break', when: 'Between two focus rounds', steps: [['Away from the screen, stand up', 1, 'monitor'], ['Walk a bit or stretch', 4, 'accessibility'], ['Drink water', 1, 'glass-water'], ['Breathe slowly', 2, 'wind']],
+    { icon: 'timer', color: 'green', name: 'Short break', when: 'Between two focus rounds', steps: [['Away from the screen, stand up', 1, 'monitor'], ['Walk a bit or stretch', 4, 'person-walking'], ['Drink water', 1, 'glass-water'], ['Breathe slowly', 2, 'wind']],
       src: ['Albulescu et al. (2022): meta-analysis on micro-breaks', 'https://doi.org/10.1371/journal.pone.0272460'] },
-    { icon: 'footprints', color: 'red', name: 'Movement round', when: 'Once a day, ideally outside', steps: [['Brisk walk', 20, 'footprints'], ['Stretch', 5, 'accessibility']],
+    { icon: 'footprints', color: 'red', name: 'Movement round', when: 'Once a day, ideally outside', steps: [['Brisk walk', 20, 'footprints'], ['Stretch', 5, 'person-arms-spread']],
       src: ['Pearce et al. (2022): physical activity and depression risk, meta-analysis', 'https://pubmed.ncbi.nlm.nih.gov/35416941/'] },
     { icon: 'wind', color: 'blue', name: 'Breathe', when: 'When things get stressful', steps: [['Breathe slowly, about 6 breaths a minute', 5, 'wind']],
       src: ['Fincham et al. (2023): breathwork and stress, meta-analysis', 'https://doi.org/10.1038/s41598-022-27247-y'] },
@@ -5757,6 +5761,15 @@ else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take
    This device only: state.rrun = the routine running right now, state.rvoice = read steps aloud, state.rremind = reminded today. */
 if (!Array.isArray(state.routines)) state.routines = [];
 if (!Array.isArray(state.routinesDel)) state.routinesDel = [];
+// Version 5: two template steps used the wheelchair icon for walking and stretching. Swap it once in routines made from them,
+// only where the step's text is still the template's. `at` + 1: wins over the same routine on other devices, not over a real edit.
+function fixTplIcons(routines) {
+  const icons = { 'Kurz gehen oder dehnen': 'person-walking', 'Walk a bit or stretch': 'person-walking', 'Dehnen': 'person-arms-spread', 'Stretch': 'person-arms-spread' };
+  const wrong = s => s?.icon === 'accessibility' && Object.hasOwn(icons, s.t);
+  return routines.map(r => Array.isArray(r?.steps) && r.steps.some(wrong)
+    ? { ...r, at: (r.at || 0) + 1, steps: r.steps.map(s => wrong(s) ? { ...s, icon: icons[s.t] } : s) } : r);
+}
+if (state.v < 5) { state.routines = fixTplIcons(state.routines); state.v = 5; }
 const R_MAX_MIN = 720, R_LOG_MAX = 30;
 const rId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const rIcon = n => typeof n === 'string' && TASK_ICONS[n] ? n : '';
