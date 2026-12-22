@@ -3092,7 +3092,7 @@ function save() {
   Object.keys(state.spent).forEach(t => { if (!all.has(t)) delete state.spent[t]; });   // focus time of open tasks
   Object.keys(state.notes).forEach(t => { if (!all.has(t)) delete state.notes[t]; });   // notes belong to the task text
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
-  window.syncSoon?.(); }
+  window.syncSoon?.(); window.pushSoon?.(); }
 
 const $ = id => document.getElementById(id);
 
@@ -3190,7 +3190,7 @@ const I18N = {
     noteNav: 'Benachrichtigungen', noteSound: 'Ton', noteWhich: 'Wann melden', noteOnlySound: 'Nur Ton',
     noteFocus: 'Fokuszeit ist um', noteBreak: 'Pause ist um', noteStep: 'Schritt einer Routine ist um', noteRout: 'Geplante Routine steht an',
     notifyBlockedIos: 'Blockiert – in den Einstellungen des Geräts unter Mitteilungen → Mono erlauben.', notifyHome: 'Dafür Mono zuerst auf den Home-Bildschirm legen: Teilen → Zum Home-Bildschirm.', notifyOld: 'Dafür braucht es iOS 16.4 oder neuer.', notifyNone: 'Hier nicht verfügbar.',
-    noteHint: 'Mono meldet sich nur, solange es geöffnet ist. Ist es gerade im Blick, reicht der Ton.', noteHintIos: 'Auf iPhone und iPad ruht Mono im Hintergrund und bei gesperrtem Display. Meldungen kommen deshalb nur, solange die App offen ist.',
+    noteHint: 'Mono meldet sich nur, solange es geöffnet ist. Ist es gerade im Blick, reicht der Ton.', noteHintIos: 'Auf iPhone und iPad ruht Mono im Hintergrund und bei gesperrtem Display. Meldungen kommen deshalb nur, solange die App offen ist.', noteHintPush: 'Meldungen kommen auch bei gesperrtem Display. Dafür merkt sich der Server Push-Adresse und Uhrzeit, der Text ist verschlüsselt.',
     breakTitle: 'Pause', breakMode: 'Pause', hold: 'Anhalten', resume: 'Weiter', startFocus: 'Fokuszeit starten', startBreak: 'Pause starten',
     skipFocus: 'Fokuszeit überspringen – zur Pause', skipBreak: 'Pause überspringen – weiter mit Fokus',
 emptyNow: 'Leer. Zieh eine Aufgabe aus „Als Nächstes“ hierher.',
@@ -3299,7 +3299,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     noteNav: 'Notifications', noteSound: 'Sound', noteWhich: 'When to notify', noteOnlySound: 'Sound only',
     noteFocus: 'Focus time is up', noteBreak: 'Break is over', noteStep: 'Routine step is up', noteRout: 'Planned routine is due',
     notifyBlockedIos: 'Blocked – allow it in the device’s settings under Notifications → Mono.', notifyHome: 'Add Mono to the Home Screen first: Share → Add to Home Screen.', notifyOld: 'This needs iOS 16.4 or newer.', notifyNone: 'Not available here.',
-    noteHint: 'Mono only notifies you while it is open. While you are looking at it, the sound is enough.', noteHintIos: 'On iPhone and iPad, Mono sleeps in the background and while the screen is locked. Notifications therefore only arrive while the app is open.',
+    noteHint: 'Mono only notifies you while it is open. While you are looking at it, the sound is enough.', noteHintIos: 'On iPhone and iPad, Mono sleeps in the background and while the screen is locked. Notifications therefore only arrive while the app is open.', noteHintPush: 'Notifications also arrive while the screen is locked. For this, the server keeps the push address and the time; the text is encrypted.',
     breakTitle: 'Break', breakMode: 'Break', hold: 'Pause', resume: 'Resume', startFocus: 'Start focus', startBreak: 'Start break',
     skipFocus: 'Skip focus – go to break', skipBreak: 'Skip break – back to focus',
 emptyNow: 'Empty. Drag a task here from “Next”.',
@@ -4300,11 +4300,12 @@ function signal(kind, title, body) {
 // Ask for permission only after a click (Firefox requires that) – on the first timer start or via the switch
 function askNotify() {
   if (!canNotify || !state.notify || Notification.permission !== 'default') return;
-  Notification.requestPermission().then(applyNotifySetting).catch(() => {});
+  Notification.requestPermission().then(applyNotifySetting).then(() => window.pushSoon?.(0)).catch(() => {});
 }
 let lastNote = null;
 function notify(title, body) {
   if (!canNotify || !state.notify || Notification.permission !== 'granted') return;
+  if (window.pushReady?.()) return;   // iPhone: the server sends the same message
   if (document.visibilityState === 'visible' && document.hasFocus()) return;   // page is in view – sound and notice are enough
   const opts = { body, tag: 'jetzt-timer', renotify: true, requireInteraction: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
   // With a service worker (installed app, Android) through it, otherwise directly
@@ -4328,13 +4329,13 @@ function applyNotifySetting() {
   $('notifyMsg').textContent = !canNotify ? tr(!ios ? 'notifyNone' : home ? 'notifyOld' : 'notifyHome')
     : p === 'denied' ? tr(ios ? 'notifyBlockedIos' : 'notifyBlocked') : p === 'default' ? tr('notifyAsk') : '';
   $('soundOn').checked = state.sound;
-  $('noteHint').textContent = tr(ios ? 'noteHintIos' : 'noteHint');
+  $('noteHint').textContent = tr(!ios ? 'noteHint' : window.pushReady?.() ? 'noteHintPush' : 'noteHintIos');
   $('noteKinds').classList.toggle('off', !notifyActive() && !state.sound);
   document.querySelectorAll('[data-note]').forEach(el => { el.checked = noteWanted(el.dataset.note); });
 }
 $('notifyOn').onchange = e => {
   state.notify = e.target.checked; save();
-  if (state.notify && Notification.permission === 'default') Notification.requestPermission().then(applyNotifySetting).catch(() => {});
+  if (state.notify && Notification.permission === 'default') Notification.requestPermission().then(applyNotifySetting).then(() => window.pushSoon?.(0)).catch(() => {});
   applyNotifySetting();
 };
 $('soundOn').onchange = e => { state.sound = e.target.checked; save(); applyNotifySetting(); if (state.sound) beep(); };   // a short sample when turned on
@@ -7556,6 +7557,88 @@ if (SYNC_URL) {
 }
 window.syncSoon = syncSoon;
 
+/* ---------- Push: notifications on the iPhone while the app sleeps ----------
+   iOS stops a web app in the background, so the times are left with the server (sync-worker/, /push/…), which wakes the service worker.
+   Planned: end of the running timer phase, end of the running routine step, planned routines of the next 14 days.
+   Every change replaces the whole plan. The text is encrypted here for this device's own browser (RFC 8291, aes128gcm):
+   the server only sees the push address and the times. Only on iPhone and iPad; elsewhere notify() is enough. */
+const PUSH_KEY = 'mono-push', PUSH_DAYS = 14, PUSH_MAX = 60;
+const pushCan = !MINI && !!SYNC_URL && canNotify && 'PushManager' in window && document.documentElement.classList.contains('ios');
+let push = (() => { try { return JSON.parse(localStorage.getItem(PUSH_KEY)) || {}; } catch { return {}; } })();   // { id, on: the server knows this device, plan: what it knows, end: last planned time }
+const savePush = () => { try { localStorage.setItem(PUSH_KEY, JSON.stringify(push)); } catch {} };
+window.pushReady = () => !!(pushCan && notifyActive() && push.ok);
+function pushItems() {
+  if (!notifyActive()) return [];
+  const now = Date.now(), out = [], add = (kind, at, title, body) => { if (noteWanted(kind) && at > now) out.push({ at, title, body }); };
+  if (state.simple) return [];
+  const t = T(), task = state.now[0] || '';
+  if (t.running) { if (t.mode === 'focus') add('focus', t.endsAt, tr('notifFocusTitle'), tr('notifFocusBody', task, state.breakMin)); else add('break', t.endsAt, tr('notifBreakTitle'), tr('notifBreakBody', task)); }
+  const run = state.rrun;
+  if (run?.endsAt && rrStepMs()) add('step', run.endsAt, tr('routNotifTitle'), tr('routNotifBody', rrSteps(run)[run.i]?.t || ''));
+  for (const r of state.routines) {
+    if (!rTime(r) || !rSteps(r).length) continue;
+    const [h, m] = rTime(r).split(':').map(Number), days = rDays(r);
+    for (let i = rDoneToday(r) ? 1 : 0; i < PUSH_DAYS; i++) {
+      const d = new Date(); d.setDate(d.getDate() + i); d.setHours(h, m, 0, 0);
+      if (days.includes(d.getDay())) add('rout', +d, tr('routRemind', rName(r)), tr('routRemindBody'));
+    }
+  }
+  return out.sort((a, b) => a.at - b.at).slice(0, PUSH_MAX);
+}
+// Encrypt one message for the own subscription: header (salt, record size, sender key) + AES-GCM, padded so that the length says nothing
+async function pushSeal(sub, msg) {
+  const enc = new TextEncoder(), cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+  const hkdf = async (salt, ikm, info, len) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), len * 8));
+  const ua = new Uint8Array(sub.getKey('p256dh')), auth = new Uint8Array(sub.getKey('auth')), salt = crypto.getRandomValues(new Uint8Array(16)), ec = { name: 'ECDH', namedCurve: 'P-256' };
+  const pair = await crypto.subtle.generateKey(ec, true, ['deriveBits']), own = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', ua, ec, false, []) }, pair.privateKey, 256));
+  const ikm = await hkdf(auth, shared, cat(enc.encode('WebPush: info\0'), ua, own), 32);
+  const cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16), iv = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
+  const cut = s => [...String(s)].slice(0, 240).join('');
+  const text = enc.encode(JSON.stringify({ title: cut(msg.title), body: cut(msg.body) })), plain = new Uint8Array(Math.max(1024, text.length + 1)); plain.set(text); plain[text.length] = 2;
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']), plain));
+  return b64(cat(salt, new Uint8Array([0, 0, 16, 0, own.length]), own, ct));
+}
+let pushT = null, pushBusy = false, pushAgain = false, pushNone = 0;   // pushNone: server has no push (yet), ask again after five minutes or a reload
+window.pushSoon = (ms = 400) => { if (!pushCan) return; clearTimeout(pushT); pushT = setTimeout(pushNow, ms); };
+async function pushNow() {
+  if (!pushCan) return;
+  if (pushBusy) { pushAgain = true; return; }
+  const items = pushItems(), base = SYNC_URL.replace(/\/$/, '') + '/push/', want = JSON.stringify(items);
+  if (!notifyActive() && !push.on) { if (push.ok) { push.ok = false; savePush(); } return; }
+  if (want === push.plan && push.ok && Date.now() - (push.at || 0) < 6 * 3600e3) return;
+  if (Date.now() - pushNone < 3e5) return;
+  pushBusy = true;
+  try {
+    push.id ||= [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (!notifyActive()) {   // switched off: the server forgets this device
+      const r = await fetch(base + push.id, { method: 'DELETE', keepalive: true });
+      if (r.ok) push = { id: push.id };
+    } else {
+      const reg = await swReady; if (!reg) return;
+      let sub = await reg.pushManager.getSubscription(), key = push.key;
+      if (!sub || !key || !push.ok || Date.now() - (push.at || 0) > 6 * 3600e3) {   // otherwise known: one request less before the screen locks
+        const res = await fetch(base + 'key', { cache: 'no-store' });
+        if (!res.ok) { push.ok = false; pushNone = Date.now(); return; }
+        key = push.key = (await res.json()).key;
+      }
+      const k = sub?.options?.applicationServerKey;
+      if (sub && k && b64u(new Uint8Array(k)) !== key) { await sub.unsubscribe(); sub = null; }
+      sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(key) });
+      const body = JSON.stringify({ endpoint: sub.endpoint, items: await Promise.all(items.map(async x => ({ at: x.at, data: await pushSeal(sub, x) }))) });
+      const r = await fetch(base + push.id, { method: 'PUT', body, keepalive: body.length < 6e4 });
+      push.ok = r.ok; if (r.ok) Object.assign(push, { on: true, plan: want, at: Date.now() });
+    }
+  } catch { push.ok = false; }   // offline: again when the app comes back or the network does
+  finally {
+    pushBusy = false; savePush();
+    if (setPage === 'notes') applyNotifySetting();
+    if (pushAgain) { pushAgain = false; pushSoon(0); }
+  }
+}
+addEventListener('online', () => pushSoon(0));
+document.addEventListener('visibilitychange', () => pushSoon(0));   // leaving: send at once what is still waiting; returning: catch up
+
 /* ---------- Updates (service worker, as in smkfree) ---------- */
 // Bump VERSION in sw.js on every change.
 // On load/reload and when returning to the app, it checks automatically. A new version
@@ -7614,6 +7697,7 @@ applyNotifySetting();
 if (state.rrun && !MINI) { if (rFind(state.rrun.id)) { open('routRun'); renderRun(); routTick(); syncWake(true); } else { state.rrun = null; save(); } }
 routFromHash();
 applySimple();
+pushSoon(0);
 /* ---------- Several windows (tabs, extension popup): take over changes from another window ---------- */
 // Otherwise the next save() here would overwrite what was just changed there (e.g. a task added in the popup)
 addEventListener('storage', e => {
