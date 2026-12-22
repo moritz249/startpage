@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 („Aufgabe bearbeiten“ als ganze Seite, Version 129)**:
+- Wunsch Moritz: „Infos einfügen und das es eine ganze Seite ist? Ähnlich wie bei den Routinen“
+- Neue Seite `#taskOv` statt des kleinen Fensters, aufgebaut wie ein Routine-Schritt: Symbol, Name, Notiz, Farbe, Bereich, Fokuszeit, nach oben/unten, Erledigt, Löschen. Zurück per Pfeil, Wischen oder Esc. Im einfachen Modus ohne Bereich und Fokuszeit
+- Nur Angaben, die Mono schon kennt, keine neuen Datenfelder. Alles außer dem Namen speichert sofort, der Name beim Schließen. Gibt es den Namen schon, bleibt die Seite mit Hinweis offen
+- `addOv` ist nur noch für neue Aufgaben da
+- checks.js: TC34 neu, TC21 erweitert. iPhone 13 946/946, Desktop 935/941 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone mit Tastatur
+
 **Stand 22.12.2026 (Emojis in anksbanks ab Werk, Version 127)**:
 - Wunsch Moritz: „anks banks auch smileys statt symbol standart. sie heißen emojis und nicht smileys“
 - anksbanks (hell und dunkel, auch eigene Themes daraus) zeigt Emojis ab Werk. Der Schalter bleibt dort bedienbar und merkt sich seinen Stand getrennt (`state.emojiAnks`), die anderen Themes teilen sich `state.emoji`. Kiosk weiter immer an
