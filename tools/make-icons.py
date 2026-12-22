@@ -1,69 +1,69 @@
-# Renders Mono's app icon: a Papier window (black border, hard shadow, title bar with two dots) with a check,
-# on a dark red tile (#8f1d2c, the Papier highlight colour) so it stands out on the home screen.
+# Renders Mono's app icon: a flat stack of three rounded cards (one task on top, the next ones behind),
+# white top card with a soft shadow and a check, on a pastel blue tile.
 # Run from the repo root: python3 tools/make-icons.py
 # Writes every PNG (web, iOS, Windows source, Chrome extensions, Android fallback) and the Android adaptive icon layers.
 # The same shape is drawn live in deploy/index.html (themeFavicon): change both together.
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
-# (tile, window, line, check)
-LIGHT = ('#8f1d2c', '#fafaf9', '#0a0a0a', '#8f1d2c')
-DARK = ('#e0707f', '#0a0a0a', '#fafaf9', '#e0707f')   # favicon-32-dark.png only: Papier dunkel with its lighter red
-SS = 8   # supersampling for smooth edges
+TILE, CARD, CHECK = '#86a8f0', '#ffffff', '#2f5fd0'
 
 # The shape on a 180 × 180 square (iOS home screen size at 3x). All other sizes are scaled from it.
-WIN = (34, 36, 104, 98)        # x, y, w, h of the window
-SHADOW = (9, 9)                # hard shadow offset
-BAR = 24                       # title bar height
-R = 6                          # window corner radius
-LINE = 5                       # border width
-DOTS = ((48, 48), (60, 48), 4)
-CHECK = ((64, 95), (79, 110), (108, 81), 10)
-CENTER = (89.25, 88.25)        # middle of window + shadow, so the whole mark sits centred
+# (x, y, w, h, radius, opacity of white over the tile)
+BACK = ((54, 38, 72, 60, 14, .35), (46, 50, 88, 66, 16, .6))
+TOP = (36, 64, 108, 80, 18)
+SHADOW = (6, 7, .28)                     # offset y, blur, opacity
+TICK = ((70, 104), (84, 118), (111, 91), 11)
+CENTER = (90, 91)
 
 
-def draw(d, f, ox, oy, colours):
+def mix(a, b, t):
+    a = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join(f'{round(x + (y - x) * t):02x}' for x, y in zip(a, b))
+
+
+def draw(im, f, ox, oy):
     """Draw the mark at scale f (pixels per unit), with (ox, oy) the pixel position of unit (0, 0)."""
-    tile, window, line, check = colours
+    d = ImageDraw.Draw(im)
     p = lambda x, y: (ox + x * f, oy + y * f)
-    x, y, w, h = WIN
-    sx, sy = SHADOW
-    d.rounded_rectangle([*p(x + sx, y + sy), *p(x + sx + w, y + sy + h)], radius=R * f, fill=line)
-    # border as an outer rounded rect in the line colour with the window inset by the border width
-    o = LINE / 2
-    d.rounded_rectangle([*p(x - o, y - o), *p(x + w + o, y + h + o)], radius=(R + o) * f, fill=line)
-    d.rounded_rectangle([*p(x + o, y + o), *p(x + w - o, y + h - o)], radius=(R - o) * f, fill=window)
-    d.rectangle([*p(x, y + BAR - o), *p(x + w, y + BAR + o)], fill=line)
-    (d1, d2, dr) = DOTS
-    for cx, cy in (d1, d2):
-        d.ellipse([*p(cx - dr, cy - dr), *p(cx + dr, cy + dr)], fill=line)
-    *pts, cw = CHECK
+    for x, y, w, h, r, a in BACK:
+        d.rounded_rectangle([*p(x, y), *p(x + w, y + h)], radius=r * f, fill=mix(TILE, CARD, a))
+    x, y, w, h, r = TOP
+    dy, blur, op = SHADOW
+    sh = Image.new('L', im.size, 0)
+    ImageDraw.Draw(sh).rounded_rectangle([*p(x, y + dy), *p(x + w, y + dy + h)], radius=r * f, fill=round(255 * op))
+    sh = sh.filter(ImageFilter.GaussianBlur(blur * f / 2))
+    im.paste(Image.new('RGBA', im.size, (0, 0, 0, 255)), (0, 0), sh)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([*p(x, y), *p(x + w, y + h)], radius=r * f, fill=CARD)
+    *pts, cw = TICK
     pts = [p(*q) for q in pts]
-    d.line(pts, fill=check, width=round(cw * f), joint='curve')
+    d.line(pts, fill=CHECK, width=round(cw * f), joint='curve')
     for cx, cy in (pts[0], pts[-1]):   # round caps
         r = cw * f / 2
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=check)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=CHECK)
 
 
-def icon(size, kind, colours=LIGHT):
+def icon(kind, S=2048):
     """kind: 'ios' full square (iOS rounds it itself), 'maskable' full square with the mark in the safe zone,
     'tile' rounded tile with a transparent edge (favicons, Chrome, Android fallback)."""
-    S = 512 * SS
-    im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
+    im = Image.new('RGBA', (S, S), TILE)
+    mask = Image.new('L', (S, S), 255)
     if kind == 'tile':
-        m = 20 * SS
-        d.rounded_rectangle([m, m, S - m, S - m], radius=92 * SS, fill=colours[0])
+        m = S * 20 / 512
+        mask = Image.new('L', (S, S), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([m, m, S - m, S - m], radius=S * 92 / 512, fill=255)
         zoom = (S - 2 * m) / S
     else:
-        d.rectangle([0, 0, S, S], fill=colours[0])
         zoom = 0.8 if kind == 'maskable' else 1.0
     f = S / 180 * zoom
-    draw(d, f, S / 2 - CENTER[0] * f, S / 2 - CENTER[1] * f, colours)
-    return im.resize((size, size), Image.LANCZOS)
+    draw(im, f, S / 2 - CENTER[0] * f, S / 2 - CENTER[1] * f)
+    im.putalpha(mask)
+    return im
 
 
-# ---- Android adaptive icon (108 dp canvas, mark inside the 66 dp safe zone) ----
-A = 0.44   # dp per unit (the mark stays inside the visible 72 dp circle)
+# ---- Android adaptive icon (108 dp canvas, mark inside the visible 72 dp circle) ----
+A = 0.44   # dp per unit
 ax = lambda x: round(54 + (x - CENTER[0]) * A, 2)
 ay = lambda y: round(54 + (y - CENTER[1]) * A, 2)
 
@@ -75,10 +75,6 @@ def rrect(x, y, w, h, r):
     return (f'M{x0r},{y0}H{x1r}A{r},{r} 0 0 1 {x1},{y0r}V{y1r}A{r},{r} 0 0 1 {x1r},{y1}'
             f'H{x0r}A{r},{r} 0 0 1 {x0},{y1r}V{y0r}A{r},{r} 0 0 1 {x0r},{y0}Z')
 
-def circle(cx, cy, r):
-    x, y, r = ax(cx), ay(cy), round(r * A, 2)
-    return f'M{round(x - r, 2)},{y}a{r},{r} 0 1 1 {round(2 * r, 2)},0a{r},{r} 0 1 1 {round(-2 * r, 2)},0Z'
-
 
 def vector(paths, comment):
     head = ('<?xml version="1.0" encoding="utf-8"?>\n'
@@ -89,35 +85,31 @@ def vector(paths, comment):
 
 
 def android_layers():
-    tile, window, line, check = (c.upper() for c in LIGHT)
-    x, y, w, h = WIN
-    sx, sy = SHADOW
-    (d1, d2, dr) = DOTS
-    *pts, cw = CHECK
-    chk = 'M' + 'L'.join(f'{ax(px)},{ay(py)}' for px, py in pts)
-    bar = f'M{ax(x)},{ay(y + BAR)}H{ax(x + w)}'
+    x, y, w, h, r = TOP
+    dy, _, op = SHADOW
+    *pts, cw = TICK
+    tick = 'M' + 'L'.join(f'{ax(px)},{ay(py)}' for px, py in pts)
     round_ = 'android:strokeLineCap="round" android:strokeLineJoin="round"'
-    bg = vector([f'android:fillColor="{tile}" android:pathData="M0,0h108v108h-108z"'], 'App icon background.')
-    fg = vector([
-        f'android:fillColor="{line}" android:pathData="{rrect(x + sx, y + sy, w, h, R)}"',
-        f'android:fillColor="{window}" android:strokeColor="{line}" android:strokeWidth="{LINE * A}" android:pathData="{rrect(x, y, w, h, R)}"',
-        f'android:strokeColor="{line}" android:strokeWidth="{LINE * A}" android:pathData="{bar}"',
-        f'android:fillColor="{line}" android:pathData="{circle(*d1, dr)}{circle(*d2, dr)}"',
-        f'android:strokeColor="{check}" android:strokeWidth="{cw * A}" {round_} android:pathData="{chk}"',
-    ], 'App icon foreground: window with check.')
-    # monochrome: outline only (Android 13+ tints it for "Themed icons"), slightly bolder lines so it reads small
-    mono = vector([
-        f'android:strokeColor="#FF000000" android:strokeWidth="{LINE * A * 1.3:.2f}" android:pathData="{rrect(x, y, w, h, R)}"',
-        f'android:strokeColor="#FF000000" android:strokeWidth="{LINE * A * 1.3:.2f}" android:pathData="{bar}"',
-        f'android:fillColor="#FF000000" android:pathData="{circle(*d1, dr)}{circle(*d2, dr)}"',
-        f'android:strokeColor="#FF000000" android:strokeWidth="{cw * A}" {round_} android:pathData="{chk}"',
-    ], 'App icon, monochrome layer for themed icons.')
+    bg = vector([f'android:fillColor="{TILE.upper()}" android:pathData="M0,0h108v108h-108z"'], 'App icon background.')
+    fg = vector(
+        [f'android:fillColor="{mix(TILE, CARD, a).upper()}" android:pathData="{rrect(bx, by, bw, bh, br)}"' for bx, by, bw, bh, br, a in BACK]
+        # vector drawables have no blur: two faint offset cards stand in for the soft shadow
+        + [f'android:fillColor="#000000" android:fillAlpha="{op / 2:.2f}" android:pathData="{rrect(x - 1, y + dy * k, w + 2, h, r)}"' for k in (.5, 1)]
+        + [f'android:fillColor="{CARD.upper()}" android:pathData="{rrect(x, y, w, h, r)}"',
+           f'android:strokeColor="{CHECK.upper()}" android:strokeWidth="{round(cw * A, 2)}" {round_} android:pathData="{tick}"'],
+        'App icon foreground: stack of cards with a check.')
+    # monochrome (Android 13+ tints it for "Themed icons"): back cards lighter, top card solid with a white check
+    mono = vector(
+        [f'android:fillColor="#FF000000" android:fillAlpha="{a + .2:.2f}" android:pathData="{rrect(bx, by, bw, bh, br)}"' for bx, by, bw, bh, br, a in BACK]
+        + [f'android:fillColor="#FF000000" android:pathData="{rrect(x, y, w, h, r)}"',
+           f'android:strokeColor="#FFFFFFFF" android:strokeWidth="{round(cw * A, 2)}" {round_} android:pathData="{tick}"'],
+        'App icon, monochrome layer for themed icons.')
     return {'icon_bg.xml': bg, 'icon_fg.xml': fg, 'icon_mono.xml': mono}
 
 
 OUT = {
     'deploy/icons/favicon-32.png': (32, 'tile'),
-    'deploy/icons/favicon-32-dark.png': (32, 'tile', DARK),
+    'deploy/icons/favicon-32-dark.png': (32, 'tile'),   # the pastel tile works on light and dark tab bars
     'deploy/icons/icon-180.png': (180, 'ios'),
     'deploy/icons/icon-192.png': (192, 'tile'),
     'deploy/icons/icon-512.png': (512, 'tile'),
@@ -134,8 +126,9 @@ OUT = {
     'android/res/drawable-xxxhdpi/icon.png': (192, 'tile'),
 }
 if __name__ == '__main__':
-    for path, (size, kind, *c) in OUT.items():
-        icon(size, kind, *c).save(path, optimize=True)
+    big = {k: icon(k) for k in ('tile', 'ios', 'maskable')}
+    for path, (size, kind) in OUT.items():
+        big[kind].resize((size, size), Image.LANCZOS).save(path, optimize=True)
         print(path)
     for res in ('android/res/drawable', 'androidApp/src/main/res/drawable'):
         for name, xml in android_layers().items():
