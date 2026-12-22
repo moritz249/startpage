@@ -3761,7 +3761,7 @@ function applyTheme() {
   const tc = document.querySelector('meta[name=theme-color]');   // colour of the browser bar on phones
   if (tc && tc.content !== th.vars['--bg']) { const n = tc.cloneNode(); n.content = th.vars['--bg']; tc.replaceWith(n); }   // a new element: iOS notices a changed attribute late or not at all
   try { window.MonoAndroid?.bar(th.vars['--bg']); } catch {}   // Android app: bars in the theme colour
-  themeFavicon(th.vars['--bg'], th.vars['--fg'], ac || th.vars[accentVars(id)[0]]);
+  themeFavicon(ac || th.vars[accentVars(id)[0]]);
   renderThemes();
   renderVariants();
   renderHighlights();
@@ -3824,29 +3824,28 @@ function accentPresets(id) {
   return list.filter(c => c.toLowerCase() !== def);
 }
 // Text on the colour: black or white – whichever has more contrast
-// Tab icon in the colours of the current theme: same window-with-check as icons/*.png (tools/make-icons.py), drawn on a canvas.
-// Tile and check in the accent, window in the theme background, border and shadow in the text colour.
+// Tab icon in the colours of the current theme: same stack of cards as icons/*.png (tools/make-icons.py), drawn on a canvas.
+// Tile in the accent, back cards lighter shades of it, white top card with the check in a darker shade of the accent.
 // Installed apps keep the fixed icon from the manifest; that one cannot change at runtime.
-function themeFavicon(bg, fg, accent) {
-  const hex = c => /^#[0-9a-f]{6}$/i.test(c || '');
-  if (!hex(bg) || !hex(fg) || !hex(accent)) return;
-  const key = bg + fg + accent;
-  if (themeFavicon.key === key) return;
-  themeFavicon.key = key;
+function themeFavicon(accent) {
+  if (!/^#[0-9a-f]{6}$/i.test(accent || '')) return;
+  if (themeFavicon.key === accent) return;
+  themeFavicon.key = accent;
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
   const g = cv.getContext('2d'); if (!g) return;
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+  const rgb = parseInt(accent.slice(1), 16), ch = [rgb >> 16, (rgb >> 8) & 255, rgb & 255];
+  const mix = (to, t) => `rgb(${ch.map(c => Math.round(c + (to - c) * t)).join(',')})`;
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); };
   g.scale(64 / 512, 64 / 512);
-  g.fillStyle = accent; rr(20, 20, 472, 472, 92); g.fill();
+  g.fillStyle = accent; rr(20, 20, 472, 472, 92);
   // the mark is drawn on a 180 grid, centred on the tile (same numbers as tools/make-icons.py)
-  const f = 472 / 180; g.translate(256 - 89.25 * f, 256 - 88.25 * f); g.scale(f, f);
-  g.fillStyle = fg; rr(43, 45, 104, 98, 6); g.fill();
-  rr(31.5, 33.5, 109, 103, 8.5); g.fill();
-  g.fillStyle = bg; rr(36.5, 38.5, 99, 93, 3.5); g.fill();
-  g.fillStyle = fg; g.fillRect(34, 57.5, 104, 5);
-  for (const x of [48, 60]) { g.beginPath(); g.arc(x, 48, 4, 0, Math.PI * 2); g.fill(); }
-  g.strokeStyle = accent; g.lineWidth = 10; g.lineCap = g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(64, 95); g.lineTo(79, 110); g.lineTo(108, 81); g.stroke();
+  const f = 472 / 180; g.translate(256 - 90 * f, 256 - 91 * f); g.scale(f, f);
+  g.fillStyle = mix(255, .35); rr(54, 38, 72, 60, 14);
+  g.fillStyle = mix(255, .6); rr(46, 50, 88, 66, 16);
+  g.fillStyle = 'rgba(0,0,0,.18)'; rr(36, 70, 108, 80, 18);
+  g.fillStyle = '#fff'; rr(36, 64, 108, 80, 18);
+  g.strokeStyle = readableOn(accent) === '#fafaf9' ? accent : mix(0, .45); g.lineWidth = 11; g.lineCap = g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(70, 104); g.lineTo(84, 118); g.lineTo(111, 91); g.stroke();
   // the theme decides, not the device: drop the light/dark links once a theme is set
   document.querySelectorAll('link[rel=icon][media]').forEach(l => l.remove());
   const link = document.getElementById('favicon');
