@@ -1610,6 +1610,19 @@
   #rrTime.over { color: var(--muted); }
   .rrTimer.paused #rrTime { color: var(--muted); }
   html body #rrPlay { background: color-mix(in srgb, var(--fg) 12%, transparent) !important; color: var(--fg) !important; }
+  #rrMinus { width: auto; padding: 0 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .rrEnds { margin: -12px 0 0; font-size: 13px; color: var(--fg); opacity: .75; font-variant-numeric: tabular-nums; min-height: 1.3em; }
+  #rrEndPlan { margin: -10px 0 0; font-size: 14px; color: var(--fg); opacity: .8; }
+  #rrEndPlan:empty { display: none; }
+  #rrEndList { list-style: none; margin: 0; padding: 0; width: min(420px, 100%); max-height: 34vh; overflow: auto; }
+  #rrEndList:empty { display: none; }
+  #rrEndList li { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); font-size: 14px; color: var(--fg); }
+  #rrEndList li:last-child { border-bottom: 0; }
+  #rrEndList svg { width: 18px; height: 18px; flex: none; }
+  #rrEndList .t { flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: left; }
+  #rrEndList .i { width: 18px; flex: none; }
+  #rrEndList .v { white-space: nowrap; font-variant-numeric: tabular-nums; opacity: .8; }
+  #rrEndList li.skip .t { text-decoration: line-through; opacity: .6; }
   #rrPlus { width: auto; padding: 0 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
   .rrDots { display: flex; gap: 6px; width: min(420px, 80vw); }
   .rrDots span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
@@ -1635,8 +1648,8 @@
   }
   /* Apple HIG: at least 44 pt to tap, enlarged invisibly like the rest of the app */
   @media (pointer: coarse) {
-    :is(#rrPlay, #rrPlus, #rrBack) { position: relative; }
-    :is(#rrPlay, #rrPlus, #rrBack)::after { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
+    :is(#rrPlay, #rrPlus, #rrMinus, #rrBack) { position: relative; }
+    :is(#rrPlay, #rrPlus, #rrMinus, #rrBack)::after { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
     .rrTimer { gap: 14px; }
     .reTimeL input { min-height: 44px; }
     .reDays button { min-width: 44px; height: 44px; border-radius: 22px; }
@@ -1874,17 +1887,21 @@
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="routStop" data-t-title="routStopTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="rrName"></h2><button type="button" class="xbtn" id="rrVoice" aria-pressed="false" data-t-title="routVoice" data-t-aria="routVoice"></button></div>
       <div class="rrBody" id="rrBody">
         <div class="rrHead"><button type="button" class="tround ghost" id="rrBack" data-t-title="routBackTitle" data-t-aria="routBackTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="label" id="rrCount"></div><span aria-hidden="true"></span></div>
-        <div class="rrTimer" id="rrTimer"><span id="rrTime">0:00</span><button type="button" class="tround" id="rrPlay"></button><button type="button" class="tround ghost" id="rrPlus" data-t-title="routPlusTitle" data-t-aria="routPlusTitle">+1</button></div>
+        <div class="rrTimer" id="rrTimer"><span id="rrTime">0:00</span><button type="button" class="tround ghost" id="rrMinus" data-t-title="routMinusTitle" data-t-aria="routMinusTitle">−1</button><button type="button" class="tround" id="rrPlay"></button><button type="button" class="tround ghost" id="rrPlus" data-t-title="routPlusTitle" data-t-aria="routPlusTitle">+1</button></div>
         <div id="rrIco" aria-hidden="true"></div>
         <div id="rrStep" role="status" aria-live="polite"></div>
         <div class="rrDots" id="rrDots" aria-hidden="true"></div>
         <div class="rrBtns"><button type="button" class="pill rGo" id="rrDone" data-t="routStepDone" data-t-title="routStepDoneTitle">Erledigt</button><button type="button" class="pill" id="rrSkip" data-t="routSkip" data-t-title="routSkipTitle">Überspringen</button></div>
         <div class="rrNext" id="rrNext"></div>
+        <p class="rrEnds" id="rrEnds"></p>
         <p class="rrHint" id="rrHint" hidden></p>
       </div>
       <div class="rrEnd" id="rrEnd" hidden>
         <p id="rrEndT" data-t="routDoneT">Geschafft</p>
         <p id="rrEndSub"></p>
+        <p id="rrEndPlan"></p>
+        <ul id="rrEndList"></ul>
+        <button type="button" class="pill" id="rrRedo" hidden></button>
         <div class="rrBtns"><button type="button" class="pill" id="rrUndo" data-t="routUndoEnd" data-t-title="routBackTitle">Zurück</button><button type="button" class="pill rGo" id="rrClose" data-t="routClose">Fertig</button></div>
       </div>
     </div>
@@ -3038,7 +3055,7 @@ Object.assign(I18N.de, {
   routStepsN: n => n === 1 ? '1 Schritt' : `${n} Schritte`, routLast: d => `zuletzt ${d}`, routNoSteps: 'noch keine Schritte',
   routStepOf: (i, n) => `Schritt ${i} von ${n}`, routStepDone: 'Erledigt', routStepDoneTitle: 'Schritt erledigt (Enter)', routSkip: 'Überspringen', routSkipTitle: 'Schritt überspringen (→)',
   routPlusTitle: 'Eine Minute mehr', routStop: 'Routine beenden', routStopTitle: 'Routine beenden (Esc)', routNext: 'Danach:', routLastStep: 'Letzter Schritt',
-  routNoTimer: 'ohne Timer', routDoneT: 'Geschafft', routClose: 'Fertig', routDoneSub: (n, d) => `${n} erledigt` + (d ? ` · ${d}` : ''),
+  routNoTimer: 'ohne Timer', routDoneT: 'Geschafft', routClose: 'Fertig', routDoneSub: (n, d) => `${n} erledigt` + (d ? ` · ${d}` : ''), routEndsAt: t => `Fertig um ca. ${t}`, routMinusTitle: 'Eine Minute weniger', routRedo: n => n === 1 ? 'Übersprungenen Schritt nachholen' : `${n} übersprungene nachholen`, routSkipped: 'übersprungen', routVsPlan: (d, fast) => fast ? `${d} schneller als geplant` : `${d} länger als geplant`, routOnPlan: 'Genau im Plan',
   routStopped: x => `${q(x)} beendet`, routResume: 'Fortsetzen', routMiniAria: (r, st) => `Routine ${q(r)} läuft: ${st}. Zurück zum Start`, routNotifTitle: 'Zeit für den nächsten Schritt', routNotifBody: x => `${q(x)} ist um.`,
   routTplsT: 'Vorlagen', routFamousT: 'Berühmte Tagesabläufe', routFamousNote: 'Aus Autobiografien und Interviews, verkürzt auf Schritte.', routSrc: 'Vorlage nach', routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt (←)', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
   routMine: 'Meine Routinen', routTplIntro: 'Öffnet eine Kopie, die du anpassen kannst.', routTplAria: x => `Vorlage ${q(x)} übernehmen`,
@@ -3078,6 +3095,8 @@ Object.assign(I18N.de, {
       src: ['Franklin, Autobiografie (1784), Tagesplan', 'https://www.gutenberg.org/ebooks/148'] },
     { famous: 1, icon: 'leaf', color: 'green', name: 'Morgen nach Tim Ferriss', when: 'Die ersten 60–90 Minuten (3 von 5 reichen)', steps: [['Bett machen', 3, 'bed'], ['Meditieren', 15, 'brain'], ['Hängen oder ein paar Übungen', 5, 'activity', 1], ['Tee aufbrühen', 5, 'coffee', 1], ['Journal schreiben', 10, 'notebook-pen', 1]],
       src: ['Tim Ferriss: 5 Morning Rituals (2015)', 'https://www.inc.com/chris-winfield/5-morning-rituals-that-help-you-win-the-day-.html'] },
+    { famous: 1, icon: 'sunrise', color: 'yellow', name: 'Morgen nach Andrew Huberman', when: 'Nach dem Aufwachen, Bildschirm erst später', steps: [['Zwei Gläser Wasser trinken', 1, 'glass-water'], ['Yoga Nidra (tiefe Ruhe im Liegen)', 35, 'flower-2', 1], ['Raus ins Sonnenlicht', 10, 'sun'], ['Kälte: kalt duschen oder Eisbad', 5, 'snowflake', 1], ['Training', 60, 'dumbbell'], ['Jetzt erst Kaffee', 10, 'coffee']],
+      src: ['Huberman Lab: Daily Tools (2021)', 'https://www.hubermanlab.com/episode/maximizing-productivity-physical-and-mental-health-with-daily-tools'] },
     { famous: 1, icon: 'book-open', color: 'purple', name: 'Abend nach Bill Gates', when: 'Vor dem Schlafen', steps: [['Abwaschen', 15, 'droplets'], ['Eine Stunde lesen', 60, 'book-open'], ['Schlafen', 0, 'moon']],
       src: ['Gates im Reddit-AMA (2014) und der Seattle Times', 'https://www.cnbc.com/2017/03/31/2-science-backed-things-bill-gates-does-to-unwind.html'] }
   ]
@@ -3093,7 +3112,7 @@ Object.assign(I18N.en, {
   routStepsN: n => n === 1 ? '1 step' : `${n} steps`, routLast: d => `last ${d}`, routNoSteps: 'no steps yet',
   routStepOf: (i, n) => `Step ${i} of ${n}`, routStepDone: 'Done', routStepDoneTitle: 'Step done (Enter)', routSkip: 'Skip', routSkipTitle: 'Skip step (→)',
   routPlusTitle: 'One more minute', routStop: 'End routine', routStopTitle: 'End routine (Esc)', routNext: 'Then:', routLastStep: 'Last step',
-  routNoTimer: 'no timer', routDoneT: 'Done', routClose: 'Close', routDoneSub: (n, d) => `${n} done` + (d ? ` · ${d}` : ''),
+  routNoTimer: 'no timer', routDoneT: 'Done', routClose: 'Close', routDoneSub: (n, d) => `${n} done` + (d ? ` · ${d}` : ''), routEndsAt: t => `Done at about ${t}`, routMinusTitle: 'One minute less', routRedo: n => n === 1 ? 'Do the skipped step' : `Do the ${n} skipped steps`, routSkipped: 'skipped', routVsPlan: (d, fast) => fast ? `${d} faster than planned` : `${d} longer than planned`, routOnPlan: 'Right on plan',
   routStopped: x => `${q(x)} ended`, routResume: 'Resume', routMiniAria: (r, st) => `Routine ${q(r)} running: ${st}. Back to Home`, routNotifTitle: 'Time for the next step', routNotifBody: x => `${q(x)} is up.`,
   routTplsT: 'Templates', routFamousT: 'Famous daily routines', routFamousNote: 'From autobiographies and interviews, shortened to steps.', routSrc: 'Template based on', routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step (←)', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
   routMine: 'My routines', routTplIntro: 'Opens a copy you can adjust.', routTplAria: x => `Use template ${q(x)}`,
@@ -3133,6 +3152,8 @@ Object.assign(I18N.en, {
       src: ['Franklin, Autobiography (1784), daily scheme', 'https://www.gutenberg.org/ebooks/148'] },
     { famous: 1, icon: 'leaf', color: 'green', name: 'Tim Ferriss’s morning', when: 'The first 60–90 minutes (3 of 5 is enough)', steps: [['Make the bed', 3, 'bed'], ['Meditate', 15, 'brain'], ['Hang or a few reps', 5, 'activity', 1], ['Make tea', 5, 'coffee', 1], ['Journal', 10, 'notebook-pen', 1]],
       src: ['Tim Ferriss: 5 Morning Rituals (2015)', 'https://www.inc.com/chris-winfield/5-morning-rituals-that-help-you-win-the-day-.html'] },
+    { famous: 1, icon: 'sunrise', color: 'yellow', name: 'Andrew Huberman’s morning', when: 'After waking, screens later', steps: [['Drink two glasses of water', 1, 'glass-water'], ['Yoga nidra (deep rest lying down)', 35, 'flower-2', 1], ['Get out into sunlight', 10, 'sun'], ['Cold: cold shower or ice bath', 5, 'snowflake', 1], ['Workout', 60, 'dumbbell'], ['Only now coffee', 10, 'coffee']],
+      src: ['Huberman Lab: Daily Tools (2021)', 'https://www.hubermanlab.com/episode/maximizing-productivity-physical-and-mental-health-with-daily-tools'] },
     { famous: 1, icon: 'book-open', color: 'purple', name: 'Bill Gates’s evening', when: 'Before sleep', steps: [['Do the dishes', 15, 'droplets'], ['Read for an hour', 60, 'book-open'], ['Sleep', 0, 'moon']],
       src: ['Gates in his Reddit AMA (2014) and The Seattle Times', 'https://www.cnbc.com/2017/03/31/2-science-backed-things-bill-gates-does-to-unwind.html'] }
   ]
@@ -6247,6 +6268,7 @@ function renderRrMini() {
 }
 $('rrMini').onclick = () => showView('start');
 function renderRunTimer() {
+  renderRunEnds();
   const run = RR(); if (!run || $('rrBody').hidden) { $('routRun').classList.remove('rrMoving'); return renderRrMini(); }
   const ms = rrStepMs(), box = $('rrTimer'), n = rrSteps(run).length || 1;
   box.hidden = !ms;
@@ -6264,6 +6286,14 @@ function renderRunTimer() {
   $('rrPlay').innerHTML = run.endsAt ? ICON_PAUSE : ICON_PLAY; $('rrPlay').title = p; $('rrPlay').setAttribute('aria-label', p);
   if (bar) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, 1 - left / ms)).toFixed(3)})`;
   renderRrMini();
+}
+// Estimated end of the whole routine: what is left of this step + the planned minutes of the rest (moves with pauses, +1, overtime)
+const clockText = ts => new Date(ts).toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+function renderRunEnds() {
+  const run = RR(); if (!run) return;
+  const rest = rrSteps(run).slice(run.i + 1).reduce((n, s) => n + s.min * 60000, 0) + (rrStepMs() ? Math.max(0, rrLeft()) : 0);
+  const t = rest ? tr('routEndsAt', clockText(Date.now() + rest)) : '';
+  if ($('rrEnds').textContent !== t) $('rrEnds').textContent = t;
 }
 // every second (tick) and exactly at the end of a step
 let rrEndT = null;
@@ -6330,12 +6360,45 @@ function rrAdvance(mark) {
   state.rrun = null; save(); syncWake(timerVisible() && T().running);
   $('rrBody').hidden = true; $('rrEnd').hidden = false;
   $('rrEndSub').textContent = tr('routDoneSub', tr('routStepsN', n), durText(took));
+  renderEndSummary(run, st);
+  // skipped steps: one tap to do them now (once per run)
+  const skipped = run.redo ? [] : run.idx.filter((k, j) => run.marks[j] === 's');
+  $('rrRedo').hidden = !skipped.length; if (skipped.length) $('rrRedo').textContent = tr('routRedo', skipped.length);
   $('rrUndo').hidden = false;
   $('rrClose').focus({ preventScroll: true });
   $('rrWave').style.setProperty('--rp', 1);
   if (!calm.matches) $('rrEndT').animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1.2)' });
   rrSay(tr('routDoneT'));
 }
+// End summary: per step the real time against the plan (skipped crossed out), and the whole run against the plan
+function renderEndSummary(run, st) {
+  const ul = $('rrEndList'); ul.innerHTML = '';
+  let plan = 0, real = 0;
+  st.forEach((s, k) => {
+    const li = document.createElement('li'), skip = run.marks[k] === 's', ms = run.st?.[k] || 0;
+    if (skip && run.idx.some((x, j) => j > k && x === run.idx[k] && run.marks[j] === 'd')) return;   // done later after all
+    if (!skip && s.min && ms) { plan += s.min * 60000; real += ms; }
+    if (skip) li.className = 'skip';
+    li.innerHTML = s.icon ? iconSvg(s.icon) : '<span class="i"></span>';
+    const t = document.createElement('span'); t.className = 't'; t.textContent = s.t;
+    const v = document.createElement('span'); v.className = 'v';
+    v.textContent = skip ? tr('routSkipped') : (fmt(ms).replace(/^0(\d:)/, '$1') + (s.min ? ' / ' + tr('mins', s.min) : ''));
+    li.append(t, v); ul.appendChild(li);
+  });
+  const d = real - plan;
+  $('rrEndPlan').textContent = !plan ? '' : Math.abs(d) < 30000 ? tr('routOnPlan') : tr('routVsPlan', durText(Math.abs(d) + 30000, true), d < 0);
+}
+$('rrRedo').onclick = () => {   // undo the finish and append the skipped steps to this run
+  if (!rrFinished) return;
+  const f = rrFinished, run = JSON.parse(f.run), r = rFind(run.id); rrFinished = null;
+  if (!r) return;
+  if (f.last) r.last = f.last; else delete r.last;
+  const log = JSON.parse(f.log); if (log) r.log = log; else delete r.log;
+  const skipped = run.idx.filter((k, j) => run.marks[j] === 's'), from = run.idx.length;
+  run.idx = [...run.idx, ...skipped]; run.redo = 1; r.at = Date.now(); state.rrun = run; rrBeginStep(from);
+  save(); $('rrBody').hidden = false; $('rrEnd').hidden = true; renderRun(); routTick(); syncWake(true); rrSayStep(); rrAnim(1);
+  $('routRun').querySelector('.panel').focus();
+};
 $('rrDone').onclick = () => rrAdvance('d');
 $('rrSkip').onclick = () => rrAdvance('s');
 $('rrPlay').onclick = () => {
@@ -6348,6 +6411,11 @@ $('rrPlus').onclick = () => {
   const run = RR(); if (!run) return;
   if (run.endsAt) run.endsAt = Math.max(run.endsAt, Date.now()) + 60000; else run.left = Math.max(run.left, 0) + 60000;
   run.rang = false; save(); routTick(); renderRunTimer();
+};
+$('rrMinus').onclick = () => {   // a minute less, at most down to now (then the step's time is up)
+  const run = RR(); if (!run || !rrStepMs()) return;
+  if (run.endsAt) run.endsAt = Math.max(Date.now(), run.endsAt - 60000); else run.left = Math.max(0, run.left - 60000);
+  save(); routTick(); renderRunTimer();
 };
 $('rrClose').onclick = () => { rrFinished = null; close('routRun'); };
 $('rrUndo').onclick = () => {   // finished by mistake: back to the last step
