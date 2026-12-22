@@ -17,3 +17,12 @@ namespace_id = "1001"
   [ratelimits.simple]
   limit = 30
   period = 60
+
+# Planned notifications for the iPhone (worker.js, class Push). SQLite-backed Durable Objects are part of the free plan.
+[[durable_objects.bindings]]
+name = "PUSH"
+class_name = "Push"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Push"]

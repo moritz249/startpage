@@ -4,11 +4,28 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 22.12.2026 (Emojis in anksbanks ab Werk, Version 125)**:
+**Stand 22.12.2026 (Emojis in anksbanks ab Werk, Version 127)**:
 - Wunsch Moritz: „anks banks auch smileys statt symbol standart. sie heißen emojis und nicht smileys“
 - anksbanks (hell und dunkel, auch eigene Themes daraus) zeigt Emojis ab Werk. Der Schalter bleibt dort bedienbar und merkt sich seinen Stand getrennt (`state.emojiAnks`), die anderen Themes teilen sich `state.emoji`. Kiosk weiter immer an
 - Der Schalter heißt jetzt „Emojis statt Symbole“
-- checks.js: TC46 erweitert. iPhone 13 942/942, Desktop 931/937 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+- checks.js: TC46 erweitert. iPhone 13 945/945, Desktop 934/940 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
+**Stand 22.12.2026 (Mitteilungen auf dem iPhone auch bei gesperrtem Display, Version 126)**:
+- Wunsch Moritz: „vor allem auf iphone wichtig“, Auswahl „Ja, mit Push-Server“
+- Nur iPhone und iPad (App auf dem Home-Bildschirm, ab iOS 16.4): Die App legt Zeitpunkte beim Sync-Worker ab (`/push/…`, Durable Object `Push` mit Wecker), der schickt zur Zeit einen Web-Push. Geplant werden Ende der Phase, Ende des Routine-Schritts und geplante Routinen der nächsten 14 Tage
+- Der Text wird auf dem Gerät verschlüsselt (RFC 8291). Der Server kennt Push-Adresse und Uhrzeiten und löscht beides, sobald nichts mehr geplant ist
+- **Worker einmal neu einspielen** (`npx wrangler deploy` in `sync-worker/`), sonst bleibt alles wie bisher. Schlüssel erzeugt er selbst
+- Grenzen: Wird ein synchronisierter Timer auf einem anderen Gerät pausiert, während Mono am iPhone zu ist, kommt die Meldung trotzdem. Routinen-Erinnerungen enden 14 Tage nach dem letzten Öffnen
+- Geprüft: 18 Fälle mit lokalem Worker (Miniflare) und Chromium als iPhone, Entschlüsselung mit unabhängiger Bibliothek, VAPID-Signatur. checks.js iPhone 13 944/944, Desktop 895/901 (bekanntes TC2 von main). Nicht geprüft: Apples Push-Dienst, echtes iPhone
+
+**Stand 22.12.2026 (Benachrichtigungen einstellbar, Version 125)**:
+- Wunsch Moritz: „benachrichtigungen in einstellungen, ein aus/ und welche. vor allem auf iphone wichtig“
+- Optionen → Benachrichtigungen: an/aus, Ton an/aus und vier Arten (Fokuszeit um, Pause um, Schritt einer Routine um, geplante Routine). Eine Art, die aus ist, macht auch keinen Ton. Der alte Schalter unter Timer ist hierher gezogen
+- Der Schalter zeigt „an“ nur, wenn das Gerät es wirklich erlaubt. iPhone in Safari: Hinweis auf den Home-Bildschirm
+- `state.notify`, `state.sound`, `state.noteOff` pro Gerät, nicht im Sync. Alles läuft über `signal(kind, …)`
+- Grenze: Auf dem iPhone ruht die Web-App im Hintergrund, dort kommt ohne Push-Server keine Meldung. Der Hinweis steht auf der Seite
+- Im einfachen Modus ausgeblendet, dort gibt es weder Timer noch Routinen
+- checks.js: TC47. iPhone 13 944/944, Desktop 895/901 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, native Android-App unverändert
 
 **Stand 22.12.2026 (Smileys statt Symbole, Version 124)**:
 - Wunsch Moritz: „einstellung normale smileys statt den aktuellen icons auch mit toggel, kiosk benutzt standard smileys des iphones“

@@ -446,6 +446,20 @@
       showView('start');
     }
 
+    // TC47 Notifications: sound and each kind can be switched off; a kind that is off makes no sound and sends nothing
+    {
+      const b0 = beep, n0 = notify, got = []; beep = () => got.push('beep'); notify = () => got.push('note');
+      try {
+        const run = (kind, sound, off) => { got.length = 0; Object.assign(state, { sound, noteOff: off }); signal(kind, 'a', 'b'); return got.join('+'); };
+        const bad = ['focus', 'break', 'step', 'rout'].filter(k => run(k, true, []) !== 'beep+note' || run(k, false, []) !== 'note' || run(k, true, [k]) !== '');
+        check('TC47 Ton und Arten einzeln abschaltbar', !bad.length, bad.join(', '));
+        Object.assign(state, { sound: true, noteOff: [] }); openSettings(); setGo('notes', false); await tick();
+        const sw = document.querySelector('[data-note=break]'); sw.click();
+        check('TC47 Schalter „Pause ist um“ wirkt', state.noteOff.join() === 'break' && !sw.checked, state.noteOff.join());
+        check('TC47 Benachrichtigungen nur an, wenn erlaubt', $('notifyOn').checked === (canNotify && state.notify && Notification.permission === 'granted'));
+      } finally { beep = b0; notify = n0; setGo('main', false); showView('start'); }
+    }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
