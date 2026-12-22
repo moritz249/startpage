@@ -951,6 +951,36 @@
   html body[data-style=stijl] #actions #done:not(.isStep) { background: var(--bg) !important; color: var(--fg) !important; }
   body[data-style=stijl] :is(.panel, #rowMenu) { border-radius: 0 !important; border: 3px solid var(--sk); box-shadow: none; }
   @media (max-width: 600px) { body[data-style=stijl] { --sl: 12px; --sw: 5px; } body[data-style=stijl] #stage { padding-left: 32px; padding-right: 32px; } }
+
+  /* ===== Two-ink themes (Ultra, Flieder, Signal, Revue): light and dark swap the same two colours. Each has one quiet
+     ornament along the top edge, drawn from its own surface colours, so the next step stays the only signal ===== */
+  body[data-style=ultra] { --br: 999px; --brs: 999px; }
+  body[data-style=ultra] #task { letter-spacing: -.05em; line-height: 1; }
+  body[data-style=ultra] #timer { border-radius: 999px; }
+  body[data-style=ultra] .panel { border-radius: 24px; }
+
+  body[data-style=flieder] { --br: 4px; --brs: 4px; }
+  body[data-style=flieder] #task { letter-spacing: -.03em; line-height: 1.04; }
+  body[data-style=flieder] #timer { border-radius: 4px; }
+  body[data-style=flieder] :is(.panel, #rowMenu) { border-radius: 4px; }
+
+  body[data-style=signal] { --br: 0px; --brs: 0px; }
+  body[data-style=signal] #task { letter-spacing: -.045em; line-height: 1; }
+  body[data-style=signal] #timer { background: none; }
+  body[data-style=signal] :is(.panel, #rowMenu) { border-radius: 0 !important; border: 2px solid var(--fg); box-shadow: none; }
+  body[data-theme=signalDunkel] :is(.panel, #rowMenu) { border-color: var(--line); }
+
+  body[data-style=revue] { --br: 16px; --brs: 12px; }
+  body[data-style=revue] #task { letter-spacing: -.02em; line-height: 1.08; }
+  body[data-style=revue] #timer { border-radius: 16px; }
+
+  /* As a background, because body::after is the dimming in calm view. --oy keeps it below the phone's status bar */
+  body:is([data-style=ultra], [data-style=flieder], [data-style=signal], [data-style=revue]) { --oy: env(safe-area-inset-top, 0px); --orn: var(--tint2); background-repeat: no-repeat; }
+  body[data-theme=ultra], body[data-theme=signal] { --orn: var(--fg); }
+  body[data-style=ultra] { background-image: linear-gradient(var(--orn), var(--orn)); background-size: 100% 8px; background-position: 0 var(--oy); }
+  body[data-style=flieder] { background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--fg) 45%, transparent) 0 1px, transparent 1px 9px); background-size: 100% 14px; background-position: 0 var(--oy); }
+  body[data-style=signal] { background-image: linear-gradient(var(--orn), var(--orn)), linear-gradient(var(--orn), var(--orn)); background-size: 100% 8px, 100% 1.5px; background-position: 0 var(--oy), 0 calc(var(--oy) + 12px); }
+  body[data-style=revue] { background-image: linear-gradient(var(--orn), var(--orn)), radial-gradient(circle at 50% 0, var(--orn) 13.5px, transparent 14px); background-size: 100% calc(var(--oy) + 6px), 28px 14px; background-position: 0 0, 50% calc(var(--oy) + 6px); background-repeat: no-repeat, repeat-x; }
   /* Sync */
   #syncCode:hover { background: color-mix(in srgb, var(--fg) 10%, transparent); }
   .syncJoin { display: flex; gap: 8px; padding: 2px 0 14px; }
@@ -2912,7 +2942,7 @@ const I18N = {
     takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `Der Link enthält ${n} Aufgaben. Sie ersetzen deine offenen Aufgaben (Rückgängig ist danach möglich). Nur übernehmen, wenn du den Link selbst erstellt hast oder dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskSwitch: 'Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
-    themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Papier', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
+    themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Papier', ultra: 'Ultra', flieder: 'Flieder', signal: 'Signal', revue: 'Revue', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     hlNames: { none: 'Farbe des Themes' },
     iconNames: {},   // German labels come from ICON_WORDS
     colorNames: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', blue: 'Blau', purple: 'Lila' },
@@ -3005,7 +3035,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `The link contains ${n} tasks. They replace your open tasks (you can undo it afterwards). Only take them over if you made the link yourself or trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.', syncAskSwitch: 'This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
-    themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
+    themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', ultra: 'Ultra', flieder: 'Lilac', signal: 'Signal', revue: 'Revue', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     hlNames: { none: 'Theme color' },
     iconNames: { 'house': 'Home', 'briefcase': 'Work', 'message-circle': 'Message', 'book-open': 'Reading', 'graduation-cap': 'Learning', 'pencil': 'Writing', 'file-text': 'Document', 'list-checks': 'List', 'shopping-cart': 'Shopping', 'utensils': 'Food', 'dumbbell': 'Exercise', 'footprints': 'Walking', 'pill': 'Medicine', 'bed': 'Sleep', 'shirt': 'Clothes', 'washing-machine': 'Laundry', 'sparkles': 'Cleaning', 'trash-2': 'Trash', 'wrench': 'Repair', 'hammer': 'Tools', 'plane': 'Travel', 'train-front': 'Train', 'map-pin': 'Place', 'wallet': 'Money', 'piggy-bank': 'Savings', 'receipt': 'Bill', 'users': 'People', 'baby': 'Child', 'sprout': 'Plants', 'gamepad-2': 'Games', 'camera': 'Photo', 'palette': 'Creative', 'lightbulb': 'Idea', 'flag': 'Goal', 'target': 'Focus', 'brain': 'Thinking', 'accessibility': 'Health', 'globe': 'World', 'tv': 'TV' },
     colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' },
@@ -3266,7 +3296,29 @@ const THEMES = {
   quadratDunkel: mkTheme('Quadrat dunkel', { style: 'quadrat', display: 'Grotesk', bg: '#0e0e0e', fg: '#f2f2f2', muted: '#a6a6a6', line: '#262626', panel: '#0e0e0e', tint: '#161616', tint2: '#1f1f1f',
     accent: '#e2553f', accentFg: '#ffffff', accent2: '#e2553f', accent2Fg: '#ffffff', danger: '#ff7a6b' }),
   stijlDunkel: mkTheme('Stijl dunkel', { style: 'stijl', display: 'Grotesk', bg: '#121212', fg: '#f2f2f2', muted: '#aaaaaa', line: '#2a2a2a', panel: '#121212', tint: '#1a1a1a', tint2: '#222222',
-    accent: '#e0402f', accentFg: '#ffffff', accent2: '#e0402f', accent2Fg: '#ffffff', danger: '#ff7a6b' })
+    accent: '#e0402f', accentFg: '#ffffff', accent2: '#e0402f', accent2Fg: '#ffffff', danger: '#ff7a6b' }),
+  // Four themes in the spirit of two-colour poster printing: light and dark swap the same two inks
+  // Ultra: ultramarine on white, or white on ultramarine, with a neon green next step
+  ultra: mkTheme('Ultra', { style: 'ultra', display: 'Grotesk', bg: '#ffffff', fg: '#1a10d6', muted: '#5a54c4', line: '#d5d3f7', panel: '#ffffff', tint: '#f1f0ff', tint2: '#e2e0ff',
+    accent: '#2bee3b', accentFg: '#0b0663', accent2: '#2bee3b', accent2Fg: '#0b0663', danger: '#c2182b' }),
+  ultraDunkel: mkTheme('Ultra dunkel', { style: 'ultra', display: 'Grotesk', bg: '#1a10c8', fg: '#ffffff', muted: '#cbc8ff', line: '#4a42e0', panel: '#150ca6', tint: '#2a20d8', tint2: '#3a31e2',
+    accent: '#2bee3b', accentFg: '#0b0663', accent2: '#2bee3b', accent2Fg: '#0b0663', danger: '#ffb4ad' }),
+  // Flieder: lilac and oxblood, soft serif
+  flieder: mkTheme('Flieder', { style: 'flieder', display: 'Fraunces', bg: '#d3b0e2', fg: '#35101b', muted: '#5d3447', line: '#b78fca', panel: '#e4ccee', tint: '#e0c6eb', tint2: '#c49dd6',
+    accent: '#6d1230', accentFg: '#fbeffb', accent2: '#6d1230', accent2Fg: '#fbeffb', danger: '#8f0c1b' }),
+  fliederDunkel: mkTheme('Flieder dunkel', { style: 'flieder', display: 'Fraunces', bg: '#330e1a', fg: '#f3e3f7', muted: '#c9a5bd', line: '#5a2738', panel: '#411522', tint: '#47192a', tint2: '#5a2738',
+    accent: '#cf9fe6', accentFg: '#330e1a', accent2: '#cf9fe6', accent2Fg: '#330e1a', danger: '#ff9185' }),
+  // Signal: yellow and black, wide letters, red next step (a yellow one turns olive when mixed into black)
+  signal: mkTheme('Signal', { style: 'signal', display: 'Syne', bg: '#ffde17', fg: '#111111', muted: '#544900', line: '#d9bb00', panel: '#ffe95c', tint: '#ffe95c', tint2: '#f2cf00',
+    accent: '#d3121f', accentFg: '#ffffff', accent2: '#d3121f', accent2Fg: '#ffffff', danger: '#a30d17' }),
+  signalDunkel: mkTheme('Signal dunkel', { style: 'signal', display: 'Syne', bg: '#0d0d0d', fg: '#ffde17', muted: '#bfae4a', line: '#33311f', panel: '#171712', tint: '#1b1a14', tint2: '#29271b',
+    accent: '#ff4438', accentFg: '#111111', accent2: '#ff4438', accent2Fg: '#111111', danger: '#ff9a8f' }),
+  // Revue: pink and bottle green, round stage lettering, scalloped edge. The next step is a strong shade of the ground,
+  // because pink mixed into green (or the other way round) turns grey
+  revue: mkTheme('Revue', { style: 'revue', display: 'Basteleur', bg: '#f8bdd5', fg: '#0c3324', muted: '#4b4a49', line: '#e29dba', panel: '#fdd9e7', tint: '#fdd3e3', tint2: '#f0a6c3',
+    accent: '#c2185b', accentFg: '#ffffff', accent2: '#c2185b', accent2Fg: '#ffffff', danger: '#9c1420' }),
+  revueDunkel: mkTheme('Revue dunkel', { style: 'revue', display: 'Basteleur', bg: '#0b3b2a', fg: '#ffc9de', muted: '#bfc4b4', line: '#24604a', panel: '#0e4632', tint: '#12503a', tint2: '#1c6049',
+    accent: '#5fe3a1', accentFg: '#0b3b2a', accent2: '#5fe3a1', accent2Fg: '#0b3b2a', danger: '#ffab9f' })
 };
 THEMES.anksbanks.style = 'anks';
 // One tile per theme with a light and a dark variant. Bauhaus additionally has three styles.
@@ -3281,7 +3333,11 @@ const TILES = {
   dracula:    { light: 'alucard', dark: 'dracula' },
   catppuccin: { light: 'latte', dark: 'mocha' },
   bauhaus:    { styles: { raster: { light: 'raster', dark: 'rasterDunkel' }, quadrat: { light: 'quadrat', dark: 'quadratDunkel' }, stijl: { light: 'stijl', dark: 'stijlDunkel' } } },
-  nord:       { light: 'nordHell', dark: 'nord' }
+  nord:       { light: 'nordHell', dark: 'nord' },
+  ultra:      { light: 'ultra', dark: 'ultraDunkel' },
+  flieder:    { light: 'flieder', dark: 'fliederDunkel' },
+  signal:     { light: 'signal', dark: 'signalDunkel' },
+  revue:      { light: 'revue', dark: 'revueDunkel' }
 };
 const pairsOf = tile => TILES[tile].styles ? Object.values(TILES[tile].styles) : [TILES[tile]];
 const famOf = id => Object.keys(TILES).find(t => pairsOf(t).some(p => p.light === id || p.dark === id));
@@ -4014,6 +4070,7 @@ function fitTask() {
 }
 addEventListener('resize', () => fitTask());
 document.fonts?.ready.then(() => fitTask());
+document.fonts?.addEventListener?.('loadingdone', () => fitTask());   // another theme or font: its file arrives after the first measurement
 function updateStep() {
   fitTask();
   // Up next: what comes after the focus task (second in Now, otherwise top of Next)

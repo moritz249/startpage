@@ -144,6 +144,10 @@
     <string name="tile_catppuccin">Catppuccin</string>
     <string name="tile_bauhaus">Bauhaus</string>
     <string name="tile_nord">Nord</string>
+    <string name="tile_ultra">Ultra</string>
+    <string name="tile_flieder">Flieder</string>
+    <string name="tile_signal">Signal</string>
+    <string name="tile_revue">Revue</string>
     <string name="style_raster">Raster</string>
     <string name="style_quadrat">Quadrat</string>
     <string name="style_stijl">Stijl</string>

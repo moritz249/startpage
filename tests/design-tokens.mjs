@@ -57,11 +57,17 @@ const STYLES = {
   raster:  { button: 0, small: 0, timer: 0, card: 16, keyShadow: false },
   quadrat: { button: 0, small: 0, timer: 0, card: 16, keyShadow: false },
   stijl:   { button: 0, small: 0, timer: 0, card: 16, keyShadow: false },
+  ultra:   { button: 999, small: 999, timer: 999, card: 16, keyShadow: false },
+  flieder: { button: 4, small: 4, timer: 4, card: 16, keyShadow: false },
+  signal:  { button: 0, small: 0, timer: 0, card: 16, keyShadow: false },
+  revue:   { button: 16, small: 12, timer: 16, card: 16, keyShadow: false },
 };
 // Task letter spacing in em (#task, per style)
-const TASK_SPACING = { '': -.02, papier: -.035, kiosk: -.02, taktik: .01, anks: -.02, raster: -.045, quadrat: -.035, stijl: -.04 };
-// Theme fonts → font files in deploy/fonts (and androidApp/src/main/res/font)
-const FONTS = { Grotesk: 'SpaceGrotesk', Instrument: 'InstrumentSerif', Syne: 'Syne' };
+const TASK_SPACING = { '': -.02, papier: -.035, kiosk: -.02, taktik: .01, anks: -.02, raster: -.045, quadrat: -.035, stijl: -.04,
+  ultra: -.05, flieder: -.03, signal: -.045, revue: -.02 };
+// Theme fonts → font files in deploy/fonts (and androidApp/src/main/res/font). Basteleur has a Reserved Font Name, so it
+// isn't converted to TTF for the apps; they use Fraunces there.
+const FONTS = { Grotesk: 'SpaceGrotesk', Instrument: 'InstrumentSerif', Syne: 'Syne', Fraunces: 'Fraunces', Basteleur: 'Fraunces' };
 
 // Neutral buttons (Done, New task, Board when they are not the next step), the timer's background and the outline of
 // windows. Default: --fg at 9 %, timer on --tint. Per theme where the CSS sets its own (--surface, --kbtn, --tkbtn, --key …).
@@ -78,6 +84,7 @@ const EXTRA = {
   rasterDunkel: { timer: 'transparent', buttonBorder: '#2c2c2a' },
   quadrat:      { timer: 'transparent' }, quadratDunkel: { timer: 'transparent' },
   stijl:        { timer: 'transparent' }, stijlDunkel: { timer: 'transparent' },
+  signal:       { timer: 'transparent' }, signalDunkel: { timer: 'transparent' },
 };
 
 // ---- Build ----

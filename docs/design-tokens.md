@@ -16,10 +16,11 @@ deploy/index.html ──► tests/design-tokens.mjs ──► docs/design-tokens
   background and fonts per style are what the CSS does; they sit in `STYLES` and `EXTRA` in the script, measured from
   the web app at phone width. When a theme's CSS changes, update them there.
 - Fonts: the web app's `deploy/fonts/*.woff2` as TTF in `androidApp/src/main/res/font/` (same OFL licence, see `deploy/fonts/LICENSE.md`).
+  Basteleur has a Reserved Font Name and is not converted; Revue uses Fraunces in the apps.
 
 ## One theme
 
-Every concrete theme (22: 11 looks, each light and dark) has:
+Every concrete theme (30: 15 looks, each light and dark) has:
 
 | Group | Values | Used for |
 |---|---|---|
@@ -45,4 +46,4 @@ These follow from the colours above and are computed in the app (`MonoTokens` in
 ## Not yet in the native app
 
 Decorations that are drawn rather than coloured: Papier's grain and hard window shadow, Taktik's viewfinder corners,
-the Bauhaus bars and red stripe, background patterns, custom highlight colours and custom themes.
+the Bauhaus bars and red stripe, the edge ornaments of Ultra, Flieder, Signal and Revue, background patterns, custom highlight colours and custom themes.

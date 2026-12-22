@@ -73,6 +73,7 @@ private fun variable(res: Int, w: Int) = Font(res, FontWeight(w), variationSetti
 object MonoFonts {
     val SpaceGrotesk = FontFamily((4..7).map { variable(R.font.space_grotesk, it * 100) })
     val Syne = FontFamily((4..8).map { variable(R.font.syne, it * 100) })
+    val Fraunces = FontFamily((4..7).map { variable(R.font.fraunces, it * 100) })
     val InstrumentSerif = FontFamily(Font(R.font.instrument_serif, FontWeight.Normal))
     val SpaceMono = FontFamily(Font(R.font.space_mono, FontWeight.Normal))
 }
@@ -80,6 +81,7 @@ object MonoFonts {
 private fun fontFamily(name: String?): FontFamily? = when (name) {
     "SpaceGrotesk" -> MonoFonts.SpaceGrotesk
     "Syne" -> MonoFonts.Syne
+    "Fraunces" -> MonoFonts.Fraunces
     "InstrumentSerif" -> MonoFonts.InstrumentSerif
     "SpaceMono" -> MonoFonts.SpaceMono
     else -> null
