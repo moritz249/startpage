@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Benachrichtigungen einstellbar, Version 122)**:
+- Wunsch Moritz: „benachrichtigungen in einstellungen, ein aus/ und welche. vor allem auf iphone wichtig“
+- Optionen → Benachrichtigungen: an/aus, Ton an/aus und vier Arten (Fokuszeit um, Pause um, Schritt einer Routine um, geplante Routine). Eine Art, die aus ist, macht auch keinen Ton. Der alte Schalter unter Timer ist hierher gezogen
+- Der Schalter zeigt „an“ nur, wenn das Gerät es wirklich erlaubt. iPhone in Safari: Hinweis auf den Home-Bildschirm
+- `state.notify`, `state.sound`, `state.noteOff` pro Gerät, nicht im Sync. Alles läuft über `signal(kind, …)`
+- Grenze: Auf dem iPhone ruht die Web-App im Hintergrund, dort kommt ohne Push-Server keine Meldung. Der Hinweis steht auf der Seite
+- checks.js: TC45. iPhone 13 928/928, Desktop 879/885 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, native Android-App unverändert
+
 **Stand 22.12.2026 (Board und Routinen auf dem iPhone: + unten wie auf Start, Version 121)**:
 - Wunsch Moritz (Kommentar im Board-Bild): „kannst du den plus knopf nach unten wie auf der start seite“
 - `#boardAdd` und `#routNew` sitzen bis 600 px Breite unten rechts, am selben rechten Rand und in derselben Größe wie `#addTop` auf Start, aber tiefer (Wunsch Moritz: „noch bisschen weiter nach unten“): knapp 20 px über der Tab-Leiste, weil dort kein „Erledigt“ liegt. Farbe bleibt der volle Akzent, weil die Liste darunter durchscrollt. Breitere Fenster unverändert (oben rechts)
