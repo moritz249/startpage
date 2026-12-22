@@ -215,6 +215,7 @@
       openTpl(tr('routTpls')[0]); await tick(); scan($('routTplOv'), 'routTpl'); close('routTplOv', true);
       editRoutine('zzcheck'); await tick(); scan($('routEdOv'), 'routEditor');
       openStep($('reSteps').firstElementChild); await tick(); scan($('stepOv'), 'routStep'); close('stepOv', true); rEd = null; close('routEdOv');
+      openEdit(state.now[0]); await tick(); scan($('taskOv'), 'taskEdit'); close('taskOv', true);
       startRoutine('zzcheck'); await tick();
       // TC27 The water only moves while a step's timer runs: Pause stops all motion (WCAG 2.2.2 Pause, Stop, Hide)
       const movRun = $('routRun').classList.contains('rrMoving'); $('rrPlay').click(); await tick();
@@ -307,15 +308,24 @@
     // TC34 Edit a task on the board: icon, colour, note, time and the running timer move along; an existing name is refused
     Object.assign(state, { now: ['Alt'], backlog: ['Zwei'], later: [], doneText: null });
     state.colors.Alt = 'red'; state.icons.Alt = 'coffee'; state.notes.Alt = 'N'; state.spent.Alt = 120000; state.timer.task = 'Alt'; render();
-    openEdit('Alt'); const editUi = $('addInput').value === 'Alt' && addIcon === 'coffee' && $('addMore').hidden && $('addOvTitle').textContent === tr('editTask');
-    submitAdd('Zwei'); const refused = state.now[0] === 'Alt' && $('addOv').classList.contains('open');
-    submitAdd('Neu'); await tick();
-    check('TC34 Bearbeiten im Board', editUi && refused && state.now[0] === 'Neu' && state.colors.Neu === 'red' && state.icons.Neu === 'coffee' && state.notes.Neu === 'N' && state.spent.Neu >= 120000 && state.timer.task === 'Neu' && !state.colors.Alt && !$('addOv').classList.contains('open'), JSON.stringify([editUi, refused, state.now, state.timer.task]));
+    openEdit('Alt'); await tick(); const editUi = $('taskOv').classList.contains('open') && $('teName').value === 'Alt' && $('teNote').value === 'N' && !$('teIcon').classList.contains('none') && $('teColors').querySelector('.on').title === TASK_COLORS.red.name && !$('teDur').hidden;
+    const pg = $('taskOv').getBoundingClientRect(), full = pg.left === 0 && pg.top === 0 && pg.width === innerWidth;
+    const type = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input')); };
+    type('teName', 'Zwei'); $('teSave').click(); const refused = state.now[0] === 'Alt' && $('taskOv').classList.contains('open') && !!$('teHint').textContent;
+    type('teNote', 'N2'); type('teName', 'Neu'); close('taskOv'); await tick();
+    check('TC34 Aufgabe bearbeiten: ganze Seite', editUi && full && refused && state.now[0] === 'Neu' && state.colors.Neu === 'red' && state.icons.Neu === 'coffee' && state.notes.Neu === 'N2' && state.spent.Neu >= 120000 && state.timer.task === 'Neu' && !state.colors.Alt && !$('taskOv').classList.contains('open'), JSON.stringify([editUi, full, refused, state.now, state.timer.task]));
+    openEdit('Neu'); $('teCol').click(); $('rowMenu').querySelectorAll('.mi')[1].click(); $('teUp').click(); $('teColors').children[1].click(); await tick();
+    const placed = state.backlog.join() === 'Neu,Zwei' && !state.now.length && state.colors.Neu === 'orange' && $('teColT').textContent === COL.backlog.name;
+    $('teDone').click(); const doneOk = state.backlog.join() === 'Zwei' && state.history[0].t === 'Neu' && !$('taskOv').classList.contains('open'); $('undoBtn').click();
+    openEdit('Neu'); $('teDel').click(); const delOk = state.backlog.join() === 'Zwei'; $('undoBtn').click();
+    state.simple = true; render(); openEdit('Neu'); const plain = $('teCol').hidden && $('teDur').hidden; close('taskOv'); state.simple = false;
+    check('TC34 Bereich, Reihenfolge, Farbe, Erledigt, Löschen', placed && doneOk && delOk && plain && state.notes.Neu === 'N2', JSON.stringify([placed, doneOk, delOk, plain, state.backlog]));
+    moveTo('backlog', state.backlog.indexOf('Neu'), 'now', 0); setColor('Neu', 'red');
     // TC35 Start: tapping the icon above the task changes icon and colour, also when there is none yet
     $('taskIcon').click(); $('rowMenu').querySelector('.swatches button').click(); const colNew = state.colors.Neu; $('rowMenu').querySelector('.icons button').click();
     const first = state.icons.Neu; setIcon('Neu', null); const ph = $('taskIcon').classList.contains('none');
     check('TC35 Symbol auf Start änderbar', colNew === COLOR_KEYS[0] && first === Object.keys(TASK_ICONS)[0] && ph && !menuFor, [colNew, first, ph].join());
-    openAdd(); check('TC34 Neue Aufgabe danach normal', $('addOvTitle').textContent === tr('newTask') && !$('addMore').hidden && !addEdit && !addIcon); close('addOv'); state.timer.task = null;
+    openAdd(); check('TC34 Neue Aufgabe danach normal', $('addOvTitle').textContent === tr('newTask') && !$('addMore').hidden && !addIcon); close('addOv'); state.timer.task = null;
 
     // TC38 Changing tabs: the new view covers the home screen from the first frame (only its content fades in)
     noAnim.disabled = true;

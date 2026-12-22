@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 („Aufgabe bearbeiten“ als ganze Seite, Version 130)**:
+- Wunsch Moritz: „Infos einfügen und das es eine ganze Seite ist? Ähnlich wie bei den Routinen“
+- Neue Seite `#taskOv` statt des kleinen Fensters, aufgebaut wie ein Routine-Schritt: Symbol, Name, Notiz, Farbe, Bereich, Fokuszeit, nach oben/unten, Erledigt, Löschen. Zurück per Pfeil, Wischen oder Esc. Im einfachen Modus ohne Bereich und Fokuszeit
+- Nur Angaben, die Mono schon kennt, keine neuen Datenfelder. Alles außer dem Namen speichert sofort, der Name beim Schließen. Gibt es den Namen schon, bleibt die Seite mit Hinweis offen
+- `addOv` ist nur noch für neue Aufgaben da
+- checks.js: TC34 neu, TC21 erweitert. iPhone 13 956/956, Desktop 945/951 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone mit Tastatur
+
 **Stand 22.12.2026 (Theme auf allen Geräten gleich, Version 129)**:
 - Wunsch Moritz: „Theme synchronisieren ist Standard. Man kann es ausschalten oder noch anpassen“
 - Mit Sync gelten Theme, Stil, Hell/dunkel, Akzentfarbe, Wallpaper, Schrift und eigene Themes überall. Die neueste Wahl gewinnt. Neuer Schalter Optionen → Aussehen → „Auf allen Geräten gleich“ (nur mit Sync sichtbar), ab Werk an, pro Gerät. Er ersetzt „Eigene Themes per Sync teilen“ (`state.syncThemes`; wer den alten Schalter bewusst wieder ausgeschaltet hatte, bleibt aus)

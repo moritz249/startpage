@@ -390,10 +390,10 @@
   #rowMenu .mi.danger { color: var(--danger, #e0705c); }
   #rowMenu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
   #rowMenu .mlabel { font-size: 12px; color: var(--muted); padding: 6px 12px 4px; }
-  #rowMenu .swatches { display: flex; gap: 8px; padding: 6px 12px 8px; }
-  #rowMenu .swatches button { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
-  #rowMenu .swatches button.on { box-shadow: 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
-  #rowMenu .swatches .none { color: var(--muted); font-size: 14px; }
+  :is(#rowMenu, #taskOv) .swatches { display: flex; gap: 8px; padding: 6px 12px 8px; }
+  :is(#rowMenu, #taskOv) .swatches button { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
+  :is(#rowMenu, #taskOv) .swatches button.on { box-shadow: 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
+  :is(#rowMenu, #taskOv) .swatches .none { color: var(--muted); font-size: 14px; }
   /* Colour dot before “Now” on the home screen */
   #taskLabel[data-color]::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); margin-right: 8px; vertical-align: 1px; }
   /* Task icon (Lucide): replaces the colour dot, drawn in the task colour */
@@ -420,7 +420,6 @@
   #addIcon.set { border-style: solid; background: var(--card); }
   #addIcon svg { width: 22px; height: 22px; pointer-events: none; }
   body.locked #addIcon { display: none; }
-  #addMore[hidden], #addInfo[hidden] { display: none !important; }
   #rowMenu .isearch { display: block; width: calc(100% - 16px); margin: 2px 8px 6px; padding: 8px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 9px; outline: none; }
   #rowMenu .isearch:focus { border-color: var(--fg); }
   #rowMenu .inone { padding: 10px 12px; }
@@ -745,7 +744,7 @@
   @keyframes wpRayA { to { transform: translate3d(7%, 0, 0) scaleY(.8); opacity: .65; } }
   @keyframes wpRayB { from { transform: translate3d(4%, 0, 0) scaleY(.75); opacity: .6; } to { transform: translate3d(-6%, 0, 0); } }
   body[data-style=papier] .panel { --pbg: var(--panel); background-color: var(--pbg); border: 1.5px solid var(--outline); border-radius: 4px; box-shadow: 6px 6px 0 var(--hard); }
-  body[data-style=papier] :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) .panel { --pbg: var(--bg); }   /* tabs and their pages: the same paper tone */
+  body[data-style=papier] :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) .panel { --pbg: var(--bg); }   /* tabs and their pages: the same paper tone */
   body[data-style=papier] :is(#boardOv, #setOv, #addOv, #noteOv, #histOv) .panel { border-radius: 4px; }
   /* Title bar plain, no decorative lines */
   body[data-style=papier] #setOv .phead { position: sticky; }
@@ -1210,9 +1209,9 @@
   /* Help and settings live in Options, Board and Routines are tabs */
   #helpBtn, #settingsBtn, #actions #boardBtn, #actions #routBtn, #routFromBoard { display: none !important; }
   /* Board, Routines and Options: full view over the home screen, the tabs stay visible */
-  :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) { bottom: var(--tabH); padding: 0; align-items: stretch; z-index: 8; background: var(--bg) !important; }
+  :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) { bottom: var(--tabH); padding: 0; align-items: stretch; z-index: 8; background: var(--bg) !important; }
   :is(#boardOv, #setOv, #routOv).open { animation: none; }   /* covers the home screen from the first frame – fading the whole view let it shine through on every tab change */
-  html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) > .panel { height: 100% !important; max-height: none !important; max-width: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; }
+  html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { height: 100% !important; max-height: none !important; max-width: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; }
   html body :is(#boardOv, #setOv, #routOv).open > .panel { animation: viewIn .16s ease !important; }   /* only the content fades in */
   html body #boardOv > .panel { padding: calc(14px + env(safe-area-inset-top)) 14px 12px !important; }
   html body #routOv > .panel { padding: calc(14px + env(safe-area-inset-top)) 14px 12px !important; }   /* same edge as the Board */
@@ -1221,10 +1220,10 @@
   .ios :is(#boardOv, #routOv) > .panel { padding-top: calc(20px + env(safe-area-inset-top)) !important; }
   .ios #setOv .phead { padding-top: calc(18px + env(safe-area-inset-top)); }
   #boardOv .bhr .xbtn, :is(#setOv, #routOv) .phead > .xbtn[data-close] { display: none; }
-  html body :is(#routNewOv, #routTplOv, #routEdOv) > .panel { padding: 0 16px 24px !important; overflow-y: auto; }
-  html body :is(#routEdOv, #routTplOv) > .panel { padding-bottom: 12px !important; }
-  :is(#routNewOv, #routTplOv, #routEdOv).open { animation: pushIn .32s cubic-bezier(.2, .8, .2, 1); }   /* iOS push: the page slides in over the whole width */
-  :is(#routNewOv, #routTplOv, #routEdOv).swBack { box-shadow: -10px 0 28px rgba(0,0,0,.14); }
+  html body :is(#routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { padding: 0 16px 24px !important; overflow-y: auto; }
+  html body :is(#routEdOv, #routTplOv, #taskOv) > .panel { padding-bottom: 12px !important; }
+  :is(#routNewOv, #routTplOv, #routEdOv, #taskOv).open { animation: pushIn .32s cubic-bezier(.2, .8, .2, 1); }   /* iOS push: the page slides in over the whole width */
+  :is(#routNewOv, #routTplOv, #routEdOv, #taskOv).swBack { box-shadow: -10px 0 28px rgba(0,0,0,.14); }
   .rNav { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 0 -16px 8px !important; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; background: inherit; }
   html body .rNav > .rBack { order: 0; margin: 0 0 0 -12px; justify-self: start; width: 44px; height: 44px; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--fg); }
   html body .rNav > .rBack:hover { background: color-mix(in srgb, var(--fg) 6%, transparent) !important; }
@@ -1242,12 +1241,12 @@
       border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 34px rgba(0,0,0,.14); }
     #tabbar .tab { max-width: none; height: 54px; font-size: 12px; }
     #tabbar .tab:not(.on):hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 5%, transparent); }
-    :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) { bottom: 0; }
-    html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) > .panel { max-width: 760px !important; margin: 0 auto; padding: 44px 28px var(--tabH) !important; border-left: 1px solid var(--line) !important; border-right: 1px solid var(--line) !important; }
-    @media (max-width: 820px) { html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) > .panel { border-left: 0 !important; border-right: 0 !important; } }
+    :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) { bottom: 0; }
+    html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { max-width: 760px !important; margin: 0 auto; padding: 44px 28px var(--tabH) !important; border-left: 1px solid var(--line) !important; border-right: 1px solid var(--line) !important; }
+    @media (max-width: 820px) { html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { border-left: 0 !important; border-right: 0 !important; } }
     html body #setOv > .panel { padding: 0 28px var(--tabH) !important; }
-    html body :is(#routNewOv, #routTplOv, #routEdOv) > .panel { padding: 0 28px var(--tabH) !important; }
-    html body :is(#routEdOv, #routTplOv) > .panel { padding-bottom: 0 !important; }
+    html body :is(#routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { padding: 0 28px var(--tabH) !important; }
+    html body :is(#routEdOv, #routTplOv, #taskOv) > .panel { padding-bottom: 0 !important; }
     .reBar { margin: 24px -28px 0; padding: 16px 28px var(--tabH); }
     .rNav { margin: 0 -28px 8px !important; padding: 28px 28px 10px; }
     html body #setOv .phead { margin: 0 -28px; padding: 44px 28px 12px; }
@@ -1455,7 +1454,7 @@
   }
   @keyframes viewIn { from { opacity: 0; } }
   @keyframes pushIn { from { transform: translateX(100%); } }
-  @media (prefers-reduced-motion: reduce) { :is(#routNewOv, #routTplOv, #routEdOv).open { animation: viewIn .16s ease; } }
+  @media (prefers-reduced-motion: reduce) { :is(#routNewOv, #routTplOv, #routEdOv, #taskOv).open { animation: viewIn .16s ease; } }
   @keyframes kbIn { from { opacity: 0; transform: translateY(14px); } }
   /* ===== Browser extension popup (?mini): only task, timer, new task – everything else via ↗ in Mono ===== */
   html.mini body > :not(#mini) { display: none !important; }
@@ -1683,9 +1682,36 @@
   .stPair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
   .stPair .pill { min-height: 48px; justify-content: center; }
   html body .stPair .stDel { color: var(--danger, #e5484d) !important; }
-  :is(#stepOv, #routEdOv, #routTplOv) .panel > * { flex-shrink: 0; }
+  :is(#stepOv, #routEdOv, #routTplOv, #taskOv) .panel > * { flex-shrink: 0; }
   #stepOv .stDone { position: sticky; bottom: 0; width: 100%; min-height: 52px; margin-top: 12px; justify-content: center; box-shadow: 0 -12px 16px var(--pbg, var(--panel, var(--bg))); }
   #stMin { -moz-appearance: textfield; }
+  /* One task on its own page: built like a routine step (icon, name, groups), plus its note */
+  html body .panel #teName { display: block; width: 100%; min-height: 48px; resize: none; overflow: hidden; text-align: center; font: inherit; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--fg); padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; outline: none; }
+  html body .panel #teName:focus { border-bottom-color: var(--fg); }
+  #teHint { margin: -8px 0 14px; font-size: 14px; line-height: 1.4; text-align: center; color: var(--danger); }
+  #teHint:empty { display: none; }
+  .teNoteL { display: block; padding: 14px 16px 0; font-size: 16px; font-weight: 600; }
+  #teNote { display: block; width: 100%; min-height: 76px; resize: none; overflow: hidden; padding: 6px 16px 14px; border: 0; background: none; color: var(--fg); font: inherit; font-size: 16px; line-height: 1.45; outline: none; }
+  #teNote::placeholder { color: var(--muted); opacity: 1; }
+  .rGrp:has(> #teNote:focus) { box-shadow: inset 0 0 0 1px var(--fg); }
+  #taskOv .rGrp { margin-top: 12px; }
+  #taskOv .swatches { padding: 0; gap: 10px; }
+  @media (max-width: 600px) {   /* phones: the dots on their own line, far enough apart for the finger */
+    #taskOv .stRow:has(.swatches) { flex-wrap: wrap; padding: 14px 16px; }
+    #taskOv .swatches { width: 100%; justify-content: space-between; padding: 6px 9px 8px; gap: 0; }
+    #taskOv .swatches button { position: relative; }
+    #taskOv .swatches button::after { content: ""; position: absolute; inset: -9px; }
+    #taskOv .reBar { bottom: -12px; padding-bottom: 16px; }   /* nothing shows through below Save */
+  }
+  .teVal { display: flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 400; }
+  .teVal svg { width: 18px; height: 18px; }
+  /* On-screen keyboard: the page scrolls above it, and Save moves to the end of the page so that it doesn't cover the field */
+  @media (pointer: coarse) {
+    #taskOv { padding-bottom: max(0px, calc(var(--kb, 0px) - var(--tabH))); }
+    #taskOv .panel { scroll-padding: 72px 0 16px; }
+    #taskOv:has(textarea:focus) .reBar { position: static; }
+  }
+  @media (pointer: coarse) and (min-width: 601px) { #taskOv { padding-bottom: var(--kb, 0px); } }
   #stMin::-webkit-inner-spin-button, #stMin::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   /* step names wrap onto more lines instead of being cut off (textarea that grows with its text) */
   html body .rGo { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
@@ -1828,7 +1854,7 @@
     .reDays button { min-width: 44px; height: 44px; border-radius: 22px; }
     .reDays { gap: 3px; }
   }
-  html.mini :is(#routOv, #routNewOv, #routTplOv, #routEdOv, #stepOv, #routRun, #routBtn, #rrMini) { display: none !important; }
+  html.mini :is(#routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv, #stepOv, #routRun, #routBtn, #rrMini) { display: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
 </style>
 </head>
@@ -1935,6 +1961,27 @@
         <button type="submit" class="pill" id="addGo" data-t="add" data-t-title="addTitle">Hinzufügen</button>
       </div>
     </form>
+  </div>
+
+  <!-- Edit a task: icon, name, note, color, section; a page like the routine editor -->
+  <div class="overlay" id="taskOv">
+    <div class="panel">
+      <div class="phead rNav"><button type="button" class="xbtn rBack" data-close data-t-aria="routBack" data-t-title="routBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2 data-t="editTask">Aufgabe bearbeiten</h2></div>
+      <div class="stHead"><button type="button" class="stIco" id="teIcon" aria-haspopup="menu" aria-expanded="false"></button><textarea id="teName" rows="1" maxlength="200" autocomplete="off" enterkeyhint="done" data-t-ph="addPh" data-t-aria="taskName"></textarea></div>
+      <p id="teHint" role="status"></p>
+      <div class="rGrp"><label class="teNoteL" for="teNote" data-t="noteLbl">Notiz</label><textarea id="teNote" rows="2" maxlength="2000" data-t-ph="notePh"></textarea></div>
+      <div class="rGrp stGrp">
+        <div class="stRow"><span data-t="mColor">Farbe</span><div class="swatches" id="teColors" role="group" data-t-aria="mColor"></div></div>
+        <button type="button" class="stRow" id="teCol" aria-haspopup="menu" aria-expanded="false"><span data-t="taskCol">Bereich</span><span class="teVal"><span id="teColT"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></span></button>
+        <div class="stRow" id="teDur"><span data-t="focusTime">Fokuszeit</span><span class="teVal" id="teDurT"></span></div>
+      </div>
+      <div class="rGrp stGrp" id="teMoves">
+        <button type="button" class="stRow" id="teUp" data-t="mUp">Nach oben</button>
+        <button type="button" class="stRow" id="teDn" data-t="mDown">Nach unten</button>
+      </div>
+      <div class="stPair"><button type="button" class="pill" id="teDone" data-t="doneBtn">Erledigt</button><button type="button" class="pill stDel" id="teDel" data-t="mDelete">Löschen</button></div>
+      <div class="reBar"><button type="button" class="pill rGo tpAdd" id="teSave" data-t="save">Speichern</button></div>
+    </div>
   </div>
 
   <!-- Edit note (iPhone): field right above the keyboard -->
@@ -3202,7 +3249,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     task1: 'Aufgabe', tasksN: 'Aufgaben',
     kDone: 'erledigen', kFocus: 'Fokus', kArrow: '⇧ + ↑↓', kMove: 'verschieben', kColor: 'Farbe', kMenu: 'Menü', kDel: 'Entf', kDelete: 'löschen',
     focusTagTitle: 'Steht auf der Startseite', actions: 'Aktionen', actionsFor: x => `Aktionen für ${q(x)}`, doneFor: x => `${q(x)} erledigen`, chkTitle: 'Erledigt',
-    mDone: '✓ Erledigt', iconChange: 'ändern', mEdit: 'Bearbeiten', editTask: 'Aufgabe bearbeiten', save: 'Speichern', saveTitle: 'Speichern (Enter)', mSetFocus: 'Als Fokus setzen', mMoveTo: c => `Nach ${c} verschieben`, mColor: 'Farbe', mColorAria: c => `Farbe: ${c}`, mNoColor: 'Keine Farbe', mIcon: 'Symbol', mIconAria: c => `Symbol: ${c}`, mNoIcon: 'Kein Symbol', addIconTitle: 'Symbol wählen', iconSearch: 'Symbol suchen', iconNone: 'Kein Symbol gefunden', mMoreIcons: n => `Mehr Symbole (${n})`, mDelete: 'Löschen',
+    mDone: '✓ Erledigt', iconChange: 'ändern', mEdit: 'Bearbeiten', editTask: 'Aufgabe bearbeiten', taskName: 'Name der Aufgabe', taskCol: 'Bereich', focusTime: 'Fokuszeit', save: 'Speichern', mSetFocus: 'Als Fokus setzen', mMoveTo: c => `Nach ${c} verschieben`, mColor: 'Farbe', mColorAria: c => `Farbe: ${c}`, mNoColor: 'Keine Farbe', mIcon: 'Symbol', mIconAria: c => `Symbol: ${c}`, mNoIcon: 'Kein Symbol', addIconTitle: 'Symbol wählen', iconSearch: 'Symbol suchen', iconNone: 'Kein Symbol gefunden', mMoreIcons: n => `Mehr Symbole (${n})`, mDelete: 'Löschen',
     deleted: x => `${q(x)} gelöscht`, bumped: x => `${q(x)} rückt nach ${q('Als Nächstes')}`, pauseSkip: 'Überspringen', pauseSkipTitle: 'Pause überspringen (Strg+Enter)', mUp: 'Nach oben', mDown: 'Nach unten',
     help: 'So geht’s', foldShow: 'Aufklappen', foldHide: 'Einklappen',
     newDay: 'Neuer Tag. Was bleibt, was kann weg, was kommt später?',
@@ -3311,7 +3358,7 @@ emptyLater: 'Empty – drag tasks here that can wait.',
     task1: 'task', tasksN: 'tasks',
     kDone: 'done', kFocus: 'focus', kArrow: '⇧ + ↑↓', kMove: 'move', kColor: 'color', kMenu: 'menu', kDel: 'Del', kDelete: 'delete',
     focusTagTitle: 'Shown on the start page', actions: 'Actions', actionsFor: x => `Actions for ${q(x)}`, doneFor: x => `Mark ${q(x)} as done`, chkTitle: 'Done',
-    mDone: '✓ Done', iconChange: 'change', mEdit: 'Edit', editTask: 'Edit task', save: 'Save', saveTitle: 'Save (Enter)', mSetFocus: 'Set as focus', mMoveTo: c => `Move to ${c}`, mColor: 'Color', mColorAria: c => `Color: ${c}`, mNoColor: 'No color', mIcon: 'Icon', mIconAria: c => `Icon: ${c}`, mNoIcon: 'No icon', addIconTitle: 'Choose an icon', iconSearch: 'Search icons', iconNone: 'No icon found', mMoreIcons: n => `More icons (${n})`, mDelete: 'Delete',
+    mDone: '✓ Done', iconChange: 'change', mEdit: 'Edit', editTask: 'Edit task', taskName: 'Task name', taskCol: 'Section', focusTime: 'Focus time', save: 'Save', mSetFocus: 'Set as focus', mMoveTo: c => `Move to ${c}`, mColor: 'Color', mColorAria: c => `Color: ${c}`, mNoColor: 'No color', mIcon: 'Icon', mIconAria: c => `Icon: ${c}`, mNoIcon: 'No icon', addIconTitle: 'Choose an icon', iconSearch: 'Search icons', iconNone: 'No icon found', mMoreIcons: n => `More icons (${n})`, mDelete: 'Delete',
     deleted: x => `${q(x)} deleted`, bumped: x => `${q(x)} moved to ${q('Next')}`, pauseSkip: 'Skip', pauseSkipTitle: 'Skip the break (Ctrl+Enter)', mUp: 'Move up', mDown: 'Move down',
     help: 'How it works', foldShow: 'Show', foldHide: 'Hide',
     newDay: 'New day. What stays, what goes, what can wait?',
@@ -3961,6 +4008,7 @@ const barMQ = matchMedia('(max-width: 600px)');   // narrow: toolbar at the bott
 let pausing = false, editing = false;
 function render() {
   queueMicrotask(updateStep);
+  teSync();
   renderBoard();
   renderSide();
   renderTimer();
@@ -4051,8 +4099,8 @@ $('noteAdd').onclick = e => {
 $('notes').addEventListener('click', e => { if (noteSheet() && !e.target.closest('#noteX, #noteAdd') && state.notes[state.now[0]]?.trim()) openNote(); });
 let noteFor = null;
 // Shared by both fields: the text belongs to the task that was in front when opening (even if something changes meanwhile)
-function noteInput(ta) {
-  const task = noteFor; if (!task) return;
+function noteInput(ta, task = noteFor) {
+  if (!task) return;
   const had = !!state.notes[task]?.trim();
   if (ta.value.trim()) state.notes[task] = ta.value.slice(0, NOTE_MAX); else delete state.notes[task];
   save();
@@ -4252,7 +4300,7 @@ function suggestions(q) {
   return [...starts, ...contains].filter(t => t.toLowerCase() !== q).slice(0, 5);
 }
 function renderSugg() {
-  const box = $('addSugg'), list = addEdit ? [] : suggestions($('addInput').value);
+  const box = $('addSugg'), list = suggestions($('addInput').value);
   box.innerHTML = ''; suggHi = Math.min(suggHi, list.length - 1);
   list.forEach((t, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'option'); b.textContent = t;
@@ -5355,7 +5403,7 @@ function closeMenu() {
   m.style.transition = 'transform .2s ease-in'; m.style.transform = 'translateY(100%)'; scrim.classList.add('out');   // slides out, then it is gone
   sheetT = setTimeout(() => { m.hidden = scrim.hidden = true; m.style.transform = m.style.transition = ''; }, 200);
 }
-document.addEventListener('pointerdown', e => { if (menuFor && !e.target.closest('#rowMenu, #menuScrim, .more, #addIcon, #taskIcon')) { closeMenu(); menuShut = Date.now(); } }, true);
+document.addEventListener('pointerdown', e => { if (menuFor && !e.target.closest('#rowMenu, #menuScrim, .more, #addIcon, #taskIcon, #teIcon, #teCol')) { closeMenu(); menuShut = Date.now(); } }, true);
 $('rowMenu').addEventListener('keydown', e => {   // arrow keys in the menu
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   e.preventDefault(); e.stopPropagation();
@@ -5768,7 +5816,7 @@ document.querySelectorAll('.overlay').forEach(ov => {
   p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.tabIndex = -1;
   const h = p.querySelector('h2'); if (h) { h.id = h.id || ov.id + 'Title'; p.setAttribute('aria-labelledby', h.id); }
 });
-const VIEWS = ['boardOv', 'routOv', 'setOv', 'routNewOv', 'routTplOv', 'routEdOv', 'routRun'];   // full pages behind the tabs, not dialogs (a running routine is the Start tab)
+const VIEWS = ['boardOv', 'routOv', 'setOv', 'routNewOv', 'routTplOv', 'routEdOv', 'routRun', 'taskOv'];   // full pages behind the tabs, not dialogs (a running routine is the Start tab)
 VIEWS.forEach(v => $(v).querySelector('.panel')?.removeAttribute('aria-modal'));
 function open(id) {
   if (id !== 'addOv' && isLocked()) return;
@@ -5795,10 +5843,12 @@ function close(id, quiet) {
   if (id === 'stepOv') stepClosed();
   if (id === 'routEdOv') { if ($('stepOv').classList.contains('open')) close('stepOv', true); reCommit(); }
   if (id === 'routRun') routRunClosed();
+  const task = id === 'taskOv' ? taskClosed() : '';
   if (id === 'noteOv') { clearTimeout(kbT); $('noteOv').classList.remove('kbWait'); if (document.activeElement === $('noteE')) $('noteE').blur(); noteFor = null; renderNotes(); }
   window.tourCheck?.();
   let back = lastFocus[id]; delete lastFocus[id];
   if (quiet) return;
+  if (task) { flashRow(task); back = boardRow(task)?.querySelector('.more') || back; }
   if (id === 'setOv' && document.body.classList.contains('simple')) { openBoard(); return; }
   // the element that opened it may have been re-rendered (routine list): the routine just edited, else the open view, else the active tab
   if (!back || !document.contains(back) || back.hidden || back.closest('.overlay:not(.open)'))
@@ -5840,7 +5890,7 @@ document.addEventListener('keydown', e => {
     if (!inField && (e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openRoutines(); return; }
     if (!inField && (e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && (document.body.classList.contains('zen') || canZen())) { e.preventDefault(); zenToggle(); return; }
   }
-  if ($('boardOv').classList.contains('open') && !$('addOv').classList.contains('open') && !$('histOv').classList.contains('open') && boardKey(e)) { e.preventDefault(); return; }
+  if ($('boardOv').classList.contains('open') && !['addOv', 'histOv', 'taskOv'].some(v => $(v).classList.contains('open')) && boardKey(e)) { e.preventDefault(); return; }
   // Space: start / pause the timer (only when nothing else has focus)
   if (e.key === ' ' && !document.querySelector('.overlay.open') && !e.target.closest?.('button, input, textarea, select, a, [contenteditable=true]') && timerVisible() && !e.ctrlKey && !e.metaKey && !e.altKey) {
     e.preventDefault(); $('tStart').click(); return;
@@ -5876,31 +5926,88 @@ $('addIcon').onclick = () => {
 function addPark() {
   if (touch && barMQ.matches && window.visualViewport && !kbUp) { $('addOv').classList.add('kbWait'); clearTimeout(kbT); kbT = setTimeout(() => kbReady(), 800); }
 }
-// The same dialog edits an existing task: addEdit = its current text
-let addEdit = null;
-function setAddMode(text) {
-  addEdit = text;
-  $('addOvTitle').textContent = tr(text ? 'editTask' : 'newTask');
-  $('addGo').textContent = tr(text ? 'save' : 'add'); $('addGo').title = tr(text ? 'saveTitle' : 'addTitle');
-  $('addMore').hidden = $('addInfo').hidden = !!text;
-}
+/* ---------- Edit a task: its own page, built like a routine step ---------- */
+// Note, colour, icon, section and order are saved right away; the name (the task's key) when the page closes
+let teText = null;   // the task on the page, under its saved name
+const teNewName = () => $('teName').value.replace(/\s+/g, ' ').trim();
+const teDup = () => { const v = teNewName(); return v !== teText && dupIn(v); };
+const dupText = (v, col) => tr(state.simple ? 'simpleDup' : 'dup', v, COL[col].name);
+const teGrow = () => ['teName', 'teNote'].forEach(id => { const t = $(id); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; });
 function openEdit(text) {
   if (!dupIn(text) || isLocked()) return;
-  openAdd(text); setAddMode(text); setAddIcon(state.icons[text]); renderSugg();
+  teText = text; $('teName').value = text; $('teNote').value = state.notes[text] || ''; $('teHint').textContent = '';
+  $('taskOv').querySelector('.panel').scrollTop = 0;
+  open('taskOv'); teSync(); teGrow();
+  if (!touch) { const n = $('teName'); n.focus({ preventScroll: true }); n.setSelectionRange(n.value.length, n.value.length); }
 }
-function submitEdit(v) {
-  const old = addEdit, col = dupIn(old), dup = v !== old && dupIn(v);
-  if (dup) { $('addHint').textContent = tr(state.simple ? 'simpleDup' : 'dup', v, COL[dup].name); $('addInput').focus(); return; }
-  if (col) {   // still there (sync could have completed it meanwhile)
-    renameTask(col, state[col].indexOf(old), v);
-    if (addIcon) state.icons[v] = addIcon; else if (TASK_ICONS[state.icons[v]]) delete state.icons[v];   // an icon unknown to this version stays
-    save(); render();
-  }
-  close('addOv'); flashRow(v);
+// Draws the page from the state; also called by render(), e.g. when sync brings changes
+function teSync() {
+  if (teText == null) return;
+  const col = dupIn(teText);
+  if (!col) { teText = null; close('taskOv'); return; }   // completed, deleted or renamed on another device meanwhile
+  const i = state[col].indexOf(teText), icon = TASK_ICONS[state.icons[teText]] && state.icons[teText], color = TASK_COLORS[state.colors[teText]]?.c;
+  const ib = $('teIcon'); ib.innerHTML = icon ? iconSvg(icon, color) : SMILE_PLUS; ib.classList.toggle('none', !icon);
+  ib.title = icon ? tr('mIconAria', iconLabel(icon)) + ' – ' + tr('iconChange') : tr('addIconTitle'); ib.setAttribute('aria-label', ib.title);
+  const hadFocus = $('teColors').contains(document.activeElement);
+  fillSwatches($('teColors'), state.colors[teText], key => setColor(teText, key));
+  if (hadFocus) $('teColors').querySelector('.on').focus({ preventScroll: true });
+  if (document.activeElement !== $('teNote') && $('teNote').value !== (state.notes[teText] || '')) { $('teNote').value = state.notes[teText] || ''; teGrow(); }
+  $('teCol').hidden = !!state.simple; $('teColT').textContent = COL[col].name;
+  const dur = state.simple ? '' : durText(spentNow(teText), focusRunning(teText));
+  $('teDur').hidden = !dur; $('teDurT').textContent = dur;
+  $('teUp').hidden = state.simple ? !flatNext(col, i, -1) : i === 0;
+  $('teDn').hidden = state.simple ? !flatNext(col, i, 1) : i === state[col].length - 1;
+  $('teMoves').hidden = $('teUp').hidden && $('teDn').hidden;
 }
+function taskClosed() {   // returns the task's name for the highlight on the board
+  const old = teText; teText = null; if (old == null) return '';
+  const v = teNewName(), col = dupIn(old), dup = v !== old && dupIn(v);
+  if (dup) notice(dupText(v, dup));   // the old name stays
+  if (!v || !col || dup || v === old) return old;
+  renameTask(col, state[col].indexOf(old), v); render();
+  return v;
+}
+// Save and Done: a name that already exists keeps the page open
+function teRefused() {
+  const dup = teDup(); if (!dup) return false;
+  $('teHint').textContent = dupText(teNewName(), dup); $('teName').focus();
+  return true;
+}
+function teSave() { if (!teRefused()) popPage('taskOv'); }
+function teLeave(fn) {   // close the page, then complete or delete the task
+  const v = teNewName() || teText;
+  close('taskOv');
+  const col = dupIn(v); if (col) fn(col, state[col].indexOf(v));
+}
+$('teSave').onclick = teSave;
+$('teDone').onclick = () => { if (!teRefused()) teLeave(completeIn); };
+$('teDel').onclick = () => { $('teName').value = teText; teLeave(deleteAt); };
+$('teName').addEventListener('input', () => {
+  const t = $('teName'); if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' ');
+  const dup = teDup(); $('teHint').textContent = dup ? dupText(teNewName(), dup) : ''; teGrow();
+});
+$('teName').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); teSave(); } });
+$('teNote').addEventListener('input', () => { noteInput($('teNote'), teText); renderNotes(); teGrow(); });
+$('teNote').addEventListener('keydown', noteKey);
+addEventListener('resize', () => { if (teText != null) teGrow(); });
+$('teIcon').onclick = () => {
+  if (menuFor) { closeMenu(); return; }
+  iconPicker({ cur: state.icons[teText], color: TASK_COLORS[state.colors[teText]]?.c, pick: name => setIcon(teText, name), done: () => $('teIcon').focus({ preventScroll: true }) }, $('teIcon'));
+};
+$('teCol').onclick = () => rMenu($('teCol'), COLS.map(c => [COL[c].name, () => {
+  const from = dupIn(teText); if (from && from !== c) moveTo(from, state[from].indexOf(teText), c);
+  $('teCol').focus({ preventScroll: true });
+}, c === dupIn(teText)]));
+const teMove = step => {
+  const col = dupIn(teText), i = state[col].indexOf(teText), b = $(step < 0 ? 'teUp' : 'teDn');
+  if (state.simple) moveFlat(col, i, step); else moveWithin(col, i, i + step);
+  if (b.hidden) $(step < 0 ? 'teDn' : 'teUp').focus({ preventScroll: true });
+};
+$('teUp').onclick = () => teMove(-1);
+$('teDn').onclick = () => teMove(1);
 function openAdd(first) {
   const inp = $('addInput');
-  setAddMode(null); setAddIcon(null);
+  setAddIcon(null);
   inp.value = typeof first === 'string' ? first : '';
   $('addHint').textContent = '';
   suggHi = -1; renderSugg();
@@ -5919,7 +6026,6 @@ placeHome(); barMQ.addEventListener('change', placeHome);
 // Enter: add and close – if “Now” is empty, it becomes the focus and the timer starts.
 // more (Shift+Enter / “+ More”): add, the field stays open for the next one.
 function submitAdd(v, more) {
-  if (addEdit) return submitEdit(v);
   // don't add the same task twice
   const dup = COLS.find(c => state[c].includes(v));
   if (dup) { $('addHint').textContent = tr(state.simple ? 'simpleDup' : 'dup', v, COL[dup].name); $('addInput').focus(); return; }
@@ -5941,10 +6047,11 @@ function submitAdd(v, more) {
     if (timerUse() && !lockArmed()) startTimer();   // lock announced: start only via Play with a confirmation
   }
 }
+const boardRow = text => [...document.querySelectorAll('#boardOv .rowi')].find(r => r.querySelector('.t')?.textContent === text);
 // In the board: briefly highlight the new row and scroll it into view
 function flashRow(text) {
   if (!$('boardOv').classList.contains('open')) return;
-  const row = [...document.querySelectorAll('#boardOv .rowi')].find(r => r.querySelector('.t')?.textContent === text);
+  const row = boardRow(text);
   if (!row) return;
   row.scrollIntoView({ block: 'nearest' }); row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
 }
@@ -6021,10 +6128,10 @@ $('setBack').onclick = () => setGo('main');
   };
   panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
 })();
-/* ---------- Routines pages (New routine, template, editor) like iOS ----------
+/* ---------- Pages (New routine, template, editor, edit task) like iOS ----------
    Back (chevron or Esc) slides the page out to the right. Swiping left to right anywhere on the page takes it back:
    it follows the finger with the view below visible, past a third or with a fast swipe it goes, otherwise it springs back. */
-const R_PAGES = ['routNewOv', 'routTplOv', 'routEdOv'];
+const R_PAGES = ['routNewOv', 'routTplOv', 'routEdOv', 'taskOv'];
 function popPage(id) {
   const ov = $(id);
   if (!ov.classList.contains('open') || ov.dataset.popping) return;
@@ -6257,6 +6364,17 @@ function rMeta(r) {
 }
 function renderRoutBtn() { $('routBtn').hidden = MINI || !state.routines.length; }
 
+// The six task colours and “none” as dots; pick(key | null)
+function fillSwatches(box, cur, pick) {
+  box.replaceChildren(...[...COLOR_KEYS, null].map(key => {
+    const b = document.createElement('button'); b.type = 'button'; const title = key ? TASK_COLORS[key].name : tr('mNoColor');
+    b.title = title; b.setAttribute('aria-label', tr('mColorAria', title));
+    if (key) b.style.background = TASK_COLORS[key].c; else { b.className = 'none'; b.textContent = '×'; }
+    if ((cur || null) === key) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+    b.onclick = () => pick(key);
+    return b;
+  }));
+}
 // Icon choice: the same picker as for tasks (with search); for a routine with its colour on top
 function iconMenu(anchor, cur, onPick, more, col) {
   iconPicker({ cur, color: col?.cur ? TASK_COLORS[col.cur].c : undefined, pick: n => onPick(n || '') }, anchor);
@@ -6264,18 +6382,11 @@ function iconMenu(anchor, cur, onPick, more, col) {
   const m = $('rowMenu');
   const cl = document.createElement('div'); cl.className = 'mlabel'; cl.textContent = tr('mColor');
   const sw = document.createElement('div'); sw.className = 'swatches';
-  [...COLOR_KEYS, null].forEach(key => {
-    const b = document.createElement('button'); b.type = 'button'; const title = key ? TASK_COLORS[key].name : tr('mNoColor');
-    b.title = title; b.setAttribute('aria-label', tr('mColorAria', title));
-    if (key) b.style.background = TASK_COLORS[key].c; else { b.className = 'none'; b.textContent = '×'; }
-    if ((col.cur || null) === key) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
-    b.onclick = () => {   // the menu stays open, the icons take the new colour
-      col.cur = key || ''; col.onPick(col.cur);
-      if (!anchor.isConnected && anchor.id) anchor = $(anchor.id) || anchor;   // re-rendered with the new colour
-      iconMenu(anchor, cur, onPick, more, col);
-      $('rowMenu').querySelector('.swatches .on')?.focus({ preventScroll: true });
-    };
-    sw.appendChild(b);
+  fillSwatches(sw, col.cur, key => {   // the menu stays open, the icons take the new colour
+    col.cur = key || ''; col.onPick(col.cur);
+    if (!anchor.isConnected && anchor.id) anchor = $(anchor.id) || anchor;   // re-rendered with the new colour
+    iconMenu(anchor, cur, onPick, more, col);
+    $('rowMenu').querySelector('.swatches .on')?.focus({ preventScroll: true });
   });
   const head = m.querySelector('.shHead'); if (head) head.after(cl, sw); else m.prepend(cl, sw);
   m.querySelector('.icons').style.minHeight = '';   // may shrink again to make room for the colours
@@ -6425,7 +6536,7 @@ $('tpAdd').onclick = () => {
 };
 $('routTplOv').querySelector('.panel').addEventListener('scroll', e => $('routTplOv').classList.toggle('scrolled', e.target.scrollTop > 60), { passive: true });
 // The pages above the list (new routine, editor) belong to the Routines tab: other tabs close them
-function closeRoutPages() { ['stepOv', 'routTplOv', 'routNewOv', 'routEdOv'].forEach(v => close(v, true)); }
+function closeRoutPages() { ['taskOv', 'stepOv', 'routTplOv', 'routNewOv', 'routEdOv'].forEach(v => close(v, true)); }
 function openRoutines() {
   if (MINI || state.simple) return;
   ['boardOv', 'setOv'].forEach(v => close(v, true));
@@ -6987,6 +7098,7 @@ function syncTabs() {
 }
 function showView(v) {
   if (state.simple && (v === 'start' || v === 'rout')) v = 'board';
+  close('taskOv', true);
   if (v === curView()) {   // tapping the active tab again: scroll to top or back to the overview (like in iOS)
     if (v === 'board') document.querySelector('#boardOv .board').scrollTo({ top: 0, behavior: 'smooth' });
     if (v === 'opt') setGo('main');
@@ -7044,6 +7156,7 @@ function fitVV() {
   if (kbUp && !up && note.classList.contains('open') && !note.classList.contains('kbWait')) close('noteOv');
   // keyboard swiped away without typing anything → close the dialog (otherwise iOS would push the page up on the next tap)
   if (kbUp && !up && !menuFor && add.classList.contains('open') && !add.classList.contains('kbWait') && !$('addInput').value.trim()) close('addOv');
+  if (up && !kbUp && $('taskOv').contains(document.activeElement)) requestAnimationFrame(() => (document.activeElement.closest('.rGrp') || document.activeElement).scrollIntoView({ block: 'nearest' }));   // the page just got shorter
   kbUp = up;
   placeTour();
 }
