@@ -300,6 +300,14 @@
     check('TC35 Symbol auf Start änderbar', colNew === COLOR_KEYS[0] && first === Object.keys(TASK_ICONS)[0] && ph && !menuFor, [colNew, first, ph].join());
     openAdd(); check('TC34 Neue Aufgabe danach normal', $('addOvTitle').textContent === tr('newTask') && !$('addMore').hidden && !addEdit && !addIcon); close('addOv'); state.timer.task = null;
 
+    // TC38 Changing tabs: the new view covers the home screen from the first frame (only its content fades in)
+    noAnim.disabled = true;
+    for (const [v, id] of [['board', 'boardOv'], ['rout', 'routOv'], ['opt', 'setOv'], ['board', 'boardOv']]) {
+      showView(v); const s = getComputedStyle($(id));
+      check(`TC38 Tab-Wechsel deckt Start ab – ${v}`, s.opacity === '1' && s.animationName === 'none' && rgb(s.backgroundColor)[3] === 255, `${s.opacity} / ${s.animationName}`);
+    }
+    showView('start'); noAnim.disabled = false;
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

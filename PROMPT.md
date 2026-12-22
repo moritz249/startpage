@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Startseite blitzt beim Tab-Wechsel nicht mehr auf, Version 114)**:
+- Meldung Moritz: Beim Tab-Wechsel auf dem iPhone sieht man manchmal kurz die Startseite. Ursache: Board, Routinen und Optionen liegen über der Startseite und blendeten als Ganzes ein (`viewIn`, 0,16 s), während die alte Ansicht schon weg war
+- Jetzt deckt die neue Ansicht sofort, nur ihr Inhalt blendet ein. Mit „Bewegung reduzieren“ war es höchstens ein einzelnes Bild, auch das ist weg
+- Geprüft (Chromium): Deckkraft je Bild bei allen Wechseln, schnelles Tippen, Tab-Wechsel mitten im Zurück-Schieben. checks.js: TC38; iPhone 13 544/544, Desktop 512/518 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Kontakt, Version 112)**:
 - Datenschutz- und Kontaktseite nennen jetzt Name und E-Mail-Adresse des Betreibers (von Moritz freigegeben), GitHub-Meldungen bleiben als zweiter Weg
 
