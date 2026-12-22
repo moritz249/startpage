@@ -20,7 +20,7 @@ deploy/index.html ──► tests/design-tokens.mjs ──► docs/design-tokens
 
 ## One theme
 
-Every concrete theme (30: 15 looks, each light and dark) has:
+Every concrete theme (38: 19 looks, each light and dark) has:
 
 | Group | Values | Used for |
 |---|---|---|

@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Vier Terminal-Themes, Version 118)**:
+- Wunsch Moritz: die Paletten coolnight, Desert, duckbones und tokyonight als Themes (Werte von ihm). Nur Farben, Schrift und Ecken wie Standard
+- Dunkel: Hintergrund, Text und Akzent aus der Palette. Hell ist abgeleitet, weil die Paletten keine helle Seite haben. Werte und Zuordnung in THEMES.md
+- Akzent = die Palettenfarbe, die in den Wellen sauber bleibt: Desert Himmelblau statt Gelb, duckbones Blau statt Orange. Fehlerfarbe in Desert ist `#ffa0a0`, das Rot der Palette ist auf dem Grau zu dunkel
+- Android: Themes und Namen ergänzt (`ThemeTokens.kt` erzeugt)
+- checks.js: iPhone 13 919/919, Desktop 871/877 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Android-Build lokal
+
 **Stand 22.12.2026 (Feedback geben, Version 117)**:
 - Wunsch Moritz: Feedback-Knopf für Testnutzer, ganz einfach und begrenzt. Optionen → „Feedback geben“: ein Textfeld (höchstens 500 Zeichen), ein Knopf öffnet die fertige E-Mail an die Adresse der Kontaktseite. Kein Server, kein Drittdienst
 - Eine Zeile zeigt, was mitgeht: Version, Gerät und Browser, Fenstergröße, Theme. Nie Aufgaben, Notizen, Sync-Code, eigener Gerätename oder Name eines eigenen Themes
