@@ -1537,7 +1537,7 @@
   html body #routRun > .panel { position: relative; z-index: 1; }
   /* Water in the routine's colour: sets a routine apart from a task at a glance and rises with the progress
      (low at step 1, full at the end). Three layers, each a seamless wave crest over a solid block. */
-  .rrWave { --rwc: var(--step); position: absolute; left: 0; right: 0; bottom: 0; height: calc(12vh + var(--rp, 0) * 62vh); pointer-events: none; transition: height 1.1s cubic-bezier(.3,.7,.3,1); }
+  .rrWave { --rwc: var(--stepWave, var(--step)); position: absolute; left: 0; right: 0; bottom: 0; height: calc(12vh + var(--rp, 0) * 62vh); pointer-events: none; transition: height 1.1s cubic-bezier(.3,.7,.3,1); }
   .rwL { position: absolute; left: 0; right: 0; bottom: 0; }
   .rwL svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 28px; display: block; animation: rwDrift 14s linear infinite paused; }
   /* The water drifts only while a step's timer runs, so Pause stops all motion (WCAG 2.2.2); off with “Move the waves” or reduced motion */
@@ -1561,7 +1561,7 @@
   .rIntro li::before { content: counter(ri); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--fg); color: var(--bg); }
   .rIntro li b { font-weight: 600; }
   .rIntroBtns { display: flex; justify-content: flex-end; margin-top: 14px; }
-  .rDemo { position: relative; height: 150px; margin: 0 0 16px; border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); text-align: center; --rwc: var(--step); }
+  .rDemo { position: relative; height: 150px; margin: 0 0 16px; border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); text-align: center; --rwc: var(--stepWave, var(--step)); }
   .rdCount { position: absolute; top: 14px; left: 0; right: 0; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .rdCount span { position: absolute; left: 0; right: 0; opacity: 0; }
   .rdCount span:first-child { opacity: 1; }
@@ -3378,6 +3378,7 @@ function applyTheme() {
   renderCustom();
   if (typeof applyLayout === 'function') applyLayout();
   if (typeof FONT_W !== 'undefined' && document.querySelector('#fonts button')) applyFont();
+  paintWave();   // the water depends on light or dark
 }
 // Wallpaper: none or one of the patterns (pure CSS, colours come from the theme)
 const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'ringe', 'halbton', 'kreuze'];
@@ -6224,6 +6225,21 @@ function startRoutine(id, short) {
   hideToast();   // “saved” from the editor would cover Done and Skip
   open('routRun'); renderRun(); renderVoice(); syncWake(true); rrSayStep();   // focus stays on the view: Enter = done, Space = pause
 }
+// Water in a run: the routine's colour, else the colour of the next step.
+// Mixed into a dark background, yellow and orange turn olive and brown, so there the water is blue; the icon keeps its colour.
+const WATER = '#3e8ed0';
+function waveColor(hex) {
+  if (!isHex(hex) || !isDarkTheme(themeId())) return hex;
+  const n = parseInt(hex.slice(1), 16), R = n >> 16, G = (n >> 8) & 255, B = n & 255, max = Math.max(R, G, B), d = max - Math.min(R, G, B);
+  if (max !== R && max !== G || d < max * .2) return hex;   // blue, purple, grey, white
+  const hue = max === R ? 60 * (G - B) / d : 120 + 60 * (B - R) / d;
+  return hue >= 14 && hue <= 75 ? WATER : hex;
+}
+function paintWave() {
+  const step = getComputedStyle(document.body).getPropertyValue('--step').trim(), c = rColor(rFind(RR()?.id)?.color);
+  document.body.style.setProperty('--stepWave', waveColor(step));
+  if (c) $('rrWave').style.setProperty('--rwc', waveColor(TASK_COLORS[c].c)); else $('rrWave').style.removeProperty('--rwc');
+}
 function renderRun() {
   const run = RR(), r = rFind(run?.id);
   if (!run || !r) return;
@@ -6233,7 +6249,7 @@ function renderRun() {
   $('rrName').innerHTML = rIcon(r.icon) ? iconSvg(r.icon, rColor(r.color) && TASK_COLORS[r.color].c) : ''; $('rrName').append(rName(r) + (run.short ? ' · ' + tr('routShortTag') : ''));
   if (!s) return;
   $('rrCount').textContent = tr('routStepOf', run.i + 1, st.length);
-  if (rColor(r.color)) $('rrWave').style.setProperty('--rwc', TASK_COLORS[r.color].c); else $('rrWave').style.removeProperty('--rwc');
+  paintWave();
   // first run ever: one line on what to do, gone after the first step
   const hint = !state.rrHint && run.i === 0 && !run.marks.length;
   $('rrHint').hidden = !hint; if (hint) $('rrHint').innerHTML = tr(touch ? 'routHintTouch' : 'routHintKeys');

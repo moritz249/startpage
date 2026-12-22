@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Wellenfarbe im Routinen-Ablauf, Version 113)**:
+- Moritz (Screenshot, Nord dunkel, gelbe Morgenroutine): „die braun grüne Farbe gefällt mir nicht“
+- Ursache: Gelb und Orange, mit 8 bis 18 % in einen dunklen Hintergrund gemischt, werden oliv oder braun (alle dunklen Themes, auch gelbe Akzentfarben)
+- Neu: In dunklen Themes sind die Wellen dann wasserblau (`waveColor`, `paintWave`, `--stepWave`). Symbol und Routinenfarbe bleiben, helle Themes und die übrigen Farben sind unverändert
+- checks.js: TC37 (alle Themes × Farben, mit Kontrast). iPhone 13: 541/541, Desktop 509/515 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Kontakt, Version 112)**:
 - Datenschutz- und Kontaktseite nennen jetzt Name und E-Mail-Adresse des Betreibers (von Moritz freigegeben), GitHub-Meldungen bleiben als zweiter Weg
 
