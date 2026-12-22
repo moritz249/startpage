@@ -392,28 +392,51 @@
       showView('start');
     }
 
-    // TC44 Emoji instead of icons: every icon has one, the switch changes board, Start and picker, colours stay visible, Kiosk always has them
+    // TC44 Simple mode: one list and the options, no focus, timer or routines; the sections stay in the data and come back
+    Object.assign(state, { now: ['S1', 'S2'], backlog: ['S3'], later: ['S4'], laterOpen: false, timerOn: true, doneText: null, routines: [{ id: 'zzs', name: 'R', steps: [{ t: 'a', min: 1 }], at: 1 }], rrun: null });
+    resetTimer(); showView('opt'); setGo('main', false); setSimple(true); await tick();
+    const vis = e => { const c = getComputedStyle(e); return !!e.getClientRects().length && c.visibility !== 'hidden'; };
+    const rowsS = () => [...document.querySelectorAll('#boardOv .rowi')].filter(vis).map(r => r.querySelector('.t').textContent).join();
+    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('simpleRow')));
+    close('setOv'); await tick();
+    check('TC44 Optionen schließen führt zur Liste', curView() === 'board' && !vis($('stage')) && !vis($('done')), curView());
+    close('boardOv'); openRoutines(); startRoutine('zzs'); showView('start');
+    check('TC44 kein Weg zu Start oder Routinen', curView() === 'board' && !state.rrun, curView());
+    check('TC44 alle Aufgaben in einer Liste, ohne Abschnitte', rowsS() === 'S1,S2,S3,S4' && ![...document.querySelectorAll('#boardOv .stat')].some(vis), rowsS());
+    const gs = ['now', 'backlog', 'later'].map(c => $('list-' + c).getBoundingClientRect());
+    check('TC44 Liste ohne Lücken', Math.abs(gs[0].bottom - gs[1].top) < 1 && Math.abs(gs[1].bottom - gs[2].top) < 1);
+    moveFlat('now', 1, 1); check('TC44 Verschieben über die Abschnittsgrenze', rowsS() === 'S1,S3,S2,S4' && state.now.length === 2, rowsS());
+    completeIn('now', 0); completeIn('now', 0); await tick();
+    check('TC44 Erledigt ohne Pause', !pausing && !state.doneText && rowsS() === 'S2,S4', rowsS());
+    submitAdd('S5'); hideToast(); check('TC44 Neue Aufgabe springt nicht nach oben, kein Timer', rowsS() === 'S2,S5,S4' && !T().running, rowsS());
+    openMenu('backlog', 0, document.querySelector('#boardOv .rowi .more')); const menuT = $('rowMenu').textContent; closeMenu();
+    check('TC44 Menü ohne Fokus und Abschnitte', !menuT.includes(tr('mSetFocus')) && !menuT.includes(tr('mMoveTo', COL.later.name)), menuT);
+    setSimple(false); await tick();
+    check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
+    showView('start');
+
+    // TC45 Emoji instead of icons: every icon has one, the switch changes board, Start and picker, colours stay visible, Kiosk always has them
     {
       useTheme('papier'); Object.assign(state, { emoji: false, now: ['Eins'], backlog: ['Zwei'], later: [], doneText: null, icons: { Eins: 'coffee', Zwei: 'house' }, colors: { Zwei: 'red' }, routines: [{ id: 'zz', name: 'R', icon: 'sun', steps: [{ t: 'a', min: 1 }], at: 1 }] });
       applyTheme(); showView('board'); render(); renderBoard(); renderRoutines(); await tick();
       const emo = sel => document.querySelector(sel)?.textContent || '', all = () => [emo('#taskIcon .emo'), emo('#boardOv .col[data-col=backlog] .rowi .emo'), emo('#routList .rrow .emo')].join('');
       const noEmo = Object.keys(TASK_ICONS).filter(n => !ICON_EMOJI[n]), off = all();
       $('emojiOn').click(); await tick(); const on = all(), dot = !!document.querySelector('#boardOv .col[data-col=backlog] .rowi .dot');
-      check('TC44 Jedes Symbol hat einen Smiley', !noEmo.length, noEmo.join());
-      check('TC44 Schalter tauscht Symbole gegen Smileys, Farbe bleibt als Punkt', off === '' && on === '☕🏠☀️' && dot && state.icons.Eins === 'coffee', `${off} / ${on} / ${dot}`);
+      check('TC45 Jedes Symbol hat einen Smiley', !noEmo.length, noEmo.join());
+      check('TC45 Schalter tauscht Symbole gegen Smileys, Farbe bleibt als Punkt', off === '' && on === '☕🏠☀️' && dot && state.icons.Eins === 'coffee', `${off} / ${on} / ${dot}`);
       const box = getComputedStyle(document.querySelector('#boardOv .col[data-col=now] .statLabel > span'), '::before');
-      check('TC44 🎯 ohne Kasten dahinter', rgb(box.backgroundColor)[3] === 0 && box.content.includes('🎯'), box.backgroundColor);
+      check('TC45 🎯 ohne Kasten dahinter', rgb(box.backgroundColor)[3] === 0 && box.content.includes('🎯'), box.backgroundColor);
       openIconPicker('backlog', 0, document.querySelector('#boardOv .rowi .more')); const pick = [...document.querySelectorAll('#rowMenu .icons .emo')].map(x => x.textContent); closeMenu();
-      check('TC44 Auswahl ohne doppelte Smileys', pick.length > 50 && new Set(pick).size === pick.length, String(pick.length));
+      check('TC45 Auswahl ohne doppelte Smileys', pick.length > 50 && new Set(pick).size === pick.length, String(pick.length));
       $('emojiOn').click(); await tick(); const back = all(); useTheme('kiosk'); applyTheme(); await tick();
-      check('TC44 Kiosk immer mit Smileys', back === '' && all() === '☕🏠☀️' && $('emojiOn').checked && $('emojiOn').disabled && !state.emoji, `${back} / ${all()}`);
+      check('TC45 Kiosk immer mit Smileys', back === '' && all() === '☕🏠☀️' && $('emojiOn').checked && $('emojiOn').disabled && !state.emoji, `${back} / ${all()}`);
       showView('start');
     }
 
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
-    Object.assign(state, JSON.parse(backup));
+    Object.assign(state, JSON.parse(backup)); applySimple();
     applyTheme(); render?.(); updateStep(); noAnim.remove();
   }
   console.table(results);

@@ -44,6 +44,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 19 | Board hint on first open, fold Someday | Hint yes, folding no | 4 |
 | 20 | Keyboard shortcuts, compact view `?mini`, several windows | – (phone; the share sheet covers quick capture) | – |
 | 21 | Focus lock of the whole device in the preview | Needs device owner, so only in the release build that replaces the shell | release |
+| 22 | Simple mode: one task list, no focus, timer or routines (`simple`) | Missing | 3 |
 
 ## Steps
 
