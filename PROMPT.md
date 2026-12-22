@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Benachrichtigungen einstellbar, Version 125)**:
+- Wunsch Moritz: „benachrichtigungen in einstellungen, ein aus/ und welche. vor allem auf iphone wichtig“
+- Optionen → Benachrichtigungen: an/aus, Ton an/aus und vier Arten (Fokuszeit um, Pause um, Schritt einer Routine um, geplante Routine). Eine Art, die aus ist, macht auch keinen Ton. Der alte Schalter unter Timer ist hierher gezogen
+- Der Schalter zeigt „an“ nur, wenn das Gerät es wirklich erlaubt. iPhone in Safari: Hinweis auf den Home-Bildschirm
+- `state.notify`, `state.sound`, `state.noteOff` pro Gerät, nicht im Sync. Alles läuft über `signal(kind, …)`
+- Grenze: Auf dem iPhone ruht die Web-App im Hintergrund, dort kommt ohne Push-Server keine Meldung. Der Hinweis steht auf der Seite
+- Im einfachen Modus ausgeblendet, dort gibt es weder Timer noch Routinen
+- checks.js: TC47. iPhone 13 944/944, Desktop 895/901 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, native Android-App unverändert
+
 **Stand 22.12.2026 (Smileys statt Symbole, Version 124)**:
 - Wunsch Moritz: „einstellung normale smileys statt den aktuellen icons auch mit toggel, kiosk benutzt standard smileys des iphones“
 - Neuer Schalter „Smileys statt Symbole“ unter Optionen → Aussehen (dort auch im einfachen Modus erreichbar) (`state.emoji`, Standard aus, nicht im Sync). Aufgaben, Routinen, Symbol-Auswahl und die Abschnitte in Board und Routinen zeigen dann Emojis des Geräts, auf dem iPhone also die von Apple. Tabs und Knöpfe bleiben

@@ -2121,6 +2121,7 @@
           <button type="button" class="nrow" data-go="look"><i class="nic" style="--c:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></i><span class="nl" data-t="appearance">Aussehen</span><span class="nval" id="nvLook"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow startOnly" data-go="layout"><i class="nic" style="--c:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><span class="nl" data-t="layoutSec">Anordnung &amp; Größe</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow startOnly" data-go="timer"><i class="nic" style="--c:#ff6b2c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg></i><span class="nl" data-t="navTimer">Timer</span><span class="nval" id="nvTimer"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow startOnly" data-go="notes"><i class="nic" style="--c:#e5383b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i><span class="nl" data-t="noteNav">Benachrichtigungen</span><span class="nval" id="nvNote"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
         <div class="card nav">
           <label class="nrow" id="simpleRow"><i class="nic" style="--c:#30b0a0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg></i><span class="nl"><span data-t="simpleLbl">Einfacher Modus</span><small class="nsub" data-t="simpleSub">Nur eine Liste, ohne Fokus, Timer und Routinen</small></span><input type="checkbox" class="switch" id="simpleOn"></label>
@@ -2171,7 +2172,6 @@
           <label class="line"><span data-t="timerShow">Timer über der Aufgabe anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
           <label class="line" data-dep="timer"><span data-t="focus">Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="240" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer"><span data-t="breakLbl">Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
-          <label class="line" data-dep="timer" id="notifyRow"><span><span data-t="notifyLbl">Benachrichtigung, wenn die Zeit um ist</span><span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn"></label>
           <label class="line" data-dep="timer" id="awakeRow" hidden><span data-t="awakeLbl">Display anlassen, solange der Timer läuft</span><input type="checkbox" class="switch" id="awakeOn"></label>
         </div>
       </section>
@@ -2182,6 +2182,18 @@
           <div class="line" id="ownerRow" hidden><span><span data-t="ownerLbl">Sperre vom Gerät entfernen</span> <button type="button" class="info" data-t-aria="ownerInfoAria" data-t-tip="ownerTip">i</button></span><button type="button" class="pill" id="ownerOff" data-t="ownerOff">Entfernen</button></div>
         </div>
       </section>
+      </div>
+      <div class="sPage" data-page="notes" hidden>
+        <section class="sec"><div class="card">
+          <label class="line" id="notifyRow"><span><span data-t="noteNav">Benachrichtigungen</span><span class="flsub" id="notifyMsg" style="display:block;text-align:left;margin-top:2px"></span></span><input type="checkbox" class="switch" id="notifyOn" aria-describedby="notifyMsg"></label>
+          <label class="line"><span data-t="noteSound">Ton</span><input type="checkbox" class="switch" id="soundOn"></label>
+        </div><p class="rGrpNote" id="noteHint"></p></section>
+        <section class="sec" id="noteKinds"><div class="secT" data-t="noteWhich">Wann melden</div><div class="card">
+          <label class="line" data-dep="timer"><span data-t="noteFocus">Fokuszeit ist um</span><input type="checkbox" class="switch" data-note="focus"></label>
+          <label class="line" data-dep="timer"><span data-t="noteBreak">Pause ist um</span><input type="checkbox" class="switch" data-note="break"></label>
+          <label class="line"><span data-t="noteStep">Schritt einer Routine ist um</span><input type="checkbox" class="switch" data-note="step"></label>
+          <label class="line"><span data-t="noteRout">Geplante Routine steht an</span><input type="checkbox" class="switch" data-note="rout"></label>
+        </div></section>
       </div>
       <div class="sPage" data-page="sync" hidden>
       <section class="sec" id="syncSec" hidden>
@@ -3057,7 +3069,7 @@ const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoj
   ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ colors: {}, icons: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, notify: true, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, icons: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, notify: true, sound: true, noteOff: [], awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -3147,7 +3159,7 @@ const I18N = {
     timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
     lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis. Welche Seiten gesperrt werden, wählst du darunter: hervorgehoben = gesperrt. Eigene Seiten trägst du darunter ein, × nimmt sie wieder raus.', siteChipsAria: 'Gesperrte Seiten', siteAddPh: 'Seite, z. B. spiegel.de', siteAddBtn: 'Hinzufügen', siteBad: 'Das ist keine Adresse wie spiegel.de', siteMax: 'Mehr eigene Seiten gehen nicht', siteGone: d => `${d} wird nicht mehr gesperrt`, siteDelAria: d => `${d} nicht mehr sperren`, blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
     lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', lockAsk2T: 'Letzte Bestätigung', lockAsk2B: n => `Ist die Sperre an, kannst du sie nicht vorzeitig beenden. Sicher für ${n} Min.?`, lockGo2: n => `Ja, ${n} Min. sperren`,
-    ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
+    ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', awakeLbl: 'Display anlassen, solange der Timer läuft',
     fbNav: 'Feedback geben', fbPh: 'Was gefällt dir, was stört dich, was fehlt?', fbMail: 'E-Mail öffnen', fbInfo: x => `Geht mit: ${x}. Keine Aufgaben.`, fbFull: 'Danke für dein Feedback! Morgen kannst du wieder schreiben.', fbCopy: 'Kein Mailprogramm? Adresse kopieren', fbSubject: 'Feedback zu Mono', fbOwn: 'Eigenes Theme', fbDark: 'dunkel', fbLight: 'hell',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
@@ -3174,7 +3186,11 @@ const I18N = {
     alertFocusEnd: n => `Fokuszeit vorbei – Zeit für ${n} Min. Pause.`, alertBreakEnd: 'Pause vorbei – weiter geht’s.',
     notifFocusTitle: 'Fokuszeit vorbei', notifBreakTitle: 'Pause vorbei',
     notifFocusBody: (x, n) => `${q(x)} – Zeit für ${n} Min. Pause.`, notifBreakBody: x => `Weiter mit ${q(x)}.`,
-    notifyBlocked: 'Im Browser blockiert – über das Symbol links in der Adressleiste erlauben.', notifyAsk: 'Der Browser fragt beim nächsten Timer-Start.',
+    notifyBlocked: 'Im Browser blockiert – über das Symbol links in der Adressleiste erlauben.', notifyAsk: 'Beim Einschalten wirst du einmal um Erlaubnis gefragt.',
+    noteNav: 'Benachrichtigungen', noteSound: 'Ton', noteWhich: 'Wann melden', noteOnlySound: 'Nur Ton',
+    noteFocus: 'Fokuszeit ist um', noteBreak: 'Pause ist um', noteStep: 'Schritt einer Routine ist um', noteRout: 'Geplante Routine steht an',
+    notifyBlockedIos: 'Blockiert – in den Einstellungen des Geräts unter Mitteilungen → Mono erlauben.', notifyHome: 'Dafür Mono zuerst auf den Home-Bildschirm legen: Teilen → Zum Home-Bildschirm.', notifyOld: 'Dafür braucht es iOS 16.4 oder neuer.', notifyNone: 'Hier nicht verfügbar.',
+    noteHint: 'Mono meldet sich nur, solange es geöffnet ist. Ist es gerade im Blick, reicht der Ton.', noteHintIos: 'Auf iPhone und iPad ruht Mono im Hintergrund und bei gesperrtem Display. Meldungen kommen deshalb nur, solange die App offen ist.',
     breakTitle: 'Pause', breakMode: 'Pause', hold: 'Anhalten', resume: 'Weiter', startFocus: 'Fokuszeit starten', startBreak: 'Pause starten',
     skipFocus: 'Fokuszeit überspringen – zur Pause', skipBreak: 'Pause überspringen – weiter mit Fokus',
 emptyNow: 'Leer. Zieh eine Aufgabe aus „Als Nächstes“ hierher.',
@@ -3252,7 +3268,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     timerShow: 'Show timer above the task', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
     lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once. Pick the sites to block below: highlighted = blocked. Add your own sites below that, × takes them out again.', siteChipsAria: 'Blocked sites', siteAddPh: 'Site, e.g. example.com', siteAddBtn: 'Add', siteBad: 'That is not an address like example.com', siteMax: 'No more own sites possible', siteGone: d => `${d} is no longer blocked`, siteDelAria: d => `Stop blocking ${d}`, blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
     lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', lockAsk2T: 'Last confirmation', lockAsk2B: n => `Once it is locked, you cannot end it early. Are you sure about ${n} min?`, lockGo2: n => `Yes, lock for ${n} min`,
-    ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
+    ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', awakeLbl: 'Keep the screen on while the timer runs',
     fbNav: 'Give feedback', fbPh: 'What do you like, what bothers you, what is missing?', fbMail: 'Open email', fbInfo: x => `Included: ${x}. No tasks.`, fbFull: 'Thank you for your feedback! You can write again tomorrow.', fbCopy: 'No mail app? Copy the address', fbSubject: 'Feedback on Mono', fbOwn: 'Own theme', fbDark: 'dark', fbLight: 'light',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
@@ -3279,7 +3295,11 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     alertFocusEnd: n => `Focus time’s up – take a ${n}-minute break.`, alertBreakEnd: 'Break’s over – let’s go.',
     notifFocusTitle: 'Focus time’s up', notifBreakTitle: 'Break’s over',
     notifFocusBody: (x, n) => `${q(x)} – take a ${n}-minute break.`, notifBreakBody: x => `Back to ${q(x)}.`,
-    notifyBlocked: 'Blocked in the browser – allow it via the icon left of the address bar.', notifyAsk: 'The browser will ask the next time the timer starts.',
+    notifyBlocked: 'Blocked in the browser – allow it via the icon left of the address bar.', notifyAsk: 'When you turn this on, you are asked for permission once.',
+    noteNav: 'Notifications', noteSound: 'Sound', noteWhich: 'When to notify', noteOnlySound: 'Sound only',
+    noteFocus: 'Focus time is up', noteBreak: 'Break is over', noteStep: 'Routine step is up', noteRout: 'Planned routine is due',
+    notifyBlockedIos: 'Blocked – allow it in the device’s settings under Notifications → Mono.', notifyHome: 'Add Mono to the Home Screen first: Share → Add to Home Screen.', notifyOld: 'This needs iOS 16.4 or newer.', notifyNone: 'Not available here.',
+    noteHint: 'Mono only notifies you while it is open. While you are looking at it, the sound is enough.', noteHintIos: 'On iPhone and iPad, Mono sleeps in the background and while the screen is locked. Notifications therefore only arrive while the app is open.',
     breakTitle: 'Break', breakMode: 'Break', hold: 'Pause', resume: 'Resume', startFocus: 'Start focus', startBreak: 'Start break',
     skipFocus: 'Skip focus – go to break', skipBreak: 'Skip break – back to focus',
 emptyNow: 'Empty. Drag a task here from “Next”.',
@@ -4262,13 +4282,21 @@ function phaseEnd() {
   Object.assign(state.timer, { mode: wasFocus ? 'break' : 'focus', running: false, left: null, at: Date.now() });
   tAlert = wasFocus ? tr('alertFocusEnd', state.breakMin) : tr('alertBreakEnd');
   zenManual = false; document.body.classList.remove('zen');   // the notice at the end of the phase should be visible
-  save(); beep();
-  notify(wasFocus ? tr('notifFocusTitle') : tr('notifBreakTitle'),
+  save();
+  signal(wasFocus ? 'focus' : 'break', wasFocus ? tr('notifFocusTitle') : tr('notifBreakTitle'),
     wasFocus ? tr('notifFocusBody', state.now[0] || '', state.breakMin) : tr('notifBreakBody', state.now[0] || ''));
 }
 
-/* ---------- Notification when the timer runs out (Chrome, Firefox, Edge) ---------- */
+/* ---------- Notifications: timer and routines ----------
+   Per device: state.notify = system notification, state.sound = sound, state.noteOff = kinds switched off
+   (focus, break = end of a timer phase, step = end of a routine step, rout = planned routine). A kind that is off makes no sound either. */
 const canNotify = 'Notification' in window;
+const noteWanted = kind => !state.noteOff.includes(kind);
+function signal(kind, title, body) {
+  if (!noteWanted(kind)) return;
+  if (state.sound) beep();
+  notify(title, body);
+}
 // Ask for permission only after a click (Firefox requires that) – on the first timer start or via the switch
 function askNotify() {
   if (!canNotify || !state.notify || Notification.permission !== 'default') return;
@@ -4292,18 +4320,28 @@ function clearNotes() {
   swReg?.getNotifications?.({ tag: 'jetzt-timer' }).then(ns => ns.forEach(n => n.close())).catch(() => {});
 }
 window.addEventListener('focus', clearNotes);
+const notifyActive = () => canNotify && state.notify && Notification.permission === 'granted';
 function applyNotifySetting() {
-  if (!canNotify) { $('notifyRow').hidden = true; return; }
-  const p = Notification.permission;
-  $('notifyOn').checked = state.notify && p !== 'denied';
-  $('notifyMsg').textContent = p === 'denied' ? tr('notifyBlocked')
-    : state.notify && p === 'default' ? tr('notifyAsk') : '';
+  const ios = document.documentElement.classList.contains('ios'), p = canNotify ? Notification.permission : '';
+  const home = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  $('notifyOn').checked = notifyActive(); $('notifyOn').disabled = !canNotify;   // on = really allowed, not just wanted
+  $('notifyMsg').textContent = !canNotify ? tr(!ios ? 'notifyNone' : home ? 'notifyOld' : 'notifyHome')
+    : p === 'denied' ? tr(ios ? 'notifyBlockedIos' : 'notifyBlocked') : p === 'default' ? tr('notifyAsk') : '';
+  $('soundOn').checked = state.sound;
+  $('noteHint').textContent = tr(ios ? 'noteHintIos' : 'noteHint');
+  $('noteKinds').classList.toggle('off', !notifyActive() && !state.sound);
+  document.querySelectorAll('[data-note]').forEach(el => { el.checked = noteWanted(el.dataset.note); });
 }
 $('notifyOn').onchange = e => {
   state.notify = e.target.checked; save();
   if (state.notify && Notification.permission === 'default') Notification.requestPermission().then(applyNotifySetting).catch(() => {});
   applyNotifySetting();
 };
+$('soundOn').onchange = e => { state.sound = e.target.checked; save(); applyNotifySetting(); if (state.sound) beep(); };   // a short sample when turned on
+document.querySelectorAll('[data-note]').forEach(el => el.onchange = () => {
+  state.noteOff = state.noteOff.filter(k => k !== el.dataset.note); if (!el.checked) state.noteOff.push(el.dataset.note);
+  save();
+});
 // Which button is the next step right now? Exactly that one gets coloured.
 // The task's longest word must fit on one line – otherwise shrink the font until it does (no break mid-word)
 const fitCtx = document.createElement('canvas').getContext('2d');
@@ -5865,7 +5903,7 @@ $('upNext').onclick = () => openBoard();
 const showHelp = () => { $('helpBody').innerHTML = state.simple ? tr('simpleHelp', touch) : tr('helpHtml', touch, state.focusMin, state.breakMin); open('helpOv'); };
 $('helpBtn').onclick = showHelp;
 /* ---------- Settings: overview → sub-page (like on the iPhone) ---------- */
-const SET_T = { main: 'settings', look: 'appearance', layout: 'layoutSec', timer: 'navTimer', sync: 'syncSec', move: 'moveSec', feedback: 'fbNav', general: 'general' };
+const SET_T = { main: 'settings', look: 'appearance', layout: 'layoutSec', timer: 'navTimer', notes: 'noteNav', sync: 'syncSec', move: 'moveSec', feedback: 'fbNav', general: 'general' };
 let setPage = 'main';
 function setGo(pg, anim = true) {
   const from = setPage; setPage = pg;
@@ -5875,12 +5913,14 @@ function setGo(pg, anim = true) {
   $('setOv').querySelector('.panel').scrollTop = 0;
   if (anim) { void cur.offsetWidth; cur.classList.add(main ? 'inB' : 'in'); }
   if (pg === 'feedback') renderFeedback();
+  if (pg === 'notes') applyNotifySetting();
   if (main) { renderSetNav(); if (anim) $('setOv').querySelector(`[data-go="${from}"]`)?.focus({ preventScroll: true }); }
   else if (anim) $('setBack').focus({ preventScroll: true });
 }
 function renderSetNav() {
   $('nvLook').textContent = tileName(state.theme);
   $('nvTimer').textContent = state.timerOn ? `${state.focusMin} · ${state.breakMin} ${tr('minShort')}` : tr('valOff');
+  $('nvNote').textContent = tr(notifyActive() ? 'valOn' : state.sound ? 'noteOnlySound' : 'valOff');
   $('nvSync').textContent = tr($('syncOn').hidden ? 'valOff' : 'valOn');
 }
 document.querySelectorAll('#setOv [data-go]').forEach(b => b.onclick = () => setGo(b.dataset.go));
@@ -6716,9 +6756,10 @@ function routTick() {
   if (run.endsAt && rrStepMs()) {
     const left = run.endsAt - Date.now();
     if (left <= 0 && !run.rang) {
-      run.rang = true; save(); beep(); try { navigator.vibrate?.([200, 100, 200]); } catch {}
+      run.rang = true; save();
       const s = rrSteps(run)[run.i];
-      notify(tr('routNotifTitle'), tr('routNotifBody', s?.t || ''));
+      if (noteWanted('step') && state.sound) try { navigator.vibrate?.([200, 100, 200]); } catch {}
+      signal('step', tr('routNotifTitle'), tr('routNotifBody', s?.t || ''));
       rrSay(tr('routVoiceUp'));
     } else if (left > 0) rrEndT = setTimeout(routTick, left + 50);
   }
@@ -6729,11 +6770,12 @@ function routSchedTick() {
   if (MINI || state.simple || !state.routines?.length) return;
   const d = new Date(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   if (hm === rSchedMin) return; rSchedMin = hm;
+  if (!noteWanted('rout')) return;
   const day = today(); state.rremind ||= {};
   const due = state.routines.find(r => rToday(r) && rTime(r) === hm && !rDoneToday(r) && state.rremind[r.id] !== day && rSteps(r).length);
   if (!due || state.rrun) return;
   state.rremind = { [due.id]: day, ...Object.fromEntries(Object.entries(state.rremind).filter(([, v]) => v === day)) }; save();
-  beep(); notify(tr('routRemind', rName(due)), tr('routRemindBody'));
+  signal('rout', tr('routRemind', rName(due)), tr('routRemindBody'));
   toastWith(tr('routRemind', rName(due)), tr('routStart'), () => { hideToast(); startOrChoose(due.id, $('undoBtn')); }, 60000);
 }
 // One step back: the previous step starts again (its timer from the beginning)

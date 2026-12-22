@@ -21,7 +21,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Undo | Remember the state before deleting or completing, show a toast with “Undo” |
 | Done list, Suggestions | History (at most 300) and suggestions while adding |
 | Pomodoro timer | Start, pause, skip, reset, focus time per task |
-| Notification, Keep the screen awake | Notification at the end of a phase, wake lock while the timer runs |
+| Notifications, Keep the screen awake | `signal(kind, …)`: sound and system notification for focus end, break end, routine step and planned routine; each can be switched off (settings page `notes`). Wake lock while the timer runs |
 | Android app | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
 | Task list beside the current task | `renderSide()`: the three sections compact on the right of Start in wide windows (from 1000 px, settings `side` and `sidePos`: right or below; size set at its edges: `sideW`, `sideH`, `sideBH`, `null` = automatic) |
 | Board, Action menu, Dragging | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
@@ -51,7 +51,7 @@ Fields in `state` (defaults are at `let state = Object.assign(…)`):
 |---|---|---|
 | Tasks | `now`, `backlog`, `later`, `doneText`, `history`, `colors`, `spent`, `notes` | yes |
 | Routines | `routines`, `routinesDel` (yes); `rrun` = running routine `{ id, idx, short, redo, i, t0, endsAt, left, marks, st, s0, pz, pAt, rang }`, `rvoice`, `rremind` (no) | partly |
-| Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `awake` (no) | partly |
+| Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `sound`, `noteOff`, `awake` (no) | partly |
 | Appearance | `theme`, `looks`, `lookBase`, `variants`, `accents`, `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes`, `emoji`, `side`, `sidePos`, `sideW`, `sideH`, `sideBH` | no |
 | Custom themes | `custom`, `customDel`, `syncThemes` | only if `syncThemes` is on |
 | Lock (apps) | `siteBlock`, `lockArm`, `blockOff`, `blockCustom` | no |
