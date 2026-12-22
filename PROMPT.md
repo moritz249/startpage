@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Feedback geben, Version 117)**:
+- Wunsch Moritz: Feedback-Knopf für Testnutzer. Optionen → „Feedback geben“ öffnet eine vorbereitete E-Mail an die Adresse der Kontaktseite, ohne Server und ohne Drittdienst
+- Angehängt, sichtbar und abschaltbar: Version, Gerät und Browser, Fenstergröße, Theme, Sprache. Nie Aufgaben, Notizen, Sync-Code, eigener Gerätename oder Name eines eigenen Themes
+- Ohne Mailprogramm: Adresse und Angaben einzeln kopieren. Datenschutz- und Kontaktseite ergänzt
+- checks.js: TC40. iPhone 13 733/733, Desktop 693/699 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Öffnen eines echten Mailprogramms, native Android-App (hat den Eintrag noch nicht)
+
 **Stand 22.12.2026 (Passende Symbole in den Routine-Vorlagen, Version 116)**:
 - Meldung Moritz (Screenshot): „Kurz gehen oder dehnen“ in der Vorlage „Kurze Pause“ zeigte eine Person im Rollstuhl. Dasselbe bei „Dehnen“ in der „Bewegungsrunde“
 - Neu aus Lucide (1.95.0): `person-walking` fürs Gehen, `person-arms-spread` fürs Dehnen, beide auch in der freien Auswahl. Das Rollstuhl-Symbol bleibt dort, heißt jetzt „Barrierefrei“ statt „Gesundheit“

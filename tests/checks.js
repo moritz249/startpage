@@ -332,6 +332,13 @@
     const [fixed, kept] = fixTplIcons([{ id: 'a', at: 5, steps: [{ t: 'Dehnen', min: 5, icon: 'accessibility' }] }, mineR]);
     check('TC39 Übernommene Schritte korrigiert, eigene bleiben', fixed.steps[0].icon === 'person-arms-spread' && fixed.steps[0].min === 5 && fixed.at === 6 && kept === mineR, JSON.stringify(fixed));
 
+    // TC40 Feedback: prepared email with app details, never with tasks or the user's own device name; details can be left out
+    state.now = ['Geheime Prüfaufgabe']; openSettings(); setGo('feedback'); await tick();
+    const fbOn = decodeURIComponent($('fbMail').href);
+    check('TC40 Feedback-Mail mit Angaben, ohne Aufgaben', fbOn.startsWith('mailto:' + FB_MAIL) && fbOn.includes($('fbInfo').textContent.split('\n')[0]) && !fbOn.includes('Geheime'), fbOn);
+    $('fbInfoOn').click(); check('TC40 Angaben abschaltbar', !$('fbMail').href.includes('body=') && $('fbInfo').hidden, $('fbMail').href); $('fbInfoOn').click();
+    setGo('main', false); close('setOv', true); await tick();
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
