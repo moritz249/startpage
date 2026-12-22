@@ -262,6 +262,25 @@
     await new Promise(r => setTimeout(r, 320));
     check('TC30 Zurück schließt die Seite (mit Ausgleiten)', !$('routNewOv').classList.contains('open') && !$('routNewOv').style.transform && !$('routNewOv').dataset.popping, $('routNewOv').style.transform || 'ok');
 
+    // TC31 New task: on phones the icon choice is a sheet at the bottom edge and the field gives up the keyboard (it used to open behind it)
+    openAdd('Prüfaufgabe'); $('addIcon').click(); await tick();
+    const sheetR = $('rowMenu').getBoundingClientRect(), isSheet = $('rowMenu').classList.contains('sheet');
+    check('TC31 Symbol-Auswahl passt zum Gerät', isSheet === menuSheet() && (!isSheet || (Math.abs(sheetR.bottom - innerHeight) < 2 && !$('menuScrim').hidden && document.activeElement !== $('addInput'))), isSheet ? 'Blatt' : 'Menü');
+    $('rowMenu').querySelector('.icons button').click();
+    check('TC31 Symbol gewählt, Text bleibt', !!addIcon && !menuFor && $('addInput').value === 'Prüfaufgabe' && $('addOv').classList.contains('open'), String(addIcon));
+    close('addOv');
+
+    // TC32 Number fields: focus selects the old value, typing replaces it; too long a focus time is capped and says so
+    state.now = ['Prüfaufgabe']; state.doneText = null; state.timerOn = true; render(); openTEdit(true); $('teFocus').focus();
+    for (let n = 0; n < 20 && getSelection().toString() !== $('teFocus').value; n++) await new Promise(r => setTimeout(r, 25));
+    check('TC32 Zahl beim Antippen markiert', getSelection().toString() === $('teFocus').value, $('teFocus').value);
+    setDuration('focusMin', 300);
+    check('TC32 Fokus höchstens 240 Min., mit Hinweis', state.focusMin === 240 && $('toastMsg').textContent === tr('durMax', 240), String(state.focusMin));
+    openTEdit(false); hideToast();
+
+    // TC33 A template time (“18 Uhr”) isn't repeated next to the set time 18:00
+    check('TC33 Uhrzeit nicht doppelt', !rMeta({ steps: [{ t: 'a', min: 1 }], time: '18:00', when: '18 Uhr' }).includes('18 Uhr') && rMeta({ steps: [], time: '18:00', when: 'Nach dem Essen' }).includes('Nach dem Essen'));
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

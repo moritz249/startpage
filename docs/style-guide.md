@@ -46,6 +46,8 @@ When this guide and [Design](design.md) disagree, Design wins (one coloured next
   screens it is the same 760 px column.
 - **Pages slide in from the right**, tabs fade. With "reduce motion" both appear without animation.
 - **Tapping the active tab again** returns to its root (closes pushed pages) or scrolls to the top.
+- **Choosing from many options on a phone is a sheet** (icons): grabber, title, close, pull down to close. Never a popover
+  that can end up behind the keyboard. Short action menus (⋯) stay popovers.
 - Titles are short (HIG: under 15 characters), never the app name.
 - **Adding is the same everywhere:** a round 44 pt **+** on the trailing side of the top bar (Start, Board, Routines),
   with an `aria-label` that names the object ("New task", "New routine"). It is coloured only when it is the next step.
