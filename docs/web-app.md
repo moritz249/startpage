@@ -49,7 +49,7 @@ Fields in `state` (defaults are at `let state = Object.assign(…)`):
 | Group | Fields | Synced? |
 |---|---|---|
 | Tasks | `now`, `backlog`, `later`, `doneText`, `history`, `colors`, `spent`, `notes` | yes |
-| Routines | `routines`, `routinesDel` (yes); `rrun` = running routine `{ id, idx, short, i, t0, endsAt, left, marks, st, s0, pz, pAt, rang }`, `rvoice`, `rremind` (no) | partly |
+| Routines | `routines`, `routinesDel` (yes); `rrun` = running routine `{ id, idx, short, redo, i, t0, endsAt, left, marks, st, s0, pz, pAt, rang }`, `rvoice`, `rremind` (no) | partly |
 | Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `awake` (no) | partly |
 | Appearance | `theme`, `looks`, `lookBase`, `variants`, `accents`, `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes`, `side`, `sidePos` | no |
 | Custom themes | `custom`, `customDel`, `syncThemes` | only if `syncThemes` is on |

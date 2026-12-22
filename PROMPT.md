@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Routinen-Ablauf nach Bildschirmaufnahme von Routinery, Huberman-Vorlage, Version 110)**:
+- Wunsch Moritz: Ablauf mit Routinery vergleichen (Aufnahme), Passendes übernehmen. Übernommen: im Ablauf „Fertig um ca. 7:13“ (Rest des Schritts + geplante Minuten der übrigen, bewegt sich mit Pause, ±1 und Überzeit), „−1“ neben „+1“, Abschluss mit Zusammenfassung (je Schritt echte Zeit / geplant, übersprungene durchgestrichen, „x Min. schneller/länger als geplant“), übersprungene Schritte am Ende mit einem Tipp nachholen (einmal pro Durchlauf, `rrun.redo`; „Zurück“ macht auch das rückgängig)
+- Nicht übernommen: Streak und Stimmungsabfrage am Ende, Musik, Start-Countdown-Seite (ein Tipp mehr). Vorgeschlagen statt gebaut: Schrittliste im Ablauf zum Springen/Umordnen, „Automatisch weiter“ je Schritt
+- Wunsch Moritz (Screenshots): Vorlage „Morgen nach Andrew Huberman“ wieder da, mit Wasser, Yoga Nidra, Sonnenlicht, Kälte, Training, Kaffee; Yoga Nidra und Kälte optional (Kurzversion), Quelle Huberman Lab „Daily Tools“, Texte selbst formuliert
+- Geprüft: eigener Test 28/28 (Desktop + iPhone 13), checks.js iPhone 538/538; Desktop 506/512, die 6 TC2-Fehler („Neue Aufgabe und Board gleich stark“) bestehen auf main genauso
+
 **Stand 22.12.2026 (Aufgaben im Board bearbeiten, Symbol auf Start ändern, Version 109)**:
 - Wunsch Moritz: „Aufgabe noch bearbeiten können im Board“, „Icon anpassen auf Home“
 - Board: Aufgabe antippen (Maus: Doppelklick, Tastatur: F2) oder ⋯ → „Bearbeiten…“ öffnet den Dialog von „Neue Aufgabe“ zum Ändern von Text und Symbol. Farbe, Notiz, Fokuszeit und laufender Timer ziehen mit (`renameTask`). Halten = ziehen, wischen = löschen wie bisher
