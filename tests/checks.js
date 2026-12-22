@@ -332,6 +332,21 @@
     const [fixed, kept] = fixTplIcons([{ id: 'a', at: 5, steps: [{ t: 'Dehnen', min: 5, icon: 'accessibility' }] }, mineR]);
     check('TC39 Übernommene Schritte korrigiert, eigene bleiben', fixed.steps[0].icon === 'person-arms-spread' && fixed.steps[0].min === 5 && fixed.at === 6 && kept === mineR, JSON.stringify(fixed));
 
+    // TC40 Feedback: a prepared email with the text and app details, never with tasks; at most FB_DAY emails per day
+    const fbOld = localStorage.getItem(FB_KEY), stopMail = e => e.preventDefault(); localStorage.removeItem(FB_KEY); $('fbMail').addEventListener('click', stopMail);
+    state.now = ['Geheime Prüfaufgabe']; openSettings(); setGo('feedback'); await tick();
+    const fbType = v => { $('fbText').value = v; $('fbText').oninput(); };
+    fbType(''); $('fbMail').click(); check('TC40 Leeres Feedback öffnet nichts', fbUsed() === 0 && document.activeElement === $('fbText'));
+    fbType('Text 1'); const fbUrl = decodeURIComponent($('fbMail').href);
+    check('TC40 Feedback-Mail mit Text, ohne Aufgaben', fbUrl.startsWith('mailto:' + FB_MAIL) && fbUrl.includes('Text 1') && fbUrl.includes(fbDetails()) && !fbUrl.includes('Geheime') && $('fbText').maxLength === 500, fbUrl);
+    $('fbMail').click(); $('fbMail').click(); check('TC40 Gleicher Text zählt einmal', fbUsed() === 1, String(fbUsed()));
+    for (let i = 2; i <= FB_DAY; i++) { fbType('Text ' + i); $('fbMail').click(); }
+    const again = !$('fbMail').hidden; fbType('Text zu viel');
+    check('TC40 Tagesgrenze mit Hinweis', fbUsed() === FB_DAY && again && $('fbMail').hidden && !$('fbFull').hidden, $('fbFull').textContent);
+    $('fbMail').removeEventListener('click', stopMail); fbLast = ''; $('fbText').value = '';
+    if (fbOld === null) localStorage.removeItem(FB_KEY); else localStorage.setItem(FB_KEY, fbOld);
+    setGo('main', false); close('setOv', true); await tick();
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
