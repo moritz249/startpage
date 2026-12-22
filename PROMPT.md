@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Größe der Aufgabenliste einstellbar, Version 118)**:
+- Wunsch Moritz (Screenshot, Liste auf Start zu drei Vierteln leer): „größe einstellbar“
+- Standard: Die Liste ist nur noch so hoch wie ihr Inhalt, bei vielen Aufgaben scrollt sie wie bisher
+- Rechts: am linken Rand, unteren Rand oder an der Ecke ziehen. Unten: am oberen Rand (die Breite bleibt die ganze Fensterbreite). Doppelklick auf den Rand oder Optionen → Anordnung & Größe → „Größe der Liste“ stellt zurück. Tastatur: Tab auf den Rand, Pfeile (mit Umschalt größer), Pos1/Ende, Enter = automatisch
+- `sideW`, `sideH`, `sideBH` pro Gerät, nicht im Sync. Grenzen nach Fenstergröße, der eingestellte Wert bleibt dabei erhalten. Die Liste scrollt jetzt in `#sideList`, damit die Griffe am Rand stehen bleiben
+- checks.js: TC41. iPhone 13 735/735, Desktop 699/705 (bekanntes TC2 von main). Ziehen mit Maus und Touch in Chromium geprüft. Nicht geprüft: echtes iPad, Safari, Firefox
+
 **Stand 22.12.2026 (Feedback geben, Version 117)**:
 - Wunsch Moritz: Feedback-Knopf für Testnutzer, ganz einfach und begrenzt. Optionen → „Feedback geben“: ein Textfeld (höchstens 500 Zeichen), ein Knopf öffnet die fertige E-Mail an die Adresse der Kontaktseite. Kein Server, kein Drittdienst
 - Eine Zeile zeigt, was mitgeht: Version, Gerät und Browser, Fenstergröße, Theme. Nie Aufgaben, Notizen, Sync-Code, eigener Gerätename oder Name eines eigenen Themes
