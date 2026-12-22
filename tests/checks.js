@@ -376,6 +376,22 @@
     noAnim.disabled = false;
     check('TC42 Hintergründe bewegen sich nur, wenn sie sollen', !wpBad.length, wpBad.join(', '));
 
+    // TC43 iPhone: the + on Board and Routines is as big as on Start, on the same right edge, right above the tab bar; the end of the list scrolls clear of it, the Undo toast sits above it
+    if (innerWidth <= 600) {
+      Object.assign(state, { now: ['Eins'], backlog: Array.from({ length: 25 }, (_, i) => 'Aufgabe ' + i), later: ['Zuletzt'], laterOpen: true, doneText: null,
+        routines: Array.from({ length: 25 }, (_, i) => ({ id: 'zz' + i, name: 'Routine ' + i, steps: [{ t: 'a', min: 1 }], at: 1 })) });
+      showView('start'); render(); await tick();
+      const s = $('addTop').getBoundingClientRect(), svg = $('addTop').querySelector('svg').getBoundingClientRect().width;
+      for (const [v, id, list, rows] of [['board', 'boardAdd', '#boardOv .board', '#boardOv .rowi'], ['rout', 'routNew', '#routList', '#routList .rrow']]) {
+        showView(v); await tick(); const box = document.querySelector(list); box.scrollTop = box.scrollHeight; await tick();
+        const b = $(id).getBoundingClientRect(), last = [...document.querySelectorAll(rows)].at(-1).getBoundingClientRect().bottom, gap = $('tabbar').getBoundingClientRect().top - b.bottom;
+        check(`TC43 + wie auf Start – ${v}`, Math.abs(b.x - s.x) < 1 && gap >= 12 && gap <= 24 && b.width === s.width && $(id).querySelector('svg').getBoundingClientRect().width === svg, `x ${b.x} / ${s.x}, Abstand zur Tab-Leiste ${Math.round(gap)}`);
+        check(`TC43 Ende der Liste frei vom + – ${v}`, last <= b.top, `${Math.round(last)} / ${Math.round(b.top)}`);
+        if (v === 'board') { deleteAt('backlog', 0); await tick(); const t = $('toast').getBoundingClientRect(); check('TC43 Rückgängig über dem +', t.bottom <= b.top, `${Math.round(t.bottom)} / ${Math.round(b.top)}`); hideToast(); }
+      }
+      showView('start');
+    }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Board und Routinen auf dem iPhone: + unten wie auf Start, Version 121)**:
+- Wunsch Moritz (Kommentar im Board-Bild): „kannst du den plus knopf nach unten wie auf der start seite“
+- `#boardAdd` und `#routNew` sitzen bis 600 px Breite unten rechts, am selben rechten Rand und in derselben Größe wie `#addTop` auf Start, aber tiefer (Wunsch Moritz: „noch bisschen weiter nach unten“): knapp 20 px über der Tab-Leiste, weil dort kein „Erledigt“ liegt. Farbe bleibt der volle Akzent, weil die Liste darunter durchscrollt. Breitere Fenster unverändert (oben rechts)
+- Die Listen haben unten Platz, damit sich der letzte Eintrag frei über den + scrollen lässt. „Rückgängig“ steht über dem +, mit laufender Routine rückt der + über die kleine Leiste
+- checks.js: TC43. iPhone 13 925/925, Desktop 876/882 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Vier Terminal-Themes, Version 120)**:
 - Wunsch Moritz: die Paletten coolnight, Desert, duckbones und tokyonight als Themes (Werte von ihm). Nur Farben, Schrift und Ecken wie Standard
 - Dunkel: Hintergrund, Text und Akzent aus der Palette. Hell ist abgeleitet, weil die Paletten keine helle Seite haben. Werte und Zuordnung in THEMES.md
