@@ -27,7 +27,7 @@ This is checked by [`tests/checks.js`](../tests/checks.js), see [Development](de
 
 ## Themes
 
-- 13 themes, each light and dark; light/dark/automatic, font, accent colour, background pattern and size are set per theme.
+- 17 themes, each light and dark; light/dark/automatic, font, accent colour, background pattern and size are set per theme.
 - Colour roles as CSS variables: `--bg`, `--fg`, `--muted`, `--line`, `--panel`, `--accent2` / `--step`, `--danger`.
 - All values and fonts: [THEMES.md](../THEMES.md). Fonts live in `deploy/fonts/` (OFL).
 - The native apps take these values from the web app through generated [design tokens](design-tokens.md), never by hand.

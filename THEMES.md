@@ -66,6 +66,18 @@ has two inks, and light and dark swap them. The accent is chosen so that it stay
 
 The ornament is a `background-image` on `body`, because `body::after` is the dimming in calm view.
 
+### coolnight, Desert, duckbones, tokyonight – terminal palettes
+Taken from four terminal colour schemes, colours only (standard font and corners). Dark uses the palette's own background, text and
+accent. The palettes have no light side, so **the light variants are derived**: same hues, accent dark enough for white text.
+The accent is a palette colour that stays clean when mixed into the ground at up to 26 % (waves): no yellow or orange on dark.
+
+| Theme | Dark: bg / text / muted / accent / error | From the palette | Light (derived): bg / text / accent |
+|---|---|---|---|
+| coolnight | `#010c18` / `#ecdef4` / `#a99fb8` / `#38ff9d` / `#ff3a3a` | accent = cursor, line = black | `#f6f0fa` / `#010c18` / `#00784a` |
+| Desert | `#333333` / `#ffffff` / `#f5deb3` / `#87ceff` / `#ffa0a0` | accent = brightBlue, muted = white, error = cyan (its red is too dark on the grey) | `#faf0dc` / `#333333` / `#9a4f14` |
+| duckbones | `#0e101a` / `#ebefc0` / `#b3b692` / `#00a3cb` / `#ff4821` | accent = blue, muted = brightWhite, error = brightRed | `#f3f5d9` / `#0e101a` / `#006a85` |
+| tokyonight | `#1a1b26` / `#c0caf5` / `#a9b1d6` / `#7aa2f7` / `#f7768e` | accent = blue, muted = white, error = red | `#e4e6f1` / `#1f2335` / `#2f5cc4` |
+
 ## Don'ts
 
 Design rules also say how *not* to use something. These apply to all themes:

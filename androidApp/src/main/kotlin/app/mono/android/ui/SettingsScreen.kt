@@ -366,6 +366,10 @@ fun tileName(tile: String): String = when (tile) {
     "flieder" -> stringResource(R.string.tile_flieder)
     "signal" -> stringResource(R.string.tile_signal)
     "revue" -> stringResource(R.string.tile_revue)
+    "coolnight" -> stringResource(R.string.tile_coolnight)
+    "desert" -> stringResource(R.string.tile_desert)
+    "duckbones" -> stringResource(R.string.tile_duckbones)
+    "tokyonight" -> stringResource(R.string.tile_tokyonight)
     else -> tile
 }
 
