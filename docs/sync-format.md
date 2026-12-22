@@ -85,6 +85,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `now`, `backlog`, `later` | Now, Next, Someday: lists of task texts in display order. `now` has at most 3 entries (`MAX_NOW`), `now[0]` is the large task. |
 | `doneText` | Task just completed, shown during the short pause, otherwise `null` |
 | `history` | Done list, newest first, at most 300. `t` text, `at` timestamp (ms since 1970), `ms` elapsed focus time, omitted if 0 |
+| `historyDel` | When the Done list was last cleared (ms since 1970). Since 22.12.2026 (web app version 128); missing means never. |
 | `colors` | text → `red`, `orange`, `yellow`, `green`, `blue` or `purple` |
 | `icons` | text → icon name from [Lucide](https://lucide.dev/icons/) (e.g. `house`, `receipt`). Drawn in the task colour. A client that doesn't know a name keeps it and doesn't draw it. Since 18.12.2026 (web app version 82); missing means no icons. |
 | `spent` | text → elapsed focus time in ms (open tasks only; on completion it moves to `history[].ms`) |
@@ -173,6 +174,7 @@ Each device stores `{ code, rev, last, at }` locally: `rev` is the last known se
   section (to `now` only if it has fewer than 3, otherwise to `backlog`), together with its colour, time and note.
 - Tasks deleted locally that the server still has are therefore kept.
 - `history`: union, duplicates are equal in `t` and `at`; sorted by `at` descending, at most 300.
+- `historyDel`: the later time counts; entries in `history` with `at` up to then are dropped, so a cleared list doesn't come back from another device.
 - `timer`: if the local `timer.at` is newer, the local `timer`, `focusMin` and `breakMin` win.
 - `devices`: union by device id, the entry with the newer `seen` wins, `out` sticks (the later time counts), sorted by id.
 - `themes`: union by `id`, newer `at` wins, deleted IDs are dropped.

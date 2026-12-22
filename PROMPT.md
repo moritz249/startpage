@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Liste „Erledigt“ leeren, Version 128)**:
+- Wunsch Moritz: „Liste soll man leeren können“
+- Unten in der Liste „Erledigt“ steht jetzt „Liste leeren“. Danach schließt sich die Liste, „Rückgängig“ holt alles zurück. Die offenen Aufgaben bleiben
+- Sync: neues Feld `historyDel` (Zeitpunkt des Leerens), damit ältere Einträge beim Zusammenführen nicht von einem anderen Gerät zurückkommen. Gilt auch im Kotlin-Kern (`Merger.kt`); die native Android-App hat noch keinen eigenen Knopf
+- checks.js: TC48 neu. iPhone 13 949/949, Desktop 900/906 (bekanntes TC2 von main). Sync-Testdaten und Kern-Tests (JVM) grün. Nicht geprüft: echtes iPhone, Sync zwischen zwei echten Geräten
+
 **Stand 22.12.2026 (Emojis in anksbanks ab Werk, Version 127)**:
 - Wunsch Moritz: „anks banks auch smileys statt symbol standart. sie heißen emojis und nicht smileys“
 - anksbanks (hell und dunkel, auch eigene Themes daraus) zeigt Emojis ab Werk. Der Schalter bleibt dort bedienbar und merkt sich seinen Stand getrennt (`state.emojiAnks`), die anderen Themes teilen sich `state.emoji`. Kiosk weiter immer an
