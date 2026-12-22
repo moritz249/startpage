@@ -4,13 +4,21 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 22.12.2026 (Benachrichtigungen einstellbar, Version 122)**:
+**Stand 22.12.2026 (Benachrichtigungen einstellbar, Version 123)**:
 - Wunsch Moritz: „benachrichtigungen in einstellungen, ein aus/ und welche. vor allem auf iphone wichtig“
 - Optionen → Benachrichtigungen: an/aus, Ton an/aus und vier Arten (Fokuszeit um, Pause um, Schritt einer Routine um, geplante Routine). Eine Art, die aus ist, macht auch keinen Ton. Der alte Schalter unter Timer ist hierher gezogen
 - Der Schalter zeigt „an“ nur, wenn das Gerät es wirklich erlaubt. iPhone in Safari: Hinweis auf den Home-Bildschirm
 - `state.notify`, `state.sound`, `state.noteOff` pro Gerät, nicht im Sync. Alles läuft über `signal(kind, …)`
 - Grenze: Auf dem iPhone ruht die Web-App im Hintergrund, dort kommt ohne Push-Server keine Meldung. Der Hinweis steht auf der Seite
-- checks.js: TC45. iPhone 13 928/928, Desktop 879/885 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, native Android-App unverändert
+- Im einfachen Modus ausgeblendet, dort gibt es weder Timer noch Routinen
+- checks.js: TC45. iPhone 13 938/938, Desktop 889/895 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, native Android-App unverändert
+
+**Stand 22.12.2026 (Einfacher Modus, Version 122)**:
+- Wunsch Moritz: „ultra simple modus, kein focus kein routinen nur board“, dazu „nur eine liste mit aufgaben“, Jetzt und Irgendwann fallen raus
+- Optionen → „Einfacher Modus“, Standard aus, gilt nur für dieses Gerät (`state.simple`, nicht im Sync). Dann gibt es nur die Tabs „Aufgaben“ und „Optionen“. Ausgeblendet: Start, Fokus, Timer, Fokuszeiten, Routinen samt Erinnerung und die Einstellungen, die nur Start betreffen
+- Jetzt, Als Nächstes und Irgendwann bleiben in den Daten und werden nur als eine Liste gezeichnet (CSS `body.simple`, `flatRows`/`moveFlat`). Zieht man eine Aufgabe an eine andere Stelle, übernimmt sie den Abschnitt dort. Neue Aufgaben kommen ans Ende von Als Nächstes, also vor die aus Irgendwann
+- Einschalten beendet eine laufende Routine und einen hier gestarteten Fokus. Notizen sind lesbar, neue lassen sich nur im normalen Modus anlegen
+- checks.js: TC44. iPhone 13 935/935, Desktop 886/892 (bekanntes TC2 von main). Ziehen mit der Maus und Tastatur in Chromium geprüft. Nicht geprüft: echtes iPhone. Native Android-App hat den Modus noch nicht
 
 **Stand 22.12.2026 (Board und Routinen auf dem iPhone: + unten wie auf Start, Version 121)**:
 - Wunsch Moritz (Kommentar im Board-Bild): „kannst du den plus knopf nach unten wie auf der start seite“

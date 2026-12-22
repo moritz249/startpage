@@ -28,6 +28,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Overlays, Settings | Dialogs, settings with sub-pages |
 | Routines | Library (Today by time, templates in their own box), editor (icon + colour, weekdays + time, step menu), run view step by step with its own timer, voice, short version, history `log`, start link `#routine=<id>`, reminder while open, `mergeRoutines` for sync |
 | Tabs | Four tabs at the bottom on every screen: Start · Board · Routines · Options (`showView`, `syncTabs`) |
+| Simple mode | `state.simple`: only the task list and Options (`applySimple`, `body.simple`); the three sections stay in the data and are drawn as one list (`flatRows`, `moveFlat`) |
 | Continue on another device | Tasks compressed into a link `#take=…`, no server |
 | QR code | Encoder (byte mode, level M, versions 1–10) |
 | Sync | see [Sync format](sync-format.md) |
@@ -55,7 +56,7 @@ Fields in `state` (defaults are at `let state = Object.assign(…)`):
 | Custom themes | `custom`, `customDel`, `syncThemes` | only if `syncThemes` is on |
 | Lock (apps) | `siteBlock`, `lockArm`, `blockOff`, `blockCustom` | no |
 | Onboarding | `tour`, `welcomed`, `boardTip`, `glowed`, `laterOpen` | no |
-| Other | `lang`, `lastDay`, `v` | no |
+| Other | `simple`, `lang`, `lastDay`, `v` | no |
 
 - **Tasks have no IDs.** The text is the key for colour, time and note; duplicate texts are rejected when adding.
   `save()` removes colours, times and notes whose task no longer exists.
