@@ -5,10 +5,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 Was sie aktuell kann:
 
 **Stand 22.12.2026 (Feedback geben, Version 117)**:
-- Wunsch Moritz: Feedback-Knopf für Testnutzer. Optionen → „Feedback geben“ öffnet eine vorbereitete E-Mail an die Adresse der Kontaktseite, ohne Server und ohne Drittdienst
-- Angehängt, sichtbar und abschaltbar: Version, Gerät und Browser, Fenstergröße, Theme, Sprache. Nie Aufgaben, Notizen, Sync-Code, eigener Gerätename oder Name eines eigenen Themes
-- Ohne Mailprogramm: Adresse und Angaben einzeln kopieren. Datenschutz- und Kontaktseite ergänzt
-- checks.js: TC40. iPhone 13 733/733, Desktop 693/699 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Öffnen eines echten Mailprogramms, native Android-App (hat den Eintrag noch nicht)
+- Wunsch Moritz: Feedback-Knopf für Testnutzer, ganz einfach und begrenzt. Optionen → „Feedback geben“: ein Textfeld (höchstens 500 Zeichen), ein Knopf öffnet die fertige E-Mail an die Adresse der Kontaktseite. Kein Server, kein Drittdienst
+- Eine Zeile zeigt, was mitgeht: Version, Gerät und Browser, Fenstergröße, Theme. Nie Aufgaben, Notizen, Sync-Code, eigener Gerätename oder Name eines eigenen Themes
+- Höchstens 3 E-Mails pro Tag und Gerät (`mono-feedback` in localStorage, `FB_DAY`), derselbe Text zählt einmal. Bremst nur, ist kein Spamschutz: Die Adresse steht öffentlich auf der Kontaktseite
+- Ohne Mailprogramm: Adresse kopieren. Datenschutz- und Kontaktseite ergänzt
+- checks.js: TC40. iPhone 13 735/735, Desktop 695/701 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Öffnen eines echten Mailprogramms, native Android-App (hat den Eintrag noch nicht)
 
 **Stand 22.12.2026 (Passende Symbole in den Routine-Vorlagen, Version 116)**:
 - Meldung Moritz (Screenshot): „Kurz gehen oder dehnen“ in der Vorlage „Kurze Pause“ zeigte eine Person im Rollstuhl. Dasselbe bei „Dehnen“ in der „Bewegungsrunde“

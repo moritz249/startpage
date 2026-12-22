@@ -743,12 +743,13 @@
   #setOv .card.nav > * + * { border-top: 0; } #setOv .nrow + .nrow .nl, #setOv .nrow + .nrow .nval, #setOv .nrow + .nrow .nchev { }
   .nrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 14px 0 0; text-align: left; font-size: 16px; color: var(--fg); background: none; border-radius: 0; position: relative; }
   .nrow + .nrow::before { content: ''; position: absolute; top: 0; left: 42px; right: 0; border-top: 1px solid var(--line); }   /* Separator starts at the text, as in iOS */
-  .fbLead { margin: 0 4px 16px; font-size: 16px; line-height: 1.45; }
+  #fbText { display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--fg) 50%, transparent); border-radius: var(--br, 16px); background: var(--tint, var(--card)); color: var(--fg); font: inherit; font-size: 16px; line-height: 1.45; resize: none; }
+  #fbText::placeholder { color: var(--muted); opacity: 1; }
+  .fbInfo { margin: 8px 4px 16px; font-size: 13px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
   #fbMail { display: flex; align-items: center; justify-content: center; min-height: 52px; font-size: 16px; text-decoration: none; }
-  .fbInfo { margin: 0; padding: 10px 0 14px; font-size: 13px; line-height: 1.6; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
-  .fbInfo[hidden] { display: none; }
-  .fbCopy .line { cursor: default; flex-wrap: wrap; } .fbCopy .line + .line { border-top: 1px solid var(--line); }
-  #fbAddr { user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+  .fbFull { margin: 0 4px; font-size: 16px; line-height: 1.45; }
+  #fbCopy { display: block; min-height: 44px; margin: 8px auto 0; padding: 0 12px; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  :is(#fbText, #fbInfo, #fbMail, #fbFull, #fbCopy)[hidden] { display: none; }
   a.nrow { text-decoration: none; } .aboutNav .nrow + .nrow::before { left: 0; }
   .nrow:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
   .nrow:focus-visible { outline-offset: -3px; }
@@ -2070,18 +2071,15 @@
         </div>
       </section>
       </div>
-      <!-- Feedback: a prepared email, no server. What goes along is shown here and can be left out -->
+      <!-- Feedback: one short text, sent as a prepared email from the user's own mail app, no server -->
       <div class="sPage" data-page="feedback" hidden>
-        <section class="sec"><p class="fbLead" data-t="fbLead">Was gefällt dir, was stört dich, was fehlt? Ein kurzer Satz reicht.</p>
-          <a class="pill rGo" id="fbMail" data-t="fbMail">E-Mail schreiben</a></section>
-        <section class="sec"><div class="secT" data-t="fbInfoSec">Hilft beim Nachstellen</div><div class="card">
-          <label class="line"><span data-t="fbInfoLbl">Diese Angaben anhängen</span><input type="checkbox" class="switch" id="fbInfoOn" checked></label>
+        <section class="sec">
+          <textarea id="fbText" rows="5" maxlength="500" data-t-ph="fbPh" data-t-aria="fbNav" aria-describedby="fbInfo"></textarea>
           <p class="fbInfo" id="fbInfo"></p>
-        </div><p class="rGrpNote" data-t="fbNote">Deine Aufgaben, Notizen und Routinen werden nicht angehängt. Vor dem Senden kannst du in der E-Mail alles ändern.</p></section>
-        <section class="sec"><div class="secT" data-t="fbNoMail">Kein Mailprogramm?</div><div class="card fbCopy">
-          <div class="line"><span id="fbAddr"></span><button type="button" class="pill" id="fbCopyAddr" data-t="fbCopy" data-t-aria="fbCopyAddr">Kopieren</button></div>
-          <div class="line" id="fbCopyRow"><span data-t="fbCopyLbl">Angaben von oben</span><button type="button" class="pill" id="fbCopyInfo" data-t="fbCopy" data-t-aria="fbCopyInfo">Kopieren</button></div>
-        </div></section>
+          <a class="pill rGo" id="fbMail" data-t="fbMail">E-Mail öffnen</a>
+          <p class="fbFull" id="fbFull" role="status"></p>
+          <button type="button" id="fbCopy" data-t="fbCopy">Kein Mailprogramm? Adresse kopieren</button>
+        </section>
       </div>
       <div class="sPage" data-page="general" hidden>
         <section class="sec"><div class="card"><div class="field"><div class="fl" data-t="language">Sprache</div><div class="seg" id="langs"></div></div></div></section>
@@ -2960,7 +2958,7 @@ const I18N = {
     lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis. Welche Seiten gesperrt werden, wählst du darunter: hervorgehoben = gesperrt. Eigene Seiten trägst du darunter ein, × nimmt sie wieder raus.', siteChipsAria: 'Gesperrte Seiten', siteAddPh: 'Seite, z. B. spiegel.de', siteAddBtn: 'Hinzufügen', siteBad: 'Das ist keine Adresse wie spiegel.de', siteMax: 'Mehr eigene Seiten gehen nicht', siteGone: d => `${d} wird nicht mehr gesperrt`, siteDelAria: d => `${d} nicht mehr sperren`, blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
     lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', lockAsk2T: 'Letzte Bestätigung', lockAsk2B: n => `Ist die Sperre an, kannst du sie nicht vorzeitig beenden. Sicher für ${n} Min.?`, lockGo2: n => `Ja, ${n} Min. sperren`,
     ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', notifyLbl: 'Benachrichtigung, wenn die Zeit um ist', awakeLbl: 'Display anlassen, solange der Timer läuft',
-    fbNav: 'Feedback geben', fbLead: 'Was gefällt dir, was stört dich, was fehlt? Ein kurzer Satz reicht.', fbMail: 'E-Mail schreiben', fbInfoSec: 'Hilft beim Nachstellen', fbInfoLbl: 'Diese Angaben anhängen', fbNote: 'Deine Aufgaben, Notizen und Routinen werden nicht angehängt. Vor dem Senden kannst du in der E-Mail alles ändern.', fbNoMail: 'Kein Mailprogramm?', fbCopy: 'Kopieren', fbCopyAddr: 'Adresse kopieren', fbCopyLbl: 'Angaben von oben', fbCopyInfo: 'Angaben kopieren', fbSubject: 'Feedback zu Mono', fbDev: 'Gerät', fbWin: 'Fenster', fbOwn: 'Eigenes Theme', fbDark: 'dunkel', fbLight: 'hell',
+    fbNav: 'Feedback geben', fbPh: 'Was gefällt dir, was stört dich, was fehlt?', fbMail: 'E-Mail öffnen', fbInfo: x => `Geht mit: ${x}. Keine Aufgaben.`, fbFull: 'Danke für dein Feedback! Morgen kannst du wieder schreiben.', fbCopy: 'Kein Mailprogramm? Adresse kopieren', fbSubject: 'Feedback zu Mono', fbOwn: 'Eigenes Theme', fbDark: 'dunkel', fbLight: 'hell',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
@@ -3054,7 +3052,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once. Pick the sites to block below: highlighted = blocked. Add your own sites below that, × takes them out again.', siteChipsAria: 'Blocked sites', siteAddPh: 'Site, e.g. example.com', siteAddBtn: 'Add', siteBad: 'That is not an address like example.com', siteMax: 'No more own sites possible', siteGone: d => `${d} is no longer blocked`, siteDelAria: d => `Stop blocking ${d}`, blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
     lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', lockAsk2T: 'Last confirmation', lockAsk2B: n => `Once it is locked, you cannot end it early. Are you sure about ${n} min?`, lockGo2: n => `Yes, lock for ${n} min`,
     ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', notifyLbl: 'Notify me when time is up', awakeLbl: 'Keep the screen on while the timer runs',
-    fbNav: 'Give feedback', fbLead: 'What do you like, what bothers you, what is missing? One short sentence is enough.', fbMail: 'Write an email', fbInfoSec: 'Helps to reproduce it', fbInfoLbl: 'Attach these details', fbNote: 'Your tasks, notes and routines are not attached. You can change everything in the email before you send it.', fbNoMail: 'No mail app?', fbCopy: 'Copy', fbCopyAddr: 'Copy address', fbCopyLbl: 'Details from above', fbCopyInfo: 'Copy details', fbSubject: 'Feedback on Mono', fbDev: 'Device', fbWin: 'Window', fbOwn: 'Own theme', fbDark: 'dark', fbLight: 'light',
+    fbNav: 'Give feedback', fbPh: 'What do you like, what bothers you, what is missing?', fbMail: 'Open email', fbInfo: x => `Included: ${x}. No tasks.`, fbFull: 'Thank you for your feedback! You can write again tomorrow.', fbCopy: 'No mail app? Copy the address', fbSubject: 'Feedback on Mono', fbOwn: 'Own theme', fbDark: 'dark', fbLight: 'light',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
@@ -6648,24 +6646,32 @@ $('shareTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(APP_URL) 
 $('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Mono') + '&body=' + encodeURIComponent(msg());
 // ===== Feedback: a prepared email, nothing is sent by Mono itself. Never put tasks, notes, own names or the sync code in here. =====
 const FB_MAIL = 'info249@proton.me';   // also on support/ and privacy/
-const fbDetails = () => [
-  [tr('version'), $('appVer').textContent],
-  [tr('fbDev'), devAutoName()],   // the automatic name, not the one the user gave the device
-  [tr('fbWin'), innerWidth + ' × ' + innerHeight],
-  [tr('theme'), (customOf(state.theme) ? tr('fbOwn') : tileName(state.theme)) + ', ' + tr(isDarkTheme(themeId()) ? 'fbDark' : 'fbLight')],
-  [tr('language'), lang]
-].map(([k, v]) => k + ': ' + v).join('\n');
+const FB_KEY = 'mono-feedback', FB_DAY = 3;   // emails per day and device: a gentle brake, not spam protection (the address is public)
+const fbDetails = () => ['Mono ' + $('appVer').textContent, devAutoName(),   // the automatic name, not the one the user gave the device
+  innerWidth + ' × ' + innerHeight, (customOf(state.theme) ? tr('fbOwn') : tileName(state.theme)) + ' ' + tr(isDarkTheme(themeId()) ? 'fbDark' : 'fbLight')].join(', ');
+const fbUsed = () => { try { const o = JSON.parse(localStorage.getItem(FB_KEY)); return o?.d === today() ? +o.n || 0 : 0; } catch { return 0; } };
+let fbLast = '';   // opening the same text again (mail app closed by mistake) doesn't count twice
 function renderFeedback() {
-  const on = $('fbInfoOn').checked, info = fbDetails();
-  $('fbInfo').textContent = info; $('fbInfo').hidden = $('fbCopyRow').hidden = !on; $('fbAddr').textContent = FB_MAIL;
-  $('fbMail').href = 'mailto:' + FB_MAIL + '?subject=' + encodeURIComponent(tr('fbSubject')) + (on ? '&body=' + encodeURIComponent('\n\n\n---\n' + info).replace(/%0A/g, '%0D%0A') : '');
+  const text = $('fbText').value.trim(), info = fbDetails(), full = fbUsed() >= FB_DAY && (!text || text !== fbLast);
+  $('fbMail').hidden = $('fbInfo').hidden = $('fbCopy').hidden = full; $('fbText').hidden = full && !text;
+  $('fbFull').hidden = !full; $('fbFull').textContent = full ? tr('fbFull') : '';
+  $('fbInfo').textContent = tr('fbInfo', info);
+  $('fbMail').href = 'mailto:' + FB_MAIL + '?subject=' + encodeURIComponent(tr('fbSubject')) + '&body=' + encodeURIComponent(text + '\n\n---\n' + info).replace(/%0A/g, '%0D%0A');
 }
-$('fbInfoOn').onchange = renderFeedback;
-for (const [id, text] of [['fbCopyAddr', () => FB_MAIL], ['fbCopyInfo', fbDetails]]) $(id).onclick = async () => {
-  try { await navigator.clipboard.writeText(text()); }
-  catch { const t = document.createElement('textarea'); t.value = text(); document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
-  $(id).textContent = tr('copied'); $(id).setAttribute('aria-label', tr('copied'));
-  setTimeout(() => { $(id).textContent = tr('fbCopy'); $(id).setAttribute('aria-label', tr(id)); }, 2000);
+$('fbText').oninput = renderFeedback;
+$('fbMail').onclick = e => {
+  const text = $('fbText').value.trim();
+  if (!text) { e.preventDefault(); $('fbText').focus(); return; }
+  if (text === fbLast) return;
+  if (fbUsed() >= FB_DAY) { e.preventDefault(); renderFeedback(); return; }   // used up in another tab
+  try { localStorage.setItem(FB_KEY, JSON.stringify({ d: today(), n: fbUsed() + 1 })); } catch {}
+  fbLast = text;
+};
+$('fbCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(FB_MAIL); }
+  catch { const t = document.createElement('textarea'); t.value = FB_MAIL; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  $('fbCopy').textContent = tr('copied') + ': ' + FB_MAIL;
+  setTimeout(() => { $('fbCopy').textContent = tr('fbCopy'); }, 4000);
 };
 // ===== Continue on another device: tasks compressed in the link (#take=…), no server. The part after # is never sent to GitHub. =====
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
