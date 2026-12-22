@@ -93,7 +93,8 @@ Address: `https://mono-sync.info249.workers.dev`
 | `focusMin`, `breakMin` | Focus and break length in minutes |
 | `devices` | Connected devices: random device id (16 hex characters) → `{ "name", "kind", "app", "seen", "out"? }`. See below. |
 | `routines`, `routinesDel` | Routines and deleted routine IDs, see below. Only present once a device has used routines. |
-| `themes`, `themesDel` | Only if “sync custom themes” is on: custom themes and deleted theme IDs. Other clients may ignore them for now, but must send them back unchanged when writing. |
+| `look` | The look shared by all devices (selected theme and its choices), see below. Since 22.12.2026 (web app version 129). |
+| `themes`, `themesDel` | Custom themes and deleted theme IDs, once a device has any. Other clients may ignore them for now, but must send them back unchanged when writing. |
 
 **Important:**
 - **The task text is the key.** There are no IDs. `colors`, `icons`, `spent`, `notes` and `timer.task` refer to tasks by text;
@@ -129,7 +130,24 @@ Address: `https://mono-sync.info249.workers.dev`
 - The list is only for display; nothing else depends on it. A client that doesn't know `devices` just sends it back unchanged.
 - The Kotlin core does the same (`mono/sync/Devices.kt`): the Android app writes its own entry (`app: "android"`, the phone's name),
   lists the devices under Sync, removes others and signs itself out when it was removed.
-- Not synced: theme choice, size, font, language and the remaining settings.
+- Not synced: sizes, layout, emoji, background motion, language and the remaining settings.
+
+**Look (`look`, since 22.12.2026, web app version 129):**
+
+```json
+"look": { "at": 1765352100000, "theme": "nord", "mode": "auto", "wallpaper": "berge", "font": "Theme", "accents": { "nord": "#ff0000" } }
+```
+
+- `theme` = theme tile (e.g. `papier`, `nord`) or the `id` of a custom theme from `themes`; for a custom theme only `at` and `theme` are there.
+- `variant` (only themes with several styles), `mode` `auto`/`light`/`dark`, `wallpaper` (`null` = none), `font`, `accents` (concrete
+  theme → `#rrggbb`; missing = the theme's colour).
+- `at` = time of the choice. The newer one wins as a whole. `1` = chosen before looks were synced. A new choice is always at least
+  `at` of the known look + 1, so that a device whose clock is behind can still change it.
+- On by default; Appearance → “Same on all devices” turns it off for one device. That device then sends `look`, `themes` and
+  `themesDel` back unchanged. Turned back on, it takes over the shared look.
+- **Just connected:** a look already on the server wins, even over a newer local one. A device that still has the look it came with doesn't upload one.
+- A theme a client doesn't know is ignored when shown and sent back unchanged.
+- The Android app only passes `look` on; it keeps its own theme.
 
 **Routines (`routines`, `routinesDel`, since 18.12.2026, web app version 77):**
 
@@ -175,6 +193,7 @@ Each device stores `{ code, rev, last, at }` locally: `rev` is the last known se
 - `history`: union, duplicates are equal in `t` and `at`; sorted by `at` descending, at most 300.
 - `timer`: if the local `timer.at` is newer, the local `timer`, `focusMin` and `breakMin` win.
 - `devices`: union by device id, the entry with the newer `seen` wins, `out` sticks (the later time counts), sorted by id.
+- `look`: the one with the newer `at` wins as a whole, the server's if equal.
 - `themes`: union by `id`, newer `at` wins, deleted IDs are dropped.
 - `routines` (only if the local payload has `routines` or `routinesDel`): `routinesDel` is the union (server first),
   `routines` the union by `id`, newer `at` wins, deleted IDs are dropped, sorted by `id`.

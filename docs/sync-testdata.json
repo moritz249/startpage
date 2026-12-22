@@ -915,6 +915,269 @@
       }
     },
     {
+      "name": "Look: the newer choice wins as a whole",
+      "remote": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "look": {
+          "at": 1000,
+          "theme": "nord",
+          "mode": "dark",
+          "wallpaper": null,
+          "font": "Theme",
+          "accents": {
+            "nord": "#ff0000"
+          }
+        }
+      },
+      "local": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "look": {
+          "at": 2000,
+          "theme": "papier",
+          "mode": "auto",
+          "wallpaper": "wellen",
+          "font": "Grotesk",
+          "accents": {}
+        }
+      },
+      "expected": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "look": {
+          "at": 2000,
+          "theme": "papier",
+          "mode": "auto",
+          "wallpaper": "wellen",
+          "font": "Grotesk",
+          "accents": {}
+        }
+      }
+    },
+    {
+      "name": "Look: an older or equally old local one loses, unknown fields inside stay",
+      "remote": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "look": {
+          "at": 2000,
+          "theme": "nord",
+          "mode": "auto",
+          "wallpaper": null,
+          "font": "Theme",
+          "accents": {},
+          "glow": 3
+        }
+      },
+      "local": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "look": {
+          "at": 2000,
+          "theme": "papier",
+          "mode": "auto",
+          "wallpaper": "wellen",
+          "font": "Grotesk",
+          "accents": {}
+        }
+      },
+      "expected": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "look": {
+          "at": 2000,
+          "theme": "nord",
+          "mode": "auto",
+          "wallpaper": null,
+          "font": "Theme",
+          "accents": {},
+          "glow": 3
+        }
+      }
+    },
+    {
+      "name": "Look: the server has none yet, so the local one is added",
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "look": {
+          "at": 1,
+          "theme": "nord",
+          "mode": "dark",
+          "wallpaper": null,
+          "font": "Theme",
+          "accents": {}
+        }
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "look": {
+          "at": 1,
+          "theme": "nord",
+          "mode": "dark",
+          "wallpaper": null,
+          "font": "Theme",
+          "accents": {}
+        }
+      }
+    },
+    {
       "name": "Devices: per id the newer seen wins, a removed device (out) stays removed, sorted by id",
       "remote": {
         "now": [],
