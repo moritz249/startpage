@@ -92,8 +92,10 @@ Design rules also say how *not* to use something. These apply to all themes:
 | anksbanks | `#c7ebe1` | `#3b3550` | `#e3f5ef` | `#e1e65a` | `#cbb6ee` |
 
 ## Patterns (wallpaper)
-The patterns are a layer in `body::before` (z-index -1) and are tinted from the text colour via `color-mix`, so they fit every theme.
-Available: gradient, blots, waves, dots, rings, halftone, crosses. Dots and waves were the best received.
+The patterns are layers in `#wp` (z-index -1, up to three `span`s; the same markup as `.wpp` makes the small previews) and are tinted from the text colour via `color-mix`, so they fit every theme.
+Available: gradient, blots, waves, dots, rings, halftone, crosses, mountains, stars, bubbles, northern lights. Dots and waves were the best received.
+All of them move slowly on Start (switch “Move the background”, on by default). They stand still with "reduce motion", with the switch off, and while another tab or a routine covers them.
+New patterns: animate only `transform` and `opacity` (no redrawing, easy on the battery), and keep overlapping layers at about 26 % accent like `--wpc`, so text stays readable.
 
 ## Customising and custom themes
 Each theme can be adjusted on its own: light/dark, accent colour, wallpaper, font (`state.looks` per tile). Text on the accent colour is black or white, whichever has more contrast; every suggested colour reaches at least 4.5 : 1 (test TC22).

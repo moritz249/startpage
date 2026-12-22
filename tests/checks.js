@@ -361,6 +361,21 @@
       check('TC41 Zurück auf Automatisch', W() === 300 && state.sideW === null && state.sideH === null && $('sideSizeRow').hidden, `${W()} × ${H()}`);
     }
 
+    // TC42 Wallpapers: every one moves on Start, stands still behind another tab, with the switch off and with reduced motion; only transform and opacity change
+    const wpAnims = () => $('wp').getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation), wpBad = [], wpLess = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    noAnim.disabled = true; showView('start'); state.wpMove = true;
+    for (const w of WALLPAPERS) {
+      setLook('wallpaper', w); await tick();
+      const a = wpAnims(), props = a.flatMap(x => x.effect.getKeyframes().flatMap(k => Object.keys(k))).filter(k => !['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity'].includes(k));
+      if (wpLess ? a.length : !a.length || a.some(x => x.playState !== 'running') || props.length) wpBad.push(`${w} ${a.length} ${props}`);
+      if (!document.querySelector(`#wps .wpp[data-wp=${w}]`) || !I18N.de.wpNames[w] || !I18N.en.wpNames[w]) wpBad.push(w + ' Kachel/Name');
+      showView('board'); await tick(); if (wpAnims().some(x => x.playState === 'running')) wpBad.push(w + ' läuft hinter dem Board'); showView('start');
+      state.wpMove = false; renderWallpapers(); await tick(); if (wpAnims().length) wpBad.push(w + ' läuft trotz Schalter aus');
+      state.wpMove = true;
+    }
+    noAnim.disabled = false;
+    check('TC42 Hintergründe bewegen sich nur, wenn sie sollen', !wpBad.length, wpBad.join(', '));
+
     // TC43 iPhone: the + on Board and Routines sits in the same spot as on Start; the end of the list scrolls clear of it, the Undo toast fits below it
     if (innerWidth <= 600) {
       Object.assign(state, { now: ['Eins'], backlog: Array.from({ length: 25 }, (_, i) => 'Aufgabe ' + i), later: ['Zuletzt'], laterOpen: true, doneText: null,

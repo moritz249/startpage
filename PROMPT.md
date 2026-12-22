@@ -8,7 +8,15 @@ Was sie aktuell kann:
 - Wunsch Moritz (Kommentar im Board-Bild): „kannst du den plus knopf nach unten wie auf der start seite“
 - `#boardAdd` und `#routNew` sitzen bis 600 px Breite an derselben Stelle und in derselben Größe wie `#addTop` auf Start. Farbe bleibt der volle Akzent, weil die Liste darunter durchscrollt. Breitere Fenster unverändert (oben rechts)
 - Die Listen haben unten Platz, damit sich der letzte Eintrag frei über den + scrollen lässt. „Rückgängig“ passt unter den +, mit laufender Routine rückt der + über die kleine Leiste
-- checks.js: TC43. iPhone 13 740/740, Desktop 699/705 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+- checks.js: TC43. iPhone 13 741/741, Desktop 700/706 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
+**Stand 22.12.2026 (Vier neue Hintergründe, alle bewegen sich, Version 119)**:
+- Wunsch Moritz (Screenshot der Wallpaper-Auswahl): „noch paar hinzufügen, und animieren“
+- Neu: Berge, Sterne, Blasen, Nordlicht. Alle elf Muster bewegen sich langsam, vorher nur die Wellen. Der Schalter heißt jetzt „Hintergrund bewegen (auch in Routinen)“, Standard an wie bisher (`state.wpMove`)
+- Wie bei den Wellen läuft die Bewegung unabhängig vom Timer. Still bei „Bewegung reduzieren“, bei Schalter aus und solange ein anderer Tab oder eine Routine darüberliegt (`body.wpHold`)
+- Technik: eigenes Element `#wp` mit bis zu drei Ebenen statt `body::before`. Es ändern sich nur `transform` und `opacity`, nichts wird neu gezeichnet (die Wellen verschoben vorher eine Maske)
+- Geprüft (Chromium): alte Muster stehend wie vorher (Pixelvergleich), Schleifen ohne Sprung, gedämpfter Text auf Bergen und Nordlicht in allen Themes etwa so lesbar wie auf den Wellen
+- checks.js: TC42. iPhone 13 736/736 (auch mit „Bewegung reduzieren“), Desktop 700/706 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Akkuverbrauch. Native Android-App hat noch keine Hintergründe
 
 **Stand 22.12.2026 (Größe der Aufgabenliste einstellbar, Version 118)**:
 - Wunsch Moritz (Screenshot, Liste auf Start zu drei Vierteln leer): „größe einstellbar“
