@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Smileys statt Symbole, Version 124)**:
+- Wunsch Moritz: „einstellung normale smileys statt den aktuellen icons auch mit toggel, kiosk benutzt standard smileys des iphones“
+- Neuer Schalter „Smileys statt Symbole“ unter Optionen → Aussehen (dort auch im einfachen Modus erreichbar) (`state.emoji`, Standard aus, nicht im Sync). Aufgaben, Routinen, Symbol-Auswahl und die Abschnitte in Board und Routinen zeigen dann Emojis des Geräts, auf dem iPhone also die von Apple. Tabs und Knöpfe bleiben
+- Kiosk zeigt immer Smileys, der Schalter ist dort an und gesperrt
+- Gespeichert bleibt der Lucide-Name (`ICON_EMOJI` ordnet jedem der 361 Symbole ein Emoji zu, höchstens Emoji 14 = iOS 15.4). Umschalten ändert keine Daten. Teilen sich Symbole ein Emoji, zeigt die Auswahl es nur einmal
+- Die Farbe einer Aufgabe steht als Punkt neben dem Smiley, die einer Routine als getönte Kachel
+- checks.js: TC46. iPhone 13 941/941, Desktop 930/936 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone (Bilder mit Google-Emojis)
+
 **Stand 22.12.2026 (Smiley „Symbol wählen“ kräftiger, Version 123)**:
 - Wunsch Moritz: Kontrast in anksbanks hell prüfen. Gemessener Text überall ≥ 4,5 : 1, zu blass war nur das Smiley über der Aufgabe (2,2 : 1)
 - `#taskIcon.none`: Deckkraft 80 % statt 55 %, gilt für alle Themes. Jetzt überall ≥ 3 : 1 auf dem Hintergrund (vorher 24 Themes darunter), anksbanks hell 3,4 : 1
