@@ -4,12 +4,18 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 22.12.2026 (Einfacher Modus beim ersten Start wählbar, Version 128)**:
+**Stand 22.12.2026 (Einfacher Modus beim ersten Start wählbar, Version 129)**:
 - Wunsch Moritz: „Einfacher Modus muss am Anfang auswählbar sein“
 - Willkommen hat jetzt drei Schritte: Los geht’s, dann „Einfach“ oder „Mit Fokus“, dann Aussehen. Ein Tipp wählt und geht weiter. Der Modus greift erst beim Schließen des Willkommens (`wSimple`), damit sich dahinter nichts öffnet. Einfach führt direkt in die Liste, ohne Tour
 - Leere Liste im einfachen Modus zeigt jetzt „Noch keine Aufgabe. Neue legst du mit + an.“
 - Wer Mono schon nutzt, sieht die Auswahl nicht. Der Schalter in den Optionen bleibt
-- checks.js: TC49. iPhone 13 947/947, Desktop 898/904 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+- checks.js: TC49. iPhone 13 951/951, Desktop 902/908 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
+**Stand 22.12.2026 (Liste „Erledigt“ leeren, Version 128)**:
+- Wunsch Moritz: „Liste soll man leeren können“
+- Unten in der Liste „Erledigt“ steht jetzt „Liste leeren“. Danach schließt sich die Liste, „Rückgängig“ holt alles zurück. Die offenen Aufgaben bleiben
+- Sync: neues Feld `historyDel` (Zeitpunkt des Leerens), damit ältere Einträge beim Zusammenführen nicht von einem anderen Gerät zurückkommen. Gilt auch im Kotlin-Kern (`Merger.kt`); die native Android-App hat noch keinen eigenen Knopf
+- checks.js: TC48 neu. iPhone 13 949/949, Desktop 900/906 (bekanntes TC2 von main). Sync-Testdaten und Kern-Tests (JVM) grün. Nicht geprüft: echtes iPhone, Sync zwischen zwei echten Geräten
 
 **Stand 22.12.2026 (Emojis in anksbanks ab Werk, Version 127)**:
 - Wunsch Moritz: „anks banks auch smileys statt symbol standart. sie heißen emojis und nicht smileys“

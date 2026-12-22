@@ -473,6 +473,21 @@
     }
     wSimple = false; ['wStepMode', 'wStep2'].forEach(id => { $(id).hidden = true; }); $('wStep1').hidden = false; $('welcome').classList.remove('step2', 'wLock'); $('welcome').classList.toggle('open', wWas);
 
+    // TC48 Clear the Done list: closes the list, undo brings everything back, merging doesn't bring old entries back
+    {
+      const list = [{ t: 'Alt 1', at: 2000, ms: 60000 }, { t: 'Alt 2', at: 1000 }]; Object.assign(state, { history: list, historyDel: 0 }); render();
+      openBoard(); $('histBtn').click(); await tick();
+      const b = $('histClear').getBoundingClientRect(), p = $('histOv').querySelector('.panel').getBoundingClientRect();
+      check('TC48 Liste leeren sichtbar und groß genug', b.height >= 44 && b.bottom <= Math.min(p.bottom, innerHeight), `${b.height} / ${b.bottom}`);
+      $('histClear').click(); await tick();
+      check('TC48 Leeren leert und schließt die Liste', !state.history.length && state.historyDel > 0 && $('histBtn').hidden && !$('histOv').classList.contains('open'));
+      const m = mergeSync({ ...JSON.parse(syncPayload()), historyDel: 0, history: list }, JSON.parse(syncPayload()));
+      check('TC48 Sync holt Geleertes nicht zurück', !m.history.length && m.historyDel === state.historyDel, JSON.stringify(m.history));
+      $('undoBtn').click(); await tick();
+      check('TC48 Rückgängig holt alles zurück', JSON.stringify(state.history) === JSON.stringify(list) && !state.historyDel && !$('histBtn').hidden);
+      showView('start');
+    }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
