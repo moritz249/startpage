@@ -36,7 +36,10 @@ object Merger {
             local.notes[t]?.takeIf { it.isNotEmpty() }?.let { notes[t] = it }
         }
         val seen = remote.history.map { it.t to it.at }.toSet()
+        // `historyDel` = when the Done list was last cleared (web app): entries up to then stay gone
+        val cleared = maxOf(num(remote.extras, "historyDel"), num(local.extras, "historyDel"))
         val history = (remote.history + local.history.filter { (it.t to it.at) !in seen })
+            .filter { cleared == 0.0 || it.at > cleared }
             .sortedByDescending { it.at }
             .take(Board.HISTORY_MAX)
         var r = remote.copy(
@@ -48,6 +51,9 @@ object Merger {
             spent = spent,
             notes = notes,
         )
+        if (cleared > num(remote.extras, "historyDel")) {
+            r = r.copy(extras = JsonObject(r.extras + ("historyDel" to local.extras.getValue("historyDel"))))
+        }
         if (local.timer.at > remote.timer.at) r = r.copy(timer = local.timer, focusMin = local.focusMin, breakMin = local.breakMin)
         val localDevices = local.extras["devices"]
         if (localDevices != null && localDevices !is JsonNull) {
