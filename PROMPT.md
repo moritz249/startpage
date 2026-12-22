@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Aufgaben im Board bearbeiten, Symbol auf Start ändern, Version 109)**:
+- Wunsch Moritz: „Aufgabe noch bearbeiten können im Board“, „Icon anpassen auf Home“
+- Board: Aufgabe antippen (Maus: Doppelklick, Tastatur: F2) oder ⋯ → „Bearbeiten…“ öffnet den Dialog von „Neue Aufgabe“ zum Ändern von Text und Symbol. Farbe, Notiz, Fokuszeit und laufender Timer ziehen mit (`renameTask`). Halten = ziehen, wischen = löschen wie bisher
+- Einen Namen, den es schon gibt, lehnt die App jetzt auch beim Umbenennen auf Start ab (der Text ist der Schlüssel)
+- Start: Das Symbol über der Aufgabe (`#taskIcon`) ist ein Knopf für Symbol und Farbe. Ohne Symbol steht dort ein blasser Platzhalter
+- checks.js: TC34, TC35. iPhone 13: 538/538, Desktop 506/512 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Fehler aus Moritz' Bildschirmaufnahme behoben, Version 108)**:
 - Wunsch Moritz (Video vom iPhone): „100% polieren“, Fehler beim Anlegen von Aufgaben usw.
 - Neue Aufgabe: Die Symbol-Auswahl öffnete sich hinter der Tastatur und verdeckte „Hinzufügen“. Auf dem Handy ist sie jetzt überall ein Blatt von unten (`#rowMenu.sheet`, `#menuScrim`): Tastatur geht zu, alle Symbole scrollbar, Suche bleibt über der Tastatur (`--kb`), runterziehen, ✕ oder daneben tippen schließt. Danach weiter im Dialog
