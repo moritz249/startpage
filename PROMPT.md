@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Datenschutz, Kontakt, Sync-Daten löschen, Version 110)**:
+- Wunsch Moritz: Punkte aus dem Audit gegen die App Store Review Guidelines umsetzen (alles, was ohne Mac geht)
+- Sync: „Daten vom Server löschen“ mit Rückfrage. Meldet nur Erfolg, wenn der Server bestätigt. Andere Geräte (Web-App) laden danach nichts mehr hoch und trennen sich nach drei Minuten, die Aufgaben bleiben. Der native Kern lädt in dem Fall noch neu hoch (docs/native-app.md)
+- Neue Seiten `privacy/`, `support/` (Deutsch und Englisch) und `licenses/`, verlinkt unter Optionen → Allgemein, die ersten beiden auch auf der Info-Seite. Kontakt läuft vorerst über GitHub-Meldungen; E-Mail und Name des Betreibers fehlen noch
+- Namen in den Routine-Vorlagen (Tim Ferriss, Bill Gates) bleiben, Entscheidung Moritz. Vor dem App Store nochmal ansehen (Richtlinie 5.2.1)
+- docs/native-app.md: Anforderungen für den App Store
+- checks.js: TC36. Löschen mit zwei Geräten gegen `sync-worker/worker.js` im Speicher geprüft, auch offline. Nicht geprüft: echter Cloudflare-Server, echtes iPhone
+
 **Stand 22.12.2026 (Aufgaben im Board bearbeiten, Symbol auf Start ändern, Version 109)**:
 - Wunsch Moritz: „Aufgabe noch bearbeiten können im Board“, „Icon anpassen auf Home“
 - Board: Aufgabe antippen (Maus: Doppelklick, Tastatur: F2) oder ⋯ → „Bearbeiten…“ öffnet den Dialog von „Neue Aufgabe“ zum Ändern von Text und Symbol. Farbe, Notiz, Fokuszeit und laufender Timer ziehen mit (`renameTask`). Halten = ziehen, wischen = löschen wie bisher

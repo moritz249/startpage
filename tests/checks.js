@@ -281,6 +281,12 @@
     // TC33 A template time (“18 Uhr”) isn't repeated next to the set time 18:00
     check('TC33 Uhrzeit nicht doppelt', !rMeta({ steps: [{ t: 'a', min: 1 }], time: '18:00', when: '18 Uhr' }).includes('18 Uhr') && rMeta({ steps: [], time: '18:00', when: 'Nach dem Essen' }).includes('Nach dem Essen'));
 
+    // TC36 Privacy, help and licenses are linked in the settings; sync data can be deleted, after a question
+    check('TC36 Datenschutz, Hilfe, Lizenzen verlinkt', ['lnkPriv', 'lnkSupp', 'lnkLic'].every(id => $(id).href.startsWith(APP_URL)), $('lnkPriv').href);
+    const hadSync = !!sync; $('syncDel').click(); await tick();
+    check('TC36 Sync-Daten löschen fragt vorher nach', $('linkAsk').classList.contains('open') && !!sync === hadSync, $('linkAskT').textContent);
+    close('linkAsk', true); await tick();
+
     // TC34 Edit a task on the board: icon, colour, note, time and the running timer move along; an existing name is refused
     Object.assign(state, { now: ['Alt'], backlog: ['Zwei'], later: [], doneText: null });
     state.colors.Alt = 'red'; state.icons.Alt = 'coffee'; state.notes.Alt = 'N'; state.spent.Alt = 120000; state.timer.task = 'Alt'; render();

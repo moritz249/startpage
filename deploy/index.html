@@ -743,6 +743,7 @@
   #setOv .card.nav > * + * { border-top: 0; } #setOv .nrow + .nrow .nl, #setOv .nrow + .nrow .nval, #setOv .nrow + .nrow .nchev { }
   .nrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 14px 0 0; text-align: left; font-size: 16px; color: var(--fg); background: none; border-radius: 0; position: relative; }
   .nrow + .nrow::before { content: ''; position: absolute; top: 0; left: 42px; right: 0; border-top: 1px solid var(--line); }   /* Separator starts at the text, as in iOS */
+  a.nrow { text-decoration: none; } .aboutNav .nrow + .nrow::before { left: 0; }
   .nrow:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
   .nrow:focus-visible { outline-offset: -3px; }
   .nic { width: 30px; height: 30px; border-radius: 8px; background: var(--c); color: #fff; display: grid; place-items: center; flex: none; }
@@ -1018,7 +1019,7 @@
   @media (prefers-reduced-motion: reduce) { .wWaves path { animation: none !important; } }
   /* Reset */
   #resetBtn.sure { background: var(--danger) !important; color: #fff !important; border-color: transparent; }
-  #resetBtn { color: var(--danger); }
+  #resetBtn, #syncDel { color: var(--danger); }
   .moveSub { display: block; margin-top: 2px; text-align: left; }
   #moveHint { white-space: pre-line; text-align: left; }
 
@@ -1992,6 +1993,7 @@
           <div id="syncOn" hidden>
             <div class="syncBox"><div id="syncQr"></div><div><div class="flsub" data-t="syncScan">Mit dem anderen Gerät scannen</div><button type="button" id="syncCode" data-t-title="copyCode"></button><div id="syncState" class="flsub" role="status"></div></div></div>
             <div class="syncBtns"><button type="button" class="pill" id="syncCopy" data-t="copyLink">Link kopieren</button><button type="button" class="pill" id="syncNew" data-t="syncNew">Neuer Code</button><button type="button" class="pill" id="syncStop" data-t="syncStop">Ausschalten</button></div>
+            <div class="line"><span><span data-t="syncDelLbl">Daten vom Server löschen</span><span class="flsub moveSub" data-t="syncDelSub"></span></span><button type="button" class="pill" id="syncDel" data-t="syncDel">Löschen</button></div>
           </div>
         </div>
       </section>
@@ -2028,7 +2030,12 @@
             <a class="pill" id="shareMail" data-t="email">E-Mail</a>
           </div>
         </div></section>
-        <section class="sec"><div class="card"><div class="line"><span data-t="resetLbl">Alles zurücksetzen</span><button type="button" class="pill" id="resetBtn" data-t="resetBtn">Zurücksetzen</button></div></div></section>
+        <section class="sec"><div class="card nav aboutNav">
+          <a class="nrow" id="lnkPriv" target="_blank" rel="noopener"><span class="nl" data-t="privacy">Datenschutz</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+          <a class="nrow" id="lnkSupp" target="_blank" rel="noopener"><span class="nl" data-t="support">Hilfe &amp; Kontakt</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+          <a class="nrow" id="lnkLic" target="_blank" rel="noopener"><span class="nl" data-t="licenses">Lizenzen</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        </div></section>
+        <section class="sec"><div class="card"><div class="line"><span><span data-t="resetLbl">Alles zurücksetzen</span><span class="flsub moveSub" id="resetSync" data-t="resetSync" hidden></span></span><button type="button" class="pill" id="resetBtn" data-t="resetBtn">Zurücksetzen</button></div></div></section>
       </div>
     </div>
   </div>
@@ -2853,6 +2860,7 @@ const I18N = {
     ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert Theme, Hell oder dunkel, Akzentfarbe, Wallpaper und Schrift als eigenes Theme. Es steht dann bei den Themes und lässt sich umbenennen, weiter anpassen oder löschen.',
     ownSyncLbl: 'Eigene Themes per Sync teilen', ownSyncAria: 'Info zum Teilen eigener Themes', ownSyncTip: 'Ist Sync eingeschaltet, erscheinen deine eigenen Themes auch auf deinen anderen Geräten (dort ebenfalls einschalten). Ohne Sync bleiben sie auf diesem Gerät.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
+    syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
     btnSize: 'Knöpfe', wpMoveLbl: 'Wellen bewegen (Hintergrund und Routinen)', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe.', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
     helpHtml: (m, f, b) => '<ul class="hl">' +
@@ -2945,6 +2953,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves theme, light or dark, accent color, wallpaper and font as your own theme. It then appears with the themes and can be renamed, adjusted further or deleted.',
     ownSyncLbl: 'Share your themes via Sync', ownSyncAria: 'About sharing your themes', ownSyncTip: 'With Sync turned on, your own themes also appear on your other devices (turn this on there too). Without Sync they stay on this device.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
+    syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
     btnSize: 'Buttons', wpMoveLbl: 'Move the waves (background and routines)', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall.', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
     helpHtml: (m, f, b) => '<ul class="hl">' +
@@ -6463,6 +6472,8 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 
 /* ---------- Share the app: WhatsApp directly, otherwise the system share menu ---------- */
 const APP_URL = 'https://moritz249.github.io/startpage/';
+// Privacy, help and licenses: own pages, absolute so that they also open from the browser extension
+for (const [id, path] of [['lnkPriv', 'privacy/'], ['lnkSupp', 'support/'], ['lnkLic', 'licenses/']]) $(id).href = APP_URL + path + (path === 'licenses/' ? '' : '#' + lang);
 const shareData = () => ({ title: 'Mono', text: tr('shareText'), url: APP_URL });
 // icon as usual on the device: Apple box with arrow, otherwise the three connected dots
 const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
@@ -6805,6 +6816,14 @@ async function syncNow() {
   try {
     const { id, key } = await syncKeys(sync.code), url = SYNC_URL.replace(/\/$/, '') + '/v1/' + id;
     let remote = await fetch(url, { cache: 'no-store' }).then(r => { if (!r.ok) throw r; return r.json(); });
+    // Gone on the server: deleted on another device (or expired). KV can answer "nothing there" for a minute after a write,
+    // so only believe it after three minutes. Until then nothing is uploaded, otherwise the deleted data would come back.
+    if (sync.rev && !remote.rev) {
+      sync.gone ||= Date.now();
+      if (Date.now() - sync.gone > 180000) { sync = null; infoToast(tr('syncGone')); }
+      return;
+    }
+    delete sync.gone;
     for (let tries = 0; tries < 3; tries++) {
       if (remote.rev > sync.rev) {
         const theirs = JSON.parse(await decryptStr(key, remote.data)), mine = syncPayload();
@@ -6833,8 +6852,23 @@ function startSync(code) {
   sync = { code, rev: 0, last: null, at: 0, extra: sync?.extra || {}, devices: {} };   // "New code" takes the unknown fields along, but no devices
   saveSync(); renderSync(); syncNow();
 }
+// Deletes the blob, then disconnects. Only reports success once the server has confirmed it.
+async function deleteSync() {
+  while (syncBusy) await new Promise(r => setTimeout(r, 100));   // a running upload could otherwise write the data back
+  if (!sync) return;
+  syncBusy = true; clearTimeout(syncTimer);
+  let ok = false;
+  try {
+    const { id } = await syncKeys(sync.code);
+    ok = (await fetch(SYNC_URL.replace(/\/$/, '') + '/v1/' + id, { method: 'DELETE' })).ok;
+  } catch {}
+  if (ok) { sync = null; syncErr = false; saveSync(); }
+  syncBusy = syncAgain = false;
+  renderSync(); infoToast(tr(ok ? 'syncDelDone' : 'syncDelFail'));
+}
 function renderSync() {
   if (!SYNC_URL) return;
+  $('resetSync').hidden = !sync;
   $('syncSec').hidden = false; $('navSync').hidden = false;
   $('syncOff').hidden = !!sync; $('syncOn').hidden = !sync;
   if (!sync) return;
@@ -6932,6 +6966,7 @@ if (SYNC_URL) {
     startSync(newSyncCode());
     try { const { id } = await syncKeys(old); fetch(SYNC_URL.replace(/\/$/, '') + '/v1/' + id, { method: 'DELETE' }); } catch {}
   };
+  $('syncDel').onclick = () => askLink(tr('syncDelT'), tr('syncDelB'), tr('syncDel'), deleteSync);
   $('syncStop').onclick = async () => {   // take this device off the list of the others first (best effort)
     const e = sync?.devices?.[myDevId()];
     if (e && navigator.onLine) { e.out = Date.now(); sync.leaving = true; await syncNow(); }
