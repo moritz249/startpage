@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Smileys statt Symbole, Version 122)**:
+- Wunsch Moritz: „einstellung normale smileys statt den aktuellen icons auch mit toggel, kiosk benutzt standard smileys des iphones“
+- Neuer Schalter „Smileys statt Symbole“ unter Optionen → Anordnung & Größe (`state.emoji`, Standard aus, nicht im Sync). Aufgaben, Routinen, Symbol-Auswahl und die Abschnitte in Board und Routinen zeigen dann Emojis des Geräts, auf dem iPhone also die von Apple. Tabs und Knöpfe bleiben
+- Kiosk zeigt immer Smileys, der Schalter ist dort an und gesperrt
+- Gespeichert bleibt der Lucide-Name (`ICON_EMOJI` ordnet jedem der 361 Symbole ein Emoji zu, höchstens Emoji 14 = iOS 15.4). Umschalten ändert keine Daten. Teilen sich Symbole ein Emoji, zeigt die Auswahl es nur einmal
+- Die Farbe einer Aufgabe steht als Punkt neben dem Smiley, die einer Routine als getönte Kachel
+- checks.js: TC44. iPhone 13 930/930, Desktop 919/925 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone (Bilder mit Google-Emojis)
+
 **Stand 22.12.2026 (Board und Routinen auf dem iPhone: + unten wie auf Start, Version 121)**:
 - Wunsch Moritz (Kommentar im Board-Bild): „kannst du den plus knopf nach unten wie auf der start seite“
 - `#boardAdd` und `#routNew` sitzen bis 600 px Breite unten rechts, am selben rechten Rand und in derselben Größe wie `#addTop` auf Start, aber tiefer (Wunsch Moritz: „noch bisschen weiter nach unten“): knapp 20 px über der Tab-Leiste, weil dort kein „Erledigt“ liegt. Farbe bleibt der volle Akzent, weil die Liste darunter durchscrollt. Breitere Fenster unverändert (oben rechts)

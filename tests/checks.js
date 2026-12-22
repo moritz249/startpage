@@ -392,6 +392,24 @@
       showView('start');
     }
 
+    // TC44 Emoji instead of icons: every icon has one, the switch changes board, Start and picker, colours stay visible, Kiosk always has them
+    {
+      useTheme('papier'); Object.assign(state, { emoji: false, now: ['Eins'], backlog: ['Zwei'], later: [], doneText: null, icons: { Eins: 'coffee', Zwei: 'house' }, colors: { Zwei: 'red' }, routines: [{ id: 'zz', name: 'R', icon: 'sun', steps: [{ t: 'a', min: 1 }], at: 1 }] });
+      applyTheme(); showView('board'); render(); renderBoard(); renderRoutines(); await tick();
+      const emo = sel => document.querySelector(sel)?.textContent || '', all = () => [emo('#taskIcon .emo'), emo('#boardOv .col[data-col=backlog] .rowi .emo'), emo('#routList .rrow .emo')].join('');
+      const noEmo = Object.keys(TASK_ICONS).filter(n => !ICON_EMOJI[n]), off = all();
+      $('emojiOn').click(); await tick(); const on = all(), dot = !!document.querySelector('#boardOv .col[data-col=backlog] .rowi .dot');
+      check('TC44 Jedes Symbol hat einen Smiley', !noEmo.length, noEmo.join());
+      check('TC44 Schalter tauscht Symbole gegen Smileys, Farbe bleibt als Punkt', off === '' && on === '☕🏠☀️' && dot && state.icons.Eins === 'coffee', `${off} / ${on} / ${dot}`);
+      const box = getComputedStyle(document.querySelector('#boardOv .col[data-col=now] .statLabel > span'), '::before');
+      check('TC44 🎯 ohne Kasten dahinter', rgb(box.backgroundColor)[3] === 0 && box.content.includes('🎯'), box.backgroundColor);
+      openIconPicker('backlog', 0, document.querySelector('#boardOv .rowi .more')); const pick = [...document.querySelectorAll('#rowMenu .icons .emo')].map(x => x.textContent); closeMenu();
+      check('TC44 Auswahl ohne doppelte Smileys', pick.length > 50 && new Set(pick).size === pick.length, String(pick.length));
+      $('emojiOn').click(); await tick(); const back = all(); useTheme('kiosk'); applyTheme(); await tick();
+      check('TC44 Kiosk immer mit Smileys', back === '' && all() === '☕🏠☀️' && $('emojiOn').checked && $('emojiOn').disabled && !state.emoji, `${back} / ${all()}`);
+      showView('start');
+    }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
