@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Einfacher Modus, Version 122)**:
+- Wunsch Moritz: „ultra simple modus, kein focus kein routinen nur board“, dazu „nur eine liste mit aufgaben“, Jetzt und Irgendwann fallen raus
+- Optionen → „Einfacher Modus“, Standard aus, gilt nur für dieses Gerät (`state.simple`, nicht im Sync). Dann gibt es nur die Tabs „Aufgaben“ und „Optionen“. Ausgeblendet: Start, Fokus, Timer, Fokuszeiten, Routinen samt Erinnerung und die Einstellungen, die nur Start betreffen
+- Jetzt, Als Nächstes und Irgendwann bleiben in den Daten und werden nur als eine Liste gezeichnet (CSS `body.simple`, `flatRows`/`moveFlat`). Zieht man eine Aufgabe an eine andere Stelle, übernimmt sie den Abschnitt dort. Neue Aufgaben kommen ans Ende von Als Nächstes, also vor die aus Irgendwann
+- Einschalten beendet eine laufende Routine und einen hier gestarteten Fokus. Notizen sind lesbar, neue lassen sich nur im normalen Modus anlegen
+- checks.js: TC44. iPhone 13 935/935, Desktop 886/892 (bekanntes TC2 von main). Ziehen mit der Maus und Tastatur in Chromium geprüft. Nicht geprüft: echtes iPhone. Native Android-App hat den Modus noch nicht
+
 **Stand 22.12.2026 (Board und Routinen auf dem iPhone: + unten wie auf Start, Version 121)**:
 - Wunsch Moritz (Kommentar im Board-Bild): „kannst du den plus knopf nach unten wie auf der start seite“
 - `#boardAdd` und `#routNew` sitzen bis 600 px Breite unten rechts, am selben rechten Rand und in derselben Größe wie `#addTop` auf Start, aber tiefer (Wunsch Moritz: „noch bisschen weiter nach unten“): knapp 20 px über der Tab-Leiste, weil dort kein „Erledigt“ liegt. Farbe bleibt der volle Akzent, weil die Liste darunter durchscrollt. Breitere Fenster unverändert (oben rechts)
