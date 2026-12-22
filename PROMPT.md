@@ -11,7 +11,12 @@ Was sie aktuell kann:
 - Ornament am oberen Rand als Hintergrundbild von body, weil body::after die Abdunklung der ruhigen Ansicht ist
 - Behoben: Nach einem Themenwechsel wurde die Aufgabe mit der noch nicht geladenen Schrift gemessen und konnte über „Erledigt“ laufen; jetzt wird nach dem Laden neu gemessen
 - Android: Themes, Namen und Fraunces als TTF; Revue nutzt dort Fraunces, weil Basteleur einen Reserved Font Name hat
-- checks.js: iPhone 13 725/725, Desktop 685/691 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+- checks.js: iPhone 13 729/729, Desktop 689/695 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
+**Stand 22.12.2026 (Startseite blitzt beim Tab-Wechsel nicht mehr auf, Version 114)**:
+- Meldung Moritz: Beim Tab-Wechsel auf dem iPhone sieht man manchmal kurz die Startseite. Ursache: Board, Routinen und Optionen liegen über der Startseite und blendeten als Ganzes ein (`viewIn`, 0,16 s), während die alte Ansicht schon weg war
+- Jetzt deckt die neue Ansicht sofort, nur ihr Inhalt blendet ein. Mit „Bewegung reduzieren“ war es höchstens ein einzelnes Bild, auch das ist weg
+- Geprüft (Chromium): Deckkraft je Bild bei allen Wechseln, schnelles Tippen, Tab-Wechsel mitten im Zurück-Schieben. checks.js: TC38; iPhone 13 544/544, Desktop 512/518 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
 
 **Stand 22.12.2026 (Wellenfarbe im Routinen-Ablauf, Version 113)**:
 - Moritz (Screenshot, Nord dunkel, gelbe Morgenroutine): „die braun grüne Farbe gefällt mir nicht“
