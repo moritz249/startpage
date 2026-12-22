@@ -3033,7 +3033,7 @@ Object.assign(I18N.de, {
   routPlusTitle: 'Eine Minute mehr', routStop: 'Routine beenden', routStopTitle: 'Routine beenden (Esc)', routNext: 'Danach:', routLastStep: 'Letzter Schritt',
   routNoTimer: 'ohne Timer', routDoneT: 'Geschafft', routClose: 'Fertig', routDoneSub: (n, d) => `${n} erledigt` + (d ? ` · ${d}` : ''),
   routStopped: x => `${q(x)} beendet`, routResume: 'Fortsetzen', routMiniAria: (r, st) => `Routine ${q(r)} läuft: ${st}. Zurück zum Start`, routNotifTitle: 'Zeit für den nächsten Schritt', routNotifBody: x => `${q(x)} ist um.`,
-  routTplsT: 'Vorlagen', routFamousT: 'Aus Büchern und Interviews', routFamousNote: 'Verkürzt auf Schritte, die Quelle steht jeweils dabei.', routSrc: 'Vorlage nach', routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt (←)', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
+  routTplsT: 'Vorlagen', routFamousT: 'Berühmte Tagesabläufe', routFamousNote: 'Aus Autobiografien und Interviews, verkürzt auf Schritte.', routSrc: 'Vorlage nach', routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt (←)', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
   routMine: 'Meine Routinen', routTplIntro: 'Öffnet eine Kopie, die du anpassen kannst.', routTplAria: x => `Vorlage ${q(x)} übernehmen`,
   routIconPick: 'Symbol und Farbe', routDays: 'Wochentage', routTime: 'Uhrzeit', routSchedHint: 'Mit Tagen und Uhrzeit steht die Routine oben unter „Heute“. Solange Mono offen ist, erinnert es dich zur Uhrzeit.',
   routOptHint: 'Kursive Schritte sind optional: Beim Start wählst du die ganze oder die kurze Version.', routLink: 'Start-Link', routLinkDone: 'Start-Link kopiert. Öffnen startet die Routine sofort, z. B. aus dem Kalender oder einem Kurzbefehl.',
@@ -3069,9 +3069,9 @@ Object.assign(I18N.de, {
       src: ['Chaput u. a. (2020): Schlafzeit und Regelmäßigkeit, systematischer Review', 'https://pubmed.ncbi.nlm.nih.gov/33054339/'] },
     { famous: 1, icon: 'moon', color: 'purple', name: 'Abend nach Benjamin Franklin', when: '18 Uhr', steps: [['Dinge an ihren Platz räumen', 15, 'archive'], ['Abendessen, Musik oder Gespräch', 60, 'music'], ['Fragen: Was habe ich heute Gutes getan?', 10, 'notebook-pen']],
       src: ['Franklin, Autobiografie (1784), Tagesplan', 'https://www.gutenberg.org/ebooks/148'] },
-    { famous: 1, icon: 'leaf', color: 'green', name: 'Fünf Morgenrituale', when: 'Die ersten 60–90 Minuten (3 von 5 reichen)', steps: [['Bett machen', 3, 'bed'], ['Meditieren', 15, 'brain'], ['Hängen oder ein paar Übungen', 5, 'activity', 1], ['Tee aufbrühen', 5, 'coffee', 1], ['Journal schreiben', 10, 'notebook-pen', 1]],
+    { famous: 1, icon: 'leaf', color: 'green', name: 'Morgen nach Tim Ferriss', when: 'Die ersten 60–90 Minuten (3 von 5 reichen)', steps: [['Bett machen', 3, 'bed'], ['Meditieren', 15, 'brain'], ['Hängen oder ein paar Übungen', 5, 'activity', 1], ['Tee aufbrühen', 5, 'coffee', 1], ['Journal schreiben', 10, 'notebook-pen', 1]],
       src: ['Tim Ferriss: 5 Morning Rituals (2015)', 'https://www.inc.com/chris-winfield/5-morning-rituals-that-help-you-win-the-day-.html'] },
-    { famous: 1, icon: 'book-open', color: 'purple', name: 'Abend mit Buch', when: 'Vor dem Schlafen', steps: [['Abwaschen', 15, 'droplets'], ['Eine Stunde lesen', 60, 'book-open'], ['Schlafen', 0, 'moon']],
+    { famous: 1, icon: 'book-open', color: 'purple', name: 'Abend nach Bill Gates', when: 'Vor dem Schlafen', steps: [['Abwaschen', 15, 'droplets'], ['Eine Stunde lesen', 60, 'book-open'], ['Schlafen', 0, 'moon']],
       src: ['Gates im Reddit-AMA (2014) und der Seattle Times', 'https://www.cnbc.com/2017/03/31/2-science-backed-things-bill-gates-does-to-unwind.html'] }
   ]
 });
@@ -3088,7 +3088,7 @@ Object.assign(I18N.en, {
   routPlusTitle: 'One more minute', routStop: 'End routine', routStopTitle: 'End routine (Esc)', routNext: 'Then:', routLastStep: 'Last step',
   routNoTimer: 'no timer', routDoneT: 'Done', routClose: 'Close', routDoneSub: (n, d) => `${n} done` + (d ? ` · ${d}` : ''),
   routStopped: x => `${q(x)} ended`, routResume: 'Resume', routMiniAria: (r, st) => `Routine ${q(r)} running: ${st}. Back to Home`, routNotifTitle: 'Time for the next step', routNotifBody: x => `${q(x)} is up.`,
-  routTplsT: 'Templates', routFamousT: 'From books and interviews', routFamousNote: 'Shortened to steps, each with its source.', routSrc: 'Template based on', routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step (←)', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
+  routTplsT: 'Templates', routFamousT: 'Famous daily routines', routFamousNote: 'From autobiographies and interviews, shortened to steps.', routSrc: 'Template based on', routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step (←)', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
   routMine: 'My routines', routTplIntro: 'Opens a copy you can adjust.', routTplAria: x => `Use template ${q(x)}`,
   routIconPick: 'Icon and color', routDays: 'Weekdays', routTime: 'Time', routSchedHint: 'With days and a time, the routine shows at the top under “Today”. While Mono is open, it reminds you at that time.',
   routOptHint: 'Italic steps are optional: when you start, you pick the full or the short version.', routLink: 'Start link', routLinkDone: 'Start link copied. Opening it starts the routine right away, e.g. from your calendar or a shortcut.',
@@ -3124,9 +3124,9 @@ Object.assign(I18N.en, {
       src: ['Chaput et al. (2020): sleep timing and consistency, systematic review', 'https://pubmed.ncbi.nlm.nih.gov/33054339/'] },
     { famous: 1, icon: 'moon', color: 'purple', name: 'Benjamin Franklin’s evening', when: '6 p.m.', steps: [['Put things in their places', 15, 'archive'], ['Supper, music or conversation', 60, 'music'], ['Ask: What good have I done today?', 10, 'notebook-pen']],
       src: ['Franklin, Autobiography (1784), daily scheme', 'https://www.gutenberg.org/ebooks/148'] },
-    { famous: 1, icon: 'leaf', color: 'green', name: 'Five morning rituals', when: 'The first 60–90 minutes (3 of 5 is enough)', steps: [['Make the bed', 3, 'bed'], ['Meditate', 15, 'brain'], ['Hang or a few reps', 5, 'activity', 1], ['Make tea', 5, 'coffee', 1], ['Journal', 10, 'notebook-pen', 1]],
+    { famous: 1, icon: 'leaf', color: 'green', name: 'Tim Ferriss’s morning', when: 'The first 60–90 minutes (3 of 5 is enough)', steps: [['Make the bed', 3, 'bed'], ['Meditate', 15, 'brain'], ['Hang or a few reps', 5, 'activity', 1], ['Make tea', 5, 'coffee', 1], ['Journal', 10, 'notebook-pen', 1]],
       src: ['Tim Ferriss: 5 Morning Rituals (2015)', 'https://www.inc.com/chris-winfield/5-morning-rituals-that-help-you-win-the-day-.html'] },
-    { famous: 1, icon: 'book-open', color: 'purple', name: 'Evening with a book', when: 'Before sleep', steps: [['Do the dishes', 15, 'droplets'], ['Read for an hour', 60, 'book-open'], ['Sleep', 0, 'moon']],
+    { famous: 1, icon: 'book-open', color: 'purple', name: 'Bill Gates’s evening', when: 'Before sleep', steps: [['Do the dishes', 15, 'droplets'], ['Read for an hour', 60, 'book-open'], ['Sleep', 0, 'moon']],
       src: ['Gates in his Reddit AMA (2014) and The Seattle Times', 'https://www.cnbc.com/2017/03/31/2-science-backed-things-bill-gates-does-to-unwind.html'] }
   ]
 });
@@ -5783,7 +5783,7 @@ function rPickRow(icon, color, name, meta, aria, fn) {
   b.onclick = fn;
   return b;
 }
-// New routine: start empty, or from a template (everyday ones, then ones from books and interviews with their source)
+// New routine: start empty, or from a template (everyday ones, then famous daily routines with their source)
 function renderRoutNew() {
   const list = $('routNewList'); list.innerHTML = '';
   rGroup(list, '', [rPickRow('plus', '', tr('routBlank'), tr('routBlankSub'), '', () => { close('routNewOv', true); editRoutine(null); })]);

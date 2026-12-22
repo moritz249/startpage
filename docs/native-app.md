@@ -112,6 +112,7 @@ From the audit against the [App Review Guidelines](https://developer.apple.com/a
 - **No update check and no code loaded at runtime** (2.5.2). “Share app” points to the App Store; no mention of or links to other mobile platforms (2.3.10).
 - **QR scan:** clear camera purpose string, and typing the code stays possible (5.1.1).
 - **Focus lock** through the Screen Time API only, free of charge (4.10). Do not port the Android VPN: VPN apps need an organization account (5.4).
+- **Routine templates** name living people (Tim Ferriss, Bill Gates). They stay for now; look at it again before submitting, it could read as an endorsement (5.2.1).
 - **Name:** “Mono Task – Focus Day Planner” is already in the store; pick a distinct name (2.3.7, 4.1 c).
 - **Sync capacity:** the free KV plan allows 1,000 writes a day for all users together; check before a public release (2.1).
 - **Review notes** include a sync code with sample tasks (2.1).
