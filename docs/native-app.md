@@ -107,7 +107,7 @@ would have to be rewritten for Android).
 From the audit against the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (version of 16 October 2026), on 22 Dec 2026:
 
 - **Native UI, no wrapped web app** (4.2). Lead with task, board and focus, not with the timer: simple timers count as a saturated category (4.3 b).
-- **Settings link to the privacy policy, support and licenses** (5.1.1, 1.5, 5.2): `deploy/privacy/`, `deploy/support/`, `deploy/licenses/`. The support page needs a contact that works without a GitHub account.
+- **Settings link to the privacy policy, support and licenses** (5.1.1, 1.5, 5.2): `deploy/privacy/`, `deploy/support/`, `deploy/licenses/`.
 - **Sync data can be deleted in the app** (5.1.1), like “Delete data from the server” in the web app. The core must then stop uploading again after `rev` 0.
 - **No update check and no code loaded at runtime** (2.5.2). “Share app” points to the App Store; no mention of or links to other mobile platforms (2.3.10).
 - **QR scan:** clear camera purpose string, and typing the code stays possible (5.1.1).
