@@ -4,6 +4,9 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Kontakt, Version 112)**:
+- Datenschutz- und Kontaktseite nennen jetzt Name und E-Mail-Adresse des Betreibers (von Moritz freigegeben), GitHub-Meldungen bleiben als zweiter Weg
+
 **Stand 22.12.2026 (Routinen-Ablauf nach Bildschirmaufnahme von Routinery, Huberman-Vorlage, Version 111)**:
 - Wunsch Moritz: Ablauf mit Routinery vergleichen (Aufnahme), Passendes übernehmen. Übernommen: im Ablauf „Fertig um ca. 7:13“ (Rest des Schritts + geplante Minuten der übrigen, bewegt sich mit Pause, ±1 und Überzeit), „−1“ neben „+1“, Abschluss mit Zusammenfassung (je Schritt echte Zeit / geplant, übersprungene durchgestrichen, „x Min. schneller/länger als geplant“), übersprungene Schritte am Ende mit einem Tipp nachholen (einmal pro Durchlauf, `rrun.redo`; „Zurück“ macht auch das rückgängig)
 - Nicht übernommen: Streak und Stimmungsabfrage am Ende, Musik, Start-Countdown-Seite (ein Tipp mehr). Vorgeschlagen statt gebaut: Schrittliste im Ablauf zum Springen/Umordnen, „Automatisch weiter“ je Schritt
