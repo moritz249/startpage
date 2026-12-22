@@ -475,11 +475,34 @@
       showView('start');
     }
 
+    // TC49 The look is synced by default: take over a newer one, keep the own when switched off, never repaint others with the factory look
+    {
+      const s0 = sync, u0 = JSON.stringify([state.custom, state.customDel]); applyingRemote = true;   // nothing is uploaded meanwhile
+      try {
+        sync = { code: '', rev: 1, last: null, extra: {}, devices: {} };
+        const look = () => JSON.parse(syncPayload()).look;
+        Object.assign(state, { syncThemes: true, lookAt: 0, custom: [], customDel: [] });
+        useTheme('papier'); state.looks.papier = { mode: 'auto', wallpaper: 'wellen', font: 'Grotesk' }; state.accents.papier = PAPIER_COLORS.light[4]; state.accents.papierDunkel = PAPIER_COLORS.dark[4]; applyTheme();
+        check('TC49 Aussehen ab Werk wird nicht verteilt', look() === undefined);
+        const nord = { at: Date.now() + 1e6, theme: 'nord', mode: 'dark', wallpaper: 'berge', font: 'Serif', accents: { nord: '#ff0000' }, neu: 1 };
+        sync.extra = { look: nord }; applyLook(); applyTheme();
+        check('TC49 Neueres Aussehen wird übernommen', themeId() === 'nord' && document.body.dataset.wp === 'berge' && accentFor('nord') === '#ff0000' && look().neu === 1, themeId());
+        document.querySelector('#themes [data-tile=dracula]').click();
+        check('TC49 Eigene Wahl gilt, auch wenn die Uhr nachgeht', look().theme === 'dracula' && look().at > nord.at);
+        $('lookSync').checked = true; $('lookSync').click(); document.querySelector('#themes [data-tile=nord]').click();
+        check('TC49 Aus: nur dieses Gerät ändert sich', !state.syncThemes && state.theme === 'nord' && look().theme === 'dracula', look().theme);
+        $('lookSync').click();
+        check('TC49 Wieder an: gemeinsames Aussehen', state.syncThemes && state.theme === 'dracula', state.theme);
+        sync.extra = { look: { at: nord.at + 9e6, theme: 'gibtsnicht' } }; applyLook();
+        check('TC49 Unbekanntes Theme: bleibt wie es ist und wird weitergereicht', state.theme === 'dracula' && look().theme === 'gibtsnicht');
+      } finally { sync = s0; [state.custom, state.customDel] = JSON.parse(u0); $('lookSyncRow').hidden = !sync; }
+    }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
     Object.assign(state, JSON.parse(backup)); applySimple();
-    applyTheme(); render?.(); updateStep(); noAnim.remove();
+    applyTheme(); render?.(); updateStep(); noAnim.remove(); applyingRemote = false;
   }
   console.table(results);
   const failed = results.filter(r => r.Ergebnis !== 'ok');

@@ -39,7 +39,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 14 | Button size and timer size | Task size only | 3 |
 | 15 | Layout: align left (grid), shapes instead of symbols ● ▲ ■, emoji instead of icons | Missing | 3 |
 | 16 | Drawn theme extras (grain on Papier, viewfinder corners on Taktik, Bauhaus bars) | Missing | 3 |
-| 17 | Own themes: save, rename, delete, sync (`custom`, `syncThemes`) | Synced ones are kept but not shown | 3 |
+| 17 | Own themes: save, rename, delete, sync (`custom`, `syncThemes`), same look on all devices (`look`) | Synced ones are kept but not shown | 3 |
 | 18 | Welcome (pick a theme) and tour on the very first start | Missing (import from the shell instead) | 4 |
 | 19 | Board hint on first open, fold Someday | Hint yes, folding no | 4 |
 | 20 | Keyboard shortcuts, compact view `?mini`, several windows | – (phone; the share sheet covers quick capture) | – |
