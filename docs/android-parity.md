@@ -13,7 +13,7 @@ Focus screen (task, up next, note, rename by tapping), Done → pause → next t
 durations at the timer, progress bar, calm view, task size (Aa, pinch), keep the screen on, end of a phase as an exact alarm
 (also with the app closed), board with Now / Next / Someday, drag & drop, action menu (focus, move, colour, rename, note,
 complete, delete), clear Next, Done list with restore, suggestions from the Done list while adding, new-day board,
-sync (code, QR, link, camera scan), focus lock (sites, whole device), share text into Mono, 30 themes in light and dark
+sync (code, QR, link, camera scan), focus lock (sites, whole device), share text into Mono, 38 themes in light and dark
 with the Bauhaus styles, help (“How it works”), timer on/off.
 
 ## Gaps

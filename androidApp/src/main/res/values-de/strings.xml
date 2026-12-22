@@ -148,6 +148,10 @@
     <string name="tile_flieder">Flieder</string>
     <string name="tile_signal">Signal</string>
     <string name="tile_revue">Revue</string>
+    <string name="tile_coolnight">coolnight</string>
+    <string name="tile_desert">Desert</string>
+    <string name="tile_duckbones">duckbones</string>
+    <string name="tile_tokyonight">tokyonight</string>
     <string name="style_raster">Raster</string>
     <string name="style_quadrat">Quadrat</string>
     <string name="style_stijl">Stijl</string>

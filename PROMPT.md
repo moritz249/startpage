@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Vier Terminal-Themes, Version 120)**:
+- Wunsch Moritz: die Paletten coolnight, Desert, duckbones und tokyonight als Themes (Werte von ihm). Nur Farben, Schrift und Ecken wie Standard
+- Dunkel: Hintergrund, Text und Akzent aus der Palette. Hell ist abgeleitet, weil die Paletten keine helle Seite haben. Werte und Zuordnung in THEMES.md
+- Akzent = die Palettenfarbe, die in den Wellen sauber bleibt: Desert Himmelblau statt Gelb, duckbones Blau statt Orange. Fehlerfarbe in Desert ist `#ffa0a0`, das Rot der Palette ist auf dem Grau zu dunkel
+- Android: Themes und Namen ergänzt (`ThemeTokens.kt` erzeugt)
+- checks.js: alle 11 Hintergründe mit den vier Themes angesehen (kein Braungrün); iPhone 13 920/920, Desktop 876/882 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Android-Build lokal
+
 **Stand 22.12.2026 (Vier neue Hintergründe, alle bewegen sich, Version 119)**:
 - Wunsch Moritz (Screenshot der Wallpaper-Auswahl): „noch paar hinzufügen, und animieren“
 - Neu: Berge, Sterne, Blasen, Nordlicht. Alle elf Muster bewegen sich langsam, vorher nur die Wellen. Der Schalter heißt jetzt „Hintergrund bewegen (auch in Routinen)“, Standard an wie bisher (`state.wpMove`)
