@@ -26,6 +26,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Android app | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
 | Task list beside the current task | `renderSide()`: the three sections compact on the right of Start in wide windows (from 1000 px, settings `side` and `sidePos`: right or below; size set at its edges: `sideW`, `sideH`, `sideBH`, `null` = automatic) |
 | Board, Action menu, Dragging | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
+| Edit a task | Page `taskOv` (`openEdit`, `teSync`): icon, name, note, colour, section, order; everything is saved right away, the name when the page closes |
 | Overlays, Settings | Dialogs, settings with sub-pages |
 | Routines | Library (Today by time, templates in their own box), editor (icon + colour, weekdays + time, step menu), run view step by step with its own timer, voice, short version, history `log`, start link `#routine=<id>`, reminder while open, `mergeRoutines` for sync |
 | Tabs | Four tabs at the bottom on every screen: Start · Board · Routines · Options (`showView`, `syncTabs`) |
