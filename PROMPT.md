@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Emojis in anksbanks ab Werk, Version 127)**:
+- Wunsch Moritz: „anks banks auch smileys statt symbol standart. sie heißen emojis und nicht smileys“
+- anksbanks (hell und dunkel, auch eigene Themes daraus) zeigt Emojis ab Werk. Der Schalter bleibt dort bedienbar und merkt sich seinen Stand getrennt (`state.emojiAnks`), die anderen Themes teilen sich `state.emoji`. Kiosk weiter immer an
+- Der Schalter heißt jetzt „Emojis statt Symbole“
+- checks.js: TC46 erweitert. iPhone 13 945/945, Desktop 934/940 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Mitteilungen auf dem iPhone auch bei gesperrtem Display, Version 126)**:
 - Wunsch Moritz: „vor allem auf iphone wichtig“, Auswahl „Ja, mit Push-Server“
 - Nur iPhone und iPad (App auf dem Home-Bildschirm, ab iOS 16.4): Die App legt Zeitpunkte beim Sync-Worker ab (`/push/…`, Durable Object `Push` mit Wecker), der schickt zur Zeit einen Web-Push. Geplant werden Ende der Phase, Ende des Routine-Schritts und geplante Routinen der nächsten 14 Tage
