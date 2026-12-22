@@ -347,6 +347,20 @@
     if (fbOld === null) localStorage.removeItem(FB_KEY); else localStorage.setItem(FB_KEY, fbOld);
     setGo('main', false); close('setOv', true); await tick();
 
+    // TC41 Task list on Start (wide windows): as tall as its tasks, resizable at its edges, limited to the window, back to automatic
+    if (innerWidth >= 1000) {
+      Object.assign(state, { now: ['Eins'], backlog: ['Zwei'], later: [], side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null }); showView('start'); applyLayout(); render(); await tick();
+      const box = $('side'), W = () => box.offsetWidth, H = () => box.offsetHeight, key = (id, k) => $(id).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+      const h0 = H(); state.backlog = ['Zwei', 'Drei', 'Vier']; render();
+      check('TC41 Liste so hoch wie ihr Inhalt', W() === 300 && h0 < 220 && H() > h0, `${W()} × ${h0} → ${H()}`);
+      key('sGripW', 'ArrowLeft'); const w1 = W(); key('sGripH', 'ArrowDown'); const saved = JSON.parse(localStorage.getItem(KEY));
+      check('TC41 Größe per Tastatur, gespeichert', w1 === 316 && saved.sideW === 316 && saved.sideH === H(), `${w1} × ${H()}`);
+      key('sGripW', 'End'); key('sGripH', 'End'); const r = box.getBoundingClientRect(), st = $('stage').getBoundingClientRect();
+      check('TC41 Grenzen: Liste bleibt im Fenster, Aufgabe behält den größeren Teil', r.bottom <= innerHeight - 80 && st.right <= r.left && st.width > r.width, `Liste ${Math.round(r.width)}, Aufgabe ${Math.round(st.width)}`);
+      $('sideSizeReset').click();
+      check('TC41 Zurück auf Automatisch', W() === 300 && state.sideW === null && state.sideH === null && $('sideSizeRow').hidden, `${W()} × ${H()}`);
+    }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
