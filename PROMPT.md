@@ -9,6 +9,13 @@ Was sie aktuell kann:
 - Jetzt deckt die neue Ansicht sofort, nur ihr Inhalt blendet ein. Mit „Bewegung reduzieren“ war es höchstens ein einzelnes Bild, auch das ist weg
 - Geprüft (Chromium): Deckkraft je Bild bei allen Wechseln, schnelles Tippen, Tab-Wechsel mitten im Zurück-Schieben. checks.js: TC38; iPhone 13 544/544, Desktop 512/518 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
 
+**Stand 22.12.2026 (Wellenfarbe im Routinen-Ablauf, Version 113)**:
+- Moritz (Screenshot, Nord dunkel, gelbe Morgenroutine): „die braun grüne Farbe gefällt mir nicht“
+- Ursache: Gelb und Orange, in einen dunklen Hintergrund gemischt, werden oliv oder braun
+- Wunsch Moritz: ein Ton der Akzentfarbe wie bei der normalen Welle. Die Wellen im Ablauf (und in der kleinen Vorschau) nehmen jetzt immer `--accent2` mit bis zu 26 %, genau wie das Wellen-Wallpaper (`--wpc`), in allen Themes. Die Routinenfarbe zeigt nur noch das Symbol
+- Weil die Welle kräftiger ist: „Schritt x von y“, „Fertig um ca.“ und die Zusammenfassung am Ende in voller Textfarbe
+- checks.js: TC37 (Farbton wie das Wallpaper, Kontrast, alle Themes). iPhone 13: 541/541, Desktop 509/515 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Kontakt, Version 112)**:
 - Datenschutz- und Kontaktseite nennen jetzt Name und E-Mail-Adresse des Betreibers (von Moritz freigegeben), GitHub-Meldungen bleiben als zweiter Weg
 
