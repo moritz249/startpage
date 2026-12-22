@@ -4,11 +4,18 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 22.12.2026 (Routinen-Ablauf nach Bildschirmaufnahme von Routinery, Huberman-Vorlage, Version 110)**:
+**Stand 22.12.2026 (Routinen-Ablauf nach Bildschirmaufnahme von Routinery, Huberman-Vorlage, Version 111)**:
 - Wunsch Moritz: Ablauf mit Routinery vergleichen (Aufnahme), Passendes übernehmen. Übernommen: im Ablauf „Fertig um ca. 7:13“ (Rest des Schritts + geplante Minuten der übrigen, bewegt sich mit Pause, ±1 und Überzeit), „−1“ neben „+1“, Abschluss mit Zusammenfassung (je Schritt echte Zeit / geplant, übersprungene durchgestrichen, „x Min. schneller/länger als geplant“), übersprungene Schritte am Ende mit einem Tipp nachholen (einmal pro Durchlauf, `rrun.redo`; „Zurück“ macht auch das rückgängig)
 - Nicht übernommen: Streak und Stimmungsabfrage am Ende, Musik, Start-Countdown-Seite (ein Tipp mehr). Vorgeschlagen statt gebaut: Schrittliste im Ablauf zum Springen/Umordnen, „Automatisch weiter“ je Schritt
 - Wunsch Moritz (Screenshots): Vorlage „Morgen nach Andrew Huberman“ wieder da, mit Wasser, Yoga Nidra, Sonnenlicht, Kälte, Training, Kaffee; Yoga Nidra und Kälte optional (Kurzversion), Quelle Huberman Lab „Daily Tools“, Texte selbst formuliert
 - Geprüft: eigener Test 28/28 (Desktop + iPhone 13), checks.js iPhone 538/538; Desktop 506/512, die 6 TC2-Fehler („Neue Aufgabe und Board gleich stark“) bestehen auf main genauso
+**Stand 22.12.2026 (Datenschutz, Kontakt, Sync-Daten löschen, Version 110)**:
+- Wunsch Moritz: Punkte aus dem Audit gegen die App Store Review Guidelines umsetzen (alles, was ohne Mac geht)
+- Sync: „Daten vom Server löschen“ mit Rückfrage. Meldet nur Erfolg, wenn der Server bestätigt. Andere Geräte (Web-App) laden danach nichts mehr hoch und trennen sich nach drei Minuten, die Aufgaben bleiben. Der native Kern lädt in dem Fall noch neu hoch (docs/native-app.md)
+- Neue Seiten `privacy/`, `support/` (Deutsch und Englisch) und `licenses/`, verlinkt unter Optionen → Allgemein, die ersten beiden auch auf der Info-Seite. Kontakt läuft vorerst über GitHub-Meldungen; E-Mail und Name des Betreibers fehlen noch
+- Namen in den Routine-Vorlagen (Tim Ferriss, Bill Gates) bleiben, Entscheidung Moritz. Vor dem App Store nochmal ansehen (Richtlinie 5.2.1)
+- docs/native-app.md: Anforderungen für den App Store
+- checks.js: TC36. Löschen mit zwei Geräten gegen `sync-worker/worker.js` im Speicher geprüft, auch offline. Nicht geprüft: echter Cloudflare-Server, echtes iPhone
 
 **Stand 22.12.2026 (Aufgaben im Board bearbeiten, Symbol auf Start ändern, Version 109)**:
 - Wunsch Moritz: „Aufgabe noch bearbeiten können im Board“, „Icon anpassen auf Home“

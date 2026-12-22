@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mono – Datenschutz / Privacy</title>
+<meta name="description" content="Welche Daten Mono verarbeitet: Aufgaben bleiben auf dem Gerät, Sync ist freiwillig und Ende-zu-Ende verschlüsselt.">
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
+<style>
+  @font-face { font-family: "Space Grotesk"; src: url(../fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+  :root { --bg: #fafaf9; --fg: #17181b; --muted: #5c5d62; --line: #17181b24; --acc: #2457e6; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17181b; --fg: #f1f1ef; --muted: #a9aab0; --line: #f1f1ef24; --acc: #8fabff; } }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 "Space Grotesk", system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 22px 64px; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 20px 0 8px; } h2 { font-size: 20px; line-height: 1.3; margin: 32px 0 6px; }
+  p, ul { margin: 0 0 12px; } ul { padding-left: 22px; } a { color: var(--acc); }
+  a:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 20px; } nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .muted { color: var(--muted); font-size: 15px; } section[lang=en] { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 16px; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../">Mono</a><a href="#de">Deutsch</a><a href="#en">English</a></nav>
+<section id="de">
+<h1>Datenschutz</h1>
+<p class="muted">Stand: 22. Dezember 2026</p>
+<p>Mono braucht kein Konto, zeigt keine Werbung und enthält kein Tracking. Deine Aufgaben bleiben auf deinem Gerät, solange du Sync nicht einschaltest.</p>
+<h2>Auf deinem Gerät</h2>
+<p>Aufgaben, Notizen, Routinen, Fokuszeiten und Einstellungen speichert Mono lokal auf deinem Gerät. „Alles zurücksetzen“ unter Optionen → Allgemein löscht Aufgaben, Notizen, Routinen und Einstellungen von diesem Gerät.</p>
+<h2>Sync (freiwillig)</h2>
+<ul>
+<li><strong>Was übertragen wird:</strong> Aufgaben, Notizen, Routinen, Erledigt-Liste, Fokuszeiten, Timer, auf Wunsch eigene Themes sowie Name, Art und letzte Aktivität deiner verbundenen Geräte.</li>
+<li><strong>Verschlüsselung:</strong> Alles wird vor dem Senden auf deinem Gerät verschlüsselt (AES-256-GCM). Der Schlüssel entsteht aus deinem Sync-Code, und der Code wird nicht an den Server gesendet. Der Betreiber kann die Inhalte nicht lesen.</li>
+<li><strong>Wo die Daten liegen:</strong> bei Cloudflare (Cloudflare Workers und KV). Zum Schutz vor Missbrauch wird beim Speichern und Löschen kurz geprüft, wie viele Anfragen von einer IP-Adresse kommen.</li>
+<li><strong>Wie lange:</strong> bis du sie löschst, sonst bis ein Jahr nach der letzten Änderung.</li>
+<li><strong>Löschen und Widerruf:</strong> Optionen → Sync → „Daten vom Server löschen“. „Ausschalten“ trennt nur das jeweilige Gerät. Ein noch verbundenes Gerät mit einer anderen oder älteren Mono-Version kann die Daten erneut hochladen, trenne es deshalb zuerst.</li>
+</ul>
+<h2>Aufruf der App im Browser</h2>
+<p>Die Web-App und diese Seiten liegen bei GitHub Pages. Beim Laden verarbeitet GitHub technische Daten wie deine IP-Adresse. Die Info-Seite fragt zusätzlich bei GitHub nach der neuesten Version. Es gelten die <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzhinweise von GitHub</a>, für den Sync-Server die <a href="https://www.cloudflare.com/privacypolicy/">Hinweise von Cloudflare</a>.</p>
+<h2>Berechtigungen und Links</h2>
+<ul>
+<li><strong>Mitteilungen:</strong> nur für das Ende des Timers und nur mit deiner Erlaubnis. Mono funktioniert auch ohne.</li>
+<li><strong>Fokus-Sperre in den Apps:</strong> Das Blockieren von Websites geschieht auf deinem Gerät. Welche Seiten du sperrst oder aufrufst, wird nicht an Mono gesendet.</li>
+<li><strong>Teilen und Quellen:</strong> WhatsApp, Telegram und Links zu Studien werden erst geöffnet, wenn du sie antippst.</li>
+<li><strong>Aufgaben übertragen:</strong> Der Link enthält deine Aufgaben hinter dem #-Zeichen. Dieser Teil geht nicht an einen Server, aber wer den Link hat, kann die Aufgaben lesen.</li>
+</ul>
+<h2>Fragen</h2>
+<p>Mono wird von <a href="https://github.com/moritz249">moritz249</a> betrieben. Wie du Kontakt aufnimmst, steht unter <a href="../support/#de">Hilfe &amp; Kontakt</a>.</p>
+</section>
+<section id="en" lang="en">
+<h1>Privacy</h1>
+<p class="muted">As of 22 December 2026</p>
+<p>Mono needs no account, shows no ads and contains no tracking. Your tasks stay on your device unless you turn on sync.</p>
+<h2>On your device</h2>
+<p>Mono stores tasks, notes, routines, focus times and settings locally on your device. “Reset everything” under Settings → General deletes tasks, notes, routines and settings from this device.</p>
+<h2>Sync (optional)</h2>
+<ul>
+<li><strong>What is transferred:</strong> tasks, notes, routines, the Done list, focus times, the timer, your own themes if you choose to, and the name, type and last activity of your connected devices.</li>
+<li><strong>Encryption:</strong> everything is encrypted on your device before it is sent (AES-256-GCM). The key is derived from your sync code, and the code is not sent to the server. The operator cannot read the content.</li>
+<li><strong>Where the data is:</strong> at Cloudflare (Cloudflare Workers and KV). To prevent abuse, saving and deleting briefly checks how many requests come from an IP address.</li>
+<li><strong>How long:</strong> until you delete it, otherwise until one year after the last change.</li>
+<li><strong>Deleting and withdrawing consent:</strong> Settings → Sync → “Delete data from the server”. “Turn off” only disconnects that device. A device that is still connected and runs a different or older Mono version can upload the data again, so disconnect it first.</li>
+</ul>
+<h2>Opening the app in a browser</h2>
+<p>The web app and these pages are hosted on GitHub Pages. When they load, GitHub processes technical data such as your IP address. The info page also asks GitHub for the latest version. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a> and, for the sync server, the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.</p>
+<h2>Permissions and links</h2>
+<ul>
+<li><strong>Notifications:</strong> only for the end of the timer and only with your permission. Mono works without them.</li>
+<li><strong>Focus lock in the apps:</strong> websites are blocked on your device. Which sites you block or visit is not sent to Mono.</li>
+<li><strong>Sharing and sources:</strong> WhatsApp, Telegram and links to studies only open when you tap them.</li>
+<li><strong>Transferring tasks:</strong> the link contains your tasks after the # sign. That part is not sent to a server, but anyone who has the link can read the tasks.</li>
+</ul>
+<h2>Questions</h2>
+<p>Mono is run by <a href="https://github.com/moritz249">moritz249</a>. See <a href="../support/#en">Help &amp; contact</a> for how to get in touch.</p>
+</section>
+</main>
+</body>
+</html>
