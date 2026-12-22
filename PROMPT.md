@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Smiley „Symbol wählen“ kräftiger, Version 123)**:
+- Wunsch Moritz: Kontrast in anksbanks hell prüfen. Gemessener Text überall ≥ 4,5 : 1, zu blass war nur das Smiley über der Aufgabe (2,2 : 1)
+- `#taskIcon.none`: Deckkraft 80 % statt 55 %, gilt für alle Themes. Jetzt überall ≥ 3 : 1 auf dem Hintergrund (vorher 24 Themes darunter), anksbanks hell 3,4 : 1
+- checks.js: TC45. iPhone 13 936/936, Desktop 887/893 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Einfacher Modus, Version 122)**:
 - Wunsch Moritz: „ultra simple modus, kein focus kein routinen nur board“, dazu „nur eine liste mit aufgaben“, Jetzt und Irgendwann fallen raus
 - Optionen → „Einfacher Modus“, Standard aus, gilt nur für dieses Gerät (`state.simple`, nicht im Sync). Dann gibt es nur die Tabs „Aufgaben“ und „Optionen“. Ausgeblendet: Start, Fokus, Timer, Fokuszeiten, Routinen samt Erinnerung und die Einstellungen, die nur Start betreffen

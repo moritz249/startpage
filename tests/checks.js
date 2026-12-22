@@ -415,6 +415,17 @@
     check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
     showView('start');
 
+    // TC45 The pale “choose a symbol” icon above the task stays recognisable in every theme (3 : 1 for symbols, WCAG 1.4.11)
+    Object.assign(state, { now: ['Ohne Symbol'], doneText: null, icons: {} }); render();
+    const pale = [], icoMin = [];
+    for (const key of Object.keys(THEMES)) {
+      useTheme(key); applyTheme(); await tick();
+      const el = $('taskIcon'), bg = rgb(THEMES[key].vars['--bg']), c = rgb(getComputedStyle(el.querySelector('svg')).color);
+      c[3] *= +getComputedStyle(el).opacity;
+      const r = ratio(mix(c, bg), bg); icoMin.push(r); if (!el.classList.contains('none') || r < 3) pale.push(`${key} ${r.toFixed(1)}`);
+    }
+    check('TC45 Smiley „Symbol wählen“ erkennbar (3 : 1)', !pale.length, pale.join(', ') || `min. ${Math.min(...icoMin).toFixed(1)}`);
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
