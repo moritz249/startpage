@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Board und Routinen auf dem iPhone: + unten wie auf Start, Version 120)**:
+- Wunsch Moritz (Kommentar im Board-Bild): „kannst du den plus knopf nach unten wie auf der start seite“
+- `#boardAdd` und `#routNew` sitzen bis 600 px Breite an derselben Stelle und in derselben Größe wie `#addTop` auf Start. Farbe bleibt der volle Akzent, weil die Liste darunter durchscrollt. Breitere Fenster unverändert (oben rechts)
+- Die Listen haben unten Platz, damit sich der letzte Eintrag frei über den + scrollen lässt. „Rückgängig“ passt unter den +, mit laufender Routine rückt der + über die kleine Leiste
+- checks.js: TC43. iPhone 13 740/740, Desktop 699/705 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Größe der Aufgabenliste einstellbar, Version 118)**:
 - Wunsch Moritz (Screenshot, Liste auf Start zu drei Vierteln leer): „größe einstellbar“
 - Standard: Die Liste ist nur noch so hoch wie ihr Inhalt, bei vielen Aufgaben scrollt sie wie bisher

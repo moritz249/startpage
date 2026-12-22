@@ -361,6 +361,22 @@
       check('TC41 Zurück auf Automatisch', W() === 300 && state.sideW === null && state.sideH === null && $('sideSizeRow').hidden, `${W()} × ${H()}`);
     }
 
+    // TC43 iPhone: the + on Board and Routines sits in the same spot as on Start; the end of the list scrolls clear of it, the Undo toast fits below it
+    if (innerWidth <= 600) {
+      Object.assign(state, { now: ['Eins'], backlog: Array.from({ length: 25 }, (_, i) => 'Aufgabe ' + i), later: ['Zuletzt'], laterOpen: true, doneText: null,
+        routines: Array.from({ length: 25 }, (_, i) => ({ id: 'zz' + i, name: 'Routine ' + i, steps: [{ t: 'a', min: 1 }], at: 1 })) });
+      showView('start'); render(); await tick();
+      const s = $('addTop').getBoundingClientRect(), svg = $('addTop').querySelector('svg').getBoundingClientRect().width;
+      for (const [v, id, list, rows] of [['board', 'boardAdd', '#boardOv .board', '#boardOv .rowi'], ['rout', 'routNew', '#routList', '#routList .rrow']]) {
+        showView(v); await tick(); const box = document.querySelector(list); box.scrollTop = box.scrollHeight; await tick();
+        const b = $(id).getBoundingClientRect(), last = [...document.querySelectorAll(rows)].at(-1).getBoundingClientRect().bottom;
+        check(`TC43 + wie auf Start – ${v}`, Math.abs(b.x - s.x) < 1 && Math.abs(b.y - s.y) < 1 && b.width === s.width && $(id).querySelector('svg').getBoundingClientRect().width === svg, `${b.x}/${b.y}, Start ${s.x}/${s.y}`);
+        check(`TC43 Ende der Liste frei vom + – ${v}`, last <= b.top, `${Math.round(last)} / ${Math.round(b.top)}`);
+        if (v === 'board') { deleteAt('backlog', 0); await tick(); const t = $('toast').getBoundingClientRect(); check('TC43 Rückgängig unter dem +', t.top >= b.bottom, `${Math.round(t.top)} / ${Math.round(b.bottom)}`); hideToast(); }
+      }
+      showView('start');
+    }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
