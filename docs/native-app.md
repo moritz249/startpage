@@ -102,6 +102,20 @@ would have to be rewritten for Android).
 - The sync server stays the existing worker; no new backend.
 - Tasks have no IDs; the text is the key (because of the web app).
 
+### App Store requirements
+
+From the audit against the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (version of 16 October 2026), on 22 Dec 2026:
+
+- **Native UI, no wrapped web app** (4.2). Lead with task, board and focus, not with the timer: simple timers count as a saturated category (4.3 b).
+- **Settings link to the privacy policy, support and licenses** (5.1.1, 1.5, 5.2): `deploy/privacy/`, `deploy/support/`, `deploy/licenses/`. The support page needs a contact that works without a GitHub account.
+- **Sync data can be deleted in the app** (5.1.1), like “Delete data from the server” in the web app. The core must then stop uploading again after `rev` 0.
+- **No update check and no code loaded at runtime** (2.5.2). “Share app” points to the App Store; no mention of or links to other mobile platforms (2.3.10).
+- **QR scan:** clear camera purpose string, and typing the code stays possible (5.1.1).
+- **Focus lock** through the Screen Time API only, free of charge (4.10). Do not port the Android VPN: VPN apps need an organization account (5.4).
+- **Name:** “Mono Task – Focus Day Planner” is already in the store; pick a distinct name (2.3.7, 4.1 c).
+- **Sync capacity:** the free KV plan allows 1,000 writes a day for all users together; check before a public release (2.1).
+- **Review notes** include a sync code with sample tasks (2.1).
+
 ## 3. Structure
 
 ```mermaid
@@ -525,7 +539,8 @@ Built in [`shared/`](../shared), as of 13 Dec 2026 (54 tests). Run the tests wit
 **Where the core deliberately differs from the web app**
 - `Board.rename` works for any open task and refuses a text that already exists (the web app only renames the focus and doesn't check).
 - `Board.add` with `Column.NOW` puts the task in front (it becomes the focus); without a column it behaves like the web app.
-- A server revision *below* the known one (blob expired or deleted) makes the device upload again; the web app would keep running into conflicts.
+- A server revision *below* the known one (blob expired or deleted) makes the device upload again; the web app disconnects after three minutes
+  so that deleted data stays deleted ([sync-format.md](sync-format.md)). The core should follow.
 - Merging custom themes doesn't check the base theme (the core doesn't know the web app's themes); the web app still drops unknown ones.
 
 **Not covered yet**

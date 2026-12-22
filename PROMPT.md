@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Datenschutz, Kontakt, Sync-Daten löschen, Version 109)**:
+- Wunsch Moritz: Punkte aus dem Audit gegen die App Store Review Guidelines umsetzen (alles, was ohne Mac geht)
+- Sync: „Daten vom Server löschen“ mit Rückfrage. Meldet nur Erfolg, wenn der Server bestätigt. Andere Geräte (Web-App) laden danach nichts mehr hoch und trennen sich nach drei Minuten, die Aufgaben bleiben. Der native Kern lädt in dem Fall noch neu hoch (docs/native-app.md)
+- Neue Seiten `privacy/`, `support/` (Deutsch und Englisch) und `licenses/`, verlinkt unter Optionen → Allgemein, die ersten beiden auch auf der Info-Seite. Kontakt läuft vorerst über GitHub-Meldungen; E-Mail und Name des Betreibers fehlen noch
+- Routine-Vorlagen ohne Namen lebender Personen im Titel, die Quelle steht weiter darunter
+- docs/native-app.md: Anforderungen für den App Store
+- checks.js: TC34. Löschen mit zwei Geräten gegen `sync-worker/worker.js` im Speicher geprüft, auch offline. Nicht geprüft: echter Cloudflare-Server, echtes iPhone
+
 **Stand 22.12.2026 (Fehler aus Moritz' Bildschirmaufnahme behoben, Version 108)**:
 - Wunsch Moritz (Video vom iPhone): „100% polieren“, Fehler beim Anlegen von Aufgaben usw.
 - Neue Aufgabe: Die Symbol-Auswahl öffnete sich hinter der Tastatur und verdeckte „Hinzufügen“. Auf dem Handy ist sie jetzt überall ein Blatt von unten (`#rowMenu.sheet`, `#menuScrim`): Tastatur geht zu, alle Symbole scrollbar, Suche bleibt über der Tastatur (`--kb`), runterziehen, ✕ oder daneben tippen schließt. Danach weiter im Dialog

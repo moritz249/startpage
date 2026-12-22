@@ -281,6 +281,12 @@
     // TC33 A template time (“18 Uhr”) isn't repeated next to the set time 18:00
     check('TC33 Uhrzeit nicht doppelt', !rMeta({ steps: [{ t: 'a', min: 1 }], time: '18:00', when: '18 Uhr' }).includes('18 Uhr') && rMeta({ steps: [], time: '18:00', when: 'Nach dem Essen' }).includes('Nach dem Essen'));
 
+    // TC34 Privacy, help and licenses are linked in the settings; sync data can be deleted, after a question
+    check('TC34 Datenschutz, Hilfe, Lizenzen verlinkt', ['lnkPriv', 'lnkSupp', 'lnkLic'].every(id => $(id).href.startsWith(APP_URL)), $('lnkPriv').href);
+    const hadSync = !!sync; $('syncDel').click(); await tick();
+    check('TC34 Sync-Daten löschen fragt vorher nach', $('linkAsk').classList.contains('open') && !!sync === hadSync, $('linkAskT').textContent);
+    close('linkAsk', true); await tick();
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

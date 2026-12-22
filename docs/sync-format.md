@@ -51,9 +51,11 @@ Address: `https://mono-sync.info249.workers.dev`
 |---|---|
 | `GET /v1/<id>` | `200 { "rev": n, "data": "<base64>" }`; nothing stored yet: `{ "rev": 0, "data": null }` |
 | `PUT /v1/<id>` with `{ "base": n, "data": "<base64>" }` | `200 { "rev": n+1 }` if `base` is the current revision; otherwise `409` with the server's `{ rev, data }` |
-| `DELETE /v1/<id>` | `204` (when switching to a new code, the old one is deleted) |
+| `DELETE /v1/<id>` | `204` (when switching to a new code, the old one is deleted; also “Delete data from the server” in the web app) |
 
 - At most 512 KB per blob (otherwise `413`); unused blobs expire after one year.
+- A client with a known `rev` > 0 that gets `rev` 0 back: the blob was deleted or has expired. The web app then uploads nothing and disconnects once
+  the server has said so for three minutes (KV may lag behind for about a minute). The native core still uploads again in this case, which brings deleted data back.
 - CORS only allows the web app and `localhost:8080`. This only affects browsers; a native app sends no `Origin`.
 - The server knows neither the code nor the content, only the ID and the encrypted blob.
 

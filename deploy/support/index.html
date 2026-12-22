@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mono – Hilfe &amp; Kontakt / Help &amp; contact</title>
+<meta name="description" content="Hilfe zu Mono, Fehler melden und Kontakt.">
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
+<style>
+  @font-face { font-family: "Space Grotesk"; src: url(../fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+  :root { --bg: #fafaf9; --fg: #17181b; --muted: #5c5d62; --line: #17181b24; --acc: #2457e6; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17181b; --fg: #f1f1ef; --muted: #a9aab0; --line: #f1f1ef24; --acc: #8fabff; } }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 "Space Grotesk", system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 22px 64px; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 20px 0 8px; } h2 { font-size: 20px; line-height: 1.3; margin: 32px 0 6px; }
+  p, ul { margin: 0 0 12px; } ul { padding-left: 22px; } a { color: var(--acc); }
+  a:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 20px; } nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .muted { color: var(--muted); font-size: 15px; } section[lang=en] { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 16px; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../">Mono</a><a href="#de">Deutsch</a><a href="#en">English</a></nav>
+<section id="de">
+<h1>Hilfe &amp; Kontakt</h1>
+<p>Fragen, Fehler und Wünsche kannst du als <a href="https://github.com/moritz249/startpage/issues">Meldung auf GitHub</a> schicken. Dafür brauchst du ein kostenloses GitHub-Konto. Meldungen sind öffentlich: Bitte keine persönlichen Daten und nie deinen Sync-Code hineinschreiben.</p>
+<h2>Hilfreich bei Fehlern</h2>
+<ul><li>Was wolltest du tun, und was ist stattdessen passiert?</li><li>Welches Gerät nutzt du?</li><li>Welche Version steht unter Optionen → Allgemein?</li></ul>
+<h2>Häufige Fragen</h2>
+<p><strong>Wie funktioniert Mono?</strong> Die Anleitung findest du in der App unter Optionen → Anleitung.</p>
+<p><strong>Wie lösche ich meine Daten?</strong> Sync-Daten: Optionen → Sync → „Daten vom Server löschen“. Dieses Gerät: Optionen → Allgemein → „Alles zurücksetzen“.</p>
+<p><strong>Sync-Code verloren?</strong> Er steht auf jedem verbundenen Gerät unter Optionen → Sync. Ohne Code lassen sich die Daten weder lesen noch wiederherstellen.</p>
+<p><a href="../privacy/#de">Datenschutz</a></p>
+</section>
+<section id="en" lang="en">
+<h1>Help &amp; contact</h1>
+<p>Send questions, bugs and wishes as an <a href="https://github.com/moritz249/startpage/issues">issue on GitHub</a>. You need a free GitHub account for that. Issues are public: please don’t include personal data, and never your sync code.</p>
+<h2>Useful when reporting a bug</h2>
+<ul><li>What did you want to do, and what happened instead?</li><li>Which device do you use?</li><li>Which version is shown under Settings → General?</li></ul>
+<h2>Common questions</h2>
+<p><strong>How does Mono work?</strong> The guide is in the app, under Settings.</p>
+<p><strong>How do I delete my data?</strong> Sync data: Settings → Sync → “Delete data from the server”. This device: Settings → General → “Reset everything”.</p>
+<p><strong>Lost your sync code?</strong> Every connected device shows it under Settings → Sync. Without the code, the data can neither be read nor restored.</p>
+<p><a href="../privacy/#en">Privacy</a></p>
+</section>
+</main>
+</body>
+</html>
