@@ -45,7 +45,7 @@ New users start with Papier in Automatic (light/dark follows the device), accent
 - Colours: bg `#f1f1f1`, text `#111111`, muted `#5e5e5e`, line `#d9d9d9`, window `#f7f7f7`, buttons `#e3e3e3` (hover `#d4d4d4`).
 - Font: **Instrument Serif** for task and titles.
 - Accent: one loud colour of your choice, green `#55f23e`, orange `#f05a28`, purple `#8b5cf6`, pink `#ff4fa3` or blue `#2a63f2`.
-- Look: old desktop. Grey, filled buttons with 6px corners and emojis in front (➕ ✅ 🗂️, sections 🎯 ⏭️ 💤); task and routine icons are always the device's own emoji (other themes: Options → “Emojis instead of icons”); windows with a 1px border `#cfcfcf` and a soft shadow.
+- Look: old desktop. Grey, filled buttons with 6px corners and emojis in front (➕ ✅ 🗂️, sections 🎯 ⏭️ 💤); task and routine icons are always the device's own emoji (anksbanks: on by default; other themes: Options → “Emojis instead of icons”); windows with a 1px border `#cfcfcf` and a soft shadow.
 
 ### Taktik
 - Colours: bg `#000000`, text `#f2f2ee`, muted `#a3a39a`, line `#2e2e2a`, khaki `#c8bf8a` (main button), olive `#8a8650`.

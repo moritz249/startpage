@@ -433,14 +433,16 @@
       const emo = sel => document.querySelector(sel)?.textContent || '', all = () => [emo('#taskIcon .emo'), emo('#boardOv .col[data-col=backlog] .rowi .emo'), emo('#routList .rrow .emo')].join('');
       const noEmo = Object.keys(TASK_ICONS).filter(n => !ICON_EMOJI[n]), off = all();
       $('emojiOn').click(); await tick(); const on = all(), dot = !!document.querySelector('#boardOv .col[data-col=backlog] .rowi .dot');
-      check('TC46 Jedes Symbol hat einen Smiley', !noEmo.length, noEmo.join());
-      check('TC46 Schalter tauscht Symbole gegen Smileys, Farbe bleibt als Punkt', off === '' && on === '☕🏠☀️' && dot && state.icons.Eins === 'coffee', `${off} / ${on} / ${dot}`);
+      check('TC46 Jedes Symbol hat ein Emoji', !noEmo.length, noEmo.join());
+      check('TC46 Schalter tauscht Symbole gegen Emojis, Farbe bleibt als Punkt', off === '' && on === '☕🏠☀️' && dot && state.icons.Eins === 'coffee', `${off} / ${on} / ${dot}`);
       const box = getComputedStyle(document.querySelector('#boardOv .col[data-col=now] .statLabel > span'), '::before');
       check('TC46 🎯 ohne Kasten dahinter', rgb(box.backgroundColor)[3] === 0 && box.content.includes('🎯'), box.backgroundColor);
       openIconPicker('backlog', 0, document.querySelector('#boardOv .rowi .more')); const pick = [...document.querySelectorAll('#rowMenu .icons .emo')].map(x => x.textContent); closeMenu();
-      check('TC46 Auswahl ohne doppelte Smileys', pick.length > 50 && new Set(pick).size === pick.length, String(pick.length));
+      check('TC46 Auswahl ohne doppelte Emojis', pick.length > 50 && new Set(pick).size === pick.length, String(pick.length));
       $('emojiOn').click(); await tick(); const back = all(); useTheme('kiosk'); applyTheme(); await tick();
-      check('TC46 Kiosk immer mit Smileys', back === '' && all() === '☕🏠☀️' && $('emojiOn').checked && $('emojiOn').disabled && !state.emoji, `${back} / ${all()}`);
+      check('TC46 Kiosk immer mit Emojis', back === '' && all() === '☕🏠☀️' && $('emojiOn').checked && $('emojiOn').disabled && !state.emoji, `${back} / ${all()}`);
+      delete state.emojiAnks; useTheme('anksbanks'); applyTheme(); await tick(); const an = all(); $('emojiOn').click(); await tick(); const aus = all(); useTheme('kiosk'); applyTheme(); useTheme('anksbanks'); applyTheme(); await tick();
+      check('TC46 anksbanks: Emojis ab Werk, abschaltbar', an === '☕🏠☀️' && aus === '' && all() === '' && !$('emojiOn').disabled && !state.emoji, `${an} / ${aus} / ${all()}`); delete state.emojiAnks;
       showView('start');
     }
 

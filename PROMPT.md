@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Emojis in anksbanks ab Werk, Version 125)**:
+- Wunsch Moritz: „anks banks auch smileys statt symbol standart. sie heißen emojis und nicht smileys“
+- anksbanks (hell und dunkel, auch eigene Themes daraus) zeigt Emojis ab Werk. Der Schalter bleibt dort bedienbar und merkt sich seinen Stand getrennt (`state.emojiAnks`), die anderen Themes teilen sich `state.emoji`. Kiosk weiter immer an
+- Der Schalter heißt jetzt „Emojis statt Symbole“
+- checks.js: TC46 erweitert. iPhone 13 942/942, Desktop 931/937 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Smileys statt Symbole, Version 124)**:
 - Wunsch Moritz: „einstellung normale smileys statt den aktuellen icons auch mit toggel, kiosk benutzt standard smileys des iphones“
 - Neuer Schalter „Smileys statt Symbole“ unter Optionen → Aussehen (dort auch im einfachen Modus erreichbar) (`state.emoji`, Standard aus, nicht im Sync). Aufgaben, Routinen, Symbol-Auswahl und die Abschnitte in Board und Routinen zeigen dann Emojis des Geräts, auf dem iPhone also die von Apple. Tabs und Knöpfe bleiben
