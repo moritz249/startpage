@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Vier neue Hintergründe, alle bewegen sich, Version 118)**:
+- Wunsch Moritz (Screenshot der Wallpaper-Auswahl): „noch paar hinzufügen, und animieren“
+- Neu: Berge, Sterne, Blasen, Nordlicht. Alle elf Muster bewegen sich langsam, vorher nur die Wellen. Der Schalter heißt jetzt „Hintergrund bewegen (auch in Routinen)“, Standard an wie bisher (`state.wpMove`)
+- Wie bei den Wellen läuft die Bewegung unabhängig vom Timer. Still bei „Bewegung reduzieren“, bei Schalter aus und solange ein anderer Tab oder eine Routine darüberliegt (`body.wpHold`)
+- Technik: eigenes Element `#wp` mit bis zu drei Ebenen statt `body::before`. Es ändern sich nur `transform` und `opacity`, nichts wird neu gezeichnet (die Wellen verschoben vorher eine Maske)
+- Geprüft (Chromium): alte Muster stehend wie vorher (Pixelvergleich), Schleifen ohne Sprung, gedämpfter Text auf Bergen und Nordlicht in allen Themes etwa so lesbar wie auf den Wellen
+- checks.js: TC41. iPhone 13 736/736 (auch mit „Bewegung reduzieren“), Desktop 696/702 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Akkuverbrauch. Native Android-App hat noch keine Hintergründe
+
 **Stand 22.12.2026 (Feedback geben, Version 117)**:
 - Wunsch Moritz: Feedback-Knopf für Testnutzer, ganz einfach und begrenzt. Optionen → „Feedback geben“: ein Textfeld (höchstens 500 Zeichen), ein Knopf öffnet die fertige E-Mail an die Adresse der Kontaktseite. Kein Server, kein Drittdienst
 - Eine Zeile zeigt, was mitgeht: Version, Gerät und Browser, Fenstergröße, Theme. Nie Aufgaben, Notizen, Sync-Code, eigener Gerätename oder Name eines eigenen Themes
