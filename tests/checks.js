@@ -415,17 +415,28 @@
     check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
     showView('start');
 
-    // TC45 Notifications: sound and each kind can be switched off; a kind that is off makes no sound and sends nothing
+    // TC45 The pale “choose a symbol” icon above the task stays recognisable in every theme (3 : 1 for symbols, WCAG 1.4.11)
+    Object.assign(state, { now: ['Ohne Symbol'], doneText: null, icons: {} }); render();
+    const pale = [], icoMin = [];
+    for (const key of Object.keys(THEMES)) {
+      useTheme(key); applyTheme(); await tick();
+      const el = $('taskIcon'), bg = rgb(THEMES[key].vars['--bg']), c = rgb(getComputedStyle(el.querySelector('svg')).color);
+      c[3] *= +getComputedStyle(el).opacity;
+      const r = ratio(mix(c, bg), bg); icoMin.push(r); if (!el.classList.contains('none') || r < 3) pale.push(`${key} ${r.toFixed(1)}`);
+    }
+    check('TC45 Smiley „Symbol wählen“ erkennbar (3 : 1)', !pale.length, pale.join(', ') || `min. ${Math.min(...icoMin).toFixed(1)}`);
+
+    // TC46 Notifications: sound and each kind can be switched off; a kind that is off makes no sound and sends nothing
     {
       const b0 = beep, n0 = notify, got = []; beep = () => got.push('beep'); notify = () => got.push('note');
       try {
         const run = (kind, sound, off) => { got.length = 0; Object.assign(state, { sound, noteOff: off }); signal(kind, 'a', 'b'); return got.join('+'); };
         const bad = ['focus', 'break', 'step', 'rout'].filter(k => run(k, true, []) !== 'beep+note' || run(k, false, []) !== 'note' || run(k, true, [k]) !== '');
-        check('TC45 Ton und Arten einzeln abschaltbar', !bad.length, bad.join(', '));
+        check('TC46 Ton und Arten einzeln abschaltbar', !bad.length, bad.join(', '));
         Object.assign(state, { sound: true, noteOff: [] }); openSettings(); setGo('notes', false); await tick();
         const sw = document.querySelector('[data-note=break]'); sw.click();
-        check('TC45 Schalter „Pause ist um“ wirkt', state.noteOff.join() === 'break' && !sw.checked, state.noteOff.join());
-        check('TC45 Benachrichtigungen nur an, wenn erlaubt', $('notifyOn').checked === (canNotify && state.notify && Notification.permission === 'granted'));
+        check('TC46 Schalter „Pause ist um“ wirkt', state.noteOff.join() === 'break' && !sw.checked, state.noteOff.join());
+        check('TC46 Benachrichtigungen nur an, wenn erlaubt', $('notifyOn').checked === (canNotify && state.notify && Notification.permission === 'granted'));
       } finally { beep = b0; notify = n0; setGo('main', false); showView('start'); }
     }
 
