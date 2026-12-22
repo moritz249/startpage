@@ -381,6 +381,169 @@
       }
     },
     {
+      "name": "Done list cleared locally: older entries stay gone, newer ones stay",
+      "remote": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "C",
+            "at": 3000
+          },
+          {
+            "t": "A",
+            "at": 1000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "historyDel": 2000
+      },
+      "expected": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "C",
+            "at": 3000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "historyDel": 2000
+      }
+    },
+    {
+      "name": "Done list cleared on the server: local entries from before do not come back, the later clearing counts",
+      "remote": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "historyDel": 2000
+      },
+      "local": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "D",
+            "at": 4000
+          },
+          {
+            "t": "B",
+            "at": 2000
+          },
+          {
+            "t": "A",
+            "at": 1000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "historyDel": 500
+      },
+      "expected": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "D",
+            "at": 4000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "historyDel": 2000
+      }
+    },
+    {
       "name": "A newer local timer wins, including focus and break length",
       "remote": {
         "now": [],

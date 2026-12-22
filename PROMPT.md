@@ -11,7 +11,13 @@ Was sie aktuell kann:
 - Neues Sync-Feld `look`. Neu verbundene Geräte übernehmen das vorhandene Aussehen, ein Gerät mit dem Aussehen ab Werk verteilt nichts. Haben verbundene Geräte beim Update verschiedene Themes, gewinnt das zuerst aktualisierte
 - Pro Gerät bleiben Größen, Layout, Emojis und „Hintergrund bewegen“. Die native Android-App reicht `look` nur weiter
 - Nebenbei behoben: Geräte mit und ohne geteilte eigene Themes überschrieben sich endlos gegenseitig; „Rückgängig“ nach dem Löschen eines eigenen Themes hielt nach einem Sync nicht; ein zweiter Tab zeigt ein neues Theme sofort
-- checks.js: TC49 neu. iPhone 13 951/951, Desktop 902/908 (bekanntes TC2 von main). Dazu 28 Fälle mit mehreren Browsern und lokalem Sync-Server, auch alte neben neuer Version. Sync-Testdaten und Kern-Tests (JVM) grün. Nicht geprüft: echtes iPhone
+- checks.js: TC49 neu. iPhone 13 955/955, Desktop 906/912 (bekanntes TC2 von main). Dazu 28 Fälle mit mehreren Browsern und lokalem Sync-Server, auch alte neben neuer Version. Sync-Testdaten und Kern-Tests (JVM) grün. Nicht geprüft: echtes iPhone
+
+**Stand 22.12.2026 (Liste „Erledigt“ leeren, Version 128)**:
+- Wunsch Moritz: „Liste soll man leeren können“
+- Unten in der Liste „Erledigt“ steht jetzt „Liste leeren“. Danach schließt sich die Liste, „Rückgängig“ holt alles zurück. Die offenen Aufgaben bleiben
+- Sync: neues Feld `historyDel` (Zeitpunkt des Leerens), damit ältere Einträge beim Zusammenführen nicht von einem anderen Gerät zurückkommen. Gilt auch im Kotlin-Kern (`Merger.kt`); die native Android-App hat noch keinen eigenen Knopf
+- checks.js: TC48 neu. iPhone 13 949/949, Desktop 900/906 (bekanntes TC2 von main). Sync-Testdaten und Kern-Tests (JVM) grün. Nicht geprüft: echtes iPhone, Sync zwischen zwei echten Geräten
 
 **Stand 22.12.2026 (Emojis in anksbanks ab Werk, Version 127)**:
 - Wunsch Moritz: „anks banks auch smileys statt symbol standart. sie heißen emojis und nicht smileys“

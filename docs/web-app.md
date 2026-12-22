@@ -51,7 +51,7 @@ Fields in `state` (defaults are at `let state = Object.assign(…)`):
 
 | Group | Fields | Synced? |
 |---|---|---|
-| Tasks | `now`, `backlog`, `later`, `doneText`, `history`, `colors`, `spent`, `notes` | yes |
+| Tasks | `now`, `backlog`, `later`, `doneText`, `history`, `historyDel`, `colors`, `spent`, `notes` | yes |
 | Routines | `routines`, `routinesDel` (yes); `rrun` = running routine `{ id, idx, short, redo, i, t0, endsAt, left, marks, st, s0, pz, pAt, rang }`, `rvoice`, `rremind` (no) | partly |
 | Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `sound`, `noteOff`, `awake` (no) | partly |
 | Look | `theme`, `looks`, `lookBase`, `variants`, `accents`, `lookAt` (time of the choice), `syncThemes` (switch, per device) | the selected theme with its choices, unless `syncThemes` is off |
