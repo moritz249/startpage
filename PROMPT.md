@@ -6,8 +6,8 @@ Was sie aktuell kann:
 
 **Stand 22.12.2026 (Board und Routinen auf dem iPhone: + unten wie auf Start, Version 120)**:
 - Wunsch Moritz (Kommentar im Board-Bild): „kannst du den plus knopf nach unten wie auf der start seite“
-- `#boardAdd` und `#routNew` sitzen bis 600 px Breite an derselben Stelle und in derselben Größe wie `#addTop` auf Start. Farbe bleibt der volle Akzent, weil die Liste darunter durchscrollt. Breitere Fenster unverändert (oben rechts)
-- Die Listen haben unten Platz, damit sich der letzte Eintrag frei über den + scrollen lässt. „Rückgängig“ passt unter den +, mit laufender Routine rückt der + über die kleine Leiste
+- `#boardAdd` und `#routNew` sitzen bis 600 px Breite unten rechts, am selben rechten Rand und in derselben Größe wie `#addTop` auf Start, aber tiefer (Wunsch Moritz: „noch bisschen weiter nach unten“): knapp 20 px über der Tab-Leiste, weil dort kein „Erledigt“ liegt. Farbe bleibt der volle Akzent, weil die Liste darunter durchscrollt. Breitere Fenster unverändert (oben rechts)
+- Die Listen haben unten Platz, damit sich der letzte Eintrag frei über den + scrollen lässt. „Rückgängig“ steht über dem +, mit laufender Routine rückt der + über die kleine Leiste
 - checks.js: TC43. iPhone 13 741/741, Desktop 700/706 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
 
 **Stand 22.12.2026 (Vier neue Hintergründe, alle bewegen sich, Version 119)**:

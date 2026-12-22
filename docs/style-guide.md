@@ -149,6 +149,7 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
   tab; muted and red text raised to 4.5 : 1 in Standard light, Alucard, Catppuccin Latte, Nord light and anksbanks.
 - **Start on the iPhone (21.12.2026):** the round + sits at the bottom right, right above Done, within thumb reach;
   the task is centred between the button row (or Up next) at the top and the + at the bottom.
-- **Board and Routines on the iPhone (22.12.2026):** their round + sits in the same spot as on Start. It stays in the
+- **Board and Routines on the iPhone (22.12.2026):** their round + sits at the bottom right as on Start, but lower
+  (just under 20 px above the tab bar), as there is no Done below it. It stays in the
   accent colour, solid, because the list scrolls underneath; the end of the list scrolls clear of it, and the Undo toast
-  fits below it. Wider windows keep the + at the top right.
+  sits above it. Wider windows keep the + at the top right.

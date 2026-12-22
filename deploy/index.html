@@ -1417,12 +1417,13 @@
     /* The + and Done only exist on Start: on the other tabs right above the tab bar, on a routine above its Start button */
     html body:has(:is(#boardOv, #routOv, #setOv).open) #toast { bottom: calc(var(--tabH) + 12px); }
     html body:has(#routEdOv.open) #toast { bottom: calc(var(--tabH) + 96px); }
-    /* Board and Routines: the + in the same spot as on Start, so it stays under the thumb on every tab. The view ends above the tab bar, so
-       82px here is --tabH + 82px there; the toast fits below it. Solid, because the list scrolls underneath; the end of the list scrolls clear of it */
+    /* Board and Routines: the + at the bottom right as on Start, but lower, as there is no Done below it: 20px from the right edge and
+       from the tab bar (where the view ends). Solid, because the list scrolls underneath; the end of the list scrolls clear of it, the toast sits above it */
     #boardOv .bhead, #routOv .phead { position: static; min-height: 44px; }
-    html body :is(#boardAdd, #routNew) { position: absolute !important; z-index: 3; right: calc(20px + env(safe-area-inset-right)); bottom: 82px; }
+    html body :is(#boardAdd, #routNew) { position: absolute !important; z-index: 3; right: calc(20px + env(safe-area-inset-right)); bottom: 20px; }
     #boardAdd svg { width: 22px; height: 22px; }
-    #boardOv .board, #routOv #routList { padding-bottom: 126px; scroll-padding-bottom: 126px; }
+    #boardOv .board, #routOv #routList { padding-bottom: 64px; scroll-padding-bottom: 64px; }
+    html body:has(:is(#boardOv, #routOv).open):not(:has(#routEdOv.open)) #toast { bottom: calc(var(--tabH) + 76px); }
   }
   @keyframes viewIn { from { opacity: 0; } }
   @keyframes pushIn { from { transform: translateX(100%); } }
