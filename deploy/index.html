@@ -637,27 +637,103 @@
 
   /* ===== Wallpaper: abstract patterns in the theme's colours, as a layer behind everything ===== */
   body { --wpc: color-mix(in srgb, var(--accent2) 26%, transparent); --wpf: color-mix(in srgb, var(--fg) 14%, transparent); }
-  body[data-wp]::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
   .wpt .sw { position: relative; overflow: hidden; background: var(--bg); }
-  .wpp { position: absolute; inset: 0; }
-  body[data-wp=verlauf]::before, .wpp[data-wp=verlauf] { background: linear-gradient(165deg, var(--wpc), transparent 70%); }
-  body[data-wp=flecken]::before, .wpp[data-wp=flecken] { background:
-    radial-gradient(at 12% 18%, color-mix(in srgb, var(--accent2) 32%, transparent), transparent 42%),
-    radial-gradient(at 88% 28%, var(--wpf), transparent 40%),
-    radial-gradient(at 55% 96%, color-mix(in srgb, var(--accent2) 22%, transparent), transparent 45%); }
-  /* Waves: two layers, each one seamless tile (start and end of the curve match), so they can drift sideways.
-     Moving: body.wpMove (setting, on by default); never with reduced motion. */
-  body[data-wp=wellen]::before, .wpp[data-wp=wellen] { background: var(--wpc);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 560C360 470 360 470 720 560S1080 650 1440 560V900H0Z' fill-opacity='.5'/%3E%3C/svg%3E") 0 0 / 100% 100% repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 700C360 630 360 630 720 700S1080 770 1440 700V900H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% repeat-x;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 560C360 470 360 470 720 560S1080 650 1440 560V900H0Z' fill-opacity='.5'/%3E%3C/svg%3E") 0 0 / 100% 100% repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 700C360 630 360 630 720 700S1080 770 1440 700V900H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% repeat-x; }
-  body.wpMove[data-wp=wellen]::before { -webkit-mask-size: 100vw 100%; mask-size: 100vw 100%; animation: wpWaves 90s linear infinite; }
-  @keyframes wpWaves { from { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; } to { -webkit-mask-position: 100vw 0, -100vw 0; mask-position: 100vw 0, -100vw 0; } }
-  @media (prefers-reduced-motion: reduce) { body.wpMove[data-wp=wellen]::before { animation: none !important; } }
-  body[data-wp=punkte]::before, .wpp[data-wp=punkte] { background: radial-gradient(var(--wpf) 1.2px, transparent 1.7px) 0 0 / 22px 22px; }
-  body[data-wp=ringe]::before, .wpp[data-wp=ringe] { background: repeating-radial-gradient(circle at 88% 12%, transparent 0 21px, var(--wpc) 21px 22.5px); }
-  body[data-wp=halbton]::before, .wpp[data-wp=halbton] { background: radial-gradient(var(--wpc) 2.4px, transparent 2.9px) 0 0 / 12px 12px;
-    -webkit-mask: linear-gradient(135deg, #000, transparent 65%); mask: linear-gradient(135deg, #000, transparent 65%); }
-  body[data-wp=kreuze]::before, .wpp[data-wp=kreuze] { background: var(--wpf); -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2728%27%20height%3D%2728%27%3E%3Cpath%20d%3D%27M14%2010v8M10%2014h8%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fsvg%3E") 0 0 / 28px 28px; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2728%27%20height%3D%2728%27%3E%3Cpath%20d%3D%27M14%2010v8M10%2014h8%27%20stroke%3D%27black%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fsvg%3E") 0 0 / 28px 28px; }
+  /* #wp is the wallpaper itself, .wpp in the settings its small preview. Each pattern has up to three layers (span).
+     Motion only changes transform and opacity, which the graphics chip does without redrawing: smooth and easy on the battery. */
+  .wpp { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  #wp { position: fixed; z-index: -1; }
+  .wpp span { position: absolute; inset: 0; display: none; }
+  .wpp[data-wp=verlauf] span:nth-child(1) { display: block; background: linear-gradient(165deg, var(--wpc), transparent 70%); transform-origin: top; }
+  /* Blobs: layers larger than the screen, so no edge shows while they drift */
+  .wpp[data-wp=flecken] span { display: block; inset: -25%; background: radial-gradient(34.8% 32.5% at 24.7% 28.7%, color-mix(in srgb, var(--accent2) 32%, transparent), transparent); }
+  .wpp[data-wp=flecken] span:nth-child(2) { background: radial-gradient(33.2% 27.1% at 75.3% 35.3%, var(--wpf), transparent); }
+  .wpp[data-wp=flecken] span:nth-child(3) { background: radial-gradient(23.3% 40.7% at 53.3% 80.7%, color-mix(in srgb, var(--accent2) 22%, transparent), transparent); }
+  /* Waves and mountains: each layer one tile wider than the screen and seamless. The layers overlap to 26 %, like --wpc */
+  .wpp[data-wp=wellen] span:nth-child(-n+2) { display: block; top: 53.333%; width: 200%; background: color-mix(in srgb, var(--accent2) 13%, transparent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 480 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0 560C360 470 360 470 720 560S1080 650 1440 560V900H0Z'/%3E%3C/svg%3E") 0 0 / 50% 100% repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 480 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0 560C360 470 360 470 720 560S1080 650 1440 560V900H0Z'/%3E%3C/svg%3E") 0 0 / 50% 100% repeat-x; }
+  .wpp[data-wp=wellen] span:nth-child(2) { background: color-mix(in srgb, var(--accent2) 15%, transparent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 480 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0 700C360 630 360 630 720 700S1080 770 1440 700V900H0Z'/%3E%3C/svg%3E") 0 0 / 50% 100% repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 480 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0 700C360 630 360 630 720 700S1080 770 1440 700V900H0Z'/%3E%3C/svg%3E") 0 0 / 50% 100% repeat-x; }
+  .wpp { --wpw: 100%; }
+  #wp { --wpw: max(100vw, 900px); }
+  .wpp[data-wp=berge] span { display: block; top: 60%; width: calc(100% + var(--wpw)); background: color-mix(in srgb, var(--accent2) 9%, transparent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0 150L95 103Q110 95 118 98L162 116Q170 120 188 107L282 43Q300 30 313 38L377 82Q390 90 398 87L442 73Q450 70 471 83L579 152Q600 165 617 159L703 126Q720 120 731 123L789 137Q800 140 822 127L938 58Q960 45 973 53L1037 97Q1050 105 1060 102L1110 88Q1120 85 1141 98L1249 162Q1270 175 1283 167L1347 128Q1360 120 1371 124L1440 150V420H0Z'/%3E%3C/svg%3E") 0 0 / var(--wpw) 100% repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0 150L95 103Q110 95 118 98L162 116Q170 120 188 107L282 43Q300 30 313 38L377 82Q390 90 398 87L442 73Q450 70 471 83L579 152Q600 165 617 159L703 126Q720 120 731 123L789 137Q800 140 822 127L938 58Q960 45 973 53L1037 97Q1050 105 1060 102L1110 88Q1120 85 1141 98L1249 162Q1270 175 1283 167L1347 128Q1360 120 1371 124L1440 150V420H0Z'/%3E%3C/svg%3E") 0 0 / var(--wpw) 100% repeat-x; }
+  .wpp[data-wp=berge] span:nth-child(2) { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0 235L112 188Q130 180 141 184L199 202Q210 205 231 194L339 136Q360 125 375 136L455 190Q470 200 483 196L547 178Q560 175 580 186L680 240Q700 250 722 238L838 177Q860 165 871 168L929 186Q940 190 961 183L1069 147Q1090 140 1105 150L1185 204Q1200 215 1213 212L1277 198Q1290 195 1311 201L1440 235V420H0Z'/%3E%3C/svg%3E") 0 0 / var(--wpw) 100% repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0 235L112 188Q130 180 141 184L199 202Q210 205 231 194L339 136Q360 125 375 136L455 190Q470 200 483 196L547 178Q560 175 580 186L680 240Q700 250 722 238L838 177Q860 165 871 168L929 186Q940 190 961 183L1069 147Q1090 140 1105 150L1185 204Q1200 215 1213 212L1277 198Q1290 195 1311 201L1440 235V420H0Z'/%3E%3C/svg%3E") 0 0 / var(--wpw) 100% repeat-x; }
+  .wpp[data-wp=berge] span:nth-child(3) { background: color-mix(in srgb, var(--accent2) 11%, transparent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0 320L138 277Q160 270 174 273L246 287Q260 290 284 282L406 238Q430 230 448 240L542 290Q560 300 577 297L663 283Q680 280 702 288L818 327Q840 335 864 324L986 266Q1010 255 1024 259L1096 281Q1110 285 1127 280L1213 255Q1230 250 1247 258L1333 302Q1350 310 1363 311L1440 320V420H0Z'/%3E%3C/svg%3E") 0 0 / var(--wpw) 100% repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0 320L138 277Q160 270 174 273L246 287Q260 290 284 282L406 238Q430 230 448 240L542 290Q560 300 577 297L663 283Q680 280 702 288L818 327Q840 335 864 324L986 266Q1010 255 1024 259L1096 281Q1110 285 1127 280L1213 255Q1230 250 1247 258L1333 302Q1350 310 1363 311L1440 320V420H0Z'/%3E%3C/svg%3E") 0 0 / var(--wpw) 100% repeat-x; }
+  /* Northern lights: tall soft rays hanging from the top edge */
+  .wpp[data-wp=nordlicht] span { display: block; inset: 0 -20%; transform-origin: top; background:
+    radial-gradient(11% 62% at 22% 0, color-mix(in srgb, var(--accent2) 17%, transparent), transparent), radial-gradient(15% 46% at 47% 0, color-mix(in srgb, var(--accent2) 13%, transparent), transparent), radial-gradient(10% 70% at 74% 0, color-mix(in srgb, var(--accent2) 15%, transparent), transparent); }
+  .wpp[data-wp=nordlicht] span:nth-child(2) { background:
+    radial-gradient(13% 50% at 34% 0, color-mix(in srgb, var(--accent2) 11%, transparent), transparent), radial-gradient(9% 76% at 59% 0, color-mix(in srgb, var(--accent2) 13%, transparent), transparent), radial-gradient(13% 48% at 84% 0, color-mix(in srgb, var(--accent2) 11%, transparent), transparent); }
+  .wpp[data-wp=nordlicht] span:nth-child(3) { background: linear-gradient(color-mix(in srgb, var(--accent2) 6%, transparent), transparent 55%); }
+  .wpp[data-wp=punkte] span:nth-child(1) { display: block; inset: -22px; background: radial-gradient(var(--wpf) 1.2px, transparent 1.7px) 0 0 / 22px 22px; }
+  .wpp[data-wp=ringe] span:nth-child(1) { display: block; transform-origin: 88% 12%; background: repeating-radial-gradient(circle at 88% 12%, transparent 0 21px, var(--wpc) 21px 22.5px); }
+  .wpp[data-wp=halbton] { -webkit-mask: linear-gradient(135deg, #000, transparent 65%); mask: linear-gradient(135deg, #000, transparent 65%); }
+  .wpp[data-wp=halbton] span:nth-child(1) { display: block; inset: -12px; background: radial-gradient(var(--wpc) 2.4px, transparent 2.9px) 0 0 / 12px 12px; }
+  /* Crosses: two halves of the grid, like the squares of a chessboard */
+  .wpp[data-wp=kreuze] span:nth-child(-n+2) { display: block; background: var(--wpf); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M14 10v8M10 14h8M42 38v8M38 42h8' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") 0 0 / 56px 56px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M14 10v8M10 14h8M42 38v8M38 42h8' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") 0 0 / 56px 56px; }
+  .wpp[data-wp=kreuze] span:nth-child(2) { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M42 10v8M38 14h8M14 38v8M10 42h8' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") 0 0 / 56px 56px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M42 10v8M38 14h8M14 38v8M10 42h8' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") 0 0 / 56px 56px; }
+  /* Stars: tiles of different size, so no grid shows */
+  .wpp[data-wp=sterne] span { display: block; background: radial-gradient(circle at 31px 44px, color-mix(in srgb, var(--fg) 24%, transparent) 1.1px, transparent 1.7px), radial-gradient(circle at 142px 18px, color-mix(in srgb, var(--fg) 24%, transparent) 1.1px, transparent 1.7px), radial-gradient(circle at 88px 121px, color-mix(in srgb, var(--fg) 24%, transparent) 1.1px, transparent 1.7px), radial-gradient(circle at 203px 97px, color-mix(in srgb, var(--fg) 24%, transparent) 1.1px, transparent 1.7px), radial-gradient(circle at 176px 208px, color-mix(in srgb, var(--fg) 24%, transparent) 1.1px, transparent 1.7px), radial-gradient(circle at 47px 226px, color-mix(in srgb, var(--fg) 24%, transparent) 1.1px, transparent 1.7px), radial-gradient(circle at 251px 171px, color-mix(in srgb, var(--fg) 24%, transparent) 1.1px, transparent 1.7px), radial-gradient(circle at 118px 268px, color-mix(in srgb, var(--fg) 24%, transparent) 1.1px, transparent 1.7px); background-size: 280px 300px; }
+  .wpp[data-wp=sterne] span:nth-child(2) { background: radial-gradient(circle at 64px 52px, color-mix(in srgb, var(--accent2) 75%, transparent) 1.7px, transparent 2.3px), radial-gradient(circle at 112px 92px, color-mix(in srgb, var(--accent2) 75%, transparent) 1.7px, transparent 2.3px), radial-gradient(circle at 271px 81px, color-mix(in srgb, var(--accent2) 75%, transparent) 1.7px, transparent 2.3px), radial-gradient(circle at 392px 190px, color-mix(in srgb, var(--accent2) 75%, transparent) 1.7px, transparent 2.3px), radial-gradient(circle at 149px 262px, color-mix(in srgb, var(--accent2) 75%, transparent) 1.7px, transparent 2.3px), radial-gradient(circle at 28px 371px, color-mix(in srgb, var(--accent2) 75%, transparent) 1.7px, transparent 2.3px), radial-gradient(circle at 476px 34px, color-mix(in srgb, var(--accent2) 75%, transparent) 1.7px, transparent 2.3px), radial-gradient(circle at 318px 402px, color-mix(in srgb, var(--accent2) 75%, transparent) 1.7px, transparent 2.3px), radial-gradient(circle at 530px 318px, color-mix(in srgb, var(--accent2) 75%, transparent) 1.7px, transparent 2.3px); background-size: 590px 470px; }
+  .wpp[data-wp=sterne] span:nth-child(3) { background: radial-gradient(circle at 158px 24px, color-mix(in srgb, var(--accent2) 75%, transparent) 2.1px, transparent 2.7px), radial-gradient(circle at 327px 143px, color-mix(in srgb, var(--accent2) 75%, transparent) 2.1px, transparent 2.7px), radial-gradient(circle at 52px 165px, color-mix(in srgb, var(--accent2) 75%, transparent) 2.1px, transparent 2.7px), radial-gradient(circle at 214px 338px, color-mix(in srgb, var(--accent2) 75%, transparent) 2.1px, transparent 2.7px), radial-gradient(circle at 441px 294px, color-mix(in srgb, var(--accent2) 75%, transparent) 2.1px, transparent 2.7px), radial-gradient(circle at 118px 470px, color-mix(in srgb, var(--accent2) 75%, transparent) 2.1px, transparent 2.7px), radial-gradient(circle at 603px 96px, color-mix(in srgb, var(--accent2) 75%, transparent) 2.1px, transparent 2.7px), radial-gradient(circle at 560px 430px, color-mix(in srgb, var(--accent2) 75%, transparent) 2.1px, transparent 2.7px), radial-gradient(circle at 372px 505px, color-mix(in srgb, var(--accent2) 75%, transparent) 2.1px, transparent 2.7px); background-size: 680px 560px; }
+  /* Bubbles: each layer one tile taller than the screen (420, 520, 640 px) */
+  .wpp[data-wp=blasen] span { display: block; bottom: -420px; background: radial-gradient(circle at 38px 72px, color-mix(in srgb, var(--accent2) 7%, transparent) 8px, color-mix(in srgb, var(--accent2) 30%, transparent) 8.6px 9.6px, transparent 10.2px),
+      radial-gradient(circle at 240px 190px, color-mix(in srgb, var(--accent2) 7%, transparent) 12px, color-mix(in srgb, var(--accent2) 30%, transparent) 12.6px 13.6px, transparent 14.2px),
+      radial-gradient(circle at 118px 330px, color-mix(in srgb, var(--accent2) 7%, transparent) 6px, color-mix(in srgb, var(--accent2) 30%, transparent) 6.6px 7.6px, transparent 8.2px),
+      radial-gradient(circle at 336px 372px, color-mix(in srgb, var(--accent2) 7%, transparent) 9px, color-mix(in srgb, var(--accent2) 30%, transparent) 9.6px 10.6px, transparent 11.2px),
+      radial-gradient(circle at 468px 60px, color-mix(in srgb, var(--accent2) 7%, transparent) 11px, color-mix(in srgb, var(--accent2) 30%, transparent) 11.6px 12.6px, transparent 13.2px),
+      radial-gradient(circle at 610px 268px, color-mix(in srgb, var(--accent2) 7%, transparent) 7px, color-mix(in srgb, var(--accent2) 30%, transparent) 7.6px 8.6px, transparent 9.2px); background-size: 700px 420px; }
+  .wpp[data-wp=blasen] span:nth-child(2) { bottom: -520px; background: radial-gradient(circle at 148px 46px, color-mix(in srgb, var(--accent2) 7%, transparent) 17px, color-mix(in srgb, var(--accent2) 30%, transparent) 17.6px 18.6px, transparent 19.2px),
+      radial-gradient(circle at 330px 150px, color-mix(in srgb, var(--accent2) 7%, transparent) 23px, color-mix(in srgb, var(--accent2) 30%, transparent) 23.6px 24.6px, transparent 25.2px),
+      radial-gradient(circle at 76px 290px, color-mix(in srgb, var(--accent2) 7%, transparent) 19px, color-mix(in srgb, var(--accent2) 30%, transparent) 19.6px 20.6px, transparent 21.2px),
+      radial-gradient(circle at 276px 440px, color-mix(in srgb, var(--accent2) 7%, transparent) 21px, color-mix(in srgb, var(--accent2) 30%, transparent) 21.6px 22.6px, transparent 23.2px),
+      radial-gradient(circle at 560px 330px, color-mix(in srgb, var(--accent2) 7%, transparent) 25px, color-mix(in srgb, var(--accent2) 30%, transparent) 25.6px 26.6px, transparent 27.2px),
+      radial-gradient(circle at 735px 96px, color-mix(in srgb, var(--accent2) 7%, transparent) 18px, color-mix(in srgb, var(--accent2) 30%, transparent) 18.6px 19.6px, transparent 20.2px),
+      radial-gradient(circle at 808px 452px, color-mix(in srgb, var(--accent2) 7%, transparent) 22px, color-mix(in srgb, var(--accent2) 30%, transparent) 22.6px 23.6px, transparent 24.2px); background-size: 890px 520px; }
+  .wpp[data-wp=blasen] span:nth-child(3) { bottom: -640px; background: radial-gradient(circle at 190px 240px, color-mix(in srgb, var(--accent2) 7%, transparent) 39px, color-mix(in srgb, var(--accent2) 30%, transparent) 39.6px 40.6px, transparent 41.2px),
+      radial-gradient(circle at 40px 560px, color-mix(in srgb, var(--accent2) 7%, transparent) 29px, color-mix(in srgb, var(--accent2) 30%, transparent) 29.6px 30.6px, transparent 31.2px),
+      radial-gradient(circle at 480px 470px, color-mix(in srgb, var(--accent2) 7%, transparent) 35px, color-mix(in srgb, var(--accent2) 30%, transparent) 35.6px 36.6px, transparent 37.2px),
+      radial-gradient(circle at 760px 130px, color-mix(in srgb, var(--accent2) 7%, transparent) 41px, color-mix(in srgb, var(--accent2) 30%, transparent) 41.6px 42.6px, transparent 43.2px),
+      radial-gradient(circle at 940px 540px, color-mix(in srgb, var(--accent2) 7%, transparent) 32px, color-mix(in srgb, var(--accent2) 30%, transparent) 32.6px 33.6px, transparent 34.2px); background-size: 1080px 640px; }
+  .sw :is(.wpp[data-wp=sterne], .wpp[data-wp=blasen]) { inset: 0 auto auto 0; width: 200%; height: 200%; transform: scale(.5); transform-origin: 0 0; }
+
+  /* Motion: slow on purpose. Off with “Move the background” (no body.wpMove) or reduced motion; .wpHold = another tab or a routine covers it */
+  @media (prefers-reduced-motion: no-preference) {
+    .wpMove #wp span { animation: 60s ease-in-out infinite alternate; }
+    .wpMove.wpHold #wp span { animation-play-state: paused !important; }
+    .wpMove #wp[data-wp=verlauf] span { animation-name: wpGlow; animation-duration: 18s; }
+    .wpMove #wp[data-wp=flecken] span { animation-name: wpBlobA; animation-duration: 36s; }
+    .wpMove #wp[data-wp=flecken] span:nth-child(2) { animation-name: wpBlobB; animation-duration: 44s; }
+    .wpMove #wp[data-wp=flecken] span:nth-child(3) { animation-name: wpBlobC; animation-duration: 40s; }
+    .wpMove #wp[data-wp=wellen] span { animation: wpTile 90s linear infinite reverse; --wpx: -50%; }
+    .wpMove #wp[data-wp=wellen] span:nth-child(2) { animation-direction: normal; }
+    .wpMove #wp[data-wp=berge] span { animation: wpTile 420s linear infinite; --wpx: calc(-1 * var(--wpw)); }
+    .wpMove #wp[data-wp=berge] span:nth-child(2) { animation-duration: 260s; }
+    .wpMove #wp[data-wp=berge] span:nth-child(3) { animation-duration: 160s; }
+    .wpMove #wp[data-wp=nordlicht] span { animation-name: wpRayA; animation-duration: 26s; }
+    .wpMove #wp[data-wp=nordlicht] span:nth-child(2) { animation-name: wpRayB; animation-duration: 34s; }
+    .wpMove #wp[data-wp=nordlicht] span:nth-child(3) { animation: none; }
+    .wpMove #wp[data-wp=punkte] span { animation: wpTile 16s linear infinite; --wpx: 22px; --wpy: 22px; }
+    .wpMove #wp[data-wp=halbton] span { animation: wpTile 10s linear infinite; --wpx: 12px; --wpy: 12px; }
+    .wpMove #wp[data-wp=ringe] span { animation-name: wpRings; animation-duration: 24s; }
+    .wpMove #wp[data-wp=kreuze] span { animation-name: wpDim; animation-duration: 7s; }
+    .wpMove #wp[data-wp=kreuze] span:nth-child(2) { animation-direction: alternate-reverse; }
+    .wpMove #wp[data-wp=sterne] span { animation-name: wpDim; animation-duration: 9s; }
+    .wpMove #wp[data-wp=sterne] span:nth-child(1) { animation: none; }
+    .wpMove #wp[data-wp=sterne] span:nth-child(3) { animation-duration: 7s; animation-direction: alternate-reverse; }
+    .wpMove #wp[data-wp=blasen] span { animation: wpTile 110s linear infinite; --wpy: -420px; }
+    .wpMove #wp[data-wp=blasen] span:nth-child(2) { animation-duration: 95s; --wpy: -520px; }
+    .wpMove #wp[data-wp=blasen] span:nth-child(3) { animation-duration: 85s; --wpy: -640px; }
+  }
+  @keyframes wpTile { to { transform: translate3d(var(--wpx, 0), var(--wpy, 0), 0); } }   /* exactly one tile: the loop has no jump */
+  @keyframes wpGlow { to { transform: scaleY(1.35); opacity: .6; } }
+  @keyframes wpDim { to { opacity: .3; } }
+  @keyframes wpRings { to { transform: scale(1.1); } }
+  @keyframes wpBlobA { to { transform: translate3d(10%, 8%, 0) scale(1.12); } }
+  @keyframes wpBlobB { to { transform: translate3d(-10%, 10%, 0); } }
+  @keyframes wpBlobC { to { transform: translate3d(-9%, -9%, 0) scale(1.1); } }
+  @keyframes wpRayA { to { transform: translate3d(7%, 0, 0) scaleY(.8); opacity: .65; } }
+  @keyframes wpRayB { from { transform: translate3d(4%, 0, 0) scaleY(.75); opacity: .6; } to { transform: translate3d(-6%, 0, 0); } }
   body[data-style=papier] .panel { --pbg: var(--panel); background-color: var(--pbg); border: 1.5px solid var(--outline); border-radius: 4px; box-shadow: 6px 6px 0 var(--hard); }
   body[data-style=papier] :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv) .panel { --pbg: var(--bg); }   /* tabs and their pages: the same paper tone */
   body[data-style=papier] :is(#boardOv, #setOv, #addOv, #noteOv, #histOv) .panel { border-radius: 4px; }
@@ -1602,7 +1678,7 @@
   .rrWave { --rwc: var(--accent2); position: absolute; left: 0; right: 0; bottom: 0; height: calc(12vh + var(--rp, 0) * 62vh); pointer-events: none; transition: height 1.1s cubic-bezier(.3,.7,.3,1); }
   .rwL { position: absolute; left: 0; right: 0; bottom: 0; }
   .rwL svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 28px; display: block; animation: rwDrift 14s linear infinite paused; }
-  /* The water drifts only while a step's timer runs, so Pause stops all motion (WCAG 2.2.2); off with “Move the waves” or reduced motion */
+  /* The water drifts only while a step's timer runs, so Pause stops all motion (WCAG 2.2.2); off with “Move the background” or reduced motion */
   #routRun.rrMoving .rwL svg { animation-play-state: running; }
   .rwL.l1 { top: 0; background: color-mix(in srgb, var(--rwc) 10%, var(--bg)); fill: color-mix(in srgb, var(--rwc) 10%, var(--bg)); }
   .rwL.l2 { top: 22px; background: color-mix(in srgb, var(--rwc) 18%, var(--bg)); fill: color-mix(in srgb, var(--rwc) 18%, var(--bg)); }
@@ -1722,7 +1798,7 @@
 </style>
 </head>
 <body>
-
+  <div id="wp" class="wpp" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <!-- Task size right on the home screen: Aa top right (like in Safari) -->
   <button type="button" id="sizeBtn" hidden aria-haspopup="true" aria-expanded="false" aria-controls="sizePop" data-t-title="sizeTitle" data-t-aria="sizeTitle"><span class="aS" aria-hidden="true">A</span><span class="aL" aria-hidden="true">A</span></button>
@@ -2026,7 +2102,7 @@
         <div class="lookFor" id="lookFor"></div>
         <section class="sec"><div class="secT" data-t="modeLbl">Hell oder dunkel</div><div class="card"><div class="field"><div class="seg" id="modes"></div></div><div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div></div></section>
         <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
-        <section class="sec"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow"><span data-t="wpMoveLbl">Wellen langsam bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
+        <section class="sec"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow"><span data-t="wpMoveLbl">Hintergrund bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
         <section class="sec"><div class="secT" data-t="font">Schriftart</div><div class="card"><div class="field"><div class="seg" id="fonts"></div></div></div></section>
         <section class="sec"><div class="secT"><span data-t="ownSec">Eigenes Theme</span><button type="button" class="info" data-t-aria="ownInfoAria" data-t-tip="ownTip">i</button></div><div class="card">
           <div class="line"><span data-t="ownLbl">Diese Anpassung behalten</span><button type="button" class="pill" id="ownSave">Speichern</button></div>
@@ -2954,7 +3030,7 @@ const I18N = {
     histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Als Nächstes“.',
     appearance: 'Aussehen', theme: 'Theme', highlight: 'Akzentfarbe', hlInfoAria: 'Info zur Akzentfarbe', hlCustom: 'Eigene Farbe',
     hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Der erste Kreis ist die Farbe des Themes, der bunte am Ende öffnet den Farbwähler. Gilt nur für dieses Theme (hell und dunkel getrennt).',
-    wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze' },
+    wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze', berge: 'Berge', sterne: 'Sterne', blasen: 'Blasen', nordlicht: 'Nordlicht' },
     upNext: 'Danach',
     lookFor: n => `Anpassen für ${n}`, ownSec: 'Eigenes Theme', ownLbl: 'Diese Anpassung als eigenes Theme', ownSave: 'Speichern', ownSaveCopy: 'Kopie speichern', ownName: n => n > 1 ? `Mein Theme ${n}` : 'Mein Theme', ownNameLbl: 'Name des Themes', ownDel: 'Löschen',
     ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert Theme, Hell oder dunkel, Akzentfarbe, Wallpaper und Schrift als eigenes Theme. Es steht dann bei den Themes und lässt sich umbenennen, weiter anpassen oder löschen.',
@@ -2962,7 +3038,7 @@ const I18N = {
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
-    btnSize: 'Knöpfe', wpMoveLbl: 'Wellen bewegen (Hintergrund und Routinen)', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', m ? 'Ist gerade nichts dran, wird sie sofort dein Fokus.' : 'Oder einfach lostippen. Ist nichts dran, wird sie dein Fokus.') +
@@ -3048,7 +3124,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     histTip: 'Completed tasks end up here (the last 300).\nThe minutes show how long the focus timer ran for the task.\n↺ brings a task back – if “Now” is empty it becomes your focus, otherwise it goes to “Next”.',
     appearance: 'Appearance', theme: 'Theme', highlight: 'Accent color', hlInfoAria: 'About the accent color', hlCustom: 'Custom color',
     hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. The first circle is the theme’s own color, the rainbow one at the end opens a color picker. Applies to this theme only (light and dark separately).',
-    wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses' },
+    wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses', berge: 'Mountains', sterne: 'Stars', blasen: 'Bubbles', nordlicht: 'Northern lights' },
     upNext: 'Up next',
     lookFor: n => `Customize ${n}`, ownSec: 'Your own theme', ownLbl: 'Keep this customization as a theme', ownSave: 'Save', ownSaveCopy: 'Save a copy', ownName: n => n > 1 ? `My theme ${n}` : 'My theme', ownNameLbl: 'Theme name', ownDel: 'Delete',
     ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves theme, light or dark, accent color, wallpaper and font as your own theme. It then appears with the themes and can be renamed, adjusted further or deleted.',
@@ -3056,7 +3132,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
-    btnSize: 'Buttons', wpMoveLbl: 'Move the waves (background and routines)', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', m ? 'If nothing is on, it becomes your focus right away.' : 'Or just start typing. If nothing is on, it becomes your focus.') +
@@ -3515,11 +3591,12 @@ function applyTheme() {
   if (typeof FONT_W !== 'undefined' && document.querySelector('#fonts button')) applyFont();
 }
 // Wallpaper: none or one of the patterns (pure CSS, colours come from the theme)
-const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'ringe', 'halbton', 'kreuze'];
+const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'ringe', 'halbton', 'kreuze', 'berge', 'sterne', 'blasen', 'nordlicht'];
+const wpPreview = key => `<span class="wpp" data-wp="${key}"><span></span><span></span><span></span></span>`;
 function renderWallpapers() {
   const cur = lookOf().wallpaper, wp = WALLPAPERS.includes(cur) ? cur : null, box = $('wps');
-  if (wp) document.body.dataset.wp = wp; else delete document.body.dataset.wp;
-  // Moving waves: one switch for all themes, on unless switched off
+  for (const el of [document.body, $('wp')]) if (wp) el.dataset.wp = wp; else delete el.dataset.wp;
+  // Motion: one switch for all themes, on unless switched off
   document.body.classList.toggle('wpMove', state.wpMove !== false);
   $('wpMoveOn').checked = state.wpMove !== false;
   box.innerHTML = '';
@@ -3527,7 +3604,7 @@ function renderWallpapers() {
     const b = document.createElement('button'); b.type = 'button';
     b.className = 'themeTile wpt' + (wp === key ? ' active' : '');
     b.setAttribute('aria-pressed', String(wp === key));
-    b.innerHTML = `<span class="sw">${key ? `<span class="wpp" data-wp="${key}"></span>` : ''}</span>`;
+    b.innerHTML = `<span class="sw">${key ? wpPreview(key) : ''}</span>`;
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = tr('wpNames')[key || 'none']; b.appendChild(nm);
     b.onclick = () => setLook('wallpaper', key);
     box.appendChild(b);
@@ -3639,7 +3716,7 @@ function renderThemes() {
     const v = { ...th.vars }, ac = accentFor(id, tile);   // Mini preview: background, text and both accent colours (with own choice)
     if (ac) accentVars(id).forEach(k => { v[k] = ac; });
     const wp = lookOf(tile).wallpaper;
-    b.innerHTML = `<span class="sw" style="background:${v['--bg']};color:${v['--fg']};--accent2:${v['--accent2']};--fg:${v['--fg']}">${WALLPAPERS.includes(wp) ? `<span class="wpp" data-wp="${wp}"></span>` : ''}<b>Aa</b><i style="background:${v['--accent2']}"></i><i style="background:${v['--accent']}"></i></span>`;
+    b.innerHTML = `<span class="sw" style="background:${v['--bg']};color:${v['--fg']};--accent2:${v['--accent2']};--fg:${v['--fg']}">${WALLPAPERS.includes(wp) ? wpPreview(wp) : ''}<b>Aa</b><i style="background:${v['--accent2']}"></i><i style="background:${v['--accent']}"></i></span>`;
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = tileName(tile); b.appendChild(nm);
     b.dataset.tile = tile; b.setAttribute('aria-pressed', String(state.theme === tile));
     b.onclick = () => { state.theme = tile; save(); applyTheme(); };
@@ -6658,6 +6735,7 @@ renderRoutBtn();
 function curView() { return $('setOv').classList.contains('open') ? 'opt' : $('routOv').classList.contains('open') ? 'rout' : $('boardOv').classList.contains('open') ? 'board' : 'start'; }
 function syncTabs() {
   const v = curView(); window.renderRrMini?.();
+  document.body.classList.toggle('wpHold', v !== 'start' || $('routRun').classList.contains('open'));   // wallpaper is covered: no need to move it
   [['start', 'tabStart'], ['board', 'tabBoard'], ['rout', 'tabRout'], ['opt', 'tabOpt']].forEach(([k, id]) => {
     const on = k === v; $(id).classList.toggle('on', on);
     if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');

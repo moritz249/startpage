@@ -34,7 +34,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 9 | Notification at the end of a phase can be switched off | ✓ done (alpha 6): also sound and vibration | 2 |
 | 10 | Accent colour per theme | Theme's own accent only | 3 |
 | 11 | Font per theme | Theme's own font only | 3 |
-| 12 | Wallpaper (gradient, blobs, waves, dots, rings, halftone, crosses) | Missing | 3 |
+| 12 | Wallpaper (gradient, blobs, waves, dots, rings, halftone, crosses, mountains, stars, bubbles, northern lights; slowly moving) | Missing | 3 |
 | 13 | Light / dark per theme (`looks`) | One setting for all themes | 3 |
 | 14 | Button size and timer size | Task size only | 3 |
 | 15 | Layout: align left (grid), shapes instead of symbols ● ▲ ■ | Missing | 3 |

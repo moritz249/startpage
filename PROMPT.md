@@ -9,7 +9,15 @@ Was sie aktuell kann:
 - Dunkel: Hintergrund, Text und Akzent aus der Palette. Hell ist abgeleitet, weil die Paletten keine helle Seite haben. Werte und Zuordnung in THEMES.md
 - Akzent = die Palettenfarbe, die in den Wellen sauber bleibt: Desert Himmelblau statt Gelb, duckbones Blau statt Orange. Fehlerfarbe in Desert ist `#ffa0a0`, das Rot der Palette ist auf dem Grau zu dunkel
 - Android: Themes und Namen ergänzt (`ThemeTokens.kt` erzeugt)
-- checks.js: iPhone 13 919/919, Desktop 871/877 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Android-Build lokal
+- checks.js: alle 11 Hintergründe mit den vier Themes angesehen (kein Braungrün); iPhone 13 920/920, Desktop 876/882 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Android-Build lokal
+
+**Stand 22.12.2026 (Vier neue Hintergründe, alle bewegen sich, Version 119)**:
+- Wunsch Moritz (Screenshot der Wallpaper-Auswahl): „noch paar hinzufügen, und animieren“
+- Neu: Berge, Sterne, Blasen, Nordlicht. Alle elf Muster bewegen sich langsam, vorher nur die Wellen. Der Schalter heißt jetzt „Hintergrund bewegen (auch in Routinen)“, Standard an wie bisher (`state.wpMove`)
+- Wie bei den Wellen läuft die Bewegung unabhängig vom Timer. Still bei „Bewegung reduzieren“, bei Schalter aus und solange ein anderer Tab oder eine Routine darüberliegt (`body.wpHold`)
+- Technik: eigenes Element `#wp` mit bis zu drei Ebenen statt `body::before`. Es ändern sich nur `transform` und `opacity`, nichts wird neu gezeichnet (die Wellen verschoben vorher eine Maske)
+- Geprüft (Chromium): alte Muster stehend wie vorher (Pixelvergleich), Schleifen ohne Sprung, gedämpfter Text auf Bergen und Nordlicht in allen Themes etwa so lesbar wie auf den Wellen
+- checks.js: TC42. iPhone 13 736/736 (auch mit „Bewegung reduzieren“), Desktop 700/706 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Akkuverbrauch. Native Android-App hat noch keine Hintergründe
 
 **Stand 22.12.2026 (Größe der Aufgabenliste einstellbar, Version 118)**:
 - Wunsch Moritz (Screenshot, Liste auf Start zu drei Vierteln leer): „größe einstellbar“
