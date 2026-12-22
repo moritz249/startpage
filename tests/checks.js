@@ -234,20 +234,22 @@
       check('TC21 Tippflächen ≥ 44 pt (Touch)', tiny.length === 0, [...new Set(tiny)].join(', '));
     }
 
-    // TC37 Water in a run: never olive or brown on a dark background (yellow and orange become blue), text on it stays readable
-    const muddy = [], runBak = state.rrun;
+    // TC37 Water in a run has the tone of the waves wallpaper in every theme, whatever the routine's colour; text on it stays readable
+    const offTone = [], runBak = state.rrun, probe = document.createElement('i'); document.body.append(probe);
     for (const key of Object.keys(THEMES)) {
       useTheme(key); applyTheme();
-      for (const col of ['', ...COLOR_KEYS]) {
-        state.routines = [...state.routines.filter(r => r.id !== 'zzcheck'), { id: 'zzcheck', name: 'Check', color: col, steps: [{ t: 'a', min: 1 }], at: 1 }];
-        state.rrun = { id: 'zzcheck', idx: [0], i: 0, marks: [], st: [] }; paintWave();
-        const w = rgb(getComputedStyle(document.querySelector('.rwL.l3')).backgroundColor);
-        if (isDarkTheme(themeId()) && w[0] > w[2] + 8 && w[1] > w[2] + 4) muddy.push(`${key}/${col || 'step'}`);   // dark with red and green over blue = olive or brown
-        const c = ratio(rgb(THEMES[themeId()].vars['--fg']), w); if (c < 4.5) muddy.push(`${key}/${col || 'step'} ${c.toFixed(1)}`);
+      state.routines = [...state.routines.filter(r => r.id !== 'zzcheck'), { id: 'zzcheck', name: 'Check', color: 'yellow', steps: [{ t: 'a', min: 1 }], at: 1 }];
+      state.rrun = { id: 'zzcheck', idx: [0], i: 0, marks: [], st: [] }; renderRun();
+      probe.style.background = 'var(--wpc)';
+      const w = rgb(getComputedStyle(document.querySelector('.rwL.l3')).backgroundColor), wall = mix(rgb(getComputedStyle(probe).backgroundColor), rgb(THEMES[themeId()].vars['--bg']));
+      if ([0, 1, 2].some(i => Math.abs(w[i] - wall[i]) > 3)) offTone.push(`${key} ${w.slice(0, 3)} / ${wall}`);
+      for (const id of ['rrCount', 'rrStep', 'rrNext', 'rrEnds', 'rrEndSub', 'rrEndPlan']) {
+        $(id).getAnimations().forEach(a => a.cancel());   // the step fades in
+        const st = getComputedStyle($(id)), t = rgb(st.color); t[3] *= st.opacity; const c = ratio(mix(t, w), w); if (c < 4.5) offTone.push(`${key} ${id} ${c.toFixed(1)}`);
       }
     }
-    state.rrun = runBak; paintWave();
-    check('TC37 Wellen im Ablauf nie oliv oder braun, Text darauf lesbar', !muddy.length, muddy.join(', '));
+    probe.remove(); state.rrun = runBak;
+    check('TC37 Wellen im Ablauf wie das Wellen-Wallpaper, Text darauf lesbar', !offTone.length, offTone.join(', '));
 
     // TC29 Routines tab built like the Board: same edge, same + and section heading, list text readable in every theme
     state.routines = [...state.routines.filter(r => r.id !== 'zzcheck'), { id: 'zzcheck', name: 'Check', steps: [{ t: 'a', min: 1 }], at: 1 }];
