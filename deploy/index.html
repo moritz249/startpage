@@ -1260,22 +1260,46 @@
   /* ===== Start on wide screens: all tasks at a glance beside the current one ===== */
   #side { display: none; }
   @media (min-width: 1000px) {
-    body.withSide #side { display: flex; flex-direction: column; gap: 18px; position: fixed; z-index: 4; top: 72px; right: 24px; bottom: calc(var(--tabH) + 8px); width: 300px; box-sizing: border-box;
-      padding: 16px 10px 16px 16px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; text-align: left; transition: opacity .4s;
+    /* As tall as its tasks, until the size is set by hand (--sdW, --sdH, --sdBH from applySideSize) */
+    body.withSide #side { display: flex; flex-direction: column; position: fixed; z-index: 4; top: 72px; right: 24px; width: var(--sdW, 300px); height: var(--sdH, auto); max-height: calc(100vh - var(--tabH) - 80px); box-sizing: border-box; text-align: left; transition: opacity .4s;
       border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--fg) 3%, transparent); }
+    #sideList { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box; padding: 16px 10px 16px 16px; border-radius: inherit;
+      overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
     /* The task stays in the middle of the window: as much room on the left as the list takes on the right,
        in narrower windows (below 1400 px) less, so the task keeps enough width */
-    body.withSide:not(.sideBottom) #stage { right: 324px; left: clamp(0px, 100vw - 1076px, 324px); }
-    body.withSide:not(.sideBottom) #task:not(.empty) { font-size: calc(clamp(58px, (100vw - 324px) * .1, 144px) * var(--ts, 1) * var(--fit, 1)); }   /* sized to the room left of the list */
+    body.withSide:not(.sideBottom) { --sdRoom: calc(var(--sdW, 300px) + 24px); }
+    body.withSide:not(.sideBottom) #stage { right: var(--sdRoom); left: clamp(0px, 100vw - 752px - var(--sdRoom), var(--sdRoom)); }
+    body.withSide:not(.sideBottom) #task:not(.empty) { font-size: calc(clamp(58px, (100vw - var(--sdRoom)) * .1, 144px) * var(--ts, 1) * var(--fit, 1)); }   /* sized to the room left of the list */
     body.withSide #upNext { display: none !important; }
     /* Below instead: the three sections as columns across the width, like a small board under the task */
-    body.withSide.sideBottom { --sbH: clamp(140px, 22vh, 220px); }
-    body.withSide.sideBottom #side { top: auto; left: 24px; width: auto; height: var(--sbH); flex-direction: row; gap: 28px; padding-right: 46px; }
+    body.withSide.sideBottom { --sbH: var(--sdBH, clamp(140px, 22vh, 220px)); }
+    body.withSide.sideBottom #side { top: auto; bottom: calc(var(--tabH) + 8px); left: 24px; width: auto; height: var(--sdBH, auto); max-height: var(--sbH); }
+    body.withSide.sideBottom #sideList { flex-direction: row; gap: 28px; padding-right: 46px; }
     body.withSide.sideBottom #side .sSec { flex: 1 1 0; min-width: 0; }
     body.withSide.sideBottom #stage { bottom: calc(var(--sbH) + var(--tabH) + 8px); padding-top: 36px; padding-bottom: 16px; }
     body.withSide.sideBottom #task:not(.empty) { font-size: calc(clamp(44px, min(10vw, 10vh), 144px) * var(--ts, 1) * var(--fit, 1)); }   /* the height is shared with the list */
     body.focusing #side { opacity: .28; }
     body.focusing #side:is(:hover, :focus-within) { opacity: 1; }
+  }
+  /* Edges of the list: drag to resize, double-click = automatic size again. On the right: left edge, lower edge and the corner; below: upper edge */
+  .sGrip { position: absolute; z-index: 1; touch-action: none; outline: none; }
+  .sGrip::after { content: ""; position: absolute; border-radius: 3px; background: var(--muted); opacity: 0; transition: opacity .2s; }
+  #side:hover .sGrip::after { opacity: .45; }
+  #side .sGrip:is(:hover, .on)::after { opacity: 1; background: var(--fg); }
+  #side .sGrip:focus-visible::after { opacity: 1; background: var(--fg); outline: 2px solid var(--fg); outline-offset: 3px; }
+  #sGripW { left: -8px; top: 16px; bottom: 16px; width: 14px; cursor: ew-resize; }
+  #sGripW::after { left: 5px; top: calc(50% - 18px); width: 4px; height: 36px; }
+  #sGripH { left: 16px; right: 16px; bottom: -8px; height: 14px; cursor: ns-resize; }
+  #sGripH::after { left: calc(50% - 18px); bottom: 5px; width: 36px; height: 4px; }
+  #sGripC { left: -8px; bottom: -8px; width: 24px; height: 24px; cursor: nesw-resize; }
+  body.sideBottom :is(#sGripW, #sGripC) { display: none; }
+  body.sideBottom #sGripH { top: -8px; bottom: auto; }
+  body.sideBottom #sGripH::after { top: 5px; bottom: auto; }
+  @media (pointer: coarse) {   /* touch: always visible, larger area to grab (outwards, so the list stays free) */
+    .sGrip::after { opacity: .45; }
+    #sGripW { left: -30px; width: 36px; } #sGripW::after { left: 27px; }
+    #sGripH { bottom: -8px; height: 24px; } body.sideBottom #sGripH { top: -30px; height: 36px; } body.sideBottom #sGripH::after { top: 27px; }
+    #sGripC { left: -30px; width: 44px; height: 32px; }
   }
   #side .sSec.first .sHead, #side.dragOn .sSec:first-of-type .sHead { margin-right: 34px; }   /* room for the position button */
   body.sideBottom #side .sSec .sHead { margin-right: 0; }
@@ -1809,7 +1833,11 @@
   <!-- Up next: next task, bottom right -->
   <button type="button" id="upNext" hidden><small data-t="upNext">Danach</small><span id="upNextT"></span></button>
   <!-- Wide screens: all tasks at a glance beside the current one (filled by renderSide) -->
-  <aside id="side" data-t-aria="sideAria"></aside>
+  <aside id="side" data-t-aria="sideAria"><div id="sideList"></div>
+    <div class="sGrip" id="sGripW" role="separator" aria-orientation="vertical" tabindex="0" data-t-aria="sideGripW" data-t-title="sideGripTip"></div>
+    <div class="sGrip" id="sGripH" role="separator" aria-orientation="horizontal" tabindex="0" data-t-aria="sideGripH" data-t-title="sideGripTip"></div>
+    <div class="sGrip" id="sGripC" aria-hidden="true" data-t-title="sideGripTip"></div>
+  </aside>
 
   <!-- Fixed layout: timer, task, buttons -->
   <main id="stage">
@@ -2088,6 +2116,7 @@
           <label class="line"><span data-t="upNextLbl">Nächste Aufgabe auf Start zeigen</span><input type="checkbox" class="switch" id="upNextOn"></label>
           <label class="line"><span><span data-t="sideLbl">Alle Aufgaben auf Start zeigen</span> <button type="button" class="info" data-t-aria="sideInfoAria" data-t-tip="sideTip">i</button></span><input type="checkbox" class="switch" id="sideOn"></label>
           <div class="line" id="sidePosRow"><span data-t="sidePosLbl">Liste steht</span><div class="seg" id="sidePos" role="radiogroup" data-t-aria="sidePosLbl"><button type="button" role="radio" data-pos="right" data-t="sideRight">Rechts</button><button type="button" role="radio" data-pos="bottom" data-t="sideBottom">Unten</button></div></div>
+          <div class="line" id="sideSizeRow" hidden><span data-t="sideSizeLbl">Größe der Liste</span><button type="button" class="pill" id="sideSizeReset" data-t="resetBtn">Zurücksetzen</button></div>
         </div></section>
         <section class="sec"><div class="secT" data-t="sizeSec">Größe</div><div class="card">
           <div class="field"><div class="fl"><span id="taskSizeL" data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut" for="taskScale"></output></div><input type="range" id="taskScale" aria-labelledby="taskSizeL" min="60" max="250" step="5"></div>
@@ -2954,7 +2983,8 @@ const ICON_WORDS = {
 const ICON_BASE = 56;   // the first 56 are the standard choice
 const iconLabel = name => (lang === 'de' ? ICON_WORDS[name]?.split(/[,|]/)[0] : tr('iconNames')[name]) || name.replace(/-\d$/, '').replace(/-/g, ' ');
 const iconSvg = (name, color, cls) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
-let state = Object.assign({ colors: {}, icons: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, side: true, sidePos: 'right', lang: null, tour: isNew ? 0 : 3 }, saved);
+const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
+let state = Object.assign({ colors: {}, icons: {}, history: [], now: [], backlog: [], later: [], doneText: null, timerOn: true, notify: true, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -3008,7 +3038,7 @@ const I18N = {
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
-    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe.', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', m ? 'Ist gerade nichts dran, wird sie sofort dein Fokus.' : 'Oder einfach lostippen. Ist nichts dran, wird sie dein Fokus.') +
@@ -3102,7 +3132,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
-    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall.', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', m ? 'If nothing is on, it becomes your focus right away.' : 'Or just start typing. If nothing is on, it becomes your focus.') +
@@ -4161,8 +4191,8 @@ function fitTask() {
   const t = $('task');
   if (t.classList.contains('empty')) { t.style.removeProperty('--fit'); return; }
   const shown = !!$('side').offsetWidth, below = shown && document.body.classList.contains('sideBottom');
-  const sideW = shown && !below ? 324 + Math.min(324, Math.max(0, innerWidth - 1076)) : 0;   // the list on the right plus the same room on the left (see #stage)
-  const cs = getComputedStyle(t), base = (below ? Math.min(144, Math.max(44, Math.min(innerWidth * .1, innerHeight * .1))) : Math.min(144, Math.max(58, (innerWidth - sideW) * .1))) * state.taskScale / 100;   // like #task: clamp(58px, 10vw, 144px) * --ts
+  const sideW0 = sideSize('sideW') + 24, sideW = shown && !below ? sideW0 + Math.min(sideW0, Math.max(0, innerWidth - 752 - sideW0)) : 0;   // the list on the right plus the same room on the left (see #stage)
+  const cs = getComputedStyle(t), base = (below ? Math.min(144, Math.max(44, Math.min(innerWidth * .1, innerHeight * .1))) : Math.min(144, Math.max(58, (innerWidth - (shown ? sideW0 : 0)) * .1))) * state.taskScale / 100;   // like #task: clamp(58px, 10vw, 144px) * --ts
   fitCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${base}px ${cs.fontFamily}`;
   const longest = Math.max(0, ...(cs.textTransform === 'uppercase' ? t.textContent.toUpperCase() : t.textContent).split(/\s+/).map(w => fitCtx.measureText(w).width));
   const avail = Math.min(innerWidth - 40 - sideW, 1300), fit = longest > avail ? (avail / longest).toFixed(3) : '';
@@ -4350,6 +4380,7 @@ function applyLayout() {
   $('upNextOn').checked = state.upNext !== false;
   $('sideOn').checked = state.side !== false;
   $('sidePosRow').hidden = state.side === false;
+  applySideSize();
   $('sidePos').querySelectorAll('button').forEach(b => { const on = b.dataset.pos === (state.sidePos === 'bottom' ? 'bottom' : 'right'); b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
   $('gridRow').hidden = themeId() === 'raster';   // grid is already built in there
 }
@@ -4748,9 +4779,61 @@ const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.5 3.5 7.5-8"/></svg>';
 // Below only fits from 720 px height; in lower windows the list stands on the right until the window grows again
 const sideBelow = () => state.sidePos === 'bottom' && innerHeight >= 720;
-addEventListener('resize', () => { if (document.body.classList.contains('sideBottom') !== sideBelow() && document.body.classList.contains('withSide')) { renderSide(); fitTask(); } });
+addEventListener('resize', () => { applySideSize(); if (document.body.classList.contains('sideBottom') !== sideBelow() && document.body.classList.contains('withSide')) { renderSide(); fitTask(); } });
+// Size of the list: null = automatic (300 px wide, as tall as its tasks). What was set by hand is kept as it is and only
+// limited for the current window, so it comes back when the window grows again. sideBH = height when the list stands below.
+function sideMax(k) {
+  if (k === 'sideW') return Math.max(300, Math.min(560, Math.round(innerWidth * .4)));   // the task keeps the larger part
+  if (k === 'sideH') return Math.max(SIDE_MIN.sideH, Math.round(parseFloat(getComputedStyle($('side')).maxHeight)) || innerHeight - 168);
+  return Math.round(Math.max(innerHeight * .22, Math.min(innerHeight * .5, innerHeight - 596)));   // room for the task, timer and buttons above
+}
+function sideClamp(k, v) { return Math.round(Math.min(sideMax(k), Math.max(SIDE_MIN[k], v))); }
+function sideSize(k) { return typeof state[k] === 'number' ? sideClamp(k, state[k]) : k === 'sideW' ? 300 : null; }
+function applySideSize() {
+  const st = document.body.style, set = (v, n) => n == null ? st.removeProperty(v) : st.setProperty(v, n + 'px');
+  set('--sdW', sideSize('sideW')); set('--sdBH', sideSize('sideBH'));
+  set('--sdH', typeof state.sideH === 'number' ? Math.max(SIDE_MIN.sideH, state.sideH) : null);   // max-height in the CSS limits it
+  $('sideSizeRow').hidden = state.side === false || ['sideW', 'sideH', 'sideBH'].every(k => state[k] == null);
+  const say = (el, k, now) => { el.setAttribute('aria-valuemin', SIDE_MIN[k]); el.setAttribute('aria-valuemax', sideMax(k)); el.setAttribute('aria-valuenow', now); el.setAttribute('aria-valuetext', now + ' px'); };
+  say($('sGripW'), 'sideW', sideSize('sideW')); say($('sGripH'), gripH(), $('side').offsetHeight || SIDE_MIN[gripH()]);
+}
+function gripH() { return document.body.classList.contains('sideBottom') ? 'sideBH' : 'sideH'; }   // which height the horizontal edge changes
+function setSideSize(o) { Object.assign(state, o); applySideSize(); fitTask(); }
+$('sideSizeReset').onclick = () => { setSideSize({ sideW: null, sideH: null, sideBH: null }); save(); document.querySelector('#sidePos .active')?.focus(); };
+[['sGripW', 1, 0], ['sGripH', 0, 1], ['sGripC', 1, 1]].forEach(([id, w, h]) => {
+  const g = $(id); let d = null;
+  const reset = () => { setSideSize({ ...(w && { sideW: null }), ...(h && { [gripH()]: null }) }); save(); };
+  g.addEventListener('pointerdown', e => {
+    if (e.button || !e.isPrimary) return;
+    e.preventDefault(); closeMenu();
+    d = { x: e.clientX, y: e.clientY, w: $('side').offsetWidth, h: $('side').offsetHeight, k: gripH(), moved: false };
+    g.setPointerCapture(e.pointerId); g.classList.add('on');
+  });
+  g.addEventListener('pointermove', e => {
+    if (!d) return;
+    const dx = d.x - e.clientX, dy = d.k === 'sideBH' ? d.y - e.clientY : e.clientY - d.y;   // pulled away from the list = larger
+    if (!d.moved && Math.max(w && Math.abs(dx), h && Math.abs(dy)) < 3) return;   // a double-click with a shaky hand is no resize
+    d.moved = true;
+    setSideSize({ ...(w && { sideW: sideClamp('sideW', d.w + dx) }), ...(h && { [d.k]: sideClamp(d.k, d.h + dy) }) });
+  });
+  const end = () => { if (!d) return; const m = d.moved; d = null; g.classList.remove('on'); if (m) save(); };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => g.addEventListener(ev, end));
+  g.addEventListener('dblclick', reset);
+  g.addEventListener('keydown', e => {   // arrows move the edge itself, Home/End = smallest/largest, Enter = automatic
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = w ? 'sideW' : gripH(), now = w ? $('side').offsetWidth : $('side').offsetHeight, step = e.shiftKey ? 64 : 16;
+    const grow = { sideW: 'ArrowLeft', sideH: 'ArrowDown', sideBH: 'ArrowUp' }[k], shrink = { sideW: 'ArrowRight', sideH: 'ArrowUp', sideBH: 'ArrowDown' }[k];
+    if (e.key === 'Enter') reset();
+    else {
+      const v = e.key === grow ? now + step : e.key === shrink ? now - step : e.key === 'Home' ? SIDE_MIN[k] : e.key === 'End' ? sideMax(k) : null;
+      if (v == null) return;
+      setSideSize({ [k]: sideClamp(k, v) }); save();
+    }
+    e.preventDefault(); e.stopPropagation();
+  });
+});
 function renderSide() {
-  const box = $('side');
+  const box = $('sideList');
   const avail = !MINI && COLS.some(c => state[c].length), on = avail && state.side !== false;
   document.body.classList.toggle('sideAvail', avail);
   document.body.classList.toggle('withSide', on);
@@ -4812,6 +4895,7 @@ function renderSide() {
     box.appendChild(sec);
   });
   box.querySelector('.sSec:not(.empty)')?.classList.add('first');
+  applySideSize();
   if (keep) box.querySelector(`[data-k="${keep}"]`)?.focus({ preventScroll: true });
 }
 // Drag and drop in the list (mouse; the list only exists on wide screens): sort within a section or move to another one.

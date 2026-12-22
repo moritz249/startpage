@@ -347,7 +347,21 @@
     if (fbOld === null) localStorage.removeItem(FB_KEY); else localStorage.setItem(FB_KEY, fbOld);
     setGo('main', false); close('setOv', true); await tick();
 
-    // TC41 Wallpapers: every one moves on Start, stands still behind another tab, with the switch off and with reduced motion; only transform and opacity change
+    // TC41 Task list on Start (wide windows): as tall as its tasks, resizable at its edges, limited to the window, back to automatic
+    if (innerWidth >= 1000) {
+      Object.assign(state, { now: ['Eins'], backlog: ['Zwei'], later: [], side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null }); showView('start'); applyLayout(); render(); await tick();
+      const box = $('side'), W = () => box.offsetWidth, H = () => box.offsetHeight, key = (id, k) => $(id).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+      const h0 = H(); state.backlog = ['Zwei', 'Drei', 'Vier']; render();
+      check('TC41 Liste so hoch wie ihr Inhalt', W() === 300 && h0 < 220 && H() > h0, `${W()} × ${h0} → ${H()}`);
+      key('sGripW', 'ArrowLeft'); const w1 = W(); key('sGripH', 'ArrowDown'); const saved = JSON.parse(localStorage.getItem(KEY));
+      check('TC41 Größe per Tastatur, gespeichert', w1 === 316 && saved.sideW === 316 && saved.sideH === H(), `${w1} × ${H()}`);
+      key('sGripW', 'End'); key('sGripH', 'End'); const r = box.getBoundingClientRect(), st = $('stage').getBoundingClientRect();
+      check('TC41 Grenzen: Liste bleibt im Fenster, Aufgabe behält den größeren Teil', r.bottom <= innerHeight - 80 && st.right <= r.left && st.width > r.width, `Liste ${Math.round(r.width)}, Aufgabe ${Math.round(st.width)}`);
+      $('sideSizeReset').click();
+      check('TC41 Zurück auf Automatisch', W() === 300 && state.sideW === null && state.sideH === null && $('sideSizeRow').hidden, `${W()} × ${H()}`);
+    }
+
+    // TC42 Wallpapers: every one moves on Start, stands still behind another tab, with the switch off and with reduced motion; only transform and opacity change
     const wpAnims = () => $('wp').getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation), wpBad = [], wpLess = matchMedia('(prefers-reduced-motion: reduce)').matches;
     noAnim.disabled = true; showView('start'); state.wpMove = true;
     for (const w of WALLPAPERS) {
@@ -360,7 +374,7 @@
       state.wpMove = true;
     }
     noAnim.disabled = false;
-    check('TC41 Hintergründe bewegen sich nur, wenn sie sollen', !wpBad.length, wpBad.join(', '));
+    check('TC42 Hintergründe bewegen sich nur, wenn sie sollen', !wpBad.length, wpBad.join(', '));
 
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);

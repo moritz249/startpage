@@ -23,7 +23,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Pomodoro timer | Start, pause, skip, reset, focus time per task |
 | Notification, Keep the screen awake | Notification at the end of a phase, wake lock while the timer runs |
 | Android app | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
-| Task list beside the current task | `renderSide()`: the three sections compact on the right of Start in wide windows (from 1000 px, settings `side` and `sidePos`: right or below) |
+| Task list beside the current task | `renderSide()`: the three sections compact on the right of Start in wide windows (from 1000 px, settings `side` and `sidePos`: right or below; size set at its edges: `sideW`, `sideH`, `sideBH`, `null` = automatic) |
 | Board, Action menu, Dragging | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
 | Overlays, Settings | Dialogs, settings with sub-pages |
 | Routines | Library (Today by time, templates in their own box), editor (icon + colour, weekdays + time, step menu), run view step by step with its own timer, voice, short version, history `log`, start link `#routine=<id>`, reminder while open, `mergeRoutines` for sync |
@@ -51,7 +51,7 @@ Fields in `state` (defaults are at `let state = Object.assign(…)`):
 | Tasks | `now`, `backlog`, `later`, `doneText`, `history`, `colors`, `spent`, `notes` | yes |
 | Routines | `routines`, `routinesDel` (yes); `rrun` = running routine `{ id, idx, short, redo, i, t0, endsAt, left, marks, st, s0, pz, pAt, rang }`, `rvoice`, `rremind` (no) | partly |
 | Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `awake` (no) | partly |
-| Appearance | `theme`, `looks`, `lookBase`, `variants`, `accents`, `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes`, `side`, `sidePos` | no |
+| Appearance | `theme`, `looks`, `lookBase`, `variants`, `accents`, `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes`, `side`, `sidePos`, `sideW`, `sideH`, `sideBH` | no |
 | Custom themes | `custom`, `customDel`, `syncThemes` | only if `syncThemes` is on |
 | Lock (apps) | `siteBlock`, `lockArm`, `blockOff`, `blockCustom` | no |
 | Onboarding | `tour`, `welcomed`, `boardTip`, `glowed`, `laterOpen` | no |
