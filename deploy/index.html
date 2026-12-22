@@ -1119,6 +1119,15 @@
   #welcome .wStep { display: flex; flex-direction: column; align-items: center; width: 100%; }
   #welcome .wStep[hidden] { display: none; }
   #welcome .wT2 { font-size: 26px; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 20px; font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
+  /* Step 2: simple or with focus. One tap picks and goes on */
+  #welcome .wPick { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 92px; margin: 0 0 12px; padding: 16px 18px; text-align: left; color: var(--fg);
+    border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
+  #welcome .wPick:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  #welcome .wPick:focus-visible { outline-offset: -2px; }
+  #welcome .wPick svg { flex: none; width: 30px; height: 30px; color: var(--wb); }
+  #welcome .wPick b { display: block; font-size: 18px; font-weight: 600; line-height: 1.3; }
+  #welcome .wPick small { display: block; margin-top: 3px; font-size: 15px; line-height: 1.35; color: color-mix(in srgb, var(--muted) 70%, var(--fg)); }
+  #welcome .wNote { margin: 8px 0 0; font-size: 14px; color: color-mix(in srgb, var(--muted) 70%, var(--fg)); }
   #welcome #wThemes { width: 100%; margin-bottom: 18px; }
   #welcome #wModes { width: 100%; margin-bottom: 26px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
   #welcome .wWaves { transition: opacity .4s ease; }
@@ -1268,6 +1277,7 @@
   body.simple #boardOv .group:not(.sEnd) > :last-child { border-bottom: 1px solid var(--line); }
   body.simple #boardOv .col .rowi { color: var(--fg); } body.simple #boardOv .col .rowi .t { font-weight: 500; }
   body.simple #boardOv .col.over .group { outline: 0; } body.simple #boardOv .col.over .group::after { display: none; }   /* while dragging, the gap shows the place */
+  body.simple .emptyRow { display: grid; place-items: center start; height: auto; min-height: 52px; padding: 8px 14px 8px 0; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); font-size: 15px; line-height: 1.35; }
   body.simple #boardOv .histBtn { margin-top: 24px; }
   @media (min-width: 601px) { body.simple #tabbar { width: min(260px, calc(100vw - 32px)); } }
 
@@ -1862,7 +1872,12 @@
   <button type="button" id="rrMini" hidden><span class="rmIco" id="rrMiniIco" aria-hidden="true"></span><span class="rmT"><b id="rrMiniName"></b><small id="rrMiniStep"></small></span><span id="rrMiniTime"></span></button>
 
   <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg viewBox="0 0 1440 480" preserveAspectRatio="none"><path class="w1" d="M0 150 C 240 60 480 60 720 130 S 1200 220 1440 120 V480 H0 Z"/><path class="w2" d="M0 250 C 260 170 520 200 760 260 S 1220 320 1440 220 V480 H0 Z"/><path class="w3" d="M0 350 C 220 300 500 300 760 360 S 1240 420 1440 330 V480 H0 Z"/></svg></div><div class="panel"><div class="wStep" id="wStep1"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button></div>
-    <!-- Step 2: pick the look right away (applies immediately, the background shows the preview) -->
+    <!-- Step 2: simple mode or the whole app (the same switch as in Options) -->
+    <div class="wStep" id="wStepMode" hidden><h2 class="wT2" id="wModeT" data-t="wMode">Wie möchtest du Mono nutzen?</h2>
+      <button type="button" class="wPick" id="wSimple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg><span><b data-t="wSimple">Einfach</b><small data-t="wSimpleSub">Nur eine Liste mit deinen Aufgaben.</small></span></button>
+      <button type="button" class="wPick" id="wFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><span><b data-t="wFull">Mit Fokus</b><small data-t="wFullSub">Eine Aufgabe nach der anderen, dazu Timer, Board und Routinen.</small></span></button>
+      <p class="wNote" data-t="wModeNote">Später änderbar unter Optionen.</p></div>
+    <!-- Step 3: pick the look right away (applies immediately, the background shows the preview) -->
     <div class="wStep" id="wStep2" hidden><h2 class="wT2" data-t="pickTheme">Wähle dein Aussehen</h2><div class="themes" id="wThemes"></div><div class="seg" id="wModes"></div><button type="button" class="pill" id="welcomeGo2" data-t="welcomeNext">Weiter</button></div></div></div>
   <!-- Up next: next task, bottom right -->
   <button type="button" id="upNext" hidden><small data-t="upNext">Danach</small><span id="upNextT"></span></button>
@@ -3101,7 +3116,7 @@ const lang = state.lang === 'en' || state.lang === 'de' ? state.lang : ((navigat
 const q = s => lang === 'de' ? `„${s}“` : `“${s}”`;   // quotation marks per language
 const I18N = {
   de: {
-    settings: 'Optionen', tabStart: 'Start', views: 'Ansichten', pickTheme: 'Wähle dein Aussehen', welcomeNext: 'Weiter', sizeTitle: 'Größe der Aufgabe', zenTitle: 'Ruhige Ansicht (F)', smaller: 'Kleiner', larger: 'Größer', focus: 'Fokus', reset: 'Zurücksetzen', resetTimer: 'Timer zurücksetzen',
+    settings: 'Optionen', tabStart: 'Start', views: 'Ansichten', pickTheme: 'Wähle dein Aussehen', wMode: 'Wie möchtest du Mono nutzen?', wSimple: 'Einfach', wSimpleSub: 'Nur eine Liste mit deinen Aufgaben.', wFull: 'Mit Fokus', wFullSub: 'Eine Aufgabe nach der anderen, dazu Timer, Board und Routinen.', wModeNote: 'Später änderbar unter Optionen.', welcomeNext: 'Weiter', sizeTitle: 'Größe der Aufgabe', zenTitle: 'Ruhige Ansicht (F)', smaller: 'Kleiner', larger: 'Größer', focus: 'Fokus', reset: 'Zurücksetzen', resetTimer: 'Timer zurücksetzen',
     now: 'Jetzt', backlog: 'Als Nächstes', later: 'Irgendwann',
     doneBtn: 'Erledigt', doneTitle: 'Erledigt (Strg+Enter)', nextBtn: 'Nächste Aufgabe →', nextTitle: 'Nächste Aufgabe (Strg+Enter)',
     newTask: 'Neue Aufgabe', newTaskTitle: 'Neue Aufgabe (oder einfach lostippen)', board: 'Board',
@@ -3210,7 +3225,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     local: 'lokal', onlineOnly: 'Nur in der Online-Version.', searching: 'Suche …', noConn: 'Keine Verbindung.', loadingNew: 'Neue Version wird geladen …', latest: 'Du hast die neueste Version.'
   },
   en: {
-    settings: 'Settings', tabStart: 'Home', views: 'Views', pickTheme: 'Pick your look', welcomeNext: 'Continue', sizeTitle: 'Task size', zenTitle: 'Calm view (F)', smaller: 'Smaller', larger: 'Larger', focus: 'Focus', reset: 'Reset', resetTimer: 'Reset timer',
+    settings: 'Settings', tabStart: 'Home', views: 'Views', pickTheme: 'Pick your look', wMode: 'How do you want to use Mono?', wSimple: 'Simple', wSimpleSub: 'Just one list of your tasks.', wFull: 'With focus', wFullSub: 'One task at a time, plus timer, board and routines.', wModeNote: 'You can change this later in Settings.', welcomeNext: 'Continue', sizeTitle: 'Task size', zenTitle: 'Calm view (F)', smaller: 'Smaller', larger: 'Larger', focus: 'Focus', reset: 'Reset', resetTimer: 'Reset timer',
     now: 'Now', backlog: 'Next', later: 'Someday',
     doneBtn: 'Done', doneTitle: 'Done (Ctrl+Enter)', nextBtn: 'Next task →', nextTitle: 'Next task (Ctrl+Enter)',
     newTask: 'New task', newTaskTitle: 'New task (or just start typing)', board: 'Board',
@@ -4892,7 +4907,7 @@ function renderCol(col) {
   const list = $('list-' + col); list.innerHTML = '';
   list.classList.toggle('isEmpty', !n);
   if (!n) {
-    const e = document.createElement('div'); e.className = 'emptyRow'; e.title = state.simple ? tr('simpleEmpty') : COL[col].empty;
+    const e = document.createElement('div'); e.className = 'emptyRow'; e.title = state.simple ? tr('simpleEmpty') : COL[col].empty; if (state.simple) e.textContent = e.title;
     list.appendChild(e); return;
   }
   state[col].forEach((text, i) => {
@@ -5722,7 +5737,7 @@ function close(id, quiet) {
   if (!$(id).classList.contains('open')) return;
   if (id === 'boardOv' && !quiet && document.body.classList.contains('simple')) return;   // simple mode: the list is the home screen, nothing lies below it
   $(id).classList.remove('open'); window.syncTabs?.();
-  if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); }
+  if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); if (wSimple) setSimple(true); }
   if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); }
   const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
   if (id === 'stepOv') stepClosed();
@@ -6115,12 +6130,21 @@ addEventListener('resize', placeTour);
 // check after render and close – and align again shortly after (dialogs and keyboard are fully gone by then)
 window.tourCheck = () => { if (state.tour >= TOUR.length) return; clearTimeout(tourT); tourT = setTimeout(() => { showTour(); setTimeout(placeTour, 380); }, 30); };
 window.tourHideIf = () => { if (state.tour < TOUR.length) tourHide(); };
-// Start screen: “Let's go” → pick the look → tour
-function welcomeNext() {
-  if (!$('wStep2').hidden) return;
+// Start screen: “Let's go” → simple or with focus → pick the look → tour (simple mode: straight to the list)
+var wSimple = false;   // the choice, applied when the welcome closes: until then nothing opens behind it
+function welcomeStep(id) {
   const w = $('welcome');
-  $('wStep1').hidden = true; $('wStep2').hidden = false;
-  w.classList.add('step2', 'wLock'); setTimeout(() => w.classList.remove('wLock'), 400);   // a second tap doesn't immediately hit a tile
+  ['wStep1', 'wStepMode', 'wStep2'].forEach(s => { $(s).hidden = s !== id; });
+  w.classList.add('step2', 'wLock'); setTimeout(() => w.classList.remove('wLock'), 400);   // a second tap doesn't immediately hit the next step
+}
+function welcomeMode() {
+  if ($('wStep1').hidden) return;
+  welcomeStep('wStepMode');
+  setTimeout(() => $('wSimple').focus({ preventScroll: true, focusVisible: !touch }), 60);
+}
+function welcomeNext(simple) {
+  if ($('wStepMode').hidden || $('welcome').classList.contains('wLock')) return;
+  wSimple = simple; welcomeStep('wStep2');
   renderThemes(); renderVariants();
   setTimeout(() => ($('wThemes').querySelector('.active') || $('welcomeGo2')).focus({ preventScroll: true, focusVisible: !touch }), 60);
 }
@@ -6129,10 +6153,12 @@ function welcomeDone() {
   if (!w.classList.contains('open') || w.classList.contains('wLock')) return;
   close('welcome');
 }
-$('welcomeGo').onclick = welcomeNext;
+$('welcomeGo').onclick = welcomeMode;
+$('wSimple').onclick = () => welcomeNext(true);
+$('wFull').onclick = () => welcomeNext(false);
 $('welcomeGo2').onclick = welcomeDone;
 if (MINI) { /* Popup: no welcome and no tour – those come on the first opening of Mono itself */ }
-else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // first opening: brief welcome, pick the look, then the tour
+else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // first opening: brief welcome, simple or with focus, pick the look, then the tour
   $('welcome').classList.add('open'); setTimeout(() => $('welcomeGo').focus(), 50);
 } else if (state.tour < TOUR.length) setTimeout(showTour, 600);
 

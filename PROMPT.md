@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Einfacher Modus beim ersten Start wählbar, Version 128)**:
+- Wunsch Moritz: „Einfacher Modus muss am Anfang auswählbar sein“
+- Willkommen hat jetzt drei Schritte: Los geht’s, dann „Einfach“ oder „Mit Fokus“, dann Aussehen. Ein Tipp wählt und geht weiter. Der Modus greift erst beim Schließen des Willkommens (`wSimple`), damit sich dahinter nichts öffnet. Einfach führt direkt in die Liste, ohne Tour
+- Leere Liste im einfachen Modus zeigt jetzt „Noch keine Aufgabe. Neue legst du mit + an.“
+- Wer Mono schon nutzt, sieht die Auswahl nicht. Der Schalter in den Optionen bleibt
+- checks.js: TC49. iPhone 13 947/947, Desktop 898/904 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Emojis in anksbanks ab Werk, Version 127)**:
 - Wunsch Moritz: „anks banks auch smileys statt symbol standart. sie heißen emojis und nicht smileys“
 - anksbanks (hell und dunkel, auch eigene Themes daraus) zeigt Emojis ab Werk. Der Schalter bleibt dort bedienbar und merkt sich seinen Stand getrennt (`state.emojiAnks`), die anderen Themes teilen sich `state.emoji`. Kiosk weiter immer an
