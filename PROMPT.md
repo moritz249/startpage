@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Neue Themes nach Plakat-Vorbildern, Version 114)**:
+- Wunsch Moritz: von 100-beste-plakate.de/plakate inspirieren lassen und noch ein paar Themes gestalten
+- Neu: Ultra (Ultramarin/Weiß, Neongrün), Flieder (Flieder/Ochsenblut, Fraunces), Signal (Gelb/Schwarz, Rot, Syne), Revue (Rosa/Flaschengrün, Basteleur). Prinzip: zwei Druckfarben, Hell und Dunkel tauschen sie. Nur Farbstimmung übernommen, keine Motive oder Titel. Werte in THEMES.md
+- Akzente so gewählt, dass sie auch gemischt sauber bleiben (Wellen, „Erledigt“, „Jetzt“): kein Gelb auf Schwarz (oliv), kein Rosa auf Grün (grau)
+- Ornament am oberen Rand als Hintergrundbild von body, weil body::after die Abdunklung der ruhigen Ansicht ist
+- Behoben: Nach einem Themenwechsel wurde die Aufgabe mit der noch nicht geladenen Schrift gemessen und konnte über „Erledigt“ laufen; jetzt wird nach dem Laden neu gemessen
+- Android: Themes, Namen und Fraunces als TTF; Revue nutzt dort Fraunces, weil Basteleur einen Reserved Font Name hat
+- checks.js: iPhone 13 724/724, Desktop 684/690 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Kontakt, Version 112)**:
 - Datenschutz- und Kontaktseite nennen jetzt Name und E-Mail-Adresse des Betreibers (von Moritz freigegeben), GitHub-Meldungen bleiben als zweiter Weg
 

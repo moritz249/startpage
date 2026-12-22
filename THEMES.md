@@ -52,6 +52,20 @@ New users start with Papier in Automatic (light/dark follows the device), accent
 - Font: **Syne** for the task in capitals; labels and buttons in **Space Mono** with `letter-spacing: .08em`.
 - Look: completely square (0px). Viewfinder corners (16px long, 1.5px thick lines) at the screen edge and on every window; buttons `#1c1c19` with border `#3a3a34`.
 
+### Ultra, Flieder, Signal, Revue – two inks
+Inspired by the colour mood of contemporary poster design (100 beste Plakate, 2024 and 2025), without motifs or titles. Each theme
+has two inks, and light and dark swap them. The accent is chosen so that it stays clean when it is mixed into the ground at
+8–18 % (Done, “Now”, waves): no yellow on black (olive), no pink on green (grey).
+
+| Theme | Light: bg / text / accent | Dark: bg / text / accent | Task font | Corners | Ornament at the top edge |
+|---|---|---|---|---|---|
+| Ultra | `#ffffff` / `#1a10d6` / `#2bee3b` | `#1a10c8` / `#ffffff` / `#2bee3b` | Space Grotesk | pill | bar |
+| Flieder (Lilac) | `#d3b0e2` / `#35101b` / `#6d1230` | `#330e1a` / `#f3e3f7` / `#cf9fe6` | Fraunces | 4px | fine strokes |
+| Signal | `#ffde17` / `#111111` / `#d3121f` | `#0d0d0d` / `#ffde17` / `#ff4438` | Syne | 0px | thick and thin line |
+| Revue | `#f8bdd5` / `#0c3324` / `#c2185b` | `#0b3b2a` / `#ffc9de` / `#5fe3a1` | Basteleur | 16px | scallops |
+
+The ornament is a `background-image` on `body`, because `body::after` is the dimming in calm view.
+
 ## Don'ts
 
 Design rules also say how *not* to use something. These apply to all themes:

@@ -48,6 +48,22 @@
     "nord": {
       "light": "nordHell",
       "dark": "nord"
+    },
+    "ultra": {
+      "light": "ultra",
+      "dark": "ultraDunkel"
+    },
+    "flieder": {
+      "light": "flieder",
+      "dark": "fliederDunkel"
+    },
+    "signal": {
+      "light": "signal",
+      "dark": "signalDunkel"
+    },
+    "revue": {
+      "light": "revue",
+      "dark": "revueDunkel"
     }
   },
   "themes": {
@@ -1167,6 +1183,414 @@
         "button": 0,
         "small": 0,
         "timer": 0,
+        "card": 16,
+        "cardBorder": false,
+        "panelBorder": 0,
+        "panelShadow": 0
+      }
+    },
+    "ultra": {
+      "name": "Ultra",
+      "tile": "ultra",
+      "variant": null,
+      "dark": false,
+      "style": "ultra",
+      "fonts": {
+        "display": "SpaceGrotesk",
+        "label": null,
+        "timerMono": false
+      },
+      "task": {
+        "weight": 600,
+        "letterSpacing": -0.05,
+        "uppercase": false
+      },
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1a10d6",
+        "muted": "#5a54c4",
+        "line": "#d5d3f7",
+        "panel": "#ffffff",
+        "tint": "#f1f0ff",
+        "tint2": "#e2e0ff",
+        "accent": "#2bee3b",
+        "accentFg": "#0b0663",
+        "accent2": "#2bee3b",
+        "accent2Fg": "#0b0663",
+        "danger": "#c2182b",
+        "step": "#2bee3b",
+        "stepFg": "#0b0663",
+        "button": "#1a10d617",
+        "buttonBorder": null,
+        "timer": "#f1f0ff",
+        "timerBorder": null,
+        "tag": "#2bee3b",
+        "tagFg": "#0b0663",
+        "outline": null,
+        "hard": null,
+        "keyShadow": null
+      },
+      "shape": {
+        "button": 999,
+        "small": 999,
+        "timer": 999,
+        "card": 16,
+        "cardBorder": false,
+        "panelBorder": 0,
+        "panelShadow": 0
+      }
+    },
+    "ultraDunkel": {
+      "name": "Ultra dunkel",
+      "tile": "ultra",
+      "variant": null,
+      "dark": true,
+      "style": "ultra",
+      "fonts": {
+        "display": "SpaceGrotesk",
+        "label": null,
+        "timerMono": false
+      },
+      "task": {
+        "weight": 600,
+        "letterSpacing": -0.05,
+        "uppercase": false
+      },
+      "colors": {
+        "bg": "#1a10c8",
+        "fg": "#ffffff",
+        "muted": "#cbc8ff",
+        "line": "#4a42e0",
+        "panel": "#150ca6",
+        "tint": "#2a20d8",
+        "tint2": "#3a31e2",
+        "accent": "#2bee3b",
+        "accentFg": "#0b0663",
+        "accent2": "#2bee3b",
+        "accent2Fg": "#0b0663",
+        "danger": "#ffb4ad",
+        "step": "#2bee3b",
+        "stepFg": "#0b0663",
+        "button": "#ffffff17",
+        "buttonBorder": null,
+        "timer": "#2a20d8",
+        "timerBorder": null,
+        "tag": "#2bee3b",
+        "tagFg": "#0b0663",
+        "outline": null,
+        "hard": null,
+        "keyShadow": null
+      },
+      "shape": {
+        "button": 999,
+        "small": 999,
+        "timer": 999,
+        "card": 16,
+        "cardBorder": false,
+        "panelBorder": 0,
+        "panelShadow": 0
+      }
+    },
+    "flieder": {
+      "name": "Flieder",
+      "tile": "flieder",
+      "variant": null,
+      "dark": false,
+      "style": "flieder",
+      "fonts": {
+        "display": "Fraunces",
+        "label": null,
+        "timerMono": false
+      },
+      "task": {
+        "weight": 560,
+        "letterSpacing": -0.03,
+        "uppercase": false
+      },
+      "colors": {
+        "bg": "#d3b0e2",
+        "fg": "#35101b",
+        "muted": "#5d3447",
+        "line": "#b78fca",
+        "panel": "#e4ccee",
+        "tint": "#e0c6eb",
+        "tint2": "#c49dd6",
+        "accent": "#6d1230",
+        "accentFg": "#fbeffb",
+        "accent2": "#6d1230",
+        "accent2Fg": "#fbeffb",
+        "danger": "#8f0c1b",
+        "step": "#6d1230",
+        "stepFg": "#fbeffb",
+        "button": "#35101b17",
+        "buttonBorder": null,
+        "timer": "#e0c6eb",
+        "timerBorder": null,
+        "tag": "#6d1230",
+        "tagFg": "#fbeffb",
+        "outline": null,
+        "hard": null,
+        "keyShadow": null
+      },
+      "shape": {
+        "button": 4,
+        "small": 4,
+        "timer": 4,
+        "card": 16,
+        "cardBorder": false,
+        "panelBorder": 0,
+        "panelShadow": 0
+      }
+    },
+    "fliederDunkel": {
+      "name": "Flieder dunkel",
+      "tile": "flieder",
+      "variant": null,
+      "dark": true,
+      "style": "flieder",
+      "fonts": {
+        "display": "Fraunces",
+        "label": null,
+        "timerMono": false
+      },
+      "task": {
+        "weight": 560,
+        "letterSpacing": -0.03,
+        "uppercase": false
+      },
+      "colors": {
+        "bg": "#330e1a",
+        "fg": "#f3e3f7",
+        "muted": "#c9a5bd",
+        "line": "#5a2738",
+        "panel": "#411522",
+        "tint": "#47192a",
+        "tint2": "#5a2738",
+        "accent": "#cf9fe6",
+        "accentFg": "#330e1a",
+        "accent2": "#cf9fe6",
+        "accent2Fg": "#330e1a",
+        "danger": "#ff9185",
+        "step": "#cf9fe6",
+        "stepFg": "#330e1a",
+        "button": "#f3e3f717",
+        "buttonBorder": null,
+        "timer": "#47192a",
+        "timerBorder": null,
+        "tag": "#cf9fe6",
+        "tagFg": "#330e1a",
+        "outline": null,
+        "hard": null,
+        "keyShadow": null
+      },
+      "shape": {
+        "button": 4,
+        "small": 4,
+        "timer": 4,
+        "card": 16,
+        "cardBorder": false,
+        "panelBorder": 0,
+        "panelShadow": 0
+      }
+    },
+    "signal": {
+      "name": "Signal",
+      "tile": "signal",
+      "variant": null,
+      "dark": false,
+      "style": "signal",
+      "fonts": {
+        "display": "Syne",
+        "label": null,
+        "timerMono": false
+      },
+      "task": {
+        "weight": 700,
+        "letterSpacing": -0.045,
+        "uppercase": false
+      },
+      "colors": {
+        "bg": "#ffde17",
+        "fg": "#111111",
+        "muted": "#544900",
+        "line": "#d9bb00",
+        "panel": "#ffe95c",
+        "tint": "#ffe95c",
+        "tint2": "#f2cf00",
+        "accent": "#d3121f",
+        "accentFg": "#ffffff",
+        "accent2": "#d3121f",
+        "accent2Fg": "#ffffff",
+        "danger": "#a30d17",
+        "step": "#d3121f",
+        "stepFg": "#ffffff",
+        "button": "#11111117",
+        "buttonBorder": null,
+        "timer": "#00000000",
+        "timerBorder": null,
+        "tag": "#d3121f",
+        "tagFg": "#ffffff",
+        "outline": null,
+        "hard": null,
+        "keyShadow": null
+      },
+      "shape": {
+        "button": 0,
+        "small": 0,
+        "timer": 0,
+        "card": 16,
+        "cardBorder": false,
+        "panelBorder": 0,
+        "panelShadow": 0
+      }
+    },
+    "signalDunkel": {
+      "name": "Signal dunkel",
+      "tile": "signal",
+      "variant": null,
+      "dark": true,
+      "style": "signal",
+      "fonts": {
+        "display": "Syne",
+        "label": null,
+        "timerMono": false
+      },
+      "task": {
+        "weight": 700,
+        "letterSpacing": -0.045,
+        "uppercase": false
+      },
+      "colors": {
+        "bg": "#0d0d0d",
+        "fg": "#ffde17",
+        "muted": "#bfae4a",
+        "line": "#33311f",
+        "panel": "#171712",
+        "tint": "#1b1a14",
+        "tint2": "#29271b",
+        "accent": "#ff4438",
+        "accentFg": "#111111",
+        "accent2": "#ff4438",
+        "accent2Fg": "#111111",
+        "danger": "#ff9a8f",
+        "step": "#ff4438",
+        "stepFg": "#111111",
+        "button": "#ffde1717",
+        "buttonBorder": null,
+        "timer": "#00000000",
+        "timerBorder": null,
+        "tag": "#ff4438",
+        "tagFg": "#111111",
+        "outline": null,
+        "hard": null,
+        "keyShadow": null
+      },
+      "shape": {
+        "button": 0,
+        "small": 0,
+        "timer": 0,
+        "card": 16,
+        "cardBorder": false,
+        "panelBorder": 0,
+        "panelShadow": 0
+      }
+    },
+    "revue": {
+      "name": "Revue",
+      "tile": "revue",
+      "variant": null,
+      "dark": false,
+      "style": "revue",
+      "fonts": {
+        "display": "Fraunces",
+        "label": null,
+        "timerMono": false
+      },
+      "task": {
+        "weight": 700,
+        "letterSpacing": -0.02,
+        "uppercase": false
+      },
+      "colors": {
+        "bg": "#f8bdd5",
+        "fg": "#0c3324",
+        "muted": "#4b4a49",
+        "line": "#e29dba",
+        "panel": "#fdd9e7",
+        "tint": "#fdd3e3",
+        "tint2": "#f0a6c3",
+        "accent": "#c2185b",
+        "accentFg": "#ffffff",
+        "accent2": "#c2185b",
+        "accent2Fg": "#ffffff",
+        "danger": "#9c1420",
+        "step": "#c2185b",
+        "stepFg": "#ffffff",
+        "button": "#0c332417",
+        "buttonBorder": null,
+        "timer": "#fdd3e3",
+        "timerBorder": null,
+        "tag": "#c2185b",
+        "tagFg": "#ffffff",
+        "outline": null,
+        "hard": null,
+        "keyShadow": null
+      },
+      "shape": {
+        "button": 16,
+        "small": 12,
+        "timer": 16,
+        "card": 16,
+        "cardBorder": false,
+        "panelBorder": 0,
+        "panelShadow": 0
+      }
+    },
+    "revueDunkel": {
+      "name": "Revue dunkel",
+      "tile": "revue",
+      "variant": null,
+      "dark": true,
+      "style": "revue",
+      "fonts": {
+        "display": "Fraunces",
+        "label": null,
+        "timerMono": false
+      },
+      "task": {
+        "weight": 700,
+        "letterSpacing": -0.02,
+        "uppercase": false
+      },
+      "colors": {
+        "bg": "#0b3b2a",
+        "fg": "#ffc9de",
+        "muted": "#bfc4b4",
+        "line": "#24604a",
+        "panel": "#0e4632",
+        "tint": "#12503a",
+        "tint2": "#1c6049",
+        "accent": "#5fe3a1",
+        "accentFg": "#0b3b2a",
+        "accent2": "#5fe3a1",
+        "accent2Fg": "#0b3b2a",
+        "danger": "#ffab9f",
+        "step": "#5fe3a1",
+        "stepFg": "#0b3b2a",
+        "button": "#ffc9de17",
+        "buttonBorder": null,
+        "timer": "#12503a",
+        "timerBorder": null,
+        "tag": "#5fe3a1",
+        "tagFg": "#0b3b2a",
+        "outline": null,
+        "hard": null,
+        "keyShadow": null
+      },
+      "shape": {
+        "button": 16,
+        "small": 12,
+        "timer": 16,
         "card": 16,
         "cardBorder": false,
         "panelBorder": 0,
