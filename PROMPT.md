@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 22.12.2026 (Fehler aus Moritz' Bildschirmaufnahme behoben, Version 108)**:
+- Wunsch Moritz (Video vom iPhone): „100% polieren“, Fehler beim Anlegen von Aufgaben usw.
+- Neue Aufgabe: Die Symbol-Auswahl öffnete sich hinter der Tastatur und verdeckte „Hinzufügen“. Auf dem Handy ist sie jetzt überall ein Blatt von unten (`#rowMenu.sheet`, `#menuScrim`): Tastatur geht zu, alle Symbole scrollbar, Suche bleibt über der Tastatur (`--kb`), runterziehen, ✕ oder daneben tippen schließt. Danach weiter im Dialog
+- Zahlenfelder: Antippen markiert die alte Zahl (vorher wurde aus „44“ „4460“). Über 240 Min. erscheint „Höchstens 240 Minuten“. Zurücksetzen erst, wenn sichtbar Zeit vergangen ist
+- Board: Beim Ziehen bleibt die Karte in der Spalte und gerade (rutschte rechts aus dem Bild), ein durchgehender Rahmen statt zwei zerstückelter, eingeklapptes „Irgendwann“ leuchtet als Ziel auf
+- Hinweis mit „Rückgängig“ sitzt außerhalb von Start direkt über der Tab-Leiste, beim Start einer Routine verschwindet er (verdeckte „Überspringen“)
+- Klein: + Notiz/Timer linksbündig, wenn die Aufgabe links steht; ausgeschaltete Schalter sichtbar; „18:00 · 18 Uhr“ nicht mehr doppelt; Sync-Platzhalter passt; grüner Kasten hinter 🎯 in Kiosk weg; `theme-color` wird als neues Element gesetzt (Statusleiste blieb nach Themenwechsel hell); Schritt-Feld heißt nicht mehr `…Name` (iOS bot Kontakte an)
+- checks.js: TC31 bis TC33. Geprüft mit Playwright (iPhone 14 Pro mit nachgestellter Tastatur, Desktop). Nicht geprüft: echtes iPhone, vor allem Tastatur, Statusleiste und Kontakt-Vorschlag
+
 **Stand 21.12.2026 (Routinen-Tab wie das Board, Version 104)**:
 - Wunsch Moritz: „allgemein konsistenz routinen tab soll von ui an board angepasst werden“
 - Gleicher Rand (14 px), gleicher runder + (Schrittfarbe mit Schatten wie `#boardAdd`), Abschnitte wie im Board: Symbol · Name · Anzahl über einer Karte (Heute = Sonne, Weitere/Alle = Wiederholen), gleiche Kartenfläche, Zeilenhöhe und Trennlinien

@@ -99,7 +99,7 @@
   #lockM { font-size: 16px; color: #5f5f5f; font-variant-numeric: tabular-nums; }
   #lockAdd { position: absolute; bottom: calc(32px + env(safe-area-inset-bottom)); padding: 10px 18px; border: 1px solid #262626; border-radius: 999px;
              background: none; color: #5f5f5f; font: inherit; font-size: 15px; }
-  body.locked::after, body.locked .overlay:not(#addOv), body.locked :is(#tabbar, #upd, #tour, #rowMenu, #sizePop, #tEdit) { display: none !important; }
+  body.locked::after, body.locked .overlay:not(#addOv), body.locked :is(#tabbar, #upd, #tour, #rowMenu, #menuScrim, #sizePop, #tEdit) { display: none !important; }
   /* Button corners: square instead of pill – slightly different per theme (Papier/Kiosk/Taktik have their own values) */
   body { --br: 10px; --brs: 8px; }
   #done { font-size: 14px; border-radius: var(--br); }
@@ -352,6 +352,7 @@
   /* Dragged row follows the pointer */
   .dragGhost { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; margin: 0; padding-left: 16px; border-radius: 14px; border: 0; will-change: transform;
            background: var(--panel, var(--bg)); box-shadow: 0 2px 8px rgba(0,0,0,.18), 0 0 0 1px var(--line); transition: rotate .15s ease, scale .15s ease, box-shadow .15s ease; }
+  .dragGhost.flat.lifted { rotate: 0deg !important; }
   .dragGhost.lifted { rotate: 1.5deg; scale: 1.02; box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 1px var(--line); }
   /* Gap where the row will land: the other rows slide aside */
   .dropSlot { position: relative; flex: none; pointer-events: none; }
@@ -622,7 +623,7 @@
   .col[data-col=backlog] { --ci: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2%208h11M9%204l4%204-4%204%27%2F%3E%3C%2Fsvg%3E"); }
   .col[data-col=later] { --ci: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M13.5%2010.2A6%206%200%200%201%205.8%202.5a6%206%200%201%200%207.7%207.7z%27%2F%3E%3C%2Fsvg%3E"); }
   .col[data-col=later] .rowi { color: var(--muted); }
-  body[data-style=kiosk] .col .statLabel > span:first-child::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; vertical-align: 0; }
+  html body[data-style=kiosk] .col[data-col] .statLabel > span:first-child::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; vertical-align: 0; }
   body[data-style=kiosk] .col[data-col=now] .statLabel > span:first-child::before { content: "🎯"; }
   body[data-style=kiosk] .col[data-col=backlog] .statLabel > span:first-child::before { content: "⏭️"; }
   body[data-style=kiosk] .col[data-col=later] .statLabel > span:first-child::before { content: "💤"; }
@@ -657,12 +658,33 @@
   body[data-style=papier] #setOv .phead { position: sticky; }
   body[data-style=papier] .xbtn { background: var(--pbg); border: 1.5px solid var(--outline); border-radius: 2px; }
   body[data-style=papier] #rowMenu { border: 1.5px solid var(--outline); border-radius: 4px; box-shadow: 4px 4px 0 var(--hard); }
+  /* Icon choice on phones: a sheet from the bottom instead of a popover, so it never ends up behind the keyboard.
+     --kb: height of the on-screen keyboard (fitVV), so the search in the sheet stays above it too */
+  #menuScrim { position: fixed; inset: 0; z-index: 44; background: rgba(0,0,0,.5); animation: viewIn .2s ease; }
+  #menuScrim[hidden] { display: none; }
+  #menuScrim.out { opacity: 0; transition: opacity .2s ease; }
+  html body #rowMenu.sheet { left: 0 !important; right: 0; top: auto !important; bottom: var(--kb, 0px); box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; height: min(620px, 74dvh, calc(var(--vvH, 100dvh) - 20px));
+    padding: 18px 12px calc(8px + env(safe-area-inset-bottom)); border-width: 1px 0 0 !important; border-radius: calc(var(--br, 12px) + 4px) calc(var(--br, 12px) + 4px) 0 0 !important; box-shadow: none; animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1); transition: height .2s ease, bottom .2s ease; }
+  html body #rowMenu.sheet[hidden] { display: none; }
+  #rowMenu.sheet::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 22%, transparent); }
+  #rowMenu .shHead { display: flex; align-items: center; justify-content: space-between; flex: none; padding: 0 4px 8px 8px; }
+  #rowMenu .shHead b { font-size: 17px; font-weight: 600; }
+  #rowMenu.sheet > :not(.icons) { flex: none; }
+  #rowMenu.sheet .icons { flex: 1 1 0; width: auto; min-height: 0; max-height: none; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  body.touch #rowMenu.sheet .icons { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  body.touch #rowMenu.sheet .icons button { width: 100%; height: 46px; }
+  #rowMenu.sheet .icons svg { width: 23px; height: 23px; }
+  body.touch #rowMenu button.mi { min-height: 44px; }
+  body.touch #rowMenu .swatches button { position: relative; }
+  body.touch #rowMenu .swatches button::after { content: ""; position: absolute; inset: -9px -4px; }
+  @media (prefers-reduced-motion: reduce) { html body #rowMenu.sheet { animation: viewIn .16s ease; transition: none; } }
   @media (max-width: 600px) {   /* Bottom sheets: shadow upwards instead of sideways */
     body[data-style=papier] :is(#boardOv, #setOv, #histOv) .panel { box-shadow: 0 -4px 0 var(--hard); border-radius: 6px 6px 0 0; }
     body[data-style=papier] :is(#addOv, #noteOv) .panel { box-shadow: 4px 4px 0 var(--hard); border-radius: 4px; border-bottom: 1.5px solid var(--outline); }
   }
 
   /* Undo toast */
+  #toast:has(#undoBtn[hidden]) { padding: 14px 18px; }
   #toast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
            display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: calc(var(--br) + 2px);
            background: var(--fg); color: var(--bg); font-size: 14px; z-index: 30; transition: opacity .2s, transform .2s, visibility 0s .2s; visibility: hidden; max-width: calc(100vw - 32px); }
@@ -751,7 +773,7 @@
   .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 0; font-size: 15px; cursor: pointer; }
   .off { opacity: .4; pointer-events: none; transition: opacity .2s; }
   /* Switches */
-  .switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: background .2s; }
+  .switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 999px; background: color-mix(in srgb, var(--fg) 26%, transparent); cursor: pointer; transition: background .2s; }
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
   .switch:checked { background: var(--fg); }
   .switch:checked::after { transform: translateX(18px); background: var(--bg); }
@@ -949,7 +971,6 @@
   .col { border-radius: 18px; padding: 4px 8px 10px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
   html body .col[data-col=now] { background: color-mix(in srgb, var(--step) 10%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--step) 40%, transparent); }
   .col[data-col=later] { background: none; box-shadow: inset 0 0 0 1px var(--line); }
-  .col.over { box-shadow: inset 0 0 0 2px var(--fg) !important; }
   .col .statLabel { font-size: 14px; color: var(--fg); }
   /* Pause after Done: skippable */
   #pauseWrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -999,8 +1020,15 @@
      Repetition: every section built the same way – icon, name, number, the card below. Alignment: everything on one left edge. */
   .board { gap: 30px; padding-bottom: 6px; }
   html body .col, html body .col[data-col=now], html body .col[data-col=later] { background: none; box-shadow: none !important; padding: 0; border-radius: 0; }
-  html body .col.over .group { box-shadow: inset 0 0 0 2px var(--fg) !important; }
-  html body .col.reject .group { box-shadow: inset 0 0 0 2px #e0705c !important; }
+  /* Drop target: one frame around the card, drawn above the rows (an inset shadow is covered by them). Someday folded: around its heading */
+  html body .col.over .group { outline: 2px solid var(--step); outline-offset: -2px; }
+  html body .col.reject .group { outline: 2px solid #e0705c; outline-offset: -2px; }
+  @media (max-width: 760px) {   /* cards don't scroll on their own here: the frame lies on top, so no row or gap covers a piece of it */
+    html body .col:is(.over, .reject) .group { outline: 0; }
+    html body .col:is(.over, .reject) .group::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 2px solid var(--step); border-radius: inherit; pointer-events: none; }
+    html body .col.reject .group::after { border-color: #e0705c; }
+  }
+  html body .col.folded.over .stat { outline: 2px solid var(--step); outline-offset: 0; border-radius: 8px; background: color-mix(in srgb, var(--step) 13%, transparent); }
   .stat { margin: 0 2px 10px; gap: 4px 8px; min-height: 28px; }
   html body .col .statLabel { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); }
   .col .statLabel > span:first-child::before { width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; }
@@ -1183,7 +1211,7 @@
     #upNext:not([hidden]), body[data-style=stijl] #upNext:not([hidden]) { left: 20px; right: 20px; bottom: calc(var(--tabH) + 12px); max-width: none; text-align: center; }
     body:is([data-style=raster], .grid) #upNext:not([hidden]) { text-align: left; left: 28px; right: 20px; }
     #toast, .ios #toast { bottom: calc(var(--tabH) + 64px); }
-    body.tourLow #toast { bottom: auto; top: calc(env(safe-area-inset-top) + 12px); }
+    body.tourLow #toast { bottom: auto !important; top: calc(env(safe-area-inset-top) + 12px); }
     /* New task: field at the bottom right above the keyboard (height from visualViewport) */
     :is(#addOv, #noteOv) { top: var(--vvTop, 0px); bottom: auto; height: var(--vvH, 100%); align-items: flex-end; padding: 0 8px 8px; z-index: 12; }
     :is(#addOv, #noteOv) .panel { border-radius: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
@@ -1232,6 +1260,7 @@
     #taskLabel svg { width: 40px; height: 40px; vertical-align: 0; color: var(--step); }
     /* Timer (while switched off) and + Note as two chips in one row below the task */
     #notes:has(> #tOn) { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    body:is([data-style=raster], .grid) #notes:has(> #tOn) { justify-content: flex-start; }   /* task on the left: the chips too */
     #notes[hidden] { display: none !important; }
     #notes > #noteT { flex: 1 1 100%; }
     #notes:has(> #tOn:not([hidden])) > #noteX { top: 52px; }   /* stays in the corner of the note, below the chip row */
@@ -1239,6 +1268,9 @@
       color: color-mix(in srgb, var(--muted) 55%, var(--fg)); background: color-mix(in srgb, var(--fg) 8%, transparent); }
     #toast, .ios #toast { bottom: calc(var(--tabH) + 90px); }
     body:has(#done:not([hidden])) #toast { bottom: calc(var(--tabH) + 140px); }   /* above the + */
+    /* The + and Done only exist on Start: on the other tabs right above the tab bar, on a routine above its Start button */
+    html body:has(:is(#boardOv, #routOv, #setOv).open) #toast { bottom: calc(var(--tabH) + 12px); }
+    html body:has(#routEdOv.open) #toast { bottom: calc(var(--tabH) + 96px); }
   }
   @keyframes viewIn { from { opacity: 0; } }
   @keyframes pushIn { from { transform: translateX(100%); } }
@@ -1456,8 +1488,8 @@
   .stIco { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg); }
   .stIco.none { color: var(--muted); }
   .stIco svg { width: 40px; height: 40px; }
-  html body .panel #stName { min-height: 48px; text-align: center; font-size: 22px; font-weight: 700; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
-  html body .panel #stName:focus { border-bottom-color: var(--fg); }
+  html body .panel #stText { min-height: 48px; text-align: center; font-size: 22px; font-weight: 700; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+  html body .panel #stText:focus { border-bottom-color: var(--fg); }
   .stGrp { margin-top: 8px; }
   .stGrp > * + *::before { left: 16px; }
   .stGrp[hidden] { display: none; }
@@ -1812,7 +1844,7 @@
   <div class="overlay" id="stepOv">
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="stTitle"></h2></div>
-      <div class="stHead"><button type="button" class="stIco" id="stIcon" aria-haspopup="true" data-t-title="routStepIcon" data-t-aria="routStepIcon"></button><input type="text" id="stName" maxlength="200" autocomplete="off" data-t-ph="routStepPh" data-t-aria="routStepPh"></div>
+      <div class="stHead"><button type="button" class="stIco" id="stIcon" aria-haspopup="true" data-t-title="routStepIcon" data-t-aria="routStepIcon"></button><input type="text" id="stText" maxlength="200" autocomplete="off" data-t-ph="routStepPh" data-t-aria="routStepPh"></div>
       <div class="rGrp stGrp">
         <label class="stRow"><span data-t="routDur">Dauer</span><span class="stMinW"><input type="number" id="stMin" min="0" inputmode="numeric" data-t-ph="routNoTimer" data-t-aria="routMinAria"><span data-t="minShort">Min.</span></span></label>
         <label class="stRow"><span data-t="routOptShort">Optional</span><input type="checkbox" class="switch" id="stOpt"></label>
@@ -1948,7 +1980,7 @@
         <div class="card">
           <div id="syncOff">
             <div class="line"><span><span data-t="syncLbl">Aufgaben auf allen Geräten</span><span class="flsub moveSub" data-t="syncHow"></span></span><button type="button" class="pill" id="syncStart" data-t="syncStart">Einschalten</button></div>
-            <form id="syncJoin" class="syncJoin"><input type="text" id="syncInput" data-t-ph="syncPh" data-t-aria="syncPh" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="pill" data-t="syncJoin">Verbinden</button></form>
+            <form id="syncJoin" class="syncJoin"><input type="text" id="syncInput" data-t-ph="syncPhS" data-t-aria="syncPh" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="pill" data-t="syncJoin">Verbinden</button></form>
           </div>
           <div id="syncOn" hidden>
             <div class="syncBox"><div id="syncQr"></div><div><div class="flsub" data-t="syncScan">Mit dem anderen Gerät scannen</div><button type="button" id="syncCode" data-t-title="copyCode"></button><div id="syncState" class="flsub" role="status"></div></div></div>
@@ -1995,6 +2027,7 @@
   </div>
 
   <!-- Action menu of a task in the board (⋯ or right-click) -->
+  <div id="menuScrim" hidden></div>
   <div id="rowMenu" role="menu" hidden></div>
 
   <!-- Undo -->
@@ -2826,7 +2859,7 @@ const I18N = {
       helpRow('size', 'Größe', m ? 'Aa oben rechts oder mit zwei Fingern zoomen.' : 'Aa oben rechts oder Strg + Mausrad.') +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Aufgabe anklicken.') + ' ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
       (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
-    syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncJoin: 'Verbinden',
+    syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncPhS: 'Code eingeben', durMax: n => `Höchstens ${n} Minuten`, syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
     devSec: 'Verbundene Geräte', devThis: 'Dieses Gerät', devRemove: 'Entfernen', devRename: 'Umbenennen', devSave: 'OK', devNamePh: 'Name dieses Geräts', devExt: 'Erweiterung',
@@ -2918,7 +2951,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('size', 'Size', m ? 'Aa at the top right, or pinch with two fingers.' : 'Aa at the top right, or Ctrl + mouse wheel.') +
       helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Click the task.') + ' ⋯ on the board: move, color, delete.') + '</ul>' +
       (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
-    syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncJoin: 'Connect',
+    syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncPhS: 'Enter code', durMax: n => `At most ${n} minutes`, syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
     devSec: 'Connected devices', devThis: 'This device', devRemove: 'Remove', devRename: 'Rename', devSave: 'OK', devNamePh: 'Name of this device', devExt: 'Extension',
@@ -3298,7 +3331,7 @@ function applyTheme() {
   const ac = accentFor(id);
   if (ac) accentVars(id).forEach(k => { s.setProperty(k, ac); s.setProperty(k + '-fg', readableOn(ac)); });
   const tc = document.querySelector('meta[name=theme-color]');   // colour of the browser bar on phones
-  if (tc) tc.content = th.vars['--bg'];
+  if (tc && tc.content !== th.vars['--bg']) { const n = tc.cloneNode(); n.content = th.vars['--bg']; tc.replaceWith(n); }   // a new element: iOS notices a changed attribute late or not at all
   try { window.MonoAndroid?.bar(th.vars['--bg']); } catch {}   // Android app: bars in the theme colour
   themeFavicon(th.vars['--bg'], ac || th.vars[accentVars(id)[0]]);
   renderThemes();
@@ -3689,6 +3722,8 @@ function placeTip(i) {
   const below = Math.min(box.bottom, innerHeight) - r.bottom, above = r.top - Math.max(box.top, 0);
   i.classList.toggle('tipUp', below < 140 && above > below);
 }
+// Number fields: tapping selects the old number, so typing replaces it (iOS puts the cursor in front: “44” became “4460”)
+document.addEventListener('focusin', e => { if (e.target.matches?.('input[type=number]')) setTimeout(() => { if (document.activeElement === e.target) e.target.select(); }); });
 ['pointerenter', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const i = e.target.closest?.('.info'); if (i) placeTip(i); }, true));
 // i texts: tapping opens/closes, tapping elsewhere or Esc closes
 document.addEventListener('click', e => {
@@ -3700,6 +3735,10 @@ addEventListener('keydown', e => {
   const open = document.querySelector('.info.tipOpen, .info:focus-visible');
   if (e.key === 'Escape' && open) { open.classList.remove('tipOpen'); open.blur(); e.stopImmediatePropagation(); e.preventDefault(); }
 }, true);
+function notice(msg) {   // short message without a button
+  undoSnap = toastAct = null; $('toast').classList.remove('long'); $('toastMsg').textContent = msg; $('undoBtn').hidden = true;
+  $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 3000);
+}
 function hideToast() { $('toast').classList.remove('show'); undoSnap = null; }
 $('undoBtn').onclick = () => {
   if (toastAct) { toastAct(); return; }
@@ -3972,7 +4011,8 @@ function renderTimer() {
   $('timer').hidden = !state.timerOn; $('tOn').hidden = state.timerOn;
   if (!state.timerOn && !$('tEdit').hidden) openTEdit(false);
   // progress line below the task: only during focus time, once it has started
-  const started = T().running || (T().left !== null && T().left < phaseMs());
+  const full = T().left === null || T().left > phaseMs() - 1000;   // the clock still shows the full time: nothing to reset or resume
+  const started = T().running || !full;
   $('tBar').hidden = !(show && T().mode === 'focus' && started);
   if (!$('tBar').hidden) $('tBar').firstChild.style.transform = `scaleX(${1 - remaining() / phaseMs()})`;
   const foc = !!(show && T().running && T().mode === 'focus');
@@ -3987,7 +4027,7 @@ function renderTimer() {
   syncWake(show && T().running);
   document.title = T().running && show ? `${fmt(remaining())} · ${T().mode === 'focus' ? state.now[0] : tr('breakTitle')}` : 'Mono';
   if (!show) return;
-  const fresh = !T().running && (T().left === null || T().left >= phaseMs());
+  const fresh = !T().running && full;
   const focus = T().mode === 'focus';
   $('timer').classList.toggle('running', T().running);
   $('tMode').textContent = focus ? tr('focus') : tr('breakMode');
@@ -4288,6 +4328,7 @@ function setDuration(kind, val) {
   const v = Math.round(+val);
   if (!Number.isFinite(v)) { renderTEdit(); return; }
   const next = Math.min(DUR_MAX[kind], Math.max(1, v));
+  if (v > next) notice(tr('durMax', next));
   const t = T(), affects = (t.mode === 'focus') === (kind === 'focusMin');
   const fresh = !t.running && t.left === null;
   const elapsed = affects && !fresh ? phaseMs() - remaining() : 0;   // time already elapsed in this phase
@@ -4664,14 +4705,22 @@ function openMenu(col, i, anchor, x, y) {
   placeMenu(anchor, x, y);
 }
 // Icon grid: replaces the menu content, same place; Esc/click outside closes like the menu.
-// t = { cur, color, pick(name | null), keep }: keep = leave the focus where it is (“New task” on touch: keyboard stays)
+// t = { cur, color, pick(name | null), done }: done = called when the choice is over, picked or not
+// On phones it is a sheet from the bottom (menuSheet), elsewhere a popover at its button
+const menuSheet = () => touch && (innerWidth <= 600 || innerHeight <= 500);
 function iconPicker(t, anchor, x, y, opts) {
-  menuFor = { anchor };
+  const sheet = menuSheet();
+  menuFor = { anchor, sheet };
   const m = $('rowMenu'); m.innerHTML = '';
-  const lbl = document.createElement('div'); lbl.className = 'mlabel'; lbl.textContent = tr('mIcon'); m.appendChild(lbl);
+  const over = () => { closeMenu(); t.done?.(); };
+  if (sheet) {
+    if (document.activeElement?.matches('input, textarea')) document.activeElement.blur();   // the keyboard goes down, the sheet takes its place
+    const h = document.createElement('div'), n = document.createElement('b'), x = document.createElement('button'); h.className = 'shHead'; n.textContent = tr('mIcon');
+    x.type = 'button'; x.className = 'xbtn'; x.setAttribute('aria-label', tr('close')); x.innerHTML = $('addOv').querySelector('.xbtn').innerHTML; x.onclick = over;
+    h.append(n, x); m.appendChild(h); $('menuScrim').onclick = over;
+  } else { const lbl = document.createElement('div'); lbl.className = 'mlabel'; lbl.textContent = tr('mIcon'); m.appendChild(lbl); }
   const { cur, color } = t;
   const btn = (cls, label, fn) => { const b = document.createElement('button'); b.type = 'button'; if (cls) b.className = cls; if (label) b.textContent = label;
-    if (t.keep) b.onmousedown = e => e.preventDefault();
     b.onclick = fn; return b; };
   // search: every word typed must start a word of the name, the German words or the English tags (umlauts and case ignored)
   const q = document.createElement('input'); q.type = 'search'; q.className = 'isearch'; q.placeholder = tr('iconSearch'); q.setAttribute('aria-label', tr('iconSearch'));
@@ -4679,18 +4728,18 @@ function iconPicker(t, anchor, x, y, opts) {
   m.appendChild(q);
   const grid = document.createElement('div'); grid.className = 'icons'; grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', tr('mIcon'));
   const names = Object.keys(TASK_ICONS);
-  const showAll = names.indexOf(cur) >= ICON_BASE || !!opts?.more;
+  const showAll = sheet || names.indexOf(cur) >= ICON_BASE || !!opts?.more;   // the sheet has room to scroll through all of them
   const empty = document.createElement('p'); empty.className = 'mlabel inone'; empty.textContent = tr('iconNone'); empty.hidden = true;
   const mb = btn('mi', tr('mMoreIcons', names.length - ICON_BASE), () => {   // same grid, now with all icons, scrolled to the first new one
     fill(names); mb.hidden = true; grid.classList.add('all');
     const b = grid.children[ICON_BASE];
-    if (b) { grid.scrollTop = b.offsetTop - grid.offsetTop - 4; if (!t.keep) b.focus({ preventScroll: true }); }
+    if (b) { grid.scrollTop = b.offsetTop - grid.offsetTop - 4; b.focus({ preventScroll: true }); }
   });
   mb.setAttribute('role', 'menuitem');
   function fill(list) {
     grid.innerHTML = '';
     list.forEach(name => {
-      const b = btn('', '', () => { closeMenu(); t.pick(name); });
+      const b = btn('', '', () => { closeMenu(); t.pick(name); t.done?.(); });
       const label = iconLabel(name);
       b.title = label; b.setAttribute('aria-label', tr('mIconAria', label));
       if (cur === name) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
@@ -4710,21 +4759,27 @@ function iconPicker(t, anchor, x, y, opts) {
   if (showAll) grid.classList.add('all');
   m.appendChild(grid); m.appendChild(empty); m.appendChild(mb);
   search();
-  m.appendChild(document.createElement('hr'));
-  const none = btn('mi', tr('mNoIcon'), () => { closeMenu(); t.pick(null); });
-  none.setAttribute('role', 'menuitem'); m.appendChild(none);
+  if (cur || !sheet) {
+    m.appendChild(document.createElement('hr'));
+    const none = btn('mi', tr('mNoIcon'), () => { closeMenu(); t.pick(null); t.done?.(); });
+    none.setAttribute('role', 'menuitem'); m.appendChild(none);
+  }
   placeMenu(anchor, x, y);
-  grid.style.minHeight = grid.offsetHeight + 'px';   // fewer hits don't shrink the menu (it would jump)
-  if (!t.keep && !touch) q.focus({ preventScroll: true });
-  else if (!t.keep) (grid.querySelector('.on') || grid.querySelector('button'))?.focus({ preventScroll: true });
+  if (!sheet) grid.style.minHeight = grid.offsetHeight + 'px';   // fewer hits don't shrink the menu (it would jump)
+  else { const on = grid.querySelector('.on'); if (on) grid.scrollTop = on.offsetTop - grid.offsetTop - grid.clientHeight / 2; }
+  if (!touch) q.focus({ preventScroll: true });
+  else (grid.querySelector('.on') || grid.querySelector('button'))?.focus({ preventScroll: true });
 }
 const iconNorm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
 function openIconPicker(col, i, anchor, x, y) {
   const text = state[col][i]; if (text == null) return;
   iconPicker({ cur: state.icons[text], color: TASK_COLORS[state.colors[text]]?.c, pick: name => setIcon(text, name) }, anchor, x, y);
 }
+let sheetT = null;
 function placeMenu(anchor, x, y) {
-  const m = $('rowMenu');
+  const m = $('rowMenu'), sheet = !!menuFor?.sheet;
+  clearTimeout(sheetT); m.style.transform = m.style.transition = ''; m.classList.toggle('sheet', sheet); $('menuScrim').classList.remove('out'); $('menuScrim').hidden = !sheet;
+  if (sheet) { anchor?.setAttribute('aria-expanded', 'true'); m.hidden = false; return; }
   m.style.left = m.style.top = '0px';   // measure at full width, not squeezed at the old place
   m.hidden = false;
   const ar = anchor?.getBoundingClientRect(), left0 = anchor?.id === 'addIcon';   // “New task”: left-aligned with its icon button
@@ -4746,9 +4801,14 @@ function placeMenu(anchor, x, y) {
 function closeMenu() {
   if (!menuFor) return;
   menuFor.anchor?.setAttribute('aria-expanded', 'false');
-  menuFor = null; $('rowMenu').hidden = true;
+  const m = $('rowMenu'), scrim = $('menuScrim'), slide = menuFor.sheet && !calm.matches;
+  menuFor = null; clearTimeout(sheetT);
+  if (!slide) { m.hidden = scrim.hidden = true; return; }
+  m.contains(document.activeElement) && document.activeElement.blur();
+  m.style.transition = 'transform .2s ease-in'; m.style.transform = 'translateY(100%)'; scrim.classList.add('out');   // slides out, then it is gone
+  sheetT = setTimeout(() => { m.hidden = scrim.hidden = true; m.style.transform = m.style.transition = ''; }, 200);
 }
-document.addEventListener('pointerdown', e => { if (menuFor && !e.target.closest('#rowMenu, .more, #addIcon')) closeMenu(); }, true);
+document.addEventListener('pointerdown', e => { if (menuFor && !e.target.closest('#rowMenu, #menuScrim, .more, #addIcon')) closeMenu(); }, true);
 $('rowMenu').addEventListener('keydown', e => {   // arrow keys in the menu
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   e.preventDefault(); e.stopPropagation();
@@ -4833,7 +4893,8 @@ function startDrag(x, y) {
   sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel');
   const g = pd.row.cloneNode(true); g.classList.add('dragGhost'); g.classList.remove('sel');
   g.style.width = (r.width + 16) + 'px'; g.style.translate = `${r.left - 16}px ${r.top}px`;
-  document.body.appendChild(g); pd.ghost = g;
+  document.body.appendChild(g); pd.ghost = g; pd.left = r.left - 16;
+  pd.oneCol = barMQ.matches; g.classList.toggle('flat', pd.oneCol);   // sections below each other: the card stays in its column and level, instead of sliding off the screen
   requestAnimationFrame(() => g.classList.add('lifted'));   // tilt and shadow fade in instead of popping
   pd.slot = document.createElement('div'); pd.slot.className = 'dropSlot';
   pd.slot.style.height = (r.height + (note ? note.getBoundingClientRect().height : 0)) + 'px';
@@ -4865,8 +4926,8 @@ function dragFrame() {
   if (!pd || !pd.active) return;
   pd.raf = 0;
   const x = pd.cx, y = pd.cy;
-  pd.ghost.style.translate = `${x - pd.dx}px ${y - pd.dy}px`;   // only move, no re-layout
-  const colEl = [...document.querySelectorAll('#boardOv .col')].find(c => { const b = c.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
+  pd.ghost.style.translate = `${pd.oneCol ? pd.left + (x - pd.dx - pd.left) * .08 : x - pd.dx}px ${y - pd.dy}px`;   // only move, no re-layout
+  const colEl = [...document.querySelectorAll('#boardOv .col')].find(c => { const b = c.getBoundingClientRect(); return (pd.oneCol || (x >= b.left && x <= b.right)) && y >= b.top && y <= b.bottom; });
   let to = null, at = 0, reject = false;
   if (colEl) {
     const col = colEl.dataset.col;
@@ -4949,9 +5010,10 @@ function endDrag(drop) {
   if (calm.matches || !d.slot.isConnected) return finish();
   // glide into the gap and straighten up
   settling = true;
-  const s = d.slot.getBoundingClientRect();
+  let s = d.slot.getBoundingClientRect(); const folded = !s.width;   // dropped on the folded Someday: into its heading, not to the corner of the screen
+  if (folded) s = document.querySelector(`#boardOv .col[data-col=${d.to || d.col}] .stat`).getBoundingClientRect();
   d.ghost.classList.remove('lifted');
-  d.ghost.animate([{ translate: d.ghost.style.translate }, { translate: `${s.left - 16}px ${s.top}px` }], { duration: 170, easing: DRAG_EASE, fill: 'forwards' }).onfinish = finish;
+  d.ghost.animate([{ translate: d.ghost.style.translate, opacity: 1 }, { translate: `${s.left - 16}px ${s.top}px`, opacity: folded ? 0 : 1 }], { duration: 170, easing: DRAG_EASE, fill: 'forwards' }).onfinish = finish;
   setTimeout(finish, 400);   // in case the animation never ends (tab in the background)
 }
 addEventListener('pointermove', e => {
@@ -5236,19 +5298,24 @@ function setAddIcon(name) {
   const label = addIcon ? iconLabel(addIcon) : '';
   b.title = addIcon ? tr('mIconAria', label) : tr('addIconTitle'); b.setAttribute('aria-label', b.title);
 }
-$('addIcon').onmousedown = e => { if (touch) e.preventDefault(); };   // touch: keyboard stays open
 $('addIcon').onclick = () => {
   if (menuFor) { closeMenu(); return; }
-  iconPicker({ cur: addIcon, keep: touch, pick: name => { setAddIcon(name); if (!touch) $('addInput').focus(); } }, $('addIcon'));
+  iconPicker({ cur: addIcon, pick: setAddIcon, done: () => {   // back to typing; on phones only while the name is still missing, otherwise “Add” is the next step and the keyboard stays away
+    if (touch && $('addInput').value.trim()) return;
+    addPark(); $('addInput').focus({ preventScroll: true });
+  } }, $('addIcon'));
 };
+// iPhone: park the field invisibly at the top when opening – then iOS pushes nothing up for the keyboard. Once the keyboard is there, it sits right above it
+function addPark() {
+  if (touch && barMQ.matches && window.visualViewport && !kbUp) { $('addOv').classList.add('kbWait'); clearTimeout(kbT); kbT = setTimeout(() => kbReady(), 800); }
+}
 function openAdd(first) {
   const inp = $('addInput');
   setAddIcon(null);
   inp.value = typeof first === 'string' ? first : '';
   $('addHint').textContent = '';
   suggHi = -1; renderSugg();
-  // iPhone: park the field invisibly at the top when opening – then iOS pushes nothing up for the keyboard. Once the keyboard is there, it sits right above it
-  if (touch && barMQ.matches && window.visualViewport) { $('addOv').classList.add('kbWait'); clearTimeout(kbT); kbT = setTimeout(() => kbReady(), 800); }
+  addPark();
   open('addOv');
   inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length);
 }
@@ -5407,12 +5474,13 @@ R_PAGES.forEach(id => {
   ov.addEventListener('touchend', end); ov.addEventListener('touchcancel', end);
 });
 // Step sheet (phone): drag down from the top of the sheet to close it, like an iOS sheet
-(() => {
-  const ov = $('stepOv'), panel = ov.querySelector('.panel'); let g = null;
+// (scroller: the part that scrolls – pulling down there only closes once it is at the top)
+function sheetDrag(panel, scroller, active, done) {
+  let g = null;
   panel.addEventListener('touchstart', e => {
     g = null;
     const onTop = e.touches[0]?.clientY - panel.getBoundingClientRect().top < 56;   // grabber and header always work
-    if (e.touches.length !== 1 || (panel.scrollTop > 0 && !onTop) || innerWidth > 600 || e.target.closest('input, textarea, select')) return;
+    if (e.touches.length !== 1 || (scroller().scrollTop > 0 && !onTop) || !active() || e.target.closest('input, textarea, select')) return;
     g = { y: e.touches[0].clientY, x: e.touches[0].clientX, t: Date.now(), on: false, dy: 0 };
   }, { passive: true });
   panel.addEventListener('touchmove', e => {
@@ -5432,14 +5500,16 @@ R_PAGES.forEach(id => {
     const fast = s.dy / Math.max(1, Date.now() - s.t) > .5;
     if (s.dy > panel.offsetHeight / 4 || (fast && s.dy > 40)) {
       panel.style.transition = calm.matches ? 'none' : 'transform .2s ease-out'; panel.style.transform = 'translateY(100%)';
-      setTimeout(() => { panel.style.transition = panel.style.transform = ''; close('stepOv'); }, calm.matches ? 0 : 190);
+      setTimeout(() => { panel.style.transition = panel.style.transform = ''; done(); }, calm.matches ? 0 : 190);
     } else {
       panel.style.transition = calm.matches ? 'none' : 'transform .22s cubic-bezier(.2, .8, .2, 1)'; panel.style.transform = '';
       setTimeout(() => { panel.style.transition = ''; }, 230);
     }
   };
   panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
-})();
+}
+sheetDrag($('stepOv').querySelector('.panel'), () => $('stepOv').querySelector('.panel'), () => innerWidth <= 600, () => close('stepOv'));
+sheetDrag($('rowMenu'), () => $('rowMenu').querySelector('.icons') || $('rowMenu'), () => !!menuFor?.sheet, () => { $('rowMenu').hidden = true; $('menuScrim').onclick(); });
 $('helpOpen').onclick = showHelp;
 $('done').onclick = finishTask;   // then the next one in Current moves into focus
 $('clearAll').onclick = () => {
@@ -5579,7 +5649,7 @@ function rMeta(r) {
   parts.push(st.length ? tr('routStepsN', st.length) : tr('routNoSteps'));
   if (min) parts.push(durText(min * 60000));
   if (days.length || rTime(r)) parts.push([days.length ? rDaysText(days) : '', rTime(r)].filter(Boolean).join(' '));
-  if (String(r.when || '').trim()) parts.push(String(r.when).trim());
+  if (String(r.when || '').trim() && !(rTime(r) && whenTime(r.when) === rTime(r))) parts.push(String(r.when).trim());
   if (rDoneToday(r)) parts.push(tr('routDoneToday')); else if (r.last) parts.push(tr('routLast', whenText(r.last)));
   return parts.join(' · ');
 }
@@ -5604,7 +5674,7 @@ function iconMenu(anchor, cur, onPick, more, col) {
     };
     sw.appendChild(b);
   });
-  m.prepend(cl, sw);
+  const head = m.querySelector('.shHead'); if (head) head.after(cl, sw); else m.prepend(cl, sw);
   placeMenu(anchor);
 }
 // Small menu with plain entries [label, fn, checked?] at a button
@@ -5892,22 +5962,22 @@ function openStep(row, isNew) {
   stRow = row; stRow._new = !!isNew; const s = row._s, rows = [...$('reSteps').children], i = rows.indexOf(row);
   $('stTitle').textContent = tr('routStepN', i + 1);
   setIcoBtn($('stIcon'), s.icon, R_ICON_EMPTY);
-  $('stName').value = s.t; $('stMin').value = s.min || ''; $('stOpt').checked = !!s.opt;
+  $('stText').value = s.t; $('stMin').value = s.min || ''; $('stOpt').checked = !!s.opt;
   $('stUp').hidden = i === 0; $('stDn').hidden = i === rows.length - 1; $('stDup').hidden = isNew;
   $('stMoves').hidden = $('stUp').hidden && $('stDn').hidden;
   open('stepOv');
-  if (!touch || isNew) $('stName').focus();
+  if (!touch || isNew) $('stText').focus();
 }
 function stSync() {
   if (!stRow) return;
-  const s = stRow._s; s.t = $('stName').value; s.min = Math.max(0, Math.min(R_MAX_MIN, Math.round(+$('stMin').value || 0)));
+  const s = stRow._s; s.t = $('stText').value; s.min = Math.max(0, Math.min(R_MAX_MIN, Math.round(+$('stMin').value || 0)));
   const icon = $('stIcon').dataset.icon; if (icon) s.icon = icon; else delete s.icon;
   if ($('stOpt').checked) s.opt = 1; else delete s.opt;
   reDrawStep(stRow); reNumber();
 }
-['stName', 'stMin'].forEach(id => $(id).addEventListener('input', stSync));
+['stText', 'stMin'].forEach(id => $(id).addEventListener('input', stSync));
 $('stOpt').addEventListener('change', stSync);
-$('stName').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); close('stepOv'); } });
+$('stText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); close('stepOv'); } });
 $('stMin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); close('stepOv'); } });
 $('stIcon').onclick = () => iconMenu($('stIcon'), $('stIcon').dataset.icon, n => { setIcoBtn($('stIcon'), n, R_ICON_EMPTY); stSync(); $('stIcon').focus(); });
 $('stDone').onclick = () => close('stepOv');
@@ -6066,6 +6136,7 @@ function startRoutine(id, short) {
   ['routOv', 'boardOv', 'setOv'].forEach(v => close(v, true));
   close('routOv', true); close('routEdOv', true); close('routTplOv', true); close('routNewOv', true);
   $('rrBody').hidden = false; $('rrEnd').hidden = true;
+  hideToast();   // “saved” from the editor would cover Done and Skip
   open('routRun'); renderRun(); renderVoice(); syncWake(true); rrSayStep();   // focus stays on the view: Enter = done, Space = pause
 }
 function renderRun() {
@@ -6288,12 +6359,13 @@ function kbReady() { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); $
 function fitVV() {
   if (!vv) return;
   const r = document.documentElement.style; r.setProperty('--vvH', vv.height + 'px'); r.setProperty('--vvTop', vv.offsetTop + 'px');
+  r.setProperty('--kb', Math.max(0, document.documentElement.clientHeight - vv.height - vv.offsetTop) + 'px');
   const up = vv.height < document.documentElement.clientHeight - 120, add = $('addOv'), note = $('noteOv');   // on-screen keyboard is open
   if (up && (add.classList.contains('kbWait') || note.classList.contains('kbWait'))) kbReady();
   // Note: keyboard swiped away → done (saving already happens while typing)
   if (kbUp && !up && note.classList.contains('open') && !note.classList.contains('kbWait')) close('noteOv');
   // keyboard swiped away without typing anything → close the dialog (otherwise iOS would push the page up on the next tap)
-  if (kbUp && !up && add.classList.contains('open') && !add.classList.contains('kbWait') && !$('addInput').value.trim()) close('addOv');
+  if (kbUp && !up && !menuFor && add.classList.contains('open') && !add.classList.contains('kbWait') && !$('addInput').value.trim()) close('addOv');
   kbUp = up;
   placeTour();
 }
