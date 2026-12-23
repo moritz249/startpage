@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Blätter und Karten in Ultra nicht mehr halbrund, Version 136)**:
+- Fehler von Moritz gemeldet: Symbolauswahl auf dem iPhone war oben ein Halbkreis, Titel und Suchfeld ragten heraus
+- Ursache: Ultra setzt `--br: 999px` für Pillen-Knöpfe, große Flächen erbten das. Neu `--brl` (höchstens 24 px) für Blatt, Karten, Feedback-Feld, Hinweise und kleine Fenster. Knöpfe bleiben Pillen, andere Themes sind unverändert
+- checks.js: TC53 neu. iPhone 13 979/979, Desktop 929/935 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 23.12.2026 (Fenster „Neue Aufgabe“ aufgeräumt, Version 135)**:
 - Wunsch Moritz: „Das optimieren?“, aus vier Ideen „alle 4“
 - Datum gleich mitgeben: „Heute · Morgen · Datum“ unter dem Textfeld (`#addDue`, `addDue`), nochmal antippen nimmt es weg. Erinnerung weiter nur unter „Aufgabe bearbeiten“

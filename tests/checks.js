@@ -502,6 +502,17 @@
       } finally { beep = b0; notify = n0; askNotify = a0; hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
     }
 
+    // TC53 Tall surfaces keep moderate corners in every theme (Ultra's pill radius turned the icon sheet into a half circle)
+    {
+      const was = JSON.stringify([state.theme, state.variants, state.looks]), round = [];
+      const sheet = Object.assign(document.createElement('div'), { id: 'rowMenu', className: 'sheet' }), card = Object.assign(document.createElement('div'), { className: 'rGrp' });
+      const menu = $('rowMenu'); menu.id = 'rowMenuWas'; document.body.append(sheet, card);
+      for (const id of Object.keys(THEMES)) { useTheme(id); applyTheme(); for (const el of [sheet, card]) { const r = parseFloat(getComputedStyle(el).borderTopLeftRadius); if (!(r <= 28)) round.push(`${id} ${el.className} ${r}`); } }
+      sheet.remove(); card.remove(); menu.id = 'rowMenu';
+      [state.theme, state.variants, state.looks] = JSON.parse(was); applyTheme();
+      check('TC53 Blätter und Karten nicht zu rund', !round.length, round.join(', '));
+    }
+
     // TC52 New task: Enter adds and keeps the window open, “Add” closes; the date comes along; on phones a sheet down to the screen edge
     {
       const s0 = startTimer; let started = 0; startTimer = () => { started++; };
