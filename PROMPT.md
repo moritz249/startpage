@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Plus über dem Timer, Zeitauswahl über der Tastatur, Version 145)**:
+- Wunsch Moritz: „Denke der plus Button soll über Timer“. Das + ist jetzt rund, 64 px, rechts über dem Balken, „Erledigt“ wieder ganz breit. Ist der Timer aus, sitzt es direkt über „Erledigt“. „Rückgängig“ steht über dem +, der Hinweis am Ende der Fokuszeit links daneben
+- Fehler von Moritz’ iPhone: Die Zahlentastatur verdeckte die Zeitauswahl des neuen Timer-Balkens
+- `#tEdit` rückt auf dem iPhone über die Tastatur (`--kb`) und 72 px höher, weil iOS darüber noch die Leiste mit Pfeilen und Haken einblendet
+- checks.js: TC59 prüft das mit simulierter Tastatur. Nicht geprüft: echtes iPhone
+
 **Stand 23.12.2026 (Timer als Balken unten auf dem iPhone, Version 144)**:
 - Wunsch Moritz: „Timer auch runter wegen Daumen Bedienung?“, aus vier Layouts den Balken gewählt, dazu ein größeres Plus
 - Bis 600 px Breite: Der Timer ist ein Balken direkt über „Erledigt“. Der ganze Balken startet und hält an, er füllt sich mit der Zeit (`--p` aus `renderTimer`). Tippen auf die Zeit ändert die Dauer, Überspringen und Zurücksetzen sitzen rechts
