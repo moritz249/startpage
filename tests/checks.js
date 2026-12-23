@@ -779,6 +779,18 @@
       close('helpOv'); state.simple = true; showHelp();
       check('TC61 Einfacher Modus ohne Ablauf', !$('helpBody').querySelector('.flow')); close('helpOv'); state.simple = was; }
 
+    // TC62 Install from the browser: entry only on phones and tablets in the browser; steps for this device, or the browser's own dialog when it offers one
+    { const can = instCan(), evt = instEvt; instEvt = null; showView('opt'); setGo('main', false); renderInstall(); await tick();
+      check('TC62 Eintrag nur im Browser auf Handy und Tablet', vis($('instOpen')) === can, String(can));
+      if (can && !instInApp()) {
+        $('instOpen').click(); await tick(); const p = $('instOv').querySelector('.panel').getBoundingClientRect();
+        check('TC62 Anleitung mit drei Schritten passt auf den Bildschirm', $('instOv').classList.contains('open') && $('instSteps').children.length === 3 && p.top >= 0 && p.bottom <= innerHeight + 1, `${Math.round(p.top)}–${Math.round(p.bottom)}`);
+        check('TC62 Hinweis auf getrennten Speicher nur auf iPhone und iPad', vis($('instData')) === instIos()); $('instGo').click();
+        let asked = 0; instEvt = { prompt: async () => { asked++; }, userChoice: Promise.resolve({ outcome: 'dismissed' }) }; $('instOpen').click(); await tick();
+        check('TC62 Dialog des Browsers statt Anleitung, nur einmal', asked === 1 && !instEvt && !$('instOv').classList.contains('open'), String(asked));
+      }
+      instEvt = evt; renderInstall(); showView('start'); }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
