@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Info-Seite zeigt den Ablauf als Grafik, Version 147)**:
+- Wunsch Moritz: „Können wir noch eine Grafik erstellen vom Workflow. Also wie man Mono nutzen sollte“, danach „klarer und einfacher“, das Original „behalten als detaillierteres“
+- Neuer Abschnitt „II · Ablauf“: Alles sammeln, drei auswählen, eins machen. HTML und CSS (`.flow`) in den Farben der Seite, hell und dunkel
+- „Ausführlich ansehen“ klappt die Grafik in vier Schritten auf (`deploy/info/workflow-*.webp`, je hell und dunkel, für Handy und Desktop). Ändert sich ein Name im Board, müssen diese Bilder neu gemacht werden
+- Geprüft in Chromium bei 1280, 390 und 320 px. Nicht geprüft: echtes iPhone
+
 **Stand 23.12.2026 (Zeitauswahl mit Rad auf dem iPhone, Version 146)**:
 - Wunsch Moritz: Zeitauswahl überarbeiten, aus drei Vorschlägen das Rad gewählt
 - Bis 600 px Breite öffnet Tippen auf die Zeit ein Blatt von unten (`durOv`, `openDur`): je ein Rad für Fokus (1–240) und Pause (1–60), Schalter für den Timer, „Fertig“. Keine Tastatur mehr
