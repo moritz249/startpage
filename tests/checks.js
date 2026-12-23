@@ -387,16 +387,16 @@
     noAnim.disabled = false;
     check('TC42 Hintergründe bewegen sich nur, wenn sie sollen', !wpBad.length, wpBad.join(', '));
 
-    // TC43 iPhone: the + on Board and Routines is as big as on Start, on the same right edge, right above the tab bar; the end of the list scrolls clear of it, the Undo toast sits above it
+    // TC43 iPhone: the + on Board and Routines is on the same right edge as on Start, right above the tab bar; the end of the list scrolls clear of it, the Undo toast sits above it
     if (innerWidth <= 600) {
       Object.assign(state, { now: ['Eins'], backlog: Array.from({ length: 25 }, (_, i) => 'Aufgabe ' + i), later: ['Zuletzt'], laterOpen: true, doneText: null,
         routines: Array.from({ length: 25 }, (_, i) => ({ id: 'zz' + i, name: 'Routine ' + i, steps: [{ t: 'a', min: 1 }], at: 1 })) });
       showView('start'); render(); await tick();
-      const s = $('addTop').getBoundingClientRect(), svg = $('addTop').querySelector('svg').getBoundingClientRect().width;
+      const s = $('addTop').getBoundingClientRect();
       for (const [v, id, list, rows] of [['board', 'boardAdd', '#boardOv .board', '#boardOv .rowi'], ['rout', 'routNew', '#routList', '#routList .rrow']]) {
         showView(v); await tick(); const box = document.querySelector(list); box.scrollTop = box.scrollHeight; await tick();
         const b = $(id).getBoundingClientRect(), last = [...document.querySelectorAll(rows)].at(-1).getBoundingClientRect().bottom, gap = $('tabbar').getBoundingClientRect().top - b.bottom;
-        check(`TC43 + wie auf Start – ${v}`, Math.abs(b.x - s.x) < 1 && gap >= 12 && gap <= 24 && b.width === s.width && $(id).querySelector('svg').getBoundingClientRect().width === svg, `x ${b.x} / ${s.x}, Abstand zur Tab-Leiste ${Math.round(gap)}`);
+        check(`TC43 + wie auf Start – ${v}`, Math.abs(b.right - s.right) < 1 && gap >= 12 && gap <= 24 && b.width >= 44, `rechts ${b.right} / ${s.right}, Abstand zur Tab-Leiste ${Math.round(gap)}`);
         check(`TC43 Ende der Liste frei vom + – ${v}`, last <= b.top, `${Math.round(last)} / ${Math.round(b.top)}`);
         if (v === 'board') { deleteAt('backlog', 0); await tick(); const t = $('toast').getBoundingClientRect(); check('TC43 Rückgängig über dem +', t.bottom <= b.top, `${Math.round(t.bottom)} / ${Math.round(b.top)}`); hideToast(); }
       }
@@ -688,6 +688,29 @@
     check('TC58 Schließen führt zurück nach Start, neuer Name steht da', !$('taskOv').classList.contains('open') && onStart() && $('task').textContent === 'Neu' && !document.activeElement.closest('.overlay'), $('task').textContent);
     state.now = []; render(); $('task').click(); check('TC58 Ohne Aufgabe öffnet sich nichts', !$('taskOv').classList.contains('open')); close('taskOv', true);
 
+    // TC59 iPhone: timer bar (all of it starts and pauses) above Done, + beside Done, all in thumb reach; nothing overlaps or is cut off, at every size, running or not; the panel and the Undo toast sit above the bar
+    if (innerWidth <= 600) {
+      const box = id => $(id).getBoundingClientRect(), bad = [];
+      try {
+        for (const font of ['Theme', 'OpenDyslexic']) for (const [bs, ts] of [[100, 100], [60, 60], [160, 160]]) for (const mode of ['focus', 'break']) for (const run of [false, true]) {
+          Object.assign(state, { now: ['Eins', 'Zwei'], backlog: ['Drei'], later: [], doneText: null, timerOn: true, btnScale: bs, timerScale: ts }); setL('font', font); await document.fonts.ready;
+          for (const [k, v] of [['--bs', bs], ['--tms', ts]]) document.documentElement.style.setProperty(k, v / 100);
+          resetTimer(); state.timer.mode = mode; if (run) startTimer(); showView('start'); render(); renderTimer(); await tick();
+          const t = box('timer'), d = box('done'), a = box('addTop'), at = `${font} ${bs}/${ts} ${mode}${run ? ' läuft' : ''}`;
+          const btns = ['tHint', 'tSkip', 'tReset'].filter(id => $(id).getClientRects().length).map(box), st = box('tStart');
+          if (a.width < 38 || t.bottom > d.top || t.top < innerHeight / 2) bad.push(at + ': Timer nicht direkt über Erledigt');
+          if (d.right > a.left || Math.abs(d.top - a.top) > 1 || Math.abs(d.bottom - a.bottom) > 1 || a.right > innerWidth) bad.push(at + `: Plus passt nicht zu Erledigt (${[d.top, d.bottom, a.top, a.bottom].map(Math.round)})`);
+          if (Math.abs(st.width - t.width) > 1 || $('tHint').scrollWidth > $('tHint').clientWidth || btns.some(b => b.right > t.right + 1) || (btns[0] && box('tTime').right > btns[0].left + 1) || t.right > innerWidth) bad.push(at + ': Timer abgeschnitten');
+          undoable('x'); await tick(); if (box('toast').bottom > t.top) bad.push(at + ': Rückgängig verdeckt den Timer'); hideToast();
+          openTEdit(true); await tick(); const e = box('tEdit'); if (e.bottom > t.top || e.top < 0 || e.right > innerWidth) bad.push(at + ': Zeitauswahl liegt falsch'); openTEdit(false);
+        }
+      } finally {
+        setL('font', 'Theme'); const b = JSON.parse(backup); for (const [k, v] of [['--bs', b.btnScale], ['--tms', b.timerScale]]) document.documentElement.style.setProperty(k, (v || 100) / 100);
+        resetTimer(); renderTimer();
+      }
+      check('TC59 Timer, Erledigt und Plus unten', !bad.length, bad.join('; '));
+    }
+
     // TC57 Easy-to-read fonts: load, reach every text (also where a theme sets its own font), and the task loses capitals; another font undoes it
     {
       const own = state.theme, ff = (el, p) => getComputedStyle(el, p).fontFamily;
@@ -706,11 +729,11 @@
         const tx = [...$('task').childNodes].find(n => n.nodeType === 3 && n.length > 12), rg = document.createRange();
         if (tx) { rg.setStart(tx, 0); rg.setEnd(tx, 12); }
         check('TC57 Langes Wort bricht nicht', !!tx && new Set([...rg.getClientRects()].map(r => Math.round(r.top))).size === 1);
-        // a long task scrolls instead of running under the fixed Done button
+        // a long task scrolls instead of running under the fixed Done button or, on phones, the timer bar
         state.now = ['Illustration für den neuen Kunden in Mailand prüfen und danach verschicken']; render(); await tick(); fitTask(); await tick();
         $('stage').scrollTop = 1e6; await tick();
-        const nb = $('notes').getBoundingClientRect().bottom, dt = $('done').getBoundingClientRect().top;
-        check('TC57 Lange Aufgabe nicht unter Erledigt', nb <= dt + 1, `${Math.round(nb)} / ${Math.round(dt)}`); $('stage').scrollTop = 0;
+        const nb = $('notes').getBoundingClientRect().bottom, dt = Math.min(...['done', 'timer'].map(id => $(id)).filter(e => e.getClientRects().length && (innerWidth <= 600 || e.id === 'done')).map(e => e.getBoundingClientRect().top));
+        check('TC57 Lange Aufgabe nicht unter Erledigt oder Timer', nb <= dt + 1, `${Math.round(nb)} / ${Math.round(dt)}`); $('stage').scrollTop = 0;
         setL('font', 'Theme'); check('TC57 Zurück zum Theme', !document.body.classList.contains('easyRead') && ff($('done')).includes('Space Mono') && getComputedStyle($('task')).textTransform === 'uppercase');
       } finally { delete state.looks[state.theme].font; state.theme = own; applyTheme(); }
     }

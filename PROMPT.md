@@ -4,6 +4,16 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Timer als Balken unten auf dem iPhone, Version 144)**:
+- Wunsch Moritz: „Timer auch runter wegen Daumen Bedienung?“, aus vier Layouts den Balken gewählt, dazu ein größeres Plus
+- Bis 600 px Breite: Der Timer ist ein Balken direkt über „Erledigt“. Der ganze Balken startet und hält an, er füllt sich mit der Zeit (`--p` aus `renderTimer`). Tippen auf die Zeit ändert die Dauer, Überspringen und Zurücksetzen sitzen rechts
+- Rechts im Balken steht, was ein Tipp macht (`#tHint`: „Fokus starten“, „Weiter“, „Pause starten“), in laufender Pause „Pause“
+- Das + sitzt rechts neben „Erledigt“ und ist genauso hoch (64 statt 44 px, auf sehr niedrigen Bildschirmen 52)
+- Die Linie unter der Aufgabe gibt es auf dem iPhone nur noch in der ruhigen Ansicht. Zeitauswahl, Hinweise und „Rückgängig“ öffnen über dem Balken (`--homeH`)
+- Der Balken bleibt neutral, auch wenn Starten der nächste Schritt ist. Größer als 130 % wird er nicht (`--tz`), sonst passt er nicht in die Breite
+- Am Desktop und Tablet ist alles wie vorher. Option heißt jetzt „Timer auf Start anzeigen“
+- checks.js: TC59 neu, TC43 angepasst. Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
+
 **Stand 23.12.2026 (Gut lesbare Schriften, Version 143)**:
 - Wunsch Moritz: „Können wir noch barrierefreie Schriftarten einfügen?“
 - Optionen → Aussehen → Schriftart hat eine zweite Reihe „Besonders gut lesbar“: Atkinson Hyperlegible Next, Lexend, OpenDyslexic (alle OFL, offline im Cache, zusammen rund 310 KB). Wie jede Schrift je Theme gespeichert und über Sync geteilt
