@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 („Hier mach ich weiter“ beim Aufgabenwechsel, Version 140)**:
+- Wunsch Moritz: Anpassung aus der Forschung (Leroy & Glomb 2018, docs/forschung.md [3]), Entwurf gezeigt und freigegeben
+- Wechselt der Fokus und die alte Aufgabe ist noch offen, fragt der Hinweis unten 8 Sekunden lang „Wo machst du später weiter?“ mit „Notieren“ (`leaving`, `askResume` in `moveTo`, `moveWithin`, `setFocus`)
+- Eine Zeile im Notizfenster (`openResume`, `#resForm`). Sie steht als „Weiter: …“ oben in der Notiz und ersetzt die vorherige. Kein neues Sync-Feld
+- Fragt nicht: unter einer Minute im Fokus (`RES_MIN`), beim Erledigen, im einfachen Modus, bei Gerätesperre, im Popup der Erweiterung, und wenn schon der Hinweis kommt, dass „Jetzt“ voll war
+- checks.js: TC56 neu. iPhone 13 1008/1008, Desktop 952/958 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
+
 **Stand 23.12.2026 (Hinweis mit „Rückgängig“ wegwischen, Version 139)**:
 - Wunsch Moritz: „Können wir das wegwischbar machen“ (Hinweis verdeckte im Board den Eintrag „Erledigt“)
 - Nach links, rechts oder unten wischen. Der Hinweis folgt dem Finger, ab einem Drittel der Breite oder mit Schwung ist er weg, sonst federt er zurück. Gilt für alle Hinweise dieser Art, nur auf Touch-Geräten

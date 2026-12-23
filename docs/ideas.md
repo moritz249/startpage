@@ -2,7 +2,7 @@
 
 [← Documentation](README.md)
 
-As of 23 Dec 2026. Ideas that are recorded but not scheduled. Routines and the optional “when” are built.
+As of 23 Dec 2026. Ideas that are recorded but not scheduled. Routines, the optional “when” and the “I'll continue here” note are built.
 Planning for the native app is in [native-app.md](native-app.md).
 
 ## 1. Routines
@@ -32,8 +32,8 @@ Open: do routines belong in the iPhone MVP, or after it?
 
 ## 2. Ideas from the research
 
-- **“I'll continue here” note.** When the Now task is switched without being completed, optionally note one line on where to
-  pick up. Basis: ready-to-resume plans reduce attention residue (Leroy & Glomb).
+- ~~**“I'll continue here” note.**~~ Built 23 Dec 2026 (version 140): when the Now task is switched without being completed,
+  a notice offers to note one line on where to pick up. Basis: ready-to-resume plans reduce attention residue (Leroy & Glomb).
 - **“Keep going in flow” option for the timer.** The break never starts by itself, but once a focus phase has ended there is no direct way to carry on with it.
   Basis: mixed results on fixed Pomodoro breaks (Biwer et al. 2023, Smits et al. 2025).
 - ~~**Optional “when” for Next/Someday.**~~ Built 23 Dec 2026: due date with reminder (versions 134, 135, 137). A concrete
