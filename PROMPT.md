@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Hinweis mit „Rückgängig“ wegwischen, Version 138)**:
+- Wunsch Moritz: „Können wir das wegwischbar machen“ (Hinweis verdeckte im Board den Eintrag „Erledigt“)
+- Nach links, rechts oder unten wischen. Der Hinweis folgt dem Finger, ab einem Drittel der Breite oder mit Schwung ist er weg, sonst federt er zurück. Gilt für alle Hinweise dieser Art, nur auf Touch-Geräten
+- Wegwischen ist wie Abwarten: Die Aktion bleibt, nur „Rückgängig“ ist weg. Wischen über den Knopf löst ihn nicht aus
+- checks.js: TC55 neu. iPhone 13 995/995, Desktop 939/945 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
+
 **Stand 23.12.2026 (Datum beim Tippen erkennen, Version 137)**:
 - Wunsch Moritz: „Punkt 1 umsetzen geht“ (Idee aus Super Productivity, eigener Code): „Decathlon morgen 15 Uhr“ wird zu „Decathlon“ mit Datum und Erinnerung
 - Erkannt (`findDate`, Deutsch und Englisch): heute, morgen, übermorgen, Wochentage, „in 3 Tagen“, „24.12.“, „3. Mai“, Uhrzeiten. Nur Uhrzeit = heute, wenn schon vorbei morgen. Tageszeit ohne Uhrzeit: früh 8, Vormittag 10, Mittag 12, Nachmittag 15, Abend 18 Uhr. Der heutige Wochentag meint die nächste Woche
