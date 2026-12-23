@@ -812,6 +812,7 @@
            display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: calc(var(--brl) + 2px);
            background: var(--fg); color: var(--bg); font-size: 14px; z-index: 30; transition: opacity .2s, transform .2s, visibility 0s .2s; visibility: hidden; max-width: calc(100vw - 32px); }
   #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; visibility: visible; transition: opacity .2s, transform .2s; }
+  #toast { touch-action: none; }   /* can be swiped away */
   #toastMsg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #toast.long { width: min(420px, calc(100vw - 32px)); box-sizing: border-box; }
   #toast.long #toastMsg { white-space: normal; line-height: 1.35; flex: 1; }
@@ -4317,6 +4318,44 @@ function undoable(msg) {
 }
 ['pointerenter', 'focusin'].forEach(ev => $('toast').addEventListener(ev, () => clearTimeout(toastTimer)));   // don't disappear while the user interacts with it
 ['pointerleave', 'focusout'].forEach(ev => $('toast').addEventListener(ev, () => { if (!$('toast').classList.contains('show')) return; clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 4000); }));
+// Swipe the notice away (touch): left, right or down. It follows the finger; far enough or fast it goes, otherwise it springs back.
+// Same as waiting until it disappears: the action stays done, only “Undo” is gone. Uses `translate`, because `transform` centres the notice.
+(() => {
+  const el = $('toast'); let g = null, reset = 0;
+  const clear = () => { clearTimeout(reset); el.style.translate = el.style.opacity = el.style.transition = el.style.transform = ''; };
+  el.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || !el.classList.contains('show')) return end();   // second finger: spring back
+    clear(); g = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), axis: '', d: 0 };
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (!g) return;
+    const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+    if (!g.axis) {
+      if (Math.max(Math.abs(dx), dy) < 10) return;   // still a tap
+      g.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'; el.style.transition = 'none';
+      if (g.axis === 'x') g.x += Math.sign(dx) * 10; else g.y += 10;
+    }
+    e.preventDefault();   // also: no tap on the button afterwards
+    g.d = g.axis === 'x' ? e.touches[0].clientX - g.x : Math.max(0, e.touches[0].clientY - g.y);
+    el.style.translate = g.axis === 'x' ? g.d + 'px 0' : '0 ' + g.d + 'px';
+    el.style.opacity = String(1 - Math.min(.5, Math.abs(g.d) / (g.axis === 'x' ? el.offsetWidth : 120)));
+  }, { passive: false });
+  const end = () => {
+    const s = g; g = null;
+    if (!s?.axis) return;
+    const far = Math.abs(s.d), fast = far / Math.max(1, Date.now() - s.t) > .5;
+    const go = el.classList.contains('show') && (far > (s.axis === 'x' ? el.offsetWidth / 3 : 36) || (fast && far > 20));
+    if (calm.matches) { clear(); if (go) hideToast(); return; }
+    el.style.transition = 'translate .2s ease-out, opacity .2s ease-out, visibility 0s .2s';
+    if (go) {
+      el.style.transform = getComputedStyle(el).transform;   // hiding must not move it a second time
+      el.style.translate = s.axis === 'x' ? Math.sign(s.d) * innerWidth + 'px 0' : '0 120px'; el.style.opacity = '0';
+      hideToast();
+    } else el.style.translate = el.style.opacity = '';
+    reset = setTimeout(clear, 220);
+  };
+  el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+})();
 // i texts: choose the position so the hint stays next to the i and isn't clipped
 function placeTip(i) {
   const r = i.getBoundingClientRect();

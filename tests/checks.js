@@ -628,6 +628,24 @@
       } finally { sync = s0; [state.custom, state.customDel] = JSON.parse(u0); $('lookSyncRow').hidden = !sync; }
     }
 
+    // TC55 Notice with “Undo”: swiping left, right or down removes it, a short swipe or one upwards doesn't; the action stays done
+    if (touch) {
+      Object.assign(state, { now: [], backlog: ['T1', 'T2'], later: [], doneText: null }); showView('board'); render();
+      const el = $('toast');
+      const swipe = async (dx, dy) => {
+        const r = el.getBoundingClientRect(), x = r.left + 40, y = r.top + r.height / 2;
+        const fire = (type, X, Y) => { const t = new Touch({ identifier: 1, target: $('toastMsg'), clientX: X, clientY: Y }); $('toastMsg').dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t] })); };
+        fire('touchstart', x, y); for (let i = 1; i <= 5; i++) { fire('touchmove', x + dx * i / 5, y + dy * i / 5); await new Promise(r => setTimeout(r, 30)); }
+        fire('touchend', x + dx, y + dy); await new Promise(r => setTimeout(r, 260));
+      };
+      for (const [name, dx, dy, gone] of [['links', -200, 0, true], ['rechts', 200, 0, true], ['unten', 0, 80, true], ['kurz', 25, 0, false], ['oben', 0, -80, false]]) {
+        state.backlog = ['T1', 'T2']; render(); deleteAt('backlog', 0); await tick(); await swipe(dx, dy);
+        check(`TC55 Hinweis wischen – ${name}`, el.classList.contains('show') === !gone && !undoSnap === gone && state.backlog.join() === 'T2' && !el.getAttribute('style'), `${el.className} ${el.getAttribute('style')}`);
+      }
+      $('undoBtn').click(); check('TC55 Rückgängig geht danach noch', state.backlog.join() === 'T1,T2', state.backlog.join());
+      hideToast(); showView('start');
+    }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

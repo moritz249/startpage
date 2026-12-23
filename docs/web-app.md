@@ -18,7 +18,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Rendering | `render()` builds the home view from `state`; `updateStep()` marks the next step |
 | Note | Note field below the current task |
 | Done → pause | 5-second pause after completing a task, then the next one moves up |
-| Undo | Remember the state before deleting or completing, show a toast with “Undo” |
+| Undo | Remember the state before deleting or completing, show a toast with “Undo”. On touch it can be swiped away (left, right or down) |
 | Done list, Suggestions | History (at most 300) and suggestions while adding |
 | Pomodoro timer | Start, pause, skip, reset, focus time per task |
 | Notifications, Keep the screen awake | `signal(kind, …)`: sound and system notification for focus end, break end, routine step, planned routine and task reminder; each can be switched off (settings page `notes`). Wake lock while the timer runs |
