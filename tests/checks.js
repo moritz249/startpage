@@ -437,6 +437,7 @@
     check('TC44 Bereich: Aufgaben oder Irgendwann', areaVis && area === COL.later.name && opts === `${tr('simpleT')},✓ ${COL.later.name}` && inList && state.later.join() === 'S4', [area, opts, state.later].join(' / '));
     $('simpleLaterOn').click(); await tick(); check('TC44 Option aus: wieder eine Liste, nichts weg', rowsS() === 'S2,S5,S4' && !heads() && state.later.join() === 'S4', rowsS());
     // More options of the simple mode: button for completed tasks, new tasks at the top, larger rows
+    {
     showView('opt'); setGo('main', false); const hist = vis($('histBtn')); $('simpleHistOn').click(); showView('board'); await tick();
     const kept = state.history.length; check('TC62 Erledigte ausblenden, Liste bleibt erhalten', kept > 0 && !vis($('histBtn')), `${hist}, ${kept}`); $('simpleHistOn').click(); await tick(); check('TC62 Erledigte wieder da', vis($('histBtn')));
     const keep = JSON.stringify([state.now, state.backlog, state.later]);
@@ -448,7 +449,9 @@
     [state.now, state.backlog, state.later] = JSON.parse(keep); render();
     showView('opt'); $('modeFull').click(); await tick(); check('TC62 „Mit Fokus“ schaltet um', !state.simple && !vis($('simpleOpts')) && $('modeFull').getAttribute('aria-pressed') === 'true');
     setGo('help', false); $('setOv').querySelector('[data-page=help] [data-go=feedback]').click(); $('setBack').click(); const up1 = setPage; $('setBack').click(); check('TC62 Zurück von Feedback über Hilfe', up1 === 'help' && setPage === 'main', up1);
-    $('modeSimple').click(); await tick(); setSimple(false); await tick();
+    $('modeSimple').click(); await tick();
+    }
+    setSimple(false); await tick();
     check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
     showView('start');
 
