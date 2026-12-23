@@ -646,6 +646,29 @@
       hideToast(); showView('start');
     }
 
+    // TC56 “I'll continue here”: leaving a focus that was worked on offers one line for its note; sorting, the simple mode and completing don't ask
+    {
+      const asks = () => $('toast').classList.contains('show') && $('undoBtn').textContent === tr('resBtn');
+      const set = (since = 0) => { hideToast(); Object.assign(state, { now: ['A', 'B'], backlog: ['C'], later: [], doneText: null, spent: {}, notes: { A: '- alt' } }); render(); topSince = since; };
+      const type = v => { $('resE').value = v; $('resE').dispatchEvent(new Event('input')); };
+      try {
+        const cases = { Fokus: [() => setFocus(1), true], Sortieren: [() => moveWithin('now', 0, 1), true], Verschieben: [() => moveTo('now', 0, 'backlog', 0), true],
+          'anderer Eintrag': [() => moveTo('now', 1, 'backlog', 0), false], Erledigt: [() => { finishTask(); endPause(); }, false] };
+        for (const [name, [fn, want]] of Object.entries(cases)) { set(); fn(); check(`TC56 Fragt nach – ${name}`, asks() === want, $('toastMsg').textContent); }
+        set(Date.now()); setFocus(1); check('TC56 Kurz im Fokus: fragt nicht', !asks());
+        set(); state.simple = true; setFocus(1); check('TC56 Einfacher Modus: fragt nicht', !asks()); state.simple = false;
+        set(); setFocus(1); $('undoBtn').click(); await tick(); $('noteOv').classList.remove('kbWait');
+        check('TC56 Feld offen und bereit', $('noteOv').classList.contains('open') && document.activeElement === $('resE') && $('noteE').hidden);
+        check('TC56 Tippfläche', [...$('resForm').children].every(e => e.getBoundingClientRect().height >= (matchMedia('(pointer: coarse)').matches ? 44 : 32)), [...$('resForm').children].map(e => e.getBoundingClientRect().height).join());
+        type('Absatz 3'); type('Absatz 4');
+        check('TC56 Steht einmal oben in der Notiz', state.notes.A === tr('resPre') + 'Absatz 4\n- alt', state.notes.A);
+        $('resForm').requestSubmit(); check('TC56 Fertig schließt', !$('noteOv').classList.contains('open'));
+        openResume('A'); const pre = $('resE').value; type(''); close('noteOv', true);
+        check('TC56 Wieder geöffnet: Text steht da, leeren entfernt nur die Zeile', pre === 'Absatz 4' && state.notes.A === '- alt', pre + ' | ' + state.notes.A);
+        openNote(); check('TC56 Normale Notiz unverändert', !$('noteE').hidden && $('resForm').hidden && $('noteOvT').textContent === tr('noteLbl'));
+      } finally { close('noteOv', true); noteMode(false); hideToast(); state.simple = false; Object.assign(state, { notes: {}, spent: {} }); showView('start'); render(); }
+    }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
