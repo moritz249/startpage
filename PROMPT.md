@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Wochenrückblick prüft auch die Routinen, Version 138)**:
+- Wunsch Moritz: „implementiere nur sinnvolles“ aus einem Artikel über Morgenroutinen
+- Vorlage „Wochenrückblick“ hat einen siebten Schritt: „Routinen prüfen: Was tut mir noch gut?“ (3 Min.). Schon angelegte Routinen ändern sich nicht
+- Bewusst weggelassen: Franklins Morgenfrage in „Morgens“. Sie ähnelt „Wichtigste Aufgabe: wann und wo?“, und ein optionaler Schritt würde bei jedem Start nach ganzer oder kurzer Version fragen
+- Version 137 ist für PR 86 (Datum beim Tippen) reserviert
+- checks.js: iPhone 13 979/979, Desktop 929/935 (bekanntes TC2 von main). Vorlage auf Deutsch und Englisch geöffnet. Nicht geprüft: echtes iPhone
+
 **Stand 23.12.2026 (Blätter und Karten in Ultra nicht mehr halbrund, Version 136)**:
 - Fehler von Moritz gemeldet: Symbolauswahl auf dem iPhone war oben ein Halbkreis, Titel und Suchfeld ragten heraus
 - Ursache: Ultra setzt `--br: 999px` für Pillen-Knöpfe, große Flächen erbten das. Neu `--brl` (höchstens 24 px) für Blatt, Karten, Feedback-Feld, Hinweise und kleine Fenster. Knöpfe bleiben Pillen, andere Themes sind unverändert
