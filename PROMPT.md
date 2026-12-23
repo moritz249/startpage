@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Gut lesbare Schriften, Version 143)**:
+- Wunsch Moritz: „Können wir noch barrierefreie Schriftarten einfügen?“
+- Optionen → Aussehen → Schriftart hat eine zweite Reihe „Besonders gut lesbar“: Atkinson Hyperlegible Next, Lexend, OpenDyslexic (alle OFL, offline im Cache, zusammen rund 310 KB). Wie jede Schrift je Theme gespeichert und über Sync geteilt
+- `FONTS_EASY` und `body.easyRead`: Diese Schriften gelten für alle Texte, auch wo ein Theme eigene Schriften setzt (Taktik, Timer in Papier). Die Aufgabe steht dann ohne Großbuchstaben, ohne engen Buchstabenabstand und ohne Silbentrennung. OpenDyslexic läuft mit `size-adjust: 88%`, weil sie sehr breit ist
+- Der i-Text sagt ehrlich, dass OpenDyslexic in Studien im Schnitt nichts bringt (Quelle 22 in docs/forschung.md)
+- `fitTask()` rechnet mit der echten Spaltenbreite. Vorher konnte ein langes Wort am Desktop trotzdem umbrechen, in jeder Schrift
+- `#current { flex: none }`: Lange Aufgaben liefen auf kleinen Displays unter „Erledigt“. Jetzt scrollt Start stattdessen
+- checks.js: TC57 neu. iPhone 13 1026/1026, Desktop 970/976 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Screenreader. Native Android-App unverändert (docs/android-parity.md)
+
 **Stand 23.12.2026 (Tippen auf die Aufgabe in Start öffnet „Aufgabe bearbeiten“, Version 142)**:
 - Wunsch Moritz: „Beim Anklicken von der Aufgabe kommt der normale Screen.“ Gelesen als: dieselbe Seite wie im Board
 - Tippen, Klicken, Enter oder F2 auf die Aufgabe öffnet `taskOv` (`editFocus`). Start bleibt der aktive Tab, Zurück, Wischen und Speichern führen nach Start. Am Computer steht der Cursor gleich im Namen

@@ -22,7 +22,7 @@ Diese Seite ist die einzige Stelle dafür. Ideen, die noch nicht eingeplant sind
 | **mittel** | Einzelne Experimente oder große Beobachtungsstudien, mit klaren Lücken |
 | **schwach** | Sehr kleine, einzelne oder widersprüchliche Studien |
 
-Die Einstufung ist unsere eigene Einschätzung, keine offizielle Bewertung. Die Nummern [1] bis [21] führen zu den
+Die Einstufung ist unsere eigene Einschätzung, keine offizielle Bewertung. Die Nummern [1] bis [22] führen zu den
 [Quellen](#quellen).
 
 ## Kernfunktionen
@@ -36,6 +36,7 @@ Die Einstufung ist unsere eigene Einschätzung, keine offizielle Bewertung. Die 
 | **Fokus-Sperre** | Mit Website-Blocker länger konzentriert und nach eigener Einschätzung produktiver [6]. Zwei Wochen ohne mobiles Internet: bessere Aufmerksamkeit, psychische Gesundheit und Wohlbefinden [7]. | mittel | [6]: 32 Personen, manche machten keine Pausen mehr und hatten mehr Stress. [7]: Nur 25,5 % hielten sich daran, die meisten waren schon vorher motiviert. | Umgesetzt: freiwillig und an die Fokuszeit gekoppelt. Pausen nicht wegsperren. |
 | **Routinen mit Auslöser** | Wenn-dann-Pläne helfen, Ziele zu erreichen: d = 0,65 in 94 Tests [8]. Die neuere Auswertung mit 642 Tests findet je nach Ergebnis 0,27 bis 0,66 [9]. | gut | 0,65 liegt am oberen Ende. Am besten wirken echte Wenn-dann-Sätze und hohe Motivation. | Umgesetzt: Routinen haben ein „Wann“ („Nach dem Aufstehen“). |
 | **Keine Streaks** | Bis etwas zur Gewohnheit wird, dauert es im Median 66 Tage (18 bis 254). Ein einzelner verpasster Tag hat keine längerfristigen Folgen [10]. | mittel | Das Modell passte nur bei 39 von 82 Personen gut. Viele verpasste Tage schaden durchaus. | Umgesetzt: kein Zähler, der auf null springt. |
+| **Gut lesbare Schriften** | Schriften für Legasthenie wie OpenDyslexic verbessern Tempo und Genauigkeit beim Lesen im Schnitt nicht: g = −0,04 [22]. | gut | Untersucht wurden Kinder mit Legasthenie. Atkinson und Lexend sind nicht genannt, die Vorliebe Einzelner bleibt offen. | Umgesetzt: als freie Wahl, ohne Versprechen. Der i-Text nennt das Ergebnis. |
 
 ## Routine-Vorlagen
 
@@ -93,10 +94,11 @@ Am 23.12.2026 haben wir jede Quelle noch einmal gegen Abstract oder Volltext gel
 | 19 | Choi u. a. 2025, [Gratitude interventions on well-being across cultures](https://doi.org/10.1073/pnas.2425193122) | Meta-Analyse, n = 24.804 | Abstract |
 | 20 | Antonio u. a. 2024, [Common questions and misconceptions about caffeine](https://pmc.ncbi.nlm.nih.gov/articles/PMC10930107/) | Übersicht | Volltext |
 | 21 | Ghibellini & Meier 2025, [Interruption, recall and resumption](https://ideas.repec.org/a/pal/palcom/v12y2025i1d10.1057_s41599-025-05000-w.html) | Meta-Analyse | Abstract |
+| 22 | Azzarello u. a. 2026, [Does font improve reading in dyslexic children?](https://strathprints.strath.ac.uk/id/eprint/97732) | Meta-Analyse, 15 Studien, n = 688 | Abstract |
 
 ## Neue Erkenntnis eintragen
 
-1. Quelle in der Quellen-Tabelle mit der nächsten Nummer anhängen und oben den Satz „[1] bis [21]“ anpassen. Bestehende Nummern nicht ändern.
+1. Quelle in der Quellen-Tabelle mit der nächsten Nummer anhängen und oben den Satz „[1] bis [22]“ anpassen. Bestehende Nummern nicht ändern.
 2. Aussage, Sicherheit, Grenzen und Folge in die passende Tabelle schreiben, mit Nummer.
 3. Nur eintragen, was im Abstract oder Volltext wirklich steht, und bei „Gelesen“ angeben, was davon gelesen wurde.
 4. Widerspricht eine neue Studie einer alten, beide nennen und die Sicherheit anpassen.

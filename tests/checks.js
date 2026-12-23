@@ -688,6 +688,33 @@
     check('TC58 Schließen führt zurück nach Start, neuer Name steht da', !$('taskOv').classList.contains('open') && onStart() && $('task').textContent === 'Neu' && !document.activeElement.closest('.overlay'), $('task').textContent);
     state.now = []; render(); $('task').click(); check('TC58 Ohne Aufgabe öffnet sich nichts', !$('taskOv').classList.contains('open')); close('taskOv', true);
 
+    // TC57 Easy-to-read fonts: load, reach every text (also where a theme sets its own font), and the task loses capitals; another font undoes it
+    {
+      const own = state.theme, ff = (el, p) => getComputedStyle(el, p).fontFamily;
+      try {
+        useTheme('taktik');
+        for (const f of FONTS_EASY) {
+          setL('font', f); await tick();
+          const loaded = (await Promise.all([400, 700].map(w => document.fonts.load(`${w} 16px ${FONTS[f]}`)))).every(l => l.length);
+          const bad = ['#task', '#tTime', '#done', '#boardBtn', '#tabStart', '.statLabel', '#mTime', '#rrTime'].filter(s => { const el = document.querySelector(s); return el && ff(el) !== ff(document.body); });
+          if (ff(document.querySelector('.info'), '::after') !== ff(document.body)) bad.push('.info::after');
+          check(`TC57 Gut lesbare Schrift – ${f}`, loaded && !bad.length && getComputedStyle($('task')).textTransform === 'none', `geladen ${loaded} ${bad.join(', ')}`);
+          check(`TC57 Auswahl markiert – ${f}`, document.querySelectorAll('.fontPick button[aria-pressed=true]').length === 1 && document.querySelector('#fontsEasy button.active')?.dataset.f === f);
+        }
+        // the longest word stays in one piece
+        state.now = ['Illustration für Il Milano prüfen']; render(); await tick(); fitTask(); await tick();
+        const tx = [...$('task').childNodes].find(n => n.nodeType === 3 && n.length > 12), rg = document.createRange();
+        if (tx) { rg.setStart(tx, 0); rg.setEnd(tx, 12); }
+        check('TC57 Langes Wort bricht nicht', !!tx && new Set([...rg.getClientRects()].map(r => Math.round(r.top))).size === 1);
+        // a long task scrolls instead of running under the fixed Done button
+        state.now = ['Illustration für den neuen Kunden in Mailand prüfen und danach verschicken']; render(); await tick(); fitTask(); await tick();
+        $('stage').scrollTop = 1e6; await tick();
+        const nb = $('notes').getBoundingClientRect().bottom, dt = $('done').getBoundingClientRect().top;
+        check('TC57 Lange Aufgabe nicht unter Erledigt', nb <= dt + 1, `${Math.round(nb)} / ${Math.round(dt)}`); $('stage').scrollTop = 0;
+        setL('font', 'Theme'); check('TC57 Zurück zum Theme', !document.body.classList.contains('easyRead') && ff($('done')).includes('Space Mono') && getComputedStyle($('task')).textTransform === 'uppercase');
+      } finally { delete state.looks[state.theme].font; state.theme = own; applyTheme(); }
+    }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
