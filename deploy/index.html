@@ -336,6 +336,12 @@
   .rowi.sel { background: var(--tint2); margin-left: -16px; padding-left: 16px; border-radius: 12px; border-bottom-color: transparent; box-shadow: inset 3px 0 0 var(--accent2, var(--fg)); }
   .rowi .t { flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; padding: 6px 0; }
   .rowi .dur { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Due date: quiet, stronger today, red once it is over */
+  :is(.rowi, .sRow) .due { flex: none; font-size: 13px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); white-space: nowrap; }
+  #side .sRow .due { font-size: 12px; }
+  .due.now { color: var(--fg); font-weight: 600; }
+  :is(.rowi, .sRow, #taskLabel) .due.over { color: color-mix(in srgb, var(--danger) 62%, var(--fg)); font-weight: 600; }
+  #taskLabel .due { display: block; margin-top: 10px; font-size: 15px; letter-spacing: 0; text-transform: none; }
   .rowi .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   /* Check circle at the start of every row */
   .rowi .chk { flex: none; width: 22px; height: 22px; margin-left: 2px; border-radius: 50%; display: grid; place-items: center; border: 1.6px solid var(--muted); color: transparent; background: none; cursor: pointer; transition: color .12s, background .12s, border-color .12s; }
@@ -1715,6 +1721,23 @@
   }
   .teVal { display: flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 400; }
   .teVal svg { width: 18px; height: 18px; }
+  /* Due date and reminder: the device's own pickers, drawn like the other values */
+  .teIn { position: relative; display: inline-flex; }
+  .teIn input { min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; border-radius: 6px; }
+  .teIn input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .teIn input::-webkit-calendar-picker-indicator { width: 18px; height: 18px; padding: 0; margin-left: 8px; cursor: pointer; background: currentColor; opacity: .7; -webkit-mask: var(--pi) center / contain no-repeat; mask: var(--pi) center / contain no-repeat; }   /* the browser's own icon is black, also in dark themes */
+  #teDue { --pi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E"); }
+  #teTime { --pi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+  .teIn input::-webkit-date-and-time-value { text-align: right; margin: 0; }
+  .ios .teIn input { -webkit-appearance: none; appearance: none; min-width: 120px; }
+  .ios .teIn #teTime { min-width: 64px; }
+  .teIn > span { display: none; position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .ios .teIn.empty > span { display: block; }   /* iOS shows nothing at all in an empty date field */
+  .ios .teIn.empty input { color: transparent; }
+  #teDueX { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; color: var(--muted); }
+  #teDueX:hover { color: var(--fg); }
+  #teRem .teVal { gap: 14px; }
+  #teDueHint:empty { display: none; }
   /* On-screen keyboard: the page scrolls above it, and Save moves to the end of the page so that it doesn't cover the field */
   @media (pointer: coarse) {
     #taskOv { padding-bottom: max(0px, calc(var(--kb, 0px) - var(--tabH))); }
@@ -1986,6 +2009,11 @@
       <p id="teHint" role="status"></p>
       <div class="rGrp"><label class="teNoteL" for="teNote" data-t="noteLbl">Notiz</label><textarea id="teNote" rows="2" maxlength="2000" data-t-ph="notePh"></textarea></div>
       <div class="rGrp stGrp">
+        <div class="stRow"><label for="teDue" data-t="dueLbl">Fällig am</label><span class="teVal"><span class="teIn"><input type="date" id="teDue" max="2099-12-31"><span aria-hidden="true" data-t="dueNone">Kein Datum</span></span><button type="button" id="teDueX" data-t-aria="dueRemove" data-t-title="dueRemove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span></div>
+        <div class="stRow" id="teRem"><label for="teRemOn" data-t="remLbl">Erinnerung</label><span class="teVal"><span class="teIn"><input type="time" id="teTime" data-t-aria="remTime"></span><input type="checkbox" class="switch" id="teRemOn" aria-describedby="teDueHint"></span></div>
+      </div>
+      <p class="rGrpNote" id="teDueHint" role="status"></p>
+      <div class="rGrp stGrp">
         <div class="stRow"><span data-t="mColor">Farbe</span><div class="swatches" id="teColors" role="group" data-t-aria="mColor"></div></div>
         <button type="button" class="stRow" id="teCol" aria-haspopup="menu" aria-expanded="false"><span data-t="taskCol">Bereich</span><span class="teVal"><span id="teColT"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></span></button>
         <div class="stRow" id="teDur"><span data-t="focusTime">Fokuszeit</span><span class="teVal" id="teDurT"></span></div>
@@ -2185,7 +2213,7 @@
           <button type="button" class="nrow" data-go="look"><i class="nic" style="--c:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></i><span class="nl" data-t="appearance">Aussehen</span><span class="nval" id="nvLook"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow startOnly" data-go="layout"><i class="nic" style="--c:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><span class="nl" data-t="layoutSec">Anordnung &amp; Größe</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow startOnly" data-go="timer"><i class="nic" style="--c:#ff6b2c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg></i><span class="nl" data-t="navTimer">Timer</span><span class="nval" id="nvTimer"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-          <button type="button" class="nrow startOnly" data-go="notes"><i class="nic" style="--c:#e5383b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i><span class="nl" data-t="noteNav">Benachrichtigungen</span><span class="nval" id="nvNote"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="notes"><i class="nic" style="--c:#e5383b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i><span class="nl" data-t="noteNav">Benachrichtigungen</span><span class="nval" id="nvNote"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
         <div class="card nav">
           <label class="nrow" id="simpleRow"><i class="nic" style="--c:#30b0a0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg></i><span class="nl"><span data-t="simpleLbl">Einfacher Modus</span><small class="nsub" data-t="simpleSub">Nur eine Liste, ohne Fokus, Timer und Routinen</small></span><input type="checkbox" class="switch" id="simpleOn"></label>
@@ -2254,10 +2282,11 @@
           <label class="line"><span data-t="noteSound">Ton</span><input type="checkbox" class="switch" id="soundOn"></label>
         </div><p class="rGrpNote" id="noteHint"></p></section>
         <section class="sec" id="noteKinds"><div class="secT" data-t="noteWhich">Wann melden</div><div class="card">
-          <label class="line" data-dep="timer"><span data-t="noteFocus">Fokuszeit ist um</span><input type="checkbox" class="switch" data-note="focus"></label>
-          <label class="line" data-dep="timer"><span data-t="noteBreak">Pause ist um</span><input type="checkbox" class="switch" data-note="break"></label>
-          <label class="line"><span data-t="noteStep">Schritt einer Routine ist um</span><input type="checkbox" class="switch" data-note="step"></label>
-          <label class="line"><span data-t="noteRout">Geplante Routine steht an</span><input type="checkbox" class="switch" data-note="rout"></label>
+          <label class="line startOnly" data-dep="timer"><span data-t="noteFocus">Fokuszeit ist um</span><input type="checkbox" class="switch" data-note="focus"></label>
+          <label class="line startOnly" data-dep="timer"><span data-t="noteBreak">Pause ist um</span><input type="checkbox" class="switch" data-note="break"></label>
+          <label class="line startOnly"><span data-t="noteStep">Schritt einer Routine ist um</span><input type="checkbox" class="switch" data-note="step"></label>
+          <label class="line startOnly"><span data-t="noteRout">Geplante Routine steht an</span><input type="checkbox" class="switch" data-note="rout"></label>
+          <label class="line"><span data-t="noteDue">Erinnerung an eine Aufgabe</span><input type="checkbox" class="switch" data-note="due"></label>
         </div></section>
       </div>
       <div class="sPage" data-page="sync" hidden>
@@ -3134,7 +3163,7 @@ const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoj
   ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, notify: true, sound: true, noteOff: [], awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -3156,6 +3185,8 @@ function save() {
   Object.keys(state.icons).forEach(t => { if (!all.has(t)) delete state.icons[t]; });   // icons too (unknown names from a newer app stay, they just aren't drawn)
   Object.keys(state.spent).forEach(t => { if (!all.has(t)) delete state.spent[t]; });   // focus time of open tasks
   Object.keys(state.notes).forEach(t => { if (!all.has(t)) delete state.notes[t]; });   // notes belong to the task text
+  ['due', 'dueRang'].forEach(k => { const o = state[k]; if (!o || typeof o !== 'object') { state[k] = {}; return; }
+    Object.keys(o).forEach(t => { if (!all.has(t) || !state.due[t]) delete o[t]; }); });   // due dates and which reminders were already shown
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
   window.syncSoon?.(); window.pushSoon?.(); }
 
@@ -3198,7 +3229,7 @@ const I18N = {
       helpRow('add', 'Neue Aufgabe', m ? 'Mit + anlegen.' : 'Mit + oder Taste N anlegen.') +
       helpRow('done', 'Erledigt', 'Kreis vor der Aufgabe ' + (m ? 'antippen.' : 'anklicken.') + ' „Rückgängig“ holt sie zurück.') +
       helpRow('board', 'Ordnen', m ? 'Gedrückt halten und ziehen.' : 'Zeilen ziehen oder ⇧ + ↑ ↓.') +
-      helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Doppelklick auf die Aufgabe.') + ' ⋯: Farbe, Symbol, löschen.') +
+      helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Doppelklick auf die Aufgabe.') + ' Dort stehen auch Datum und Erinnerung. ⋯: Farbe, Symbol, löschen.') +
       helpRow('step', 'Mehr Funktionen', 'Optionen → „Einfacher Modus“ ausschalten. Dann sind Fokus, Timer, Routinen und die Abschnitte im Board wieder da.') + '</ul>',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
@@ -3209,7 +3240,7 @@ const I18N = {
       helpRow('rout', 'Routinen', 'Feste Abläufe wie morgens: Schritt für Schritt, jeder mit eigenem Timer. ' + (m ? 'Eigener Tab unten.' : 'Im Board oben oder Taste R.')) +
       helpRow('zen', 'Ruhige Ansicht', m ? 'Knopf mit den vier Ecken oben rechts: nur noch die Aufgabe. Tippen neben die Aufgabe holt alles zurück.' : 'Knopf mit den vier Ecken oben rechts (oder F): nur noch die Aufgabe. Klick neben die Aufgabe holt alles zurück.') +
       helpRow('size', 'Größe', m ? 'Aa oben rechts oder mit zwei Fingern zoomen.' : 'Aa oben rechts oder Strg + Mausrad.') +
-      helpRow('edit', 'Ändern', (m ? 'Aufgabe oder ihr Symbol antippen. Im Board: Aufgabe antippen.' : 'Aufgabe oder ihr Symbol anklicken. Im Board: Doppelklick.') + ' ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
+      helpRow('edit', 'Ändern', (m ? 'Aufgabe oder ihr Symbol antippen. Im Board: Aufgabe antippen.' : 'Aufgabe oder ihr Symbol anklicken. Im Board: Doppelklick.') + ' Dort stehen auch Datum und Erinnerung. ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
       (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Hinzufügen, Feld bleibt offen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Doppelklick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
     syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncPhS: 'Code eingeben', durMax: n => `Höchstens ${n} Minuten`, syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
@@ -3253,7 +3284,10 @@ const I18N = {
     notifFocusBody: (x, n) => `${q(x)} – Zeit für ${n} Min. Pause.`, notifBreakBody: x => `Weiter mit ${q(x)}.`,
     notifyBlocked: 'Im Browser blockiert – über das Symbol links in der Adressleiste erlauben.', notifyAsk: 'Beim Einschalten wirst du einmal um Erlaubnis gefragt.',
     noteNav: 'Benachrichtigungen', noteSound: 'Ton', noteWhich: 'Wann melden', noteOnlySound: 'Nur Ton',
-    noteFocus: 'Fokuszeit ist um', noteBreak: 'Pause ist um', noteStep: 'Schritt einer Routine ist um', noteRout: 'Geplante Routine steht an',
+    noteFocus: 'Fokuszeit ist um', noteBreak: 'Pause ist um', noteStep: 'Schritt einer Routine ist um', noteRout: 'Geplante Routine steht an', noteDue: 'Erinnerung an eine Aufgabe',
+    dueLbl: 'Fällig am', dueNone: 'Kein Datum', dueRemove: 'Datum entfernen', remLbl: 'Erinnerung', remTime: 'Uhrzeit der Erinnerung', tomorrow: 'morgen',
+    dueT: x => `Fällig ${x}`, dueOverT: x => `Überfällig: ${x}`, dueBody: 'Heute fällig', dueToast: x => `Fällig: ${q(x)}`, dueN: n => `${n} Aufgaben sind fällig`, dueShow: 'Ansehen',
+    duePast: 'Dieser Zeitpunkt ist schon vorbei, es kommt keine Erinnerung.', dueOff: 'Benachrichtigungen sind aus. Einschalten unter Optionen → Benachrichtigungen.', dueOpenOnly: 'Kommt, solange Mono auf diesem Gerät geöffnet ist.',
     notifyBlockedIos: 'Blockiert – in den Einstellungen des Geräts unter Mitteilungen → Mono erlauben.', notifyHome: 'Dafür Mono zuerst auf den Home-Bildschirm legen: Teilen → Zum Home-Bildschirm.', notifyOld: 'Dafür braucht es iOS 16.4 oder neuer.', notifyNone: 'Hier nicht verfügbar.',
     noteHint: 'Mono meldet sich nur, solange es geöffnet ist. Ist es gerade im Blick, reicht der Ton.', noteHintIos: 'Auf iPhone und iPad ruht Mono im Hintergrund und bei gesperrtem Display. Meldungen kommen deshalb nur, solange die App offen ist.', noteHintPush: 'Meldungen kommen auch bei gesperrtem Display. Dafür merkt sich der Server Push-Adresse und Uhrzeit, der Text ist verschlüsselt.',
     breakTitle: 'Pause', breakMode: 'Pause', hold: 'Anhalten', resume: 'Weiter', startFocus: 'Fokuszeit starten', startBreak: 'Pause starten',
@@ -3307,7 +3341,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('add', 'New task', m ? 'Add it with +.' : 'Add it with + or the N key.') +
       helpRow('done', 'Done', (m ? 'Tap' : 'Click') + ' the circle in front of the task. “Undo” brings it back.') +
       helpRow('board', 'Sort', m ? 'Press, hold and drag.' : 'Drag rows, or ⇧ + ↑ ↓.') +
-      helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Double-click the task.') + ' ⋯: color, icon, delete.') +
+      helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Double-click the task.') + ' Date and reminder are there too. ⋯: color, icon, delete.') +
       helpRow('step', 'More features', 'Turn off Options → “Simple mode”. Focus, timer, routines and the board sections are back then.') + '</ul>',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
@@ -3318,7 +3352,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('rout', 'Routines', 'Fixed sequences like a morning routine: step by step, each with its own timer. ' + (m ? 'Own tab at the bottom.' : 'At the top of the board, or press R.')) +
       helpRow('zen', 'Calm view', m ? 'Four-corners button at the top right: just the task. Tap next to the task to bring everything back.' : 'Four-corners button at the top right (or press F): just the task. Click next to the task to bring everything back.') +
       helpRow('size', 'Size', m ? 'Aa at the top right, or pinch with two fingers.' : 'Aa at the top right, or Ctrl + mouse wheel.') +
-      helpRow('edit', 'Edit', (m ? 'Tap the task or its icon. On the board: tap the task.' : 'Click the task or its icon. On the board: double-click.') + ' ⋯ on the board: move, color, delete.') + '</ul>' +
+      helpRow('edit', 'Edit', (m ? 'Tap the task or its icon. On the board: tap the task.' : 'Click the task or its icon. On the board: double-click.') + ' Date and reminder are there too. ⋯ on the board: move, color, delete.') + '</ul>' +
       (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>⇧</kbd> + <kbd>Enter</kbd></td><td>Add, keep field open</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Double-click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
     syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncPhS: 'Enter code', durMax: n => `At most ${n} minutes`, syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
@@ -3362,7 +3396,10 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     notifFocusBody: (x, n) => `${q(x)} – take a ${n}-minute break.`, notifBreakBody: x => `Back to ${q(x)}.`,
     notifyBlocked: 'Blocked in the browser – allow it via the icon left of the address bar.', notifyAsk: 'When you turn this on, you are asked for permission once.',
     noteNav: 'Notifications', noteSound: 'Sound', noteWhich: 'When to notify', noteOnlySound: 'Sound only',
-    noteFocus: 'Focus time is up', noteBreak: 'Break is over', noteStep: 'Routine step is up', noteRout: 'Planned routine is due',
+    noteFocus: 'Focus time is up', noteBreak: 'Break is over', noteStep: 'Routine step is up', noteRout: 'Planned routine is due', noteDue: 'Reminder for a task',
+    dueLbl: 'Due on', dueNone: 'No date', dueRemove: 'Remove date', remLbl: 'Reminder', remTime: 'Time of the reminder', tomorrow: 'tomorrow',
+    dueT: x => `Due ${x}`, dueOverT: x => `Overdue: ${x}`, dueBody: 'Due today', dueToast: x => `Due: ${q(x)}`, dueN: n => `${n} tasks are due`, dueShow: 'Show',
+    duePast: 'This time is already over, there will be no reminder.', dueOff: 'Notifications are off. Turn them on under Settings → Notifications.', dueOpenOnly: 'Arrives while Mono is open on this device.',
     notifyBlockedIos: 'Blocked – allow it in the device’s settings under Notifications → Mono.', notifyHome: 'Add Mono to the Home Screen first: Share → Add to Home Screen.', notifyOld: 'This needs iOS 16.4 or newer.', notifyNone: 'Not available here.',
     noteHint: 'Mono only notifies you while it is open. While you are looking at it, the sound is enough.', noteHintIos: 'On iPhone and iPad, Mono sleeps in the background and while the screen is locked. Notifications therefore only arrive while the app is open.', noteHintPush: 'Notifications also arrive while the screen is locked. For this, the server keeps the push address and the time; the text is encrypted.',
     breakTitle: 'Break', breakMode: 'Break', hold: 'Pause', resume: 'Resume', startFocus: 'Start focus', startBreak: 'Start break',
@@ -3538,6 +3575,7 @@ function tick() {
   renderTimer();
   tickBoardDur();
   window.routTick?.();
+  dueTick();
 }
 
 /* ---------- Themes ---------- */
@@ -4058,6 +4096,7 @@ function render() {
     b.title = ti ? tr('mIconAria', iconLabel(ic)) + ' – ' + tr('iconChange') : tr('addIconTitle'); b.setAttribute('aria-label', b.title);
     b.innerHTML = ti ? iconSvg(ic, tc && tc.c) : SMILE_PLUS; if (!ti && tc) b.style.color = tc.c;
     b.onclick = pickTaskIcon; $('taskLabel').append(b);
+    const due = dueChip(state.now[0], true); if (due) $('taskLabel').append(due);
   }
   else delete $('taskLabel').dataset.icon;
   if (state.now.length) {
@@ -4196,7 +4235,7 @@ function toastWith(msg, label, fn, ms) {   // notice with its own button instead
   $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
 }
 function undoable(msg) {
-  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, historyDel: state.historyDel, colors: state.colors, icons: state.icons, spent: state.spent, notes: state.notes });
+  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, historyDel: state.historyDel, colors: state.colors, icons: state.icons, spent: state.spent, notes: state.notes, due: state.due, dueRang: state.dueRang });
   toastAct = null; $('undoBtn').textContent = tr('undo');
   $("toast").classList.remove("long");
   $('toastMsg').textContent = msg; $('undoBtn').hidden = false;
@@ -4263,6 +4302,49 @@ function addTask(text) {
   save(); render();
   return toFocus;
 }
+/* ---------- Due date and reminder ----------
+   state.due: task text → { d: 'YYYY-MM-DD', r?: 'HH:MM' }, r = reminder on that day. Local time without a zone, so “9:00” stays 9:00 everywhere.
+   state.dueRang (this device only): the reminder already shown per task, as 'YYYY-MM-DDTHH:MM'. */
+const dueOf = text => { const v = state.due[text]; return v && /^[2-9]\d{3}-\d\d-\d\d$/.test(v.d) ? v : null; };
+const dueKey = v => v && /^\d\d:\d\d$/.test(v.r) ? v.d + 'T' + v.r : '';
+const dueAt = v => { const k = dueKey(v); return k ? +new Date(k) || 0 : 0; };   // 0 = no reminder
+function safeDue(o) { const out = {}; if (o && typeof o === 'object') Object.entries(o).forEach(([k, v]) => { if (v && typeof v.d === 'string') out[String(k).slice(0, 200)] = { d: v.d.slice(0, 10), ...(typeof v.r === 'string' && { r: v.r.slice(0, 5) }) }; }); return out; }
+function dueText(d) {   // today, tomorrow, 24 Dec
+  const t0 = new Date(today() + 'T12:00'), t1 = new Date(d + 'T12:00'), days = Math.round((t1 - t0) / 864e5);
+  if (Math.abs(days) < 2) return tr(days < 0 ? 'yesterday' : days ? 'tomorrow' : 'today');
+  return t1.toLocaleDateString(tr('locale'), { day: 'numeric', month: 'short', ...(t1.getFullYear() !== t0.getFullYear() && { year: 'numeric' }) });
+}
+function dueChip(text, long) {
+  const v = dueOf(text); if (!v) return null;
+  const e = document.createElement('span'), x = dueText(v.d), over = v.d < today(), full = tr(over ? 'dueOverT' : 'dueT', x);
+  e.className = 'due' + (over ? ' over' : v.d === today() ? ' now' : ''); e.textContent = long ? full : x;
+  if (!long) { e.title = full; e.setAttribute('role', 'img'); e.setAttribute('aria-label', full); }
+  return e;
+}
+function setDue(text, v) {
+  if (v) state.due[text] = v; else delete state.due[text];
+  if (dueAt(v) && dueAt(v) <= Date.now()) state.dueRang[text] = dueKey(v);   // set in the past: nothing to remind of
+  else delete state.dueRang[text];
+  save(); render();
+}
+// Reminders that came up since the last look. Also after Mono was closed at that time: then only the notice, without a sound
+function dueTick() {
+  if (MINI) return;
+  const now = Date.now(), hits = [];
+  for (const text of COLS.flatMap(c => state[c])) {
+    const v = dueOf(text), at = dueAt(v);
+    if (!at || at > now || state.dueRang[text] === dueKey(v)) continue;
+    state.dueRang[text] = dueKey(v); hits.push({ text, at });
+  }
+  if (!hits.length) return;
+  save();
+  if (!noteWanted('due')) return;
+  const one = hits.length === 1 && hits[0].text, m = dueMsg(hits.map(h => h.text), hits.at(-1).at);
+  (hits.some(h => now - h.at < 120e3) ? signal.bind(null, 'due') : notify)(m.title, m.body, m.tag);
+  toastWith(one ? tr('dueToast', one) : m.title, tr('dueShow'), () => { hideToast(); if (one) openEdit(one); else openBoard(); }, 60000);
+}
+// One message per time, so tasks with the same reminder time don't replace each other
+const dueMsg = (texts, at) => ({ title: texts.length === 1 ? texts[0] : tr('dueN', texts.length), body: texts.length === 1 ? tr('dueBody') : texts.join(', '), tag: 'mono-due-' + at });
 function whenText(ts) {
   const d = new Date(ts), t0 = new Date(); t0.setHours(0, 0, 0, 0);
   const days = Math.round((t0 - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
@@ -4423,27 +4505,27 @@ function phaseEnd() {
     wasFocus ? tr('notifFocusBody', state.now[0] || '', state.breakMin) : tr('notifBreakBody', state.now[0] || ''));
 }
 
-/* ---------- Notifications: timer and routines ----------
+/* ---------- Notifications: timer, routines and due tasks ----------
    Per device: state.notify = system notification, state.sound = sound, state.noteOff = kinds switched off
-   (focus, break = end of a timer phase, step = end of a routine step, rout = planned routine). A kind that is off makes no sound either. */
+   (focus, break = end of a timer phase, step = end of a routine step, rout = planned routine, due = reminder for a task). A kind that is off makes no sound either. */
 const canNotify = 'Notification' in window;
 const noteWanted = kind => !state.noteOff.includes(kind);
-function signal(kind, title, body) {
+function signal(kind, title, body, tag) {
   if (!noteWanted(kind)) return;
   if (state.sound) beep();
-  notify(title, body);
+  notify(title, body, tag);
 }
-// Ask for permission only after a click (Firefox requires that) – on the first timer start or via the switch
+// Ask for permission only after a click (Firefox requires that) – on the first timer start, the first reminder or via the switch
 function askNotify() {
   if (!canNotify || !state.notify || Notification.permission !== 'default') return;
-  Notification.requestPermission().then(applyNotifySetting).then(() => window.pushSoon?.(0)).catch(() => {});
+  Notification.requestPermission().then(applyNotifySetting).then(teSync).then(() => window.pushSoon?.(0)).catch(() => {});
 }
 let lastNote = null;
-function notify(title, body) {
+function notify(title, body, tag = 'jetzt-timer') {
   if (!canNotify || !state.notify || Notification.permission !== 'granted') return;
   if (window.pushReady?.()) return;   // iPhone: the server sends the same message
   if (document.visibilityState === 'visible' && document.hasFocus()) return;   // page is in view – sound and notice are enough
-  const opts = { body, tag: 'jetzt-timer', renotify: true, requireInteraction: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
+  const opts = { body, tag, renotify: true, requireInteraction: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
   // With a service worker (installed app, Android) through it, otherwise directly
   if (swReg?.showNotification) { swReg.showNotification(title, opts).catch(() => {}); return; }
   try {
@@ -4454,7 +4536,7 @@ function notify(title, body) {
 // back on the page → clear open notifications
 function clearNotes() {
   lastNote?.close(); lastNote = null;
-  swReg?.getNotifications?.({ tag: 'jetzt-timer' }).then(ns => ns.forEach(n => n.close())).catch(() => {});
+  swReg?.getNotifications?.().then(ns => ns.forEach(n => n.close())).catch(() => {});
 }
 window.addEventListener('focus', clearNotes);
 const notifyActive = () => canNotify && state.notify && Notification.permission === 'granted';
@@ -4918,7 +5000,7 @@ addEventListener('keydown', e => {
 const dupIn = v => COLS.find(c => state[c].includes(v));
 function renameTask(col, i, v) {
   const old = state[col][i]; if (old == null || old === v) return;
-  ['colors', 'icons', 'spent', 'notes'].forEach(k => { delete state[k][v]; if (state[k][old] != null) { state[k][v] = state[k][old]; delete state[k][old]; } });
+  ['colors', 'icons', 'spent', 'notes', 'due', 'dueRang'].forEach(k => { delete state[k][v]; if (state[k][old] != null) { state[k][v] = state[k][old]; delete state[k][old]; } });
   if (state.timer.task === old) state.timer.task = v;   // renaming doesn't reset the timer
   if (openNotes.delete(old)) openNotes.add(v);
   if (undoSnap) hideToast();   // an older “Undo” would bring the old name back
@@ -5061,6 +5143,7 @@ function renderCol(col) {
       d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 11h14M5 16h9"/></svg>';
       d.onclick = e => { e.stopPropagation(); if (openNotes.has(text)) openNotes.delete(text); else openNotes.add(text); renderCol(col); };
       row.appendChild(d); }
+    const due = dueChip(text); if (due) row.appendChild(due);
     const live = !state.simple && focusRunning(text);        // focus timer is currently running for this task
     const dur = state.simple ? '' : durText(spentNow(text), live);   // previous focus time, small before the ⋯
     if (dur) { const d = document.createElement('span'); d.className = 'dur'; d.textContent = dur; d.title = tr('durSoFar'); row.appendChild(d); }
@@ -5195,6 +5278,7 @@ function renderSide() {
       if (icon) row.insertAdjacentHTML('beforeend', iconSvg(icon, color && color.c, 'ic'));
       if (color && (!icon || emojiOn())) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
       const t = document.createElement('span'); t.className = 't'; t.textContent = text; row.appendChild(t);
+      const due = dueChip(text); if (due) row.appendChild(due);
       const more = document.createElement('button'); more.type = 'button'; more.className = 'more'; more.innerHTML = DOTS; more.dataset.k = 'm' + col + i;
       more.title = tr('actions'); more.setAttribute('aria-label', tr('actionsFor', text)); more.setAttribute('aria-haspopup', 'menu');
       more.onclick = e => { e.stopPropagation(); openMenu(col, i, more); };
@@ -5826,6 +5910,7 @@ function checkNewDay() {
   if (state.lastDay === d) return;
   const isNewDay = state.lastDay !== null;
   state.lastDay = d; save();
+  if (isNewDay && Object.keys(state.due).length) render();   // “tomorrow” becomes “today”
   if (isNewDay && state.backlog.length && !state.simple) openBoard(tr('newDay'));
 }
 
@@ -5948,7 +6033,7 @@ function addPark() {
   if (touch && barMQ.matches && window.visualViewport && !kbUp) { $('addOv').classList.add('kbWait'); clearTimeout(kbT); kbT = setTimeout(() => kbReady(), 800); }
 }
 /* ---------- Edit a task: its own page, built like a routine step ---------- */
-// Note, colour, icon, section and order are saved right away; the name (the task's key) when the page closes
+// Note, due date, colour, icon, section and order are saved right away; the name (the task's key) when the page closes
 let teText = null;   // the task on the page, under its saved name
 const teNewName = () => $('teName').value.replace(/\s+/g, ' ').trim();
 const teDup = () => { const v = teNewName(); return v !== teText && dupIn(v); };
@@ -5973,12 +6058,29 @@ function teSync() {
   fillSwatches($('teColors'), state.colors[teText], key => setColor(teText, key));
   if (hadFocus) $('teColors').querySelector('.on').focus({ preventScroll: true });
   if (document.activeElement !== $('teNote') && $('teNote').value !== (state.notes[teText] || '')) { $('teNote').value = state.notes[teText] || ''; teGrow(); }
+  teDueSync();
   $('teCol').hidden = !!state.simple; $('teColT').textContent = COL[col].name;
   const dur = state.simple ? '' : durText(spentNow(teText), focusRunning(teText));
   $('teDur').hidden = !dur; $('teDurT').textContent = dur;
   $('teUp').hidden = state.simple ? !flatNext(col, i, -1) : i === 0;
   $('teDn').hidden = state.simple ? !flatNext(col, i, 1) : i === state[col].length - 1;
   $('teMoves').hidden = $('teUp').hidden && $('teDn').hidden;
+}
+function teDueSync() {
+  const v = dueOf(teText), on = !!dueKey(v), put = (el, x) => { if (document.activeElement !== el && el.value !== x) el.value = x; };   // never while it is being typed in
+  put($('teDue'), v?.d || ''); put($('teTime'), on ? v.r : '');
+  $('teDue').parentElement.classList.toggle('empty', !v); $('teDueX').hidden = $('teRem').hidden = !v;
+  $('teRemOn').checked = on; $('teTime').parentElement.hidden = !on;
+  const ios = document.documentElement.classList.contains('ios');
+  $('teDueHint').textContent = !on ? '' : dueAt(v) <= Date.now() ? tr('duePast')
+    : !canNotify || Notification.permission === 'denied' ? $('notifyMsg').textContent
+    : !notifyActive() || !noteWanted('due') ? tr('dueOff')
+    : !ios ? tr('dueOpenOnly') : window.pushOn ? '' : tr('noteHintIos');
+}
+// First suggestion for the time: 9:00, or the next full hour if that is already over today
+function dueTime(d) {
+  const h = new Date().getHours() + 1;
+  return d !== today() || h <= 9 ? '09:00' : h > 23 ? '23:59' : String(h).padStart(2, '0') + ':00';
 }
 function taskClosed() {   // returns the task's name for the highlight on the board
   const old = teText; teText = null; if (old == null) return '';
@@ -6011,6 +6113,18 @@ $('teName').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isCom
 $('teNote').addEventListener('input', () => { noteInput($('teNote'), teText); renderNotes(); teGrow(); });
 $('teNote').addEventListener('keydown', noteKey);
 addEventListener('resize', () => { if (teText != null) teGrow(); });
+$('teDue').addEventListener('input', () => {   // half-typed years (0002) are skipped
+  const d = $('teDue').value, old = dueOf(teText); if (d && !/^[2-9]/.test(d) || teText == null) return;
+  setDue(teText, d ? { ...old, d } : null);
+});
+$('teDueX').onclick = () => { $('teDue').value = ''; setDue(teText, null); $('teDue').focus({ preventScroll: true }); };
+$('teRemOn').onchange = e => {
+  const { r, ...v } = dueOf(teText) || {}; if (!v.d) return;
+  if (e.target.checked) { v.r = dueTime(v.d); askNotify(); }
+  setDue(teText, v);
+};
+$('teTime').addEventListener('input', () => { const v = dueOf(teText), r = $('teTime').value; if (v && r) setDue(teText, { ...v, r }); });   // emptied: the old time stays, the switch turns it off
+['teDue', 'teTime'].forEach(id => $(id).addEventListener('blur', () => setTimeout(teSync)));
 $('teIcon').onclick = () => {
   if (menuFor) { closeMenu(); return; }
   iconPicker({ cur: state.icons[teText], color: TASK_COLORS[state.colors[teText]]?.c, pick: name => setIcon(teText, name), done: () => $('teIcon').focus({ preventScroll: true }) }, $('teIcon'));
@@ -7277,7 +7391,7 @@ $('fbCopy').onclick = async () => {
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function packTasks() {
-  const json = JSON.stringify({ v: 1, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, colors: state.colors, icons: state.icons, notes: cleanNotes() });
+  const json = JSON.stringify({ v: 1, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, colors: state.colors, icons: state.icons, notes: cleanNotes(), ...(Object.keys(state.due).length && { due: state.due }) });
   const raw = new TextEncoder().encode(json);
   if (!window.CompressionStream) return 'j' + b64u(raw);
   const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
@@ -7306,7 +7420,7 @@ async function unpackTasks(code) {
   if (bytes.length > TAKE_MAX) throw new Error('too large');
   const d = JSON.parse(new TextDecoder().decode(bytes));
   const list = a => Array.isArray(a) ? a.filter(t => typeof t === 'string').map(t => t.slice(0, 200)) : [];
-  return { now: list(d.now), backlog: list(d.backlog), later: list(d.later), doneText: typeof d.doneText === 'string' ? d.doneText : null, colors: d.colors && typeof d.colors === 'object' ? d.colors : {}, icons: d.icons && typeof d.icons === 'object' ? d.icons : {}, notes: safeNotes(d.notes) };
+  return { now: list(d.now), backlog: list(d.backlog), later: list(d.later), doneText: typeof d.doneText === 'string' ? d.doneText : null, colors: d.colors && typeof d.colors === 'object' ? d.colors : {}, icons: d.icons && typeof d.icons === 'object' ? d.icons : {}, notes: safeNotes(d.notes), due: safeDue(d.due) };
 }
 let moveLink = '';
 $('moveBtn').onclick = async () => {
@@ -7472,11 +7586,12 @@ const syncTimerOf = t => ({ mode: t.mode, running: !!t.running, endsAt: t.endsAt
 // Payload format version. A client never writes over a payload with a higher v (it would lose what it doesn't know).
 const SYNC_V = 1;
 // Fields this web app understands. Everything else (e.g. from a newer app) is kept in sync.extra and sent back unchanged.
-const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'historyDel', 'colors', 'icons', 'spent', 'notes', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel', 'devices', 'routines', 'routinesDel'];
+const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'historyDel', 'colors', 'icons', 'spent', 'notes', 'due', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel', 'devices', 'routines', 'routinesDel'];
 // `look` is kept there too (see lookPayload), and with “Same on all devices” off also the custom themes: this device only passes them on.
 const syncExtraOf = d => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !SYNC_KNOWN.includes(k) || !state.syncThemes && (k === 'themes' || k === 'themesDel')));
 const syncPayload = () => JSON.stringify({ v: SYNC_V, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, icons: state.icons, spent: state.spent, notes: cleanNotes(),
   timer: syncTimerOf(T()), focusMin: state.focusMin, breakMin: state.breakMin,
+  ...(Object.keys(state.due).length && { due: state.due }),   // only once a task has a date
   ...(state.historyDel && { historyDel: state.historyDel }),   // only once the Done list was ever cleared
   ...(state.syncThemes ? ownThemes() : sync?.extra?.themes && { themes: sync.extra.themes, themesDel: sync.extra.themesDel }),   // same place either way: the text is compared
   ...((state.routines.length || state.routinesDel.length) && { routines: state.routines, routinesDel: state.routinesDel }),   // only once routines were ever used
@@ -7524,6 +7639,8 @@ function mergeDevices(a, b) {
 }
 // Before unknown fields were kept, the server's last payload already sat in sync.last: take them from there once
 if (sync && !sync.extra) { try { sync.extra = syncExtraOf(JSON.parse(sync.last)); } catch { sync.extra = {}; } }
+// Due dates that arrived before this version knew them: take them over, otherwise the next upload would drop them
+if (sync?.extra?.due) { if (!Object.keys(state.due).length) state.due = sync.extra.due; delete sync.extra.due; saveSync(); }
 // A look that arrived before this version could show it (kept as an unknown field, or with a theme that is new here)
 if (sync) { const was = state.lookAt; applyLook(); if (state.lookAt !== was) { applyingRemote = true; save(); applyTheme(); applyingRemote = false; } }
 const newSyncCode = () => [...crypto.getRandomValues(new Uint8Array(26))].map(b => B32[b & 31]).join('');
@@ -7558,6 +7675,7 @@ function mergeSync(remote, local) {
     if (local.icons?.[t]) (r.icons ||= {})[t] = local.icons[t];
     if (local.spent[t]) r.spent[t] = local.spent[t];
     if (local.notes?.[t]) (r.notes ||= {})[t] = local.notes[t];
+    if (local.due?.[t]) (r.due ||= {})[t] = local.due[t];
   }));
   const seen = new Set(r.history.map(h => h.t + '|' + h.at));
   local.history.forEach(h => { if (!seen.has(h.t + '|' + h.at)) r.history.push(h); });
@@ -7597,7 +7715,7 @@ function applySync(data) {
     data = { ...data, timer: { ...nt, runFrom: same ? t.runFrom : 0 } };
     if (!same) tAlert = '';
   }
-  Object.assign(state, { historyDel: 0 }, data); migrateDetails();   // without historyDel: never cleared, or the clearing was undone
+  Object.assign(state, { historyDel: 0, due: {} }, data); migrateDetails();   // without historyDel: never cleared, or the clearing was undone
   while (state.now.length > MAX_NOW) state.backlog.unshift(state.now.pop());
   save(); render(); scheduleEnd(); applyTimerSettings();
   applyingRemote = false;
@@ -7785,18 +7903,23 @@ window.syncSoon = syncSoon;
 
 /* ---------- Push: notifications on the iPhone while the app sleeps ----------
    iOS stops a web app in the background, so the times are left with the server (sync-worker/, /push/…), which wakes the service worker.
-   Planned: end of the running timer phase, end of the running routine step, planned routines of the next 14 days.
+   Planned: end of the running timer phase, end of the running routine step, planned routines and reminders for tasks of the next 14 days.
    Every change replaces the whole plan. The text is encrypted here for this device's own browser (RFC 8291, aes128gcm):
    the server only sees the push address and the times. Only on iPhone and iPad; elsewhere notify() is enough. */
 const PUSH_KEY = 'mono-push', PUSH_DAYS = 14, PUSH_MAX = 60;
 const pushCan = !MINI && !!SYNC_URL && canNotify && 'PushManager' in window && document.documentElement.classList.contains('ios');
 let push = (() => { try { return JSON.parse(localStorage.getItem(PUSH_KEY)) || {}; } catch { return {}; } })();   // { id, on: the server knows this device, plan: what it knows, end: last planned time }
 const savePush = () => { try { localStorage.setItem(PUSH_KEY, JSON.stringify(push)); } catch {} };
+window.pushOn = pushCan;
 window.pushReady = () => !!(pushCan && notifyActive() && push.ok);
 function pushItems() {
   if (!notifyActive()) return [];
   const now = Date.now(), out = [], add = (kind, at, title, body) => { if (noteWanted(kind) && at > now) out.push({ at, title, body }); };
-  if (state.simple) return [];
+  const due = {}, dues = [];
+  for (const text of COLS.flatMap(c => state[c])) { const at = dueAt(dueOf(text)); if (at > now && at < now + PUSH_DAYS * 864e5) (due[at] ||= []).push(text); }
+  if (noteWanted('due')) for (const [at, texts] of Object.entries(due)) dues.push({ at: +at, ...dueMsg(texts, at) });
+  const all = () => [...dues.sort((a, b) => a.at - b.at).slice(0, PUSH_MAX / 2), ...out.sort((a, b) => a.at - b.at)].slice(0, PUSH_MAX).sort((a, b) => a.at - b.at);   // daily routines must not crowd out a task
+  if (state.simple) return all();
   const t = T(), task = state.now[0] || '';
   if (t.running) { if (t.mode === 'focus') add('focus', t.endsAt, tr('notifFocusTitle'), tr('notifFocusBody', task, state.breakMin)); else add('break', t.endsAt, tr('notifBreakTitle'), tr('notifBreakBody', task)); }
   const run = state.rrun;
@@ -7809,7 +7932,7 @@ function pushItems() {
       if (days.includes(d.getDay())) add('rout', +d, tr('routRemind', rName(r)), tr('routRemindBody'));
     }
   }
-  return out.sort((a, b) => a.at - b.at).slice(0, PUSH_MAX);
+  return all();
 }
 // Encrypt one message for the own subscription: header (salt, record size, sender key) + AES-GCM, padded so that the length says nothing
 async function pushSeal(sub, msg) {
@@ -7821,7 +7944,7 @@ async function pushSeal(sub, msg) {
   const ikm = await hkdf(auth, shared, cat(enc.encode('WebPush: info\0'), ua, own), 32);
   const cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16), iv = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
   const cut = s => [...String(s)].slice(0, 240).join('');
-  const text = enc.encode(JSON.stringify({ title: cut(msg.title), body: cut(msg.body) })), plain = new Uint8Array(Math.max(1024, text.length + 1)); plain.set(text); plain[text.length] = 2;
+  const text = enc.encode(JSON.stringify({ title: cut(msg.title), body: cut(msg.body), ...(msg.tag && { tag: msg.tag }) })), plain = new Uint8Array(Math.max(1024, text.length + 1)); plain.set(text); plain[text.length] = 2;
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']), plain));
   return b64(cat(salt, new Uint8Array([0, 0, 16, 0, own.length]), own, ct));
 }
