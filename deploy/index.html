@@ -438,7 +438,14 @@
   #addDue > :focus-within { outline: 2px solid var(--fg); outline-offset: 2px; }
   #addDueT { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #addDate { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
-  @media (pointer: coarse) { #addDue > * { min-height: 44px; } }
+  /* Date found in the text: one button instead of the three, same height, so nothing jumps while typing. A tap removes it */
+  #addHit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 36px; margin-top: 10px; padding: 0 12px; font-size: 14px; font-weight: 600; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 12%, transparent); color: var(--fg); }   /* tinted, not solid: “Add” stays the only main button */
+  #addHit:hover { background: color-mix(in srgb, var(--fg) 18%, transparent); }
+  :is(#addHit, #addDue)[hidden] { display: none; }
+  #addHit svg { flex: none; width: 16px; height: 16px; }
+  #addHit > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #addHitSay { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (pointer: coarse) { #addDue > *, #addHit { min-height: 44px; } }
   #addOv .row { margin-top: 12px; }
   #addOv #addGo { flex: 1; }
   #rowMenu .isearch { display: block; width: calc(100% - 16px); margin: 2px 8px 6px; padding: 8px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 9px; outline: none; }
@@ -2018,6 +2025,7 @@
         <button type="button" id="addToday"></button><button type="button" id="addTomorrow"></button>
         <label id="addDateL"><span id="addDueT" aria-hidden="true"></span><input type="date" id="addDate" max="2099-12-31" data-t-aria="dueLbl"></label>
       </div>
+      <button type="button" id="addHit" hidden></button><span id="addHitSay" role="status"></span>
       <div id="addSugg" role="listbox" data-t-aria="knownTasks" hidden></div>
       <div class="row">
         <button type="submit" class="pill" id="addGo" data-t="add" data-t-title="addTitle">Hinzufügen</button>
@@ -3227,7 +3235,7 @@ const I18N = {
     newTask: 'Neue Aufgabe', newTaskTitle: 'Neue Aufgabe (oder einfach lostippen)', board: 'Board',
     boardTitle: 'Alle Aufgaben: Jetzt, Als Nächstes, Irgendwann (Taste B)',
     close: 'Schließen', closeTitle: 'Schließen (Esc)', info: 'Info', addPh: 'Was steht an?', knownTasks: 'Bekannte Aufgaben',
-    add: 'Hinzufügen', addTitle: 'Hinzufügen und schließen. Enter im Feld fügt hinzu und lässt das Fenster offen.', addOk: '✓ Hinzugefügt', dueDate: 'Datum',
+    add: 'Hinzufügen', addTitle: 'Hinzufügen und schließen. Enter im Feld fügt hinzu und lässt das Fenster offen.', addOk: '✓ Hinzugefügt', dueDate: 'Datum', hitAt: (d, t) => `${d}, ${t} Uhr`, hitAria: x => `Erkannt: ${x}. Entfernen`, hitTitle: 'Datum entfernen, der Text bleibt',
     doneList: 'Erledigt', doneListTitle: 'Erledigte Aufgaben',
     keysAria: 'Tastenkürzel',
     keysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
@@ -3250,14 +3258,14 @@ const I18N = {
     simpleKeysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
     simpleTip: 'Tipp: Aufgaben lassen sich ziehen, um sie zu ordnen. Angeklickt geht alles auch per Taste (⌨).', simpleTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen.',
     simpleHelp: m => '<ul class="hl">' +
-      helpRow('add', 'Neue Aufgabe', m ? 'Mit + anlegen.' : 'Mit + oder Taste N anlegen.') +
+      helpRow('add', 'Neue Aufgabe', (m ? 'Mit + anlegen.' : 'Mit + oder Taste N anlegen.') + ' „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
       helpRow('done', 'Erledigt', 'Kreis vor der Aufgabe ' + (m ? 'antippen.' : 'anklicken.') + ' „Rückgängig“ holt sie zurück.') +
       helpRow('board', 'Ordnen', m ? 'Gedrückt halten und ziehen.' : 'Zeilen ziehen oder ⇧ + ↑ ↓.') +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Doppelklick auf die Aufgabe.') + ' Dort stehen auch Datum und Erinnerung. ⋯: Farbe, Symbol, löschen.') +
       helpRow('step', 'Mehr Funktionen', 'Optionen → „Einfacher Modus“ ausschalten. Dann sind Fokus, Timer, Routinen und die Abschnitte im Board wieder da.') + '</ul>',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
-      helpRow('add', 'Neue Aufgabe', m ? 'Ist gerade nichts dran, wird sie sofort dein Fokus.' : 'Oder einfach lostippen. Ist nichts dran, wird sie dein Fokus.') +
+      helpRow('add', 'Neue Aufgabe', (m ? 'Ist gerade nichts dran, wird sie sofort dein Fokus.' : 'Oder einfach lostippen. Ist nichts dran, wird sie dein Fokus.') + ' „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
       helpRow('play', 'Timer', `${f} Min. Fokus, dann ${b} Min. Pause. ${m ? 'Zeit antippen' : 'Klick auf die Zeit'} ändert sie.`) +
       helpRow('step', 'Farbiger Knopf', 'Zeigt immer den nächsten Schritt.') +
       helpRow('board', 'Board', 'Jetzt (bis zu 3, die 1 ist dein Fokus), Als Nächstes, Irgendwann. ' + (m ? 'Gedrückt halten und ziehen ordnet.' : 'Zeilen ziehen ordnet, B öffnet es.')) +
@@ -3337,7 +3345,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     newTask: 'New task', newTaskTitle: 'New task (or just start typing)', board: 'Board',
     boardTitle: 'All tasks: Now, Next, Someday (key B)',
     close: 'Close', closeTitle: 'Close (Esc)', info: 'Info', addPh: 'What needs doing?', knownTasks: 'Known tasks',
-    add: 'Add', addTitle: 'Add and close. Enter in the field adds and keeps the window open.', addOk: '✓ Added', dueDate: 'Date',
+    add: 'Add', addTitle: 'Add and close. Enter in the field adds and keeps the window open.', addOk: '✓ Added', dueDate: 'Date', hitAt: (d, t) => `${d}, ${t}`, hitAria: x => `Found: ${x}. Remove`, hitTitle: 'Remove the date, the text stays',
     doneList: 'Done', doneListTitle: 'Completed tasks',
     keysAria: 'Keyboard shortcuts',
     keysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
@@ -3360,14 +3368,14 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     simpleKeysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
     simpleTip: 'Tip: drag tasks to sort them. Click one and everything also works with the keyboard (⌨).', simpleTipTouch: 'Tip: press, hold and drag a task to sort it.',
     simpleHelp: m => '<ul class="hl">' +
-      helpRow('add', 'New task', m ? 'Add it with +.' : 'Add it with + or the N key.') +
+      helpRow('add', 'New task', (m ? 'Add it with +.' : 'Add it with + or the N key.') + ' “Dentist tomorrow 3pm” sets date and reminder too.') +
       helpRow('done', 'Done', (m ? 'Tap' : 'Click') + ' the circle in front of the task. “Undo” brings it back.') +
       helpRow('board', 'Sort', m ? 'Press, hold and drag.' : 'Drag rows, or ⇧ + ↑ ↓.') +
       helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Double-click the task.') + ' Date and reminder are there too. ⋯: color, icon, delete.') +
       helpRow('step', 'More features', 'Turn off Options → “Simple mode”. Focus, timer, routines and the board sections are back then.') + '</ul>',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
-      helpRow('add', 'New task', m ? 'If nothing is on, it becomes your focus right away.' : 'Or just start typing. If nothing is on, it becomes your focus.') +
+      helpRow('add', 'New task', (m ? 'If nothing is on, it becomes your focus right away.' : 'Or just start typing. If nothing is on, it becomes your focus.') + ' “Dentist tomorrow 3pm” sets date and reminder too.') +
       helpRow('play', 'Timer', `${f} min focus, then a ${b} min break. ${m ? 'Tap' : 'Click'} the time to change it.`) +
       helpRow('step', 'Colored button', 'Always shows the next step.') +
       helpRow('board', 'Board', 'Now (up to 3, no. 1 is your focus), Next, Someday. ' + (m ? 'Press, hold and drag to sort.' : 'Drag rows to sort, B opens it.')) +
@@ -4423,7 +4431,7 @@ function suggestions(q) {
   return [...starts, ...contains].filter(t => t.toLowerCase() !== q).slice(0, 5);
 }
 function renderSugg() {
-  const box = $('addSugg'), list = suggestions($('addInput').value);
+  const box = $('addSugg'), list = suggestions(addHit ? addHit.text : $('addInput').value);
   box.innerHTML = ''; suggHi = Math.min(suggHi, list.length - 1);
   list.forEach((t, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'option'); b.textContent = t;
@@ -4434,7 +4442,7 @@ function renderSugg() {
   });
   box.hidden = !list.length;
 }
-$('addInput').addEventListener('input', () => { suggHi = -1; renderSugg(); $('addHint').textContent = $('addOk').textContent = ''; });
+$('addInput').addEventListener('input', () => { suggHi = -1; addRead(); renderSugg(); $('addHint').textContent = $('addOk').textContent = ''; });
 $('addInput').addEventListener('keydown', e => {
   const n = $('addSugg').children.length;
   if (!n) return;
@@ -4448,7 +4456,7 @@ $('addInput').addEventListener('keydown', e => {
 $('addInput').addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing) return;
   e.preventDefault();
-  const v = suggHi >= 0 ? $('addSugg').children[suggHi].textContent : $('addInput').value.trim();
+  const v = suggHi >= 0 ? $('addSugg').children[suggHi].textContent : addName();
   if (v) submitAdd(v, true); else if (!e.repeat) close('addOv');
 });
 
@@ -6053,6 +6061,7 @@ function setAddDue(d) {
   $('addToday').setAttribute('aria-pressed', d === t0); $('addTomorrow').setAttribute('aria-pressed', d === t1);
   $('addDateL').classList.toggle('on', other); $('addDueT').textContent = other ? cap(dueText(d)) : tr('dueDate');
   if ($('addDate').value !== d && document.activeElement !== $('addDate')) $('addDate').value = d;   // never while it is being typed in
+  addRead();
 }
 [['addToday', 0], ['addTomorrow', 1]].forEach(([id, n]) => {
   $(id).onmousedown = e => e.preventDefault();   // keyboard stays open (touch)
@@ -6061,6 +6070,128 @@ function setAddDue(d) {
 $('addDate').addEventListener('input', () => { const d = $('addDate').value; if (!d || /^[2-9]/.test(d)) setAddDue(d); });   // half-typed years (0002) are skipped
 $('addDate').addEventListener('blur', () => setAddDue(addDue));
 $('addDate').addEventListener('click', () => { if (!document.documentElement.classList.contains('ios')) try { $('addDate').showPicker(); } catch {} });   // iOS opens it by itself, elsewhere only its small icon does
+/* ---------- Date in the text of a new task ----------
+   “Decathlon morgen 15 Uhr” → { text: 'Decathlon', d, r: '15:00' }, r only with a time. German and English, whatever the app's language.
+   Careful on purpose: with two dates, ranges, “jeden …” or “vom …” nothing is taken over and the text stays as typed.
+   No lookbehind in the patterns: Safari before 16.4 would not load the script at all. */
+const DAY_WORDS = { sonntag: 0, sunday: 0, montag: 1, monday: 1, dienstag: 2, tuesday: 2, mittwoch: 3, wednesday: 3, donnerstag: 4, thursday: 4, freitag: 5, friday: 5, samstag: 6, sonnabend: 6, saturday: 6, so: 0, mo: 1, di: 2, mi: 3, do: 4, fr: 5, sa: 6 };
+const MONTH_WORDS = { jan: 1, feb: 2, 'mär': 3, mrz: 3, mar: 3, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, dez: 12, dec: 12 };
+const PART_TIME = { 'früh': 8, morgen: 8, morning: 8, vormittag: 10, mittag: 12, noon: 12, nachmittag: 15, afternoon: 15, abend: 18, evening: 18, tonight: 20 };
+const DATE_RX = (() => {
+  const rx = (src, flags = 'giu') => new RegExp('(^|[\\s,(])' + src + '(?=$|[\\s,;:.!?)])', flags);
+  const wd = '(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag|monday|tuesday|wednesday|thursday|friday|saturday|sunday)';
+  const mon = '(jan(?:uary?|uar)?|feb(?:ruary?|ruar)?|märz?|mrz|mar(?:ch)?|apr(?:il)?|mai|may|june?|juni|july?|juli|aug(?:ust)?|sept?(?:ember)?|o[kc]t(?:ober)?|nov(?:ember)?|de[zc](?:ember)?)';
+  const no = 'letzte[nrs]?|vorige[nr]?|vergangene[nr]?|übernächste[nr]?(?:\\s+woche)?|seit|vo[nm]|ab|für|nach|vor|über|zwischen|last|past|since|from|for|after|before|about|between|black|kapitel|version|abschnitt|punkt|seite|nr\\.?';   // a date after these is not the task's due date
+  const pre = `(?:(${no})\\s+)?((?:(?:bis(?:\\s+zu[mr])?|spätestens|am|by|until|on)\\s+)*)`;
+  const lead = `(?:(?:${wd.replace('(', '(?:')}|mo|di|mi|do|fr|sa|so|mon|tue|wed|thu|fri|sat|sun)\\.?,?\\s+(?:(?:de[nm]|the)\\s+)?)?`;   // Friday, 25 Dec
+  const part = '(früh|morgen|vormittag|mittag|nachmittag|abend|morning|noon|afternoon|evening)';
+  const week = '(nächste[rn]?\\s+woche|next\\s+week)';
+  return {
+    iso: rx(`${pre}(\\d{4})-(\\d\\d)-(\\d\\d)`),
+    num: rx(`${pre}(${lead})(\\d{1,2})\\.\\s?(\\d{1,2})(\\.(\\d{4}|\\d\\d)?)?`),
+    dayMon: rx(`${pre}${lead}(\\d{1,2})(?:\\.|st|nd|rd|th)?\\s+(?:of\\s+)?${mon}\\.?(?:,?\\s+(\\d{4}))?`),
+    monDay: rx(`${pre}${lead}${mon}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?!\\s*(?::|[ap]m|uhr))(?:,?\\s+(\\d{4}))?`),
+    word: rx(`(?:(${no}|guten|schönen|am|den|der|diese[nr]|good)\\s+)?((?:(?:bis|spätestens|by|until)\\s+)*)(heute|today|tonight|übermorgen|uebermorgen|(?:the\\s+)?day\\s+after\\s+tomorrow|morgen|tomorrow)(?:\\s+${part})?`),
+    inN: rx(`${pre}in\\s+(\\d{1,3}|eine[mr]|zwei|drei|vier|an?|one|two|three|four)\\s+(tage?n?|wochen?|monate?n?|days?|weeks?|months?)`),
+    wday: rx(`${pre}(?:${week}\\s+(?:(?:am|on)\\s+)?)?(?:(?:nächste[rnm]?|kommende[rnm]?|diese[rnm]?|next|this)\\s+)?${wd}(?:\\s*${part})?(?:\\s+${week})?(?!\\s+(?:übernächste|after\\s+next))`),
+    abbr: rx('()((?:[Aa]m|[Bb]is)\\s+)(Mo|Di|Mi|Do|Fr|Sa|So)\\.?', 'gu'),
+    abbrT: rx('()()(Mo|Di|Mi|Do|Fr|Sa|So)\\.?(?=,?\\s+(?:um\\s+)?\\d{1,2}(?:[:.]\\d\\d\\s*Uhr|:\\d\\d|\\s*Uhr))', 'gu'),
+    time: rx('(?:(vor|nach|bis|von|seit|spätestens|before|after|until|by|from|to|und|oder|and|or|[-–/])\\s+)?(?:(?:um|gegen|ab|at)\\s+)?(?:(\\d{1,2})[:.](\\d\\d)\\s*uhr|(\\d{1,2})\\s*uhr(?:\\s+([0-5]\\d)(?=\\s*$))?|(\\d{1,2}):(\\d\\d)(?!\\s*(?:min|std|stunden|hours|sec|sek|km|h(?![a-z])))(?:(am)|(\\s*[ap]m)(?![a-z]))?|(\\d{1,2})(?:(am)|\\s*(pm)))'),
+    timeEn: rx('()(?:at\\s+)?(\\d{1,2})(?::(\\d\\d))?\\s+am'),   // English only: in German “3 am Freitag” is no time
+    um: /^,?\s+um\s+(\d{1,2})(?=$|[\s,])(?!\s*(?:[€$%]|euro|prozent|k?g\b|k?m\b|min|stunden|uhr))/iu,
+    every: rx('(?:jede[nrsm]?|every)'),
+    vague: rx('(?:täglich|wöchentlich|immer|gestern|wochen?|wochenende|monat|(?:mon|diens|donners|frei|sams|sonn)tags|mittwochs|daily|weekly|always|yesterday|weeks?|month|weekend|(?:mon|tues|wednes|thurs|fri|satur|sun)days)'),
+  };
+})();
+function findDate(input) {
+  const X = DATE_RX, now = new Date(), iso = d => d.toLocaleDateString('sv-SE'), key = w => w.toLowerCase();
+  const all = rx => [...input.matchAll(rx)], has = rx => { rx.lastIndex = 0; return rx.test(input); };
+  if (has(X.every)) return null;   // repeating tasks don't exist, a single date would be wrong
+  const found = [];   // { i, end, d, part, no }
+  const add = (m, d, part) => {
+    const i = m.index + m[1].length, end = m.index + m[0].length;
+    if (!d || found.some(f => i < f.end && end > f.i)) return;
+    const upTo = /^(?:bis|until)/i.test(m[3] || '') && /\d\.?\s*$/.test(input.slice(0, i));   // 24. bis 26.12.
+    found.push({ i, end, d, part: part ? key(part) : '', no: !!m[2] || upTo, till: /^(?:bis|until)/i.test(m[3] || '') });
+  };
+  const date = (y, mo, d) => {   // without a year the next one; a date in the past or one that doesn't exist (31.2.) is none
+    const mk = yy => { const x = new Date(yy, mo - 1, d, 12); return x.getMonth() === mo - 1 && x.getDate() === +d ? iso(x) : ''; }, t = today();
+    if (y) { const x = mk(+y < 100 ? 2000 + +y : +y); return x >= t && x < '2100' ? x : ''; }
+    for (let k = 0; k < 5; k++) { const x = mk(now.getFullYear() + k); if (x >= t) return x; }   // 29.2.
+    return '';
+  };
+  const month = w => MONTH_WORDS[key(w).slice(0, 3)];
+  const weekday = (w, nextWeek) => { const g = DAY_WORDS[key(w)], n = now.getDay(); return dayPlus(nextWeek ? 7 - (n + 6) % 7 + (g + 6) % 7 : (g - n + 7) % 7 || 7); };   // today's name means next week's
+  all(X.iso).forEach(m => add(m, date(m[4], m[5], m[6])));
+  all(X.num).forEach(m => { if (m[7] || m[3] || m[4]) add(m, date(m[8], m[6], m[5])); });   // “2.5” alone is a number
+  all(X.dayMon).forEach(m => add(m, date(m[6], month(m[5]), m[4])));
+  if (lang === 'en') all(X.monDay).forEach(m => add(m, date(m[6], month(m[4]), m[5])));   // in German “Jan 3 Mails schicken” is a name
+  all(X.word).forEach(m => { const w = key(m[4]); add(m, dayPlus(/^(heute|today|tonight)$/.test(w) ? 0 : /^(morgen|tomorrow)$/.test(w) ? 1 : 2), w === 'tonight' ? w : m[5]); });
+  all(X.inN).forEach(m => {
+    const n = +m[4] || { zwei: 2, two: 2, drei: 3, three: 3, vier: 4, four: 4 }[key(m[4])] || (m[4] === '0' ? 0 : 1), u = key(m[5])[0];
+    if (u !== 'm') { add(m, dayPlus(n * (u === 'w' ? 7 : 1))); return; }
+    const x = new Date(now.getFullYear(), now.getMonth() + n, 1, 12), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
+    x.setDate(Math.min(now.getDate(), last)); add(m, iso(x));
+  });
+  all(X.wday).forEach(m => add(m, weekday(m[5], m[4] || m[7]), m[6]));
+  [X.abbr, X.abbrT].forEach(rx => all(rx).forEach(m => add(m, weekday(m[4]))));
+  const good = found.filter(f => !f.no), hit = good[0];
+  if (good.length > 1 || (hit?.till && found.length > 1)) return null;   // two dates or “von … bis …”
+
+  // Time: exactly one, otherwise it stays in the text
+  const times = [], cut = hit ? [[hit.i, hit.end]] : [];
+  const addTime = (m, h, min, ap) => {
+    const i = m.index + m[1].length, end = m.index + m[0].length;
+    if (times.some(t => i < t.end && end > t.i) || found.some(f => i < f.end && end > f.i)) return;
+    h = +h; min = +(min || 0); ap = (ap || '').trim().toLowerCase();
+    if (h > (ap ? 12 : 23) || min > 59 || (ap && !h)) return;
+    times.push({ i, end, h: ap ? h % 12 + (ap === 'pm' ? 12 : 0) : h, min, ap, no: !!m[2] });
+  };
+  if (lang === 'en') all(X.timeEn).forEach(m => addTime(m, m[3], m[4], 'am'));
+  all(X.time).forEach(m => addTime(m, m[3] ?? m[5] ?? m[7] ?? m[11], m[4] ?? m[6] ?? m[8], m[9] || m[10] || m[12] || m[13]));
+  if (hit && !times.length) {   // “morgen um 8”: a number alone only right after the date
+    const m = X.um.exec(input.slice(hit.end));
+    if (m && +m[1] < 24) times.push({ i: hit.end, end: hit.end + m[0].length, h: +m[1], min: 0 });
+  }
+  const t = times.length === 1 && !times[0].no ? times[0] : null, two = n => String(n).padStart(2, '0');
+  let r = '', d = hit?.d;
+  if (t) {
+    if (!t.ap && hit?.part && (/^(nachmittag|afternoon|abend|evening|tonight)$/.test(hit.part) ? t.h < 12 : /^(mittag|noon)$/.test(hit.part) && t.h < 5)) t.h = (t.h + 12) % 24;   // “morgen Abend um 8”
+    r = two(t.h) + ':' + two(t.min); cut.push([t.i, t.end]);
+  } else if (hit?.part && !times.length) r = two(PART_TIME[hit.part]) + ':00';
+  if (!hit) {   // only a time: today, or tomorrow if it is already over
+    if (!t || found.length || has(X.vague)) return null;
+    d = +new Date(today() + 'T' + r) > now ? today() : dayPlus(1);
+  }
+  let text = input; cut.sort((a, b) => b[0] - a[0]).forEach(([a, b]) => { text = text.slice(0, a) + ' ' + text.slice(b); });
+  text = text.replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').replace(/ ([,;:.!?)])/g, '$1').replace(/[,;:]+(?=[,;:.!?)])/g, '').replace(/^[\s,;:.!?–-]+|[\s,;:–-]+$/g, '');
+  if (!text) return null;   // only a date: then that is the task's name
+  if (!input.slice(0, Math.min(...cut.map(c => c[0]))).trim() && /^\s*\p{Lu}/u.test(input)) text = text[0].toUpperCase() + text.slice(1);   // “Morgen einkaufen” → “Einkaufen”
+  return { text, d, ...(r && { r }) };
+}
+let addHit = null, addSkip = false;   // what was found; skip: removed with a tap, so nothing more is looked for in this task
+function hitText({ d, r }) {   // Tomorrow, 15:00 · Fri 25 Dec
+  const x = d <= dayPlus(1) ? dueText(d) : new Date(d + 'T12:00').toLocaleDateString(tr('locale'), { weekday: 'short', day: 'numeric', month: 'short', ...(d.slice(0, 4) !== today().slice(0, 4) && { year: 'numeric' }) });
+  const c = x[0].toUpperCase() + x.slice(1);
+  return r ? tr('hitAt', c, r) : c;
+}
+function addRead() {
+  const v = $('addInput').value; if (!v.trim()) addSkip = false;
+  addHit = addSkip || addDue ? null : findDate(v);   // a date picked by hand wins
+  const b = $('addHit'), x = addHit ? hitText(addHit) : '';
+  b.hidden = !addHit; $('addDue').hidden = !!addHit;
+  if (b.dataset.x === x) return;
+  b.dataset.x = x; $('addHitSay').textContent = x && tr('hitAria', x);
+  if (!x) { b.textContent = ''; return; }
+  const s = document.createElement('span'); s.textContent = x;
+  b.innerHTML = iconSvg(dueAt(addHit) > Date.now() ? 'bell' : 'calendar') + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  b.lastChild.before(s);
+  b.title = tr('hitTitle'); b.setAttribute('aria-label', tr('hitAria', x));
+}
+// The name to save: read again, because midnight or the reminder time may have passed meanwhile
+const addName = () => { addRead(); return addHit ? addHit.text : $('addInput').value.trim(); };
+$('addHit').onmousedown = e => e.preventDefault();   // keyboard stays open (touch)
+$('addHit').onclick = () => { addSkip = true; addRead(); renderSugg(); $('addInput').focus({ preventScroll: true }); };
 // iPhone: park the field invisibly at the top when opening – then iOS pushes nothing up for the keyboard. Once the keyboard is there, it sits right above it
 function addPark() {
   if (touch && barMQ.matches && window.visualViewport && !kbUp) { $('addOv').classList.add('kbWait'); clearTimeout(kbT); kbT = setTimeout(() => kbReady(), 800); }
@@ -6175,8 +6306,8 @@ $('teUp').onclick = () => teMove(-1);
 $('teDn').onclick = () => teMove(1);
 function openAdd(first) {
   const inp = $('addInput');
-  setAddIcon(null); setAddDue(''); addFocus = null;
   inp.value = typeof first === 'string' ? first : '';
+  setAddIcon(null); setAddDue(''); addFocus = null;
   $('addHint').textContent = $('addOk').textContent = '';
   suggHi = -1; renderSugg();
   addPark();
@@ -6205,10 +6336,14 @@ function submitAdd(v, more) {
   const dup = COLS.find(c => state[c].includes(v));
   if (dup) { $('addOk').textContent = ''; $('addHint').textContent = tr(state.simple ? 'simpleDup' : 'dup', v, COL[dup].name); $('addInput').focus(); return; }
   if (addIcon) state.icons[v] = addIcon;   // saved by addTask, like the date
-  if (addDue) { state.due[v] = { d: addDue }; delete state.dueRang[v]; }
+  const due = addHit ? { d: addHit.d, ...(addHit.r && { r: addHit.r }) } : addDue && { d: addDue };
+  if (due) {
+    state.due[v] = due; delete state.dueRang[v];
+    if (dueAt(due) > Date.now()) askNotify(); else if (due.r) state.dueRang[v] = dueKey(due);   // already over: nothing to remind of
+  }
   if (more) {
     if (addTask(v)) addFocus = v;
-    $('addInput').value = ''; suggHi = -1; renderSugg(); setAddIcon(null); setAddDue(''); $('addInput').focus({ preventScroll: true });
+    $('addInput').value = ''; suggHi = -1; setAddIcon(null); setAddDue(''); renderSugg(); $('addInput').focus({ preventScroll: true });
     const ok = $('addOk'); $('addHint').textContent = ''; ok.textContent = tr('addOk'); ok.classList.remove('show'); void ok.offsetWidth; ok.classList.add('show');
     flashRow(v);
     return;
@@ -6233,7 +6368,7 @@ function flashRow(text) {
 }
 $('addForm').onsubmit = e => {
   e.preventDefault();
-  const v = $('addInput').value.trim();
+  const v = addName();
   if (!v) { close('addOv'); return; }      // nothing (more) to add = done
   submitAdd(v, false);
 };
