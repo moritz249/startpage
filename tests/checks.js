@@ -756,6 +756,15 @@
       resetTimer(); state.timerOn = true; applyTimerSettings(); renderTimer();
     }
 
+    // TC61 Help starts with the workflow picture, but not in simple mode (one list, nothing to pick); it stays inside the panel
+    { const was = state.simple;
+      state.simple = false; showHelp(); await tick();
+      const fl = $('helpBody').querySelector('.flow'), box = $('helpBody').getBoundingClientRect();
+      const wide = [...fl.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > box.right + 1 || r.left < box.left - 1); });
+      check('TC61 So geht’s beginnt mit dem Ablauf', $('helpBody').firstElementChild === fl && fl.querySelectorAll('.fTxt').length === 3 && !wide.length, `${wide.length} ragen heraus`);
+      close('helpOv'); state.simple = true; showHelp();
+      check('TC61 Einfacher Modus ohne Ablauf', !$('helpBody').querySelector('.flow')); close('helpOv'); state.simple = was; }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

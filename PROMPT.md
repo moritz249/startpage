@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Ablauf als Grafik in „So geht’s“, Version 148)**:
+- Wunsch Moritz: „Sollen wir das in so geht’s einbauen?“ Die einfache Grafik von der Info-Seite steht jetzt oben in „So geht’s“, darunter die Liste wie vorher
+- `helpFlow()` baut sie aus HTML, die Farben kommen aus dem Theme (`--step`), Texte auf Deutsch und Englisch
+- Im einfachen Modus fehlt sie, dort gibt es nur eine Liste und nichts auszuwählen
+- checks.js: TC61 neu. iPhone 13 1036/1036, Desktop 972/978 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert (docs/android-parity.md)
+
 **Stand 23.12.2026 (Info-Seite zeigt den Ablauf als Grafik, Version 147)**:
 - Wunsch Moritz: „Können wir noch eine Grafik erstellen vom Workflow. Also wie man Mono nutzen sollte“, danach „klarer und einfacher“, das Original „behalten als detaillierteres“
 - Neuer Abschnitt „II · Ablauf“: Alles sammeln, drei auswählen, eins machen. HTML und CSS (`.flow`) in den Farben der Seite, hell und dunkel
