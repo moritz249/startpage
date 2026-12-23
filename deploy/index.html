@@ -141,7 +141,10 @@
   #noteT:focus { border-color: var(--line); background: color-mix(in srgb, var(--fg) 7%, transparent); }
   #noteT::placeholder { color: var(--muted); }
   #noteE { display: block; width: 100%; min-height: 104px; resize: none; padding: 12px 14px; font: inherit; font-size: 16px; line-height: 1.45; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; outline: none; }
-  #noteE:focus { border-color: var(--fg); }
+  #noteE:focus, #resE:focus { border-color: var(--fg); }
+  #resForm:not([hidden]) { display: flex; gap: 10px; align-items: center; }
+  #resE { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; outline: none; }
+  #resE::placeholder { color: var(--muted); }
   #noteFor { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #noteT[readonly] { pointer-events: none; }
   #notes.tapEdit { cursor: pointer; }
@@ -2062,9 +2065,10 @@
   <!-- Edit note (iPhone): field right above the keyboard -->
   <div class="overlay" id="noteOv">
     <div class="panel">
-      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="noteLbl">Notiz</h2></div>
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="noteOvT" data-t="noteLbl">Notiz</h2></div>
       <p class="hint" id="noteFor"></p>
       <textarea id="noteE" rows="4" maxlength="2000" data-t-ph="notePh" data-t-aria="noteLbl"></textarea>
+      <form id="resForm" hidden><input type="text" id="resE" maxlength="200" autocomplete="off" enterkeyhint="done" data-t-ph="resPh" aria-labelledby="noteOvT"><button type="submit" class="pill" data-t="resOk">Fertig</button></form>
     </div>
   </div>
 
@@ -3249,6 +3253,7 @@ const I18N = {
     ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert Theme, Hell oder dunkel, Akzentfarbe, Wallpaper und Schrift als eigenes Theme. Es steht dann bei den Themes und lässt sich umbenennen, weiter anpassen oder löschen.',
     lookSyncLbl: 'Auf allen Geräten gleich', lookSyncAria: 'Info zum gemeinsamen Aussehen', lookSyncTip: 'An: Theme, Hell oder dunkel, Akzentfarbe, Wallpaper, Schriftart und eigene Themes gelten auf allen deinen Geräten. Änderst du etwas, ändert es sich überall.\nAus: Dieses Gerät hat sein eigenes Aussehen. Schaltest du wieder ein, übernimmt es das gemeinsame.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
+    resAsk: x => `${q(x)}: Wo machst du später weiter?`, resBtn: 'Notieren', resT: 'Hier mach ich weiter', resPh: 'z. B. Absatz 3 fertig schreiben', resPre: 'Weiter: ', resOk: 'Fertig',
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
     btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
@@ -3359,6 +3364,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves theme, light or dark, accent color, wallpaper and font as your own theme. It then appears with the themes and can be renamed, adjusted further or deleted.',
     lookSyncLbl: 'Same on all devices', lookSyncAria: 'About the shared look', lookSyncTip: 'On: theme, light or dark, accent color, wallpaper, font and your own themes apply to all your devices. Change something and it changes everywhere.\nOff: this device has its own look. Turn it back on and it takes over the shared one.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
+    resAsk: x => `${q(x)}: where will you pick up later?`, resBtn: 'Note it', resT: 'I’ll continue here', resPh: 'e.g. finish paragraph 3', resPre: 'Continue: ', resOk: 'Done',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
     btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
@@ -4094,6 +4100,7 @@ const barMQ = matchMedia('(max-width: 600px)');   // narrow: toolbar at the bott
 /* ---------- Rendering ---------- */
 let pausing = false, editing = false;
 function render() {
+  trackTop();
   queueMicrotask(updateStep);
   teSync();
   renderBoard();
@@ -4215,7 +4222,7 @@ $('noteT').addEventListener('keydown', e => {
 // note dialog (iPhone)
 function openNote() {
   const task = state.now[0]; if (!task || pausing || state.doneText) return;
-  noteFor = task;
+  noteFor = task; noteMode(false);
   const ta = $('noteE'); ta.value = state.notes[task] || '';
   $('noteFor').textContent = task;
   if (window.visualViewport) { $('noteOv').classList.add('kbWait'); clearTimeout(kbT); kbT = setTimeout(() => kbReady(), 800); }
@@ -4224,6 +4231,43 @@ function openNote() {
 }
 $('noteE').addEventListener('input', () => { noteInput($('noteE')); renderNotes(); });
 $('noteE').addEventListener('keydown', noteKey);
+
+/* ---------- “I'll continue here”: leaving an unfinished focus offers one line on where to pick up (docs/forschung.md [3]) ----------
+   Only an offer in the toast, never a dialog. The line becomes the first line of the task's note. */
+const RES_MIN = 60000;   // shorter than this in focus = just sorting, don't ask
+const RES_RE = /^(?:Weiter|Continue): (.*)(?:\n|$)/;
+let topTask = null, topSince = 0;   // since when the current focus is in front (0 = since before this visit)
+function trackTop() { const t = state.now[0] || null; if (t !== topTask) { topSince = topTask === null ? 0 : Date.now(); topTask = t; } }
+function leaving() {   // call before a move: the focus that may be left behind
+  const t = state.now[0];
+  if (!t || state.doneText || pausing || state.simple || MINI || isLocked()) return null;
+  return Date.now() - topSince >= RES_MIN || spentNow(t) >= RES_MIN ? t : null;
+}
+function askResume(t) {   // call after the move
+  if (!t || state.now[0] === t || !state.now.length) return;
+  toastWith(tr('resAsk', t.length > 40 ? t.slice(0, 39).trimEnd() + '…' : t), tr('resBtn'), () => { hideToast(); openResume(t); }, 8000);
+}
+function noteMode(resume) {
+  $('noteOvT').textContent = tr(resume ? 'resT' : 'noteLbl');
+  $('noteE').hidden = resume; $('resForm').hidden = !resume;
+}
+function openResume(task) {
+  if (!COLS.some(c => state[c].includes(task))) return;   // completed or deleted meanwhile
+  noteMode(true); noteFor = task;
+  $('noteFor').textContent = task;
+  $('resE').value = (state.notes[task] || '').match(RES_RE)?.[1] || '';
+  if (noteSheet() && window.visualViewport) { $('noteOv').classList.add('kbWait'); clearTimeout(kbT); kbT = setTimeout(() => kbReady(), 800); }
+  open('noteOv');
+  $('resE').focus({ preventScroll: true });
+}
+$('resE').addEventListener('input', () => {
+  if (!noteFor) return;
+  const v = $('resE').value.trim(), rest = (state.notes[noteFor] || '').replace(RES_RE, '');
+  const all = [v && tr('resPre') + v, rest].filter(Boolean).join('\n').slice(0, NOTE_MAX);
+  if (all) state.notes[noteFor] = all; else delete state.notes[noteFor];
+  save(); renderBoard();
+});
+$('resForm').addEventListener('submit', e => { e.preventDefault(); close('noteOv'); });
 
 /* ---------- Done → pause for 5 seconds ---------- */
 const PAUSE_MS = 5000;
@@ -5561,20 +5605,22 @@ function warn(msg) {
 }
 function canAdd() { return true; }   // every direction allowed; a full “Now” gives up its last task
 function moveTo(from, i, to, at) {
+  const left = leaving();
   const [item] = state[from].splice(i, 1);
   state[to].splice(at ?? state[to].length, 0, item);
   if (to === 'now' && (at ?? state.now.length - 1) === 0) state.doneText = null;
   const over = state.now.length > MAX_NOW ? state.now.splice(MAX_NOW) : [];
   if (over.length) state.backlog.unshift(...over);
   save(); render();
-  if (over.length && !state.simple) infoToast(tr('bumped', over[0]));
+  if (over.length && !state.simple) infoToast(tr('bumped', over[0])); else askResume(left);
   return true;
 }
 // Within a section one up/down (for touch via the menu)
 function moveWithin(col, i, j) {
   const l = state[col]; if (j < 0 || j >= l.length) return;
+  const left = leaving();
   [l[i], l[j]] = [l[j], l[i]]; if (col === 'now' && (i === 0 || j === 0)) state.doneText = null;
-  save(); render();
+  save(); render(); askResume(left);
 }
 // Simple mode: the three sections as one list. One up/down swaps with the neighbour, also across a section border
 function flatRows() { return COLS.flatMap(col => state[col].map((t, i) => ({ col, i }))); }
@@ -5597,10 +5643,11 @@ function completeIn(col, i) {
   logDone(state[col][i]); state[col].splice(i, 1); save(); render();
 }
 function setFocus(i) {
+  const left = leaving();
   const [t] = state.now.splice(i, 1);
   state.now.unshift(t);
   state.doneText = null;                   // deliberately chosen → done display gone
-  save(); render();
+  save(); render(); askResume(left);
 }
 
 /* ---------- Dragging: mouse immediately, touch after a short hold (otherwise it scrolls) ---------- */
@@ -5975,7 +6022,7 @@ function close(id, quiet) {
   if (id === 'routEdOv') { if ($('stepOv').classList.contains('open')) close('stepOv', true); reCommit(); }
   if (id === 'routRun') routRunClosed();
   const task = id === 'taskOv' ? taskClosed() : '';
-  if (id === 'noteOv') { clearTimeout(kbT); $('noteOv').classList.remove('kbWait'); if (document.activeElement === $('noteE')) $('noteE').blur(); noteFor = null; renderNotes(); }
+  if (id === 'noteOv') { clearTimeout(kbT); $('noteOv').classList.remove('kbWait'); if ([$('noteE'), $('resE')].includes(document.activeElement)) document.activeElement.blur(); noteFor = null; renderNotes(); }
   window.tourCheck?.();
   let back = lastFocus[id]; delete lastFocus[id];
   if (quiet) return;
@@ -6021,7 +6068,7 @@ document.addEventListener('keydown', e => {
     if (!inField && (e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openRoutines(); return; }
     if (!inField && (e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && (document.body.classList.contains('zen') || canZen())) { e.preventDefault(); zenToggle(); return; }
   }
-  if ($('boardOv').classList.contains('open') && !['addOv', 'histOv', 'taskOv'].some(v => $(v).classList.contains('open')) && boardKey(e)) { e.preventDefault(); return; }
+  if ($('boardOv').classList.contains('open') && !['addOv', 'histOv', 'taskOv', 'noteOv'].some(v => $(v).classList.contains('open')) && boardKey(e)) { e.preventDefault(); return; }
   // Space: start / pause the timer (only when nothing else has focus)
   if (e.key === ' ' && !document.querySelector('.overlay.open') && !e.target.closest?.('button, input, textarea, select, a, [contenteditable=true]') && timerVisible() && !e.ctrlKey && !e.metaKey && !e.altKey) {
     e.preventDefault(); $('tStart').click(); return;
