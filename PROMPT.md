@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Datum beim Tippen erkennen, Version 137)**:
+- Wunsch Moritz: „Punkt 1 umsetzen geht“ (Idee aus Super Productivity, eigener Code): „Decathlon morgen 15 Uhr“ wird zu „Decathlon“ mit Datum und Erinnerung
+- Erkannt (`findDate`, Deutsch und Englisch): heute, morgen, übermorgen, Wochentage, „in 3 Tagen“, „24.12.“, „3. Mai“, Uhrzeiten. Nur Uhrzeit = heute, wenn schon vorbei morgen. Tageszeit ohne Uhrzeit: früh 8, Vormittag 10, Mittag 12, Nachmittag 15, Abend 18 Uhr. Der heutige Wochentag meint die nächste Woche
+- Sichtbar statt der drei Datumsknöpfe (`#addHit`, gleiche Höhe). Ein Tipp entfernt es, der Text bleibt, und für diese Aufgabe wird nichts mehr gesucht. Von Hand gewähltes Datum gilt
+- Bewusst vorsichtig: zwei Daten, Zeiträume, „jeden …“, „vom …“, „für …“ bleiben normaler Text
+- Gilt nur im Fenster „Neue Aufgabe“, nicht im Popup der Erweiterung und nicht beim Umbenennen
+- checks.js: TC54 neu. iPhone 13 989/989, Desktop 939/945 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 23.12.2026 (Blätter und Karten in Ultra nicht mehr halbrund, Version 136)**:
 - Fehler von Moritz gemeldet: Symbolauswahl auf dem iPhone war oben ein Halbkreis, Titel und Suchfeld ragten heraus
 - Ursache: Ultra setzt `--br: 999px` für Pillen-Knöpfe, große Flächen erbten das. Neu `--brl` (höchstens 24 px) für Blatt, Karten, Feedback-Feld, Hinweise und kleine Fenster. Knöpfe bleiben Pillen, andere Themes sind unverändert

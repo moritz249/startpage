@@ -26,6 +26,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Android app | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
 | Task list beside the current task | `renderSide()`: the three sections compact on the right of Start in wide windows (from 1000 px, settings `side` and `sidePos`: right or below; size set at its edges: `sideW`, `sideH`, `sideBH`, `null` = automatic) |
 | Due date and reminder | `state.due`, `dueChip()` (date in the lists and on Start), `dueTick()` (reminder while open, notice for missed ones). On the iPhone `pushItems()` plans them, at most 14 days ahead, renewed whenever Mono is opened |
+| Date in the text of a new task | `findDate()` reads “morgen 15 Uhr” or “Friday 3pm” (German and English) out of the text; `addRead()` shows it as one button (`#addHit`) instead of Today/Tomorrow/Date, a tap removes it. Unclear cases (two dates, ranges, “jeden …”, “vom …”) are left alone. No regex lookbehind (older Safari) |
 | Board, Action menu, Dragging | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
 | Edit a task | Page `taskOv` (`openEdit`, `teSync`): icon, name, note, due date with reminder, colour, section, order; everything is saved right away, the name when the page closes |
 | Overlays, Settings | Dialogs, settings with sub-pages |
