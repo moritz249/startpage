@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Mono aus dem Browser installieren, Version 150)**:
+- Wunsch Moritz: „Install Irene einbauen, aus dem webbrowser ios / android“, gelesen als: Installieren einbauen
+- „Als App installieren“ auf dem Willkommensbild und „Mono installieren“ ganz oben in den Optionen, nur im Browser auf Handy und Tablet (`instCan`). Nicht in der installierten App, den App-Hüllen, der Erweiterung und am Computer
+- Android: Bietet der Browser seinen Dialog an (`beforeinstallprompt`), öffnet ihn ein Tipp. Sonst Anleitung in drei Schritten. iPhone und iPad: immer die Anleitung, Apple erlaubt keinen Dialog
+- iPhone und iPad: Browser und App speichern getrennt. Gibt es schon Aufgaben, steht das oben, mit „Zu Sync“ oder „Code kopieren“
+- In einer anderen App geöffnet (z. B. Instagram): Hinweis und „Link kopieren“. `#install` öffnet die Anleitung direkt, verlinkt von der Info-Seite
+- checks.js: TC62 neu. iPhone 13 1046/1046, Pixel 7 1046/1046, Desktop 979/985 (bekanntes TC2 von main). Der Browser-Dialog wurde nur simuliert. Nicht geprüft: echtes iPhone, echtes Android
+
 **Stand 23.12.2026 (Einfacher Modus: „Irgendwann“ als Option, Version 149)**:
 - Wunsch Moritz: „Im einfachen Modus gibt es auch ‚irgendwann‘“, danach „Aber auch Option. Ob man es hat oder nicht“
 - Optionen → „Abschnitt ‚Irgendwann‘“, nur sichtbar bei eingeschaltetem einfachem Modus, Standard aus, gilt nur für dieses Gerät (`state.simpleLater`, nicht im Sync)
