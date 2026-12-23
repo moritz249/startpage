@@ -439,36 +439,36 @@
     // More options of the simple mode: button for completed tasks, new tasks at the top, larger rows
     {
     showView('opt'); setGo('main', false); const hist = vis($('histBtn')); $('simpleHistOn').click(); showView('board'); await tick();
-    const kept = state.history.length; check('TC62 Erledigte ausblenden, Liste bleibt erhalten', kept > 0 && !vis($('histBtn')), `${hist}, ${kept}`); $('simpleHistOn').click(); await tick(); check('TC62 Erledigte wieder da', vis($('histBtn')));
+    const kept = state.history.length; check('TC63 Erledigte ausblenden, Liste bleibt erhalten', kept > 0 && !vis($('histBtn')), `${hist}, ${kept}`); $('simpleHistOn').click(); await tick(); check('TC63 Erledigte wieder da', vis($('histBtn')));
     const keep = JSON.stringify([state.now, state.backlog, state.later]);
     $('simpleNew').querySelector('[data-v=top]').click(); submitAdd('T1'); const top0 = rowsS(); Object.assign(state, { now: ['N1', 'N2', 'N3'], backlog: ['B1'], later: [] }); submitAdd('T2'); hideToast();
-    check('TC62 Neue Aufgaben oben, Reihenfolge bleibt', top0.startsWith('T1,') && rowsS() === 'T2,N1,N2,N3,B1' && state.now.length === MAX_NOW, `${top0} / ${rowsS()}`);
-    $('simpleNew').querySelector('[data-v=""]').click(); submitAdd('T3'); hideToast(); check('TC62 Neue Aufgaben unten', rowsS().endsWith(',T3'), rowsS());
+    check('TC63 Neue Aufgaben oben, Reihenfolge bleibt', top0.startsWith('T1,') && rowsS() === 'T2,N1,N2,N3,B1' && state.now.length === MAX_NOW, `${top0} / ${rowsS()}`);
+    $('simpleNew').querySelector('[data-v=""]').click(); submitAdd('T3'); hideToast(); check('TC63 Neue Aufgaben unten', rowsS().endsWith(',T3'), rowsS());
     const rowH = () => document.querySelector('#boardOv .rowi').getBoundingClientRect().height, h0 = rowH(); $('simpleSize').querySelector('[data-v=big]').click(); await tick(); const h1 = rowH(); $('simpleSize').querySelector('[data-v=""]').click(); await tick();
-    check('TC62 Große Zeilen und zurück', h1 > h0 + 8 && rowH() === h0, `${h0} / ${h1}`);
+    check('TC63 Große Zeilen und zurück', h1 > h0 + 8 && rowH() === h0, `${h0} / ${h1}`);
     [state.now, state.backlog, state.later] = JSON.parse(keep); render();
-    showView('opt'); $('modeFull').click(); await tick(); check('TC62 „Mit Fokus“ schaltet um', !state.simple && !vis($('simpleOpts')) && $('modeFull').getAttribute('aria-pressed') === 'true');
-    setGo('help', false); $('setOv').querySelector('[data-page=help] [data-go=feedback]').click(); $('setBack').click(); const up1 = setPage; $('setBack').click(); check('TC62 Zurück von Feedback über Hilfe', up1 === 'help' && setPage === 'main', up1);
+    showView('opt'); $('modeFull').click(); await tick(); check('TC63 „Mit Fokus“ schaltet um', !state.simple && !vis($('simpleOpts')) && $('modeFull').getAttribute('aria-pressed') === 'true');
+    setGo('help', false); $('setOv').querySelector('[data-page=help] [data-go=feedback]').click(); $('setBack').click(); const up1 = setPage; $('setBack').click(); check('TC63 Zurück von Feedback über Hilfe', up1 === 'help' && setPage === 'main', up1);
     $('modeSimple').click(); showView('board'); await tick();
     }
     setSimple(false); await tick();
     check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
     showView('start');
 
-    // TC63 Appearance in short: six themes with the chosen one among them, rows show the current choice, their pages lead back to Appearance
+    // TC64 Appearance in short: six themes with the chosen one among them, rows show the current choice, their pages lead back to Appearance
     {
       const tops = () => [...document.querySelectorAll('#themesTop .themeTile')], marked = () => tops().filter(b => b.classList.contains('active')).map(b => b.dataset.tile).join();
       showView('opt'); const seen = [];
       for (const t of Object.keys(TILES)) { state.theme = t; applyTheme(); if (tops().length !== 6 || marked() !== t) seen.push(t); }
-      check('TC63 Sechs Themes, das gewählte ist dabei', !seen.length, seen.join());
+      check('TC64 Sechs Themes, das gewählte ist dabei', !seen.length, seen.join());
       useTheme('papier'); state.emoji = false; state.shapes = false; applyTheme(); setGo('look', false);
       $('setOv').querySelector('[data-go=wall]').click(); document.querySelectorAll('#wps button')[1].click(); $('setBack').click(); const up = setPage;
-      check('TC63 Wallpaper wählen, zurück zu Aussehen, Zeile zeigt es', up === 'look' && $('nvWall').textContent === tr('wpNames').verlauf, `${up} / ${$('nvWall').textContent}`);
-      setLook('font', 'Lexend'); $('shapesOn').click(); check('TC63 Zeilen zeigen Schrift und Symbole', $('nvFont').textContent === 'Lexend' && $('nvIcons').textContent === tr('icoShapes'), `${$('nvFont').textContent} / ${$('nvIcons').textContent}`); $('shapesOn').click();
-      const noTitle = [...document.querySelectorAll('#setOv .sPage')].map(p => p.dataset.page).filter(p => { setGo(p, false); return !$('setTitle').textContent.trim(); }); check('TC63 Jede Seite hat einen Titel', !noTitle.length, noTitle.join());
-      setGo('layout', false); const wide = innerWidth >= 1000; check('TC63 „Alle Aufgaben“ nur in breiten Fenstern', !!$('sideOn').closest('.line').getClientRects().length === wide);
-      $('gridSeg').querySelector('[data-v="1"]').click(); const left = document.body.classList.contains('grid'); $('gridSeg').querySelector('[data-v=""]').click(); check('TC63 Ausrichtung links und zurück', left && !document.body.classList.contains('grid'));
-      const tOn = state.timerOn; $('timerOnStart').click(); check('TC63 Timer-Schalter auf beiden Seiten gleich', state.timerOn === !tOn && $('timerOn').checked === !tOn); $('timerOnStart').click();
+      check('TC64 Wallpaper wählen, zurück zu Aussehen, Zeile zeigt es', up === 'look' && $('nvWall').textContent === tr('wpNames').verlauf, `${up} / ${$('nvWall').textContent}`);
+      setLook('font', 'Lexend'); $('shapesOn').click(); check('TC64 Zeilen zeigen Schrift und Symbole', $('nvFont').textContent === 'Lexend' && $('nvIcons').textContent === tr('icoShapes'), `${$('nvFont').textContent} / ${$('nvIcons').textContent}`); $('shapesOn').click();
+      const noTitle = [...document.querySelectorAll('#setOv .sPage')].map(p => p.dataset.page).filter(p => { setGo(p, false); return !$('setTitle').textContent.trim(); }); check('TC64 Jede Seite hat einen Titel', !noTitle.length, noTitle.join());
+      setGo('layout', false); const wide = innerWidth >= 1000; check('TC64 „Alle Aufgaben“ nur in breiten Fenstern', !!$('sideOn').closest('.line').getClientRects().length === wide);
+      $('gridSeg').querySelector('[data-v="1"]').click(); const left = document.body.classList.contains('grid'); $('gridSeg').querySelector('[data-v=""]').click(); check('TC64 Ausrichtung links und zurück', left && !document.body.classList.contains('grid'));
+      const tOn = state.timerOn; $('timerOnStart').click(); check('TC64 Timer-Schalter auf beiden Seiten gleich', state.timerOn === !tOn && $('timerOn').checked === !tOn); $('timerOnStart').click();
       setGo('main', false); showView('start');
     }
 
@@ -810,6 +810,18 @@
       check('TC61 So geht’s beginnt mit dem Ablauf', $('helpBody').firstElementChild === fl && fl.querySelectorAll('.fTxt').length === 3 && !wide.length, `${wide.length} ragen heraus`);
       close('helpOv'); state.simple = true; showHelp();
       check('TC61 Einfacher Modus ohne Ablauf', !$('helpBody').querySelector('.flow')); close('helpOv'); state.simple = was; }
+
+    // TC62 Install from the browser: entry only on phones and tablets in the browser; steps for this device, or the browser's own dialog when it offers one
+    { const can = instCan(), evt = instEvt; instEvt = null; showView('opt'); setGo('main', false); renderInstall(); await tick();
+      check('TC62 Eintrag nur im Browser auf Handy und Tablet', vis($('instOpen')) === can, String(can));
+      if (can && !instInApp()) {
+        $('instOpen').click(); await tick(); const p = $('instOv').querySelector('.panel').getBoundingClientRect();
+        check('TC62 Anleitung mit drei Schritten passt auf den Bildschirm', $('instOv').classList.contains('open') && $('instSteps').children.length === 3 && p.top >= 0 && p.bottom <= innerHeight + 1, `${Math.round(p.top)}–${Math.round(p.bottom)}`);
+        check('TC62 Hinweis auf getrennten Speicher nur auf iPhone und iPad', vis($('instData')) === instIos()); $('instGo').click();
+        let asked = 0; instEvt = { prompt: async () => { asked++; }, userChoice: Promise.resolve({ outcome: 'dismissed' }) }; $('instOpen').click(); await tick();
+        check('TC62 Dialog des Browsers statt Anleitung, nur einmal', asked === 1 && !instEvt && !$('instOv').classList.contains('open'), String(asked));
+      }
+      instEvt = evt; renderInstall(); showView('start'); }
 
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);

@@ -1182,6 +1182,22 @@
   html body :is(#welcomeGo, #welcomeGo2) { min-width: 210px; justify-content: center; padding: 15px 28px; font-size: 16px; font-weight: 600; border-radius: 999px; background: var(--wb) !important; color: #fff !important;
                          border-color: var(--wb) !important; box-shadow: 0 8px 24px color-mix(in srgb, var(--wb) 35%, transparent) !important; }
   html body :is(#welcomeGo, #welcomeGo2):hover { background: #1d4fd8 !important; }
+  #welcomeInst { min-height: 48px; margin-top: 12px; padding: 0 16px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+  /* Install from the browser: numbered steps */
+  #setOv #instCard:not([hidden]) + .modePick { margin-top: 22px; }
+  #instOv { z-index: 12; }
+  #instOv .panel { overflow-y: auto; } #instOv .panel > * { flex: none; }
+  #instLead { margin: 0 0 14px; line-height: 1.45; }
+  #instSteps { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: inst; }
+  #instSteps li { counter-increment: inst; display: grid; grid-template-columns: 30px 1fr; column-gap: 14px; padding: 10px 0; }
+  #instSteps li::before { content: counter(inst); grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 600; background: color-mix(in srgb, var(--fg) 10%, transparent); }
+  #instSteps b { font-size: 17px; font-weight: 600; line-height: 30px; }
+  #instSteps b svg { width: 22px; height: 22px; margin-left: 8px; vertical-align: -4px; }
+  #instSteps small { grid-column: 2; font-size: 15px; line-height: 1.4; color: color-mix(in srgb, var(--muted) 70%, var(--fg)); }
+  #instData { margin: 0 0 10px; padding: 14px 16px 16px; border-radius: 16px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+  #instData p { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+  #instSync { min-height: 44px; }
+  #instGo { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; }
   .wWaves { position: absolute; left: 0; right: 0; bottom: 0; height: 30vh; pointer-events: none; }
   .wWaves svg { position: absolute; left: -5%; bottom: 0; width: 110%; height: 100%; display: block; overflow: visible; }
   .wWaves path { animation: wave 9s ease-in-out infinite alternate; transform-origin: center bottom; }
@@ -2052,7 +2068,7 @@
   </nav>
   <button type="button" id="rrMini" hidden><span class="rmIco" id="rrMiniIco" aria-hidden="true"></span><span class="rmT"><b id="rrMiniName"></b><small id="rrMiniStep"></small></span><span id="rrMiniTime"></span></button>
 
-  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg viewBox="0 0 1440 480" preserveAspectRatio="none"><path class="w1" d="M0 150 C 240 60 480 60 720 130 S 1200 220 1440 120 V480 H0 Z"/><path class="w2" d="M0 250 C 260 170 520 200 760 260 S 1220 320 1440 220 V480 H0 Z"/><path class="w3" d="M0 350 C 220 300 500 300 760 360 S 1240 420 1440 330 V480 H0 Z"/></svg></div><div class="panel"><div class="wStep" id="wStep1"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button></div>
+  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg viewBox="0 0 1440 480" preserveAspectRatio="none"><path class="w1" d="M0 150 C 240 60 480 60 720 130 S 1200 220 1440 120 V480 H0 Z"/><path class="w2" d="M0 250 C 260 170 520 200 760 260 S 1220 320 1440 220 V480 H0 Z"/><path class="w3" d="M0 350 C 220 300 500 300 760 360 S 1240 420 1440 330 V480 H0 Z"/></svg></div><div class="panel"><div class="wStep" id="wStep1"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button><button type="button" id="welcomeInst" data-t="instWelcome" hidden>Als App installieren</button></div>
     <!-- Step 2: simple mode or the whole app (the same switch as in Options) -->
     <div class="wStep" id="wStepMode" hidden><h2 class="wT2" id="wModeT" data-t="wMode">Wie möchtest du Mono nutzen?</h2>
       <button type="button" class="wPick" id="wSimple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg><span><b data-t="wSimple">Einfach</b><small data-t="wSimpleSub">Nur eine Liste mit deinen Aufgaben.</small></span></button>
@@ -2341,6 +2357,16 @@
       <div class="lockBtns"><button type="button" class="pill" data-close data-t="lockNo">Abbrechen</button><button type="button" class="pill" id="linkGo"></button></div>
     </div>
   </div>
+  <!-- Install from the browser: steps for this device, or the browser's own install button (Android) -->
+  <div class="overlay" id="instOv" role="dialog" aria-modal="true" aria-labelledby="instT">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="instT" data-t="instNav">Mono installieren</h2></div>
+      <p id="instLead"></p>
+      <div id="instData"><p></p><button type="button" class="pill" id="instSync"></button></div>
+      <ol id="instSteps"></ol>
+      <button type="button" class="pill rGo" id="instGo"></button>
+    </div>
+  </div>
   <div class="overlay" id="helpOv">
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="help">Hilfe</h2></div>
@@ -2354,6 +2380,9 @@
       <div class="phead"><button type="button" class="xbtn" id="setBack" hidden data-t-aria="back" data-t-title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="setTitle">Einstellungen</h2></div>
       <!-- Overview like in the iPhone settings: rows with icon and arrow lead to sub-pages -->
       <div class="sPage" data-page="main">
+        <div class="card nav" id="instCard" hidden>
+          <button type="button" class="nrow" id="instOpen"><i class="nic" style="--c:#2f5fd0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></i><span class="nl"><span data-t="instNav">Mono installieren</span><small class="nsub" data-t="instSub">Als App auf den Startbildschirm</small></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
         <!-- Simple or with focus: the same choice as on the first start -->
         <div class="modePick" role="group" data-t-aria="wMode">
           <button type="button" class="card" id="modeSimple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg><b data-t="wSimple">Einfach</b><small data-t="modeSimpleSub">Nur eine Liste</small></button>
@@ -3437,6 +3466,12 @@ const I18N = {
     lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis. Welche Seiten gesperrt werden, wählst du darunter: hervorgehoben = gesperrt. Eigene Seiten trägst du darunter ein, × nimmt sie wieder raus.', siteChipsAria: 'Gesperrte Seiten', siteAddPh: 'Seite, z. B. spiegel.de', siteAddBtn: 'Hinzufügen', siteBad: 'Das ist keine Adresse wie spiegel.de', siteMax: 'Mehr eigene Seiten gehen nicht', siteGone: d => `${d} wird nicht mehr gesperrt`, siteDelAria: d => `${d} nicht mehr sperren`, blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
     lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', lockAsk2T: 'Letzte Bestätigung', lockAsk2B: n => `Ist die Sperre an, kannst du sie nicht vorzeitig beenden. Sicher für ${n} Min.?`, lockGo2: n => `Ja, ${n} Min. sperren`,
     ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', awakeLbl: 'Display anlassen, solange der Timer läuft',
+    instNav: 'Mono installieren', instSub: 'Als App auf den Startbildschirm', instWelcome: 'Als App installieren', instGo: 'Installieren', instOk: 'Verstanden',
+    instLead: 'Mono liegt dann als App auf deinem Startbildschirm und öffnet sich ohne Adressleiste.',
+    instIos: [['Tippe auf „Teilen“', 'Nicht zu sehen? Dann zuerst auf ••• tippen.'], ['Wähle „Zum Home-Bildschirm“', 'Steht weiter unten, manchmal erst unter „Mehr“.'], ['Tippe auf „Hinzufügen“', '„Als Web-App öffnen“ eingeschaltet lassen, falls es dasteht.']],
+    instAnd: [['Öffne das Menü des Browsers', 'Meist ⋮ oder ≡ oben oder unten am Rand.'], ['Wähle „App installieren“', 'Heißt je nach Browser auch „Zum Startbildschirm hinzufügen“.'], ['Bestätige mit „Installieren“ oder „Hinzufügen“', '']],
+    instIn: b => `Du siehst Mono gerade innerhalb einer anderen App. Von hier aus geht das Installieren nicht. Kopiere den Link und öffne ihn in ${b}.`,
+    instData: 'Browser und App speichern getrennt. Schalte zuerst Sync ein, sonst ist die App am Anfang leer.', instDataSync: 'Browser und App speichern getrennt. Kopiere deinen Sync-Code und gib ihn danach in der App ein.', instToSync: 'Zu Sync', instDone: 'Mono ist installiert und liegt bei deinen Apps.',
     fbNav: 'Feedback geben', fbPh: 'Was gefällt dir, was stört dich, was fehlt?', fbMail: 'E-Mail öffnen', fbInfo: x => `Geht mit: ${x}. Keine Aufgaben.`, fbFull: 'Danke für dein Feedback! Morgen kannst du wieder schreiben.', fbCopy: 'Kein Mailprogramm? Adresse kopieren', fbSubject: 'Feedback zu Mono', fbOwn: 'Eigenes Theme', fbDark: 'dunkel', fbLight: 'hell',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
@@ -3550,6 +3585,12 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once. Pick the sites to block below: highlighted = blocked. Add your own sites below that, × takes them out again.', siteChipsAria: 'Blocked sites', siteAddPh: 'Site, e.g. example.com', siteAddBtn: 'Add', siteBad: 'That is not an address like example.com', siteMax: 'No more own sites possible', siteGone: d => `${d} is no longer blocked`, siteDelAria: d => `Stop blocking ${d}`, blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
     lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', lockAsk2T: 'Last confirmation', lockAsk2B: n => `Once it is locked, you cannot end it early. Are you sure about ${n} min?`, lockGo2: n => `Yes, lock for ${n} min`,
     ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', awakeLbl: 'Keep the screen on while the timer runs',
+    instNav: 'Install Mono', instSub: 'As an app on your home screen', instWelcome: 'Install as an app', instGo: 'Install', instOk: 'Got it',
+    instLead: 'Mono then sits on your home screen as an app and opens without the address bar.',
+    instIos: [['Tap “Share”', 'Can’t see it? Tap ••• first.'], ['Choose “Add to Home Screen”', 'It is further down, sometimes under “More”.'], ['Tap “Add”', 'Leave “Open as Web App” switched on if it is shown.']],
+    instAnd: [['Open the browser’s menu', 'Usually ⋮ or ≡ at the top or bottom edge.'], ['Choose “Install app”', 'Some browsers call it “Add to Home screen”.'], ['Confirm with “Install” or “Add”', '']],
+    instIn: b => `You are viewing Mono inside another app, and it can’t be installed from here. Copy the link and open it in ${b}.`,
+    instData: 'The browser and the app store tasks separately. Switch on sync first, or the app starts empty.', instDataSync: 'The browser and the app store tasks separately. Copy your sync code and enter it in the app afterwards.', instToSync: 'Go to sync', instDone: 'Mono is installed. You will find it with your apps.',
     fbNav: 'Give feedback', fbPh: 'What do you like, what bothers you, what is missing?', fbMail: 'Open email', fbInfo: x => `Included: ${x}. No tasks.`, fbFull: 'Thank you for your feedback! You can write again tomorrow.', fbCopy: 'No mail app? Copy the address', fbSubject: 'Feedback on Mono', fbOwn: 'Own theme', fbDark: 'dark', fbLight: 'light',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
@@ -4817,7 +4858,7 @@ window.addEventListener('focus', clearNotes);
 const notifyActive = () => canNotify && state.notify && Notification.permission === 'granted';
 function applyNotifySetting() {
   const ios = document.documentElement.classList.contains('ios'), p = canNotify ? Notification.permission : '';
-  const home = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const home = isApp();
   $('notifyOn').checked = notifyActive(); $('notifyOn').disabled = !canNotify;   // on = really allowed, not just wanted
   $('notifyMsg').textContent = !canNotify ? tr(!ios ? 'notifyNone' : home ? 'notifyOld' : 'notifyHome')
     : p === 'denied' ? tr(ios ? 'notifyBlockedIos' : 'notifyBlocked') : p === 'default' ? tr('notifyAsk') : '';
@@ -7790,6 +7831,7 @@ document.addEventListener('touchend', e => {
 }, { passive: false });
 // detect iOS (iPadOS reports itself as a Mac with touch)
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
+const isApp = () => !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;   // opened from the home screen, not in the browser
 
 /* ---------- Share the app: WhatsApp directly, otherwise the system share menu ---------- */
 const APP_URL = 'https://moritz249.github.io/startpage/';
@@ -7806,6 +7848,64 @@ const msg = () => tr('shareText') + ' ' + APP_URL;
 $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg());
 $('shareTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(APP_URL) + '&text=' + encodeURIComponent(tr('shareText'));
 $('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Mono') + '&body=' + encodeURIComponent(msg());
+/* ---------- Install from the browser (phones and tablets) ----------
+   Android: Chromium browsers hand over their install dialog (beforeinstallprompt), all others get the steps for their menu.
+   iPhone and iPad have no such dialog: always the steps. Not in the installed app, the app shells or the extension. */
+let instEvt = null, instDone = false;
+const instIos = () => document.documentElement.classList.contains('ios');
+const instCan = () => !MINI && !instDone && !isApp() && !window.MonoAndroid && /^https?:$/.test(location.protocol) && (instIos() || /Android/.test(navigator.userAgent));
+// Browsers built into other apps (Instagram, mail …) can't install: on iOS they lack “Safari/”, on Android they carry “; wv)”
+const instInApp = () => /FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent) || (instIos() && !/Safari\//.test(navigator.userAgent));
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+}
+function renderInstall() {
+  $('instCard').hidden = $('welcomeInst').hidden = !instCan();
+  const inApp = instInApp(), ios = instIos(), steps = inApp || instEvt ? [] : tr(ios ? 'instIos' : 'instAnd');
+  $('instLead').textContent = inApp ? tr('instIn', ios ? 'Safari' : 'Chrome') : tr('instLead');
+  $('instSteps').hidden = !steps.length;
+  $('instSteps').replaceChildren(...steps.map(([t, sub], i) => {
+    const li = document.createElement('li'), b = document.createElement('b'); b.textContent = t; li.append(b);
+    if (ios && !i) b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M7 10.5H5.5V21h13V10.5H17"/></svg>');
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; li.append(s); }
+    return li;
+  }));
+  // iOS keeps the storage of the home screen app apart from the browser: say so before someone finds an empty app
+  const has = state.now.length || state.backlog.length || state.later.length || state.routines.length || state.history.length;
+  $('instData').hidden = !ios || inApp || !SYNC_URL || !(has || sync);
+  $('instData').querySelector('p').textContent = tr(sync ? 'instDataSync' : 'instData');
+  $('instLead').hidden = !$('instData').hidden;   // the note about the tasks matters more, and the steps should fit without scrolling
+  $('instSync').textContent = tr(sync ? 'copyCode' : 'instToSync');
+  $('instGo').textContent = tr(inApp ? 'copyLink' : instEvt ? 'instGo' : 'instOk');
+}
+async function askInstall() {
+  const e = instEvt; instEvt = null;   // the browser allows each event only once; after “no” it sends a new one or the steps apply
+  try { await e.prompt(); await e.userChoice; } catch {}
+  renderInstall();
+}
+function openInstall() { if (instEvt) return askInstall(); renderInstall(); open('instOv'); }
+$('instOpen').onclick = $('welcomeInst').onclick = openInstall;
+$('instGo').onclick = async () => {
+  if (instInApp()) { await copyText(APP_URL); $('instGo').textContent = tr('copied'); return; }
+  close('instOv'); if (instEvt) askInstall();
+};
+$('instSync').onclick = async () => {
+  if (sync) { await copyText(fmtCode(sync.code)); $('instSync').textContent = tr('copied'); return; }
+  close('instOv', true); if (!$('setOv').classList.contains('open')) openSettings(); setGo('sync');
+};
+addEventListener('beforeinstallprompt', e => {
+  if (!instCan()) return;   // on the computer the browser's own button in the address bar is enough
+  e.preventDefault(); instEvt = e; renderInstall();
+});
+addEventListener('appinstalled', () => { if (!instCan()) return; instDone = true; instEvt = null; close('instOv'); renderInstall(); infoToast(tr('instDone')); });
+// Link from the info page: …/#install opens the steps right away
+function installFromHash() {
+  if (location.hash !== '#install') return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (instCan()) { renderInstall(); open('instOv'); }
+}
+addEventListener('hashchange', installFromHash);
 // ===== Feedback: a prepared email, nothing is sent by Mono itself. Never put tasks, notes, own names or the sync code in here. =====
 const FB_MAIL = 'info249@proton.me';   // also on support/ and privacy/
 const FB_KEY = 'mono-feedback', FB_DAY = 3;   // emails per day and device: a gentle brake, not spam protection (the address is public)
@@ -8059,7 +8159,7 @@ function devAutoName() {   // e.g. "Windows · Chrome", "iPhone · App"
   const ua = navigator.userAgent, ios = document.documentElement.classList.contains('ios');
   const os = /iPhone|iPod/.test(ua) ? 'iPhone' : ios ? 'iPad' : /Android/.test(ua) ? 'Android' : /CrOS/.test(ua) ? 'ChromeOS'
     : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
-  const ext = /-extension:$/.test(location.protocol), app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const ext = /-extension:$/.test(location.protocol), app = isApp();
   const client = ext ? tr('devExt') : app ? 'App' : /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
     : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
   return os ? os + ' · ' + client : client;
@@ -8304,7 +8404,7 @@ if (SYNC_URL) {
     const code = normCode(m[1]);
     if (code.length === 26 && code !== sync?.code) askLink(tr('syncAskT'), tr(sync ? 'syncAskSwitch' : 'syncAskB'), tr('syncAskGo'), () => startSync(code));
     // iPhone: QR codes always open Safari, never the home screen app → offer the code for pasting there
-    if (code.length === 26 && document.documentElement.classList.contains('ios') && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches)
+    if (code.length === 26 && document.documentElement.classList.contains('ios') && !isApp())
       setTimeout(() => toastWith(tr('syncSafari'), tr('copyCode'), async () => {
         try { await navigator.clipboard.writeText(fmtCode(code)); } catch {}
         $('toastMsg').textContent = tr('copied'); $('undoBtn').hidden = true; clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 2500);
@@ -8492,6 +8592,7 @@ applyNotifySetting();
 if (state.rrun && !MINI) { if (rFind(state.rrun.id)) { open('routRun'); renderRun(); routTick(); syncWake(true); } else { state.rrun = null; save(); } }
 routFromHash();
 applySimple();
+renderInstall(); installFromHash();
 pushSoon(0);
 /* ---------- Several windows (tabs, extension popup): take over changes from another window ---------- */
 // Otherwise the next save() here would overwrite what was just changed there (e.g. a task added in the popup)
