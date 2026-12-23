@@ -207,7 +207,7 @@
         return w >= 43.5 && h >= 43.5; };
       const tiny = [], scan = (root, where) => root.querySelectorAll('button, select, input:not([type=checkbox]):not([type=hidden]), .info').forEach(e => { const b = e.getBoundingClientRect(); if (!b.width || !b.height || getComputedStyle(e).visibility === 'hidden') return; if (!hit(e)) tiny.push(where + ':' + (e.id || (e.className + '').split(' ')[0] || e.tagName)); });
       state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick(); scan($('stage'), 'start'); scan($('tabbar'), 'tabs');
-      openSettings(); for (const pg of ['main', 'look', 'layout', 'timer', 'sync', 'move', 'general']) { setGo(pg, false); await tick(); scan($('setOv'), pg); } setGo('main', false); close('setOv');
+      openSettings(); for (const pg of ['main', 'look', 'layout', 'timer', 'sync', 'help', 'general']) { setGo(pg, false); await tick(); scan($('setOv'), pg); } setGo('main', false); close('setOv');
       openBoard(); await tick(); scan($('boardOv'), 'board'); close('boardOv');
       // Routines: library, new routine (templates), editor and run view
       state.routines = [...state.routines, { id: 'zzcheck', name: 'Check', steps: [{ t: 'a', min: 1 }, { t: 'b', min: 0 }], at: 1 }];
@@ -408,7 +408,7 @@
     resetTimer(); showView('opt'); setGo('main', false); setSimple(true); await tick();
     const vis = e => { const c = getComputedStyle(e); return !!e.getClientRects().length && c.visibility !== 'hidden'; };
     const rowsS = () => [...document.querySelectorAll('#boardOv .rowi')].filter(vis).map(r => r.querySelector('.t').textContent).join();
-    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('simpleRow')) && vis($('simpleLaterRow')));
+    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('modeFull')) && vis($('simpleOpts')));
     close('setOv'); await tick();
     check('TC44 Optionen schließen führt zur Liste', curView() === 'board' && !vis($('stage')) && !vis($('done')), curView());
     close('boardOv'); openRoutines(); startRoutine('zzs'); showView('start');
@@ -436,7 +436,19 @@
     $('teCol').click(); $('rowMenu').querySelectorAll('.mi')[1].click(); close('taskOv'); await tick();
     check('TC44 Bereich: Aufgaben oder Irgendwann', areaVis && area === COL.later.name && opts === `${tr('simpleT')},✓ ${COL.later.name}` && inList && state.later.join() === 'S4', [area, opts, state.later].join(' / '));
     $('simpleLaterOn').click(); await tick(); check('TC44 Option aus: wieder eine Liste, nichts weg', rowsS() === 'S2,S5,S4' && !heads() && state.later.join() === 'S4', rowsS());
-    setSimple(false); await tick();
+    // More options of the simple mode: button for completed tasks, new tasks at the top, larger rows
+    showView('opt'); setGo('main', false); const hist = vis($('histBtn')); $('simpleHistOn').click(); showView('board'); await tick();
+    const kept = state.history.length; check('TC62 Erledigte ausblenden, Liste bleibt erhalten', kept > 0 && !vis($('histBtn')), `${hist}, ${kept}`); $('simpleHistOn').click(); await tick(); check('TC62 Erledigte wieder da', vis($('histBtn')));
+    const keep = JSON.stringify([state.now, state.backlog, state.later]);
+    $('simpleNew').querySelector('[data-v=top]').click(); submitAdd('T1'); const top0 = rowsS(); Object.assign(state, { now: ['N1', 'N2', 'N3'], backlog: ['B1'], later: [] }); submitAdd('T2'); hideToast();
+    check('TC62 Neue Aufgaben oben, Reihenfolge bleibt', top0.startsWith('T1,') && rowsS() === 'T2,N1,N2,N3,B1' && state.now.length === MAX_NOW, `${top0} / ${rowsS()}`);
+    $('simpleNew').querySelector('[data-v=""]').click(); submitAdd('T3'); hideToast(); check('TC62 Neue Aufgaben unten', rowsS().endsWith(',T3'), rowsS());
+    const rowH = () => document.querySelector('#boardOv .rowi').getBoundingClientRect().height, h0 = rowH(); $('simpleSize').querySelector('[data-v=big]').click(); await tick(); const h1 = rowH(); $('simpleSize').querySelector('[data-v=""]').click(); await tick();
+    check('TC62 Große Zeilen und zurück', h1 > h0 + 8 && rowH() === h0, `${h0} / ${h1}`);
+    [state.now, state.backlog, state.later] = JSON.parse(keep); render();
+    showView('opt'); $('modeFull').click(); await tick(); check('TC62 „Mit Fokus“ schaltet um', !state.simple && !vis($('simpleOpts')) && $('modeFull').getAttribute('aria-pressed') === 'true');
+    setGo('help', false); $('setOv').querySelector('[data-page=help] [data-go=feedback]').click(); $('setBack').click(); const up1 = setPage; $('setBack').click(); check('TC62 Zurück von Feedback über Hilfe', up1 === 'help' && setPage === 'main', up1);
+    $('modeSimple').click(); await tick(); setSimple(false); await tick();
     check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
     showView('start');
 

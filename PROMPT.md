@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Einstellungen neu geordnet, Teil 1, Version 150)**:
+- Wunsch Moritz: „Allgemein die Einstellungen müssen wir vllt überarbeiten“ und „Es muss auch Optionen für einfachen Modus geben“. Konzept mit Bildern freigegeben
+- Ganz oben in den Optionen: „Einfach“ oder „Mit Fokus“ (`modeSimple`, `modeFull`), dieselben Namen wie beim ersten Start. Der Schalter „Einfacher Modus“ entfällt
+- Einfacher Modus, direkt darunter „Deine Liste“: „Irgendwann“ zeigen (aus), erledigte Aufgaben zeigen (an, `simpleHist`), neue Aufgaben oben oder unten (`simpleNew`), Größe normal oder groß (`simpleSize`). Alles nur für dieses Gerät
+- „Oben“ heißt ganz oben in der Liste. Stehen Aufgaben in „Jetzt“, kommt die neue dort an die erste Stelle, die vierte rückt nach „Als Nächstes“
+- Sync und einmaliges Übertragen sind eine Seite: „Geräte & Sync“. So geht’s, Feedback und Hilfe & Kontakt stehen unter „Hilfe & Feedback“. Hilfeseite und Datenschutz nennen die neuen Wege
+- checks.js: TC62 neu, TC44 und TC21 angepasst. @@RES@@. Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
+
 **Stand 23.12.2026 (Einfacher Modus: „Irgendwann“ als Option, Version 149)**:
 - Wunsch Moritz: „Im einfachen Modus gibt es auch ‚irgendwann‘“, danach „Aber auch Option. Ob man es hat oder nicht“
 - Optionen → „Abschnitt ‚Irgendwann‘“, nur sichtbar bei eingeschaltetem einfachem Modus, Standard aus, gilt nur für dieses Gerät (`state.simpleLater`, nicht im Sync)
