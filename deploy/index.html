@@ -1228,6 +1228,33 @@
   @keyframes rowFlash { 0%, 45% { background: color-mix(in srgb, var(--step) 24%, transparent); box-shadow: -14px 0 0 color-mix(in srgb, var(--step) 24%, transparent); } }
   .rowi.flash { animation: rowFlash 1.6s ease-out; }
   /* Help “How it works”: short lines with icons instead of a text block */
+  /* Workflow at the top of the help: many tasks → three → one (same picture as on the info page). Colours: --step like the coloured button */
+  #helpBody .flow { list-style: none; margin: 4px 0 28px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px; column-gap: 16px; }
+  #helpBody .flow li { display: contents; }
+  .flow b { display: block; font-size: 17px; font-weight: 600; line-height: 1.25; }
+  .flow .fTxt span { display: block; margin-top: 2px; line-height: 1.4; text-wrap: balance; color: color-mix(in srgb, var(--muted) 80%, var(--fg)); }
+  .fTxt { grid-column: 1; padding-bottom: 16px; }
+  .fPic { grid-column: 2; display: flex; flex-direction: column; }
+  .fTasks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .fTasks.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fT { height: 26px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border-radius: 7px; color: var(--fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 22%, transparent); }
+  .fT::before { content: ""; flex: none; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid; opacity: .75; }
+  .fT::after { content: ""; width: var(--l); height: 4px; border-radius: 2px; background: currentColor; opacity: .4; }
+  .fT.pick { background: color-mix(in srgb, var(--step) 30%, transparent); box-shadow: none; }
+  .fT.now { background: var(--step); color: var(--step-fg); box-shadow: none; }
+  .fT.now::before, .fT.now::after { opacity: 1; }
+  .fT.big { height: 72px; border-radius: 12px; gap: 12px; padding: 0 16px; }
+  .fT.big::before { width: 26px; height: 26px; border-width: 3px; }
+  .fT.big::after { height: 9px; border-radius: 5px; }
+  .fDown { flex: 1; min-height: 28px; margin: 6px auto; width: 12px; position: relative; }
+  .fDown::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 1px; width: 2px; background: var(--fg); }
+  .fDown::after, .fLoop::after { content: ""; position: absolute; box-sizing: border-box; width: 8px; height: 8px; border: solid var(--fg); border-width: 0 2px 2px 0; }
+  .fDown::after { left: 2px; bottom: 1px; transform: rotate(45deg); }
+  .flow .fEnd { grid-column: 1 / 3; grid-row: 4; justify-self: end; min-height: 24px; margin-top: 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .fEnd svg { width: 22px; height: 22px; flex: none; }
+  /* From the end back to the middle of the three (half of 90px), starting at half of the last line (24px) */
+  .fLoop { grid-column: 3; grid-row: 2 / 5; margin: 44px 4px 11px -10px; border: solid var(--fg); border-width: 2px 2px 2px 0; border-radius: 0 10px 10px 0; position: relative; }
+  .fLoop::after { left: 0; top: -5px; transform: rotate(135deg); }
   #helpBody .hl { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 16px; }
   #helpBody .hl li { display: flex; align-items: center; gap: 14px; margin: 0; }
   #helpBody .hi { flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg);
@@ -3349,7 +3376,7 @@ const I18N = {
       helpRow('board', 'Ordnen', m ? 'Gedrückt halten und ziehen.' : 'Zeilen ziehen oder ⇧ + ↑ ↓.') +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Doppelklick auf die Aufgabe.') + ' Dort stehen auch Datum und Erinnerung. ⋯: Farbe, Symbol, löschen.') +
       helpRow('step', 'Mehr Funktionen', 'Optionen → „Einfacher Modus“ ausschalten. Dann sind Fokus, Timer, Routinen und die Abschnitte im Board wieder da.') + '</ul>',
-    helpHtml: (m, f, b) => '<ul class="hl">' +
+    helpHtml: (m, f, b) => helpFlow([['Alles sammeln', 'Neues landet in „Als Nächstes“.'], ['Drei auswählen', 'Zieh höchstens drei nach „Jetzt“.'], ['Eins machen', 'Start zeigt nur diese eine.']], 'Erledigt? Die nächste.') + '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', (m ? '' : 'Oder einfach lostippen. ') + 'Sie landet in „Als Nächstes“. „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
       helpRow('play', 'Timer', `${f} Min. Fokus, dann ${b} Min. Pause. ${m ? 'Zeit antippen' : 'Klick auf die Zeit'} ändert sie.`) +
@@ -3462,7 +3489,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('board', 'Sort', m ? 'Press, hold and drag.' : 'Drag rows, or ⇧ + ↑ ↓.') +
       helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Double-click the task.') + ' Date and reminder are there too. ⋯: color, icon, delete.') +
       helpRow('step', 'More features', 'Turn off Options → “Simple mode”. Focus, timer, routines and the board sections are back then.') + '</ul>',
-    helpHtml: (m, f, b) => '<ul class="hl">' +
+    helpHtml: (m, f, b) => helpFlow([['Collect everything', 'New tasks go to “Next”.'], ['Pick three', 'Drag up to three to “Now”.'], ['Do one', 'Home shows only this one.']], 'Done? On to the next.') + '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', (m ? '' : 'Or just start typing. ') + 'It goes to “Next”. “Dentist tomorrow 3pm” sets date and reminder too.') +
       helpRow('play', 'Timer', `${f} min focus, then a ${b} min break. ${m ? 'Tap' : 'Click'} the time to change it.`) +
@@ -3667,6 +3694,16 @@ const HELP_ICO = {
   size: '<span style="font-size:12px">A</span><span style="font-size:18px">A</span>',
   rout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>'
+};
+// Workflow picture for the help. Each step: [title, text]; the shapes are decoration for screen readers
+const helpFlow = (steps, end) => {
+  const t = (c, l) => `<span class="fT ${c}" style="--l:${l}%"></span>`, down = '<span class="fDown"></span>';
+  const pics = [
+    `<div class="fTasks many">${t('pick', 90)}${t('', 60)}${t('', 75)}${t('pick', 55)}${t('pick', 80)}${t('', 95)}</div>${down}`,
+    `<div class="fTasks">${t('now', 62)}${t('pick', 38)}${t('pick', 54)}</div>${down}`,
+    `<div class="fTasks">${t('now big', 62)}</div>`];
+  return '<ol class="flow" role="list">' + steps.map(([b, d], i) => `<li><div class="fTxt"><b>${b}</b><span>${d}</span></div><div class="fPic" aria-hidden="true">${pics[i]}</div></li>`).join('') +
+    `<li><b class="fEnd"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--step)"/><path d="M6.8 12.4l3.6 3.6L17.4 8.6" fill="none" stroke="var(--step-fg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${end}</b><span class="fLoop" aria-hidden="true"></span></li></ol>`;
 };
 const helpRow = (ico, t, d) => `<li><i class="hi${ico === 'step' ? ' step' : ''}" aria-hidden="true">${HELP_ICO[ico]}</i><div><b>${t}</b><span>${d}</span></div></li>`;
 function tr(key, ...a) { const v = I18N[lang][key] ?? I18N.de[key] ?? key; return typeof v === 'function' ? v(...a) : v; }
