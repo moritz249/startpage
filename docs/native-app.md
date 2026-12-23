@@ -6,7 +6,7 @@ As of 14 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); pha
 alpha 6 published (fixed preview key since alpha 5, so later alphas install over it), alpha 2 confirmed on a phone. **Next: the iPhone app (phase 2) on the core** (needs a Mac).
 **Decided 14 Dec 2026:** the web app stays plain JavaScript and does not move onto the Kotlin core. Web app and core are kept in
 step through the shared test vectors in [sync-testdata.json](sync-testdata.json), which both sides check in CI.
-Recorded ideas (routines, research on the core features) are in [ideas.md](ideas.md).
+Recorded ideas are in [ideas.md](ideas.md), the research on the core features in [forschung.md](forschung.md) (German).
 The sync format is specified in [sync-format.md](sync-format.md), with test vectors in [sync-testdata.json](sync-testdata.json).
 
 **Goal:** a native iPhone app first, then Android, maybe desktop later. The existing web app keeps running and syncs with
