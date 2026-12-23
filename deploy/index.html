@@ -70,7 +70,7 @@
   #taskLabel[data-color]:empty::before { margin-right: 0; }
   /* The task is the star: large, bold, evenly wrapped */
   #task { font-size: calc(clamp(58px, 10vw, 144px) * var(--ts, 1) * var(--fit, 1)); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: balance; }
-  #task:focus-visible:not([contenteditable=true]) { outline: 2px solid var(--fg); outline-offset: 10px; border-radius: 6px; }
+  #task:focus-visible { outline: 2px solid var(--fg); outline-offset: 10px; border-radius: 6px; }
   .panel:focus { outline: none; }
   #task { font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
   #task.empty { color: var(--muted); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(26px, 3.2vw, 38px); }
@@ -106,9 +106,8 @@
   #done::before { content: "✓"; font-weight: 700; }
   #next { padding: 6px 16px; border: 1px solid var(--line); border-radius: var(--br); font-size: 14px; color: var(--muted); }
   #next:hover { color: var(--fg); border-color: var(--fg); }
-  /* Edit the task in place */
-  #task.editable { cursor: text; border-radius: 6px; }
-  #task[contenteditable=true] { outline: none; box-shadow: 0 0 0 6px var(--card), 0 0 0 7px var(--line); cursor: text; }
+  /* Tap the task to edit it */
+  #task.editable { cursor: pointer; border-radius: 6px; }
   /* Pause after "Done" */
   #task.paused { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
   #pause { width: 160px; height: 2px; background: var(--line); border-radius: 2px; margin-top: 22px; overflow: hidden; display: inline-block; }
@@ -4102,7 +4101,7 @@ Object.keys(FONTS).forEach(name => {
 const touch = matchMedia('(pointer: coarse)').matches;
 const barMQ = matchMedia('(max-width: 600px)');   // narrow: toolbar at the bottom
 /* ---------- Rendering ---------- */
-let pausing = false, editing = false;
+let pausing = false;
 function render() {
   trackTop();
   queueMicrotask(updateStep);
@@ -4112,7 +4111,6 @@ function render() {
   renderTimer();
   renderNotes();
   if (state.doneText && !pausing) state.doneText = null;   // “done” only shows during the short pause
-  if (editing) return;                    // don't overwrite the home screen while editing
   const t = $('task');
   t.classList.toggle('paused', !!state.doneText);
   $('next').hidden = true; $('next').textContent = tr('nextBtn');
@@ -4835,7 +4833,7 @@ function setTaskScale(v, done) {
 }
 let pinch = null, wheelZ = null, wheelT = null;
 const fingerGap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-const stageFree = () => !document.querySelector('.overlay.open') && !editing;
+const stageFree = () => !document.querySelector('.overlay.open');
 $('stage').addEventListener('touchstart', e => { if (e.touches.length === 2 && stageFree()) pinch = { d: fingerGap(e.touches) || 1, v: state.taskScale }; }, { passive: true });
 $('stage').addEventListener('touchmove', e => { if (!pinch || e.touches.length !== 2) return; e.preventDefault(); setTaskScale(pinch.v * fingerGap(e.touches) / pinch.d); }, { passive: false });
 $('stage').addEventListener('touchend', e => { if (pinch && e.touches.length < 2) { pinch = null; setTaskScale(state.taskScale, true); } });
@@ -4904,7 +4902,7 @@ function zenWake() {
   document.body.classList.remove('zen'); clearTimeout(zenTimer); zenTimer = null;
   if (document.body.classList.contains('focusing') && !zenOff) zenTimer = setTimeout(zenGo, ZEN_MS);
 }
-const zenBusy = () => state.tour < 3 || document.querySelector('.overlay.open') || editing || menuFor || !$('tEdit').hidden || !$('sizePop').hidden || document.activeElement?.closest?.('#notes, #tEdit');
+const zenBusy = () => state.tour < 3 || document.querySelector('.overlay.open') || menuFor || !$('tEdit').hidden || !$('sizePop').hidden || document.activeElement?.closest?.('#notes, #tEdit');
 function zenGo() {
   zenTimer = null;
   if (zenOff) return;
@@ -5101,7 +5099,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.closest?.('#tEdit input')) { e.target.dispatchEvent(new Event('change')); openTEdit(false); $('tTime').focus(); e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 
-/* ---------- Edit the current task with a click ---------- */
+/* ---------- Rename a task · tap the task on Start to edit it ---------- */
 // The text is the key: colour, icon, focus time, note and the running timer move along to the new name
 const dupIn = v => COLS.find(c => state[c].includes(v));
 function renameTask(col, i, v) {
@@ -5112,36 +5110,11 @@ function renameTask(col, i, v) {
   if (undoSnap) hideToast();   // an older “Undo” would bring the old name back
   state[col][i] = v; save();
 }
-function startEdit() {
-  if (pausing || editing || !state.now.length) return;
-  editing = true;
-  const t = $('task');
-  t.contentEditable = 'true'; t.focus();
-  const r = document.createRange(); r.selectNodeContents(t); r.collapse(false);
-  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-}
-function endEdit(keep) {
-  if (!editing) return;
-  editing = false;
-  const t = $('task');
-  t.contentEditable = 'false';
-  const v = t.textContent.replace(/\s+/g, ' ').trim();
-  if (keep && v && state.now.length && v !== state.now[0]) {
-    const c = dupIn(v); if (c) notice(tr('dup', v, COL[c].name)); else renameTask('now', 0, v);
-  }
-  render();
-}
-$('task').addEventListener('click', startEdit);
+// Tap (or Enter / F2): the same “Edit task” page as on the board. Start stays the active tab, closing the page leads back here
+const editFocus = () => { if ($('task').classList.contains('editable')) openEdit(state.now[0]); };
+$('task').addEventListener('click', editFocus);
 $('task').addEventListener('keydown', e => {
-  if (!editing) { if ((e.key === 'Enter' && !e.ctrlKey && !e.metaKey) || e.key === 'F2') { e.preventDefault(); e.stopPropagation(); startEdit(); } return; }
-  if (e.key === 'Enter') { e.preventDefault(); endEdit(true); }
-  if (e.key === 'Escape') { e.preventDefault(); endEdit(false); }
-});
-$('task').addEventListener('blur', () => endEdit(true));
-$('task').addEventListener('paste', e => {   // paste plain text only
-  if (!editing) return;
-  e.preventDefault();
-  document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  if ((e.key === 'Enter' && !e.ctrlKey && !e.metaKey) || e.key === 'F2') { e.preventDefault(); e.stopPropagation(); editFocus(); }
 });
 
 /* ---------- Board: Current (max. 3, top = focus) · Backlog · Later – side by side ---------- */
@@ -6063,7 +6036,7 @@ function close(id, quiet) {
   window.tourCheck?.();
   let back = lastFocus[id]; delete lastFocus[id];
   if (quiet) return;
-  if (task) { flashRow(task); back = boardRow(task)?.querySelector('.more') || back; }
+  if (task) { flashRow(task); if ($('boardOv').classList.contains('open')) back = boardRow(task)?.querySelector('.more') || back; }
   if (id === 'setOv' && document.body.classList.contains('simple')) { openBoard(); return; }
   // the element that opened it may have been re-rendered (routine list): the routine just edited, else the open view, else the active tab
   if (!back || !document.contains(back) || back.hidden || back.closest('.overlay:not(.open)'))
@@ -6085,7 +6058,6 @@ document.querySelectorAll('.overlay').forEach(ov => {
 });
 document.addEventListener('keydown', e => {
   if (MINI) { miniKey(e); return; }        // the popup has its own, few shortcuts
-  if (editing) return;                     // no shortcuts while editing the task
   if (e.target.closest?.('#notes')) return;   // typing in the note opens nothing
   if (e.key === 'Escape' && menuFor) { const a = menuFor.anchor; closeMenu(); a?.focus(); return; }
   if (e.key === 'Escape' && pd) { endDrag(false); return; }
@@ -6634,7 +6606,7 @@ function showTour() {
   const was = state.tour; tourStep(); if (state.tour !== was) save();
   const [id, key] = tourNow(), el = tourEl(id);
   // Under dialogs, while editing and dragging, or while the target isn't visible: bubble gone, the step stays
-  if ($('welcome').classList.contains('open') || document.querySelector('.overlay.open') || editing || pd?.active || !tourVisible(el)) { tourHide(); return; }
+  if ($('welcome').classList.contains('open') || document.querySelector('.overlay.open') || pd?.active || !tourVisible(el)) { tourHide(); return; }
   const k = key + (barMQ.matches ? 'm' : 'd');
   if (k !== tourKey) {   // rebuild only for a new step
     tourKey = k; tourAt = performance.now();
@@ -8254,7 +8226,7 @@ const checkUpdate = () => swReady.then(r => r?.update()).catch(() => {});
 if (swOk) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (firstInstall && !wantReload) { swVersion(); return; }
-    const calm = !document.querySelector('.overlay.open') && !editing;
+    const calm = !document.querySelector('.overlay.open');
     if (wantReload || document.hidden || (calm && !touched)) location.reload();
     else $('upd').hidden = false;
   });

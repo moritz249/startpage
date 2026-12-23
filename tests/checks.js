@@ -679,6 +679,15 @@
       } finally { close('noteOv', true); noteMode(false); hideToast(); state.simple = false; Object.assign(state, { notes: {}, spent: {} }); showView('start'); render(); }
     }
 
+    // TC58 Tapping the task on Start opens “Edit task”; Start stays the active tab, closing leads back to Start
+    Object.assign(state, { now: ['Alt'], backlog: ['Zwei'], later: [], doneText: null, simple: false }); showView('start'); render();
+    const onStart = () => curView() === 'start' && $('tabStart').classList.contains('on') && !$('boardOv').classList.contains('open');
+    $('task').click(); await tick();
+    check('TC58 Tippen auf Start öffnet „Aufgabe bearbeiten“, Start bleibt aktiv', $('taskOv').classList.contains('open') && $('teName').value === 'Alt' && onStart());
+    $('teName').value = 'Neu'; $('teName').dispatchEvent(new Event('input')); close('taskOv'); await tick();
+    check('TC58 Schließen führt zurück nach Start, neuer Name steht da', !$('taskOv').classList.contains('open') && onStart() && $('task').textContent === 'Neu' && !document.activeElement.closest('.overlay'), $('task').textContent);
+    state.now = []; render(); $('task').click(); check('TC58 Ohne Aufgabe öffnet sich nichts', !$('taskOv').classList.contains('open')); close('taskOv', true);
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

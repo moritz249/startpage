@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Tippen auf die Aufgabe in Start öffnet „Aufgabe bearbeiten“, Version 142)**:
+- Wunsch Moritz: „Beim Anklicken von der Aufgabe kommt der normale Screen.“ Gelesen als: dieselbe Seite wie im Board
+- Tippen, Klicken, Enter oder F2 auf die Aufgabe öffnet `taskOv` (`editFocus`). Start bleibt der aktive Tab, Zurück, Wischen und Speichern führen nach Start. Am Computer steht der Cursor gleich im Namen
+- Das direkte Umbenennen auf Start (`startEdit`, `endEdit`, `editing`) ist weg. In der ruhigen Ansicht weckt der erste Tipp weiter nur auf. Bei Gerätesperre (Android) öffnet sich nichts
+- checks.js: TC58 neu. iPhone 13 1017/1017, Desktop 961/967 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert (steht in docs/android-parity.md)
+
 **Stand 23.12.2026 (Neue Aufgaben immer in „Als Nächstes“, Version 141)**:
 - Wunsch Moritz: „Aufgabe wird immer noch in Jetzt eingefügt, wenn dort keine ist. Sie soll aber ins Sammelbecken in der Mitte landen“
 - `addTask` legt jede neue Aufgabe ans Ende von „Als Nächstes“, auch im Popup der Erweiterung und beim Zurückholen aus „Erledigt“. Hinweis mit „Rückgängig“ jetzt auch bei der ersten Aufgabe
