@@ -180,7 +180,8 @@
     // TC24 Flows: add task → note → move → complete
     state.now = []; state.backlog = []; state.notes = {}; render();
     open('addOv'); $('addInput').value = 'Flow-Test'; $('addForm').requestSubmit(); await tick();
-    const created = state.now[0] === 'Flow-Test' && !$('addOv').classList.contains('open') && $('task').textContent.includes('Flow-Test');
+    const inNext = state.backlog.join() === 'Flow-Test' && !state.now.length && !$('addOv').classList.contains('open'); hideToast();
+    moveTo('backlog', 0, 'now', 0); hideToast(); await tick(); const created = inNext && $('task').textContent.includes('Flow-Test');
     if (noteSheet()) { openNote(); $('noteE').value = 'Notiz A'; $('noteE').dispatchEvent(new Event('input')); close('noteOv'); }
     else { $('noteAdd').click(); $('noteT').value = 'Notiz A'; $('noteT').dispatchEvent(new Event('input')); $('noteT').blur(); }
     await tick();
@@ -556,12 +557,21 @@
       try {
         Object.assign(state, { now: [], backlog: [], later: [], history: [], doneText: null, timerOn: true, due: {}, dueRang: {} }); showView('start'); render(); openAdd(); await tick();
         type('Erste'); $('addTomorrow').click(); enter();
-        check('TC52 Enter fügt hinzu, Fenster bleibt offen', isOpen() && state.now[0] === 'Erste' && !$('addInput').value && $('addOk').textContent === tr('addOk') && !started && document.activeElement === $('addInput'), String(started));
+        check('TC52 Enter fügt hinzu, Fenster bleibt offen', isOpen() && state.backlog.join() === 'Erste' && !state.now.length && !$('addInput').value && $('addOk').textContent === tr('addOk') && !started && document.activeElement === $('addInput'), String(started));
         check('TC52 Datum kommt mit und ist danach wieder leer', state.due.Erste?.d === day(1) && !addDue && $('addTomorrow').getAttribute('aria-pressed') === 'false', JSON.stringify(state.due));
-        type('Erste'); enter(); check('TC52 Doppelte Aufgabe: Hinweis statt Bestätigung', isOpen() && !!$('addHint').textContent && !$('addOk').textContent && !state.backlog.length);
+        type('Erste'); enter(); check('TC52 Doppelte Aufgabe: Hinweis statt Bestätigung', isOpen() && !!$('addHint').textContent && !$('addOk').textContent && state.backlog.length === 1);
         type('Zweite'); $('addDate').value = day(9); $('addDate').dispatchEvent(new Event('input')); const own = $('addDateL').classList.contains('on') && $('addDueT').textContent !== tr('dueDate');
         $('addToday').click(); $('addToday').click(); const off = !addDue && !$('addDateL').classList.contains('on'); $('addToday').click(); $('addGo').click(); await tick();
-        check('TC52 „Hinzufügen“ schließt, Timer startet erst jetzt', !isOpen() && state.backlog.join() === 'Zweite' && state.due.Zweite?.d === day(0) && started === 1, [isOpen(), started].join());
+        check('TC52 „Hinzufügen“ schließt', !isOpen() && state.due.Zweite?.d === day(0), String(isOpen()));
+        check('TC56 Neue Aufgaben warten in Als Nächstes, Jetzt bleibt leer, kein Timer', !state.now.length && state.backlog.join() === 'Erste,Zweite' && !started, [state.now, state.backlog, started].join('|'));
+        check('TC56 Start bietet „Weiter mit …“ als nächsten Schritt an', $('next').getClientRects().length > 0 && $('next').classList.contains('isStep') && $('next').textContent === tr('pullNext', 'Erste') && $('task').textContent === tr('nothingFocus'), $('next').textContent);
+        const box = id => $(id).getBoundingClientRect(), a = box('toast'), n = box('next');
+        check('TC56 Hinweis verdeckt „Weiter mit …“ nicht, „Danach“ nennt die Aufgabe nicht doppelt', $('upNext').hidden && $('toast').classList.contains('show') && (a.bottom <= n.top || a.top >= n.bottom), [a.top, a.bottom, n.top, n.bottom].map(Math.round).join());
+        const hint = !!undoSnap; $('next').click(); await tick(); check('TC56 Ein Tipp holt sie nach Jetzt, startet den Timer und schließt den Hinweis', hint && !undoSnap && state.now.join() === 'Erste' && state.backlog.join() === 'Zweite' && started === 1, [state.now, state.backlog, started].join('|'));
+        Object.assign(state, { now: [], history: [{ t: 'Alte', at: Date.now() }] }); renderHistory(); $('histList').querySelector('.more').click();
+        check('TC56 Zurückgeholte Aufgabe landet in Als Nächstes', !state.now.length && state.backlog.join() === 'Zweite,Alte' && $('toastMsg').textContent === tr('backInBacklog', 'Alte'), $('toastMsg').textContent); hideToast();
+        const t0 = state.tour; state.tour = 1; tourStep(); const pull = tourNow()[0]; state.now = ['Zweite']; state.backlog = ['Alte']; tourStep(); const run = tourNow()[0]; state.tour = t0;
+        check('TC56 Rundgang: erst „Weiter mit …“, dann der Timer', pull === 'next' && run === 'timer', [pull, run].join());
         check('TC52 Datum wählen und wieder abwählen', own && off, [own, off].join());
         openAdd(); enter(); check('TC52 Enter im leeren Feld schließt', !isOpen() && started === 1);
         openAdd(); await tick(); $('addOv').classList.remove('kbWait');

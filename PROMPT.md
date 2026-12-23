@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Neue Aufgaben immer in „Als Nächstes“, Version 140)**:
+- Wunsch Moritz: „Aufgabe wird immer noch in Jetzt eingefügt, wenn dort keine ist. Sie soll aber ins Sammelbecken in der Mitte landen“
+- `addTask` legt jede neue Aufgabe ans Ende von „Als Nächstes“, auch im Popup der Erweiterung und beim Zurückholen aus „Erledigt“. Hinweis mit „Rückgängig“ jetzt auch bei der ersten Aufgabe
+- Ist „Jetzt“ leer, zeigt Start „Nichts im Fokus“ und den farbigen Knopf „Weiter mit …“. Er holt die oberste Aufgabe nach „Jetzt“ und startet den Timer. Beim Hinzufügen startet kein Timer mehr (`addClosed` ist weg)
+- Auf dem iPhone steht der Hinweis über „Weiter mit …“ statt darauf. „Danach“ ist bei leerem „Jetzt“ weg, der Knopf nennt die Aufgabe schon
+- Rundgang: Schritt 2 zeigt erst auf „Weiter mit …“, danach auf den Timer. Hilfe und Demo auf der Infoseite angepasst
+- Einfacher Modus: eine Liste, neue Aufgaben weiter unten dran
+- checks.js: TC56 neu, TC24 und TC52 angepasst. iPhone 13 1001/1001, Desktop 945/951 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert (steht in docs/android-parity.md)
+
 **Stand 23.12.2026 (Hinweis mit „Rückgängig“ wegwischen, Version 139)**:
 - Wunsch Moritz: „Können wir das wegwischbar machen“ (Hinweis verdeckte im Board den Eintrag „Erledigt“)
 - Nach links, rechts oder unten wischen. Der Hinweis folgt dem Finger, ab einem Drittel der Breite oder mit Schwung ist er weg, sonst federt er zurück. Gilt für alle Hinweise dieser Art, nur auf Touch-Geräten
