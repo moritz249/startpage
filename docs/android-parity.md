@@ -37,6 +37,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 12 | Wallpaper (gradient, blobs, waves, dots, rings, halftone, crosses, mountains, stars, bubbles, northern lights; slowly moving) | Missing | 3 |
 | 13 | Light / dark per theme (`looks`) | One setting for all themes | 3 |
 | 14 | Button size and timer size | Task size only | 3 |
+| 14a | Tapping the task on Start opens the full “Edit task” page (web version 142) | Tapping only renames | 2 |
 | 15 | Layout: align left (grid), shapes instead of symbols ● ▲ ■, emoji instead of icons | Missing | 3 |
 | 16 | Drawn theme extras (grain on Papier, viewfinder corners on Taktik, Bauhaus bars) | Missing | 3 |
 | 17 | Own themes: save, rename, delete, sync (`custom`, `syncThemes`), same look on all devices (`look`) | Synced ones are kept but not shown | 3 |

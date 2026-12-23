@@ -29,7 +29,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | New task | `addTask()`: always to the end of Next, also when Now is empty, and also for tasks brought back from the Done list. Start then offers “Continue with …” (`#next`), which moves the first one to Now and starts the timer |
 | Date in the text of a new task | `findDate()` reads “morgen 15 Uhr” or “Friday 3pm” (German and English) out of the text; `addRead()` shows it as one button (`#addHit`) instead of Today/Tomorrow/Date, a tap removes it. Unclear cases (two dates, ranges, “jeden …”, “vom …”) are left alone. No regex lookbehind (older Safari) |
 | Board, Action menu, Dragging | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
-| Edit a task | Page `taskOv` (`openEdit`, `teSync`): icon, name, note, due date with reminder, colour, section, order; everything is saved right away, the name when the page closes |
+| Edit a task | Page `taskOv` (`openEdit`, `teSync`), opened from the board or by tapping the task on Start; closing leads back to where it was opened: icon, name, note, due date with reminder, colour, section, order; everything is saved right away, the name when the page closes |
 | Overlays, Settings | Dialogs, settings with sub-pages |
 | Routines | Library (Today by time, templates in their own box), editor (icon + colour, weekdays + time, step menu), run view step by step with its own timer, voice, short version, history `log`, start link `#routine=<id>`, reminder while open, `mergeRoutines` for sync |
 | Tabs | Four tabs at the bottom on every screen: Start · Board · Routines · Options (`showView`, `syncTabs`) |
