@@ -1466,7 +1466,7 @@
     body { --barH: 64px; --doneH: calc(var(--barH) * var(--bs, 1)); --tz: min(var(--tms, 1), 1.3); --homeH: calc(var(--tabH) + 14px + var(--doneH)); }
     body:has(#timerWrap:not([hidden]) > #timer:not([hidden])) { --homeH: calc(var(--tabH) + 26px + var(--doneH) + var(--barH) * var(--tz)); }
     /* Timer: a bar across the width, right above Done. The whole bar is the start / pause button and fills up as the time passes (--p),
-       the time (duration) and the two small buttons lie on top of it. Its panel and notices open upwards */
+       the time (duration) and the two small buttons lie on top of it. Notices open upwards, the durations in their own sheet (durOv) */
     #timerWrap { position: fixed; z-index: 5; left: 20px; right: 20px; bottom: calc(var(--tabH) + 26px + var(--doneH)); margin: 0; }
     html body #current #timer:not([hidden]) { position: relative; display: flex; gap: 0; box-sizing: border-box; width: 100%; height: var(--barH); padding: 0 6px 0 60px; overflow: hidden; border-radius: 20px;
       background: color-mix(in srgb, var(--fg) 8%, transparent); box-shadow: none; zoom: var(--tz); }   /* --tz: larger would not fit beside each other */
@@ -1487,8 +1487,6 @@
     #tBar { position: absolute; left: 50%; margin-left: -80px; opacity: 0; transition: opacity .4s; }
     body:is([data-style=raster], .grid) #tBar { left: 0; margin-left: 0; }
     body.zen #tBar { opacity: 1; transition: opacity 1.6s ease; }
-    /* While minutes are typed the panel moves up above the keyboard (--kb) and the bar iOS floats on top of it (arrows and tick, about 60px, not part of --kb) */
-    #tEdit { top: auto; bottom: max(calc(100% + 10px), calc(var(--kb, 0px) + 72px - var(--tabH) - 26px - var(--doneH))); left: 0; transform: none; transition: bottom .2s; }
     #tInfo { position: absolute; bottom: calc(100% + 12px); left: 0; right: calc(var(--doneH) + 12px); min-height: var(--doneH); display: flex; align-items: center; margin: 0; text-align: left; }   /* beside the + */
     #tInfo[hidden] { display: none; }
     body:has(:is(#tInfo, #noteT):not([hidden])) { --rowH: calc(var(--doneH) + 12px); }   /* a notice or a note is as wide as the screen: keep it clear of the + */
@@ -1502,7 +1500,6 @@
     body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; bottom: calc(var(--homeH) + 12px); right: 20px;
       width: var(--doneH); height: var(--doneH); align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--fg); background: color-mix(in srgb, var(--fg) 14%, transparent); transition: opacity .4s; }
     #addTop svg { width: 30px; height: 30px; }
-    body:has(#tEdit:not([hidden])) #addTop { visibility: hidden; }   /* the duration panel opens in its place */
     #addTop:hover, #addTop:focus-visible { background: color-mix(in srgb, var(--fg) 20%, transparent); }
     body.focusing #addTop { opacity: .28; }
     html body.zen #addTop { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
@@ -1695,6 +1692,28 @@
     #stepOv .panel { position: relative; }
     #stepOv .panel::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 22%, transparent); }
   }
+  /* Durations on phones: a sheet with one wheel each for focus and break, no keyboard. The middle row is the chosen value */
+  #durOv { z-index: 12; }
+  #durOv .panel { position: relative; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); }
+  html body #durOv .panel { border-width: 1px 0 0 !important; border-color: var(--line) !important; border-radius: 28px 28px 0 0 !important; box-shadow: none !important; }   /* round like the bars on Start */
+  html body[data-theme] #durOv #durOk { border-radius: 18px !important; }
+  #durOv .panel::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 22%, transparent); }
+  #durOv .phead { justify-content: space-between; min-height: 44px; margin-bottom: 8px; }
+  #durOv .phead h2 { font-size: 22px; font-weight: 600; }
+  .whls { display: flex; gap: 14px; transition: opacity .2s; }
+  .whls.off { opacity: .35; pointer-events: none; }
+  .whlW { flex: 1; min-width: 0; text-align: center; }
+  .whlL { font-size: 15px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); }
+  .whlB { position: relative; margin-top: 4px; }
+  .whlB::before { content: ""; position: absolute; left: 0; right: 0; top: 88px; height: 44px; border-radius: 14px; background: color-mix(in srgb, var(--fg) 10%, transparent); }
+  .whlB small { position: absolute; left: calc(50% + 30px); top: 88px; line-height: 44px; font-size: 14px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); pointer-events: none; }
+  .whl { position: relative; height: 220px; padding: 88px 0; box-sizing: border-box; overflow-y: scroll; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; border-radius: 14px; cursor: pointer;
+    -webkit-mask: linear-gradient(transparent, #000 40%, #000 60%, transparent); mask: linear-gradient(transparent, #000 40%, #000 60%, transparent); }
+  .whl::-webkit-scrollbar { display: none; }
+  .whlB:has(.whl:focus-visible)::before { outline: 2px solid var(--fg); outline-offset: 1px; }
+  .whl i { display: block; height: 44px; line-height: 44px; scroll-snap-align: center; font-style: normal; font-size: 21px; font-variant-numeric: tabular-nums; }
+  .whl i.on { font-size: 28px; font-weight: 600; }
+  #durOk { width: 100%; min-height: 56px; margin-top: 18px; justify-content: center; font-size: 17px; }
   .reRow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border-radius: calc(var(--brl) + 4px); background: color-mix(in srgb, var(--fg) 5%, transparent); color: var(--fg); font: inherit; text-align: left; }
   .reRow:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
   .reRow .reNo { width: 16px; flex: none; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1958,7 +1977,7 @@
     .reDays button { min-width: 44px; height: 44px; border-radius: 22px; }
     .reDays { gap: 3px; }
   }
-  html.mini :is(#routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv, #stepOv, #routRun, #routBtn, #rrMini) { display: none !important; }
+  html.mini :is(#routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv, #stepOv, #durOv, #routRun, #routBtn, #rrMini) { display: none !important; }
   /* Easy-to-read fonts (FONTS_EASY): really everywhere, also where a theme or a control sets its own font; no capitals, tight letters or split words in the task.
      Not for the serif i, emojis and the samples in the font picker. */
   body.easyRead :not(.info, .emo, .fontPick button), body.easyRead ::after { font-family: inherit !important; }
@@ -2209,6 +2228,18 @@
       <p class="reNote" id="reOptHint" hidden data-t="routOptHint">Kursiv = optional: entfällt, wenn du die Kurzversion startest.</p>
       <div class="reBar"><button type="button" class="pill rGo" id="reStart"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span><b data-t="routStart">Starten</b><small id="reEnds"></small></span></button><button type="button" class="reAddR" id="reAdd" data-t-aria="routAddStep" data-t-title="routAddStep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
     </form>
+  </div>
+
+  <!-- Durations of the timer on phones: two wheels -->
+  <div class="overlay" id="durOv">
+    <div class="panel">
+      <div class="phead"><h2 data-t="timerSwitch">Timer</h2><input type="checkbox" class="switch" id="durOn" data-t-aria="timerSwitch"></div>
+      <div class="whls">
+        <div class="whlW"><div class="whlL" data-t="focus">Fokus</div><div class="whlB"><div class="whl" data-kind="focusMin" tabindex="0" role="spinbutton" aria-valuemin="1" data-t-aria="focusLen"></div><small data-t="minShort">Min.</small></div></div>
+        <div class="whlW"><div class="whlL" data-t="breakLbl">Pause</div><div class="whlB"><div class="whl" data-kind="breakMin" tabindex="0" role="spinbutton" aria-valuemin="1" data-t-aria="breakLen"></div><small data-t="minShort">Min.</small></div></div>
+      </div>
+      <button type="button" class="pill rGo" id="durOk" data-t="routSave">Fertig</button>
+    </div>
   </div>
 
   <!-- One step of a routine: icon, name, minutes, optional; opened by tapping the step -->
@@ -5136,7 +5167,37 @@ function openTEdit(open) {
   $('tEdit').hidden = !open; $('tTime').setAttribute('aria-expanded', open);
   if (open) { renderTEdit(); (document.querySelector('.teChips[data-kind=' + (T().mode === 'focus' ? 'focusMin' : 'breakMin') + '] [aria-pressed=true]') || $(T().mode === 'focus' ? 'teFocus' : 'teBreak')).focus(); }
 }
-$('tTime').onclick = () => openTEdit($('tEdit').hidden);
+$('tTime').onclick = () => barMQ.matches ? openDur() : openTEdit($('tEdit').hidden);
+// Phones: a sheet with a wheel each for focus and break. Saved when the sheet closes, so a running timer doesn't jump (or end) while the wheel passes other values
+const WHL_H = 44, wheels = [...document.querySelectorAll('.whl')];
+const whlAt = w => Math.min(DUR_MAX[w.dataset.kind], Math.max(1, Math.round(w.scrollTop / WHL_H) + 1));
+const whlTo = (w, v, smooth) => w.scrollTo({ top: (Math.min(DUR_MAX[w.dataset.kind], Math.max(1, v)) - 1) * WHL_H, behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
+function whlMark(w) {
+  const v = whlAt(w); if (+w.getAttribute('aria-valuenow') === v && w.querySelector('.on')) return;
+  w.querySelector('.on')?.classList.remove('on'); w.children[v - 1].classList.add('on');
+  w.setAttribute('aria-valuenow', v); w.setAttribute('aria-valuetext', `${v} ${tr('minShort')}`);
+}
+wheels.forEach(w => {
+  const max = DUR_MAX[w.dataset.kind];
+  w.setAttribute('aria-valuemax', max); w.innerHTML = Array.from({ length: max }, (_, i) => `<i aria-hidden="true">${i + 1}</i>`).join('');
+  w.addEventListener('scroll', () => whlMark(w), { passive: true });
+  w.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });   // turning the wheel doesn't drag the sheet
+  w.addEventListener('click', e => { const i = [...w.children].indexOf(e.target); if (i >= 0) whlTo(w, i + 1, true); });
+  w.addEventListener('keydown', e => {
+    const by = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5, Home: -max, End: max }[e.key];
+    if (by) { e.preventDefault(); whlTo(w, whlAt(w) + by); } else if (e.key === 'Enter') { e.preventDefault(); close('durOv'); }
+  });
+});
+function openDur() {
+  $('durOn').checked = state.timerOn; $('durOn').onchange();
+  open('durOv'); wheels.forEach(w => { whlTo(w, state[w.dataset.kind]); whlMark(w); });
+}
+function durClosed() {   // from close(): take over what the wheels show
+  wheels.forEach(w => { const v = +w.getAttribute('aria-valuenow'); if (v !== state[w.dataset.kind]) setDuration(w.dataset.kind, v); });
+  if ($('durOn').checked !== state.timerOn) setTimerOn($('durOn').checked);
+}
+$('durOn').onchange = () => document.querySelector('.whls').classList.toggle('off', !$('durOn').checked);
+$('durOk').onclick = () => close('durOv');
 document.querySelectorAll('.teChips').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setDuration(g.dataset.kind, b.textContent); }));
 $('teFocus').onchange = e => setDuration('focusMin', e.target.value);
 $('teBreak').onchange = e => setDuration('breakMin', e.target.value);
@@ -6085,6 +6146,7 @@ function close(id, quiet) {
   if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); }
   const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
   if (id === 'stepOv') stepClosed();
+  if (id === 'durOv') durClosed();
   if (id === 'routEdOv') { if ($('stepOv').classList.contains('open')) close('stepOv', true); reCommit(); }
   if (id === 'routRun') routRunClosed();
   const task = id === 'taskOv' ? taskClosed() : '';
@@ -6614,6 +6676,7 @@ function sheetDrag(panel, scroller, active, done) {
   };
   panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
 }
+sheetDrag($('durOv').querySelector('.panel'), () => $('durOv').querySelector('.panel'), () => true, () => close('durOv'));
 sheetDrag($('stepOv').querySelector('.panel'), () => $('stepOv').querySelector('.panel'), () => innerWidth <= 600, () => close('stepOv'));
 sheetDrag($('rowMenu'), () => $('rowMenu').querySelector('.icons') || $('rowMenu'), () => !!menuFor?.sheet, () => { $('rowMenu').hidden = true; $('menuScrim').onclick(); });
 $('helpOpen').onclick = showHelp;
