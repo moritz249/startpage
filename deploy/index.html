@@ -38,6 +38,10 @@
   @font-face { font-family: "Space Mono"; src: url(fonts/space-mono.woff2) format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Space Mono"; src: url(fonts/space-mono-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
   @font-face { font-family: "Basteleur"; src: url(fonts/basteleur-bold.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible Next"; src: url(fonts/atkinson-next.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: "Lexend"; src: url(fonts/lexend.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "OpenDyslexic"; src: url(fonts/opendyslexic.woff2) format("woff2"); size-adjust: 88%; font-weight: 400; font-display: swap; }
+  @font-face { font-family: "OpenDyslexic"; src: url(fonts/opendyslexic-bold.woff2) format("woff2"); size-adjust: 88%; font-weight: 700; font-display: swap; }
   :root { --bg: #1f2a30; --fg: #f3f1ea; --muted: rgba(243,241,234,.55); --line: rgba(243,241,234,.18); --card: rgba(0,0,0,.18); }
   * { box-sizing: border-box; }
   /* Scrollbars: thin and in the theme colour instead of the light system bar (Windows) */
@@ -63,7 +67,7 @@
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
 
-  #current { min-height: 80px; width: max-content; max-width: min(1300px, 100%); }
+  #current { flex: none; min-height: 80px; width: max-content; max-width: min(1300px, 100%); }   /* flex: none – otherwise a long task is squeezed and runs under Done instead of scrolling */
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); margin-bottom: 12px; }
   #taskLabel { font-size: 13px; letter-spacing: .22em; margin-bottom: 18px; }
   #taskLabel:empty:not([data-color]) { display: none; }
@@ -1476,7 +1480,7 @@
     #timer #tTime { flex: none; margin: 0 auto 0 0; min-height: 44px; font-size: 28px; }
     #timer :is(#tSkip, #tReset) { width: 44px; height: 44px; }
     #timer :is(#tSkip, #tReset) svg { width: 18px; height: 18px; }
-    #timer #tHint { display: block; position: relative; z-index: 1; min-width: 0; padding: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; color: var(--fg); pointer-events: none; }
+    #timer #tHint { display: block; position: relative; z-index: 1; min-width: 0; padding: 0 12px; text-align: right; line-height: 1.2; font-size: 16px; color: var(--fg); pointer-events: none; }   /* two lines in wide fonts on narrow screens */
     #timer #tHint:empty { display: none; }
     /* The bar shows the progress; the line below the task only in the calm view, where the bar is hidden */
     div:has(> #tBar) { position: relative; }
@@ -1953,6 +1957,11 @@
     .reDays { gap: 3px; }
   }
   html.mini :is(#routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv, #stepOv, #routRun, #routBtn, #rrMini) { display: none !important; }
+  /* Easy-to-read fonts (FONTS_EASY): really everywhere, also where a theme or a control sets its own font; no capitals, tight letters or split words in the task.
+     Not for the serif i, emojis and the samples in the font picker. */
+  body.easyRead :not(.info, .emo, .fontPick button), body.easyRead ::after { font-family: inherit !important; }
+  body.easyRead .info::after { font-family: var(--tf) !important; }
+  body.easyRead :is(#task, #lockT, #rrStep, #mTask) { letter-spacing: 0 !important; text-transform: none !important; hyphens: manual; -webkit-hyphens: manual; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } #pause span { animation-duration: 5s !important; } }
 </style>
 </head>
@@ -2306,7 +2315,7 @@
         <section class="sec"><div class="secT" data-t="modeLbl">Hell oder dunkel</div><div class="card"><div class="field"><div class="seg" id="modes"></div></div><div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div></div></section>
         <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
         <section class="sec startOnly"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow"><span data-t="wpMoveLbl">Hintergrund bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
-        <section class="sec"><div class="secT" data-t="font">Schriftart</div><div class="card"><div class="field"><div class="seg" id="fonts"></div></div></div></section>
+        <section class="sec"><div class="secT" data-t="font">Schriftart</div><div class="card"><div class="field"><div class="seg fontPick" id="fonts"></div></div><div class="field"><div class="fl"><span><span data-t="fontsEasy">Besonders gut lesbar</span> <button type="button" class="info" data-t-aria="fontsEasyAria" data-t-tip="fontsEasyTip">i</button></span></div><div class="seg fontPick" id="fontsEasy"></div></div></div></section>
         <section class="sec"><div class="card">
           <label class="line" id="emojiRow"><span><span data-t="emojiLbl">Emojis statt Symbole 🏠 ☕ 🎯</span><span class="flsub moveSub" id="emojiKiosk" data-t="emojiKiosk" hidden></span></span><input type="checkbox" class="switch" id="emojiOn"></label>
         </div></section>
@@ -2456,9 +2465,13 @@ const FONTS = {
   'Fraunces': 'Fraunces, Georgia, serif',
   'Instrument': '"Instrument Serif", Georgia, serif',
   'Syne':     'Syne, "Segoe UI", sans-serif',
-  'Basteleur': 'Basteleur, Georgia, serif'
+  'Basteleur': 'Basteleur, Georgia, serif',
+  'Atkinson': '"Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif',
+  'Lexend':   'Lexend, "Segoe UI", system-ui, sans-serif',
+  'OpenDyslexic': 'OpenDyslexic, "Segoe UI", system-ui, sans-serif'
 };
-const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grotesk: 600 };   // task font weight per font
+const FONTS_EASY = ['Atkinson', 'Lexend', 'OpenDyslexic'];   // easy to read: own row in the options, used for all text (body.easyRead)
+const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grotesk: 600, OpenDyslexic: 700 };   // task font weight per font
 const saved = load(), isNew = !Object.keys(saved).length;
 // New users: Papier – light or dark, depending on the system setting
 const defaultTheme = () => 'papier';   // Light or dark follows the device (Automatic)
@@ -3322,6 +3335,7 @@ const I18N = {
     devHint: '„Entfernen“ meldet ein Gerät beim nächsten Sync ab, die Aufgaben dort bleiben erhalten. Gerät verloren? „Neuer Code“ sperrt alle anderen aus.',
     devRemoved: n => `${q(n)} wird abgemeldet`, devOut: 'Dieses Gerät wurde vom Sync abgemeldet. Deine Aufgaben bleiben hier.',
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nDer Timer läuft auf allen Geräten gemeinsam. Das Theme ist überall gleich, unter Aussehen kannst du das für ein Gerät ausschalten. Größen bleiben pro Gerät.',
+    fontsEasy: 'Besonders gut lesbar', fontsEasyAria: 'Info zu gut lesbaren Schriften', fontsEasyTip: 'Atkinson: Ähnliche Zeichen wie I, l und 1 sind klar verschieden. Gemacht für Menschen mit Sehschwäche.\nLexend: breite, ruhige Buchstaben mit mehr Abstand.\nOpenDyslexic: unten schwerere Buchstaben. Manche mit Legasthenie mögen sie, in Studien liest man damit im Schnitt nicht besser.\nNimm, was sich für dich am leichtesten liest. Gilt für alle Texte in diesem Theme.',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
     timerShow: 'Timer auf Start anzeigen', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
@@ -3434,6 +3448,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     devHint: '“Remove” signs a device out at its next sync; its tasks stay there. Lost a device? “New code” locks out all others.',
     devRemoved: n => `${q(n)} will be signed out`, devOut: 'This device was signed out of sync. Your tasks stay here.',
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nThe timer runs on all devices together. The theme is the same everywhere; you can turn that off for a device under Appearance. Sizes stay per device.',
+    fontsEasy: 'Extra easy to read', fontsEasyAria: 'About easy-to-read fonts', fontsEasyTip: 'Atkinson: similar characters such as I, l and 1 look clearly different. Made for people with low vision.\nLexend: wide, calm letters with more space.\nOpenDyslexic: letters with a heavier bottom. Some people with dyslexia like it; in studies it does not improve reading on average.\nPick what feels easiest to read. Applies to all text in this theme.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
     timerShow: 'Show timer on Home', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
@@ -3877,7 +3892,7 @@ function applyTheme() {
   renderWallpapers();
   renderCustom();
   if (typeof applyLayout === 'function') applyLayout();
-  if (typeof FONT_W !== 'undefined' && document.querySelector('#fonts button')) applyFont();
+  if (typeof FONT_W !== 'undefined' && document.querySelector('.fontPick button')) applyFont();
 }
 // Wallpaper: none or one of the patterns (pure CSS, colours come from the theme)
 const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'ringe', 'halbton', 'kreuze', 'berge', 'sterne', 'blasen', 'nordlicht'];
@@ -4120,8 +4135,9 @@ function applyFont() {
   if (!(name in FONTS)) name = 'Theme';
   const key = name === 'Theme' ? (THEMES[themeId()]?.display || 'Standard') : name, s = document.documentElement.style;
   document.body.style.fontFamily = name === 'Theme' ? FONTS.Standard : FONTS[name];   // Theme: controls plain, task in the theme font
+  document.body.classList.toggle('easyRead', FONTS_EASY.includes(name));
   s.setProperty('--tf', FONTS[key]); s.setProperty('--tw', FONT_W[key] || 600);
-  document.querySelectorAll('#fonts button').forEach(el => {
+  document.querySelectorAll('.fontPick button').forEach(el => {
     el.classList.toggle('active', el.dataset.f === name); el.setAttribute('aria-pressed', String(el.dataset.f === name));
     if (el.dataset.f === 'Theme') el.style.fontFamily = FONTS[key];
   });
@@ -4130,7 +4146,7 @@ Object.keys(FONTS).forEach(name => {
   const b = document.createElement('button'); b.type = 'button';
   b.textContent = tr('fontNames')[name] || name; b.dataset.f = name; if (FONTS[name]) b.style.fontFamily = FONTS[name];
   b.onclick = () => setLook('font', name);
-  $('fonts').appendChild(b);
+  $(FONTS_EASY.includes(name) ? 'fontsEasy' : 'fonts').appendChild(b);
 });
 const touch = matchMedia('(pointer: coarse)').matches;
 const barMQ = matchMedia('(max-width: 600px)');   // narrow: toolbar at the bottom
@@ -4712,7 +4728,8 @@ function fitTask() {
   const cs = getComputedStyle(t), base = (below ? Math.min(144, Math.max(44, Math.min(innerWidth * .1, innerHeight * .1))) : Math.min(144, Math.max(58, (innerWidth - (shown ? sideW0 : 0)) * .1))) * state.taskScale / 100;   // like #task: clamp(58px, 10vw, 144px) * --ts
   fitCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${base}px ${cs.fontFamily}`;
   const longest = Math.max(0, ...(cs.textTransform === 'uppercase' ? t.textContent.toUpperCase() : t.textContent).split(/\s+/).map(w => fitCtx.measureText(w).width));
-  const avail = Math.min(innerWidth - 40 - sideW, 1300), fit = longest > avail ? (avail / longest).toFixed(3) : '';
+  const st = getComputedStyle($('stage')), inner = $('stage').clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) - 8;   // the real column (8px spare for rounding), otherwise a long word just under the limit still broke
+  const avail = Math.min(innerWidth - 40 - sideW, inner, 1300), fit = longest > avail ? (Math.floor(avail / longest * 1000) / 1000).toFixed(3) : '';
   if (t.style.getPropertyValue('--fit') === fit) return;          // unchanged → don't touch anything
   if (fit) t.style.setProperty('--fit', fit); else t.style.removeProperty('--fit');
 }

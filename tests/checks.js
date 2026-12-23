@@ -692,11 +692,11 @@
     if (innerWidth <= 600) {
       const box = id => $(id).getBoundingClientRect(), bad = [];
       try {
-        for (const [bs, ts] of [[100, 100], [60, 60], [160, 160]]) for (const mode of ['focus', 'break']) for (const run of [false, true]) {
-          Object.assign(state, { now: ['Eins', 'Zwei'], backlog: ['Drei'], later: [], doneText: null, timerOn: true, btnScale: bs, timerScale: ts });
+        for (const font of ['Theme', 'OpenDyslexic']) for (const [bs, ts] of [[100, 100], [60, 60], [160, 160]]) for (const mode of ['focus', 'break']) for (const run of [false, true]) {
+          Object.assign(state, { now: ['Eins', 'Zwei'], backlog: ['Drei'], later: [], doneText: null, timerOn: true, btnScale: bs, timerScale: ts }); setL('font', font); await document.fonts.ready;
           for (const [k, v] of [['--bs', bs], ['--tms', ts]]) document.documentElement.style.setProperty(k, v / 100);
           resetTimer(); state.timer.mode = mode; if (run) startTimer(); showView('start'); render(); renderTimer(); await tick();
-          const t = box('timer'), d = box('done'), a = box('addTop'), at = `${bs}/${ts} ${mode}${run ? ' läuft' : ''}`;
+          const t = box('timer'), d = box('done'), a = box('addTop'), at = `${font} ${bs}/${ts} ${mode}${run ? ' läuft' : ''}`;
           const btns = ['tHint', 'tSkip', 'tReset'].filter(id => $(id).getClientRects().length).map(box), st = box('tStart');
           if (a.width < 38 || t.bottom > d.top || t.top < innerHeight / 2) bad.push(at + ': Timer nicht direkt über Erledigt');
           if (d.right > a.left || Math.abs(d.top - a.top) > 1 || Math.abs(d.bottom - a.bottom) > 1 || a.right > innerWidth) bad.push(at + `: Plus passt nicht zu Erledigt (${[d.top, d.bottom, a.top, a.bottom].map(Math.round)})`);
@@ -705,10 +705,37 @@
           openTEdit(true); await tick(); const e = box('tEdit'); if (e.bottom > t.top || e.top < 0 || e.right > innerWidth) bad.push(at + ': Zeitauswahl liegt falsch'); openTEdit(false);
         }
       } finally {
-        const b = JSON.parse(backup); for (const [k, v] of [['--bs', b.btnScale], ['--tms', b.timerScale]]) document.documentElement.style.setProperty(k, (v || 100) / 100);
+        setL('font', 'Theme'); const b = JSON.parse(backup); for (const [k, v] of [['--bs', b.btnScale], ['--tms', b.timerScale]]) document.documentElement.style.setProperty(k, (v || 100) / 100);
         resetTimer(); renderTimer();
       }
       check('TC59 Timer, Erledigt und Plus unten', !bad.length, bad.join('; '));
+    }
+
+    // TC57 Easy-to-read fonts: load, reach every text (also where a theme sets its own font), and the task loses capitals; another font undoes it
+    {
+      const own = state.theme, ff = (el, p) => getComputedStyle(el, p).fontFamily;
+      try {
+        useTheme('taktik');
+        for (const f of FONTS_EASY) {
+          setL('font', f); await tick();
+          const loaded = (await Promise.all([400, 700].map(w => document.fonts.load(`${w} 16px ${FONTS[f]}`)))).every(l => l.length);
+          const bad = ['#task', '#tTime', '#done', '#boardBtn', '#tabStart', '.statLabel', '#mTime', '#rrTime'].filter(s => { const el = document.querySelector(s); return el && ff(el) !== ff(document.body); });
+          if (ff(document.querySelector('.info'), '::after') !== ff(document.body)) bad.push('.info::after');
+          check(`TC57 Gut lesbare Schrift – ${f}`, loaded && !bad.length && getComputedStyle($('task')).textTransform === 'none', `geladen ${loaded} ${bad.join(', ')}`);
+          check(`TC57 Auswahl markiert – ${f}`, document.querySelectorAll('.fontPick button[aria-pressed=true]').length === 1 && document.querySelector('#fontsEasy button.active')?.dataset.f === f);
+        }
+        // the longest word stays in one piece
+        state.now = ['Illustration für Il Milano prüfen']; render(); await tick(); fitTask(); await tick();
+        const tx = [...$('task').childNodes].find(n => n.nodeType === 3 && n.length > 12), rg = document.createRange();
+        if (tx) { rg.setStart(tx, 0); rg.setEnd(tx, 12); }
+        check('TC57 Langes Wort bricht nicht', !!tx && new Set([...rg.getClientRects()].map(r => Math.round(r.top))).size === 1);
+        // a long task scrolls instead of running under the fixed Done button
+        state.now = ['Illustration für den neuen Kunden in Mailand prüfen und danach verschicken']; render(); await tick(); fitTask(); await tick();
+        $('stage').scrollTop = 1e6; await tick();
+        const nb = $('notes').getBoundingClientRect().bottom, dt = $('done').getBoundingClientRect().top;
+        check('TC57 Lange Aufgabe nicht unter Erledigt', nb <= dt + 1, `${Math.round(nb)} / ${Math.round(dt)}`); $('stage').scrollTop = 0;
+        setL('font', 'Theme'); check('TC57 Zurück zum Theme', !document.body.classList.contains('easyRead') && ff($('done')).includes('Space Mono') && getComputedStyle($('task')).textTransform === 'uppercase');
+      } finally { delete state.looks[state.theme].font; state.theme = own; applyTheme(); }
     }
 
     // TC11 Document language matches the UI

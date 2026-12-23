@@ -33,7 +33,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 8 | “New version available” notice | ✓ done (alpha 6): settings show a newer alpha from GitHub releases | 2 |
 | 9 | Notification at the end of a phase can be switched off | ✓ done (alpha 6): also sound and vibration | 2 |
 | 10 | Accent colour per theme | Theme's own accent only | 3 |
-| 11 | Font per theme | Theme's own font only | 3 |
+| 11 | Font per theme, including the easy-to-read ones (Atkinson, Lexend, OpenDyslexic) | Theme's own font only | 3 |
 | 12 | Wallpaper (gradient, blobs, waves, dots, rings, halftone, crosses, mountains, stars, bubbles, northern lights; slowly moving) | Missing | 3 |
 | 13 | Light / dark per theme (`looks`) | One setting for all themes | 3 |
 | 14 | Button size and timer size | Task size only | 3 |
@@ -44,7 +44,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 18 | Welcome (pick a theme) and tour on the very first start | Missing (import from the shell instead) | 4 |
 | 19 | Board hint on first open, fold Someday | Hint yes, folding no | 4 |
 | 21 | New and restored tasks always go to Next, also when Now is empty (web version 141) | Still become the focus if Now is empty (`Board.add`, `MonoModel.add`) | 2 |
-| 22 | On phones the timer is a bar above Done that starts, pauses and fills up; the + sits beside Done (web version 143) | Timer above the task, + as before | 2 |
+| 24 | On phones the timer is a bar above Done that starts, pauses and fills up; the + sits beside Done (web version 144) | Timer above the task, + as before | 2 |
 | 20 | Keyboard shortcuts, compact view `?mini`, several windows | – (phone; the share sheet covers quick capture) | – |
 | 21 | Focus lock of the whole device in the preview | Needs device owner, so only in the release build that replaces the shell | release |
 | 22 | Simple mode: one task list, no focus, timer or routines (`simple`) | Missing | 3 |

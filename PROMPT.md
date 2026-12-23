@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 23.12.2026 (Timer als Balken unten auf dem iPhone, Version 143)**:
+**Stand 23.12.2026 (Timer als Balken unten auf dem iPhone, Version 144)**:
 - Wunsch Moritz: „Timer auch runter wegen Daumen Bedienung?“, aus vier Layouts den Balken gewählt, dazu ein größeres Plus
 - Bis 600 px Breite: Der Timer ist ein Balken direkt über „Erledigt“. Der ganze Balken startet und hält an, er füllt sich mit der Zeit (`--p` aus `renderTimer`). Tippen auf die Zeit ändert die Dauer, Überspringen und Zurücksetzen sitzen rechts
 - Rechts im Balken steht, was ein Tipp macht (`#tHint`: „Fokus starten“, „Weiter“, „Pause starten“), in laufender Pause „Pause“
@@ -13,6 +13,15 @@ Was sie aktuell kann:
 - Der Balken bleibt neutral, auch wenn Starten der nächste Schritt ist. Größer als 130 % wird er nicht (`--tz`), sonst passt er nicht in die Breite
 - Am Desktop und Tablet ist alles wie vorher. Option heißt jetzt „Timer auf Start anzeigen“
 - checks.js: TC59 neu, TC43 angepasst. Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
+
+**Stand 23.12.2026 (Gut lesbare Schriften, Version 143)**:
+- Wunsch Moritz: „Können wir noch barrierefreie Schriftarten einfügen?“
+- Optionen → Aussehen → Schriftart hat eine zweite Reihe „Besonders gut lesbar“: Atkinson Hyperlegible Next, Lexend, OpenDyslexic (alle OFL, offline im Cache, zusammen rund 310 KB). Wie jede Schrift je Theme gespeichert und über Sync geteilt
+- `FONTS_EASY` und `body.easyRead`: Diese Schriften gelten für alle Texte, auch wo ein Theme eigene Schriften setzt (Taktik, Timer in Papier). Die Aufgabe steht dann ohne Großbuchstaben, ohne engen Buchstabenabstand und ohne Silbentrennung. OpenDyslexic läuft mit `size-adjust: 88%`, weil sie sehr breit ist
+- Der i-Text sagt ehrlich, dass OpenDyslexic in Studien im Schnitt nichts bringt (Quelle 22 in docs/forschung.md)
+- `fitTask()` rechnet mit der echten Spaltenbreite. Vorher konnte ein langes Wort am Desktop trotzdem umbrechen, in jeder Schrift
+- `#current { flex: none }`: Lange Aufgaben liefen auf kleinen Displays unter „Erledigt“. Jetzt scrollt Start stattdessen
+- checks.js: TC57 neu. iPhone 13 1026/1026, Desktop 970/976 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone, Screenreader. Native Android-App unverändert (docs/android-parity.md)
 
 **Stand 23.12.2026 (Tippen auf die Aufgabe in Start öffnet „Aufgabe bearbeiten“, Version 142)**:
 - Wunsch Moritz: „Beim Anklicken von der Aufgabe kommt der normale Screen.“ Gelesen als: dieselbe Seite wie im Board

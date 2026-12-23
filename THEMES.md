@@ -88,6 +88,7 @@ Design rules also say how *not* to use something. These apply to all themes:
 - **The accent is the most colourful colour.** Everything else (background, windows, lines) leans towards grey; if the surface itself is vivid (e.g. anksbanks), the accent becomes light and clearly set apart.
 - **Patterns only in `body::before`**, tinted only from the text colour, never with colours of their own and never behind text in windows.
 - **One font for the task, one for labels.** No third font per theme (the timer's monospace font doesn't count).
+- **Easy-to-read fonts win over the theme.** Atkinson, Lexend and OpenDyslexic (`FONTS_EASY`, `body.easyRead`) replace every font of the theme, and the task loses capitals and tight letter spacing.
 - **Don't move fixed positions.** “Next” bottom right, help right next to it, task large in the middle (or on the left with Raster).
 - **Help texts only behind the i**, never as visible body text.
 - **Don't invent new corner, border or shadow values.** Each theme has exactly one set (e.g. Papier: 1.5px border, 4px corners, `6px 6px 0` shadow).

@@ -1,10 +1,11 @@
 // Offline cache and updates (as in smkfree): network first, without network the last loaded version.
 // Bump VERSION on EVERY change to shipped files – that is how the app detects the update.
-const VERSION = 143;
+const VERSION = 144;
 const CACHE = 'jetzt-v' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'privacy/', 'support/', 'licenses/', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/favicon-32.png', 'icons/favicon-32-dark.png', 'og.png',
   'fonts/fraunces.woff2', 'fonts/instrument-serif.woff2', 'fonts/instrument-serif-italic.woff2', 'fonts/space-grotesk.woff2',
-  'fonts/syne.woff2', 'fonts/space-mono.woff2', 'fonts/space-mono-bold.woff2', 'fonts/basteleur-bold.woff2'];
+  'fonts/syne.woff2', 'fonts/space-mono.woff2', 'fonts/space-mono-bold.woff2', 'fonts/basteleur-bold.woff2',
+  'fonts/atkinson-next.woff2', 'fonts/lexend.woff2', 'fonts/opendyslexic.woff2', 'fonts/opendyslexic-bold.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)

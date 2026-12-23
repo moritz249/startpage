@@ -14,7 +14,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Loading and `state` | `load()`, defaults, migrating old data (`state.v`), `save()` |
 | Language | `I18N.de` / `I18N.en`, `tr()`, translating the `data-t…` attributes |
 | Tick every second | Day change and timer display |
-| Themes, Custom themes, Font | Theme table `THEMES`, accent colours, light/dark, saving and sharing custom themes |
+| Themes, Custom themes, Font | Theme table `THEMES`, accent colours, light/dark, saving and sharing custom themes. `FONTS_EASY` (Atkinson, Lexend, OpenDyslexic): own row in the font picker; `body.easyRead` puts them on all text, also where a theme sets its own font |
 | Rendering | `render()` builds the home view from `state`; `updateStep()` marks the next step |
 | Note | Note field below the current task |
 | Done → pause | 5-second pause after completing a task, then the next one moves up |
