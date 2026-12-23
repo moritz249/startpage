@@ -4,14 +4,21 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 23.12.2026 (Neue Aufgaben immer in „Als Nächstes“, Version 140)**:
+**Stand 23.12.2026 (Neue Aufgaben immer in „Als Nächstes“, Version 141)**:
 - Wunsch Moritz: „Aufgabe wird immer noch in Jetzt eingefügt, wenn dort keine ist. Sie soll aber ins Sammelbecken in der Mitte landen“
 - `addTask` legt jede neue Aufgabe ans Ende von „Als Nächstes“, auch im Popup der Erweiterung und beim Zurückholen aus „Erledigt“. Hinweis mit „Rückgängig“ jetzt auch bei der ersten Aufgabe
 - Ist „Jetzt“ leer, zeigt Start „Nichts im Fokus“ und den farbigen Knopf „Weiter mit …“. Er holt die oberste Aufgabe nach „Jetzt“ und startet den Timer. Beim Hinzufügen startet kein Timer mehr (`addClosed` ist weg)
 - Auf dem iPhone steht der Hinweis über „Weiter mit …“ statt darauf. „Danach“ ist bei leerem „Jetzt“ weg, der Knopf nennt die Aufgabe schon
 - Rundgang: Schritt 2 zeigt erst auf „Weiter mit …“, danach auf den Timer. Hilfe und Demo auf der Infoseite angepasst
 - Einfacher Modus: eine Liste, neue Aufgaben weiter unten dran
-- checks.js: TC56 neu, TC24 und TC52 angepasst. iPhone 13 1001/1001, Desktop 945/951 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert (steht in docs/android-parity.md)
+- checks.js: TC57 neu, TC24 und TC52 angepasst. iPhone 13 1014/1014, Desktop 958/964 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert (steht in docs/android-parity.md)
+
+**Stand 23.12.2026 („Hier mach ich weiter“ beim Aufgabenwechsel, Version 140)**:
+- Wunsch Moritz: Anpassung aus der Forschung (Leroy & Glomb 2018, docs/forschung.md [3]), Entwurf gezeigt und freigegeben
+- Wechselt der Fokus und die alte Aufgabe ist noch offen, fragt der Hinweis unten 8 Sekunden lang „Wo machst du später weiter?“ mit „Notieren“ (`leaving`, `askResume` in `moveTo`, `moveWithin`, `setFocus`)
+- Eine Zeile im Notizfenster (`openResume`, `#resForm`). Sie steht als „Weiter: …“ oben in der Notiz und ersetzt die vorherige. Kein neues Sync-Feld
+- Fragt nicht: unter einer Minute im Fokus (`RES_MIN`), beim Erledigen, im einfachen Modus, bei Gerätesperre, im Popup der Erweiterung, und wenn schon der Hinweis kommt, dass „Jetzt“ voll war
+- checks.js: TC56 neu. iPhone 13 1008/1008, Desktop 952/958 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
 
 **Stand 23.12.2026 (Hinweis mit „Rückgängig“ wegwischen, Version 139)**:
 - Wunsch Moritz: „Können wir das wegwischbar machen“ (Hinweis verdeckte im Board den Eintrag „Erledigt“)

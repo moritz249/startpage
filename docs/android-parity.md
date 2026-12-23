@@ -42,7 +42,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 17 | Own themes: save, rename, delete, sync (`custom`, `syncThemes`), same look on all devices (`look`) | Synced ones are kept but not shown | 3 |
 | 18 | Welcome (pick a theme) and tour on the very first start | Missing (import from the shell instead) | 4 |
 | 19 | Board hint on first open, fold Someday | Hint yes, folding no | 4 |
-| 21 | New and restored tasks always go to Next, also when Now is empty (web version 140) | Still become the focus if Now is empty (`Board.add`, `MonoModel.add`) | 2 |
+| 21 | New and restored tasks always go to Next, also when Now is empty (web version 141) | Still become the focus if Now is empty (`Board.add`, `MonoModel.add`) | 2 |
 | 20 | Keyboard shortcuts, compact view `?mini`, several windows | – (phone; the share sheet covers quick capture) | – |
 | 21 | Focus lock of the whole device in the preview | Needs device owner, so only in the release build that replaces the shell | release |
 | 22 | Simple mode: one task list, no focus, timer or routines (`simple`) | Missing | 3 |

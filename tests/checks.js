@@ -563,15 +563,15 @@
         type('Zweite'); $('addDate').value = day(9); $('addDate').dispatchEvent(new Event('input')); const own = $('addDateL').classList.contains('on') && $('addDueT').textContent !== tr('dueDate');
         $('addToday').click(); $('addToday').click(); const off = !addDue && !$('addDateL').classList.contains('on'); $('addToday').click(); $('addGo').click(); await tick();
         check('TC52 „Hinzufügen“ schließt', !isOpen() && state.due.Zweite?.d === day(0), String(isOpen()));
-        check('TC56 Neue Aufgaben warten in Als Nächstes, Jetzt bleibt leer, kein Timer', !state.now.length && state.backlog.join() === 'Erste,Zweite' && !started, [state.now, state.backlog, started].join('|'));
-        check('TC56 Start bietet „Weiter mit …“ als nächsten Schritt an', $('next').getClientRects().length > 0 && $('next').classList.contains('isStep') && $('next').textContent === tr('pullNext', 'Erste') && $('task').textContent === tr('nothingFocus'), $('next').textContent);
+        check('TC57 Neue Aufgaben warten in Als Nächstes, Jetzt bleibt leer, kein Timer', !state.now.length && state.backlog.join() === 'Erste,Zweite' && !started, [state.now, state.backlog, started].join('|'));
+        check('TC57 Start bietet „Weiter mit …“ als nächsten Schritt an', $('next').getClientRects().length > 0 && $('next').classList.contains('isStep') && $('next').textContent === tr('pullNext', 'Erste') && $('task').textContent === tr('nothingFocus'), $('next').textContent);
         const box = id => $(id).getBoundingClientRect(), a = box('toast'), n = box('next');
-        check('TC56 Hinweis verdeckt „Weiter mit …“ nicht, „Danach“ nennt die Aufgabe nicht doppelt', $('upNext').hidden && $('toast').classList.contains('show') && (a.bottom <= n.top || a.top >= n.bottom), [a.top, a.bottom, n.top, n.bottom].map(Math.round).join());
-        const hint = !!undoSnap; $('next').click(); await tick(); check('TC56 Ein Tipp holt sie nach Jetzt, startet den Timer und schließt den Hinweis', hint && !undoSnap && state.now.join() === 'Erste' && state.backlog.join() === 'Zweite' && started === 1, [state.now, state.backlog, started].join('|'));
+        check('TC57 Hinweis verdeckt „Weiter mit …“ nicht, „Danach“ nennt die Aufgabe nicht doppelt', $('upNext').hidden && $('toast').classList.contains('show') && (a.bottom <= n.top || a.top >= n.bottom), [a.top, a.bottom, n.top, n.bottom].map(Math.round).join());
+        const hint = !!undoSnap; $('next').click(); await tick(); check('TC57 Ein Tipp holt sie nach Jetzt, startet den Timer und schließt den Hinweis', hint && !undoSnap && state.now.join() === 'Erste' && state.backlog.join() === 'Zweite' && started === 1, [state.now, state.backlog, started].join('|'));
         Object.assign(state, { now: [], history: [{ t: 'Alte', at: Date.now() }] }); renderHistory(); $('histList').querySelector('.more').click();
-        check('TC56 Zurückgeholte Aufgabe landet in Als Nächstes', !state.now.length && state.backlog.join() === 'Zweite,Alte' && $('toastMsg').textContent === tr('backInBacklog', 'Alte'), $('toastMsg').textContent); hideToast();
+        check('TC57 Zurückgeholte Aufgabe landet in Als Nächstes', !state.now.length && state.backlog.join() === 'Zweite,Alte' && $('toastMsg').textContent === tr('backInBacklog', 'Alte'), $('toastMsg').textContent); hideToast();
         const t0 = state.tour; state.tour = 1; tourStep(); const pull = tourNow()[0]; state.now = ['Zweite']; state.backlog = ['Alte']; tourStep(); const run = tourNow()[0]; state.tour = t0;
-        check('TC56 Rundgang: erst „Weiter mit …“, dann der Timer', pull === 'next' && run === 'timer', [pull, run].join());
+        check('TC57 Rundgang: erst „Weiter mit …“, dann der Timer', pull === 'next' && run === 'timer', [pull, run].join());
         check('TC52 Datum wählen und wieder abwählen', own && off, [own, off].join());
         openAdd(); enter(); check('TC52 Enter im leeren Feld schließt', !isOpen() && started === 1);
         openAdd(); await tick(); $('addOv').classList.remove('kbWait');
@@ -654,6 +654,29 @@
       }
       $('undoBtn').click(); check('TC55 Rückgängig geht danach noch', state.backlog.join() === 'T1,T2', state.backlog.join());
       hideToast(); showView('start');
+    }
+
+    // TC56 “I'll continue here”: leaving a focus that was worked on offers one line for its note; sorting, the simple mode and completing don't ask
+    {
+      const asks = () => $('toast').classList.contains('show') && $('undoBtn').textContent === tr('resBtn');
+      const set = (since = 0) => { hideToast(); Object.assign(state, { now: ['A', 'B'], backlog: ['C'], later: [], doneText: null, spent: {}, notes: { A: '- alt' } }); render(); topSince = since; };
+      const type = v => { $('resE').value = v; $('resE').dispatchEvent(new Event('input')); };
+      try {
+        const cases = { Fokus: [() => setFocus(1), true], Sortieren: [() => moveWithin('now', 0, 1), true], Verschieben: [() => moveTo('now', 0, 'backlog', 0), true],
+          'anderer Eintrag': [() => moveTo('now', 1, 'backlog', 0), false], Erledigt: [() => { finishTask(); endPause(); }, false] };
+        for (const [name, [fn, want]] of Object.entries(cases)) { set(); fn(); check(`TC56 Fragt nach – ${name}`, asks() === want, $('toastMsg').textContent); }
+        set(Date.now()); setFocus(1); check('TC56 Kurz im Fokus: fragt nicht', !asks());
+        set(); state.simple = true; setFocus(1); check('TC56 Einfacher Modus: fragt nicht', !asks()); state.simple = false;
+        set(); setFocus(1); $('undoBtn').click(); await tick(); $('noteOv').classList.remove('kbWait');
+        check('TC56 Feld offen und bereit', $('noteOv').classList.contains('open') && document.activeElement === $('resE') && $('noteE').hidden);
+        check('TC56 Tippfläche', [...$('resForm').children].every(e => e.getBoundingClientRect().height >= (matchMedia('(pointer: coarse)').matches ? 44 : 32)), [...$('resForm').children].map(e => e.getBoundingClientRect().height).join());
+        type('Absatz 3'); type('Absatz 4');
+        check('TC56 Steht einmal oben in der Notiz', state.notes.A === tr('resPre') + 'Absatz 4\n- alt', state.notes.A);
+        $('resForm').requestSubmit(); check('TC56 Fertig schließt', !$('noteOv').classList.contains('open'));
+        openResume('A'); const pre = $('resE').value; type(''); close('noteOv', true);
+        check('TC56 Wieder geöffnet: Text steht da, leeren entfernt nur die Zeile', pre === 'Absatz 4' && state.notes.A === '- alt', pre + ' | ' + state.notes.A);
+        openNote(); check('TC56 Normale Notiz unverändert', !$('noteE').hidden && $('resForm').hidden && $('noteOvT').textContent === tr('noteLbl'));
+      } finally { close('noteOv', true); noteMode(false); hideToast(); state.simple = false; Object.assign(state, { notes: {}, spent: {} }); showView('start'); render(); }
     }
 
     // TC11 Document language matches the UI

@@ -519,7 +519,7 @@ stateDiagram-v2
 - Repository: keep building here or create a separate `mono` repository
 - Keep the Android WebView shell until the native Android app reaches feature parity?
 - Routines in the iPhone MVP or after it ([ideas.md](ideas.md#1-routines))
-- Ideas from the research: “I'll continue here” note, “keep going in flow” timer option ([ideas.md](ideas.md#2-ideas-from-the-research))
+- Ideas from the research: “I'll continue here” note (built in the web app), “keep going in flow” timer option ([ideas.md](ideas.md#2-ideas-from-the-research))
 
 ## 9. Core status
 
