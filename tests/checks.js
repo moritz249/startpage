@@ -729,11 +729,11 @@
         const tx = [...$('task').childNodes].find(n => n.nodeType === 3 && n.length > 12), rg = document.createRange();
         if (tx) { rg.setStart(tx, 0); rg.setEnd(tx, 12); }
         check('TC57 Langes Wort bricht nicht', !!tx && new Set([...rg.getClientRects()].map(r => Math.round(r.top))).size === 1);
-        // a long task scrolls instead of running under the fixed Done button
+        // a long task scrolls instead of running under the fixed Done button or, on phones, the timer bar
         state.now = ['Illustration für den neuen Kunden in Mailand prüfen und danach verschicken']; render(); await tick(); fitTask(); await tick();
         $('stage').scrollTop = 1e6; await tick();
-        const nb = $('notes').getBoundingClientRect().bottom, dt = $('done').getBoundingClientRect().top;
-        check('TC57 Lange Aufgabe nicht unter Erledigt', nb <= dt + 1, `${Math.round(nb)} / ${Math.round(dt)}`); $('stage').scrollTop = 0;
+        const nb = $('notes').getBoundingClientRect().bottom, dt = Math.min(...['done', 'timer'].map(id => $(id)).filter(e => e.getClientRects().length && (innerWidth <= 600 || e.id === 'done')).map(e => e.getBoundingClientRect().top));
+        check('TC57 Lange Aufgabe nicht unter Erledigt oder Timer', nb <= dt + 1, `${Math.round(nb)} / ${Math.round(dt)}`); $('stage').scrollTop = 0;
         setL('font', 'Theme'); check('TC57 Zurück zum Theme', !document.body.classList.contains('easyRead') && ff($('done')).includes('Space Mono') && getComputedStyle($('task')).textTransform === 'uppercase');
       } finally { delete state.looks[state.theme].font; state.theme = own; applyTheme(); }
     }
