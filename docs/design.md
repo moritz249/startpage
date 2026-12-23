@@ -38,7 +38,7 @@ This is checked by [`tests/checks.js`](../tests/checks.js), see [Development](de
 - Four tabs at the bottom on every screen, like in the apps: Start · Board · Routines · Options. Help lives in Options → Help & feedback
 - Simple mode (chosen on the first start or in Options, off by default): only two tabs, Tasks and Options; the board is one list without sections. The choice stands at the top of Options; below it are the options of the list: Someday as its own section (off by default), the button for completed tasks, new tasks at the top or bottom, row size
 - Phone (up to 600 px): bar across the full width. Wider: a floating capsule in the middle; Board, Routines and Options are a calm column (760 px) in the middle
-- From 1000 px, Start shows all tasks beside the current one (Now · Next · Someday, circle = done, click = menu): on the right, or below as three columns (from 720 px height; lower windows fall back to the right). Switch with the button at the top right of the list or under Options → Layout & size, where the list can also be switched off. The list is as tall as its tasks; drag its edges (or use the arrow keys on them) to resize it, double-click for the automatic size
+- From 1000 px, Start shows all tasks beside the current one (Now · Next · Someday, circle = done, click = menu): on the right, or below as three columns (from 720 px height; lower windows fall back to the right). Switch with the button at the top right of the list or under Options → Start, where the list can also be switched off. The list is as tall as its tasks; drag its edges (or use the arrow keys on them) to resize it, double-click for the automatic size
 
 ## Narrow screens (iPhone)
 

@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Einstellungen neu geordnet, Teil 2, Version 151)**:
+- „Aussehen“ passt auf einen iPhone-Bildschirm: sechs Themes (das gewählte ist immer dabei), „Alle Themes“, Hell oder dunkel. Akzentfarbe, Wallpaper, Schriftart und Symbole haben eigene Seiten, die Zeile zeigt die aktuelle Wahl (`renderLookNav`)
+- „Anordnung & Größe“ heißt jetzt „Start“: Nächste Aufgabe, Timer, Ausrichtung (Mitte oder Links), Größen. „Alle Aufgaben“ erscheint erst ab 1000 px Breite, darunter hatte der Schalter keine Wirkung
+- Der Timer-Schalter steht unter „Start“ und unter „Fokus & Timer“, es ist derselbe
+- „Emojis“ und „Formen statt Symbole“ stehen zusammen unter „Symbole“. Keine Einstellung ist weggefallen
+- checks.js: TC63 neu, TC8 und TC21 angepasst. @@RES@@. Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
+
 **Stand 23.12.2026 (Einstellungen neu geordnet, Teil 1, Version 150)**:
 - Wunsch Moritz: „Allgemein die Einstellungen müssen wir vllt überarbeiten“ und „Es muss auch Optionen für einfachen Modus geben“. Konzept mit Bildern freigegeben
 - Ganz oben in den Optionen: „Einfach“ oder „Mit Fokus“ (`modeSimple`, `modeFull`), dieselben Namen wie beim ersten Start. Der Schalter „Einfacher Modus“ entfällt

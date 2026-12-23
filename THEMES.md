@@ -112,4 +112,4 @@ New patterns: animate only `transform` and `opacity` (no redrawing, easy on the 
 
 ## Customising and custom themes
 Each theme can be adjusted on its own: light/dark, accent colour, wallpaper, font (`state.looks` per tile). Text on the accent colour is black or white, whichever has more contrast; every suggested colour reaches at least 4.5 : 1 (test TC22).
-An adjustment can be saved as a custom theme (Settings → Appearance → custom theme → Save), renamed, deleted and, if wanted, synced to other devices.
+An adjustment can be saved as a custom theme (Settings → Appearance → “As your own theme” → Save), renamed, deleted and, if wanted, synced to other devices.

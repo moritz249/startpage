@@ -484,7 +484,6 @@
   /* Preview with the theme's wallpaper: pattern under Aa and the colour dots */
   .themeTile .sw { position: relative; overflow: hidden; --wpc: color-mix(in srgb, var(--accent2) 26%, transparent); --wpf: color-mix(in srgb, var(--fg) 14%, transparent); }
   .themeTile .sw > :not(.wpp) { position: relative; }
-  .lookFor { margin: 28px 4px -10px; font-size: 15px; font-weight: 600; color: var(--fg); }
   #ownRow .line { cursor: default; }
   #ownName { flex: 1; min-width: 0; }
   #ownDel { color: var(--danger); flex: none; }
@@ -881,6 +880,11 @@
   .modePick svg { width: 26px; height: 26px; margin-bottom: 8px; }
   .modePick b { font-size: 16px; font-weight: 600; } .modePick small { margin-top: 2px; font-size: 13px; line-height: 1.3; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
   body:not(.simple) .simpleOnly { display: none; }
+  @media (max-width: 999px) { .wideOnly { display: none !important; } }   /* the list beside the task needs 1000 px */
+  .nvDot { display: block; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 25%, transparent); }
+  #setOv .sec > .card.nav { margin-top: 0; } #setOv .card:not(.nav) > .nrow { padding-right: 0; }
+  #setOv .card.nav > .line { padding-right: 14px; border-top: 1px solid var(--line); }
+  @media (min-width: 601px) { #themesTop { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .nic { width: 30px; height: 30px; border-radius: 8px; background: var(--c); color: #fff; display: grid; place-items: center; flex: none; }
   .nic svg { width: 18px; height: 18px; }
   .nl { flex: 1; min-width: 0; padding: 14px 0; }
@@ -2363,7 +2367,7 @@
         </div></section>
         <div class="card nav">
           <button type="button" class="nrow" data-go="look"><i class="nic" style="--c:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></i><span class="nl" data-t="appearance">Aussehen</span><span class="nval" id="nvLook"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-          <button type="button" class="nrow startOnly" data-go="layout"><i class="nic" style="--c:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></i><span class="nl" data-t="layoutSec">Anordnung &amp; Größe</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow startOnly" data-go="layout"><i class="nic" style="--c:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></i><span class="nl" data-t="tabStart">Start</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow startOnly" data-go="timer"><i class="nic" style="--c:#ff6b2c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg></i><span class="nl" data-t="navTimer">Timer</span><span class="nval" id="nvTimer"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow" data-go="notes"><i class="nic" style="--c:#e5383b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i><span class="nl" data-t="noteNav">Benachrichtigungen</span><span class="nval" id="nvNote"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
@@ -2382,30 +2386,50 @@
         </div></section>
       </div>
       <div class="sPage" data-page="look" hidden>
-        <section class="sec"><div class="secT" data-t="theme">Theme</div><div class="card"><div class="field"><div class="themes" id="themes"></div></div>
+        <section class="sec"><div class="secT" data-t="theme">Theme</div><div class="card"><div class="field"><div class="themes" id="themesTop"></div></div>
           <div id="ownRow" hidden><div class="line"><input type="text" id="ownName" maxlength="40" autocomplete="off" data-t-aria="ownNameLbl" data-t-ph="ownNameLbl"><button type="button" class="pill" id="ownDel" data-t="ownDel">Löschen</button></div></div>
           <label class="line" id="lookSyncRow" hidden><span><span data-t="lookSyncLbl">Auf allen Geräten gleich</span> <button type="button" class="info" data-t-aria="lookSyncAria" data-t-tip="lookSyncTip">i</button></span><input type="checkbox" class="switch" id="lookSync"></label>
+          <button type="button" class="nrow" data-go="themes"><span class="nl" data-t="allThemes">Alle Themes</span><span class="nval" id="nvThemes"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div></section>
-        <div class="lookFor" id="lookFor"></div>
         <section class="sec"><div class="secT" data-t="modeLbl">Hell oder dunkel</div><div class="card"><div class="field"><div class="seg" id="modes"></div></div><div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div></div></section>
-        <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
-        <section class="sec startOnly"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow"><span data-t="wpMoveLbl">Hintergrund bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
-        <section class="sec"><div class="secT" data-t="font">Schriftart</div><div class="card"><div class="field"><div class="seg fontPick" id="fonts"></div></div><div class="field"><div class="fl"><span><span data-t="fontsEasy">Besonders gut lesbar</span> <button type="button" class="info" data-t-aria="fontsEasyAria" data-t-tip="fontsEasyTip">i</button></span></div><div class="seg fontPick" id="fontsEasy"></div></div></div></section>
-        <section class="sec"><div class="card">
-          <label class="line" id="emojiRow"><span><span data-t="emojiLbl">Emojis statt Symbole 🏠 ☕ 🎯</span><span class="flsub moveSub" id="emojiKiosk" data-t="emojiKiosk" hidden></span></span><input type="checkbox" class="switch" id="emojiOn"></label>
-        </div></section>
-        <section class="sec"><div class="secT"><span data-t="ownSec">Eigenes Theme</span><button type="button" class="info" data-t-aria="ownInfoAria" data-t-tip="ownTip">i</button></div><div class="card">
-          <div class="line"><span data-t="ownLbl">Diese Anpassung behalten</span><button type="button" class="pill" id="ownSave">Speichern</button></div>
+        <section class="sec aboutNav"><div class="secT" id="lookFor"></div><div class="card nav">
+          <button type="button" class="nrow" data-go="accent"><span class="nl" data-t="highlight">Akzentfarbe</span><span class="nval" id="nvAccent"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow startOnly" data-go="wall"><span class="nl" data-t="wallpaper">Wallpaper</span><span class="nval" id="nvWall"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="font"><span class="nl" data-t="font">Schriftart</span><span class="nval" id="nvFont"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="icons"><span class="nl" data-t="iconsNav">Symbole</span><span class="nval" id="nvIcons"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <div class="line"><span><span data-t="ownLbl">Als eigenes Theme</span> <button type="button" class="info" data-t-aria="ownInfoAria" data-t-tip="ownTip">i</button></span><button type="button" class="pill" id="ownSave">Speichern</button></div>
         </div></section>
       </div>
+      <!-- One level below Appearance -->
+      <div class="sPage" data-page="themes" hidden>
+        <section class="sec"><div class="card"><div class="field"><div class="themes" id="themes"></div></div></div></section>
+      </div>
+      <div class="sPage" data-page="accent" hidden>
+        <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
+      </div>
+      <div class="sPage" data-page="wall" hidden>
+        <section class="sec startOnly"><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow"><span data-t="wpMoveLbl">Hintergrund bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
+      </div>
+      <div class="sPage" data-page="font" hidden>
+        <section class="sec"><div class="card"><div class="field"><div class="seg fontPick" id="fonts"></div></div><div class="field"><div class="fl"><span><span data-t="fontsEasy">Besonders gut lesbar</span> <button type="button" class="info" data-t-aria="fontsEasyAria" data-t-tip="fontsEasyTip">i</button></span></div><div class="seg fontPick" id="fontsEasy"></div></div></div></section>
+      </div>
+      <div class="sPage" data-page="icons" hidden>
+        <section class="sec"><div class="card">
+          <label class="line" id="emojiRow"><span><span data-t="emojiLbl">Emojis statt Symbole 🏠 ☕ 🎯</span><span class="flsub moveSub" id="emojiKiosk" data-t="emojiKiosk" hidden></span></span><input type="checkbox" class="switch" id="emojiOn"></label>
+          <label class="line startOnly"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
+        </div></section>
+      </div>
+      <!-- Start: what it shows, alignment, sizes. The list of all tasks needs a wide window -->
       <div class="sPage" data-page="layout" hidden>
-        <section class="sec"><div class="secT" data-t="arrangeSec">Anordnung</div><div class="card">
-          <label class="line" id="gridRow"><span><span data-t="gridLbl">Links ausrichten (Raster)</span> <button type="button" class="info" data-t-aria="gridInfoAria" data-t-tip="gridTip">i</button></span><input type="checkbox" class="switch" id="gridOn"></label>
-          <label class="line"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
+        <section class="sec"><div class="secT" data-t="showSec">Anzeigen</div><div class="card">
           <label class="line"><span data-t="upNextLbl">Nächste Aufgabe auf Start zeigen</span><input type="checkbox" class="switch" id="upNextOn"></label>
-          <label class="line"><span><span data-t="sideLbl">Alle Aufgaben auf Start zeigen</span> <button type="button" class="info" data-t-aria="sideInfoAria" data-t-tip="sideTip">i</button></span><input type="checkbox" class="switch" id="sideOn"></label>
-          <div class="line" id="sidePosRow"><span data-t="sidePosLbl">Liste steht</span><div class="seg" id="sidePos" role="radiogroup" data-t-aria="sidePosLbl"><button type="button" role="radio" data-pos="right" data-t="sideRight">Rechts</button><button type="button" role="radio" data-pos="bottom" data-t="sideBottom">Unten</button></div></div>
-          <div class="line" id="sideSizeRow" hidden><span data-t="sideSizeLbl">Größe der Liste</span><button type="button" class="pill" id="sideSizeReset" data-t="resetBtn">Zurücksetzen</button></div>
+          <label class="line"><span data-t="timerSize">Timer</span><input type="checkbox" class="switch" id="timerOnStart"></label>
+          <label class="line wideOnly"><span><span data-t="sideLbl">Alle Aufgaben auf Start zeigen</span> <button type="button" class="info" data-t-aria="sideInfoAria" data-t-tip="sideTip">i</button></span><input type="checkbox" class="switch" id="sideOn"></label>
+          <div class="line wideOnly" id="sidePosRow"><span data-t="sidePosLbl">Liste steht</span><div class="seg" id="sidePos" role="radiogroup" data-t-aria="sidePosLbl"><button type="button" role="radio" data-pos="right" data-t="sideRight">Rechts</button><button type="button" role="radio" data-pos="bottom" data-t="sideBottom">Unten</button></div></div>
+          <div class="line wideOnly" id="sideSizeRow" hidden><span data-t="sideSizeLbl">Größe der Liste</span><button type="button" class="pill" id="sideSizeReset" data-t="resetBtn">Zurücksetzen</button></div>
+        </div></section>
+        <section class="sec" id="gridRow"><div class="secT" data-t="arrangeSec">Anordnung</div><div class="card">
+          <div class="line"><span><span data-t="gridLbl">Ausrichtung</span> <button type="button" class="info" data-t-aria="gridInfoAria" data-t-tip="gridTip">i</button></span><div class="seg" id="gridSeg" role="group" data-t-aria="gridLbl"><button type="button" data-v="" data-t="gridMid">Mitte</button><button type="button" data-v="1" data-t="gridLeft">Links</button></div></div>
         </div></section>
         <section class="sec"><div class="secT" data-t="sizeSec">Größe</div><div class="card">
           <div class="field"><div class="fl"><span id="taskSizeL" data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut" for="taskScale"></output></div><input type="range" id="taskScale" aria-labelledby="taskSizeL" min="60" max="250" step="5"></div>
@@ -3368,14 +3392,14 @@ const I18N = {
     hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Der erste Kreis ist die Farbe des Themes, der bunte am Ende öffnet den Farbwähler. Gilt nur für dieses Theme (hell und dunkel getrennt).',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze', berge: 'Berge', sterne: 'Sterne', blasen: 'Blasen', nordlicht: 'Nordlicht' },
     upNext: 'Danach',
-    lookFor: n => `Anpassen für ${n}`, ownSec: 'Eigenes Theme', ownLbl: 'Diese Anpassung als eigenes Theme', ownSave: 'Speichern', ownSaveCopy: 'Kopie speichern', ownName: n => n > 1 ? `Mein Theme ${n}` : 'Mein Theme', ownNameLbl: 'Name des Themes', ownDel: 'Löschen',
+    lookFor: n => `Anpassen für ${n}`, ownLbl: 'Als eigenes Theme', ownSave: 'Speichern', ownSaveCopy: 'Kopie speichern', ownName: n => n > 1 ? `Mein Theme ${n}` : 'Mein Theme', ownNameLbl: 'Name des Themes', ownDel: 'Löschen',
     ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert Theme, Hell oder dunkel, Akzentfarbe, Wallpaper und Schrift als eigenes Theme. Es steht dann bei den Themes und lässt sich umbenennen, weiter anpassen oder löschen.',
     lookSyncLbl: 'Auf allen Geräten gleich', lookSyncAria: 'Info zum gemeinsamen Aussehen', lookSyncTip: 'An: Theme, Hell oder dunkel, Akzentfarbe, Wallpaper, Schriftart und eigene Themes gelten auf allen deinen Geräten. Änderst du etwas, ändert es sich überall.\nAus: Dieses Gerät hat sein eigenes Aussehen. Schaltest du wieder ein, übernimmt es das gemeinsame.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     resAsk: x => `${q(x)}: Wo machst du später weiter?`, resBtn: 'Notieren', resT: 'Hier mach ich weiter', resPh: 'z. B. Absatz 3 fertig schreiben', resPre: 'Weiter: ', resOk: 'Fertig',
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.',
-    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Ausrichtung', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe', sideLbl: 'Alle Aufgaben', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
     modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Timer, Board, Routinen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Unter der Liste, für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
     simpleAdded: x => `${q(x)} hinzugefügt`, simpleDup: x => `${q(x)} steht schon in der Liste.`,
     simpleHistTip: 'Hier landen erledigte Aufgaben (die letzten 300).\n↺ holt eine Aufgabe zurück in die Liste.',
@@ -3409,7 +3433,7 @@ const I18N = {
     fontsEasy: 'Besonders gut lesbar', fontsEasyAria: 'Info zu gut lesbaren Schriften', fontsEasyTip: 'Atkinson: Ähnliche Zeichen wie I, l und 1 sind klar verschieden. Gemacht für Menschen mit Sehschwäche.\nLexend: breite, ruhige Buchstaben mit mehr Abstand.\nOpenDyslexic: unten schwerere Buchstaben. Manche mit Legasthenie mögen sie, in Studien liest man damit im Schnitt nicht besser.\nNimm, was sich für dich am leichtesten liest. Gilt für alle Texte in diesem Theme.',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
-    timerShow: 'Timer auf Start anzeigen', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
+    timerShow: 'Timer auf Start', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
     lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis. Welche Seiten gesperrt werden, wählst du darunter: hervorgehoben = gesperrt. Eigene Seiten trägst du darunter ein, × nimmt sie wieder raus.', siteChipsAria: 'Gesperrte Seiten', siteAddPh: 'Seite, z. B. spiegel.de', siteAddBtn: 'Hinzufügen', siteBad: 'Das ist keine Adresse wie spiegel.de', siteMax: 'Mehr eigene Seiten gehen nicht', siteGone: d => `${d} wird nicht mehr gesperrt`, siteDelAria: d => `${d} nicht mehr sperren`, blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
     lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', lockAsk2T: 'Letzte Bestätigung', lockAsk2B: n => `Ist die Sperre an, kannst du sie nicht vorzeitig beenden. Sicher für ${n} Min.?`, lockGo2: n => `Ja, ${n} Min. sperren`,
     ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', awakeLbl: 'Display anlassen, solange der Timer läuft',
@@ -3431,7 +3455,7 @@ const I18N = {
     tourPull: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourPullm: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourStart: 'Anfangen',
     tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Dort ordnest du sie per Ziehen. Taste B öffnet es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Gedrückt halten und ziehen ordnet sie.',
     tour3: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Klick auf die Zeit, um sie zu ändern.`, tour3m: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Tipp auf die Zeit, um sie zu ändern.`,
-    layoutSec: 'Anordnung & Größe', arrangeSec: 'Anordnung', sizeSec: 'Größe', navTimer: 'Timer', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
+    arrangeSec: 'Anordnung', showSec: 'Anzeigen', gridMid: 'Mitte', gridLeft: 'Links', allThemes: 'Alle Themes', iconsNav: 'Symbole', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Formen', accOwn: 'Eigene', sizeSec: 'Größe', navTimer: 'Fokus & Timer', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
     tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen', tourAdd: 'Aufgabe anlegen', tourBoard: 'Board ansehen',
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
     lt1: '< 1 Min.', mins: m => `${m} Min.`, hours: h => `${h} Std.`,
@@ -3481,14 +3505,14 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. The first circle is the theme’s own color, the rainbow one at the end opens a color picker. Applies to this theme only (light and dark separately).',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses', berge: 'Mountains', sterne: 'Stars', blasen: 'Bubbles', nordlicht: 'Northern lights' },
     upNext: 'Up next',
-    lookFor: n => `Customize ${n}`, ownSec: 'Your own theme', ownLbl: 'Keep this customization as a theme', ownSave: 'Save', ownSaveCopy: 'Save a copy', ownName: n => n > 1 ? `My theme ${n}` : 'My theme', ownNameLbl: 'Theme name', ownDel: 'Delete',
+    lookFor: n => `Customize ${n}`, ownLbl: 'As your own theme', ownSave: 'Save', ownSaveCopy: 'Save a copy', ownName: n => n > 1 ? `My theme ${n}` : 'My theme', ownNameLbl: 'Theme name', ownDel: 'Delete',
     ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves theme, light or dark, accent color, wallpaper and font as your own theme. It then appears with the themes and can be renamed, adjusted further or deleted.',
     lookSyncLbl: 'Same on all devices', lookSyncAria: 'About the shared look', lookSyncTip: 'On: theme, light or dark, accent color, wallpaper, font and your own themes apply to all your devices. Change something and it changes everywhere.\nOff: this device has its own look. Turn it back on and it takes over the shared one.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     resAsk: x => `${q(x)}: where will you pick up later?`, resBtn: 'Note it', resT: 'I’ll continue here', resPh: 'e.g. finish paragraph 3', resPre: 'Continue: ', resOk: 'Done',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncHow: 'No account, encrypted. Then scan the QR code with your other device.',
-    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Alignment', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Next task', sideLbl: 'All tasks', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
     modeSimpleSub: 'Just one list', modeFullSub: 'Timer, board, routines', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'Below the list, for what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
     simpleAdded: x => `${q(x)} added`, simpleDup: x => `${q(x)} is already in the list.`,
     simpleHistTip: 'Completed tasks end up here (the last 300).\n↺ brings a task back into the list.',
@@ -3522,7 +3546,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     fontsEasy: 'Extra easy to read', fontsEasyAria: 'About easy-to-read fonts', fontsEasyTip: 'Atkinson: similar characters such as I, l and 1 look clearly different. Made for people with low vision.\nLexend: wide, calm letters with more space.\nOpenDyslexic: letters with a heavier bottom. Some people with dyslexia like it; in studies it does not improve reading on average.\nPick what feels easiest to read. Applies to all text in this theme.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
-    timerShow: 'Show timer on Home', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
+    timerShow: 'Timer on Home', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
     lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once. Pick the sites to block below: highlighted = blocked. Add your own sites below that, × takes them out again.', siteChipsAria: 'Blocked sites', siteAddPh: 'Site, e.g. example.com', siteAddBtn: 'Add', siteBad: 'That is not an address like example.com', siteMax: 'No more own sites possible', siteGone: d => `${d} is no longer blocked`, siteDelAria: d => `Stop blocking ${d}`, blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
     lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', lockAsk2T: 'Last confirmation', lockAsk2B: n => `Once it is locked, you cannot end it early. Are you sure about ${n} min?`, lockGo2: n => `Yes, lock for ${n} min`,
     ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', awakeLbl: 'Keep the screen on while the timer runs',
@@ -3544,7 +3568,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     tourPull: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourPullm: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourStart: 'Start',
     tour2: 'The board shows all your tasks: Now, Next and Someday. Drag them to sort. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.',
     tour3: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Click the time to change it.`, tour3m: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Tap the time to change it.`,
-    layoutSec: 'Layout & size', arrangeSec: 'Layout', sizeSec: 'Size', navTimer: 'Timer', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
+    arrangeSec: 'Layout', showSec: 'Show', gridMid: 'Center', gridLeft: 'Left', allThemes: 'All themes', iconsNav: 'Icons', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Shapes', accOwn: 'Custom', sizeSec: 'Size', navTimer: 'Focus & timer', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
     tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip', tourAdd: 'Add a task', tourBoard: 'Show board',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
     lt1: '< 1 min', mins: m => `${m} min`, hours: h => `${h} h`,
@@ -3974,6 +3998,16 @@ function applyTheme() {
   renderCustom();
   if (typeof applyLayout === 'function') applyLayout();
   if (typeof FONT_W !== 'undefined' && document.querySelector('.fontPick button')) applyFont();
+  renderLookNav();
+}
+// Appearance: the current choice beside each row that leads to a page of its own
+function renderLookNav() {
+  const { wallpaper: w, font: f } = lookOf(), ac = accentFor(themeId());
+  $('nvAccent').innerHTML = ac ? `<i class="nvDot" style="background:${ac}"></i>` : ''; if (!ac) $('nvAccent').textContent = tr('fontNames').Theme;
+  $('nvAccent').setAttribute('aria-label', ac ? ac.toUpperCase() : tr('fontNames').Theme);
+  $('nvWall').textContent = tr('wpNames')[WALLPAPERS.includes(w) ? w : 'none'];
+  $('nvFont').textContent = tr('fontNames')[f in FONTS ? f : 'Theme'] || f;
+  $('nvIcons').textContent = tr(emojiOn() ? 'icoEmoji' : state.shapes && !state.simple ? 'icoShapes' : 'icoStd');
 }
 // Wallpaper: none or one of the patterns (pure CSS, colours come from the theme)
 const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'ringe', 'halbton', 'kreuze', 'berge', 'sterne', 'blasen', 'nordlicht'];
@@ -4098,9 +4132,11 @@ function renderHighlights() {
 function renderThemes() {
   // One tile per theme – variants (light/dark, style) share one. Then the custom themes.
   // Same tiles in the settings and on the start screen (there without custom themes)
-  ['themes', 'wThemes'].forEach(boxId => {
+  ['themes', 'themesTop', 'wThemes'].forEach(boxId => {
   const box = $(boxId), had = box.contains(document.activeElement) && document.activeElement.dataset.tile; box.innerHTML = '';
-  [...Object.keys(TILES), ...(boxId === 'themes' ? state.custom.map(c => c.id) : [])].forEach(tile => {
+  const all = [...Object.keys(TILES), ...(boxId === 'wThemes' ? [] : state.custom.map(c => c.id))];
+  if (boxId === 'themesTop') { const i = all.indexOf(state.theme); all.length = Math.min(all.length, 6); if (i > 5) all[5] = state.theme; }   // the first six, the chosen one always among them
+  all.forEach(tile => {
     const id = themeId(tile), th = THEMES[id];
     const b = document.createElement('button'); b.type = 'button';
     b.className = 'themeTile' + (state.theme === tile ? ' active' : '') + (customOf(tile) ? ' own' : '');
@@ -4115,6 +4151,7 @@ function renderThemes() {
     if (had === tile) b.focus({ preventScroll: true, focusVisible: !touch });   // Keyboard: focus stays on the selected tile
   });
   });
+  $('nvThemes').textContent = Object.keys(TILES).length + state.custom.length;
   $('lookFor').textContent = tr('lookFor', tileName(state.theme));
 }
 /* ---------- Custom themes: save the current customisation, rename, delete, share via sync ---------- */
@@ -4996,7 +5033,7 @@ $('stage').addEventListener('wheel', e => {
 function applyLayout() {
   document.body.classList.toggle('grid', !!state.grid);
   document.body.classList.toggle('shapes', !!state.shapes);
-  $('gridOn').checked = !!state.grid || themeId() === 'raster';
+  $('gridSeg').querySelectorAll('button').forEach(b => { const on = !!b.dataset.v === !!state.grid; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   $('shapesOn').checked = !!state.shapes;
   $('upNextOn').checked = state.upNext !== false;
   const emo = emojiOn(), kiosk = document.body.dataset.style === 'kiosk', was = document.body.classList.contains('emoji');
@@ -5009,10 +5046,9 @@ function applyLayout() {
   $('sidePos').querySelectorAll('button').forEach(b => { const on = b.dataset.pos === (state.sidePos === 'bottom' ? 'bottom' : 'right'); b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
   $('gridRow').hidden = themeId() === 'raster';   // grid is already built in there
 }
-$('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout(); fitTask(); };
-$('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i in the label: don't flip the switch
-$('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
-$('emojiOn').onchange = e => { state[document.body.dataset.style === 'anks' ? 'emojiAnks' : 'emoji'] = e.target.checked; save(); applyLayout(); };
+$('gridSeg').querySelectorAll('button').forEach(b => { b.onclick = () => { state.grid = !!b.dataset.v; save(); applyLayout(); fitTask(); }; });
+$('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); renderLookNav(); };
+$('emojiOn').onchange = e => { state[document.body.dataset.style === 'anks' ? 'emojiAnks' : 'emoji'] = e.target.checked; save(); applyLayout(); renderLookNav(); };
 $('upNextOn').onchange = e => { state.upNext = e.target.checked; save(); updateStep(); };   // Up next ("Danach") on Start, on by default
 // Everything that shows task or routine icons, after switching between icons and emoji
 function renderIcons() {
@@ -5174,12 +5210,12 @@ ownerSync();
 $('ownerOff').onclick = () => { let ok = false; try { ok = window.MonoAndroid.releaseOwner(); } catch {} ownerSync(); if (ok) infoToast(tr('ownerDone')); };
 $('awakeOn').onchange = e => { state.awake = e.target.checked; save(); syncWake(timerVisible() && T().running); };
 function applyTimerSettings() {
-  $('timerOn').checked = $('teOn').checked = state.timerOn; $('awakeOn').checked = state.awake;
+  $('timerOn').checked = $('timerOnStart').checked = $('teOn').checked = state.timerOn; $('awakeOn').checked = state.awake;
   $('focusMin').value = state.focusMin; $('breakMin').value = state.breakMin;
   document.querySelectorAll('[data-dep=timer]').forEach(el => el.classList.toggle('off', !state.timerOn));
 }
 function setTimerOn(on) { state.timerOn = on; if (!on) resetTimer(); save(); renderTimer(); applyTimerSettings(); }
-$('timerOn').onchange = e => setTimerOn(e.target.checked);
+$('timerOn').onchange = $('timerOnStart').onchange = e => setTimerOn(e.target.checked);
 // right at the timer: switch in the duration field turns it off, the quiet button in its place turns it back on
 $('teOn').onchange = e => { if (e.target.checked) return; setTimerOn(false); $('tOn').focus(); };
 $('tOn').onclick = () => { setTimerOn(true); $('tStart').focus(); };
@@ -5487,7 +5523,7 @@ function renderSide() {
   if (!on) { box.textContent = ''; return; }
   const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   box.textContent = '';
-  // Top right: move the list between right and below (also in Options → Layout & size)
+  // Top right: move the list between right and below (also in Options → Start)
   const below = state.sidePos === 'bottom', pos = document.createElement('button');
   if (below && !sideBelow()) pos.hidden = true;   // too low for the list below: it stands on the right for now, nothing to switch
   pos.type = 'button'; pos.id = 'sidePosBtn'; pos.dataset.k = 'pos';
@@ -6611,8 +6647,8 @@ $('upNext').onclick = () => openBoard();
 const showHelp = () => { $('helpBody').innerHTML = state.simple ? tr('simpleHelp', touch) : tr('helpHtml', touch, state.focusMin, state.breakMin); open('helpOv'); };
 $('helpBtn').onclick = showHelp;
 /* ---------- Settings: overview → sub-page (like on the iPhone) ---------- */
-const SET_T = { main: 'settings', look: 'appearance', layout: 'layoutSec', timer: 'navTimer', notes: 'noteNav', sync: 'devNav', help: 'helpNav', feedback: 'fbNav', general: 'general' };
-const SET_UP = { feedback: 'help' };   // pages two levels deep: where back leads, all others go to the overview
+const SET_T = { main: 'settings', look: 'appearance', themes: 'allThemes', accent: 'highlight', wall: 'wallpaper', font: 'font', icons: 'iconsNav', layout: 'tabStart', timer: 'navTimer', notes: 'noteNav', sync: 'devNav', help: 'helpNav', feedback: 'fbNav', general: 'general' };
+const SET_UP = { feedback: 'help', themes: 'look', accent: 'look', wall: 'look', font: 'look', icons: 'look' };   // pages two levels deep: where back leads, all others go to the overview
 let setPage = 'main';
 function setGo(pg, anim = true) {
   const from = setPage; setPage = pg;
@@ -6622,6 +6658,7 @@ function setGo(pg, anim = true) {
   $('setOv').querySelector('.panel').scrollTop = 0;
   if (anim) { void cur.offsetWidth; cur.classList.add(main || SET_UP[from] === pg ? 'inB' : 'in'); }
   if (pg === 'feedback') renderFeedback();
+  if (pg === 'look') renderLookNav();
   if (pg === 'notes') applyNotifySetting();
   if (main) renderSetNav();
   if (anim && (main || SET_UP[from] === pg)) cur.querySelector(`[data-go="${from}"]`)?.focus({ preventScroll: true });
