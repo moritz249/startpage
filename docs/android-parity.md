@@ -33,7 +33,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 8 | “New version available” notice | ✓ done (alpha 6): settings show a newer alpha from GitHub releases | 2 |
 | 9 | Notification at the end of a phase can be switched off | ✓ done (alpha 6): also sound and vibration | 2 |
 | 10 | Accent colour per theme | Theme's own accent only | 3 |
-| 11 | Font per theme | Theme's own font only | 3 |
+| 11 | Font per theme, including the easy-to-read ones (Atkinson, Lexend, OpenDyslexic) | Theme's own font only | 3 |
 | 12 | Wallpaper (gradient, blobs, waves, dots, rings, halftone, crosses, mountains, stars, bubbles, northern lights; slowly moving) | Missing | 3 |
 | 13 | Light / dark per theme (`looks`) | One setting for all themes | 3 |
 | 14 | Button size and timer size | Task size only | 3 |
