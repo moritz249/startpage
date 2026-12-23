@@ -513,6 +513,40 @@
       check('TC53 Blätter und Karten nicht zu rund', !round.length, round.join(', '));
     }
 
+    // TC54 Date in the text of a new task: found, shown, removed with one tap; careful with everything that is no clear date
+    {
+      const a0 = askNotify; let asked = 0; askNotify = () => { asked++; };
+      const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
+      const type = v => { $('addInput').value = v; $('addInput').dispatchEvent(new Event('input')); };
+      const enter = () => $('addInput').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      const shown = id => !!$(id).getClientRects().length, wd = n => (n - new Date().getDay() + 7) % 7 || 7;
+      try {
+        const yes = { 'Decathlon morgen 15 Uhr': ['Decathlon', 1, '15:00'], 'Morgen einkaufen': ['Einkaufen', 1], 'Arzt heute um 23:59 Uhr': ['Arzt', 0, '23:59'], 'Übermorgen lesen': ['Lesen', 2], 'Kino morgen Abend um 8': ['Kino', 1, '20:00'],
+          'Sport Freitag': ['Sport', wd(5)], 'Paket in 3 Tagen': ['Paket', 3], 'Steuer bis morgen.': ['Steuer.', 1], 'Dentist tomorrow 3pm': ['Dentist', 1, '15:00'], 'Rechnung vom 12.12. morgen bezahlen': ['Rechnung vom 12.12. bezahlen', 1], 'Kapitel 3 am Montag': ['Kapitel 3', wd(1)] };
+        const bad = Object.entries(yes).filter(([t, [text, n, r]]) => { const h = findDate(t); return h?.text !== text || h.d !== day(n) || h.r !== r; }).map(([t]) => t + ' ' + JSON.stringify(findDate(t)));
+        check('TC54 Datum und Uhrzeit erkannt', !bad.length, bad.join('; '));
+        const far = findDate('Geschenk am 24.12. um 10:30'); check('TC54 Tag und Monat: das nächste Mal', far?.text === 'Geschenk' && far.d.endsWith('-12-24') && far.d >= day(0) && far.r === '10:30', JSON.stringify(far));
+        const no = ['Morgen', 'heute 15 Uhr', 'Mo anrufen', 'so machen', 'Guten Morgen sagen', 'am Morgen Yoga', 'jeden Freitag Sport', 'jeden Tag 8 Uhr Yoga', 'Rechnung vom 12.12. prüfen', 'Für morgen packen', 'Morgenroutine', 'Version 2.5 testen', '2.5 Liter Milch',
+          'von Montag bis Freitag Urlaub', '24. bis 26.12. Urlaub', 'heute oder morgen putzen', 'von 15 bis 16 Uhr Yoga', '15-16 Uhr Yoga', 'Termin 31.2. prüfen', 'Laufen 5:30 min', 'every Friday gym'].filter(t => findDate(t));
+        check('TC54 Kein falsches Datum', !no.length, no.join('; '));
+        Object.assign(state, { now: ['Fokus'], backlog: [], later: [], history: [], doneText: null, due: {}, dueRang: {} }); showView('start'); render(); openAdd(); await tick(); $('addOv').classList.remove('kbWait');
+        const h0 = $('addForm').getBoundingClientRect().height; type('Decathlon morgen 15 Uhr');
+        check('TC54 Anzeige statt der drei Knöpfe, nichts springt', shown('addHit') && !shown('addDue') && $('addHit').textContent.includes('15:00') && Math.abs($('addForm').getBoundingClientRect().height - h0) < 1, $('addHit').textContent);
+        check('TC54 Tippfläche', $('addHit').getBoundingClientRect().height >= (matchMedia('(pointer: coarse)').matches ? 44 : 36));
+        $('addHit').click(); const kept = $('addInput').value === 'Decathlon morgen 15 Uhr' && !shown('addHit') && shown('addDue') && document.activeElement === $('addInput');
+        type('Decathlon morgen 15 Uhr!'); enter();
+        check('TC54 Ein Tipp entfernt das Datum, der Text bleibt', kept && state.backlog[0] === 'Decathlon morgen 15 Uhr!' && !Object.keys(state.due).length && !asked, JSON.stringify([state.backlog, state.due]));
+        type('Arzt morgen 15 Uhr'); enter();
+        check('TC54 Speichert Name, Datum und Erinnerung', state.backlog[1] === 'Arzt' && state.due.Arzt?.d === day(1) && state.due.Arzt.r === '15:00' && asked === 1 && !shown('addHit'), JSON.stringify(state.due));
+        $('addToday').click(); type('Brot morgen'); $('addGo').click();
+        check('TC54 Von Hand gewähltes Datum gilt', state.due['Brot morgen']?.d === day(0), JSON.stringify(state.due));
+        openAdd(); type('Spät heute 00:00'); $('addGo').click(); check('TC54 Zeit schon vorbei: keine Erinnerung', state.due['Spät']?.r === '00:00' && state.dueRang['Spät'] === day(0) + 'T00:00' && asked === 1);
+        openAdd(); await tick(); $('addOv').classList.remove('kbWait'); const low = [];
+        for (const key of Object.keys(THEMES)) { useTheme(key); applyTheme(); type('Decathlon übermorgen 15 Uhr'); await tick(); const c = contrast($('addHit'), rgb(THEMES[key].vars['--bg']).slice(0, 3)); if (c < 4.5 || $('addHit').scrollWidth > $('addHit').clientWidth + 1) low.push(`${key} ${c.toFixed(1)}`); }
+        check('TC54 In jedem Theme lesbar', !low.length, low.join(', '));
+      } finally { askNotify = a0; close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
+    }
+
     // TC52 New task: Enter adds and keeps the window open, “Add” closes; the date comes along; on phones a sheet down to the screen edge
     {
       const s0 = startTimer; let started = 0; startTimer = () => { started++; };
