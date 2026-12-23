@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Wochenrückblick prüft auch die Routinen, Version 138)**:
+- Wunsch Moritz: „implementiere nur sinnvolles“ aus einem Artikel über Morgenroutinen
+- Vorlage „Wochenrückblick“ hat einen siebten Schritt: „Routinen prüfen: Was tut mir noch gut?“ (3 Min.). Schon angelegte Routinen ändern sich nicht
+- Bewusst weggelassen: Franklins Morgenfrage in „Morgens“. Sie ähnelt „Wichtigste Aufgabe: wann und wo?“, und ein optionaler Schritt würde bei jedem Start nach ganzer oder kurzer Version fragen
+- checks.js: iPhone 13 989/989, Desktop 939/945 (bekanntes TC2 von main). Vorlage auf Deutsch und Englisch geöffnet. Nicht geprüft: echtes iPhone
+
 **Stand 23.12.2026 (Datum beim Tippen erkennen, Version 137)**:
 - Wunsch Moritz: „Punkt 1 umsetzen geht“ (Idee aus Super Productivity, eigener Code): „Decathlon morgen 15 Uhr“ wird zu „Decathlon“ mit Datum und Erinnerung
 - Erkannt (`findDate`, Deutsch und Englisch): heute, morgen, übermorgen, Wochentage, „in 3 Tagen“, „24.12.“, „3. Mai“, Uhrzeiten. Nur Uhrzeit = heute, wenn schon vorbei morgen. Tageszeit ohne Uhrzeit: früh 8, Vormittag 10, Mittag 12, Nachmittag 15, Abend 18 Uhr. Der heutige Wochentag meint die nächste Woche
