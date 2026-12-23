@@ -325,7 +325,7 @@
     $('taskIcon').click(); $('rowMenu').querySelector('.swatches button').click(); const colNew = state.colors.Neu; $('rowMenu').querySelector('.icons button').click();
     const first = state.icons.Neu; setIcon('Neu', null); const ph = $('taskIcon').classList.contains('none');
     check('TC35 Symbol auf Start änderbar', colNew === COLOR_KEYS[0] && first === Object.keys(TASK_ICONS)[0] && ph && !menuFor, [colNew, first, ph].join());
-    openAdd(); check('TC34 Neue Aufgabe danach normal', $('addOvTitle').textContent === tr('newTask') && !$('addMore').hidden && !addIcon); close('addOv'); state.timer.task = null;
+    openAdd(); check('TC34 Neue Aufgabe danach normal', $('addOvTitle').textContent === tr('newTask') && !addIcon && !addDue); close('addOv'); state.timer.task = null;
 
     // TC38 Changing tabs: the new view covers the home screen from the first frame (only its content fades in)
     noAnim.disabled = true;
@@ -511,6 +511,36 @@
       sheet.remove(); card.remove(); menu.id = 'rowMenu';
       [state.theme, state.variants, state.looks] = JSON.parse(was); applyTheme();
       check('TC53 Blätter und Karten nicht zu rund', !round.length, round.join(', '));
+    }
+
+    // TC52 New task: Enter adds and keeps the window open, “Add” closes; the date comes along; on phones a sheet down to the screen edge
+    {
+      const s0 = startTimer; let started = 0; startTimer = () => { started++; };
+      const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
+      const isOpen = () => $('addOv').classList.contains('open'), type = v => { $('addInput').value = v; $('addInput').dispatchEvent(new Event('input')); };
+      const enter = () => $('addInput').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      try {
+        Object.assign(state, { now: [], backlog: [], later: [], history: [], doneText: null, timerOn: true, due: {}, dueRang: {} }); showView('start'); render(); openAdd(); await tick();
+        type('Erste'); $('addTomorrow').click(); enter();
+        check('TC52 Enter fügt hinzu, Fenster bleibt offen', isOpen() && state.now[0] === 'Erste' && !$('addInput').value && $('addOk').textContent === tr('addOk') && !started && document.activeElement === $('addInput'), String(started));
+        check('TC52 Datum kommt mit und ist danach wieder leer', state.due.Erste?.d === day(1) && !addDue && $('addTomorrow').getAttribute('aria-pressed') === 'false', JSON.stringify(state.due));
+        type('Erste'); enter(); check('TC52 Doppelte Aufgabe: Hinweis statt Bestätigung', isOpen() && !!$('addHint').textContent && !$('addOk').textContent && !state.backlog.length);
+        type('Zweite'); $('addDate').value = day(9); $('addDate').dispatchEvent(new Event('input')); const own = $('addDateL').classList.contains('on') && $('addDueT').textContent !== tr('dueDate');
+        $('addToday').click(); $('addToday').click(); const off = !addDue && !$('addDateL').classList.contains('on'); $('addToday').click(); $('addGo').click(); await tick();
+        check('TC52 „Hinzufügen“ schließt, Timer startet erst jetzt', !isOpen() && state.backlog.join() === 'Zweite' && state.due.Zweite?.d === day(0) && started === 1, [isOpen(), started].join());
+        check('TC52 Datum wählen und wieder abwählen', own && off, [own, off].join());
+        openAdd(); enter(); check('TC52 Enter im leeren Feld schließt', !isOpen() && started === 1);
+        openAdd(); await tick(); $('addOv').classList.remove('kbWait');
+        const r = $('addForm').getBoundingClientRect();
+        if (barMQ.matches) check('TC52 Blatt bis zum unteren Rand', Math.abs(r.bottom - innerHeight) < 1 && r.left === 0 && Math.abs(r.width - innerWidth) < 1 && $('addOv').getBoundingClientRect().height === innerHeight, [r.left, r.bottom, innerHeight].join());
+        check('TC52 Datumsknöpfe groß genug', [...$('addDue').children].every(b => b.getBoundingClientRect().height >= (matchMedia('(pointer: coarse)').matches ? 44 : 36)));
+        const low = [], wide = [];
+        for (const key of Object.keys(THEMES)) { useTheme(key); applyTheme(); setAddDue(day(1)); $('addOk').textContent = tr('addOk'); await tick();
+          const base = rgb(THEMES[key].vars['--bg']).slice(0, 3), inp = $('addInput'), ph = getComputedStyle(inp, '::placeholder').color, c0 = inp.style.color;
+          inp.style.color = ph; [[inp, 'Platzhalter'], [$('addToday'), 'Heute'], [$('addTomorrow'), 'Morgen an'], [$('addOk'), 'Hinzugefügt']].forEach(([el, n]) => { const c = contrast(el, base); if (c < 4.5) low.push(`${key} ${n} ${c.toFixed(1)}`); }); inp.style.color = c0;
+          if ([...$('addDue').children, $('addForm')].some(b => b.scrollWidth > b.clientWidth + 1)) wide.push(key); }
+        check('TC52 Fenster in jedem Theme lesbar', !low.length, low.join(', ')); check('TC52 Nichts läuft über', !wide.length, wide.join(', '));
+      } finally { startTimer = s0; close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
     }
 
     // TC50 First start: choose simple or with focus; the choice applies when the welcome closes

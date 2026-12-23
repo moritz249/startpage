@@ -7,7 +7,15 @@ Was sie aktuell kann:
 **Stand 23.12.2026 (Blätter und Karten in Ultra nicht mehr halbrund, Version 136)**:
 - Fehler von Moritz gemeldet: Symbolauswahl auf dem iPhone war oben ein Halbkreis, Titel und Suchfeld ragten heraus
 - Ursache: Ultra setzt `--br: 999px` für Pillen-Knöpfe, große Flächen erbten das. Neu `--brl` (höchstens 24 px) für Blatt, Karten, Feedback-Feld, Hinweise und kleine Fenster. Knöpfe bleiben Pillen, andere Themes sind unverändert
-- checks.js: TC53 neu. iPhone 13 969/969, Desktop 920/926 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+- checks.js: TC53 neu. iPhone 13 979/979, Desktop 929/935 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
+**Stand 23.12.2026 (Fenster „Neue Aufgabe“ aufgeräumt, Version 135)**:
+- Wunsch Moritz: „Das optimieren?“, aus vier Ideen „alle 4“
+- Datum gleich mitgeben: „Heute · Morgen · Datum“ unter dem Textfeld (`#addDue`, `addDue`), nochmal antippen nimmt es weg. Erinnerung weiter nur unter „Aufgabe bearbeiten“
+- Ein Hauptknopf: Enter fügt hinzu und lässt das Fenster offen („✓ Hinzugefügt“ neben dem Titel), Enter im leeren Feld schließt. „Hinzufügen“ speichert und schließt. „+ Weitere“ ist weg. Wird eine per Enter angelegte Aufgabe zum Fokus, startet der Timer erst beim Schließen (`addClosed`)
+- iPhone: Blatt am unteren Rand, Fläche und Abdunklung laufen hinter die Tastatur (`--kb`). Das Notizfenster ist unverändert
+- „i“ weg, Platzhalter in der Farbe des Themes
+- checks.js: TC52 neu, TC34 angepasst. iPhone 13 978/978, Desktop 928/934 (bekanntes TC2 von main). Tastatur nur nachgestellt. Nicht geprüft: echtes iPhone
 
 **Stand 23.12.2026 (Fälligkeitsdatum mit Erinnerung, Version 134)**:
 - Wunsch Moritz: „Datum? Due Date mit reminder?“
@@ -576,7 +584,7 @@ Was sie aktuell kann:
 - Fortschrittslinie: Sobald die Fokuszeit begonnen hat, füllt sich eine dünne Linie (160 px, wie der Innehalten-Balken) direkt unter der Aufgabe. Nur in der Fokusphase, nicht in der Pause
 - Tastenkürzel auf der Startseite: Strg/⌘+Enter = Erledigt (in „Aufgabe erledigt“: Nächste Aufgabe), B = Board öffnen (B öffnet daher nicht mehr die Eingabe; alle anderen Tasten weiterhin schon). Steht auch im Tooltip der Knöpfe
 - Keine eigene untere Leiste – alles außer dem Zahnrad steckt in der Knopfgruppe
-- Neue Aufgabe: "+" oder auf der Seite einfach lostippen (erste Taste landet im Feld). Enter (oder „Hinzufügen“) fügt hinzu und schließt: ist „Jetzt“ leer, wird die Aufgabe Fokus und der Timer startet (wenn eingeschaltet), sonst landet sie in „Demnächst“ (Hinweis unten mit Rückgängig). Shift+Enter oder „+ Weitere“ fügt hinzu und lässt das Feld offen für die nächste. Esc, leeres Enter oder × schließt. Steht die Aufgabe schon in einer Spalte, wird sie nicht doppelt angelegt (Hinweis im Fenster). Vorschläge aus der Erledigt-Liste verhalten sich genauso. Ziel: Aufgaben schnell aus dem Kopf bekommen
+- Neue Aufgabe: "+" oder auf der Seite einfach lostippen (erste Taste landet im Feld). „Hinzufügen“ fügt hinzu und schließt, Enter lässt das Fenster für die nächste offen: ist „Jetzt“ leer, wird die Aufgabe Fokus und der Timer startet (wenn eingeschaltet), sonst landet sie in „Demnächst“ (Hinweis unten mit Rückgängig). Mit Enter startet der Timer erst beim Schließen. Esc, leeres Enter oder × schließt. Steht die Aufgabe schon in einer Spalte, wird sie nicht doppelt angelegt (Hinweis im Fenster). Vorschläge aus der Erledigt-Liste verhalten sich genauso. Ziel: Aufgaben schnell aus dem Kopf bekommen
 
 **Board** (Kanban, öffnet per "Board")
 - Board als eine Liste von oben nach unten (Fenster max. 600 px breit, Höhe nach Inhalt): Jetzt (max. 3 in Rangfolge, oberste = FOKUS), Als Nächstes (Backlog), Irgendwann (Unwichtiges und was warten kann, standardmäßig aufgeklappt – Daten v4 stellt einmalig um –, einklappbar per Pfeil-Knopf #foldLater, state.laterOpen). Englisch: Now, Next, Someday. Datenschlüssel now/backlog/later bleiben (bis Dez. 2026: drei Spalten nebeneinander, Jetzt max. 3, Demnächst, Später). Kopf je Abschnitt: Symbol, Name, i-Symbol, kleine Zahl („2 / 2“ bzw. Anzahl). Tastatur: ↑ ↓ läuft über alle sichtbaren Abschnitte, ⇧ + ↑ ↓ sortiert und schiebt an der Grenze in den Abschnitt darüber/darunter; ziehen geht auch auf das eingeklappte Irgendwann. Unsichtbare Tooltips im Board sind display:none, sonst würde die Liste scrollbar
