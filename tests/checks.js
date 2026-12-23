@@ -110,10 +110,10 @@
     const badInfo = infos.filter(b => !(b.dataset.tip || b.hasAttribute('aria-controls')) || !b.getAttribute('aria-label'));
     check('TC7 i-Knöpfe mit Text und Namen', badInfo.length === 0, `${infos.length} Knöpfe, ${badInfo.length} ohne`);
 
-    // TC8 Clicking i next to the grid switch doesn't flip the switch
-    const grid = $('gridOn'), before = grid.checked;
-    $('gridRow').querySelector('.info').click();
-    check('TC8 i neben Schalter schaltet nicht', grid.checked === before);
+    // TC8 Clicking i next to the switch “All tasks” doesn't flip the switch
+    const list = $('sideOn'), before = list.checked;
+    list.closest('.line').querySelector('.info').click();
+    check('TC8 i neben Schalter schaltet nicht', list.checked === before);
 
     // TC9 German and English have the same texts
     const de = Object.keys(I18N.de), en = Object.keys(I18N.en);
@@ -207,7 +207,7 @@
         return w >= 43.5 && h >= 43.5; };
       const tiny = [], scan = (root, where) => root.querySelectorAll('button, select, input:not([type=checkbox]):not([type=hidden]), .info').forEach(e => { const b = e.getBoundingClientRect(); if (!b.width || !b.height || getComputedStyle(e).visibility === 'hidden') return; if (!hit(e)) tiny.push(where + ':' + (e.id || (e.className + '').split(' ')[0] || e.tagName)); });
       state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick(); scan($('stage'), 'start'); scan($('tabbar'), 'tabs');
-      openSettings(); for (const pg of ['main', 'look', 'layout', 'timer', 'sync', 'move', 'general']) { setGo(pg, false); await tick(); scan($('setOv'), pg); } setGo('main', false); close('setOv');
+      openSettings(); for (const pg of ['main', 'look', 'themes', 'accent', 'wall', 'font', 'icons', 'layout', 'timer', 'sync', 'help', 'general']) { setGo(pg, false); await tick(); scan($('setOv'), pg); } setGo('main', false); close('setOv');
       openBoard(); await tick(); scan($('boardOv'), 'board'); close('boardOv');
       // Routines: library, new routine (templates), editor and run view
       state.routines = [...state.routines, { id: 'zzcheck', name: 'Check', steps: [{ t: 'a', min: 1 }, { t: 'b', min: 0 }], at: 1 }];
@@ -408,7 +408,7 @@
     resetTimer(); showView('opt'); setGo('main', false); setSimple(true); await tick();
     const vis = e => { const c = getComputedStyle(e); return !!e.getClientRects().length && c.visibility !== 'hidden'; };
     const rowsS = () => [...document.querySelectorAll('#boardOv .rowi')].filter(vis).map(r => r.querySelector('.t').textContent).join();
-    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('simpleRow')) && vis($('simpleLaterRow')));
+    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('modeFull')) && vis($('simpleOpts')));
     close('setOv'); await tick();
     check('TC44 Optionen schließen führt zur Liste', curView() === 'board' && !vis($('stage')) && !vis($('done')), curView());
     close('boardOv'); openRoutines(); startRoutine('zzs'); showView('start');
@@ -436,9 +436,41 @@
     $('teCol').click(); $('rowMenu').querySelectorAll('.mi')[1].click(); close('taskOv'); await tick();
     check('TC44 Bereich: Aufgaben oder Irgendwann', areaVis && area === COL.later.name && opts === `${tr('simpleT')},✓ ${COL.later.name}` && inList && state.later.join() === 'S4', [area, opts, state.later].join(' / '));
     $('simpleLaterOn').click(); await tick(); check('TC44 Option aus: wieder eine Liste, nichts weg', rowsS() === 'S2,S5,S4' && !heads() && state.later.join() === 'S4', rowsS());
+    // More options of the simple mode: button for completed tasks, new tasks at the top, larger rows
+    {
+    showView('opt'); setGo('main', false); const hist = vis($('histBtn')); $('simpleHistOn').click(); showView('board'); await tick();
+    const kept = state.history.length; check('TC63 Erledigte ausblenden, Liste bleibt erhalten', kept > 0 && !vis($('histBtn')), `${hist}, ${kept}`); $('simpleHistOn').click(); await tick(); check('TC63 Erledigte wieder da', vis($('histBtn')));
+    const keep = JSON.stringify([state.now, state.backlog, state.later]);
+    $('simpleNew').querySelector('[data-v=top]').click(); submitAdd('T1'); const top0 = rowsS(); Object.assign(state, { now: ['N1', 'N2', 'N3'], backlog: ['B1'], later: [] }); submitAdd('T2'); hideToast();
+    check('TC63 Neue Aufgaben oben, Reihenfolge bleibt', top0.startsWith('T1,') && rowsS() === 'T2,N1,N2,N3,B1' && state.now.length === MAX_NOW, `${top0} / ${rowsS()}`);
+    $('simpleNew').querySelector('[data-v=""]').click(); submitAdd('T3'); hideToast(); check('TC63 Neue Aufgaben unten', rowsS().endsWith(',T3'), rowsS());
+    const rowH = () => document.querySelector('#boardOv .rowi').getBoundingClientRect().height, h0 = rowH(); $('simpleSize').querySelector('[data-v=big]').click(); await tick(); const h1 = rowH(); $('simpleSize').querySelector('[data-v=""]').click(); await tick();
+    check('TC63 Große Zeilen und zurück', h1 > h0 + 8 && rowH() === h0, `${h0} / ${h1}`);
+    [state.now, state.backlog, state.later] = JSON.parse(keep); render();
+    showView('opt'); $('modeFull').click(); await tick(); check('TC63 „Mit Fokus“ schaltet um', !state.simple && !vis($('simpleOpts')) && $('modeFull').getAttribute('aria-pressed') === 'true');
+    setGo('help', false); $('setOv').querySelector('[data-page=help] [data-go=feedback]').click(); $('setBack').click(); const up1 = setPage; $('setBack').click(); check('TC63 Zurück von Feedback über Hilfe', up1 === 'help' && setPage === 'main', up1);
+    $('modeSimple').click(); showView('board'); await tick();
+    }
     setSimple(false); await tick();
     check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
     showView('start');
+
+    // TC64 Appearance in short: six themes with the chosen one among them, rows show the current choice, their pages lead back to Appearance
+    {
+      const tops = () => [...document.querySelectorAll('#themesTop .themeTile')], marked = () => tops().filter(b => b.classList.contains('active')).map(b => b.dataset.tile).join();
+      showView('opt'); const seen = [];
+      for (const t of Object.keys(TILES)) { state.theme = t; applyTheme(); if (tops().length !== 6 || marked() !== t) seen.push(t); }
+      check('TC64 Sechs Themes, das gewählte ist dabei', !seen.length, seen.join());
+      useTheme('papier'); state.emoji = false; state.shapes = false; applyTheme(); setGo('look', false);
+      $('setOv').querySelector('[data-go=wall]').click(); document.querySelectorAll('#wps button')[1].click(); $('setBack').click(); const up = setPage;
+      check('TC64 Wallpaper wählen, zurück zu Aussehen, Zeile zeigt es', up === 'look' && $('nvWall').textContent === tr('wpNames').verlauf, `${up} / ${$('nvWall').textContent}`);
+      setLook('font', 'Lexend'); $('shapesOn').click(); check('TC64 Zeilen zeigen Schrift und Symbole', $('nvFont').textContent === 'Lexend' && $('nvIcons').textContent === tr('icoShapes'), `${$('nvFont').textContent} / ${$('nvIcons').textContent}`); $('shapesOn').click();
+      const noTitle = [...document.querySelectorAll('#setOv .sPage')].map(p => p.dataset.page).filter(p => { setGo(p, false); return !$('setTitle').textContent.trim(); }); check('TC64 Jede Seite hat einen Titel', !noTitle.length, noTitle.join());
+      setGo('layout', false); const wide = innerWidth >= 1000; check('TC64 „Alle Aufgaben“ nur in breiten Fenstern', !!$('sideOn').closest('.line').getClientRects().length === wide);
+      $('gridSeg').querySelector('[data-v="1"]').click(); const left = document.body.classList.contains('grid'); $('gridSeg').querySelector('[data-v=""]').click(); check('TC64 Ausrichtung links und zurück', left && !document.body.classList.contains('grid'));
+      const tOn = state.timerOn; $('timerOnStart').click(); check('TC64 Timer-Schalter auf beiden Seiten gleich', state.timerOn === !tOn && $('timerOn').checked === !tOn); $('timerOnStart').click();
+      setGo('main', false); showView('start');
+    }
 
     // TC45 The pale “choose a symbol” icon above the task stays recognisable in every theme (3 : 1 for symbols, WCAG 1.4.11)
     Object.assign(state, { now: ['Ohne Symbol'], doneText: null, icons: {} }); render();

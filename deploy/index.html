@@ -484,7 +484,6 @@
   /* Preview with the theme's wallpaper: pattern under Aa and the colour dots */
   .themeTile .sw { position: relative; overflow: hidden; --wpc: color-mix(in srgb, var(--accent2) 26%, transparent); --wpf: color-mix(in srgb, var(--fg) 14%, transparent); }
   .themeTile .sw > :not(.wpp) { position: relative; }
-  .lookFor { margin: 28px 4px -10px; font-size: 15px; font-weight: 600; color: var(--fg); }
   #ownRow .line { cursor: default; }
   #ownName { flex: 1; min-width: 0; }
   #ownDel { color: var(--danger); flex: none; }
@@ -874,6 +873,18 @@
   a.nrow { text-decoration: none; } .aboutNav .nrow + .nrow::before { left: 0; }
   .nrow:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
   .nrow:focus-visible { outline-offset: -3px; }
+  .modePick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .modePick button { display: flex; flex-direction: column; align-items: flex-start; padding: 14px; text-align: left; color: var(--fg); }
+  .modePick .card > * + * { border-top: 0; }
+  #setOv .modePick button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--fg); }
+  .modePick svg { width: 26px; height: 26px; margin-bottom: 8px; }
+  .modePick b { font-size: 16px; font-weight: 600; } .modePick small { margin-top: 2px; font-size: 13px; line-height: 1.3; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
+  body:not(.simple) .simpleOnly { display: none; }
+  @media (max-width: 999px) { .wideOnly { display: none !important; } }   /* the list beside the task needs 1000 px */
+  .nvDot { display: block; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 25%, transparent); }
+  #setOv .sec > .card.nav { margin-top: 0; } #setOv .card:not(.nav) > .nrow { padding-right: 0; }
+  #setOv .card.nav > .line { padding-right: 14px; border-top: 1px solid var(--line); }
+  @media (min-width: 601px) { #themesTop { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .nic { width: 30px; height: 30px; border-radius: 8px; background: var(--c); color: #fff; display: grid; place-items: center; flex: none; }
   .nic svg { width: 18px; height: 18px; }
   .nl { flex: 1; min-width: 0; padding: 14px 0; }
@@ -881,10 +892,6 @@
   .nsub { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
   .nsub:empty { display: none; }
   .nl:has(.nsub:not(:empty)) { padding: 10px 0; }
-  .toSync { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 10px 0 12px; border-top: 1px solid var(--line); text-align: left; font-size: 14px; color: var(--fg); }
-  .toSync span { flex: 1; }
-  .toSync svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
-  .toSync:hover span { text-decoration: underline; text-underline-offset: 3px; }
   .nchev { width: 15px; height: 15px; color: var(--muted); flex: none; }
   .sPage.in { animation: pgIn .26s ease; } .sPage.inB { animation: pgBack .26s ease; }
   @keyframes pgIn { from { opacity: 0; transform: translateX(28px); } }
@@ -1177,8 +1184,7 @@
   html body :is(#welcomeGo, #welcomeGo2):hover { background: #1d4fd8 !important; }
   #welcomeInst { min-height: 48px; margin-top: 12px; padding: 0 16px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
   /* Install from the browser: numbered steps */
-  #setOv #instCard + .card.nav { margin-top: 22px; }
-  #setOv #instCard[hidden] + .card.nav { margin-top: 14px; }
+  #setOv #instCard:not([hidden]) + .modePick { margin-top: 22px; }
   #instOv { z-index: 12; }
   #instOv .panel { overflow-y: auto; } #instOv .panel > * { flex: none; }
   #instLead { margin: 0 0 14px; line-height: 1.45; }
@@ -1360,6 +1366,7 @@
   body.simple #boardOv .col.flat.over .group { outline: 0; } body.simple #boardOv .col.flat.over .group::after { display: none; }   /* while dragging, the gap shows the place */
   body.simple .emptyRow { display: grid; place-items: center start; height: auto; min-height: 52px; padding: 8px 14px 8px 0; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); font-size: 15px; line-height: 1.35; }
   body.simple #boardOv .histBtn { margin-top: 24px; }
+  body.simpleBig #boardOv .rowi { min-height: 66px; } body.simpleBig #boardOv .rowi .t { font-size: 20px; line-height: 1.3; }
   @media (min-width: 601px) { body.simple #tabbar { width: min(260px, calc(100vw - 32px)); } }
 
   /* Below the task, when it can be completed: Done alone as the main button, the two side actions together below it
@@ -2376,53 +2383,82 @@
         <div class="card nav" id="instCard" hidden>
           <button type="button" class="nrow" id="instOpen"><i class="nic" style="--c:#2f5fd0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></i><span class="nl"><span data-t="instNav">Mono installieren</span><small class="nsub" data-t="instSub">Als App auf den Startbildschirm</small></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
-        <div class="card nav">
-          <button type="button" class="nrow" id="helpOpen"><i class="nic" style="--c:#af52de" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></i><span class="nl" data-t="manual">Anleitung &amp; Kürzel</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-          <button type="button" class="nrow" data-go="feedback"><i class="nic" style="--c:#d6336c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z"/><path d="M8 9.5h8M8 12.8h5"/></svg></i><span class="nl" data-t="fbNav">Feedback geben</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <!-- Simple or with focus: the same choice as on the first start -->
+        <div class="modePick" role="group" data-t-aria="wMode">
+          <button type="button" class="card" id="modeSimple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg><b data-t="wSimple">Einfach</b><small data-t="modeSimpleSub">Nur eine Liste</small></button>
+          <button type="button" class="card" id="modeFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><b data-t="wFull">Mit Fokus</b><small data-t="modeFullSub">Timer, Board, Routinen</small></button>
         </div>
+        <section class="sec simpleOnly" id="simpleOpts"><div class="secT" data-t="simpleOptsT">Deine Liste</div><div class="card">
+          <label class="line" id="simpleLaterRow"><span><span data-t="simpleLaterLbl">„Irgendwann“ zeigen</span><span class="flsub moveSub" data-t="simpleLaterSub"></span></span><input type="checkbox" class="switch" id="simpleLaterOn"></label>
+          <label class="line"><span><span data-t="simpleHistLbl">Erledigte Aufgaben zeigen</span><span class="flsub moveSub" data-t="simpleHistSub"></span></span><input type="checkbox" class="switch" id="simpleHistOn"></label>
+          <div class="line"><span data-t="simpleNewLbl">Neue Aufgaben</span><div class="seg" id="simpleNew" role="group" data-t-aria="simpleNewLbl"><button type="button" data-v="top" data-t="simpleNewTop">Oben</button><button type="button" data-v="" data-t="simpleNewEnd">Unten</button></div></div>
+          <div class="line"><span data-t="sizeSec">Größe</span><div class="seg" id="simpleSize" role="group" data-t-aria="sizeSec"><button type="button" data-v="" data-t="simpleSizeN">Normal</button><button type="button" data-v="big" data-t="simpleSizeL">Groß</button></div></div>
+        </div></section>
         <div class="card nav">
           <button type="button" class="nrow" data-go="look"><i class="nic" style="--c:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></i><span class="nl" data-t="appearance">Aussehen</span><span class="nval" id="nvLook"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-          <button type="button" class="nrow startOnly" data-go="layout"><i class="nic" style="--c:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><span class="nl" data-t="layoutSec">Anordnung &amp; Größe</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow startOnly" data-go="layout"><i class="nic" style="--c:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></i><span class="nl" data-t="tabStart">Start</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow startOnly" data-go="timer"><i class="nic" style="--c:#ff6b2c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg></i><span class="nl" data-t="navTimer">Timer</span><span class="nval" id="nvTimer"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow" data-go="notes"><i class="nic" style="--c:#e5383b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i><span class="nl" data-t="noteNav">Benachrichtigungen</span><span class="nval" id="nvNote"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
         <div class="card nav">
-          <label class="nrow" id="simpleRow"><i class="nic" style="--c:#30b0a0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg></i><span class="nl"><span data-t="simpleLbl">Einfacher Modus</span><small class="nsub" data-t="simpleSub">Nur eine Liste, ohne Fokus, Timer und Routinen</small></span><input type="checkbox" class="switch" id="simpleOn"></label>
-          <label class="nrow" id="simpleLaterRow" hidden><i class="nic" style="--c:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></i><span class="nl"><span data-t="simpleLaterLbl">Abschnitt „Irgendwann“</span><small class="nsub" data-t="simpleLaterSub">Unter der Liste, für alles, was warten kann</small></span><input type="checkbox" class="switch" id="simpleLaterOn"></label>
-        </div>
-        <div class="card nav">
-          <button type="button" class="nrow" data-go="sync" id="navSync" hidden><i class="nic" style="--c:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></svg></i><span class="nl"><span data-t="syncSec">Sync</span><small class="nsub" data-t="syncSub"></small></span><span class="nval" id="nvSync"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-          <button type="button" class="nrow" data-go="move"><i class="nic" style="--c:#2aa5c4" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M11 17.5h2"/></svg></i><span class="nl"><span data-t="moveSec">Auf anderem Gerät weitermachen</span><small class="nsub" data-t="moveNavSub"></small></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-        </div>
-        <div class="card nav">
+          <button type="button" class="nrow" data-go="sync" id="navSync"><i class="nic" style="--c:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></svg></i><span class="nl" data-t="devNav">Geräte &amp; Sync</span><span class="nval" id="nvSync"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow" data-go="general"><i class="nic" style="--c:#8e8e93" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></i><span class="nl" data-t="general">Allgemein</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="help"><i class="nic" style="--c:#af52de" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></i><span class="nl" data-t="helpNav">Hilfe &amp; Feedback</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
+      </div>
+      <!-- Help & feedback: how it works, a message to the developer, the support page -->
+      <div class="sPage" data-page="help" hidden>
+        <section class="sec"><div class="card nav aboutNav">
+          <button type="button" class="nrow" id="helpOpen"><span class="nl" data-t="help">So geht’s</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="feedback"><span class="nl" data-t="fbNav">Feedback geben</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <a class="nrow" id="lnkSupp" target="_blank" rel="noopener"><span class="nl" data-t="support">Hilfe &amp; Kontakt</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        </div></section>
       </div>
       <div class="sPage" data-page="look" hidden>
-        <section class="sec"><div class="secT" data-t="theme">Theme</div><div class="card"><div class="field"><div class="themes" id="themes"></div></div>
+        <section class="sec"><div class="secT" data-t="theme">Theme</div><div class="card"><div class="field"><div class="themes" id="themesTop"></div></div>
           <div id="ownRow" hidden><div class="line"><input type="text" id="ownName" maxlength="40" autocomplete="off" data-t-aria="ownNameLbl" data-t-ph="ownNameLbl"><button type="button" class="pill" id="ownDel" data-t="ownDel">Löschen</button></div></div>
           <label class="line" id="lookSyncRow" hidden><span><span data-t="lookSyncLbl">Auf allen Geräten gleich</span> <button type="button" class="info" data-t-aria="lookSyncAria" data-t-tip="lookSyncTip">i</button></span><input type="checkbox" class="switch" id="lookSync"></label>
+          <button type="button" class="nrow" data-go="themes"><span class="nl" data-t="allThemes">Alle Themes</span><span class="nval" id="nvThemes"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div></section>
-        <div class="lookFor" id="lookFor"></div>
         <section class="sec"><div class="secT" data-t="modeLbl">Hell oder dunkel</div><div class="card"><div class="field"><div class="seg" id="modes"></div></div><div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div></div></section>
-        <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
-        <section class="sec startOnly"><div class="secT" data-t="wallpaper">Wallpaper</div><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow"><span data-t="wpMoveLbl">Hintergrund bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
-        <section class="sec"><div class="secT" data-t="font">Schriftart</div><div class="card"><div class="field"><div class="seg fontPick" id="fonts"></div></div><div class="field"><div class="fl"><span><span data-t="fontsEasy">Besonders gut lesbar</span> <button type="button" class="info" data-t-aria="fontsEasyAria" data-t-tip="fontsEasyTip">i</button></span></div><div class="seg fontPick" id="fontsEasy"></div></div></div></section>
-        <section class="sec"><div class="card">
-          <label class="line" id="emojiRow"><span><span data-t="emojiLbl">Emojis statt Symbole 🏠 ☕ 🎯</span><span class="flsub moveSub" id="emojiKiosk" data-t="emojiKiosk" hidden></span></span><input type="checkbox" class="switch" id="emojiOn"></label>
-        </div></section>
-        <section class="sec"><div class="secT"><span data-t="ownSec">Eigenes Theme</span><button type="button" class="info" data-t-aria="ownInfoAria" data-t-tip="ownTip">i</button></div><div class="card">
-          <div class="line"><span data-t="ownLbl">Diese Anpassung behalten</span><button type="button" class="pill" id="ownSave">Speichern</button></div>
+        <section class="sec aboutNav"><div class="secT" id="lookFor"></div><div class="card nav">
+          <button type="button" class="nrow" data-go="accent"><span class="nl" data-t="highlight">Akzentfarbe</span><span class="nval" id="nvAccent"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow startOnly" data-go="wall"><span class="nl" data-t="wallpaper">Wallpaper</span><span class="nval" id="nvWall"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="font"><span class="nl" data-t="font">Schriftart</span><span class="nval" id="nvFont"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="icons"><span class="nl" data-t="iconsNav">Symbole</span><span class="nval" id="nvIcons"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <div class="line"><span><span data-t="ownLbl">Als eigenes Theme</span> <button type="button" class="info" data-t-aria="ownInfoAria" data-t-tip="ownTip">i</button></span><button type="button" class="pill" id="ownSave">Speichern</button></div>
         </div></section>
       </div>
+      <!-- One level below Appearance -->
+      <div class="sPage" data-page="themes" hidden>
+        <section class="sec"><div class="card"><div class="field"><div class="themes" id="themes"></div></div></div></section>
+      </div>
+      <div class="sPage" data-page="accent" hidden>
+        <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
+      </div>
+      <div class="sPage" data-page="wall" hidden>
+        <section class="sec startOnly"><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow"><span data-t="wpMoveLbl">Hintergrund bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
+      </div>
+      <div class="sPage" data-page="font" hidden>
+        <section class="sec"><div class="card"><div class="field"><div class="seg fontPick" id="fonts"></div></div><div class="field"><div class="fl"><span><span data-t="fontsEasy">Besonders gut lesbar</span> <button type="button" class="info" data-t-aria="fontsEasyAria" data-t-tip="fontsEasyTip">i</button></span></div><div class="seg fontPick" id="fontsEasy"></div></div></div></section>
+      </div>
+      <div class="sPage" data-page="icons" hidden>
+        <section class="sec"><div class="card">
+          <label class="line" id="emojiRow"><span><span data-t="emojiLbl">Emojis statt Symbole 🏠 ☕ 🎯</span><span class="flsub moveSub" id="emojiKiosk" data-t="emojiKiosk" hidden></span></span><input type="checkbox" class="switch" id="emojiOn"></label>
+          <label class="line startOnly"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
+        </div></section>
+      </div>
+      <!-- Start: what it shows, alignment, sizes. The list of all tasks needs a wide window -->
       <div class="sPage" data-page="layout" hidden>
-        <section class="sec"><div class="secT" data-t="arrangeSec">Anordnung</div><div class="card">
-          <label class="line" id="gridRow"><span><span data-t="gridLbl">Links ausrichten (Raster)</span> <button type="button" class="info" data-t-aria="gridInfoAria" data-t-tip="gridTip">i</button></span><input type="checkbox" class="switch" id="gridOn"></label>
-          <label class="line"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
+        <section class="sec"><div class="secT" data-t="showSec">Anzeigen</div><div class="card">
           <label class="line"><span data-t="upNextLbl">Nächste Aufgabe auf Start zeigen</span><input type="checkbox" class="switch" id="upNextOn"></label>
-          <label class="line"><span><span data-t="sideLbl">Alle Aufgaben auf Start zeigen</span> <button type="button" class="info" data-t-aria="sideInfoAria" data-t-tip="sideTip">i</button></span><input type="checkbox" class="switch" id="sideOn"></label>
-          <div class="line" id="sidePosRow"><span data-t="sidePosLbl">Liste steht</span><div class="seg" id="sidePos" role="radiogroup" data-t-aria="sidePosLbl"><button type="button" role="radio" data-pos="right" data-t="sideRight">Rechts</button><button type="button" role="radio" data-pos="bottom" data-t="sideBottom">Unten</button></div></div>
-          <div class="line" id="sideSizeRow" hidden><span data-t="sideSizeLbl">Größe der Liste</span><button type="button" class="pill" id="sideSizeReset" data-t="resetBtn">Zurücksetzen</button></div>
+          <label class="line"><span data-t="timerSize">Timer</span><input type="checkbox" class="switch" id="timerOnStart"></label>
+          <label class="line wideOnly"><span><span data-t="sideLbl">Alle Aufgaben auf Start zeigen</span> <button type="button" class="info" data-t-aria="sideInfoAria" data-t-tip="sideTip">i</button></span><input type="checkbox" class="switch" id="sideOn"></label>
+          <div class="line wideOnly" id="sidePosRow"><span data-t="sidePosLbl">Liste steht</span><div class="seg" id="sidePos" role="radiogroup" data-t-aria="sidePosLbl"><button type="button" role="radio" data-pos="right" data-t="sideRight">Rechts</button><button type="button" role="radio" data-pos="bottom" data-t="sideBottom">Unten</button></div></div>
+          <div class="line wideOnly" id="sideSizeRow" hidden><span data-t="sideSizeLbl">Größe der Liste</span><button type="button" class="pill" id="sideSizeReset" data-t="resetBtn">Zurücksetzen</button></div>
+        </div></section>
+        <section class="sec" id="gridRow"><div class="secT" data-t="arrangeSec">Anordnung</div><div class="card">
+          <div class="line"><span><span data-t="gridLbl">Ausrichtung</span> <button type="button" class="info" data-t-aria="gridInfoAria" data-t-tip="gridTip">i</button></span><div class="seg" id="gridSeg" role="group" data-t-aria="gridLbl"><button type="button" data-v="" data-t="gridMid">Mitte</button><button type="button" data-v="1" data-t="gridLeft">Links</button></div></div>
         </div></section>
         <section class="sec"><div class="secT" data-t="sizeSec">Größe</div><div class="card">
           <div class="field"><div class="fl"><span id="taskSizeL" data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut" for="taskScale"></output></div><input type="range" id="taskScale" aria-labelledby="taskSizeL" min="60" max="250" step="5"></div>
@@ -2463,7 +2499,7 @@
       </div>
       <div class="sPage" data-page="sync" hidden>
       <section class="sec" id="syncSec" hidden>
-        <div class="secT"><span data-t="syncSec">Sync</span><button type="button" class="info" data-t-aria="syncInfoAria" data-t-tip="syncTip">i</button></div>
+        <div class="secT"><span data-t="syncAlways">Immer gleich</span><button type="button" class="info" data-t-aria="syncInfoAria" data-t-tip="syncTip">i</button></div>
         <div class="card">
           <div id="syncOff">
             <div class="line"><span><span data-t="syncLbl">Aufgaben auf allen Geräten</span><span class="flsub moveSub" data-t="syncHow"></span></span><button type="button" class="pill" id="syncStart" data-t="syncStart">Einschalten</button></div>
@@ -2480,16 +2516,13 @@
         <div class="secT" data-t="devSec">Verbundene Geräte</div>
         <div class="card"><div id="devList"></div><div class="flsub devHint" data-t="devHint"></div></div>
       </section>
-      </div>
-      <div class="sPage" data-page="move" hidden>
       <section class="sec">
-        <div class="secT"><span data-t="moveSec">Auf anderem Gerät weitermachen</span><button type="button" class="info" data-t-aria="info" data-t-tip="moveTip">i</button></div>
+        <div class="secT"><span data-t="moveOnce">Einmal kopieren</span><button type="button" class="info" data-t-aria="info" data-t-tip="moveTip">i</button></div>
         <div class="card">
           <div class="line"><span><span data-t="moveLbl">Aufgaben mitnehmen</span><span class="flsub moveSub" data-t="moveSub"></span></span><button type="button" class="pill" id="moveBtn" data-t="moveBtn" aria-expanded="false" aria-controls="movePanel">Übertragen</button></div>
           <div id="movePanel" hidden>
             <div class="syncBox"><div id="moveQr"></div><div class="flsub" id="moveHint" role="status"></div></div>
             <div class="moveRow"><button type="button" class="pill" id="moveShare" data-t="moveShare">Link senden</button><button type="button" class="pill" id="moveCopy" data-t="copyLink">Link kopieren</button></div>
-            <button type="button" class="toSync" id="moveToSync" hidden><span data-t="moveToSync"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
         </div>
       </section>
@@ -2521,7 +2554,6 @@
         </div></section>
         <section class="sec"><div class="card nav aboutNav">
           <a class="nrow" id="lnkPriv" target="_blank" rel="noopener"><span class="nl" data-t="privacy">Datenschutz</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-          <a class="nrow" id="lnkSupp" target="_blank" rel="noopener"><span class="nl" data-t="support">Hilfe &amp; Kontakt</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
           <a class="nrow" id="lnkLic" target="_blank" rel="noopener"><span class="nl" data-t="licenses">Lizenzen</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
         </div></section>
         <section class="sec"><div class="card"><div class="line"><span><span data-t="resetLbl">Alles zurücksetzen</span><span class="flsub moveSub" id="resetSync" data-t="resetSync" hidden></span></span><button type="button" class="pill" id="resetBtn" data-t="resetBtn">Zurücksetzen</button></div></div></section>
@@ -3339,7 +3371,7 @@ const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoj
   ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, simpleLater: false, notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -3389,15 +3421,15 @@ const I18N = {
     hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Der erste Kreis ist die Farbe des Themes, der bunte am Ende öffnet den Farbwähler. Gilt nur für dieses Theme (hell und dunkel getrennt).',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze', berge: 'Berge', sterne: 'Sterne', blasen: 'Blasen', nordlicht: 'Nordlicht' },
     upNext: 'Danach',
-    lookFor: n => `Anpassen für ${n}`, ownSec: 'Eigenes Theme', ownLbl: 'Diese Anpassung als eigenes Theme', ownSave: 'Speichern', ownSaveCopy: 'Kopie speichern', ownName: n => n > 1 ? `Mein Theme ${n}` : 'Mein Theme', ownNameLbl: 'Name des Themes', ownDel: 'Löschen',
+    lookFor: n => `Anpassen für ${n}`, ownLbl: 'Als eigenes Theme', ownSave: 'Speichern', ownSaveCopy: 'Kopie speichern', ownName: n => n > 1 ? `Mein Theme ${n}` : 'Mein Theme', ownNameLbl: 'Name des Themes', ownDel: 'Löschen',
     ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert Theme, Hell oder dunkel, Akzentfarbe, Wallpaper und Schrift als eigenes Theme. Es steht dann bei den Themes und lässt sich umbenennen, weiter anpassen oder löschen.',
     lookSyncLbl: 'Auf allen Geräten gleich', lookSyncAria: 'Info zum gemeinsamen Aussehen', lookSyncTip: 'An: Theme, Hell oder dunkel, Akzentfarbe, Wallpaper, Schriftart und eigene Themes gelten auf allen deinen Geräten. Änderst du etwas, ändert es sich überall.\nAus: Dieses Gerät hat sein eigenes Aussehen. Schaltest du wieder ein, übernimmt es das gemeinsame.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     resAsk: x => `${q(x)}: Wo machst du später weiter?`, resBtn: 'Notieren', resT: 'Hier mach ich weiter', resPh: 'z. B. Absatz 3 fertig schreiben', resPre: 'Weiter: ', resOk: 'Fertig',
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
-    syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
-    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
-    simpleLbl: 'Einfacher Modus', simpleSub: 'Nur eine Liste, ohne Fokus, Timer und Routinen', simpleLaterLbl: 'Abschnitt „Irgendwann“', simpleLaterSub: 'Unter der Liste, für alles, was warten kann', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
+    syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Ausrichtung', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe', sideLbl: 'Alle Aufgaben', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Timer, Board, Routinen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Unter der Liste, für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
     simpleAdded: x => `${q(x)} hinzugefügt`, simpleDup: x => `${q(x)} steht schon in der Liste.`,
     simpleHistTip: 'Hier landen erledigte Aufgaben (die letzten 300).\n↺ holt eine Aufgabe zurück in die Liste.',
     simpleKeysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
@@ -3407,7 +3439,7 @@ const I18N = {
       helpRow('done', 'Erledigt', 'Kreis vor der Aufgabe ' + (m ? 'antippen.' : 'anklicken.') + ' „Rückgängig“ holt sie zurück.') +
       helpRow('board', 'Ordnen', (m ? 'Gedrückt halten und ziehen.' : 'Zeilen ziehen oder ⇧ + ↑ ↓.') + (state.simpleLater ? ' Was warten kann, kommt nach „Irgendwann“.' : '')) +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Doppelklick auf die Aufgabe.') + ' Dort stehen auch Datum und Erinnerung. ⋯: Farbe, Symbol, löschen.') +
-      helpRow('step', 'Mehr Funktionen', 'Optionen → „Einfacher Modus“ ausschalten. Dann sind Fokus, Timer, Routinen und das ganze Board wieder da.') + '</ul>',
+      helpRow('step', 'Mehr Funktionen', 'Optionen → oben „Mit Fokus“ wählen. Dann sind Fokus, Timer, Routinen und das ganze Board wieder da.') + '</ul>',
     helpHtml: (m, f, b) => helpFlow([['Alles sammeln', 'Neues landet in „Als Nächstes“.'], ['Drei auswählen', 'Zieh höchstens drei nach „Jetzt“.'], ['Eins machen', 'Start zeigt nur diese eine.']], 'Erledigt? Die nächste.') + '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', (m ? '' : 'Oder einfach lostippen. ') + 'Sie landet in „Als Nächstes“. „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
@@ -3419,7 +3451,7 @@ const I18N = {
       helpRow('size', 'Größe', m ? 'Aa oben rechts oder mit zwei Fingern zoomen.' : 'Aa oben rechts oder Strg + Mausrad.') +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe oder ihr Symbol antippen. Im Board: Aufgabe antippen.' : 'Aufgabe oder ihr Symbol anklicken. Im Board: Doppelklick.') + ' Dort stehen auch Datum und Erinnerung. ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
       (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>Enter</kbd> (neue Aufgabe)</td><td>Hinzufügen, Feld bleibt offen; leer: schließen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Doppelklick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
-    syncSec: 'Sync', syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncPhS: 'Code eingeben', durMax: n => `Höchstens ${n} Minuten`, syncJoin: 'Verbinden',
+    syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncPhS: 'Code eingeben', durMax: n => `Höchstens ${n} Minuten`, syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
     devSec: 'Verbundene Geräte', devThis: 'Dieses Gerät', devRemove: 'Entfernen', devRename: 'Umbenennen', devSave: 'OK', devNamePh: 'Name dieses Geräts', devExt: 'Erweiterung',
@@ -3430,7 +3462,7 @@ const I18N = {
     fontsEasy: 'Besonders gut lesbar', fontsEasyAria: 'Info zu gut lesbaren Schriften', fontsEasyTip: 'Atkinson: Ähnliche Zeichen wie I, l und 1 sind klar verschieden. Gemacht für Menschen mit Sehschwäche.\nLexend: breite, ruhige Buchstaben mit mehr Abstand.\nOpenDyslexic: unten schwerere Buchstaben. Manche mit Legasthenie mögen sie, in Studien liest man damit im Schnitt nicht besser.\nNimm, was sich für dich am leichtesten liest. Gilt für alle Texte in diesem Theme.',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
-    timerShow: 'Timer auf Start anzeigen', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
+    timerShow: 'Timer auf Start', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
     lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis. Welche Seiten gesperrt werden, wählst du darunter: hervorgehoben = gesperrt. Eigene Seiten trägst du darunter ein, × nimmt sie wieder raus.', siteChipsAria: 'Gesperrte Seiten', siteAddPh: 'Seite, z. B. spiegel.de', siteAddBtn: 'Hinzufügen', siteBad: 'Das ist keine Adresse wie spiegel.de', siteMax: 'Mehr eigene Seiten gehen nicht', siteGone: d => `${d} wird nicht mehr gesperrt`, siteDelAria: d => `${d} nicht mehr sperren`, blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
     lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', lockAsk2T: 'Letzte Bestätigung', lockAsk2B: n => `Ist die Sperre an, kannst du sie nicht vorzeitig beenden. Sicher für ${n} Min.?`, lockGo2: n => `Ja, ${n} Min. sperren`,
     ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', awakeLbl: 'Display anlassen, solange der Timer läuft',
@@ -3441,7 +3473,7 @@ const I18N = {
     instIn: b => `Du siehst Mono gerade innerhalb einer anderen App. Von hier aus geht das Installieren nicht. Kopiere den Link und öffne ihn in ${b}.`,
     instData: 'Browser und App speichern getrennt. Schalte zuerst Sync ein, sonst ist die App am Anfang leer.', instDataSync: 'Browser und App speichern getrennt. Kopiere deinen Sync-Code und gib ihn danach in der App ein.', instToSync: 'Zu Sync', instDone: 'Mono ist installiert und liegt bei deinen Apps.',
     fbNav: 'Feedback geben', fbPh: 'Was gefällt dir, was stört dich, was fehlt?', fbMail: 'E-Mail öffnen', fbInfo: x => `Geht mit: ${x}. Keine Aufgaben.`, fbFull: 'Danke für dein Feedback! Morgen kannst du wieder schreiben.', fbCopy: 'Kein Mailprogramm? Adresse kopieren', fbSubject: 'Feedback zu Mono', fbOwn: 'Eigenes Theme', fbDark: 'dunkel', fbLight: 'hell',
-    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveSec: 'Auf anderem Gerät weitermachen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
+    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
     takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `Der Link enthält ${n} Aufgaben. Sie ersetzen deine offenen Aufgaben (Rückgängig ist danach möglich). Nur übernehmen, wenn du den Link selbst erstellt hast oder dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskSwitch: 'Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
@@ -3458,7 +3490,7 @@ const I18N = {
     tourPull: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourPullm: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourStart: 'Anfangen',
     tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Dort ordnest du sie per Ziehen. Taste B öffnet es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Gedrückt halten und ziehen ordnet sie.',
     tour3: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Klick auf die Zeit, um sie zu ändern.`, tour3m: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Tipp auf die Zeit, um sie zu ändern.`,
-    layoutSec: 'Anordnung & Größe', arrangeSec: 'Anordnung', sizeSec: 'Größe', navTimer: 'Timer', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
+    arrangeSec: 'Anordnung', showSec: 'Anzeigen', gridMid: 'Mitte', gridLeft: 'Links', allThemes: 'Alle Themes', iconsNav: 'Symbole', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Formen', accOwn: 'Eigene', sizeSec: 'Größe', navTimer: 'Fokus & Timer', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
     tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen', tourAdd: 'Aufgabe anlegen', tourBoard: 'Board ansehen',
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
     lt1: '< 1 Min.', mins: m => `${m} Min.`, hours: h => `${h} Std.`,
@@ -3508,15 +3540,15 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. The first circle is the theme’s own color, the rainbow one at the end opens a color picker. Applies to this theme only (light and dark separately).',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses', berge: 'Mountains', sterne: 'Stars', blasen: 'Bubbles', nordlicht: 'Northern lights' },
     upNext: 'Up next',
-    lookFor: n => `Customize ${n}`, ownSec: 'Your own theme', ownLbl: 'Keep this customization as a theme', ownSave: 'Save', ownSaveCopy: 'Save a copy', ownName: n => n > 1 ? `My theme ${n}` : 'My theme', ownNameLbl: 'Theme name', ownDel: 'Delete',
+    lookFor: n => `Customize ${n}`, ownLbl: 'As your own theme', ownSave: 'Save', ownSaveCopy: 'Save a copy', ownName: n => n > 1 ? `My theme ${n}` : 'My theme', ownNameLbl: 'Theme name', ownDel: 'Delete',
     ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves theme, light or dark, accent color, wallpaper and font as your own theme. It then appears with the themes and can be renamed, adjusted further or deleted.',
     lookSyncLbl: 'Same on all devices', lookSyncAria: 'About the shared look', lookSyncTip: 'On: theme, light or dark, accent color, wallpaper, font and your own themes apply to all your devices. Change something and it changes everywhere.\nOff: this device has its own look. Turn it back on and it takes over the shared one.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     resAsk: x => `${q(x)}: where will you pick up later?`, resBtn: 'Note it', resT: 'I’ll continue here', resPh: 'e.g. finish paragraph 3', resPre: 'Continue: ', resOk: 'Done',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
-    syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
-    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
-    simpleLbl: 'Simple mode', simpleSub: 'Just one list, no focus, timer or routines', simpleLaterLbl: 'Someday section', simpleLaterSub: 'Below the list, for what can wait', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
+    syncHow: 'No account, encrypted. Then scan the QR code with your other device.',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Alignment', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Next task', sideLbl: 'All tasks', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    modeSimpleSub: 'Just one list', modeFullSub: 'Timer, board, routines', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'Below the list, for what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
     simpleAdded: x => `${q(x)} added`, simpleDup: x => `${q(x)} is already in the list.`,
     simpleHistTip: 'Completed tasks end up here (the last 300).\n↺ brings a task back into the list.',
     simpleKeysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
@@ -3526,7 +3558,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('done', 'Done', (m ? 'Tap' : 'Click') + ' the circle in front of the task. “Undo” brings it back.') +
       helpRow('board', 'Sort', (m ? 'Press, hold and drag.' : 'Drag rows, or ⇧ + ↑ ↓.') + (state.simpleLater ? ' What can wait goes to Someday.' : '')) +
       helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Double-click the task.') + ' Date and reminder are there too. ⋯: color, icon, delete.') +
-      helpRow('step', 'More features', 'Turn off Options → “Simple mode”. Focus, timer, routines and the full board are back then.') + '</ul>',
+      helpRow('step', 'More features', 'Choose “With focus” at the top of Settings. Focus, timer, routines and the full board are back then.') + '</ul>',
     helpHtml: (m, f, b) => helpFlow([['Collect everything', 'New tasks go to “Next”.'], ['Pick three', 'Drag up to three to “Now”.'], ['Do one', 'Home shows only this one.']], 'Done? On to the next.') + '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', (m ? '' : 'Or just start typing. ') + 'It goes to “Next”. “Dentist tomorrow 3pm” sets date and reminder too.') +
@@ -3538,7 +3570,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('size', 'Size', m ? 'Aa at the top right, or pinch with two fingers.' : 'Aa at the top right, or Ctrl + mouse wheel.') +
       helpRow('edit', 'Edit', (m ? 'Tap the task or its icon. On the board: tap the task.' : 'Click the task or its icon. On the board: double-click.') + ' Date and reminder are there too. ⋯ on the board: move, color, delete.') + '</ul>' +
       (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>Enter</kbd> (new task)</td><td>Add, keep field open; empty: close</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Double-click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
-    syncSec: 'Sync', syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncPhS: 'Enter code', durMax: n => `At most ${n} minutes`, syncJoin: 'Connect',
+    syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncPhS: 'Enter code', durMax: n => `At most ${n} minutes`, syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
     devSec: 'Connected devices', devThis: 'This device', devRemove: 'Remove', devRename: 'Rename', devSave: 'OK', devNamePh: 'Name of this device', devExt: 'Extension',
@@ -3549,7 +3581,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     fontsEasy: 'Extra easy to read', fontsEasyAria: 'About easy-to-read fonts', fontsEasyTip: 'Atkinson: similar characters such as I, l and 1 look clearly different. Made for people with low vision.\nLexend: wide, calm letters with more space.\nOpenDyslexic: letters with a heavier bottom. Some people with dyslexia like it; in studies it does not improve reading on average.\nPick what feels easiest to read. Applies to all text in this theme.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
-    timerShow: 'Show timer on Home', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
+    timerShow: 'Timer on Home', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
     lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once. Pick the sites to block below: highlighted = blocked. Add your own sites below that, × takes them out again.', siteChipsAria: 'Blocked sites', siteAddPh: 'Site, e.g. example.com', siteAddBtn: 'Add', siteBad: 'That is not an address like example.com', siteMax: 'No more own sites possible', siteGone: d => `${d} is no longer blocked`, siteDelAria: d => `Stop blocking ${d}`, blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
     lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', lockAsk2T: 'Last confirmation', lockAsk2B: n => `Once it is locked, you cannot end it early. Are you sure about ${n} min?`, lockGo2: n => `Yes, lock for ${n} min`,
     ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', awakeLbl: 'Keep the screen on while the timer runs',
@@ -3560,7 +3592,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     instIn: b => `You are viewing Mono inside another app, and it can’t be installed from here. Copy the link and open it in ${b}.`,
     instData: 'The browser and the app store tasks separately. Switch on sync first, or the app starts empty.', instDataSync: 'The browser and the app store tasks separately. Copy your sync code and enter it in the app afterwards.', instToSync: 'Go to sync', instDone: 'Mono is installed. You will find it with your apps.',
     fbNav: 'Give feedback', fbPh: 'What do you like, what bothers you, what is missing?', fbMail: 'Open email', fbInfo: x => `Included: ${x}. No tasks.`, fbFull: 'Thank you for your feedback! You can write again tomorrow.', fbCopy: 'No mail app? Copy the address', fbSubject: 'Feedback on Mono', fbOwn: 'Own theme', fbDark: 'dark', fbLight: 'light',
-    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveSec: 'Continue on another device', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
+    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
     takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `The link contains ${n} tasks. They replace your open tasks (you can undo it afterwards). Only take them over if you made the link yourself or trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.', syncAskSwitch: 'This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
@@ -3577,7 +3609,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     tourPull: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourPullm: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourStart: 'Start',
     tour2: 'The board shows all your tasks: Now, Next and Someday. Drag them to sort. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.',
     tour3: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Click the time to change it.`, tour3m: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Tap the time to change it.`,
-    layoutSec: 'Layout & size', arrangeSec: 'Layout', sizeSec: 'Size', navTimer: 'Timer', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
+    arrangeSec: 'Layout', showSec: 'Show', gridMid: 'Center', gridLeft: 'Left', allThemes: 'All themes', iconsNav: 'Icons', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Shapes', accOwn: 'Custom', sizeSec: 'Size', navTimer: 'Focus & timer', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
     tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip', tourAdd: 'Add a task', tourBoard: 'Show board',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
     lt1: '< 1 min', mins: m => `${m} min`, hours: h => `${h} h`,
@@ -4007,6 +4039,16 @@ function applyTheme() {
   renderCustom();
   if (typeof applyLayout === 'function') applyLayout();
   if (typeof FONT_W !== 'undefined' && document.querySelector('.fontPick button')) applyFont();
+  renderLookNav();
+}
+// Appearance: the current choice beside each row that leads to a page of its own
+function renderLookNav() {
+  const { wallpaper: w, font: f } = lookOf(), ac = accentFor(themeId());
+  $('nvAccent').innerHTML = ac ? `<i class="nvDot" style="background:${ac}"></i>` : ''; if (!ac) $('nvAccent').textContent = tr('fontNames').Theme;
+  $('nvAccent').setAttribute('aria-label', ac ? ac.toUpperCase() : tr('fontNames').Theme);
+  $('nvWall').textContent = tr('wpNames')[WALLPAPERS.includes(w) ? w : 'none'];
+  $('nvFont').textContent = tr('fontNames')[f in FONTS ? f : 'Theme'] || f;
+  $('nvIcons').textContent = tr(emojiOn() ? 'icoEmoji' : state.shapes && !state.simple ? 'icoShapes' : 'icoStd');
 }
 // Wallpaper: none or one of the patterns (pure CSS, colours come from the theme)
 const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'ringe', 'halbton', 'kreuze', 'berge', 'sterne', 'blasen', 'nordlicht'];
@@ -4131,9 +4173,11 @@ function renderHighlights() {
 function renderThemes() {
   // One tile per theme – variants (light/dark, style) share one. Then the custom themes.
   // Same tiles in the settings and on the start screen (there without custom themes)
-  ['themes', 'wThemes'].forEach(boxId => {
+  ['themes', 'themesTop', 'wThemes'].forEach(boxId => {
   const box = $(boxId), had = box.contains(document.activeElement) && document.activeElement.dataset.tile; box.innerHTML = '';
-  [...Object.keys(TILES), ...(boxId === 'themes' ? state.custom.map(c => c.id) : [])].forEach(tile => {
+  const all = [...Object.keys(TILES), ...(boxId === 'wThemes' ? [] : state.custom.map(c => c.id))];
+  if (boxId === 'themesTop') { const i = all.indexOf(state.theme); all.length = Math.min(all.length, 6); if (i > 5) all[5] = state.theme; }   // the first six, the chosen one always among them
+  all.forEach(tile => {
     const id = themeId(tile), th = THEMES[id];
     const b = document.createElement('button'); b.type = 'button';
     b.className = 'themeTile' + (state.theme === tile ? ' active' : '') + (customOf(tile) ? ' own' : '');
@@ -4148,6 +4192,7 @@ function renderThemes() {
     if (had === tile) b.focus({ preventScroll: true, focusVisible: !touch });   // Keyboard: focus stays on the selected tile
   });
   });
+  $('nvThemes').textContent = Object.keys(TILES).length + state.custom.length;
   $('lookFor').textContent = tr('lookFor', tileName(state.theme));
 }
 /* ---------- Custom themes: save the current customisation, rename, delete, share via sync ---------- */
@@ -4569,8 +4614,11 @@ function logDone(text) {
   state.history.length = Math.min(state.history.length, HISTORY_MAX);
 }
 // New or restored task: always at the end of Next, even if Now is empty. Only the user decides what moves to Now (home screen: “Continue with …”)
+// Simple mode with “New tasks: Top”: first in the one list. That list starts with Now, so there it goes in front (a fourth one moves on to Next, the order on screen stays)
 function addTask(text) {
-  state.backlog.push(text);
+  if (!state.simple || state.simpleNew !== 'top') state.backlog.push(text);
+  else if (!state.now.length) state.backlog.unshift(text);
+  else { state.now.unshift(text); while (state.now.length > MAX_NOW) state.backlog.unshift(state.now.pop()); }
   state.history = state.history.filter(h => h.t !== text);
   save(); render();
 }
@@ -5026,7 +5074,7 @@ $('stage').addEventListener('wheel', e => {
 function applyLayout() {
   document.body.classList.toggle('grid', !!state.grid);
   document.body.classList.toggle('shapes', !!state.shapes);
-  $('gridOn').checked = !!state.grid || themeId() === 'raster';
+  $('gridSeg').querySelectorAll('button').forEach(b => { const on = !!b.dataset.v === !!state.grid; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   $('shapesOn').checked = !!state.shapes;
   $('upNextOn').checked = state.upNext !== false;
   const emo = emojiOn(), kiosk = document.body.dataset.style === 'kiosk', was = document.body.classList.contains('emoji');
@@ -5039,10 +5087,9 @@ function applyLayout() {
   $('sidePos').querySelectorAll('button').forEach(b => { const on = b.dataset.pos === (state.sidePos === 'bottom' ? 'bottom' : 'right'); b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
   $('gridRow').hidden = themeId() === 'raster';   // grid is already built in there
 }
-$('gridOn').onchange = e => { state.grid = e.target.checked; save(); applyLayout(); fitTask(); };
-$('gridRow').querySelector('.info').onclick = e => e.preventDefault();   // i in the label: don't flip the switch
-$('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); };
-$('emojiOn').onchange = e => { state[document.body.dataset.style === 'anks' ? 'emojiAnks' : 'emoji'] = e.target.checked; save(); applyLayout(); };
+$('gridSeg').querySelectorAll('button').forEach(b => { b.onclick = () => { state.grid = !!b.dataset.v; save(); applyLayout(); fitTask(); }; });
+$('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); renderLookNav(); };
+$('emojiOn').onchange = e => { state[document.body.dataset.style === 'anks' ? 'emojiAnks' : 'emoji'] = e.target.checked; save(); applyLayout(); renderLookNav(); };
 $('upNextOn').onchange = e => { state.upNext = e.target.checked; save(); updateStep(); };   // Up next ("Danach") on Start, on by default
 // Everything that shows task or routine icons, after switching between icons and emoji
 function renderIcons() {
@@ -5204,12 +5251,12 @@ ownerSync();
 $('ownerOff').onclick = () => { let ok = false; try { ok = window.MonoAndroid.releaseOwner(); } catch {} ownerSync(); if (ok) infoToast(tr('ownerDone')); };
 $('awakeOn').onchange = e => { state.awake = e.target.checked; save(); syncWake(timerVisible() && T().running); };
 function applyTimerSettings() {
-  $('timerOn').checked = $('teOn').checked = state.timerOn; $('awakeOn').checked = state.awake;
+  $('timerOn').checked = $('timerOnStart').checked = $('teOn').checked = state.timerOn; $('awakeOn').checked = state.awake;
   $('focusMin').value = state.focusMin; $('breakMin').value = state.breakMin;
   document.querySelectorAll('[data-dep=timer]').forEach(el => el.classList.toggle('off', !state.timerOn));
 }
 function setTimerOn(on) { state.timerOn = on; if (!on) resetTimer(); save(); renderTimer(); applyTimerSettings(); }
-$('timerOn').onchange = e => setTimerOn(e.target.checked);
+$('timerOn').onchange = $('timerOnStart').onchange = e => setTimerOn(e.target.checked);
 // right at the timer: switch in the duration field turns it off, the quiet button in its place turns it back on
 $('teOn').onchange = e => { if (e.target.checked) return; setTimerOn(false); $('tOn').focus(); };
 $('tOn').onclick = () => { setTimerOn(true); $('tStart').focus(); };
@@ -5346,7 +5393,7 @@ function renderBoard() {
   COLS.forEach(c => { $('list-' + c).parentElement.classList.toggle('flat', flat(c)); $('list-' + c).classList.toggle('sTop', c === (full[0] || 'backlog')); $('list-' + c).classList.toggle('sEnd', c === (full.at(-1) || 'backlog')); });
   $('clearAll').hidden = !state.backlog.length;
   $('histCount').textContent = state.history.length || '';
-  $('histBtn').hidden = !state.history.length;
+  $('histBtn').hidden = !state.history.length || (state.simple && state.simpleHist === false);
   if ($('histOv').classList.contains('open')) renderHistory();
   document.querySelector('.rowi.sel')?.scrollIntoView({ block: 'nearest' });
   renderSelKeys();
@@ -5517,7 +5564,7 @@ function renderSide() {
   if (!on) { box.textContent = ''; return; }
   const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   box.textContent = '';
-  // Top right: move the list between right and below (also in Options → Layout & size)
+  // Top right: move the list between right and below (also in Options → Start)
   const below = state.sidePos === 'bottom', pos = document.createElement('button');
   if (below && !sideBelow()) pos.hidden = true;   // too low for the list below: it stands on the right for now, nothing to switch
   pos.type = 'button'; pos.id = 'sidePosBtn'; pos.dataset.k = 'pos';
@@ -6641,7 +6688,8 @@ $('upNext').onclick = () => openBoard();
 const showHelp = () => { $('helpBody').innerHTML = state.simple ? tr('simpleHelp', touch) : tr('helpHtml', touch, state.focusMin, state.breakMin); open('helpOv'); };
 $('helpBtn').onclick = showHelp;
 /* ---------- Settings: overview → sub-page (like on the iPhone) ---------- */
-const SET_T = { main: 'settings', look: 'appearance', layout: 'layoutSec', timer: 'navTimer', notes: 'noteNav', sync: 'syncSec', move: 'moveSec', feedback: 'fbNav', general: 'general' };
+const SET_T = { main: 'settings', look: 'appearance', themes: 'allThemes', accent: 'highlight', wall: 'wallpaper', font: 'font', icons: 'iconsNav', layout: 'tabStart', timer: 'navTimer', notes: 'noteNav', sync: 'devNav', help: 'helpNav', feedback: 'fbNav', general: 'general' };
+const SET_UP = { feedback: 'help', themes: 'look', accent: 'look', wall: 'look', font: 'look', icons: 'look' };   // pages two levels deep: where back leads, all others go to the overview
 let setPage = 'main';
 function setGo(pg, anim = true) {
   const from = setPage; setPage = pg;
@@ -6649,20 +6697,23 @@ function setGo(pg, anim = true) {
   const main = pg === 'main', cur = document.querySelector(`#setOv .sPage[data-page="${pg}"]`);
   $('setBack').hidden = main; $('setTitle').textContent = tr(SET_T[pg]); $('setOv').classList.toggle('sub', !main);
   $('setOv').querySelector('.panel').scrollTop = 0;
-  if (anim) { void cur.offsetWidth; cur.classList.add(main ? 'inB' : 'in'); }
+  if (anim) { void cur.offsetWidth; cur.classList.add(main || SET_UP[from] === pg ? 'inB' : 'in'); }
   if (pg === 'feedback') renderFeedback();
+  if (pg === 'look') renderLookNav();
   if (pg === 'notes') applyNotifySetting();
-  if (main) { renderSetNav(); if (anim) $('setOv').querySelector(`[data-go="${from}"]`)?.focus({ preventScroll: true }); }
+  if (main) renderSetNav();
+  if (anim && (main || SET_UP[from] === pg)) cur.querySelector(`[data-go="${from}"]`)?.focus({ preventScroll: true });
   else if (anim) $('setBack').focus({ preventScroll: true });
 }
 function renderSetNav() {
   $('nvLook').textContent = tileName(state.theme);
   $('nvTimer').textContent = state.timerOn ? `${state.focusMin} · ${state.breakMin} ${tr('minShort')}` : tr('valOff');
   $('nvNote').textContent = tr(notifyActive() ? 'valOn' : state.sound ? 'noteOnlySound' : 'valOff');
-  $('nvSync').textContent = tr($('syncOn').hidden ? 'valOff' : 'valOn');
+  $('nvSync').textContent = SYNC_URL ? tr($('syncOn').hidden ? 'valOff' : 'valOn') : '';
 }
 document.querySelectorAll('#setOv [data-go]').forEach(b => b.onclick = () => setGo(b.dataset.go));
-$('setBack').onclick = () => setGo('main');
+const setUp = () => setGo(SET_UP[setPage] || 'main');
+$('setBack').onclick = setUp;
 // Swiping left to right = back to the overview (like in iOS): the page follows the finger, past a third or with a fast swipe it goes back
 (() => {
   const panel = $('setOv').querySelector('.panel'); let sw = null;
@@ -6686,7 +6737,7 @@ $('setBack').onclick = () => setGo('main');
     if (!sw?.on) { sw = null; return; }
     const pg = page(), fast = sw.dx / Math.max(1, Date.now() - sw.t) > .5, back = sw.dx > panel.clientWidth / 3 || (fast && sw.dx > 40); sw = null;
     pg.style.transition = 'transform .2s ease, opacity .2s ease';
-    if (back) { pg.style.transform = 'translateX(' + panel.clientWidth + 'px)'; pg.style.opacity = '0'; setTimeout(() => { pg.style.cssText = ''; setGo('main'); }, 180); }
+    if (back) { pg.style.transform = 'translateX(' + panel.clientWidth + 'px)'; pg.style.opacity = '0'; setTimeout(() => { pg.style.cssText = ''; setUp(); }, 180); }
     else { pg.style.transform = ''; pg.style.opacity = ''; setTimeout(() => { pg.style.transition = ''; }, 220); }
   };
   panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
@@ -7697,10 +7748,14 @@ syncTabs();
 
 /* ---------- Simple mode: only one list of tasks and the options, no focus, timer or routines ---------- */
 // This device only. Nothing is deleted: Now, Next and Someday stay as they are (and in sync with other devices), they are only drawn as one list. Someday can keep its own section (state.simpleLater).
+const SIMPLE_SEGS = [['simpleNew', 'simpleNew'], ['simpleSize', 'simpleSize']], simpleSig = () => [state.simple, state.simpleLater, state.simpleHist, state.simpleNew, state.simpleSize].join();
 function applySimple() {
   const on = !!state.simple && !MINI, tip = (el, key) => { el.dataset.tip = tr(key); el.setAttribute('aria-description', el.dataset.tip); };
   document.body.classList.toggle('simple', on);
-  $('simpleOn').checked = !!state.simple; $('simpleLaterOn').checked = !!state.simpleLater; $('simpleLaterRow').hidden = !state.simple;
+  document.body.classList.toggle('simpleBig', on && state.simpleSize === 'big');
+  [['modeSimple', !!state.simple], ['modeFull', !state.simple]].forEach(([id, v]) => $(id).setAttribute('aria-pressed', String(v)));
+  $('simpleLaterOn').checked = !!state.simpleLater; $('simpleHistOn').checked = state.simpleHist !== false;
+  SIMPLE_SEGS.forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => { const v = b.dataset.v === (state[k] || ''); b.classList.toggle('active', v); b.setAttribute('aria-pressed', String(v)); }));
   $('tabBoardT').textContent = $('boardT').textContent = tr(on ? 'simpleT' : 'board');
   tip($('keysInfo'), on ? 'simpleKeysTip' : 'keysTip'); tip($('histOv').querySelector('.info'), on ? 'simpleHistTip' : 'histTip');
   if (!on) return;
@@ -7716,8 +7771,11 @@ function setSimple(on) {
   }
   state.simple = on; sel = null; save(); applySimple(); render();
 }
-$('simpleOn').onchange = e => setSimple(e.target.checked);
+$('modeSimple').onclick = () => { if (!state.simple) setSimple(true); };
+$('modeFull').onclick = () => { if (state.simple) setSimple(false); };
 $('simpleLaterOn').onchange = e => { state.simpleLater = e.target.checked; if (state.simpleLater) state.laterOpen = true; sel = null; save(); render(); };
+$('simpleHistOn').onchange = e => { state.simpleHist = e.target.checked; save(); render(); };   // only hides the button, completed tasks are still kept
+SIMPLE_SEGS.forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => { b.onclick = () => { state[k] = b.dataset.v; save(); applySimple(); }; }));
 
 // Keyboard on phones: remember the visible height so the input field sits right above it
 const vv = window.visualViewport;
@@ -7917,12 +7975,10 @@ $('moveBtn').onclick = async () => {
   const open = $('movePanel').hidden;
   $('movePanel').hidden = !open; $('moveBtn').setAttribute('aria-expanded', open);
   if (!open) return;
-  $('moveToSync').hidden = !SYNC_URL || !!sync;   // people moving tasks to another device often actually need sync
   moveLink = APP_URL + '#take=' + await packTasks();
   try { $('moveQr').innerHTML = qrSvg(moveLink); $('moveHint').textContent = tr('moveScan'); }
   catch { $('moveQr').innerHTML = ''; $('moveHint').textContent = tr('moveTooBig'); }
 };
-$('moveToSync').onclick = () => setGo('sync');
 $('moveShare').onclick = () => {
   const d = { title: 'Mono', url: moveLink };
   if (navigator.share && (!navigator.canShare || navigator.canShare(d))) navigator.share(d).catch(() => {});
@@ -8279,7 +8335,7 @@ async function deleteSync() {
 function renderSync() {
   if (!SYNC_URL) return;
   $('resetSync').hidden = !sync; $('lookSyncRow').hidden = !sync;
-  $('syncSec').hidden = false; $('navSync').hidden = false;
+  $('syncSec').hidden = false;
   $('syncOff').hidden = !!sync; $('syncOn').hidden = !sync;
   if (!sync) return;
   if ($('syncQr').dataset.code !== sync.code) { $('syncQr').innerHTML = qrSvg(syncLink(sync.code)); $('syncQr').dataset.code = sync.code; }
@@ -8545,10 +8601,10 @@ addEventListener('storage', e => {
   let d; try { d = JSON.parse(e.newValue); } catch { return; }
   const t = T(), nt = d.timer || {};
   if (t.running !== nt.running || t.endsAt !== nt.endsAt || t.mode !== nt.mode) tAlert = '';
-  const wasSimple = [state.simple, state.simpleLater].join(), look = lookSig();
+  const wasSimple = simpleSig(), look = lookSig();
   Object.assign(state, d);
   if (lookSig() !== look) applyTheme();
-  if ([state.simple, state.simpleLater].join() !== wasSimple) applySimple();
+  if (simpleSig() !== wasSimple) applySimple();
   render(); scheduleEnd(); renderRoutBtn();
   if ($('routOv').classList.contains('open')) renderRoutines();
 });
