@@ -4,12 +4,18 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 23.12.2026 (Einfacher Modus: „Irgendwann“ als Option, Version 148)**:
+**Stand 23.12.2026 (Einfacher Modus: „Irgendwann“ als Option, Version 149)**:
 - Wunsch Moritz: „Im einfachen Modus gibt es auch ‚irgendwann‘“, danach „Aber auch Option. Ob man es hat oder nicht“
 - Optionen → „Abschnitt ‚Irgendwann‘“, nur sichtbar bei eingeschaltetem einfachem Modus, Standard aus, gilt nur für dieses Gerät (`state.simpleLater`, nicht im Sync)
 - An: „Irgendwann“ steht einklappbar unter der Liste. Verschieben per Ziehen, Menü, „Bereich“ und ⇧ + ↑ ↓. Aus: alles in einer Liste wie bisher. Umschalten ändert keine Aufgaben
 - Ziehen: knapp unter dem letzten Abschnitt loslassen zählt jetzt als dieser Abschnitt (vorher sprang die Lücke zurück, wenn er leer oder eingeklappt war), auch im normalen Modus
-- checks.js: TC44 erweitert. iPhone 13 1040/1040, Desktop 1014/1020 (bekanntes TC2 von main). Ziehen mit der Maus in Chromium geprüft. Nicht geprüft: echtes iPhone. Native Android-App hat den Modus noch nicht
+- checks.js: TC44 erweitert. iPhone 13 1042/1042, Desktop 1016/1022 (bekanntes TC2 von main). Ziehen mit der Maus in Chromium geprüft. Nicht geprüft: echtes iPhone. Native Android-App hat den Modus noch nicht
+
+**Stand 23.12.2026 (Ablauf als Grafik in „So geht’s“, Version 148)**:
+- Wunsch Moritz: „Sollen wir das in so geht’s einbauen?“ Die einfache Grafik von der Info-Seite steht jetzt oben in „So geht’s“, darunter die Liste wie vorher
+- `helpFlow()` baut sie aus HTML, die Farben kommen aus dem Theme (`--step`), Texte auf Deutsch und Englisch
+- Im einfachen Modus fehlt sie, dort gibt es nur eine Liste und nichts auszuwählen
+- checks.js: TC61 neu. iPhone 13 1036/1036, Desktop 972/978 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert (docs/android-parity.md)
 
 **Stand 23.12.2026 (Info-Seite zeigt den Ablauf als Grafik, Version 147)**:
 - Wunsch Moritz: „Können wir noch eine Grafik erstellen vom Workflow. Also wie man Mono nutzen sollte“, danach „klarer und einfacher“, das Original „behalten als detaillierteres“
