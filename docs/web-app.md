@@ -21,12 +21,13 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Undo | Remember the state before deleting or completing, show a toast with “Undo” |
 | Done list, Suggestions | History (at most 300) and suggestions while adding |
 | Pomodoro timer | Start, pause, skip, reset, focus time per task |
-| Notifications, Keep the screen awake | `signal(kind, …)`: sound and system notification for focus end, break end, routine step and planned routine; each can be switched off (settings page `notes`). Wake lock while the timer runs |
+| Notifications, Keep the screen awake | `signal(kind, …)`: sound and system notification for focus end, break end, routine step, planned routine and task reminder; each can be switched off (settings page `notes`). Wake lock while the timer runs |
 | Push | iPhone and iPad only: `pushItems()` lists the coming notifications, `pushNow()` encrypts them and leaves them with the server ([sync-worker/README.md](../sync-worker/README.md)), `push` in `sw.js` shows them |
 | Android app | Lock view and calls to `MonoAndroid` (also used by the Windows app) |
 | Task list beside the current task | `renderSide()`: the three sections compact on the right of Start in wide windows (from 1000 px, settings `side` and `sidePos`: right or below; size set at its edges: `sideW`, `sideH`, `sideBH`, `null` = automatic) |
+| Due date and reminder | `state.due`, `dueChip()` (date in the lists and on Start), `dueTick()` (reminder while open, notice for missed ones). On the iPhone `pushItems()` plans them, at most 14 days ahead, renewed whenever Mono is opened |
 | Board, Action menu, Dragging | Three sections, menu (⋯ / right-click / Enter), drag with mouse and touch, keyboard |
-| Edit a task | Page `taskOv` (`openEdit`, `teSync`): icon, name, note, colour, section, order; everything is saved right away, the name when the page closes |
+| Edit a task | Page `taskOv` (`openEdit`, `teSync`): icon, name, note, due date with reminder, colour, section, order; everything is saved right away, the name when the page closes |
 | Overlays, Settings | Dialogs, settings with sub-pages |
 | Routines | Library (Today by time, templates in their own box), editor (icon + colour, weekdays + time, step menu), run view step by step with its own timer, voice, short version, history `log`, start link `#routine=<id>`, reminder while open, `mergeRoutines` for sync |
 | Tabs | Four tabs at the bottom on every screen: Start · Board · Routines · Options (`showView`, `syncTabs`) |
@@ -52,7 +53,7 @@ Fields in `state` (defaults are at `let state = Object.assign(…)`):
 
 | Group | Fields | Synced? |
 |---|---|---|
-| Tasks | `now`, `backlog`, `later`, `doneText`, `history`, `historyDel`, `colors`, `spent`, `notes` | yes |
+| Tasks | `now`, `backlog`, `later`, `doneText`, `history`, `historyDel`, `colors`, `icons`, `spent`, `notes`, `due` (yes); `dueRang` = reminders already shown (no) | partly |
 | Routines | `routines`, `routinesDel` (yes); `rrun` = running routine `{ id, idx, short, redo, i, t0, endsAt, left, marks, st, s0, pz, pAt, rang }`, `rvoice`, `rremind` (no) | partly |
 | Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `sound`, `noteOff`, `awake` (no) | partly |
 | Look | `theme`, `looks`, `lookBase`, `variants`, `accents`, `lookAt` (time of the choice), `syncThemes` (switch, per device) | the selected theme with its choices, unless `syncThemes` is off |

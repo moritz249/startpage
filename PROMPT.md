@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Fälligkeitsdatum mit Erinnerung, Version 134)**:
+- Wunsch Moritz: „Datum? Due Date mit reminder?“
+- „Aufgabe bearbeiten“ hat jetzt „Fällig am“ und, sobald ein Datum steht, „Erinnerung“ mit Uhrzeit am selben Tag (Vorschlag 9:00, heute die nächste volle Stunde). Beides freiwillig, mit den Auswahlfeldern des Geräts
+- Das Datum steht in Liste, Board und auf Start: heute kräftig, überfällig rot. Die Reihenfolge ändert sich nicht
+- Erinnerung über `signal('due', …)`, auf dem iPhone per Push (Worker unverändert). Gleichzeitige kommen als eine Meldung. Verpasste zeigt Mono beim nächsten Öffnen. Eigener Schalter unter Optionen → Benachrichtigungen, die Seite gibt es jetzt auch im einfachen Modus
+- Sync-Feld `due`, auch im Link „Auf anderem Gerät weitermachen“. Die native Android-App reicht es nur weiter
+- Grenze: Push höchstens 14 Tage im Voraus, der Plan erneuert sich bei jedem Öffnen
+- checks.js: TC51 neu. iPhone 13 968/968, Desktop 919/925 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 22.12.2026 (Einfacher Modus beim ersten Start wählbar, Version 131)**:
 - Wunsch Moritz: „Einfacher Modus muss am Anfang auswählbar sein“
 - Willkommen hat jetzt drei Schritte: Los geht’s, dann „Einfach“ oder „Mit Fokus“, dann Aussehen. Ein Tipp wählt und geht weiter. Der Modus greift erst beim Schließen des Willkommens (`wSimple`), damit sich dahinter nichts öffnet. Einfach führt direkt in die Liste, ohne Tour

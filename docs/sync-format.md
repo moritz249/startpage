@@ -90,6 +90,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `icons` | text → icon name from [Lucide](https://lucide.dev/icons/) (e.g. `house`, `receipt`). Drawn in the task colour. A client that doesn't know a name keeps it and doesn't draw it. Since 18.12.2026 (web app version 82); missing means no icons. |
 | `spent` | text → elapsed focus time in ms (open tasks only; on completion it moves to `history[].ms`) |
 | `notes` | text → note (at most 2000 characters, empty ones are dropped) |
+| `due` | text → `{ "d": "2026-12-24", "r": "09:00" }`: due date and, optionally, the time of a reminder on that day. Local time without a time zone. Since 23.12.2026 (web app version 134); missing means no task has a date. Which reminders were already shown is not synced. The Kotlin core only passes the field on, so a task renamed in the Android app loses its date. |
 | `timer` | `mode` `focus`/`break`; `running`; `endsAt` end time in ms (0 when paused); `left` remaining ms when paused, or `null`; `task` text of the task at start; `at` time of the last change |
 | `focusMin`, `breakMin` | Focus and break length in minutes |
 | `devices` | Connected devices: random device id (16 hex characters) → `{ "name", "kind", "app", "seen", "out"? }`. See below. |
@@ -189,7 +190,7 @@ Each device stores `{ code, rev, last, at }` locally: `rev` is the last known se
 
 - The server state is the base.
 - Every local task in `now`, `backlog`, `later` that is neither open nor in `history` on the server is appended to its
-  section (to `now` only if it has fewer than 3, otherwise to `backlog`), together with its colour, time and note.
+  section (to `now` only if it has fewer than 3, otherwise to `backlog`), together with its colour, time, note and due date.
 - Tasks deleted locally that the server still has are therefore kept.
 - `history`: union, duplicates are equal in `t` and `at`; sorted by `at` descending, at most 300.
 - `historyDel`: the later time counts; entries in `history` with `at` up to then are dropped, so a cleared list doesn't come back from another device.

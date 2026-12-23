@@ -461,13 +461,45 @@
       const b0 = beep, n0 = notify, got = []; beep = () => got.push('beep'); notify = () => got.push('note');
       try {
         const run = (kind, sound, off) => { got.length = 0; Object.assign(state, { sound, noteOff: off }); signal(kind, 'a', 'b'); return got.join('+'); };
-        const bad = ['focus', 'break', 'step', 'rout'].filter(k => run(k, true, []) !== 'beep+note' || run(k, false, []) !== 'note' || run(k, true, [k]) !== '');
+        const bad = ['focus', 'break', 'step', 'rout', 'due'].filter(k => run(k, true, []) !== 'beep+note' || run(k, false, []) !== 'note' || run(k, true, [k]) !== '');
         check('TC47 Ton und Arten einzeln abschaltbar', !bad.length, bad.join(', '));
         Object.assign(state, { sound: true, noteOff: [] }); openSettings(); setGo('notes', false); await tick();
         const sw = document.querySelector('[data-note=break]'); sw.click();
         check('TC47 Schalter „Pause ist um“ wirkt', state.noteOff.join() === 'break' && !sw.checked, state.noteOff.join());
         check('TC47 Benachrichtigungen nur an, wenn erlaubt', $('notifyOn').checked === (canNotify && state.notify && Notification.permission === 'granted'));
       } finally { beep = b0; notify = n0; setGo('main', false); showView('start'); }
+    }
+
+    // TC51 Due date and reminder: set on the task's page, shown in the list, reminds once, moves along with the name, readable in every theme
+    {
+      const b0 = beep, n0 = notify, a0 = askNotify, got = []; beep = () => got.push('beep'); notify = (t, b, tag) => got.push(t + '|' + tag); askNotify = () => {};
+      const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
+      const put = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input', { bubbles: true })); };
+      try {
+        Object.assign(state, { now: ['Eins'], backlog: ['Zwei', 'Drei'], later: [], doneText: null, due: {}, dueRang: {}, noteOff: [], sound: true }); render(); openBoard(); openEdit('Zwei'); await tick();
+        const vis = id => !!$(id).getClientRects().length, before = !vis('teRem') && !vis('teDueX');
+        put('teDue', '0002-01-01'); const half = !state.due.Zwei;
+        put('teDue', day(1)); $('teRemOn').click(); await tick();
+        check('TC51 Datum und Erinnerung einstellen', before && half && state.due.Zwei?.d === day(1) && state.due.Zwei.r === '09:00' && vis('teTime') && vis('teDueX'), JSON.stringify(state.due));
+        check('TC51 Felder groß genug', ['teDue', 'teTime', 'teDueX'].every(id => $(id).getBoundingClientRect().height >= 44), String(['teDue', 'teTime', 'teDueX'].map(id => $(id).getBoundingClientRect().height)));
+        put('teTime', '18:30'); $('teName').value = 'Zwei neu'; close('taskOv'); await tick();
+        const chip = boardRow('Zwei neu')?.querySelector('.due')?.textContent;
+        check('TC51 Datum zieht beim Umbenennen mit und steht in der Liste', state.due['Zwei neu']?.r === '18:30' && !state.due.Zwei && chip === tr('tomorrow'), chip);
+        const s2 = JSON.parse(syncPayload()), m = mergeSync({ ...s2, backlog: ['Drei'], due: undefined }, s2);
+        check('TC51 Sync nimmt das Datum mit', s2.due['Zwei neu'].d === day(1) && m.due['Zwei neu'].d === day(1), JSON.stringify(m.due));
+        const t = new Date(Date.now() - 6e4), hm = t.toTimeString().slice(0, 5), d = t.toLocaleDateString('sv-SE'); got.length = 0;
+        state.due = { Eins: { d, r: hm }, Drei: { d: day(-3), r: '09:00' } }; dueTick(); const once = got.join(); dueTick();
+        check('TC51 Erinnert genau einmal, gleichzeitige zusammen', once.startsWith('beep,' + tr('dueN', 2)) && got.length === 2 && $('toast').classList.contains('show'), got.join());
+        got.length = 0; state.dueRang = {}; state.noteOff = ['due']; dueTick(); check('TC51 Abgeschaltet: keine Erinnerung', !got.length, got.join()); state.noteOff = [];
+        got.length = 0; state.dueRang = {}; delete state.due.Eins; dueTick(); check('TC51 Verpasste Erinnerung ohne Ton', got.length === 1 && got[0].startsWith('Drei|'), got.join());
+        deleteAt('backlog', state.backlog.indexOf('Drei')); const gone = !state.due.Drei; $('undoBtn').click();
+        check('TC51 Löschen und Rückgängig', gone && state.due.Drei?.d === day(-3) && !!state.dueRang.Drei);
+        const link = await unpackTasks(await packTasks()); check('TC51 Link nimmt das Datum mit', link.due.Drei?.r === '09:00');
+        const low = []; state.due = { Eins: { d: day(0) }, 'Zwei neu': { d: day(5) }, Drei: { d: day(-3) } };
+        for (const key of Object.keys(THEMES)) { useTheme(key); applyTheme(); render(); await tick();
+          document.querySelectorAll('#boardOv .rowi .due').forEach(el => { const r = contrast(el, rgb(THEMES[key].vars['--bg']).slice(0, 3)); if (r < 4.5) low.push(`${key} ${el.className} ${r.toFixed(1)}`); }); }
+        check('TC51 Datum in der Liste lesbar', !low.length, low.join(', '));
+      } finally { beep = b0; notify = n0; askNotify = a0; hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
     }
 
     // TC50 First start: choose simple or with focus; the choice applies when the welcome closes
