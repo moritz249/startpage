@@ -48,7 +48,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 25 | Help starts with a picture of the workflow: collect, pick three, do one (web version 148) | List only | 2 |
 | 20 | Keyboard shortcuts, compact view `?mini`, several windows | – (phone; the share sheet covers quick capture) | – |
 | 21 | Focus lock of the whole device in the preview | Needs device owner, so only in the release build that replaces the shell | release |
-| 22 | Simple mode: one task list, no focus, timer or routines (`simple`) | Missing | 3 |
+| 22 | Simple mode: one task list, no focus, timer or routines (`simple`), optional Someday section (`simpleLater`) | Missing | 3 |
 | 23 | Clear the Done list (`historyDel`) | Takes over a clearing from another device, own button missing | 2 |
 
 ## Steps

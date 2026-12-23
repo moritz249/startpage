@@ -33,7 +33,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Overlays, Settings | Dialogs, settings with sub-pages |
 | Routines | Library (Today by time, templates in their own box), editor (icon + colour, weekdays + time, step menu), run view step by step with its own timer, voice, short version, history `log`, start link `#routine=<id>`, reminder while open, `mergeRoutines` for sync |
 | Tabs | Four tabs at the bottom on every screen: Start · Board · Routines · Options (`showView`, `syncTabs`) |
-| Simple mode | `state.simple`: only the task list and Options (`applySimple`, `body.simple`); the three sections stay in the data and are drawn as one list (`flatRows`, `moveFlat`) |
+| Simple mode | `state.simple`: only the task list and Options (`applySimple`, `body.simple`); the three sections stay in the data and are drawn as one list (`flatRows`, `moveFlat`). `state.simpleLater` (off by default, this device only) keeps Someday as its own section below it (`flat`, `areas`) |
 | Continue on another device | Tasks compressed into a link `#take=…`, no server |
 | QR code | Encoder (byte mode, level M, versions 1–10) |
 | Sync | see [Sync format](sync-format.md) |
