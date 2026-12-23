@@ -44,6 +44,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 18 | Welcome (pick a theme) and tour on the very first start | Missing (import from the shell instead) | 4 |
 | 19 | Board hint on first open, fold Someday | Hint yes, folding no | 4 |
 | 21 | New and restored tasks always go to Next, also when Now is empty (web version 141) | Still become the focus if Now is empty (`Board.add`, `MonoModel.add`) | 2 |
+| 22 | On phones the timer is a bar above Done that starts, pauses and fills up; the + sits beside Done (web version 143) | Timer above the task, + as before | 2 |
 | 20 | Keyboard shortcuts, compact view `?mini`, several windows | – (phone; the share sheet covers quick capture) | – |
 | 21 | Focus lock of the whole device in the preview | Needs device owner, so only in the release build that replaces the shell | release |
 | 22 | Simple mode: one task list, no focus, timer or routines (`simple`) | Missing | 3 |

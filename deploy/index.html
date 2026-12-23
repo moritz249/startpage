@@ -187,6 +187,7 @@
   .teChips button[aria-pressed=true] { background: var(--fg); color: var(--bg); font-weight: 600; }   /* neutral: colour is reserved for the next step */
   #tEdit .num input { width: 66px; padding-left: 10px; padding-right: 4px; }
   body:is([data-style=raster], .grid) #tEdit { left: 0; transform: none; }   /* left-aligned: field below the timer, not in the middle */
+  #tHint { display: none; }
   @media (max-width: 420px) { #tEdit { padding: 8px 10px; } .teRow { gap: 6px; } .teL { width: 38px; } .teChips { min-width: 148px; } .teChips button { min-width: 34px; padding: 0 6px; } #tEdit .num input { width: 60px; } }
   #timer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: calc(var(--br) + 2px); background: var(--tint, var(--card)); }
   #tMode { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
@@ -1450,21 +1451,53 @@
     #histOv, #helpOv { z-index: 12; }
   }
   /* ===== iPhone / narrow: thumb layout – Up next at the top, Done at the bottom above the tabs,
-     New task as + at the bottom right above Done (while there is a task), the task centred between them,
-     Timer and Note as chips below the task ===== */
+     New task as + to the right of Done (while there is a task), the timer as a bar above them, the task centred in the space left,
+     Timer (while switched off) and Note as chips below the task ===== */
   #addTop { display: none; }
   @media (max-width: 600px) {
     html body #stage, html.ios body #stage { justify-content: safe center; padding-top: calc(150px + env(safe-area-inset-top)); padding-bottom: calc(var(--tabH) + 96px); }   /* centred between Up next at the top and Done at the bottom */
     html body:has(#upNext[hidden]) #stage, html.ios body:has(#upNext[hidden]) #stage { padding-top: calc(76px + env(safe-area-inset-top)); }   /* no Up next: only the button row above */
-    html body:has(#done:not([hidden])) #stage, html.ios body:has(#done:not([hidden])) #stage { padding-bottom: calc(var(--tabH) + 150px); }   /* + sits above Done */
+    html body:has(#done:not([hidden])) #stage, html.ios body:has(#done:not([hidden])) #stage { padding-bottom: calc(var(--homeH) + var(--infoH, 0px) + 24px); }   /* Done and the timer */
+    /* --doneH: Done, grows with “Buttons” · --homeH: upper edge of everything at the bottom, measured from the screen edge */
+    body { --barH: 64px; --doneH: calc(var(--barH) * var(--bs, 1)); --tz: min(var(--tms, 1), 1.3); --homeH: calc(var(--tabH) + 14px + var(--doneH)); }
+    body:has(#timerWrap:not([hidden]) > #timer:not([hidden])) { --homeH: calc(var(--tabH) + 26px + var(--doneH) + var(--barH) * var(--tz)); }
+    /* Timer: a bar across the width, right above Done. The whole bar is the start / pause button and fills up as the time passes (--p),
+       the time (duration) and the two small buttons lie on top of it. Its panel and notices open upwards */
+    #timerWrap { position: fixed; z-index: 5; left: 20px; right: 20px; bottom: calc(var(--tabH) + 26px + var(--doneH)); margin: 0; }
+    html body #current #timer:not([hidden]) { position: relative; display: flex; gap: 0; box-sizing: border-box; width: 100%; height: var(--barH); padding: 0 6px 0 60px; overflow: hidden; border-radius: 20px;
+      background: color-mix(in srgb, var(--fg) 8%, transparent); box-shadow: none; zoom: var(--tz); }   /* --tz: larger would not fit beside each other */
+    #timer #tMode { display: none; }
+    html body #current #timer #tStart { position: absolute; inset: 0; width: 100%; height: 100%; justify-items: start; padding: 0 0 0 20px; border: 0 !important; border-radius: inherit;
+      background: none !important; color: var(--fg) !important; box-shadow: none; transform: none; }
+    html body #current #timer #tStart:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
+    #timer #tStart svg { position: relative; width: 26px; height: 26px; }
+    #timer #tStart::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--step) 30%, transparent); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 1s linear; }
+    #timer :is(#tTime, #tSkip, #tReset) { position: relative; z-index: 1; color: var(--fg); }
+    #timer #tTime { flex: none; margin: 0 auto 0 0; min-height: 44px; font-size: 28px; }
+    #timer :is(#tSkip, #tReset) { width: 44px; height: 44px; }
+    #timer :is(#tSkip, #tReset) svg { width: 18px; height: 18px; }
+    #timer #tHint { display: block; position: relative; z-index: 1; min-width: 0; padding: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; color: var(--fg); pointer-events: none; }
+    #timer #tHint:empty { display: none; }
+    /* The bar shows the progress; the line below the task only in the calm view, where the bar is hidden */
+    div:has(> #tBar) { position: relative; }
+    #tBar { position: absolute; left: 50%; margin-left: -80px; opacity: 0; transition: opacity .4s; }
+    body:is([data-style=raster], .grid) #tBar { left: 0; margin-left: 0; }
+    body.zen #tBar { opacity: 1; transition: opacity 1.6s ease; }
+    #tEdit { top: auto; bottom: calc(100% + 10px); left: 0; transform: none; }
+    #tInfo { position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; margin: 0; text-align: center; }
+    body:has(#tInfo:not([hidden])) { --infoH: 28px; }
+    @media (max-width: 374px) { body { --tz: min(var(--tms, 1), 1); } html body #timer #tTime { font-size: 24px; } #timer #tHint { font-size: 15px; } #timer #tHint:has(~ #tReset:not([hidden])) { padding: 0 2px; font-size: 13px; } }
+    @media (max-height: 620px) { body { --barH: 52px; } }   /* short screens: more room for the task */
     #actionsHome { position: fixed; z-index: 5; left: 20px; right: 20px; bottom: calc(var(--tabH) + 14px); margin: 0; }
+    body:has(#done:not([hidden])) #actionsHome { right: calc(32px + var(--doneH)); }   /* room for the + */
+    html body #current #actions #done { box-sizing: border-box; height: var(--barH); padding-block: 0; border-radius: 20px; }
     html body #current #actions { align-items: stretch; width: 100%; }
     html body #current #actions :is(#done, #next, #add) { width: 100%; min-width: 0; justify-content: center; padding: 17px 20px; font-size: 17px; border-radius: 16px; }
     html body #current #actions:has(#done:not([hidden])) #add { display: none; }
-    body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; bottom: calc(var(--tabH) + 82px); right: calc(20px + env(safe-area-inset-right));
-      width: 44px; height: 44px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); transition: opacity .4s; }
-    #addTop svg { width: 22px; height: 22px; }
-    #addTop:hover, #addTop:focus-visible { background: color-mix(in srgb, var(--fg) 16%, transparent); }
+    body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; bottom: calc(var(--tabH) + 14px); right: 20px;
+      width: var(--doneH); height: var(--doneH); align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 20px; color: var(--fg); background: color-mix(in srgb, var(--fg) 14%, transparent); transition: opacity .4s; }
+    #addTop svg { width: 30px; height: 30px; }
+    #addTop:hover, #addTop:focus-visible { background: color-mix(in srgb, var(--fg) 20%, transparent); }
     body.focusing #addTop { opacity: .28; }
     html body.zen #addTop { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
     /* Up next: a tappable card at the top, below the row of buttons */
@@ -1487,7 +1520,7 @@
     #notes > :is(#tOn, #noteAdd):not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px;
       color: color-mix(in srgb, var(--muted) 55%, var(--fg)); background: color-mix(in srgb, var(--fg) 8%, transparent); }
     #toast, .ios #toast { bottom: calc(var(--tabH) + 90px); }
-    body:has(#done:not([hidden])) #toast { bottom: calc(var(--tabH) + 140px); }   /* above the + */
+    body:has(#done:not([hidden])) #toast { bottom: calc(var(--homeH) + var(--infoH, 0px) + 14px); }   /* above the timer, or above Done while it is off */
     body:has(#next:not([hidden])) #toast { bottom: calc(var(--tabH) + 148px); }   /* above “Continue with …”, the next step after adding */
     /* The + and Done only exist on Start: on the other tabs right above the tab bar, on a routine above its Start button */
     html body:has(:is(#boardOv, #routOv, #setOv).open) #toast { bottom: calc(var(--tabH) + 12px); }
@@ -1973,12 +2006,13 @@
   <!-- Fixed layout: timer, task, buttons -->
   <main id="stage">
   <div id="current">
-    <!-- Timer: calm capsule above the task -->
+    <!-- Timer: calm capsule above the task, on phones a bar above Done -->
     <div id="timerWrap" hidden>
       <div id="timer">
         <span id="tMode" data-t="focus">Fokus</span>
         <button type="button" id="tTime" aria-haspopup="true" aria-expanded="false" aria-controls="tEdit" data-t-title="tEditTitle">25:00</button>
         <button type="button" class="tround" id="tStart"></button>
+        <span id="tHint" aria-hidden="true"></span>
         <button type="button" class="tround ghost" id="tSkip" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l8 6-8 6z"/><path d="M18 6v12"/></svg>
         </button>
@@ -2299,7 +2333,7 @@
       <section class="sec">
         <div class="secT"><span data-t="timerSec">Timer (Pomodoro)</span><button type="button" class="info" data-t-aria="timerInfoAria" data-t-tip="timerTip">i</button></div>
         <div class="card">
-          <label class="line"><span data-t="timerShow">Timer über der Aufgabe anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
+          <label class="line"><span data-t="timerShow">Timer auf Start anzeigen</span><input type="checkbox" class="switch" id="timerOn"></label>
           <label class="line" data-dep="timer"><span data-t="focus">Fokus</span><span class="num"><input type="number" id="focusMin" min="1" max="240" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer"><span data-t="breakLbl">Pause</span><span class="num"><input type="number" id="breakMin" min="1" max="60" inputmode="numeric"> <span data-t="minShort">Min.</span></span></label>
           <label class="line" data-dep="timer" id="awakeRow" hidden><span data-t="awakeLbl">Display anlassen, solange der Timer läuft</span><input type="checkbox" class="switch" id="awakeOn"></label>
@@ -3290,7 +3324,7 @@ const I18N = {
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nDer Timer läuft auf allen Geräten gemeinsam. Das Theme ist überall gleich, unter Aussehen kannst du das für ein Gerät ausschalten. Größen bleiben pro Gerät.',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
     timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
-    timerShow: 'Timer über der Aufgabe anzeigen', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
+    timerShow: 'Timer auf Start anzeigen', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
     lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis. Welche Seiten gesperrt werden, wählst du darunter: hervorgehoben = gesperrt. Eigene Seiten trägst du darunter ein, × nimmt sie wieder raus.', siteChipsAria: 'Gesperrte Seiten', siteAddPh: 'Seite, z. B. spiegel.de', siteAddBtn: 'Hinzufügen', siteBad: 'Das ist keine Adresse wie spiegel.de', siteMax: 'Mehr eigene Seiten gehen nicht', siteGone: d => `${d} wird nicht mehr gesperrt`, siteDelAria: d => `${d} nicht mehr sperren`, blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
     lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', lockAsk2T: 'Letzte Bestätigung', lockAsk2B: n => `Ist die Sperre an, kannst du sie nicht vorzeitig beenden. Sicher für ${n} Min.?`, lockGo2: n => `Ja, ${n} Min. sperren`,
     ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', awakeLbl: 'Display anlassen, solange der Timer läuft',
@@ -3329,7 +3363,7 @@ const I18N = {
     duePast: 'Dieser Zeitpunkt ist schon vorbei, es kommt keine Erinnerung.', dueOff: 'Benachrichtigungen sind aus. Einschalten unter Optionen → Benachrichtigungen.', dueOpenOnly: 'Kommt, solange Mono auf diesem Gerät geöffnet ist.',
     notifyBlockedIos: 'Blockiert – in den Einstellungen des Geräts unter Mitteilungen → Mono erlauben.', notifyHome: 'Dafür Mono zuerst auf den Home-Bildschirm legen: Teilen → Zum Home-Bildschirm.', notifyOld: 'Dafür braucht es iOS 16.4 oder neuer.', notifyNone: 'Hier nicht verfügbar.',
     noteHint: 'Mono meldet sich nur, solange es geöffnet ist. Ist es gerade im Blick, reicht der Ton.', noteHintIos: 'Auf iPhone und iPad ruht Mono im Hintergrund und bei gesperrtem Display. Meldungen kommen deshalb nur, solange die App offen ist.', noteHintPush: 'Meldungen kommen auch bei gesperrtem Display. Dafür merkt sich der Server Push-Adresse und Uhrzeit, der Text ist verschlüsselt.',
-    breakTitle: 'Pause', breakMode: 'Pause', hold: 'Anhalten', resume: 'Weiter', startFocus: 'Fokuszeit starten', startBreak: 'Pause starten',
+    breakTitle: 'Pause', breakMode: 'Pause', hold: 'Anhalten', resume: 'Weiter', startFocus: 'Fokuszeit starten', hintFocus: 'Fokus starten', startBreak: 'Pause starten',
     skipFocus: 'Fokuszeit überspringen – zur Pause', skipBreak: 'Pause überspringen – weiter mit Fokus',
 emptyNow: 'Leer. Zieh eine Aufgabe aus „Als Nächstes“ hierher.',
 emptyBacklog: 'Leer. Neue Aufgaben legst du mit + an.',
@@ -3402,7 +3436,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nThe timer runs on all devices together. The theme is the same everywhere; you can turn that off for a device under Appearance. Sizes stay per device.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
     timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
-    timerShow: 'Show timer above the task', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
+    timerShow: 'Show timer on Home', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
     lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once. Pick the sites to block below: highlighted = blocked. Add your own sites below that, × takes them out again.', siteChipsAria: 'Blocked sites', siteAddPh: 'Site, e.g. example.com', siteAddBtn: 'Add', siteBad: 'That is not an address like example.com', siteMax: 'No more own sites possible', siteGone: d => `${d} is no longer blocked`, siteDelAria: d => `Stop blocking ${d}`, blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
     lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', lockAsk2T: 'Last confirmation', lockAsk2B: n => `Once it is locked, you cannot end it early. Are you sure about ${n} min?`, lockGo2: n => `Yes, lock for ${n} min`,
     ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', awakeLbl: 'Keep the screen on while the timer runs',
@@ -3441,7 +3475,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     duePast: 'This time is already over, there will be no reminder.', dueOff: 'Notifications are off. Turn them on under Settings → Notifications.', dueOpenOnly: 'Arrives while Mono is open on this device.',
     notifyBlockedIos: 'Blocked – allow it in the device’s settings under Notifications → Mono.', notifyHome: 'Add Mono to the Home Screen first: Share → Add to Home Screen.', notifyOld: 'This needs iOS 16.4 or newer.', notifyNone: 'Not available here.',
     noteHint: 'Mono only notifies you while it is open. While you are looking at it, the sound is enough.', noteHintIos: 'On iPhone and iPad, Mono sleeps in the background and while the screen is locked. Notifications therefore only arrive while the app is open.', noteHintPush: 'Notifications also arrive while the screen is locked. For this, the server keeps the push address and the time; the text is encrypted.',
-    breakTitle: 'Break', breakMode: 'Break', hold: 'Pause', resume: 'Resume', startFocus: 'Start focus', startBreak: 'Start break',
+    breakTitle: 'Break', breakMode: 'Break', hold: 'Pause', resume: 'Resume', startFocus: 'Start focus', hintFocus: 'Start focus', startBreak: 'Start break',
     skipFocus: 'Skip focus – go to break', skipBreak: 'Skip break – back to focus',
 emptyNow: 'Empty. Drag a task here from “Next”.',
 emptyBacklog: 'Empty. Add new tasks with +.',
@@ -4750,6 +4784,9 @@ function renderTimer() {
   const label = T().running ? tr('hold') : !fresh ? tr('resume') : focus ? tr('startFocus') : tr('startBreak');
   $('tStart').title = label; $('tStart').setAttribute('aria-label', label);
   $('tStart').innerHTML = T().running ? ICON_PAUSE : ICON_PLAY;
+  // phones: the bar fills up and says what a tap does; while a break runs it says so
+  $('timer').style.setProperty('--p', fresh ? 0 : Math.min(1, 1 - remaining() / phaseMs()));
+  $('tHint').textContent = T().running ? (focus ? '' : tr('breakMode')) : fresh && focus ? tr('hintFocus') : label;
   $('tReset').hidden = fresh && focus;
   $('tSkip').hidden = !T().running;          // only while it runs: skip phase
   const skip = focus ? tr('skipFocus') : tr('skipBreak');

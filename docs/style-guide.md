@@ -149,6 +149,11 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
   tab; muted and red text raised to 4.5 : 1 in Standard light, Alucard, Catppuccin Latte, Nord light and anksbanks.
 - **Start on the iPhone (21.12.2026):** the round + sits at the bottom right, right above Done, within thumb reach;
   the task is centred between the button row (or Up next) at the top and the + at the bottom.
+- **Timer on the iPhone (23.12.2026):** the timer is a bar across the width right above Done. The whole bar starts and pauses, and it
+  fills up as the time passes; the time opens the durations, skip and reset sit on the right. The bar stays neutral even when starting
+  is the next step, so no large coloured block sits below the task. The line below the task shows only in the calm view. The + sits to
+  the right of Done and is as tall as Done (64 px). The duration panel, notices and the Undo toast open above the bar. Wider windows
+  keep the timer above the task.
 - **Board and Routines on the iPhone (22.12.2026):** their round + sits at the bottom right as on Start, but lower
   (just under 20 px above the tab bar), as there is no Done below it. It stays in the
   accent colour, solid, because the list scrolls underneath; the end of the list scrolls clear of it, and the Undo toast
