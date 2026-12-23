@@ -1426,7 +1426,7 @@
     #upNext:not([hidden]), body[data-style=stijl] #upNext:not([hidden]) { left: 20px; right: 20px; bottom: calc(var(--tabH) + 12px); max-width: none; text-align: center; }
     body:is([data-style=raster], .grid) #upNext:not([hidden]) { text-align: left; left: 28px; right: 20px; }
     #toast, .ios #toast { bottom: calc(var(--tabH) + 64px); }
-    body.tourLow #toast { bottom: auto !important; top: calc(env(safe-area-inset-top) + 12px); }
+    body:is(.tourLow, :has(#next.tourOn)) #toast { bottom: auto !important; top: calc(env(safe-area-inset-top) + 12px); }
     /* New task: field at the bottom right above the keyboard (height from visualViewport) */
     :is(#addOv, #noteOv) { top: var(--vvTop, 0px); bottom: auto; height: var(--vvH, 100%); align-items: flex-end; padding: 0 8px 8px; z-index: 12; }
     #noteOv .panel { border-radius: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
@@ -1489,6 +1489,7 @@
       color: color-mix(in srgb, var(--muted) 55%, var(--fg)); background: color-mix(in srgb, var(--fg) 8%, transparent); }
     #toast, .ios #toast { bottom: calc(var(--tabH) + 90px); }
     body:has(#done:not([hidden])) #toast { bottom: calc(var(--tabH) + 140px); }   /* above the + */
+    body:has(#next:not([hidden])) #toast { bottom: calc(var(--tabH) + 148px); }   /* above “Continue with …”, the next step after adding */
     /* The + and Done only exist on Start: on the other tabs right above the tab bar, on a routine above its Start button */
     html body:has(:is(#boardOv, #routOv, #setOv).open) #toast { bottom: calc(var(--tabH) + 12px); }
     html body:has(#routEdOv.open) #toast { bottom: calc(var(--tabH) + 96px); }
@@ -3271,7 +3272,7 @@ const I18N = {
       helpRow('step', 'Mehr Funktionen', 'Optionen → „Einfacher Modus“ ausschalten. Dann sind Fokus, Timer, Routinen und die Abschnitte im Board wieder da.') + '</ul>',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
-      helpRow('add', 'Neue Aufgabe', (m ? 'Ist gerade nichts dran, wird sie sofort dein Fokus.' : 'Oder einfach lostippen. Ist nichts dran, wird sie dein Fokus.') + ' „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
+      helpRow('add', 'Neue Aufgabe', (m ? '' : 'Oder einfach lostippen. ') + 'Sie landet in „Als Nächstes“. „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
       helpRow('play', 'Timer', `${f} Min. Fokus, dann ${b} Min. Pause. ${m ? 'Zeit antippen' : 'Klick auf die Zeit'} ändert sie.`) +
       helpRow('step', 'Farbiger Knopf', 'Zeigt immer den nächsten Schritt.') +
       helpRow('board', 'Board', 'Jetzt (bis zu 3, die 1 ist dein Fokus), Als Nächstes, Irgendwann. ' + (m ? 'Gedrückt halten und ziehen ordnet.' : 'Zeilen ziehen ordnet, B öffnet es.')) +
@@ -3308,7 +3309,8 @@ const I18N = {
     pausing: 'Innehalten', taskDone: 'Aufgabe erledigt', clickToEdit: 'Klicken zum Bearbeiten',
     miniOpen: 'In Mono öffnen',
     nothingFocus: 'Nichts im Fokus.', nothing: 'Nichts zu tun. Leg eine neue Aufgabe an.', pullNext: x => `Weiter mit ${q(x)} →`,
-    tour1: 'Hier legst du Aufgaben an. Oder tipp einfach los, die erste wird sofort dein Fokus.', tour1m: 'Hier legst du Aufgaben an. Die erste wird sofort dein Fokus.',
+    tour1: 'Hier legst du Aufgaben an. Oder tipp einfach los. Neue Aufgaben landen in „Als Nächstes“.', tour1m: 'Hier legst du Aufgaben an. Sie landen in „Als Nächstes“.',
+    tourPull: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourPullm: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourStart: 'Anfangen',
     tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Dort ordnest du sie per Ziehen. Taste B öffnet es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Gedrückt halten und ziehen ordnet sie.',
     tour3: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Klick auf die Zeit, um sie zu ändern.`, tour3m: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Tipp auf die Zeit, um sie zu ändern.`,
     layoutSec: 'Anordnung & Größe', arrangeSec: 'Anordnung', sizeSec: 'Größe', navTimer: 'Timer', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
@@ -3316,7 +3318,7 @@ const I18N = {
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
     lt1: '< 1 Min.', mins: m => `${m} Min.`, hours: h => `${h} Std.`,
     histEmpty: 'Noch nichts erledigt.', durTitle: 'Fokuszeit · erledigt', durSoFar: 'Fokuszeit bisher', restore: 'Wieder aktivieren', restoreAria: x => `${q(x)} wieder aktivieren`,
-    restored: x => `${q(x)} zurückgeholt`, isFocus: x => `${q(x)} ist jetzt dein Fokus`, backInBacklog: x => `${q(x)} zurück in ${q('Als Nächstes')}`,
+    restored: x => `${q(x)} zurückgeholt`, backInBacklog: x => `${q(x)} zurück in ${q('Als Nächstes')}`,
     alertFocusEnd: n => `Fokuszeit vorbei – Zeit für ${n} Min. Pause.`, alertBreakEnd: 'Pause vorbei – weiter geht’s.',
     notifFocusTitle: 'Fokuszeit vorbei', notifBreakTitle: 'Pause vorbei',
     notifFocusBody: (x, n) => `${q(x)} – Zeit für ${n} Min. Pause.`, notifBreakBody: x => `Weiter mit ${q(x)}.`,
@@ -3382,7 +3384,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('step', 'More features', 'Turn off Options → “Simple mode”. Focus, timer, routines and the board sections are back then.') + '</ul>',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
-      helpRow('add', 'New task', (m ? 'If nothing is on, it becomes your focus right away.' : 'Or just start typing. If nothing is on, it becomes your focus.') + ' “Dentist tomorrow 3pm” sets date and reminder too.') +
+      helpRow('add', 'New task', (m ? '' : 'Or just start typing. ') + 'It goes to “Next”. “Dentist tomorrow 3pm” sets date and reminder too.') +
       helpRow('play', 'Timer', `${f} min focus, then a ${b} min break. ${m ? 'Tap' : 'Click'} the time to change it.`) +
       helpRow('step', 'Colored button', 'Always shows the next step.') +
       helpRow('board', 'Board', 'Now (up to 3, no. 1 is your focus), Next, Someday. ' + (m ? 'Press, hold and drag to sort.' : 'Drag rows to sort, B opens it.')) +
@@ -3419,7 +3421,8 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     pausing: 'Take a breath', taskDone: 'Task done', clickToEdit: 'Click to edit',
     miniOpen: 'Open in Mono',
     nothingFocus: 'Nothing in focus.', nothing: 'Nothing to do. Add a new task.', pullNext: x => `Continue with ${q(x)} →`,
-    tour1: 'Add tasks here. Or just start typing, the first one becomes your focus right away.', tour1m: 'Add tasks here. The first one becomes your focus right away.',
+    tour1: 'Add tasks here. Or just start typing. New tasks go to “Next”.', tour1m: 'Add tasks here. They go to “Next”.',
+    tourPull: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourPullm: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourStart: 'Start',
     tour2: 'The board shows all your tasks: Now, Next and Someday. Drag them to sort. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.',
     tour3: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Click the time to change it.`, tour3m: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Tap the time to change it.`,
     layoutSec: 'Layout & size', arrangeSec: 'Layout', sizeSec: 'Size', navTimer: 'Timer', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
@@ -3427,7 +3430,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
     lt1: '< 1 min', mins: m => `${m} min`, hours: h => `${h} h`,
     histEmpty: 'Nothing done yet.', durTitle: 'Focus time · completed', durSoFar: 'Focus time so far', restore: 'Restore', restoreAria: x => `Restore ${q(x)}`,
-    restored: x => `${q(x)} restored`, isFocus: x => `${q(x)} is now your focus`, backInBacklog: x => `${q(x)} back in ${q('Next')}`,
+    restored: x => `${q(x)} restored`, backInBacklog: x => `${q(x)} back in ${q('Next')}`,
     alertFocusEnd: n => `Focus time’s up – take a ${n}-minute break.`, alertBreakEnd: 'Break’s over – let’s go.',
     notifFocusTitle: 'Focus time’s up', notifBreakTitle: 'Break’s over',
     notifFocusBody: (x, n) => `${q(x)} – take a ${n}-minute break.`, notifBreakBody: x => `Back to ${q(x)}.`,
@@ -4403,15 +4406,11 @@ function logDone(text) {
   state.history.unshift({ t: text, at: Date.now(), ...(ms && { ms }) });
   state.history.length = Math.min(state.history.length, HISTORY_MAX);
 }
-// Simple mode has one list: a new task must not jump above the ones already there, even if “Now” is empty
-const addsToNow = () => !state.now.length && !(state.simple && (state.backlog.length || state.later.length));
-// New or restored task: if Current is empty it becomes the focus – otherwise Backlog
+// New or restored task: always at the end of Next, even if Now is empty. Only the user decides what moves to Now (home screen: “Continue with …”)
 function addTask(text) {
-  const toFocus = addsToNow();
-  (toFocus ? state.now : state.backlog).push(text);
+  state.backlog.push(text);
   state.history = state.history.filter(h => h.t !== text);
   save(); render();
-  return toFocus;
 }
 /* ---------- Due date and reminder ----------
    state.due: task text → { d: 'YYYY-MM-DD', r?: 'HH:MM' }, r = reminder on that day. Local time without a zone, so “9:00” stays 9:00 everywhere.
@@ -4485,10 +4484,9 @@ function renderHistory() {
     b.title = tr('restore'); b.setAttribute('aria-label', tr('restoreAria', h.t));
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>';
     b.onclick = () => {
-      undoable(tr('restored', h.t));
+      undoable(tr(state.simple ? 'restored' : 'backInBacklog', h.t));
       if (h.ms) state.spent[h.t] = h.ms;   // previous focus time keeps counting
-      const toFocus = addTask(h.t);
-      if (!state.simple) $('toastMsg').textContent = toFocus ? tr('isFocus', h.t) : tr('backInBacklog', h.t);
+      addTask(h.t);
     };
     row.append(t, when, b); list.appendChild(row);
   });
@@ -4549,7 +4547,7 @@ function pullSource() { return state.backlog.length ? 'backlog' : state.later.le
 $('next').onclick = () => {
   if (state.doneText) { clearDone(); return; }
   const src = pullSource();
-  if (src && !state.now.length) { moveTo(src, 0, 'now', 0); if (timerUse() && !T().running && !lockArmed()) startTimer(); }   // lock announced: start only via Play with a confirmation
+  if (src && !state.now.length) { hideToast(); moveTo(src, 0, 'now', 0); if (timerUse() && !T().running && !lockArmed()) startTimer(); }   // hideToast: “Undo” from adding would delete the task just started. Lock announced: start only via Play with a confirmation
 };
 
 /* ---------- Pomodoro timer for the focus task ---------- */
@@ -4692,7 +4690,7 @@ document.fonts?.addEventListener?.('loadingdone', () => fitTask());   // another
 function updateStep() {
   fitTask();
   // Up next: what comes after the focus task (second in Now, otherwise top of Next)
-  const after = state.doneText ? state.now[0] : (state.now[1] ?? state.backlog[0]);
+  const after = state.doneText ? state.now[0] : state.now.length ? (state.now[1] ?? state.backlog[0]) : null;   // Now empty: “Continue with …” already names the next one
   $('upNext').hidden = !after || state.upNext === false; $('upNextT').textContent = after || '';
   let el = null;
   if (state.doneText) el = $('next').hidden ? null : $('next');                       // just completed → Next task
@@ -6055,7 +6053,7 @@ function close(id, quiet) {
   if (id === 'boardOv' && !quiet && document.body.classList.contains('simple')) return;   // simple mode: the list is the home screen, nothing lies below it
   $(id).classList.remove('open'); window.syncTabs?.();
   if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); if (wSimple) setSimple(true); }
-  if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); addClosed(); }
+  if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); }
   const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
   if (id === 'stepOv') stepClosed();
   if (id === 'routEdOv') { if ($('stepOv').classList.contains('open')) close('stepOv', true); reCommit(); }
@@ -6393,7 +6391,7 @@ $('teDn').onclick = () => teMove(1);
 function openAdd(first) {
   const inp = $('addInput');
   inp.value = typeof first === 'string' ? first : '';
-  setAddIcon(null); setAddDue(''); addFocus = null;
+  setAddIcon(null); setAddDue('');
   $('addHint').textContent = $('addOk').textContent = '';
   suggHi = -1; renderSugg();
   addPark();
@@ -6408,15 +6406,7 @@ function placeHome() {
   if (narrow) $('notes').prepend($('tOn')); else $('timer').after($('tOn'));
 }
 placeHome(); barMQ.addEventListener('change', placeHome);
-// “Add”: add and close – if “Now” is empty, it becomes the focus and the timer starts.
-// more (Enter): add, the window stays open for the next one; the timer then starts when it closes (addClosed).
-let addFocus = null;   // task that became the focus while the window stayed open
-function addClosed() {
-  const v = addFocus; addFocus = null;
-  if (v == null || state.now[0] !== v) return;
-  if (state.doneText) clearDone();
-  if (timerUse() && !lockArmed() && !T().running) startTimer();   // lock announced: start only via Play with a confirmation
-}
+// “Add”: add and close. more (Enter): add, the window stays open for the next one
 function submitAdd(v, more) {
   // don't add the same task twice
   const dup = COLS.find(c => state[c].includes(v));
@@ -6428,21 +6418,16 @@ function submitAdd(v, more) {
     if (dueAt(due) > Date.now()) askNotify(); else if (due.r) state.dueRang[v] = dueKey(due);   // already over: nothing to remind of
   }
   if (more) {
-    if (addTask(v)) addFocus = v;
+    addTask(v);
     $('addInput').value = ''; suggHi = -1; setAddIcon(null); setAddDue(''); renderSugg(); $('addInput').focus({ preventScroll: true });
     const ok = $('addOk'); $('addHint').textContent = ''; ok.textContent = tr('addOk'); ok.classList.remove('show'); void ok.offsetWidth; ok.classList.add('show');
     flashRow(v);
     return;
   }
-  const toFocus = addsToNow();
-  if (!toFocus) undoable(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
+  undoable(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
   addTask(v);
   close('addOv');
   flashRow(v);
-  if (toFocus) {
-    if (state.doneText) clearDone();
-    if (timerUse() && !lockArmed()) startTimer();   // lock announced: start only via Play with a confirmation
-  }
 }
 const boardRow = text => [...document.querySelectorAll('#boardOv .rowi')].find(r => r.querySelector('.t')?.textContent === text);
 // In the board: briefly highlight the new row and scroll it into view
@@ -6614,7 +6599,9 @@ $('clearAll').onclick = () => {
 /* ---------- Tour on the very first launch: three hints, can be ended any time, never comes back afterwards ----------
    Robust against unexpected input (several tasks, fast tapping, skipping, opening the board or settings directly):
    the step is always derived from the state; the bubble is re-checked and re-positioned after every render, open and close. */
-const TOUR = [['add', 'tour1'], ['timer', 'tour3'], ['board', 'tour2']];   // add → task running → board
+const TOUR = [['add', 'tour1'], ['timer', 'tour3'], ['board', 'tour2']];   // add → bring it to Now, then task running → board
+const tourPulls = () => state.tour === 1 && !state.now.length && !!pullSource();   // step 2 begins at “Continue with …”: new tasks wait in Next
+const tourNow = () => tourPulls() ? ['next', 'tourPull'] : TOUR[state.tour];
 const tourBox = document.createElement('div'); tourBox.id = 'tour'; tourBox.hidden = true; tourBox.setAttribute('role', 'dialog');
 document.body.appendChild(tourBox);
 let tourKey = '', tourAt = 0, tourT = null;
@@ -6637,29 +6624,29 @@ function glowHints() {
   const glow = (id, at) => setTimeout(() => { const el = $(id); if (!el?.offsetParent) return; el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow'); setTimeout(() => el.classList.remove('glow'), 2400); }, at);
   glow('tabOpt', 2500);
 }
-// Derive the step from the state, forward only: task present → timer; without timer or without a task in Now → board
+// Derive the step from the state, forward only: task present → start it, then the timer; without timer or without any task → board
 function tourStep() {
   if (state.tour === 0 && (state.now.length || state.backlog.length || state.later.length || state.doneText || state.history.length)) state.tour = 1;
-  if (state.tour === 1 && (!state.timerOn || (!state.now.length && !pausing))) state.tour = 2;
+  if (state.tour === 1 && !tourPulls() && (!state.timerOn || (!state.now.length && !pausing))) state.tour = 2;
 }
 function showTour() {
   if (state.tour >= TOUR.length) { if (!tourBox.hidden) tourHide(); return; }
   const was = state.tour; tourStep(); if (state.tour !== was) save();
-  const [id, key] = TOUR[state.tour], el = tourEl(id);
+  const [id, key] = tourNow(), el = tourEl(id);
   // Under dialogs, while editing and dragging, or while the target isn't visible: bubble gone, the step stays
   if ($('welcome').classList.contains('open') || document.querySelector('.overlay.open') || editing || pd?.active || !tourVisible(el)) { tourHide(); return; }
-  const k = state.tour + (barMQ.matches ? 'm' : 'd');
+  const k = key + (barMQ.matches ? 'm' : 'd');
   if (k !== tourKey) {   // rebuild only for a new step
     tourKey = k; tourAt = performance.now();
-    const first = state.tour === 0, last = state.tour === TOUR.length - 1;
+    const first = state.tour === 0, last = state.tour === TOUR.length - 1, pull = id === 'next';
     const guard = fn => () => { if (performance.now() - tourAt > 450) fn(); };   // a double tap doesn't immediately trigger the next button
     tourBox.innerHTML = '';
     const p = document.createElement('div'); p.textContent = tr(touch ? key + 'm' : key, state.focusMin, state.breakMin); tourBox.appendChild(p);
     const foot = document.createElement('div'); foot.className = 'tf';
     const n = document.createElement('span'); n.className = 'tn'; n.textContent = `${state.tour + 1}/${TOUR.length}`;
     const x = document.createElement('button'); x.type = 'button'; x.className = 'tx'; x.textContent = tr('tourSkip'); x.onclick = guard(endTour);
-    const go = document.createElement('button'); go.type = 'button'; go.textContent = tr(first ? 'tourAdd' : last ? 'tourBoard' : 'tourNext');
-    go.onclick = guard(first ? () => openAdd() : last ? () => { endTour(); openBoard(); } : () => { state.tour = 2; save(); showTour(); });
+    const go = document.createElement('button'); go.type = 'button'; go.textContent = tr(first ? 'tourAdd' : last ? 'tourBoard' : pull ? 'tourStart' : 'tourNext');
+    go.onclick = guard(first ? () => openAdd() : last ? () => { endTour(); openBoard(); } : pull ? () => $('next').click() : () => { state.tour = 2; save(); showTour(); });
     foot.append(n, x, go); tourBox.appendChild(foot);
   }
   document.querySelectorAll('.tourOn').forEach(x => { if (x !== el) x.classList.remove('tourOn'); });
@@ -6668,7 +6655,7 @@ function showTour() {
 }
 function placeTour() {
   if (tourBox.hidden || state.tour >= TOUR.length) return;
-  const id = TOUR[state.tour][0], el = tourEl(id); if (!tourVisible(el)) { showTour(); return; }
+  const id = tourNow()[0], el = tourEl(id); if (!tourVisible(el)) { showTour(); return; }
   const r = el.getBoundingClientRect(), b = tourBox.getBoundingClientRect(), gap = 14;
   const fitsAbove = r.top - gap - b.height > 8, below = r.bottom + gap + b.height < innerHeight - 8 && !(id === 'timer' && fitsAbove);   // for the timer preferably above, otherwise the bubble covers the task
   const left = Math.min(innerWidth - b.width - 12, Math.max(12, r.left + r.width / 2 - b.width / 2));
@@ -8338,10 +8325,8 @@ function miniInit() {
     if (!v) return;
     const dup = COLS.find(c => state[c].includes(v));
     if (dup) { infoToast(tr(state.simple ? 'simpleDup' : 'dup', v, COL[dup].name)); return; }
-    const toFocus = addsToNow();
-    if (!toFocus) undoable(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
+    undoable(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
     addTask(v); $('mIn').value = '';
-    if (toFocus) { if (state.doneText) clearDone(); if (timerUse() && !lockArmed()) startTimer(); }
   };
   // ↗: the extension brings an open Mono tab to the front or opens one (popup.js); without the extension just load Mono
   $('mOpen').onclick = () => { if (parent !== window) parent.postMessage('mono-open', '*'); else location.href = './'; };

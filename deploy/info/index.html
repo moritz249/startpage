@@ -351,7 +351,7 @@
     e.preventDefault();
     const v = input.value.replace(/\s+/g, ' ').trim().slice(0, 200);
     if (!v) { input.focus(); return; }
-    if (!st.now.length) st.now.push(it(v)); else { st.backlog.push(it(v)); toast('In „Als Nächstes“ eingereiht'); }
+    st.backlog.push(it(v)); toast('In „Als Nächstes“ eingereiht');
     addF.hidden = true; render(); q('.dAdd').focus();
   };
   addF.onclick = e => { if (e.target === addF) { addF.hidden = true; q('.dAdd').focus(); } };
@@ -360,7 +360,7 @@
   function openBoard() { board.hidden = false; render(); q('.dClose').focus(); }
   function closeBoard() { board.hidden = true; render(); q('.dBoardBtn').focus(); }
   q('.dBoardBtn').onclick = openBoard;
-  q('.dNext').onclick = openBoard;
+  q('.dNext').onclick = () => { if (st.now.length) openBoard(); else { st.now.push(st.backlog.shift()); render(); } };   // “Now” empty: bring the next one in
   q('.dClose').onclick = closeBoard;
   d.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
