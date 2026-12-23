@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Hinweis mit „Rückgängig“ wegwischen, Version 139)**:
+- Wunsch Moritz: „Können wir das wegwischbar machen“ (Hinweis verdeckte im Board den Eintrag „Erledigt“)
+- Nach links, rechts oder unten wischen. Der Hinweis folgt dem Finger, ab einem Drittel der Breite oder mit Schwung ist er weg, sonst federt er zurück. Gilt für alle Hinweise dieser Art, nur auf Touch-Geräten
+- Wegwischen ist wie Abwarten: Die Aktion bleibt, nur „Rückgängig“ ist weg. Wischen über den Knopf löst ihn nicht aus
+- checks.js: TC55 neu. iPhone 13 995/995, Desktop 939/945 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
+
 **Stand 23.12.2026 (Wochenrückblick prüft auch die Routinen, Version 138)**:
 - Wunsch Moritz: „implementiere nur sinnvolles“ aus einem Artikel über Morgenroutinen
 - Vorlage „Wochenrückblick“ hat einen siebten Schritt: „Routinen prüfen: Was tut mir noch gut?“ (3 Min.). Schon angelegte Routinen ändern sich nicht
