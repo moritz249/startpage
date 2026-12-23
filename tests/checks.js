@@ -688,7 +688,7 @@
     check('TC58 Schließen führt zurück nach Start, neuer Name steht da', !$('taskOv').classList.contains('open') && onStart() && $('task').textContent === 'Neu' && !document.activeElement.closest('.overlay'), $('task').textContent);
     state.now = []; render(); $('task').click(); check('TC58 Ohne Aufgabe öffnet sich nichts', !$('taskOv').classList.contains('open')); close('taskOv', true);
 
-    // TC59 iPhone: timer bar (all of it starts and pauses) above Done, + beside Done, all in thumb reach; nothing overlaps or is cut off, at every size, running or not; the panel and the Undo toast sit above the bar
+    // TC59 iPhone: timer bar (all of it starts and pauses) above Done, + at the right above it, all in thumb reach; nothing overlaps or is cut off, at every size, running or not; the panel sits above the bar, the Undo toast above the +
     if (innerWidth <= 600) {
       const box = id => $(id).getBoundingClientRect(), bad = [];
       try {
@@ -699,15 +699,19 @@
           const t = box('timer'), d = box('done'), a = box('addTop'), at = `${font} ${bs}/${ts} ${mode}${run ? ' läuft' : ''}`;
           const btns = ['tHint', 'tSkip', 'tReset'].filter(id => $(id).getClientRects().length).map(box), st = box('tStart');
           if (a.width < 38 || t.bottom > d.top || t.top < innerHeight / 2) bad.push(at + ': Timer nicht direkt über Erledigt');
-          if (d.right > a.left || Math.abs(d.top - a.top) > 1 || Math.abs(d.bottom - a.bottom) > 1 || a.right > innerWidth) bad.push(at + `: Plus passt nicht zu Erledigt (${[d.top, d.bottom, a.top, a.bottom].map(Math.round)})`);
+          if (a.bottom > t.top || t.top - a.bottom > 20 || Math.abs(a.right - d.right) > 1 || Math.abs(d.right - t.right) > 1) bad.push(at + `: Plus nicht rechts über dem Timer (${[a.bottom, t.top, a.right, d.right].map(Math.round)})`);
           if (Math.abs(st.width - t.width) > 1 || $('tHint').scrollWidth > $('tHint').clientWidth || btns.some(b => b.right > t.right + 1) || (btns[0] && box('tTime').right > btns[0].left + 1) || t.right > innerWidth) bad.push(at + ': Timer abgeschnitten');
-          undoable('x'); await tick(); if (box('toast').bottom > t.top) bad.push(at + ': Rückgängig verdeckt den Timer'); hideToast();
+          undoable('x'); await tick(); if (box('toast').bottom > a.top) bad.push(at + ': Rückgängig verdeckt das Plus'); hideToast();
           openTEdit(true); await tick(); const e = box('tEdit'); if (e.bottom > t.top || e.top < 0 || e.right > innerWidth) bad.push(at + ': Zeitauswahl liegt falsch'); openTEdit(false);
         }
       } finally {
         setL('font', 'Theme'); const b = JSON.parse(backup); for (const [k, v] of [['--bs', b.btnScale], ['--tms', b.timerScale]]) document.documentElement.style.setProperty(k, (v || 100) / 100);
         resetTimer(); renderTimer();
       }
+      // the number keyboard (about 336px on an iPhone, 253px on the smallest) plus the bar iOS floats above it must not cover the panel
+      { const kb = innerHeight < 620 ? 253 : 336, r = document.documentElement.style, old = r.getPropertyValue('--kb'); showView('start'); openTEdit(true); r.setProperty('--kb', kb + 'px'); await tick();
+        const e = box('tEdit'); check('TC59 Zeitauswahl über der Tastatur', e.bottom <= innerHeight - kb - 60 && e.top >= 0, `${Math.round(e.top)}–${Math.round(e.bottom)} von ${innerHeight - kb}`);
+        old ? r.setProperty('--kb', old) : r.removeProperty('--kb'); openTEdit(false); }
       check('TC59 Timer, Erledigt und Plus unten', !bad.length, bad.join('; '));
     }
 
