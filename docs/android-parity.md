@@ -47,7 +47,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 24 | On phones the timer is a bar above Done that starts, pauses and fills up; the larger + sits above it (web version 145) | Timer above the task, + as before | 2 |
 | 20 | Keyboard shortcuts, compact view `?mini`, several windows | – (phone; the share sheet covers quick capture) | – |
 | 21 | Focus lock of the whole device in the preview | Needs device owner, so only in the release build that replaces the shell | release |
-| 22 | Simple mode: one task list, no focus, timer or routines (`simple`) | Missing | 3 |
+| 22 | Simple mode: one task list, no focus, timer or routines (`simple`), optional Someday section (`simpleLater`) | Missing | 3 |
 | 23 | Clear the Done list (`historyDel`) | Takes over a clearing from another device, own button missing | 2 |
 
 ## Steps

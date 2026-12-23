@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 23.12.2026 (Einfacher Modus: „Irgendwann“ als Option, Version 148)**:
+- Wunsch Moritz: „Im einfachen Modus gibt es auch ‚irgendwann‘“, danach „Aber auch Option. Ob man es hat oder nicht“
+- Optionen → „Abschnitt ‚Irgendwann‘“, nur sichtbar bei eingeschaltetem einfachem Modus, Standard aus, gilt nur für dieses Gerät (`state.simpleLater`, nicht im Sync)
+- An: „Irgendwann“ steht einklappbar unter der Liste. Verschieben per Ziehen, Menü, „Bereich“ und ⇧ + ↑ ↓. Aus: alles in einer Liste wie bisher. Umschalten ändert keine Aufgaben
+- Ziehen: knapp unter dem letzten Abschnitt loslassen zählt jetzt als dieser Abschnitt (vorher sprang die Lücke zurück, wenn er leer oder eingeklappt war), auch im normalen Modus
+- checks.js: TC44 erweitert. iPhone 13 1040/1040, Desktop 1014/1020 (bekanntes TC2 von main). Ziehen mit der Maus in Chromium geprüft. Nicht geprüft: echtes iPhone. Native Android-App hat den Modus noch nicht
+
 **Stand 23.12.2026 (Info-Seite zeigt den Ablauf als Grafik, Version 147)**:
 - Wunsch Moritz: „Können wir noch eine Grafik erstellen vom Workflow. Also wie man Mono nutzen sollte“, danach „klarer und einfacher“, das Original „behalten als detaillierteres“
 - Neuer Abschnitt „II · Ablauf“: Alles sammeln, drei auswählen, eins machen. HTML und CSS (`.flow`) in den Farben der Seite, hell und dunkel

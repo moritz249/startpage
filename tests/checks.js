@@ -319,7 +319,7 @@
     const placed = state.backlog.join() === 'Neu,Zwei' && !state.now.length && state.colors.Neu === 'orange' && $('teColT').textContent === COL.backlog.name;
     $('teDone').click(); const doneOk = state.backlog.join() === 'Zwei' && state.history[0].t === 'Neu' && !$('taskOv').classList.contains('open'); $('undoBtn').click();
     openEdit('Neu'); $('teDel').click(); const delOk = state.backlog.join() === 'Zwei'; $('undoBtn').click();
-    state.simple = true; render(); openEdit('Neu'); const plain = $('teCol').hidden && $('teDur').hidden; close('taskOv'); state.simple = false;
+    state.simple = true; render(); state.simpleLater = false; render(); openEdit('Neu'); const plain = $('teCol').hidden && $('teDur').hidden; close('taskOv'); state.simple = false;
     check('TC34 Bereich, Reihenfolge, Farbe, Erledigt, Löschen', placed && doneOk && delOk && plain && state.notes.Neu === 'N2', JSON.stringify([placed, doneOk, delOk, plain, state.backlog]));
     moveTo('backlog', state.backlog.indexOf('Neu'), 'now', 0); setColor('Neu', 'red');
     // TC35 Start: tapping the icon above the task changes icon and colour, also when there is none yet
@@ -404,11 +404,11 @@
     }
 
     // TC44 Simple mode: one list and the options, no focus, timer or routines; the sections stay in the data and come back
-    Object.assign(state, { now: ['S1', 'S2'], backlog: ['S3'], later: ['S4'], laterOpen: false, timerOn: true, doneText: null, routines: [{ id: 'zzs', name: 'R', steps: [{ t: 'a', min: 1 }], at: 1 }], rrun: null });
+    Object.assign(state, { now: ['S1', 'S2'], backlog: ['S3'], later: ['S4'], laterOpen: false, simpleLater: false, timerOn: true, doneText: null, routines: [{ id: 'zzs', name: 'R', steps: [{ t: 'a', min: 1 }], at: 1 }], rrun: null });
     resetTimer(); showView('opt'); setGo('main', false); setSimple(true); await tick();
     const vis = e => { const c = getComputedStyle(e); return !!e.getClientRects().length && c.visibility !== 'hidden'; };
     const rowsS = () => [...document.querySelectorAll('#boardOv .rowi')].filter(vis).map(r => r.querySelector('.t').textContent).join();
-    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('simpleRow')));
+    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('simpleRow')) && vis($('simpleLaterRow')));
     close('setOv'); await tick();
     check('TC44 Optionen schließen führt zur Liste', curView() === 'board' && !vis($('stage')) && !vis($('done')), curView());
     close('boardOv'); openRoutines(); startRoutine('zzs'); showView('start');
@@ -422,6 +422,20 @@
     submitAdd('S5'); hideToast(); check('TC44 Neue Aufgabe springt nicht nach oben, kein Timer', rowsS() === 'S2,S5,S4' && !T().running, rowsS());
     openMenu('backlog', 0, document.querySelector('#boardOv .rowi .more')); const menuT = $('rowMenu').textContent; closeMenu();
     check('TC44 Menü ohne Fokus und Abschnitte', !menuT.includes(tr('mSetFocus')) && !menuT.includes(tr('mMoveTo', COL.later.name)), menuT);
+    // Someday as its own section is an option of the simple mode, off by default
+    $('simpleLaterOn').click(); await tick();
+    const heads = () => [...document.querySelectorAll('#boardOv .stat')].filter(vis).map(e => e.parentElement.dataset.col).join(), gap = $('list-later').getBoundingClientRect().top - $('list-backlog').getBoundingClientRect().bottom;
+    check('TC44 Option Irgendwann: eigener Abschnitt unter der Liste', state.simpleLater && rowsS() === 'S2,S5,S4' && heads() === 'later' && gap > 20, [rowsS(), heads(), gap].join(' / '));
+    $('foldLater').click(); check('TC44 Irgendwann einklappbar', rowsS() === 'S2,S5' && heads() === 'later', rowsS()); $('foldLater').click();
+    const key = (k, shiftKey) => boardKey({ key: k, shiftKey }); sel = { col: 'backlog', i: 1 };
+    key('ArrowDown', true); const down = state.later.join() === 'S5,S4' && sel.col === 'later' && sel.i === 0; key('ArrowUp', true);
+    check('TC44 Tastatur: nach Irgendwann und zurück', down && state.later.join() === 'S4' && sel.col === 'backlog' && sel.i === 1, rowsS()); sel = null; renderBoard();
+    openMenu('backlog', 0, document.querySelector('#boardOv .rowi .more')); const menuL = $('rowMenu').textContent; closeMenu();
+    check('TC44 Menü mit Irgendwann, ohne Jetzt', menuL.includes(tr('mMoveTo', COL.later.name)) && !menuL.includes(tr('mMoveTo', COL.now.name)), menuL);
+    openEdit('S4'); const area = $('teColT').textContent, areaVis = vis($('teCol')); $('teCol').click(); const opts = [...$('rowMenu').querySelectorAll('.mi')].map(b => b.textContent).join(); $('rowMenu').querySelector('.mi').click(); const inList = !state.later.length && state.backlog.join() === 'S2,S5,S4';
+    $('teCol').click(); $('rowMenu').querySelectorAll('.mi')[1].click(); close('taskOv'); await tick();
+    check('TC44 Bereich: Aufgaben oder Irgendwann', areaVis && area === COL.later.name && opts === `${tr('simpleT')},✓ ${COL.later.name}` && inList && state.later.join() === 'S4', [area, opts, state.later].join(' / '));
+    $('simpleLaterOn').click(); await tick(); check('TC44 Option aus: wieder eine Liste, nichts weg', rowsS() === 'S2,S5,S4' && !heads() && state.later.join() === 'S4', rowsS());
     setSimple(false); await tick();
     check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
     showView('start');

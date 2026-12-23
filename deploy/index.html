@@ -1299,20 +1299,21 @@
     #upNext:not([hidden]) { right: calc(24px + env(safe-area-inset-right)); bottom: calc(var(--tabH) + 10px); }
   }
 
-  /* ===== Simple mode (Options): one list of tasks and the options, nothing else. The three sections stay in the data and are drawn as one card ===== */
+  /* ===== Simple mode (Options): one list of tasks and the options, nothing else. The three sections stay in the data and are drawn as one card (.flat); Someday can stand below it on its own (Options) ===== */
   body.simple :is(#stage, #side, #upNext, #addTop, #sizeBtn, #zenBtn, #listBtn) { visibility: hidden; }
   body.simple :is(#tabStart, #tabRout, .startOnly) { display: none !important; }
   .icoList { display: none; }
   body.simple #tabBoard .icoBoard { display: none; } body.simple #tabBoard .icoList { display: block; }
   body.simple #boardOv .board { gap: 0; }
-  body.simple #boardOv .stat, body.simple #boardOv .group.isEmpty { display: none; }
-  body.simple #boardOv .group.isEmpty.sTop { display: block; }   /* no task at all: one empty place */
-  body.simple #boardOv .group:not(.isEmpty) { display: block; background: color-mix(in srgb, var(--fg) 6%, transparent); box-shadow: none; }
-  body.simple #boardOv .group:not(.sTop) { border-top-left-radius: 0; border-top-right-radius: 0; }
-  body.simple #boardOv .group:not(.sEnd) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-  body.simple #boardOv .group:not(.sEnd) > :last-child { border-bottom: 1px solid var(--line); }
-  body.simple #boardOv .col .rowi { color: var(--fg); } body.simple #boardOv .col .rowi .t { font-weight: 500; }
-  body.simple #boardOv .col.over .group { outline: 0; } body.simple #boardOv .col.over .group::after { display: none; }   /* while dragging, the gap shows the place */
+  body.simple #boardOv .col.flat .stat, body.simple #boardOv .col.flat .group.isEmpty:not(.sTop) { display: none; }   /* no task in the list: one empty place */
+  body.simple #boardOv .col[data-col=later]:not(.flat) { margin-top: 26px; }
+  body.simple #boardOv:not(:has(.rowi)) .col[data-col=later]:not(.flat) { display: none; }   /* no task at all: nothing to put off yet */
+  body.simple #boardOv .col.flat .group:not(.isEmpty) { display: block; background: color-mix(in srgb, var(--fg) 6%, transparent); box-shadow: none; }
+  body.simple #boardOv .col.flat .group:not(.sTop) { border-top-left-radius: 0; border-top-right-radius: 0; }
+  body.simple #boardOv .col.flat .group:not(.sEnd) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  body.simple #boardOv .col.flat .group:not(.sEnd) > :last-child { border-bottom: 1px solid var(--line); }
+  body.simple #boardOv .col.flat .rowi { color: var(--fg); } body.simple #boardOv .col.flat .rowi .t { font-weight: 500; }
+  body.simple #boardOv .col.flat.over .group { outline: 0; } body.simple #boardOv .col.flat.over .group::after { display: none; }   /* while dragging, the gap shows the place */
   body.simple .emptyRow { display: grid; place-items: center start; height: auto; min-height: 52px; padding: 8px 14px 8px 0; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); font-size: 15px; line-height: 1.35; }
   body.simple #boardOv .histBtn { margin-top: 24px; }
   @media (min-width: 601px) { body.simple #tabbar { width: min(260px, calc(100vw - 32px)); } }
@@ -2330,6 +2331,7 @@
         </div>
         <div class="card nav">
           <label class="nrow" id="simpleRow"><i class="nic" style="--c:#30b0a0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg></i><span class="nl"><span data-t="simpleLbl">Einfacher Modus</span><small class="nsub" data-t="simpleSub">Nur eine Liste, ohne Fokus, Timer und Routinen</small></span><input type="checkbox" class="switch" id="simpleOn"></label>
+          <label class="nrow" id="simpleLaterRow" hidden><i class="nic" style="--c:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></i><span class="nl"><span data-t="simpleLaterLbl">Abschnitt „Irgendwann“</span><small class="nsub" data-t="simpleLaterSub">Unter der Liste, für alles, was warten kann</small></span><input type="checkbox" class="switch" id="simpleLaterOn"></label>
         </div>
         <div class="card nav">
           <button type="button" class="nrow" data-go="sync" id="navSync" hidden><i class="nic" style="--c:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></svg></i><span class="nl"><span data-t="syncSec">Sync</span><small class="nsub" data-t="syncSub"></small></span><span class="nval" id="nvSync"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -3280,7 +3282,7 @@ const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoj
   ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, simpleLater: false, notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -3338,7 +3340,7 @@ const I18N = {
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncSub: 'Aufgaben auf allen deinen Geräten', moveNavSub: 'Einmalig kopieren per QR-Code oder Link', syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.', moveToSync: 'Beide Geräte dauerhaft gleich halten: Sync',
     btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Links ausrichten (Raster)', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe auf Start zeigen', sideLbl: 'Alle Aufgaben auf Start zeigen', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
-    simpleLbl: 'Einfacher Modus', simpleSub: 'Nur eine Liste, ohne Fokus, Timer und Routinen', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
+    simpleLbl: 'Einfacher Modus', simpleSub: 'Nur eine Liste, ohne Fokus, Timer und Routinen', simpleLaterLbl: 'Abschnitt „Irgendwann“', simpleLaterSub: 'Unter der Liste, für alles, was warten kann', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
     simpleAdded: x => `${q(x)} hinzugefügt`, simpleDup: x => `${q(x)} steht schon in der Liste.`,
     simpleHistTip: 'Hier landen erledigte Aufgaben (die letzten 300).\n↺ holt eine Aufgabe zurück in die Liste.',
     simpleKeysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
@@ -3346,9 +3348,9 @@ const I18N = {
     simpleHelp: m => '<ul class="hl">' +
       helpRow('add', 'Neue Aufgabe', (m ? 'Mit + anlegen.' : 'Mit + oder Taste N anlegen.') + ' „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
       helpRow('done', 'Erledigt', 'Kreis vor der Aufgabe ' + (m ? 'antippen.' : 'anklicken.') + ' „Rückgängig“ holt sie zurück.') +
-      helpRow('board', 'Ordnen', m ? 'Gedrückt halten und ziehen.' : 'Zeilen ziehen oder ⇧ + ↑ ↓.') +
+      helpRow('board', 'Ordnen', (m ? 'Gedrückt halten und ziehen.' : 'Zeilen ziehen oder ⇧ + ↑ ↓.') + (state.simpleLater ? ' Was warten kann, kommt nach „Irgendwann“.' : '')) +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Doppelklick auf die Aufgabe.') + ' Dort stehen auch Datum und Erinnerung. ⋯: Farbe, Symbol, löschen.') +
-      helpRow('step', 'Mehr Funktionen', 'Optionen → „Einfacher Modus“ ausschalten. Dann sind Fokus, Timer, Routinen und die Abschnitte im Board wieder da.') + '</ul>',
+      helpRow('step', 'Mehr Funktionen', 'Optionen → „Einfacher Modus“ ausschalten. Dann sind Fokus, Timer, Routinen und das ganze Board wieder da.') + '</ul>',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', (m ? '' : 'Oder einfach lostippen. ') + 'Sie landet in „Als Nächstes“. „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
@@ -3451,7 +3453,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncSub: 'Your tasks on all your devices', moveNavSub: 'One-time copy via QR code or link', syncHow: 'No account, encrypted. Then scan the QR code with your other device.', moveToSync: 'Keep both devices in step: Sync',
     btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Align left (grid)', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Show the next task on Start', sideLbl: 'Show all tasks on Start', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
-    simpleLbl: 'Simple mode', simpleSub: 'Just one list, no focus, timer or routines', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
+    simpleLbl: 'Simple mode', simpleSub: 'Just one list, no focus, timer or routines', simpleLaterLbl: 'Someday section', simpleLaterSub: 'Below the list, for what can wait', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
     simpleAdded: x => `${q(x)} added`, simpleDup: x => `${q(x)} is already in the list.`,
     simpleHistTip: 'Completed tasks end up here (the last 300).\n↺ brings a task back into the list.',
     simpleKeysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
@@ -3459,9 +3461,9 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     simpleHelp: m => '<ul class="hl">' +
       helpRow('add', 'New task', (m ? 'Add it with +.' : 'Add it with + or the N key.') + ' “Dentist tomorrow 3pm” sets date and reminder too.') +
       helpRow('done', 'Done', (m ? 'Tap' : 'Click') + ' the circle in front of the task. “Undo” brings it back.') +
-      helpRow('board', 'Sort', m ? 'Press, hold and drag.' : 'Drag rows, or ⇧ + ↑ ↓.') +
+      helpRow('board', 'Sort', (m ? 'Press, hold and drag.' : 'Drag rows, or ⇧ + ↑ ↓.') + (state.simpleLater ? ' What can wait goes to Someday.' : '')) +
       helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Double-click the task.') + ' Date and reminder are there too. ⋯: color, icon, delete.') +
-      helpRow('step', 'More features', 'Turn off Options → “Simple mode”. Focus, timer, routines and the board sections are back then.') + '</ul>',
+      helpRow('step', 'More features', 'Turn off Options → “Simple mode”. Focus, timer, routines and the full board are back then.') + '</ul>',
     helpHtml: (m, f, b) => '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', (m ? '' : 'Or just start typing. ') + 'It goes to “Next”. “Dentist tomorrow 3pm” sets date and reminder too.') +
@@ -5250,7 +5252,8 @@ const TASK_COLORS = {
 const COLOR_KEYS = Object.keys(TASK_COLORS);
 // More than 3 in “Now” (e.g. from a link) → the rest moves to the start of “Next”
 if (state.now.length > MAX_NOW) { state.backlog.unshift(...state.now.splice(MAX_NOW)); save(); }
-const shown = c => c !== 'later' || state.laterOpen || state.simple;   // Someday is collapsed until expanded
+const flat = c => c !== 'later' || !state.simpleLater;   // simple mode: part of the one list. Someday is, unless it is switched on as its own section
+const shown = c => c !== 'later' || state.laterOpen || (state.simple && flat(c));   // Someday is collapsed until expanded
 $('foldLater').onclick = () => { state.laterOpen = !state.laterOpen; save(); if (sel?.col === 'later' && !state.laterOpen) sel = null; renderBoard(); };
 let sel = null;         // { col, i } – row selected via keyboard
 const openNotes = new Set();   // notes expanded in the board (only while the app is open)
@@ -5259,9 +5262,9 @@ let warnTimer = null;
 function renderBoard() {
   if (sel && !state[sel.col][sel.i]) sel = state[sel.col].length ? { col: sel.col, i: state[sel.col].length - 1 } : null;
   COLS.forEach(renderCol);
-  // Simple mode: the filled sections form one card, only its first and last one have round corners
-  const full = COLS.filter(c => state[c].length);
-  COLS.forEach(c => { $('list-' + c).classList.toggle('sTop', c === (full[0] || 'now')); $('list-' + c).classList.toggle('sEnd', c === (full.at(-1) || 'now')); });
+  // Simple mode: the filled sections form one card, only its first and last one have round corners. Empty: Next is the place, where new tasks go too
+  const full = COLS.filter(c => flat(c) && state[c].length);
+  COLS.forEach(c => { $('list-' + c).parentElement.classList.toggle('flat', flat(c)); $('list-' + c).classList.toggle('sTop', c === (full[0] || 'backlog')); $('list-' + c).classList.toggle('sEnd', c === (full.at(-1) || 'backlog')); });
   $('clearAll').hidden = !state.backlog.length;
   $('histCount').textContent = state.history.length || '';
   $('histBtn').hidden = !state.history.length;
@@ -5276,8 +5279,8 @@ function renderSelKeys() {
   dismissBoardTip();   // whoever selects has understood it
   const k = (key, what) => `<kbd>${key}</kbd>${what}`;
   const said = document.createElement('span'); said.className = 'srOnly';   // screen readers only: what is selected
-  const all = flatRows();
-  said.textContent = (state.simple ? tr('selSaid', state[sel.col][sel.i] || '', tr('simpleT'), all.findIndex(r => r.col === sel.col && r.i === sel.i) + 1, all.length)
+  const all = flatRows(sel.col);
+  said.textContent = (state.simple ? tr('selSaid', state[sel.col][sel.i] || '', areaName(sel.col), all.findIndex(r => r.col === sel.col && r.i === sel.i) + 1, all.length)
     : tr('selSaid', state[sel.col][sel.i] || '', COL[sel.col].name, sel.i + 1, state[sel.col].length)) + ' ';
   box.innerHTML = [
     k('E', tr('kDone')),
@@ -5306,7 +5309,7 @@ function renderCol(col) {
   const list = $('list-' + col); list.innerHTML = '';
   list.classList.toggle('isEmpty', !n);
   if (!n) {
-    const e = document.createElement('div'); e.className = 'emptyRow'; e.title = state.simple ? tr('simpleEmpty') : COL[col].empty; if (state.simple) e.textContent = e.title;
+    const e = document.createElement('div'); e.className = 'emptyRow'; e.title = state.simple && flat(col) ? tr('simpleEmpty') : COL[col].empty; if (state.simple) e.textContent = e.title;
     list.appendChild(e); return;
   }
   state[col].forEach((text, i) => {
@@ -5566,10 +5569,9 @@ function openMenu(col, i, anchor, x, y) {
   if (col === 'now' && !isFocus && !state.simple) item(tr('mSetFocus'), touch ? '' : 'F', () => setFocus(i));
   if (state.simple ? flatNext(col, i, -1) : i > 0) item('↑ ' + tr('mUp'), touch ? '' : '⇧↑', () => state.simple ? moveFlat(col, i, -1) : moveWithin(col, i, i - 1));
   if (state.simple ? flatNext(col, i, 1) : i < state[col].length - 1) item('↓ ' + tr('mDown'), touch ? '' : '⇧↓', () => state.simple ? moveFlat(col, i, 1) : moveWithin(col, i, i + 1));
-  if (!state.simple) {
-    m.appendChild(document.createElement('hr'));
-    COLS.filter(c => c !== col).forEach(c => item(tr('mMoveTo', COL[c].name), '', () => moveTo(col, i, c)));
-  }
+  const other = areas().filter(c => c !== areaOf(col));
+  if (other.length) m.appendChild(document.createElement('hr'));
+  other.forEach(c => item(tr('mMoveTo', areaName(c)), '', () => moveTo(col, i, c)));
   m.appendChild(document.createElement('hr'));
   const lbl = document.createElement('div'); lbl.className = 'mlabel'; lbl.textContent = tr('mColor'); m.appendChild(lbl);
   const sw = document.createElement('div'); sw.className = 'swatches';
@@ -5749,9 +5751,13 @@ function moveWithin(col, i, j) {
   [l[i], l[j]] = [l[j], l[i]]; if (col === 'now' && (i === 0 || j === 0)) state.doneText = null;
   save(); render(); askResume(left);
 }
-// Simple mode: the three sections as one list. One up/down swaps with the neighbour, also across a section border
-function flatRows() { return COLS.flatMap(col => state[col].map((t, i) => ({ col, i }))); }
-function flatNext(col, i, step) { const all = flatRows(); return all[all.findIndex(r => r.col === col && r.i === i) + step]; }
+// Sections to choose from. Simple mode: the one list (new arrivals go to Next) and, if switched on, Someday
+function areas() { return !state.simple ? COLS : state.simpleLater ? ['backlog', 'later'] : ['backlog']; }
+function areaOf(col) { return state.simple && flat(col) ? 'backlog' : col; }
+function areaName(col) { return state.simple && flat(col) ? tr('simpleT') : COL[col].name; }
+// Simple mode: the rows of the list or of Someday. One up/down swaps with the neighbour, also across a section border
+function flatRows(of) { return COLS.filter(c => areaOf(c) === areaOf(of)).flatMap(col => state[col].map((t, i) => ({ col, i }))); }
+function flatNext(col, i, step) { const all = flatRows(col); return all[all.findIndex(r => r.col === col && r.i === i) + step]; }
 function moveFlat(col, i, step) {
   const to = flatNext(col, i, step); if (!to) return null;
   [state[col][i], state[to.col][to.i]] = [state[to.col][to.i], state[col][i]];
@@ -5834,7 +5840,12 @@ function dragFrame() {
   pd.raf = 0;
   const x = pd.cx, y = pd.cy;
   pd.ghost.style.translate = `${pd.oneCol ? pd.left + (x - pd.dx - pd.left) * .08 : x - pd.dx}px ${y - pd.dy}px`;   // only move, no re-layout
-  const colEl = [...document.querySelectorAll('#boardOv .col')].find(c => { const b = c.getBoundingClientRect(); return (pd.oneCol || (x >= b.left && x <= b.right)) && y >= b.top && y <= b.bottom; });
+  const cols = [...document.querySelectorAll('#boardOv .col')], inX = b => pd.oneCol || (x >= b.left && x <= b.right);
+  let colEl = cols.find(c => { const b = c.getBoundingClientRect(); return inX(b) && y >= b.top && y <= b.bottom; });
+  if (!colEl) {   // just below the last section still counts: taking the row out above moves that section up, away from the pointer
+    const last = cols.filter(c => c.offsetHeight).at(-1), b = last?.getBoundingClientRect();
+    if (b && inX(b) && y > b.bottom && y <= b.bottom + pd.slot.offsetHeight + 8) colEl = last;
+  }
   let to = null, at = 0, reject = false;
   if (colEl) {
     const col = colEl.dataset.col;
@@ -6044,10 +6055,15 @@ function boardKey(e) {
     return true;
   }
   const { col, i } = sel, list = state[col], ci = COLS.indexOf(col);
-  if (state.simple && arrows.includes(k)) {   // one list: up and down only
+  if (state.simple && arrows.includes(k)) {   // up and down only: within the list or Someday, at the end over to the other one
     const step = k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0, to = step && flatNext(col, i, step);
-    if (to) { if (shift) moveFlat(col, i, step); sel = to; renderBoard(); }
-    return true;
+    if (to) { if (shift) moveFlat(col, i, step); sel = to; renderBoard(); return true; }
+    const other = !state.simpleLater ? null : step > 0 && col !== 'later' ? 'later' : step < 0 && col === 'later' ? 'backlog' : null; if (!other) return true;
+    if (shift) {
+      moveTo(col, i, other, step > 0 ? 0 : state.backlog.length);
+      sel = shown(other) ? { col: other, i: step > 0 ? 0 : state.backlog.length - 1 } : flatRows(col).at(-1) || null;
+    } else if (shown(other)) sel = flatRows(other).at(step > 0 ? 0 : -1) || sel;
+    renderBoard(); return true;
   }
   // on narrow screens the columns are stacked – ← → still counts as a column change there
   if (k === 'ArrowUp' || k === 'ArrowDown') {
@@ -6375,7 +6391,7 @@ function addPark() {
 let teText = null;   // the task on the page, under its saved name
 const teNewName = () => $('teName').value.replace(/\s+/g, ' ').trim();
 const teDup = () => { const v = teNewName(); return v !== teText && dupIn(v); };
-const dupText = (v, col) => tr(state.simple ? 'simpleDup' : 'dup', v, COL[col].name);
+const dupText = (v, col) => tr(state.simple && flat(col) ? 'simpleDup' : 'dup', v, COL[col].name);
 const teGrow = () => ['teName', 'teNote'].forEach(id => { const t = $(id); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; });
 function openEdit(text) {
   if (!dupIn(text) || isLocked()) return;
@@ -6397,7 +6413,7 @@ function teSync() {
   if (hadFocus) $('teColors').querySelector('.on').focus({ preventScroll: true });
   if (document.activeElement !== $('teNote') && $('teNote').value !== (state.notes[teText] || '')) { $('teNote').value = state.notes[teText] || ''; teGrow(); }
   teDueSync();
-  $('teCol').hidden = !!state.simple; $('teColT').textContent = COL[col].name;
+  $('teCol').hidden = areas().length < 2; $('teColT').textContent = areaName(col);
   const dur = state.simple ? '' : durText(spentNow(teText), focusRunning(teText));
   $('teDur').hidden = !dur; $('teDurT').textContent = dur;
   $('teUp').hidden = state.simple ? !flatNext(col, i, -1) : i === 0;
@@ -6467,10 +6483,10 @@ $('teIcon').onclick = () => {
   if (menuFor) { closeMenu(); return; }
   iconPicker({ cur: state.icons[teText], color: TASK_COLORS[state.colors[teText]]?.c, pick: name => setIcon(teText, name), done: () => $('teIcon').focus({ preventScroll: true }) }, $('teIcon'));
 };
-$('teCol').onclick = () => rMenu($('teCol'), COLS.map(c => [COL[c].name, () => {
-  const from = dupIn(teText); if (from && from !== c) moveTo(from, state[from].indexOf(teText), c);
+$('teCol').onclick = () => rMenu($('teCol'), areas().map(c => [areaName(c), () => {
+  const from = dupIn(teText); if (from && areaOf(from) !== c) moveTo(from, state[from].indexOf(teText), c);
   $('teCol').focus({ preventScroll: true });
-}, c === dupIn(teText)]));
+}, c === areaOf(dupIn(teText))]));
 const teMove = step => {
   const col = dupIn(teText), i = state[col].indexOf(teText), b = $(step < 0 ? 'teUp' : 'teDn');
   if (state.simple) moveFlat(col, i, step); else moveWithin(col, i, i + step);
@@ -6500,7 +6516,7 @@ placeHome(); barMQ.addEventListener('change', placeHome);
 function submitAdd(v, more) {
   // don't add the same task twice
   const dup = COLS.find(c => state[c].includes(v));
-  if (dup) { $('addOk').textContent = ''; $('addHint').textContent = tr(state.simple ? 'simpleDup' : 'dup', v, COL[dup].name); $('addInput').focus(); return; }
+  if (dup) { $('addOk').textContent = ''; $('addHint').textContent = dupText(v, dup); $('addInput').focus(); return; }
   if (addIcon) state.icons[v] = addIcon;   // saved by addTask, like the date
   const due = addHit ? { d: addHit.d, ...(addHit.r && { r: addHit.r }) } : addDue && { d: addDue };
   if (due) {
@@ -7601,11 +7617,11 @@ $('tabRout').onclick = () => showView('rout');
 syncTabs();
 
 /* ---------- Simple mode: only one list of tasks and the options, no focus, timer or routines ---------- */
-// This device only. Nothing is deleted: Now, Next and Someday stay as they are (and in sync with other devices), they are only drawn as one list.
+// This device only. Nothing is deleted: Now, Next and Someday stay as they are (and in sync with other devices), they are only drawn as one list. Someday can keep its own section (state.simpleLater).
 function applySimple() {
   const on = !!state.simple && !MINI, tip = (el, key) => { el.dataset.tip = tr(key); el.setAttribute('aria-description', el.dataset.tip); };
   document.body.classList.toggle('simple', on);
-  $('simpleOn').checked = !!state.simple;
+  $('simpleOn').checked = !!state.simple; $('simpleLaterOn').checked = !!state.simpleLater; $('simpleLaterRow').hidden = !state.simple;
   $('tabBoardT').textContent = $('boardT').textContent = tr(on ? 'simpleT' : 'board');
   tip($('keysInfo'), on ? 'simpleKeysTip' : 'keysTip'); tip($('histOv').querySelector('.info'), on ? 'simpleHistTip' : 'histTip');
   if (!on) return;
@@ -7622,6 +7638,7 @@ function setSimple(on) {
   state.simple = on; sel = null; save(); applySimple(); render();
 }
 $('simpleOn').onchange = e => setSimple(e.target.checked);
+$('simpleLaterOn').onchange = e => { state.simpleLater = e.target.checked; if (state.simpleLater) state.laterOpen = true; sel = null; save(); render(); };
 
 // Keyboard on phones: remember the visible height so the input field sits right above it
 const vv = window.visualViewport;
@@ -8389,10 +8406,10 @@ addEventListener('storage', e => {
   let d; try { d = JSON.parse(e.newValue); } catch { return; }
   const t = T(), nt = d.timer || {};
   if (t.running !== nt.running || t.endsAt !== nt.endsAt || t.mode !== nt.mode) tAlert = '';
-  const wasSimple = !!state.simple, look = lookSig();
+  const wasSimple = [state.simple, state.simpleLater].join(), look = lookSig();
   Object.assign(state, d);
   if (lookSig() !== look) applyTheme();
-  if (!!state.simple !== wasSimple) applySimple();
+  if ([state.simple, state.simpleLater].join() !== wasSimple) applySimple();
   render(); scheduleEnd(); renderRoutBtn();
   if ($('routOv').classList.contains('open')) renderRoutines();
 });
@@ -8415,7 +8432,7 @@ function miniInit() {
     const v = $('mIn').value.trim();
     if (!v) return;
     const dup = COLS.find(c => state[c].includes(v));
-    if (dup) { infoToast(tr(state.simple ? 'simpleDup' : 'dup', v, COL[dup].name)); return; }
+    if (dup) { infoToast(dupText(v, dup)); return; }
     undoable(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
     addTask(v); $('mIn').value = '';
   };
