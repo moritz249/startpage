@@ -152,9 +152,9 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
 - **Timer on the iPhone (23.12.2026):** the timer is a bar across the width right above Done. The whole bar starts and pauses, and it
   fills up as the time passes; the time opens the durations, skip and reset sit on the right. The bar stays neutral even when starting
   is the next step, so no large coloured block sits below the task. The line below the task shows only in the calm view. The round +
-  (64 px) sits at the right above the bar. The duration panel opens above the bar and moves above the keyboard while typing; the Undo
-  toast sits above the +. Wider windows
-  keep the timer above the task.
+  (64 px) sits at the right above the bar. Tapping the time opens a sheet with a wheel each for
+  focus and break, without a keyboard; it saves when it closes. The Undo toast sits above the +. Wider windows keep the timer above the
+  task, with the small duration panel.
 - **Board and Routines on the iPhone (22.12.2026):** their round + sits at the bottom right as on Start, but lower
   (just under 20 px above the tab bar), as there is no Done below it. It stays in the
   accent colour, solid, because the list scrolls underneath; the end of the list scrolls clear of it, and the Undo toast

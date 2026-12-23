@@ -688,7 +688,7 @@
     check('TC58 Schließen führt zurück nach Start, neuer Name steht da', !$('taskOv').classList.contains('open') && onStart() && $('task').textContent === 'Neu' && !document.activeElement.closest('.overlay'), $('task').textContent);
     state.now = []; render(); $('task').click(); check('TC58 Ohne Aufgabe öffnet sich nichts', !$('taskOv').classList.contains('open')); close('taskOv', true);
 
-    // TC59 iPhone: timer bar (all of it starts and pauses) above Done, + at the right above it, all in thumb reach; nothing overlaps or is cut off, at every size, running or not; the panel sits above the bar, the Undo toast above the +
+    // TC59 iPhone: timer bar (all of it starts and pauses) above Done, + at the right above it, all in thumb reach; nothing overlaps or is cut off, at every size, running or not; the Undo toast sits above the +
     if (innerWidth <= 600) {
       const box = id => $(id).getBoundingClientRect(), bad = [];
       try {
@@ -702,16 +702,11 @@
           if (a.bottom > t.top || t.top - a.bottom > 20 || Math.abs(a.right - d.right) > 1 || Math.abs(d.right - t.right) > 1) bad.push(at + `: Plus nicht rechts über dem Timer (${[a.bottom, t.top, a.right, d.right].map(Math.round)})`);
           if (Math.abs(st.width - t.width) > 1 || $('tHint').scrollWidth > $('tHint').clientWidth || btns.some(b => b.right > t.right + 1) || (btns[0] && box('tTime').right > btns[0].left + 1) || t.right > innerWidth) bad.push(at + ': Timer abgeschnitten');
           undoable('x'); await tick(); if (box('toast').bottom > a.top) bad.push(at + ': Rückgängig verdeckt das Plus'); hideToast();
-          openTEdit(true); await tick(); const e = box('tEdit'); if (e.bottom > t.top || e.top < 0 || e.right > innerWidth) bad.push(at + ': Zeitauswahl liegt falsch'); openTEdit(false);
         }
       } finally {
         setL('font', 'Theme'); const b = JSON.parse(backup); for (const [k, v] of [['--bs', b.btnScale], ['--tms', b.timerScale]]) document.documentElement.style.setProperty(k, (v || 100) / 100);
         resetTimer(); renderTimer();
       }
-      // the number keyboard (about 336px on an iPhone, 253px on the smallest) plus the bar iOS floats above it must not cover the panel
-      { const kb = innerHeight < 620 ? 253 : 336, r = document.documentElement.style, old = r.getPropertyValue('--kb'); showView('start'); openTEdit(true); r.setProperty('--kb', kb + 'px'); await tick();
-        const e = box('tEdit'); check('TC59 Zeitauswahl über der Tastatur', e.bottom <= innerHeight - kb - 60 && e.top >= 0, `${Math.round(e.top)}–${Math.round(e.bottom)} von ${innerHeight - kb}`);
-        old ? r.setProperty('--kb', old) : r.removeProperty('--kb'); openTEdit(false); }
       check('TC59 Timer, Erledigt und Plus unten', !bad.length, bad.join('; '));
     }
 
@@ -740,6 +735,25 @@
         check('TC57 Lange Aufgabe nicht unter Erledigt oder Timer', nb <= dt + 1, `${Math.round(nb)} / ${Math.round(dt)}`); $('stage').scrollTop = 0;
         setL('font', 'Theme'); check('TC57 Zurück zum Theme', !document.body.classList.contains('easyRead') && ff($('done')).includes('Space Mono') && getComputedStyle($('task')).textTransform === 'uppercase');
       } finally { delete state.looks[state.theme].font; state.theme = own; applyTheme(); }
+    }
+
+    // TC60 iPhone: tapping the time opens a sheet with two wheels, no keyboard; saved when it closes, the switch turns the timer off
+    if (innerWidth <= 600) {
+      Object.assign(state, { now: ['Eins'], backlog: [], later: [], doneText: null, timerOn: true, focusMin: 10, breakMin: 5 }); resetTimer(); showView('start'); render(); renderTimer(); await tick();
+      const [f, b] = document.querySelectorAll('.whl'), mid = w => { const r = w.getBoundingClientRect(), o = w.querySelector('.on').getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - (o.top + o.bottom) / 2) < 2; };
+      const at = async (w, v) => { w.scrollTop = (v - 1) * 44; await tick(); };
+      $('tTime').click(); await tick();
+      check('TC60 Blatt offen, Räder stehen auf den Werten', $('durOv').classList.contains('open') && $('tEdit').hidden && f.querySelector('.on').textContent === '10' && b.querySelector('.on').textContent === '5' && mid(f) && mid(b) && !document.activeElement.matches('input'), `${f.querySelector('.on').textContent} / ${b.querySelector('.on').textContent}`);
+      const p = $('durOv').querySelector('.panel').getBoundingClientRect(), k = $('durOk').getBoundingClientRect();
+      check('TC60 Blatt passt auf den Bildschirm', p.top >= 0 && Math.abs(p.bottom - innerHeight) < 1 && k.bottom <= innerHeight && k.height >= 44, `${Math.round(p.top)}–${Math.round(p.bottom)}`);
+      await at(f, 32); await at(b, 7); const before = state.focusMin; $('durOk').click();
+      check('TC60 Erst beim Schließen gespeichert', before === 10 && state.focusMin === 32 && state.breakMin === 7 && $('tTime').textContent === '32:00', `${before} → ${state.focusMin} / ${state.breakMin}`);
+      startTimer(); state.timer.endsAt -= 20 * 60000; $('tTime').click(); await tick(); await at(f, 1); await at(f, 45);
+      check('TC60 Drehen beendet den laufenden Timer nicht', T().running && T().mode === 'focus'); close('durOv');
+      check('TC60 Laufender Timer übernimmt die neue Dauer', T().running && Math.abs(remaining() - 25 * 60000) < 3000, String(Math.round(remaining() / 1000)));
+      $('tTime').click(); f.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); await tick(); check('TC60 Tasten und Obergrenze', f.getAttribute('aria-valuenow') === '240', f.getAttribute('aria-valuenow'));
+      await at(f, 45); $('durOn').click(); close('durOv'); check('TC60 Schalter blendet den Timer aus', !state.timerOn && $('timer').hidden && !$('tOn').hidden);
+      resetTimer(); state.timerOn = true; applyTimerSettings(); renderTimer();
     }
 
     // TC11 Document language matches the UI
