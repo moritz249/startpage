@@ -889,6 +889,23 @@
       openConnect(); connectWith('Milch kaufen'); await tick();
       check('TC72 Falscher Code: Hinweis und Feld', $('conOv').classList.contains('open') && vis($('conMsg')) && vis($('conInput')) && $('conSteps').children.length === 3); close('conOv'); }
 
+    // TC73 Undo after a sync: takes back what was done here, keeps what came from the other device
+    { const keep = JSON.stringify(state), wasSync = sync; sync = null; state.simple = false; state.later = []; state.now = []; state.backlog = ['Milch', 'Brot']; state.history = []; state.notes = {}; save();
+      const theirs = o => ({ ...JSON.parse(syncPayload()), ...o });
+      deleteAt('backlog', 0); applySync(theirs({ backlog: ['Brot', 'Von B'], notes: { 'Von B': 'wichtig' } })); $('undoBtn').click();
+      check('TC73 Rückgängig nach Sync: gelöschte Aufgabe zurück, neue bleibt', ['Milch', 'Brot', 'Von B'].every(t => state.backlog.includes(t)) && state.backlog.length === 3 && state.notes['Von B'] === 'wichtig', state.backlog.join());
+      undoable('x'); state.history = []; state.historyDel = 5; applySync(theirs({ historyDel: 5 })); $('undoBtn').click();
+      check('TC73 Rückgängig nach „Liste leeren“ und Sync: nicht mehr geleert', !state.historyDel, String(state.historyDel));
+      Object.assign(state, JSON.parse(keep)); sync = wasSync; save(); hideToast(); }
+
+    // TC74 Task names that are also names of built-in JavaScript properties
+    { const keep = JSON.stringify(state), names = ['constructor', 'toString', '__proto__']; state.now = []; state.backlog = [...names]; state.later = []; state.simple = false; save();
+      let err = ''; try { openBoard(); } catch (e) { err = e.message; } await tick();
+      check('TC74 Aufgaben mit besonderen Namen: Board funktioniert', !err && document.querySelectorAll('#boardOv .rowi').length === 3, err);
+      state.notes.constructor = 'Notiz'; save(); state.notes = JSON.parse(JSON.stringify(state.notes));
+      check('TC74 Notiz an so einer Aufgabe bleibt', state.notes.constructor === 'Notiz' && !state.notes.toString, String(state.notes.constructor));
+      close('boardOv', true); Object.assign(state, JSON.parse(keep)); save(); showView('start'); }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {

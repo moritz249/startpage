@@ -186,14 +186,22 @@ Each device stores `{ code, rev, last, at }` locally: `rev` is the last known se
 2. If the local payload differs from `last`: `PUT` with `base = rev`.
    On `200`, store the new `rev` and `last`. On `409`, continue at step 1 with the server state that came with it, at most 3 attempts.
 
-**Merging** (`mergeSync(remote, local)`, the result replaces the local state):
+**Merging** (`mergeSync(remote, local, base)`, the result replaces the local state). `base` is `last`, the server state this
+device last knew; it is missing only when the device has just connected:
 
-- The server state is the base.
-- Every local task in `now`, `backlog`, `later` that is neither open nor in `history` on the server is appended to its
+- The server state is the starting point. With `base`, what changed locally since then is carried over; where both sides
+  changed the same thing, the server's version stays.
+- Tasks open in `base` but no longer open locally (completed, deleted, renamed) are removed. Tasks open in `base` but no longer
+  open on the server are not added again.
+- If `now`, `backlog` and `later` are the same on the server as in `base`, they are taken from the local state as they are. Otherwise
+  tasks that changed their section only locally move to the end of the new one.
+- `colors`, `icons`, `spent`, `notes`, `due` per task, and `doneText`: a value changed only locally is carried over (`spent`: the higher one).
+- Every other local task in `now`, `backlog`, `later` that is neither open on the server nor newly in its `history` is appended to its
   section (to `now` only if it has fewer than 3, otherwise to `backlog`), together with its colour, time, note and due date.
-- Tasks deleted locally that the server still has are therefore kept.
+- Without `base`, tasks the server has and the device doesn't are therefore kept.
 - `history`: union, duplicates are equal in `t` and `at`; sorted by `at` descending, at most 300.
-- `historyDel`: the later time counts; entries in `history` with `at` up to then are dropped, so a cleared list doesn't come back from another device.
+  Entries from `base` that are gone locally (task brought back) are dropped, unless the local list is full.
+- `historyDel`: the side that changed it since `base` counts, otherwise the later time; entries in `history` with `at` up to then are dropped, so a cleared list doesn't come back from another device.
 - `timer`: if the local `timer.at` is newer, the local `timer`, `focusMin` and `breakMin` win.
 - `devices`: union by device id, the entry with the newer `seen` wins, `out` sticks (the later time counts), sorted by id.
 - `look`: the one with the newer `at` wins as a whole, the server's if equal.
@@ -214,6 +222,6 @@ and every 20 seconds while the tab is visible.
 - `normalize`: input → normalised code
 - `blocks`: code, plaintext and a blob encrypted with it. A new client must be able to decrypt it, and its own blobs must
   decrypt in the web app.
-- `merge`: cases with `remote`, `local` and the result of `mergeSync`
+- `merge`: cases with `remote`, `local`, sometimes `base`, and the result of `mergeSync`
 
 The blobs contain a random IV and therefore change when regenerated; `--check` only decrypts them.

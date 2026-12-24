@@ -14,31 +14,70 @@ import mono.timer.FocusTimer
 /** Merging and applying states that come from the server (docs/sync-format.md, section 6). */
 object Merger {
     /**
-     * `mergeSync(remote, local)` of the web app. The server state is the base; local tasks that are neither open nor
-     * done there are appended to their section (Now only while it has fewer than [Board.MAX_NOW]) with colour, time and
-     * note; Done lists are united; the newer timer wins together with the focus and break length; connected devices,
-     * custom themes and routines are united by id; the newer look wins.
+     * `mergeSync(remote, local, base)` of the web app. [base] is the server state this device last knew. What was changed
+     * here since then (tasks added, completed, deleted, moved, notes, colours, …) is carried over to the server's state;
+     * where both sides changed the same thing, the server's version stays. Without [base] (just connected) nothing counts
+     * as removed, local tasks are only added.
+     *
+     * Done lists are united; the newer timer wins together with the focus and break length; connected devices, custom
+     * themes and routines are united by id; the newer look wins.
      */
-    fun merge(remote: MonoState, local: MonoState): MonoState {
+    fun merge(remote: MonoState, local: MonoState, base: MonoState? = null): MonoState {
         val cols = Column.entries.associateWith { remote.column(it).toMutableList() }
+        val mine = local.open.toSet()
+        val had = base?.open.orEmpty().toSet()
+        fun put(col: Column, t: String) {
+            val full = col == Column.NOW && cols.getValue(Column.NOW).size >= Board.MAX_NOW
+            cols.getValue(if (full) Column.NEXT else col).add(t)
+        }
+        if (base != null) {
+            if (Column.entries.all { remote.column(it) == base.column(it) }) {   // lists unchanged there: take them as they are here
+                for (c in Column.entries) cols.getValue(c).apply { clear(); addAll(local.column(c)) }
+            } else {
+                for (c in Column.entries) cols.getValue(c).removeAll { it in had && it !in mine }   // completed, deleted or renamed here
+                for (c in Column.entries) for (t in local.column(c)) {   // moved here, but not there
+                    val was = Column.entries.firstOrNull { t in base.column(it) } ?: continue
+                    if (was == c || Column.entries.firstOrNull { t in cols.getValue(it) } != was) continue
+                    cols.getValue(was).remove(t)
+                    put(c, t)
+                }
+            }
+        }
+        val known = base?.history.orEmpty().map { it.t to it.at }.toSet()
         val colors = remote.colors.toMutableMap()
         val spent = remote.spent.toMutableMap()
         val notes = remote.notes.toMutableMap()
-        val open = remote.open.toMutableSet()
-        val done = remote.history.map { it.t }.toSet()
-        for (col in Column.entries) for (t in local.column(col)) {
-            if (t in open || t in done) continue
-            val target = if (col == Column.NOW && cols.getValue(Column.NOW).size >= Board.MAX_NOW) Column.NEXT else col
-            cols.getValue(target).add(t)
+        val open = cols.values.flatten().toMutableSet()
+        val done = remote.history.filter { (it.t to it.at) !in known }.map { it.t }.toSet()
+        for (col in Column.entries) for (t in local.column(col)) {   // new here
+            if (t in open || t in had || t in done) continue
+            put(col, t)
             open.add(t)
             local.colors[t]?.let { colors[t] = it }
             local.spent[t]?.takeIf { it != 0L }?.let { spent[t] = it }
             local.notes[t]?.takeIf { it.isNotEmpty() }?.let { notes[t] = it }
         }
+        if (base != null) for (t in open) {
+            carry(colors, local.colors[t], base.colors[t], t)
+            carry(notes, local.notes[t], base.notes[t], t)
+            val l = local.spent[t] ?: 0L
+            val x = spent[t] ?: 0L
+            if (l != 0L && x != 0L && l != base.spent[t]) spent[t] = maxOf(l, x) else carry(spent, local.spent[t], base.spent[t], t)
+        }
         val seen = remote.history.map { it.t to it.at }.toSet()
+        val kept = local.history.map { it.t to it.at }.toSet()
         // `historyDel` = when the Done list was last cleared (web app): entries up to then stay gone
-        val cleared = maxOf(num(remote.extras, "historyDel"), num(local.extras, "historyDel"))
-        val history = (remote.history + local.history.filter { (it.t to it.at) !in seen })
+        val delRemote = num(remote.extras, "historyDel")
+        val delLocal = num(local.extras, "historyDel")
+        val delBase = num(base?.extras, "historyDel")
+        val cleared = when {
+            base != null && delLocal == delBase -> delRemote
+            base != null && delRemote == delBase -> delLocal
+            else -> maxOf(delRemote, delLocal)
+        }
+        // gone here since then: brought back (a full list drops old entries by itself)
+        val theirs = remote.history.filter { h -> (h.t to h.at).let { it !in known || it in kept } || local.history.size >= Board.HISTORY_MAX }
+        val history = (theirs + local.history.filter { h -> (h.t to h.at).let { it !in seen && it !in known } })
             .filter { cleared == 0.0 || it.at > cleared }
             .sortedByDescending { it.at }
             .take(Board.HISTORY_MAX)
@@ -46,13 +85,14 @@ object Merger {
             now = cols.getValue(Column.NOW),
             backlog = cols.getValue(Column.NEXT),
             later = cols.getValue(Column.SOMEDAY),
+            doneText = if (base != null && local.doneText != base.doneText && remote.doneText == base.doneText) local.doneText else remote.doneText,
             history = history,
             colors = colors,
             spent = spent,
             notes = notes,
         )
-        if (cleared > num(remote.extras, "historyDel")) {
-            r = r.copy(extras = JsonObject(r.extras + ("historyDel" to local.extras.getValue("historyDel"))))
+        if (cleared != delRemote) {
+            r = r.copy(extras = JsonObject(if (cleared == 0.0) r.extras - "historyDel" else r.extras + ("historyDel" to local.extras.getValue("historyDel"))))
         }
         if (local.timer.at > remote.timer.at) r = r.copy(timer = local.timer, focusMin = local.focusMin, breakMin = local.breakMin)
         val localDevices = local.extras["devices"]
@@ -81,6 +121,12 @@ object Merger {
             r = r.copy(extras = JsonObject(r.extras + ("routinesDel" to JsonArray(del)) + ("routines" to JsonArray(routines))))
         }
         return r
+    }
+
+    /** Carries a value changed here since `base` over to [into], unless it was changed there too. */
+    private fun <V> carry(into: MutableMap<String, V>, local: V?, base: V?, t: String) {
+        if (local == base || into[t] != base) return
+        if (local == null) into.remove(t) else into[t] = local
     }
 
     /**

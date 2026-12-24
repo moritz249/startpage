@@ -77,7 +77,7 @@ const mergeCases = [
   { name: 'An older local timer loses',
     remote: st({ timer: { mode: 'focus', running: true, endsAt: 9000, left: null, task: 'A', at: 5000 }, focusMin: 45 }),
     local: st({ timer: { mode: 'break', running: false, endsAt: 0, left: 120000, task: null, at: 4000 }, focusMin: 15 }) },
-  { name: 'A task deleted locally that the server still has stays (server wins)',
+  { name: 'Without base: a task the server has and this device doesn\'t stays',
     remote: st({ backlog: ['A', 'B'] }),
     local: st({ backlog: ['A'] }) },
   { name: 'Unknown fields from the server (here lists from a newer app) are kept',
@@ -104,7 +104,36 @@ const mergeCases = [
     remote: st({ devices: { b2: { name: 'Windows · Chrome', kind: 'desktop', app: 'web', seen: 5000 },
       c3: { name: 'iPhone · App', kind: 'phone', app: 'web', seen: 3000, out: 6000 } } }),
     local: st({ devices: { a1: { name: 'Android', kind: 'phone', app: 'android', seen: 7000 },
-      b2: { name: 'Laptop', kind: 'desktop', app: 'web', seen: 4000 }, c3: { name: 'iPhone · App', kind: 'phone', app: 'web', seen: 8000 } } }) }
+      b2: { name: 'Laptop', kind: 'desktop', app: 'web', seen: 4000 }, c3: { name: 'iPhone · App', kind: 'phone', app: 'web', seen: 8000 } } }) },
+  // with `base`: the server state this device last knew
+  { name: 'Base: completed here while the server got a new task → stays completed',
+    base: st({ backlog: ['A', 'B'] }), remote: st({ backlog: ['A', 'B', 'C'] }),
+    local: st({ backlog: ['B'], history: [{ t: 'A', at: 2000 }] }) },
+  { name: 'Base: deleted on the server while something was added here → stays deleted',
+    base: st({ backlog: ['A', 'B'] }), remote: st({ backlog: ['B'] }),
+    local: st({ backlog: ['A', 'B', 'C'], colors: { A: 'red', C: 'blue' } }) },
+  { name: 'Base: deleted here while the server moved another task → stays deleted, the move counts',
+    base: st({ now: ['A'], backlog: ['B', 'C'] }), remote: st({ now: ['A', 'C'], backlog: ['B'] }),
+    local: st({ now: ['A'], backlog: ['C'] }) },
+  { name: 'Base: moved here while the server got a new task → the move counts',
+    base: st({ backlog: ['A', 'B'] }), remote: st({ backlog: ['A', 'B', 'C'] }),
+    local: st({ now: ['B'], backlog: ['A'] }) },
+  { name: 'Base: moved on both sides → the server\'s place counts',
+    base: st({ backlog: ['A', 'B'] }), remote: st({ now: ['A'], backlog: ['B'] }),
+    local: st({ backlog: ['B'], later: ['A'] }) },
+  { name: 'Base: lists unchanged on the server → order and sections as here',
+    base: st({ backlog: ['A', 'B', 'C'] }), remote: st({ backlog: ['A', 'B', 'C'], notes: { A: 'from there' } }),
+    local: st({ now: ['C'], backlog: ['B', 'A', 'D'] }) },
+  { name: 'Base: a completed task brought back here leaves the Done list again',
+    base: st({ backlog: ['B'], history: [{ t: 'A', at: 1000 }] }), remote: st({ backlog: ['B', 'C'], history: [{ t: 'A', at: 1000 }] }),
+    local: st({ backlog: ['A', 'B'] }) },
+  { name: 'Base: notes, colours and focus time changed here are carried over, changed on both sides the server\'s stay',
+    base: st({ backlog: ['A', 'B', 'C'], notes: { A: 'old', B: 'old', C: 'gone' }, colors: { A: 'red' }, spent: { A: 1000, B: 1000 } }),
+    remote: st({ backlog: ['A', 'B', 'C', 'D'], notes: { A: 'old', B: 'there', C: 'gone' }, colors: { A: 'red' }, spent: { A: 3000, B: 1000 } }),
+    local: st({ backlog: ['A', 'B', 'C'], notes: { A: 'here', B: 'here' }, colors: { A: 'blue', B: 'green' }, spent: { A: 2000, B: 5000 } }) },
+  { name: 'Base: clearing the Done list was undone here → the entries stay',
+    base: st({ historyDel: 5000 }), remote: st({ backlog: ['A'], historyDel: 5000 }),
+    local: st({ history: [{ t: 'X', at: 4000 }] }) }
 ];
 
 // ---- Generate ----
@@ -117,7 +146,7 @@ async function build(old) {
   const plaintext = JSON.stringify(payload);
   const blocks = old?.blocks ?? [];
   if (!old) for (const code of [CODE_A, CODE_B]) blocks.push({ code, plaintext, data: await web.encryptStr((await web.syncKeys(code)).key, plaintext) });
-  const merge = mergeCases.map(c => ({ ...c, expected: web.mergeSync(c.remote, c.local) }));
+  const merge = mergeCases.map(c => ({ ...c, expected: web.mergeSync(c.remote, c.local, c.base) }));
   return { about: 'Test data for the Mono sync format, generated with the code from deploy/index.html. See docs/sync-format.md.',
     maxNow: web.MAX_NOW, codes, normalize, blocks, merge };
 }

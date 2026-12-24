@@ -3428,6 +3428,11 @@ const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoj
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
 let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, routOn: false, introSeen: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+// Tables with the task's text as the key: without a prototype, otherwise a task called “constructor” finds something that isn't there
+for (const k of ['colors', 'icons', 'spent', 'notes', 'due', 'dueRang']) {
+  let v; const plain = x => x && typeof x === 'object' ? Object.assign(Object.create(null), x) : x, first = plain(state[k]);
+  Object.defineProperty(state, k, { enumerable: true, configurable: true, get: () => v, set: x => { v = plain(x); } }); v = first;
+}
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
@@ -4625,8 +4630,9 @@ function toastWith(msg, label, fn, ms) {   // notice with its own button instead
   $('toastMsg').textContent = msg; $('undoBtn').textContent = label; $('undoBtn').hidden = false;
   $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
 }
+const undoState = () => JSON.stringify(Object.fromEntries(['now', 'backlog', 'later', 'doneText', 'history', 'historyDel', 'colors', 'icons', 'spent', 'notes', 'due', 'dueRang'].map(k => [k, state[k]])));
 function undoable(msg) {
-  undoSnap = JSON.stringify({ now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, historyDel: state.historyDel, colors: state.colors, icons: state.icons, spent: state.spent, notes: state.notes, due: state.due, dueRang: state.dueRang });
+  undoSnap = undoState();
   toastAct = null; $('undoBtn').textContent = tr('undo');
   $("toast").classList.remove("long");
   $('toastMsg').textContent = msg; $('undoBtn').hidden = false;
@@ -4710,7 +4716,7 @@ $('undoBtn').onclick = () => {
   if (toastAct) { toastAct(); return; }
   if (!undoSnap) return;
   stopPause();
-  Object.assign(state, JSON.parse(undoSnap)); save();
+  Object.assign(state, { historyDel: 0 }, JSON.parse(undoSnap)); save();
   hideToast(); render();
 };
 /* ---------- Done list ---------- */
@@ -8372,22 +8378,45 @@ async function decryptStr(key, s) {
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12)));
 }
 // The remote state wins; own tasks that are neither open nor done there are added to their section (Now only if there's room)
-function mergeSync(remote, local) {
-  const r = JSON.parse(JSON.stringify(remote));
-  const open = new Set([...r.now, ...r.backlog, ...r.later]), done = new Set(r.history.map(h => h.t));
-  ['now', 'backlog', 'later'].forEach(col => local[col].forEach(t => {
-    if (open.has(t) || done.has(t)) return;
-    (col === 'now' && r.now.length >= MAX_NOW ? r.backlog : r[col]).push(t); open.add(t);
-    if (local.colors[t]) r.colors[t] = local.colors[t];
-    if (local.icons?.[t]) (r.icons ||= {})[t] = local.icons[t];
-    if (local.spent[t]) r.spent[t] = local.spent[t];
-    if (local.notes?.[t]) (r.notes ||= {})[t] = local.notes[t];
-    if (local.due?.[t]) (r.due ||= {})[t] = local.due[t];
+// Three states: `base` is the server state this device last knew. What was changed here since then (added, completed, deleted, moved, notes …)
+// is carried over to the server's state, everything else comes from there. Changed on both sides: the server's version stays.
+// Without `base` (just connected) nothing counts as removed. Same in the Kotlin core (Merger.kt), test data in docs/sync-testdata.json
+function mergeSync(remote, local, base = null) {
+  const cols = ['now', 'backlog', 'later'], text = JSON.stringify, hKey = h => h.t + '|' + h.at;
+  const own = (o, t) => o && Object.hasOwn(o, t) ? o[t] : undefined, colOf = (d, t) => cols.find(c => d[c].includes(t));
+  const r = JSON.parse(text(remote)), mine = new Set(cols.flatMap(c => local[c])), had = new Set(base ? cols.flatMap(c => base[c]) : []);
+  const put = (col, t) => (col === 'now' && r.now.length >= MAX_NOW ? r.backlog : r[col]).push(t);
+  if (base) {
+    if (cols.every(c => text(remote[c]) === text(base[c]))) cols.forEach(c => { r[c] = [...local[c]]; });   // lists unchanged there: take them as they are here
+    else {
+      cols.forEach(c => { r[c] = r[c].filter(t => !had.has(t) || mine.has(t)); });   // completed, deleted or renamed here
+      cols.forEach(c => local[c].forEach(t => {   // moved here, but not there
+        const was = colOf(base, t); if (!was || was === c || colOf(r, t) !== was) return;
+        r[was].splice(r[was].indexOf(t), 1); put(c, t);
+      }));
+    }
+    if (local.doneText !== base.doneText && remote.doneText === base.doneText) r.doneText = local.doneText;
+  }
+  const known = new Set((base?.history || []).map(hKey));
+  const open = new Set(cols.flatMap(c => r[c])), done = new Set(r.history.filter(h => !known.has(hKey(h))).map(h => h.t));
+  cols.forEach(col => local[col].forEach(t => {   // new here
+    if (open.has(t) || had.has(t) || done.has(t)) return;
+    put(col, t); open.add(t);
+    for (const f of ['colors', 'icons', 'spent', 'notes', 'due']) if (own(local[f], t)) (r[f] ||= {})[t] = local[f][t];
   }));
-  const seen = new Set(r.history.map(h => h.t + '|' + h.at));
-  local.history.forEach(h => { if (!seen.has(h.t + '|' + h.at)) r.history.push(h); });
-  const del = Math.max(r.historyDel || 0, local.historyDel || 0);   // Done list cleared on one device: older entries stay gone
-  if (del) { r.historyDel = del; r.history = r.history.filter(h => h.at > del); }
+  if (base) for (const f of ['colors', 'icons', 'spent', 'notes', 'due']) for (const t of open) {
+    const l = own(local[f], t), b = own(base[f], t), x = own(r[f], t); if (text(l) === text(b)) continue;
+    if (f === 'spent' && l && x) r.spent[t] = Math.max(l, x);
+    else if (text(x) !== text(b)) continue;
+    else if (l === undefined) delete r[f][t];
+    else (r[f] ||= {})[t] = l;
+  }
+  const seen = new Set(r.history.map(hKey)), kept = new Set(local.history.map(hKey));
+  if (local.history.length < 300) r.history = r.history.filter(h => !known.has(hKey(h)) || kept.has(hKey(h)));   // brought back here (a full list drops old entries by itself)
+  local.history.forEach(h => { if (!seen.has(hKey(h)) && !known.has(hKey(h))) r.history.push(h); });
+  const [dr, dl, db] = [remote, local, base].map(d => d?.historyDel || 0);   // Done list cleared on one device: older entries stay gone
+  const del = base && dl === db ? dr : base && dr === db ? dl : Math.max(dr, dl);
+  if (del) { r.historyDel = del; r.history = r.history.filter(h => h.at > del); } else if (r.historyDel) delete r.historyDel;
   r.history.sort((a, b) => b.at - a.at); r.history = r.history.slice(0, 300);
   if ((local.timer?.at || 0) > (r.timer?.at || 0)) { r.timer = local.timer; r.focusMin = local.focusMin; r.breakMin = local.breakMin; }
   if (local.devices) r.devices = mergeDevices(r.devices, local.devices);
@@ -8422,8 +8451,10 @@ function applySync(data) {
     data = { ...data, timer: { ...nt, runFrom: same ? t.runFrom : 0 } };
     if (!same) tAlert = '';
   }
+  const before = undoSnap && undoState();
   Object.assign(state, { historyDel: 0, due: {} }, data); migrateDetails();   // without historyDel: never cleared, or the clearing was undone
   while (state.now.length > MAX_NOW) state.backlog.unshift(state.now.pop());
+  if (before) undoSnap = JSON.stringify(mergeSync(JSON.parse(undoState()), JSON.parse(undoSnap), JSON.parse(before)));   // “Undo” takes back only what was done here, not what just arrived
   save(); render(); scheduleEnd(); applyTimerSettings();
   applyingRemote = false;
 }
@@ -8457,7 +8488,7 @@ async function syncNow() {
         const mine = syncPayload();
         sync.newer = (+theirs.v || 0) > SYNC_V;   // written by a newer app: read it, but don't write over it
         if (theirs.devices?.[myDevId()]?.out && !sync.leaving) { devSignedOut(); return; }   // removed on another device
-        const next = mine !== sync.last ? mergeSync(theirs, JSON.parse(mine)) : theirs;
+        const next = mine !== sync.last ? mergeSync(theirs, JSON.parse(mine), sync.last ? JSON.parse(sync.last) : null) : theirs;
         sync.rev = remote.rev; sync.last = JSON.stringify(theirs);
         if (JSON.stringify(next) !== mine) applySync(next);
       }

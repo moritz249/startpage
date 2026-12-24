@@ -63,7 +63,7 @@ class SyncEngine(private val api: SyncApi, private val clock: Clock) {
                     if (self != null && !leaving && Devices.isOut(theirs, self.id)) return s.copy(rev = remote.rev, signedOut = true)
                     val last = s.last
                     local.update { mine ->
-                        val next = if (PayloadCodec.samePayload(mine, last)) theirs else Merger.merge(theirs, mine)
+                        val next = if (PayloadCodec.samePayload(mine, last)) theirs else Merger.merge(theirs, mine, last?.let(PayloadCodec::decode))
                         if (PayloadCodec.toJson(next) == PayloadCodec.toJson(mine)) mine else next
                     }
                     s = s.copy(rev = remote.rev, last = PayloadCodec.encode(theirs), newer = PayloadCodec.formatOf(text) > PayloadCodec.FORMAT)
