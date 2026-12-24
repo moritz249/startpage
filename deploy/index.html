@@ -84,12 +84,13 @@
   body.focusing :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn), body.focusing #actions > :not(.isStep) { opacity: .28; }
   body.focusing :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn):is(:hover, :focus-visible), body.focusing #actions:is(:hover, :focus-within) > * { opacity: 1; }
   /* Calm view: when focus is running and nothing happens for a few seconds, only the task and progress line remain */
-  html body.zen :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn, #listBtn, #sizePop, #tabbar, #timerWrap, #actionsHome, #upNext, #side, #taskLabel, #notes) { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
-  html body.zenBack :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn, #listBtn, #tabbar, #timerWrap, #actionsHome, #upNext, #side, #taskLabel, #notes) { transition: opacity .9s ease !important; }   /* fade back in slowly */
+  html body.zen :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn, #listBtn, #sizePop, #tabbar, #timerWrap, #actionsHome, #upNext, #side, #taskLabel, #notes) { opacity: 0 !important; pointer-events: none !important; transition: opacity var(--zenT) ease !important; }
+  html body.zenBack :is(#settingsBtn, #helpBtn, #sizeBtn, #zenBtn, #listBtn, #tabbar, #timerWrap, #actionsHome, #upNext, #side, #taskLabel, #notes) { transition: opacity .3s ease !important; }
+  body { --zenT: 1.6s; } body.zenFast { --zenT: .25s; }   /* by itself it comes slowly, by hand at once */
   body.zen { cursor: none; }
   /* Dim the screen slightly while the calm view is showing */
-  body::after { content: ''; position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
-  body.zen::after { opacity: .25; transition: opacity 2.4s ease; }
+  body::after { content: ''; position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  body.zen::after { opacity: .25; transition: opacity var(--zenT) ease; }
   /* Android app: focus locks the phone – black and dimmed, only task, bar and minutes; new tasks work, nothing else */
   #lockAskB, #linkAskB { margin: 4px 0 18px; line-height: 1.45; }
   .lockBtns { display: flex; gap: 10px; justify-content: flex-end; }
@@ -111,7 +112,7 @@
   #next { padding: 6px 16px; border: 1px solid var(--line); border-radius: var(--br); font-size: 14px; color: var(--muted); }
   #next:hover { color: var(--fg); border-color: var(--fg); }
   /* Tap the task to edit it */
-  #task.editable { cursor: pointer; border-radius: 6px; }
+  #task:is(.editable, .empty) { cursor: pointer; border-radius: 6px; }
   /* Pause after "Done" */
   #task.paused { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
   #pause { width: 160px; height: 2px; background: var(--line); border-radius: 2px; margin-top: 22px; overflow: hidden; display: inline-block; }
@@ -151,11 +152,12 @@
   #noteFor { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #noteT[readonly] { pointer-events: none; }
   #notes.tapEdit { cursor: pointer; }
-  #noteX { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 6px; color: var(--muted); font-size: 18px; line-height: 1; background: none; }
-  #noteX:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); }
-  #noteAdd { display: block; margin: 0 auto; min-height: 28px; padding: 2px 10px; border-radius: 6px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-size: 14px; background: none; }
-  #noteAdd:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
-  body:is([data-style=raster], .grid) #noteAdd { margin-left: -10px; }
+  #noteHide { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 6px; color: var(--muted); font-size: 18px; line-height: 1; background: none; }
+  #noteHide:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); }
+  #noteShow:not([hidden]) { display: flex; align-items: center; gap: 6px; margin: 0 auto; min-height: 28px; padding: 2px 10px; border-radius: 6px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-size: 14px; background: none; }
+  #noteShow:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  body:is([data-style=raster], .grid) #noteShow { margin-left: -10px; }
+  #noteShow svg { width: 16px; height: 16px; } #noteHide svg { width: 16px; height: 16px; display: block; margin: auto; }
   .rowi .noteI { flex: none; width: 32px; height: 32px; margin: 0 -6px; border-radius: var(--brs); display: grid; place-items: center; color: var(--muted); }
   .rowi .noteI svg { width: 16px; height: 16px; pointer-events: none; }
   .rowi .noteI:hover, .rowi .noteI[aria-expanded=true] { color: var(--fg); background: var(--tint2, var(--card)); }
@@ -487,6 +489,7 @@
   #ownRow .line { cursor: default; }
   #ownName { flex: 1; min-width: 0; }
   #ownDel { color: var(--danger); flex: none; }
+  .newTile .sw { align-items: center; justify-content: center; color: var(--fg); box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--fg) 40%, transparent); } .newTile .sw svg { width: 22px; height: 22px; }
   .themeTile .nm { font-size: 13px; color: var(--muted); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .themeTile.active .nm { color: var(--fg); font-weight: 600; }
 
@@ -673,6 +676,9 @@
   /* Emoji instead of icons: they bring their own colours, so a chosen colour shows as a dot or a tint next to them */
   .emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-weight: 400; letter-spacing: 0; fill: #000; stroke: none; }
   svg:has(> .emo) { overflow: visible; }
+  /* No icons at all: tasks (see taskIcon()), routines, the places to pick one and the headings of the board */
+  body.noIcons :is(#addIcon, #teIcon, #reIcon, .rIco, .reSIco, #rrIco) { display: none !important; }
+  html body.noIcons .col .statLabel > span:first-child::before { display: none; }
   body.emoji .rowi .ic { width: 21px; height: 21px; }
   body.emoji #side .sRow .ic { width: 18px; height: 18px; }
   body.emoji #taskLabel[data-color] #taskIcon:not(.none)::before { content: ""; position: absolute; right: -5px; bottom: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--tc); box-shadow: 0 0 0 2px var(--bg); }
@@ -827,7 +833,6 @@
   .group.isEmpty { background: none; border: 1.5px dashed var(--line); }
   .bfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding-top: 12px; min-height: 20px; }
   .bfoot button { font-size: 14px; color: var(--muted); white-space: nowrap; }
-  #clearAll { margin-left: auto; padding: 4px 10px; border-radius: var(--brs); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap; }
   .bfoot { position: relative; }
   /* Shortcuts for the selected row – only while one is selected */
   #selKeys { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -876,6 +881,7 @@
   .modePick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
   .modePick button { display: flex; flex-direction: column; align-items: flex-start; padding: 14px; text-align: left; color: var(--fg); }
   .modePick .card > * + * { border-top: 0; }
+  #routCard { margin-top: 10px; }
   #setOv .modePick button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--fg); }
   .modePick svg { width: 26px; height: 26px; margin-bottom: 8px; }
   .modePick b { font-size: 16px; font-weight: 600; } .modePick small { margin-top: 2px; font-size: 13px; line-height: 1.3; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
@@ -951,8 +957,8 @@
     .more { width: 44px; height: 44px; }
     .rowi::before { display: none; }
     /* Apple HIG: at least 44pt touch target – enlarged invisibly so nothing looks bigger */
-    :is(#setBack, .xbtn, #tStart, #tSkip, #tReset, #tTime, #tOn, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteAdd, .bhr button):not(#noteX) { position: relative; }
-    :is(#noteX, #tStart, #tSkip, #tReset, #tTime, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteAdd, .bhr button, #sizeBtn, #zenBtn)::after,
+    :is(#setBack, .xbtn, #tStart, #tSkip, #tReset, #tTime, #tOn, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteShow, .bhr button):not(#noteHide) { position: relative; }
+    :is(#noteHide, #tStart, #tSkip, #tReset, #tTime, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteShow, .bhr button, #sizeBtn, #zenBtn)::after,
     :is(#setBack, .xbtn)::before { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
     .info::before { inset: min(-4px, calc((100% - 44px) / 2)); }
     .hlCustom input { inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); }
@@ -998,10 +1004,13 @@
   html body[data-style=anks] #actions #add:not(.isStep) { background: var(--key) !important; color: var(--keyfg) !important; }
   html body #tStart:not(.isStep) { background: color-mix(in srgb, var(--fg) 12%, transparent) !important; color: var(--fg) !important; }
   /* slight tint in the accent colour: Done on the home screen, Done list and Clear in the board */
-  html body #actions #done:not(.isStep), html body #clearAll { background: color-mix(in srgb, var(--step) 18%, transparent) !important; color: color-mix(in srgb, var(--step) 35%, var(--fg)) !important; border-color: transparent !important; }
+  html body #actions #done:not(.isStep) { background: color-mix(in srgb, var(--step) 18%, transparent) !important; color: color-mix(in srgb, var(--step) 35%, var(--fg)) !important; border-color: transparent !important; }
   html body:is([data-style=anks], [data-theme=latte]) #actions #done:not(.isStep) { color: var(--fg) !important; }   /* yellow text would be too pale */
-  html body #actions #done:not(.isStep):hover, html body #clearAll:hover { background: color-mix(in srgb, var(--step) 28%, transparent) !important; }
+  html body #actions #done:not(.isStep):hover { background: color-mix(in srgb, var(--step) 28%, transparent) !important; }
   /* New task in the board: accent colour */
+  html body #boardHelp, html body #boardHelp:active { background: none !important; border-color: transparent !important; box-shadow: none !important; color: var(--muted) !important; transform: none; }
+  html body #boardHelp:hover { color: var(--fg) !important; }
+  html body #boardHelp svg { width: 24px; height: 24px; }
   html body :is(#boardAdd, #routNew) { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; }
   /* the next step */
   html body .isStep { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
@@ -1156,32 +1165,15 @@
   .glow { animation: glow 1.1s ease-in-out 2; }
   /* ===== Start screen: small landing page with blue waves ===== */
   #welcome { --wb: #2563eb; background: var(--bg) !important; align-items: center !important; justify-content: center; overflow: hidden;
-             padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }   /* Content exactly in the middle */
-  #welcome.step2 { overflow-y: auto; align-items: safe center !important; }
+             padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }   /* Content in the middle */
+  @media (min-height: 560px) { #welcome { padding-bottom: calc(16vh + env(safe-area-inset-bottom)); } }   /* a little above the middle, clear of the waves */
   html body #welcome > .panel { --bg: inherit; --panel: inherit; --fg: inherit; --muted: inherit; --line: inherit; --card: inherit; --tint: inherit; --tint2: inherit; }   /* Dialog colours of individual themes (Atelier) don't apply here: text sits directly on the background */
-  #welcome .wStep { display: flex; flex-direction: column; align-items: center; width: 100%; }
-  #welcome .wStep[hidden] { display: none; }
-  #welcome .wT2 { font-size: 26px; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 20px; font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
-  /* Step 2: simple or with focus. One tap picks and goes on */
-  #welcome .wPick { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 92px; margin: 0 0 12px; padding: 16px 18px; text-align: left; color: var(--fg);
-    border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
-  #welcome .wPick:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
-  #welcome .wPick:focus-visible { outline-offset: -2px; }
-  #welcome .wPick svg { flex: none; width: 30px; height: 30px; color: var(--wb); }
-  #welcome .wPick b { display: block; font-size: 18px; font-weight: 600; line-height: 1.3; }
-  #welcome .wPick small { display: block; margin-top: 3px; font-size: 15px; line-height: 1.35; color: color-mix(in srgb, var(--muted) 70%, var(--fg)); }
-  #welcome .wNote { margin: 8px 0 0; font-size: 14px; color: color-mix(in srgb, var(--muted) 70%, var(--fg)); }
-  #welcome #wThemes { width: 100%; margin-bottom: 18px; }
-  #welcome #wModes { width: 100%; margin-bottom: 26px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
-  #welcome .wWaves { transition: opacity .4s ease; }
-  #welcome.step2 .wWaves { opacity: 0; }
-  #welcome.step2 .panel { animation: panelIn .3s ease; }
   html body #welcome .panel { position: relative; z-index: 1; background: none !important; border: 0 !important; box-shadow: none !important; max-width: 440px; max-height: none; padding: 0 !important; text-align: center; align-items: center; border-radius: 0 !important; }
   #welcome h2 { font-size: clamp(88px, 26vw, 150px); line-height: .95; letter-spacing: -.06em; margin: 0 0 18px; font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
   #welcome .wLead { color: var(--fg); margin: 0 0 36px; font-size: 20px; line-height: 1.35; }
-  html body :is(#welcomeGo, #welcomeGo2) { min-width: 210px; justify-content: center; padding: 15px 28px; font-size: 16px; font-weight: 600; border-radius: 999px; background: var(--wb) !important; color: #fff !important;
+  html body #welcomeGo { min-width: 210px; justify-content: center; padding: 15px 28px; font-size: 16px; font-weight: 600; border-radius: 999px; background: var(--wb) !important; color: #fff !important;
                          border-color: var(--wb) !important; box-shadow: 0 8px 24px color-mix(in srgb, var(--wb) 35%, transparent) !important; }
-  html body :is(#welcomeGo, #welcomeGo2):hover { background: #1d4fd8 !important; }
+  html body #welcomeGo:hover { background: #1d4fd8 !important; }
   #welcomeInst { min-height: 48px; margin-top: 12px; padding: 0 16px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
   /* Install from the browser: numbered steps */
   #setOv #instCard:not([hidden]) + .modePick { margin-top: 22px; }
@@ -1199,14 +1191,14 @@
   #instSync { min-height: 44px; }
   #instGo { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; }
   .wWaves { position: absolute; left: 0; right: 0; bottom: 0; height: 30vh; pointer-events: none; }
-  .wWaves svg { position: absolute; left: -5%; bottom: 0; width: 110%; height: 100%; display: block; overflow: visible; }
-  .wWaves path { animation: wave 9s ease-in-out infinite alternate; transform-origin: center bottom; }
-  .wWaves .w1 { fill: color-mix(in srgb, var(--wb) 16%, var(--bg)); }
-  .wWaves .w2 { fill: color-mix(in srgb, var(--wb) 42%, var(--bg)); animation-duration: 7s; animation-delay: -2s; }
-  .wWaves .w3 { fill: var(--wb); animation-duration: 6s; animation-delay: -4s; }
-  @keyframes wave { from { transform: translateX(-2.5%) scaleY(.96); } to { transform: translateX(2.5%) scaleY(1.06); } }
+  /* Three layers, each two equal waves wide: they drift by one wave and start over without a jump. The back ones go the other way and slower, like depth */
+  .wWaves svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; display: block; animation: wave 14s linear infinite; }
+  .wWaves .w1 { fill: color-mix(in srgb, var(--wb) 16%, var(--bg)); animation-duration: 26s; animation-direction: reverse; }
+  .wWaves .w2 { fill: color-mix(in srgb, var(--wb) 42%, var(--bg)); animation-duration: 19s; }
+  .wWaves .w3 { fill: var(--wb); }
+  @keyframes wave { to { transform: translateX(-50%); } }
   /* Reduced motion: the waves stand still (the global .01ms rule alone would make an infinite animation jump every frame) */
-  @media (prefers-reduced-motion: reduce) { .wWaves path { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .wWaves svg { animation: none !important; } }
   /* Reset */
   #resetBtn.sure { background: var(--danger) !important; color: #fff !important; border-color: transparent; }
   #resetBtn, #syncDel { color: var(--danger); }
@@ -1240,9 +1232,6 @@
   html body .group.isEmpty { background: none; box-shadow: none; border: 1.5px dashed var(--line); }
   .col[data-col=now] .rowi .t { font-weight: 500; }
   .col[data-col=now] .rowi.focus .t { font-weight: 650; }
-  #clearAll { margin-left: auto; color: var(--muted); background: none !important; padding: 4px 8px; font-size: 13px; }
-  html body #clearAll { color: var(--muted) !important; background: none !important; }
-  html body #clearAll:hover { color: var(--fg) !important; background: color-mix(in srgb, var(--fg) 8%, transparent) !important; }
   /* Done list: plain row at the end, no dashed border (that stands for empty drop zones) */
   .histBtn { margin: 0; border: 0; background: color-mix(in srgb, var(--fg) 5%, transparent); color: var(--fg); border-radius: 14px; }
   .histBtn > svg:first-child { color: var(--muted); }
@@ -1252,8 +1241,17 @@
   .rowi.flash { animation: rowFlash 1.6s ease-out; }
   /* Help “How it works”: short lines with icons instead of a text block */
   /* Workflow at the top of the help: many tasks → three → one (same picture as on the info page). Colours: --step like the coloured button */
-  #helpBody .flow { list-style: none; margin: 4px 0 28px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px; column-gap: 16px; }
-  #helpBody .flow li { display: contents; }
+  :is(#helpBody, #introBody) .flow { list-style: none; margin: 4px 0 28px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px; column-gap: 16px; }
+  :is(#helpBody, #introBody) .flow li { display: contents; }
+  /* First switch to “With focus”: the same picture, step by step, once */
+  #introBody p { margin: 0 0 18px; line-height: 1.45; } #introBody .flow { margin-bottom: 20px; font-size: 14px; }
+  #introGo { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; }
+  #introOv .panel { overflow-y: auto; } #introOv .panel > * { flex: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(#introOv, #helpOv).open .flow li > * { animation: flowIn .6s ease-out .3s backwards; }
+    :is(#introOv, #helpOv).open .flow li:nth-child(2) > * { animation-delay: 1.5s; } :is(#introOv, #helpOv).open .flow li:nth-child(3) > * { animation-delay: 2.7s; } :is(#introOv, #helpOv).open .flow li:nth-child(4) > * { animation-delay: 3.9s; }
+  }
+  @keyframes flowIn { from { opacity: 0; transform: translateY(-14px); } }
   .flow b { display: block; font-size: 17px; font-weight: 600; line-height: 1.25; }
   .flow .fTxt span { display: block; margin-top: 2px; line-height: 1.4; text-wrap: balance; color: color-mix(in srgb, var(--muted) 80%, var(--fg)); }
   .fTxt { grid-column: 1; padding-bottom: 16px; }
@@ -1351,9 +1349,11 @@
 
   /* ===== Simple mode (Options): one list of tasks and the options, nothing else. The three sections stay in the data and are drawn as one card (.flat); Someday can stand below it on its own (Options) ===== */
   body.simple :is(#stage, #side, #upNext, #addTop, #sizeBtn, #zenBtn, #listBtn) { visibility: hidden; }
-  body.simple :is(#tabStart, #tabRout, .startOnly) { display: none !important; }
+  body.simple :is(#tabStart, .startOnly) { display: none !important; }
+  body:not(.routOn) :is(#tabRout, .routOnly) { display: none !important; }   /* Routines are switched on in Options, in both modes */
   .icoList { display: none; }
   body.simple #tabBoard .icoBoard { display: none; } body.simple #tabBoard .icoList { display: block; }
+  body.noLater :is(#boardOv .col, #side .sSec)[data-col=later] { display: none !important; }
   body.simple #boardOv .board { gap: 0; }
   body.simple #boardOv .col.flat .stat, body.simple #boardOv .col.flat .group.isEmpty:not(.sTop) { display: none; }   /* no task in the list: one empty place */
   body.simple #boardOv .col[data-col=later]:not(.flat) { margin-top: 26px; }
@@ -1367,19 +1367,15 @@
   body.simple .emptyRow { display: grid; place-items: center start; height: auto; min-height: 52px; padding: 8px 14px 8px 0; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); font-size: 15px; line-height: 1.35; }
   body.simple #boardOv .histBtn { margin-top: 24px; }
   body.simpleBig #boardOv .rowi { min-height: 66px; } body.simpleBig #boardOv .rowi .t { font-size: 20px; line-height: 1.3; }
-  @media (min-width: 601px) { body.simple #tabbar { width: min(260px, calc(100vw - 32px)); } }
+  @media (min-width: 601px) { body.simple.routOn #tabbar { width: min(390px, calc(100vw - 32px)); } body.simple:not(.routOn) #tabbar { width: min(260px, calc(100vw - 32px)); } }
 
-  /* Below the task, when it can be completed: Done alone as the main button, the two side actions together below it
-     as quiet text buttons (+ Note · + New task). Phones have their own thumb layout. */
-  #noteBtn { display: none; }
+  /* Below the task, when it can be completed: Done alone as the main button, New task below it as a quiet text button. Phones have their own thumb layout. */
   @media (min-width: 601px) {
-    body:has(#done:not([hidden])):has(#notes:not([hidden]) > #noteAdd:not([hidden])) #noteBtn { display: inline-flex; }
-    body:has(#done:not([hidden])) #notes > #noteAdd { display: none; }
     #actions:has(> #done:not([hidden])) { row-gap: 14px; column-gap: 6px; }
     #actions #done:not([hidden]) { padding: 14px 44px; font-size: 16px; }
-    html body #actions:has(> #done:not([hidden])) :is(#add, #noteBtn):not(.isStep) { align-items: center; gap: 5px; min-height: 32px; padding: 4px 12px !important; border: 0 !important; border-radius: 6px;
+    html body #actions:has(> #done:not([hidden])) #add:not(.isStep) { align-items: center; gap: 5px; min-height: 32px; padding: 4px 12px !important; border: 0 !important; border-radius: 6px;
       background: none !important; box-shadow: none !important; color: color-mix(in srgb, var(--muted) 75%, var(--fg)) !important; font-size: 14px !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
-    html body #actions:has(> #done:not([hidden])) :is(#add, #noteBtn):not(.isStep):hover { color: var(--fg) !important; background: color-mix(in srgb, var(--fg) 8%, transparent) !important; }
+    html body #actions:has(> #done:not([hidden])) #add:not(.isStep):hover { color: var(--fg) !important; background: color-mix(in srgb, var(--fg) 8%, transparent) !important; }
     #actions:has(> #done:not([hidden])) #add svg { width: 13px; height: 13px; }
   }
   /* ===== Start on wide screens: all tasks at a glance beside the current one ===== */
@@ -1538,7 +1534,7 @@
     div:has(> #tBar) { position: relative; }
     #tBar { position: absolute; left: 50%; margin-left: -80px; opacity: 0; transition: opacity .4s; }
     body:is([data-style=raster], .grid) #tBar { left: 0; margin-left: 0; }
-    body.zen #tBar { opacity: 1; transition: opacity 1.6s ease; }
+    body.zen #tBar { opacity: 1; transition: opacity var(--zenT) ease; }
     #tInfo { position: absolute; bottom: calc(100% + 12px); left: 0; right: calc(var(--doneH) + 12px); min-height: var(--doneH); display: flex; align-items: center; margin: 0; text-align: left; }   /* beside the + */
     #tInfo[hidden] { display: none; }
     body:has(:is(#tInfo, #noteT):not([hidden])) { --rowH: calc(var(--doneH) + 12px); }   /* a notice or a note is as wide as the screen: keep it clear of the + */
@@ -1550,11 +1546,10 @@
     html body #current #actions :is(#done, #next, #add) { width: 100%; min-width: 0; justify-content: center; padding: 17px 20px; font-size: 17px; border-radius: 16px; }
     html body #current #actions:has(#done:not([hidden])) #add { display: none; }
     body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; bottom: calc(var(--homeH) + 12px); right: 20px;
-      width: var(--doneH); height: var(--doneH); align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--fg); background: color-mix(in srgb, var(--fg) 14%, transparent); transition: opacity .4s; }
-    #addTop svg { width: 30px; height: 30px; }
-    #addTop:hover, #addTop:focus-visible { background: color-mix(in srgb, var(--fg) 20%, transparent); }
-    body.focusing #addTop { opacity: .28; }
-    html body.zen #addTop { opacity: 0 !important; pointer-events: none !important; transition: opacity 1.6s ease !important; }
+      width: calc(var(--doneH) * .84); height: calc(var(--doneH) * .84); align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--bg); background: color-mix(in srgb, var(--fg) 86%, var(--bg)); transition: opacity .4s; }   /* solid and in the text colour: clearly a button, but not the coloured next step */
+    #addTop svg { width: 26px; height: 26px; }
+    #addTop:hover, #addTop:focus-visible { background: var(--fg); }
+    html body.zen #addTop { opacity: 0 !important; pointer-events: none !important; transition: opacity var(--zenT) ease !important; }
     /* Up next: a tappable card at the top, below the row of buttons */
     #upNext:not([hidden]), html body[data-style] #upNext:not([hidden]) { position: fixed; display: flex; align-items: center; gap: 12px; left: 20px; right: 20px; top: calc(70px + env(safe-area-inset-top)); bottom: auto;
       box-sizing: border-box; max-width: none; padding: 12px 16px; text-align: left; border-radius: 14px; color: var(--fg); background: color-mix(in srgb, var(--bg) 60%, transparent);
@@ -1566,13 +1561,13 @@
     #upNext:hover span { text-decoration: none; }
     /* Icon above the task: larger, in the task colour or the accent colour */
     #taskLabel svg { width: 40px; height: 40px; vertical-align: 0; color: var(--step); }
-    /* Timer (while switched off) and + Note as two chips in one row below the task */
+    /* Timer (while switched off) and a folded note as two chips in one row below the task */
     #notes:has(> #tOn) { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
     body:is([data-style=raster], .grid) #notes:has(> #tOn) { justify-content: flex-start; }   /* task on the left: the chips too */
     #notes[hidden] { display: none !important; }
     #notes > #noteT { flex: 1 1 100%; }
-    #notes:has(> #tOn:not([hidden])) > #noteX { top: 52px; }   /* stays in the corner of the note, below the chip row */
-    #notes > :is(#tOn, #noteAdd):not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px;
+    #notes:has(> #tOn:not([hidden])) > #noteHide { top: 52px; }   /* stays in the corner of the note, below the chip row */
+    #notes > :is(#tOn, #noteShow):not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px;
       color: color-mix(in srgb, var(--muted) 55%, var(--fg)); background: color-mix(in srgb, var(--fg) 8%, transparent); }
     #toast, .ios #toast { bottom: calc(var(--tabH) + 90px); }
     body:has(#done:not([hidden])) #toast { bottom: calc(var(--homeH) + var(--doneH) + 24px); }   /* above the + */
@@ -2068,14 +2063,8 @@
   </nav>
   <button type="button" id="rrMini" hidden><span class="rmIco" id="rrMiniIco" aria-hidden="true"></span><span class="rmT"><b id="rrMiniName"></b><small id="rrMiniStep"></small></span><span id="rrMiniTime"></span></button>
 
-  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg viewBox="0 0 1440 480" preserveAspectRatio="none"><path class="w1" d="M0 150 C 240 60 480 60 720 130 S 1200 220 1440 120 V480 H0 Z"/><path class="w2" d="M0 250 C 260 170 520 200 760 260 S 1220 320 1440 220 V480 H0 Z"/><path class="w3" d="M0 350 C 220 300 500 300 760 360 S 1240 420 1440 330 V480 H0 Z"/></svg></div><div class="panel"><div class="wStep" id="wStep1"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button><button type="button" id="welcomeInst" data-t="instWelcome" hidden>Als App installieren</button></div>
-    <!-- Step 2: simple mode or the whole app (the same switch as in Options) -->
-    <div class="wStep" id="wStepMode" hidden><h2 class="wT2" id="wModeT" data-t="wMode">Wie möchtest du Mono nutzen?</h2>
-      <button type="button" class="wPick" id="wSimple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg><span><b data-t="wSimple">Einfach</b><small data-t="wSimpleSub">Nur eine Liste mit deinen Aufgaben.</small></span></button>
-      <button type="button" class="wPick" id="wFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><span><b data-t="wFull">Mit Fokus</b><small data-t="wFullSub">Eine Aufgabe nach der anderen, dazu Timer, Board und Routinen.</small></span></button>
-      <p class="wNote" data-t="wModeNote">Später änderbar unter Optionen.</p></div>
-    <!-- Step 3: pick the look right away (applies immediately, the background shows the preview) -->
-    <div class="wStep" id="wStep2" hidden><h2 class="wT2" data-t="pickTheme">Wähle dein Aussehen</h2><div class="themes" id="wThemes"></div><div class="seg" id="wModes"></div><button type="button" class="pill" id="welcomeGo2" data-t="welcomeNext">Weiter</button></div></div></div>
+  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 140 C 240 50 480 60 720 130 S 1200 230 1440 140 C 1680 50 1920 60 2160 130 S 2640 230 2880 140 V480 H0 Z"/></svg><svg class="w2" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 240 C 240 160 480 190 720 260 S 1200 320 1440 240 C 1680 160 1920 190 2160 260 S 2640 320 2880 240 V480 H0 Z"/></svg><svg class="w3" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 345 C 240 285 480 300 720 360 S 1200 405 1440 345 C 1680 285 1920 300 2160 360 S 2640 405 2880 345 V480 H0 Z"/></svg></div><div class="panel"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button><button type="button" id="welcomeInst" data-t="instWelcome" hidden>Als App installieren</button></div></div>
+  <div class="srOnly" id="added" role="status"></div>
   <!-- Up next: next task, bottom right -->
   <button type="button" id="upNext" hidden><small data-t="upNext">Danach</small><span id="upNextT"></span></button>
   <!-- Wide screens: all tasks at a glance beside the current one (filled by renderSide) -->
@@ -2115,12 +2104,11 @@
       <div id="task"></div>
     </div>
     <div><div id="tBar" hidden aria-hidden="true"><span></span></div></div>
-    <div id="notes" hidden><button type="button" id="noteAdd" data-t="noteAdd">+ Notiz</button><textarea id="noteT" hidden rows="1" maxlength="2000" data-t-ph="noteLbl" data-t-aria="noteLbl"></textarea><button type="button" id="noteX" hidden data-t-aria="noteDel" data-t-title="noteDel">×</button></div>
+    <div id="notes" hidden><button type="button" id="noteShow" hidden data-t-title="noteShowT" data-t-aria="noteShowT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h8"/></svg><span data-t="noteLbl">Notiz</span></button><textarea id="noteT" hidden rows="1" maxlength="2000" data-t-ph="noteLbl" data-t-aria="noteLbl"></textarea><button type="button" id="noteHide" hidden data-t-title="noteHideT" data-t-aria="noteHideT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>
     <div id="pauseWrap"><div id="pause" hidden><span></span></div><button type="button" id="pauseSkip" hidden data-t="pauseSkip" data-t-title="pauseSkipTitle">Überspringen</button></div>
     <!-- Button group right at the task: Done · New task · Board (on phones the board is a tab at the bottom) -->
     <div id="actionsHome"><div id="actions">
       <button id="done" hidden data-t-title="doneTitle"><span data-t="doneBtn">Erledigt</span></button><button id="next" class="ghost" hidden data-t-title="nextTitle">Nächste Aufgabe →</button><span class="brk" aria-hidden="true"></span>
-      <button type="button" id="noteBtn" data-t="noteAdd">+ Notiz</button>
       <button class="pill" id="add" data-t-title="newTaskTitle" data-t-aria="newTask">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="newTask">Neue Aufgabe</span><span class="tbl" data-t="newShort">Neu</span>
       </button>
@@ -2195,6 +2183,7 @@
       <header class="bhead">
         <h2 id="boardT" data-t="board">Board</h2>
         <div class="bhr">
+        <button type="button" class="round" id="boardHelp" data-t-title="help" data-t-aria="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.01"/></svg></button>
         <button type="button" class="pill" id="routFromBoard" data-t-title="routTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span data-t="routines">Routinen</span></button>
         <button type="button" class="round addBtn" id="boardAdd" data-t-aria="newTask" data-t-title="newTask">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -2210,7 +2199,7 @@
           <div class="group" id="list-now"></div>
         </section>
         <section class="col" data-col="backlog">
-          <div class="stat"><div class="statLabel"><span data-t="backlog">Als Nächstes</span></div><div class="statNum"><span id="num-backlog"></span><small id="unit-backlog"></small></div><button type="button" id="clearAll" data-t="clearBacklog" hidden>Als Nächstes leeren</button><div class="statSub" id="sub-backlog"></div></div>
+          <div class="stat"><div class="statLabel"><span data-t="backlog">Als Nächstes</span></div><div class="statNum"><span id="num-backlog"></span><small id="unit-backlog"></small></div><div class="statSub" id="sub-backlog"></div></div>
           <div class="group" id="list-backlog"></div>
         </section>
         <section class="col" data-col="later">
@@ -2374,6 +2363,15 @@
     </div>
   </div>
 
+  <!-- First switch to “With focus”: how it works, as a picture -->
+  <div class="overlay" id="introOv">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="introT">So geht Fokus</h2></div>
+      <div id="introBody"></div>
+      <button type="button" class="pill primary" id="introGo" data-t="introGo">Ausprobieren</button>
+    </div>
+  </div>
+
   <!-- Settings -->
   <div class="overlay" id="setOv">
     <div class="panel">
@@ -2383,28 +2381,33 @@
         <div class="card nav" id="instCard" hidden>
           <button type="button" class="nrow" id="instOpen"><i class="nic" style="--c:#2f5fd0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></i><span class="nl"><span data-t="instNav">Mono installieren</span><small class="nsub" data-t="instSub">Als App auf den Startbildschirm</small></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
-        <!-- Simple or with focus: the same choice as on the first start -->
+        <!-- Simple (how everyone starts) or with focus -->
         <div class="modePick" role="group" data-t-aria="wMode">
           <button type="button" class="card" id="modeSimple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg><b data-t="wSimple">Einfach</b><small data-t="modeSimpleSub">Nur eine Liste</small></button>
-          <button type="button" class="card" id="modeFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><b data-t="wFull">Mit Fokus</b><small data-t="modeFullSub">Timer, Board, Routinen</small></button>
+          <button type="button" class="card" id="modeFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><b data-t="wFull">Mit Fokus</b><small data-t="modeFullSub">Mit Timer und Board</small></button>
         </div>
-        <section class="sec simpleOnly" id="simpleOpts"><div class="secT" data-t="simpleOptsT">Deine Liste</div><div class="card">
-          <label class="line" id="simpleLaterRow"><span><span data-t="simpleLaterLbl">„Irgendwann“ zeigen</span><span class="flsub moveSub" data-t="simpleLaterSub"></span></span><input type="checkbox" class="switch" id="simpleLaterOn"></label>
-          <label class="line"><span><span data-t="simpleHistLbl">Erledigte Aufgaben zeigen</span><span class="flsub moveSub" data-t="simpleHistSub"></span></span><input type="checkbox" class="switch" id="simpleHistOn"></label>
-          <div class="line"><span data-t="simpleNewLbl">Neue Aufgaben</span><div class="seg" id="simpleNew" role="group" data-t-aria="simpleNewLbl"><button type="button" data-v="top" data-t="simpleNewTop">Oben</button><button type="button" data-v="" data-t="simpleNewEnd">Unten</button></div></div>
-          <div class="line"><span data-t="sizeSec">Größe</span><div class="seg" id="simpleSize" role="group" data-t-aria="sizeSec"><button type="button" data-v="" data-t="simpleSizeN">Normal</button><button type="button" data-v="big" data-t="simpleSizeL">Groß</button></div></div>
-        </div></section>
         <div class="card nav">
-          <button type="button" class="nrow" data-go="look"><i class="nic" style="--c:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></i><span class="nl" data-t="appearance">Aussehen</span><span class="nval" id="nvLook"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-          <button type="button" class="nrow startOnly" data-go="layout"><i class="nic" style="--c:#5e5ce6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></i><span class="nl" data-t="tabStart">Start</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <!-- First row: what belongs to the chosen mode, on a page of its own -->
+          <button type="button" class="nrow simpleOnly" data-go="list"><i class="nic" style="--c:#ff6b2c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg></i><span class="nl" data-t="simpleOptsT">Deine Liste</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow startOnly" data-go="timer"><i class="nic" style="--c:#ff6b2c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg></i><span class="nl" data-t="navTimer">Timer</span><span class="nval" id="nvTimer"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="look"><i class="nic" style="--c:#0a84ff" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></i><span class="nl" data-t="appearance">Aussehen</span><span class="nval" id="nvLook"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow" data-go="notes"><i class="nic" style="--c:#e5383b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i><span class="nl" data-t="noteNav">Benachrichtigungen</span><span class="nval" id="nvNote"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
+        <div class="card" id="routCard"><label class="line"><span><span data-t="routines">Routinen</span><span class="flsub moveSub" data-t="routOnSub"></span></span><input type="checkbox" class="switch" id="routOnSw"></label></div>
         <div class="card nav">
           <button type="button" class="nrow" data-go="sync" id="navSync"><i class="nic" style="--c:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></svg></i><span class="nl" data-t="devNav">Geräte &amp; Sync</span><span class="nval" id="nvSync"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow" data-go="general"><i class="nic" style="--c:#8e8e93" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></i><span class="nl" data-t="general">Allgemein</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow" data-go="help"><i class="nic" style="--c:#af52de" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></i><span class="nl" data-t="helpNav">Hilfe &amp; Feedback</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
+      </div>
+      <!-- Simple mode: the list -->
+      <div class="sPage" data-page="list" hidden>
+        <section class="sec" id="simpleOpts"><div class="card">
+          <label class="line" id="simpleLaterRow"><span><span data-t="simpleLaterLbl">„Irgendwann“ zeigen</span><span class="flsub moveSub" data-t="simpleLaterSub"></span></span><input type="checkbox" class="switch" id="simpleLaterOn"></label>
+          <label class="line"><span><span data-t="simpleHistLbl">Erledigte Aufgaben zeigen</span><span class="flsub moveSub" data-t="simpleHistSub"></span></span><input type="checkbox" class="switch" id="simpleHistOn"></label>
+          <div class="line"><span data-t="simpleNewLbl">Neue Aufgaben</span><div class="seg" id="simpleNew" role="group" data-t-aria="simpleNewLbl"><button type="button" data-v="top" data-t="simpleNewTop">Oben</button><button type="button" data-v="" data-t="simpleNewEnd">Unten</button></div></div>
+          <div class="line"><span data-t="sizeSec">Größe</span><div class="seg" id="simpleSize" role="group" data-t-aria="sizeSec"><button type="button" data-v="" data-t="simpleSizeN">Normal</button><button type="button" data-v="big" data-t="simpleSizeL">Groß</button></div></div>
+        </div></section>
       </div>
       <!-- Help & feedback: how it works, a message to the developer, the support page -->
       <div class="sPage" data-page="help" hidden>
@@ -2422,7 +2425,7 @@
         </div></section>
         <section class="sec"><div class="secT" data-t="modeLbl">Hell oder dunkel</div><div class="card"><div class="field"><div class="seg" id="modes"></div></div><div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div></div></section>
         <section class="sec aboutNav"><div class="secT" id="lookFor"></div><div class="card nav">
-          <button type="button" class="nrow" data-go="accent"><span class="nl" data-t="highlight">Akzentfarbe</span><span class="nval" id="nvAccent"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="accent"><span class="nl" data-t="colorsNav">Farben</span><span class="nval" id="nvAccent"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow startOnly" data-go="wall"><span class="nl" data-t="wallpaper">Wallpaper</span><span class="nval" id="nvWall"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow" data-go="font"><span class="nl" data-t="font">Schriftart</span><span class="nval" id="nvFont"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow" data-go="icons"><span class="nl" data-t="iconsNav">Symbole</span><span class="nval" id="nvIcons"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -2435,6 +2438,7 @@
       </div>
       <div class="sPage" data-page="accent" hidden>
         <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
+        <section class="sec" id="bgRow" hidden><div class="secT" data-t="bgLbl">Hintergrundfarbe</div><div class="card"><div class="field"><div class="hls" id="bgs"></div></div></div></section>
       </div>
       <div class="sPage" data-page="wall" hidden>
         <section class="sec startOnly"><div class="card"><div class="field"><div class="themes" id="wps"></div></div><label class="line" id="wpMoveRow"><span data-t="wpMoveLbl">Hintergrund bewegen</span><input type="checkbox" class="switch" id="wpMoveOn"></label></div></section>
@@ -2444,19 +2448,13 @@
       </div>
       <div class="sPage" data-page="icons" hidden>
         <section class="sec"><div class="card">
+          <label class="line"><span data-t="iconsLbl">Symbole zeigen</span><input type="checkbox" class="switch" id="iconsOn"></label>
           <label class="line" id="emojiRow"><span><span data-t="emojiLbl">Emojis statt Symbole 🏠 ☕ 🎯</span><span class="flsub moveSub" id="emojiKiosk" data-t="emojiKiosk" hidden></span></span><input type="checkbox" class="switch" id="emojiOn"></label>
-          <label class="line startOnly"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
+          <label class="line startOnly" id="shapesRow"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
         </div></section>
       </div>
       <!-- Start: what it shows, alignment, sizes. The list of all tasks needs a wide window -->
       <div class="sPage" data-page="layout" hidden>
-        <section class="sec"><div class="secT" data-t="showSec">Anzeigen</div><div class="card">
-          <label class="line"><span data-t="upNextLbl">Nächste Aufgabe auf Start zeigen</span><input type="checkbox" class="switch" id="upNextOn"></label>
-          <label class="line"><span data-t="timerSize">Timer</span><input type="checkbox" class="switch" id="timerOnStart"></label>
-          <label class="line wideOnly"><span><span data-t="sideLbl">Alle Aufgaben auf Start zeigen</span> <button type="button" class="info" data-t-aria="sideInfoAria" data-t-tip="sideTip">i</button></span><input type="checkbox" class="switch" id="sideOn"></label>
-          <div class="line wideOnly" id="sidePosRow"><span data-t="sidePosLbl">Liste steht</span><div class="seg" id="sidePos" role="radiogroup" data-t-aria="sidePosLbl"><button type="button" role="radio" data-pos="right" data-t="sideRight">Rechts</button><button type="button" role="radio" data-pos="bottom" data-t="sideBottom">Unten</button></div></div>
-          <div class="line wideOnly" id="sideSizeRow" hidden><span data-t="sideSizeLbl">Größe der Liste</span><button type="button" class="pill" id="sideSizeReset" data-t="resetBtn">Zurücksetzen</button></div>
-        </div></section>
         <section class="sec" id="gridRow"><div class="secT" data-t="arrangeSec">Anordnung</div><div class="card">
           <div class="line"><span><span data-t="gridLbl">Ausrichtung</span> <button type="button" class="info" data-t-aria="gridInfoAria" data-t-tip="gridTip">i</button></span><div class="seg" id="gridSeg" role="group" data-t-aria="gridLbl"><button type="button" data-v="" data-t="gridMid">Mitte</button><button type="button" data-v="1" data-t="gridLeft">Links</button></div></div>
         </div></section>
@@ -2483,6 +2481,18 @@
           <div class="line" id="ownerRow" hidden><span><span data-t="ownerLbl">Sperre vom Gerät entfernen</span> <button type="button" class="info" data-t-aria="ownerInfoAria" data-t-tip="ownerTip">i</button></span><button type="button" class="pill" id="ownerOff" data-t="ownerOff">Entfernen</button></div>
         </div>
       </section>
+        <section class="sec"><div class="secT" data-t="startSec">Auf Start zeigen</div><div class="card">
+          <label class="line"><span data-t="upNextLbl">Nächste Aufgabe auf Start zeigen</span><input type="checkbox" class="switch" id="upNextOn"></label>
+          <label class="line wideOnly"><span><span data-t="sideLbl">Alle Aufgaben auf Start zeigen</span> <button type="button" class="info" data-t-aria="sideInfoAria" data-t-tip="sideTip">i</button></span><input type="checkbox" class="switch" id="sideOn"></label>
+          <div class="line wideOnly" id="sidePosRow"><span data-t="sidePosLbl">Liste steht</span><div class="seg" id="sidePos" role="radiogroup" data-t-aria="sidePosLbl"><button type="button" role="radio" data-pos="right" data-t="sideRight">Rechts</button><button type="button" role="radio" data-pos="bottom" data-t="sideBottom">Unten</button></div></div>
+          <div class="line wideOnly" id="sideSizeRow" hidden><span data-t="sideSizeLbl">Größe der Liste</span><button type="button" class="pill" id="sideSizeReset" data-t="resetBtn">Zurücksetzen</button></div>
+        </div></section>
+        <section class="sec"><div class="secT" data-t="board">Board</div><div class="card">
+          <label class="line"><span><span data-t="simpleLaterLbl">„Irgendwann“ zeigen</span><span class="flsub moveSub" data-t="laterSub"></span></span><input type="checkbox" class="switch" id="laterOnSw"></label>
+        </div></section>
+        <section class="sec"><div class="card nav aboutNav">
+          <button type="button" class="nrow" data-go="layout"><span class="nl" data-t="layoutNav">Größe und Anordnung</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div></section>
       </div>
       <div class="sPage" data-page="notes" hidden>
         <section class="sec"><div class="card">
@@ -2492,8 +2502,8 @@
         <section class="sec" id="noteKinds"><div class="secT" data-t="noteWhich">Wann melden</div><div class="card">
           <label class="line startOnly" data-dep="timer"><span data-t="noteFocus">Fokuszeit ist um</span><input type="checkbox" class="switch" data-note="focus"></label>
           <label class="line startOnly" data-dep="timer"><span data-t="noteBreak">Pause ist um</span><input type="checkbox" class="switch" data-note="break"></label>
-          <label class="line startOnly"><span data-t="noteStep">Schritt einer Routine ist um</span><input type="checkbox" class="switch" data-note="step"></label>
-          <label class="line startOnly"><span data-t="noteRout">Geplante Routine steht an</span><input type="checkbox" class="switch" data-note="rout"></label>
+          <label class="line routOnly"><span data-t="noteStep">Schritt einer Routine ist um</span><input type="checkbox" class="switch" data-note="step"></label>
+          <label class="line routOnly"><span data-t="noteRout">Geplante Routine steht an</span><input type="checkbox" class="switch" data-note="rout"></label>
           <label class="line"><span data-t="noteDue">Erinnerung an eine Aufgabe</span><input type="checkbox" class="switch" data-note="due"></label>
         </div></section>
       </div>
@@ -3366,18 +3376,31 @@ const ICON_WORDS = {
 };
 const ICON_BASE = 56;   // the first 56 are the standard choice
 const iconLabel = name => (lang === 'de' ? ICON_WORDS[name]?.split(/[,|]/)[0] : tr('iconNames')[name]) || name.replace(/-\d$/, '').replace(/-/g, ' ');
-const emojiOn = () => { const st = document.body.dataset.style; return st === 'kiosk' || (st === 'anks' ? state.emojiAnks !== false : !!state.emoji); };   // Kiosk always, anksbanks on by default with its own switch state, the other themes share one
+const emojiOn = () => { const st = document.body.dataset.style; return st === 'kiosk' || (ownIco() ? !!ownIco().emoji : st === 'anks' ? state.emojiAnks !== false : !!state.emoji); };   // Kiosk always, anksbanks on by default with its own switch state, the other themes share one
+const ownIco = () => { const i = Array.isArray(state.custom) && state.custom.find(c => c.id === state.theme)?.look?.icons; return i && typeof i === 'object' ? i : null; };   // an own theme has its own choice of icons: { off, emoji, shapes }
+const shapesOn = () => !!(ownIco() || state).shapes;
+const icoNow = () => ({ off: !iconsOn(), emoji: emojiOn(), shapes: shapesOn() });
+function setIco(k, v) {
+  const c = customOf(state.theme);
+  if (c) { c.look = { ...c.look, icons: { ...icoNow(), [k]: v } }; c.at = Date.now(); touchLook(); }
+  else if (k === 'off') state.noIcons = v;
+  else state[k === 'emoji' && document.body.dataset.style === 'anks' ? 'emojiAnks' : k] = v;
+  save(); applyLayout(); renderLookNav();
+}
+const iconsOn = () => !(ownIco() ? ownIco().off : state.noIcons);   // Options → Icons: no icons at all, neither on tasks nor on routines
+const taskIcon = text => (iconsOn() && TASK_ICONS[state.icons[text]] ? state.icons[text] : '');   // the icon to show for a task
 const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoji inside an svg takes every size the icons have
   ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, routOn: false, introSeen: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
 // older version had only a single current task 'current'
 if (state.current && !state.now.includes(state.current)) state.now.unshift(state.current);
 delete state.current;
+if (!('routOn' in saved)) state.routOn = !isNew && !state.simple;   // before the switch existed, routines were part of the full app: whoever had them keeps them
 // Version 2: anksbanks becomes the default – switch once, also for already saved data
 if ((state.v || 0) < 2) { state.theme = 'anksbanks'; state.v = 2; }
 // Version 3: font “Theme” becomes the default – anyone still on the old default font gets the theme font once
@@ -3405,7 +3428,7 @@ const lang = state.lang === 'en' || state.lang === 'de' ? state.lang : ((navigat
 const q = s => lang === 'de' ? `„${s}“` : `“${s}”`;   // quotation marks per language
 const I18N = {
   de: {
-    settings: 'Optionen', tabStart: 'Start', views: 'Ansichten', pickTheme: 'Wähle dein Aussehen', wMode: 'Wie möchtest du Mono nutzen?', wSimple: 'Einfach', wSimpleSub: 'Nur eine Liste mit deinen Aufgaben.', wFull: 'Mit Fokus', wFullSub: 'Eine Aufgabe nach der anderen, dazu Timer, Board und Routinen.', wModeNote: 'Später änderbar unter Optionen.', welcomeNext: 'Weiter', sizeTitle: 'Größe der Aufgabe', zenTitle: 'Ruhige Ansicht (F)', smaller: 'Kleiner', larger: 'Größer', focus: 'Fokus', reset: 'Zurücksetzen', resetTimer: 'Timer zurücksetzen',
+    settings: 'Optionen', tabStart: 'Start', views: 'Ansichten', wMode: 'Wie möchtest du Mono nutzen?', wSimple: 'Einfach', wFull: 'Mit Fokus', sizeTitle: 'Größe der Aufgabe', zenTitle: 'Ruhige Ansicht (F)', smaller: 'Kleiner', larger: 'Größer', focus: 'Fokus', reset: 'Zurücksetzen', resetTimer: 'Timer zurücksetzen',
     now: 'Jetzt', backlog: 'Als Nächstes', later: 'Irgendwann',
     doneBtn: 'Erledigt', doneTitle: 'Erledigt (Strg+Enter)', nextBtn: 'Nächste Aufgabe →', nextTitle: 'Nächste Aufgabe (Strg+Enter)',
     newTask: 'Neue Aufgabe', newTaskTitle: 'Neue Aufgabe (oder einfach lostippen)', board: 'Board',
@@ -3415,21 +3438,22 @@ const I18N = {
     doneList: 'Erledigt', doneListTitle: 'Erledigte Aufgaben',
     keysAria: 'Tastenkürzel',
     keysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
-    clearBacklog: 'Als Nächstes leeren', histClear: 'Liste leeren', histCleared: '„Erledigt“ geleert', tip: 'Tipp', boardTipText: 'Tipp: Aufgaben lassen sich ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben. Angeklickt geht alles auch per Taste (⌨).', gotIt: 'Verstanden',
+    histClear: 'Liste leeren', histCleared: '„Erledigt“ geleert', tip: 'Tipp', boardTipText: 'Tipp: Aufgaben lassen sich ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben. Angeklickt geht alles auch per Taste (⌨).', gotIt: 'Verstanden',
     histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Als Nächstes“.',
     appearance: 'Aussehen', theme: 'Theme', highlight: 'Akzentfarbe', hlInfoAria: 'Info zur Akzentfarbe', hlCustom: 'Eigene Farbe',
     hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Der erste Kreis ist die Farbe des Themes, der bunte am Ende öffnet den Farbwähler. Gilt nur für dieses Theme (hell und dunkel getrennt).',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze', berge: 'Berge', sterne: 'Sterne', blasen: 'Blasen', nordlicht: 'Nordlicht' },
     upNext: 'Danach',
     lookFor: n => `Anpassen für ${n}`, ownLbl: 'Als eigenes Theme', ownSave: 'Speichern', ownSaveCopy: 'Kopie speichern', ownName: n => n > 1 ? `Mein Theme ${n}` : 'Mein Theme', ownNameLbl: 'Name des Themes', ownDel: 'Löschen',
-    ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert Theme, Hell oder dunkel, Akzentfarbe, Wallpaper und Schrift als eigenes Theme. Es steht dann bei den Themes und lässt sich umbenennen, weiter anpassen oder löschen.',
+    ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert Theme, Hell oder dunkel, Farben, Wallpaper, Schrift und Symbole als eigenes Theme. Es steht dann bei den Themes und lässt sich umbenennen, weiter anpassen oder löschen.',
     lookSyncLbl: 'Auf allen Geräten gleich', lookSyncAria: 'Info zum gemeinsamen Aussehen', lookSyncTip: 'An: Theme, Hell oder dunkel, Akzentfarbe, Wallpaper, Schriftart und eigene Themes gelten auf allen deinen Geräten. Änderst du etwas, ändert es sich überall.\nAus: Dieses Gerät hat sein eigenes Aussehen. Schaltest du wieder ein, übernimmt es das gemeinsame.',
     boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', notePh: 'Notiz zur Aufgabe',
     resAsk: x => `${q(x)}: Wo machst du später weiter?`, resBtn: 'Notieren', resT: 'Hier mach ich weiter', resPh: 'z. B. Absatz 3 fertig schreiben', resPre: 'Weiter: ', resOk: 'Fertig',
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.',
     btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Ausrichtung', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe', sideLbl: 'Alle Aufgaben', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
-    modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Timer, Board, Routinen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Unter der Liste, für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
+    noteShowT: 'Notiz zeigen', noteHideT: 'Notiz ausblenden', iconsLbl: 'Symbole zeigen', icoOff: 'Aus', laterSub: 'Für alles, was warten kann. Aus: Der Inhalt rückt nach „Als Nächstes“.', laterMoved: n => n === 1 ? '1 Aufgabe steht jetzt in „Als Nächstes“' : `${n} Aufgaben stehen jetzt in „Als Nächstes“`,
+    modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Mit Timer und Board', routOnSub: 'Feste Abläufe, zum Beispiel für morgens', introT: 'So geht Fokus', introB: (f, b) => `Antippen startet ${f} Minuten Fokus, danach ${b} Minuten Pause.`, introGo: 'Ausprobieren', pickFocus: 'Aufgabe für den Fokus wählen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Unter der Liste, für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
     simpleAdded: x => `${q(x)} hinzugefügt`, simpleDup: x => `${q(x)} steht schon in der Liste.`,
     simpleHistTip: 'Hier landen erledigte Aufgaben (die letzten 300).\n↺ holt eine Aufgabe zurück in die Liste.',
     simpleKeysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
@@ -3439,15 +3463,16 @@ const I18N = {
       helpRow('done', 'Erledigt', 'Kreis vor der Aufgabe ' + (m ? 'antippen.' : 'anklicken.') + ' „Rückgängig“ holt sie zurück.') +
       helpRow('board', 'Ordnen', (m ? 'Gedrückt halten und ziehen.' : 'Zeilen ziehen oder ⇧ + ↑ ↓.') + (state.simpleLater ? ' Was warten kann, kommt nach „Irgendwann“.' : '')) +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Doppelklick auf die Aufgabe.') + ' Dort stehen auch Datum und Erinnerung. ⋯: Farbe, Symbol, löschen.') +
-      helpRow('step', 'Mehr Funktionen', 'Optionen → oben „Mit Fokus“ wählen. Dann sind Fokus, Timer, Routinen und das ganze Board wieder da.') + '</ul>',
-    helpHtml: (m, f, b) => helpFlow([['Alles sammeln', 'Neues landet in „Als Nächstes“.'], ['Drei auswählen', 'Zieh höchstens drei nach „Jetzt“.'], ['Eins machen', 'Start zeigt nur diese eine.']], 'Erledigt? Die nächste.') + '<ul class="hl">' +
+      helpRow('step', 'Mehr Funktionen', 'Optionen → oben: „Mit Fokus“ bringt Timer und Board, „Routinen“ schaltest du dort getrennt ein.') + '</ul>',
+    flowPic: () => helpFlow([['Alles sammeln', 'Neues landet in „Als Nächstes“.'], ['Drei auswählen', 'Zieh höchstens drei nach „Jetzt“.'], ['Eins machen', 'Start zeigt nur diese eine.']], 'Erledigt? Die nächste.'),
+    helpHtml: (m, f, b) => tr('flowPic') + '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', (m ? '' : 'Oder einfach lostippen. ') + 'Sie landet in „Als Nächstes“. „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
       helpRow('play', 'Timer', `${f} Min. Fokus, dann ${b} Min. Pause. ${m ? 'Zeit antippen' : 'Klick auf die Zeit'} ändert sie.`) +
       helpRow('step', 'Farbiger Knopf', 'Zeigt immer den nächsten Schritt.') +
-      helpRow('board', 'Board', 'Jetzt (bis zu 3, die 1 ist dein Fokus), Als Nächstes, Irgendwann. ' + (m ? 'Gedrückt halten und ziehen ordnet.' : 'Zeilen ziehen ordnet, B öffnet es.')) +
+      helpRow('board', 'Board', 'Jetzt (bis zu 3, die 1 ist dein Fokus), Als Nächstes' + (noLater() ? '' : ', Irgendwann') + '. ' + (m ? 'Gedrückt halten und ziehen ordnet.' : 'Zeilen ziehen ordnet, B öffnet es.')) +
       helpRow('rout', 'Routinen', 'Feste Abläufe wie morgens: Schritt für Schritt, jeder mit eigenem Timer. ' + (m ? 'Eigener Tab unten.' : 'Im Board oben oder Taste R.')) +
-      helpRow('zen', 'Ruhige Ansicht', m ? 'Knopf mit den vier Ecken oben rechts: nur noch die Aufgabe. Tippen neben die Aufgabe holt alles zurück.' : 'Knopf mit den vier Ecken oben rechts (oder F): nur noch die Aufgabe. Klick neben die Aufgabe holt alles zurück.') +
+      helpRow('zen', 'Ruhige Ansicht', m ? 'Knopf mit den vier Ecken oben rechts: nur noch die Aufgabe. Oder doppelt auf eine freie Stelle tippen. Einmal daneben tippen holt alles zurück.' : 'Knopf mit den vier Ecken oben rechts (oder F): nur noch die Aufgabe. Doppelklick auf eine freie Stelle geht auch. Klick neben die Aufgabe holt alles zurück.') +
       helpRow('size', 'Größe', m ? 'Aa oben rechts oder mit zwei Fingern zoomen.' : 'Aa oben rechts oder Strg + Mausrad.') +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe oder ihr Symbol antippen. Im Board: Aufgabe antippen.' : 'Aufgabe oder ihr Symbol anklicken. Im Board: Doppelklick.') + ' Dort stehen auch Datum und Erinnerung. ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
       (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>Enter</kbd> (neue Aufgabe)</td><td>Hinzufügen, Feld bleibt offen; leer: schließen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Doppelklick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
@@ -3476,7 +3501,7 @@ const I18N = {
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
-    takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `Der Link enthält ${n} Aufgaben. Sie ersetzen deine offenen Aufgaben (Rückgängig ist danach möglich). Nur übernehmen, wenn du den Link selbst erstellt hast oder dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskSwitch: 'Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `Der Link enthält ${n} Aufgaben. Sie ersetzen deine offenen Aufgaben (Rückgängig ist danach möglich). Nur übernehmen, wenn du den Link selbst erstellt hast oder dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskSwitch: 'Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Papier', ultra: 'Ultra', flieder: 'Flieder', signal: 'Signal', revue: 'Revue', coolnight: 'coolnight', desert: 'Desert', duckbones: 'duckbones', tokyonight: 'tokyonight', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -3490,7 +3515,7 @@ const I18N = {
     tourPull: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourPullm: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourStart: 'Anfangen',
     tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Dort ordnest du sie per Ziehen. Taste B öffnet es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Gedrückt halten und ziehen ordnet sie.',
     tour3: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Klick auf die Zeit, um sie zu ändern.`, tour3m: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Tipp auf die Zeit, um sie zu ändern.`,
-    arrangeSec: 'Anordnung', showSec: 'Anzeigen', gridMid: 'Mitte', gridLeft: 'Links', allThemes: 'Alle Themes', iconsNav: 'Symbole', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Formen', accOwn: 'Eigene', sizeSec: 'Größe', navTimer: 'Fokus & Timer', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
+    arrangeSec: 'Anordnung', showSec: 'Anzeigen', gridMid: 'Mitte', gridLeft: 'Links', allThemes: 'Alle Themes', iconsNav: 'Symbole', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Formen', accOwn: 'Eigene', sizeSec: 'Größe', navTimer: 'Fokus', layoutNav: 'Größe und Anordnung', startSec: 'Auf Start zeigen', colorsNav: 'Farben', bgLbl: 'Hintergrundfarbe', ownNew: 'Eigenes', ownNewAria: 'Eigenes Theme erstellen', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
     tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen', tourAdd: 'Aufgabe anlegen', tourBoard: 'Board ansehen',
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
     lt1: '< 1 Min.', mins: m => `${m} Min.`, hours: h => `${h} Std.`,
@@ -3524,7 +3549,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     local: 'lokal', onlineOnly: 'Nur in der Online-Version.', searching: 'Suche …', noConn: 'Keine Verbindung.', loadingNew: 'Neue Version wird geladen …', latest: 'Du hast die neueste Version.'
   },
   en: {
-    settings: 'Settings', tabStart: 'Home', views: 'Views', pickTheme: 'Pick your look', wMode: 'How do you want to use Mono?', wSimple: 'Simple', wSimpleSub: 'Just one list of your tasks.', wFull: 'With focus', wFullSub: 'One task at a time, plus timer, board and routines.', wModeNote: 'You can change this later in Settings.', welcomeNext: 'Continue', sizeTitle: 'Task size', zenTitle: 'Calm view (F)', smaller: 'Smaller', larger: 'Larger', focus: 'Focus', reset: 'Reset', resetTimer: 'Reset timer',
+    settings: 'Settings', tabStart: 'Home', views: 'Views', wMode: 'How do you want to use Mono?', wSimple: 'Simple', wFull: 'With focus', sizeTitle: 'Task size', zenTitle: 'Calm view (F)', smaller: 'Smaller', larger: 'Larger', focus: 'Focus', reset: 'Reset', resetTimer: 'Reset timer',
     now: 'Now', backlog: 'Next', later: 'Someday',
     doneBtn: 'Done', doneTitle: 'Done (Ctrl+Enter)', nextBtn: 'Next task →', nextTitle: 'Next task (Ctrl+Enter)',
     newTask: 'New task', newTaskTitle: 'New task (or just start typing)', board: 'Board',
@@ -3534,21 +3559,22 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     doneList: 'Done', doneListTitle: 'Completed tasks',
     keysAria: 'Keyboard shortcuts',
     keysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
-    clearBacklog: 'Clear Next', histClear: 'Clear list', histCleared: '“Done” cleared', tip: 'Tip', boardTipText: 'Tip: drag tasks to sort them or move them to another section. Click one and everything also works with the keyboard (⌨).', gotIt: 'Got it',
+    histClear: 'Clear list', histCleared: '“Done” cleared', tip: 'Tip', boardTipText: 'Tip: drag tasks to sort them or move them to another section. Click one and everything also works with the keyboard (⌨).', gotIt: 'Got it',
     histTip: 'Completed tasks end up here (the last 300).\nThe minutes show how long the focus timer ran for the task.\n↺ brings a task back – if “Now” is empty it becomes your focus, otherwise it goes to “Next”.',
     appearance: 'Appearance', theme: 'Theme', highlight: 'Accent color', hlInfoAria: 'About the accent color', hlCustom: 'Custom color',
     hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. The first circle is the theme’s own color, the rainbow one at the end opens a color picker. Applies to this theme only (light and dark separately).',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses', berge: 'Mountains', sterne: 'Stars', blasen: 'Bubbles', nordlicht: 'Northern lights' },
     upNext: 'Up next',
     lookFor: n => `Customize ${n}`, ownLbl: 'As your own theme', ownSave: 'Save', ownSaveCopy: 'Save a copy', ownName: n => n > 1 ? `My theme ${n}` : 'My theme', ownNameLbl: 'Theme name', ownDel: 'Delete',
-    ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves theme, light or dark, accent color, wallpaper and font as your own theme. It then appears with the themes and can be renamed, adjusted further or deleted.',
+    ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves theme, light or dark, colors, wallpaper, font and icons as your own theme. It then appears with the themes and can be renamed, adjusted further or deleted.',
     lookSyncLbl: 'Same on all devices', lookSyncAria: 'About the shared look', lookSyncTip: 'On: theme, light or dark, accent color, wallpaper, font and your own themes apply to all your devices. Change something and it changes everywhere.\nOff: this device has its own look. Turn it back on and it takes over the shared one.',
     boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', notePh: 'Note for this task',
     resAsk: x => `${q(x)}: where will you pick up later?`, resBtn: 'Note it', resT: 'I’ll continue here', resPh: 'e.g. finish paragraph 3', resPre: 'Continue: ', resOk: 'Done',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncHow: 'No account, encrypted. Then scan the QR code with your other device.',
     btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Alignment', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Next task', sideLbl: 'All tasks', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
-    modeSimpleSub: 'Just one list', modeFullSub: 'Timer, board, routines', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'Below the list, for what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
+    noteShowT: 'Show note', noteHideT: 'Hide note', iconsLbl: 'Show icons', icoOff: 'Off', laterSub: 'For what can wait. Off: its tasks move to Next.', laterMoved: n => n === 1 ? '1 task is now in Next' : `${n} tasks are now in Next`,
+    modeSimpleSub: 'Just one list', modeFullSub: 'With timer and board', routOnSub: 'Fixed sequences, for example for the morning', introT: 'How focus works', introB: (f, b) => `One tap starts ${f} minutes of focus, then a ${b}-minute break.`, introGo: 'Try it', pickFocus: 'Pick a task to focus on', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'Below the list, for what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
     simpleAdded: x => `${q(x)} added`, simpleDup: x => `${q(x)} is already in the list.`,
     simpleHistTip: 'Completed tasks end up here (the last 300).\n↺ brings a task back into the list.',
     simpleKeysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
@@ -3558,15 +3584,16 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('done', 'Done', (m ? 'Tap' : 'Click') + ' the circle in front of the task. “Undo” brings it back.') +
       helpRow('board', 'Sort', (m ? 'Press, hold and drag.' : 'Drag rows, or ⇧ + ↑ ↓.') + (state.simpleLater ? ' What can wait goes to Someday.' : '')) +
       helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Double-click the task.') + ' Date and reminder are there too. ⋯: color, icon, delete.') +
-      helpRow('step', 'More features', 'Choose “With focus” at the top of Settings. Focus, timer, routines and the full board are back then.') + '</ul>',
-    helpHtml: (m, f, b) => helpFlow([['Collect everything', 'New tasks go to “Next”.'], ['Pick three', 'Drag up to three to “Now”.'], ['Do one', 'Home shows only this one.']], 'Done? On to the next.') + '<ul class="hl">' +
+      helpRow('step', 'More features', 'At the top of Settings: “With focus” brings the timer and the board, “Routines” has its own switch there.') + '</ul>',
+    flowPic: () => helpFlow([['Collect everything', 'New tasks go to “Next”.'], ['Pick three', 'Drag up to three to “Now”.'], ['Do one', 'Home shows only this one.']], 'Done? On to the next.'),
+    helpHtml: (m, f, b) => tr('flowPic') + '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', (m ? '' : 'Or just start typing. ') + 'It goes to “Next”. “Dentist tomorrow 3pm” sets date and reminder too.') +
       helpRow('play', 'Timer', `${f} min focus, then a ${b} min break. ${m ? 'Tap' : 'Click'} the time to change it.`) +
       helpRow('step', 'Colored button', 'Always shows the next step.') +
-      helpRow('board', 'Board', 'Now (up to 3, no. 1 is your focus), Next, Someday. ' + (m ? 'Press, hold and drag to sort.' : 'Drag rows to sort, B opens it.')) +
+      helpRow('board', 'Board', 'Now (up to 3, no. 1 is your focus), Next' + (noLater() ? '' : ', Someday') + '. ' + (m ? 'Press, hold and drag to sort.' : 'Drag rows to sort, B opens it.')) +
       helpRow('rout', 'Routines', 'Fixed sequences like a morning routine: step by step, each with its own timer. ' + (m ? 'Own tab at the bottom.' : 'At the top of the board, or press R.')) +
-      helpRow('zen', 'Calm view', m ? 'Four-corners button at the top right: just the task. Tap next to the task to bring everything back.' : 'Four-corners button at the top right (or press F): just the task. Click next to the task to bring everything back.') +
+      helpRow('zen', 'Calm view', m ? 'Four-corners button at the top right: just the task. Or double-tap an empty spot. Tap next to the task to bring everything back.' : 'Four-corners button at the top right (or press F): just the task. Double-clicking an empty spot works too. Click next to the task to bring everything back.') +
       helpRow('size', 'Size', m ? 'Aa at the top right, or pinch with two fingers.' : 'Aa at the top right, or Ctrl + mouse wheel.') +
       helpRow('edit', 'Edit', (m ? 'Tap the task or its icon. On the board: tap the task.' : 'Click the task or its icon. On the board: double-click.') + ' Date and reminder are there too. ⋯ on the board: move, color, delete.') + '</ul>' +
       (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>Enter</kbd> (new task)</td><td>Add, keep field open; empty: close</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Double-click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
@@ -3595,7 +3622,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
-    takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `The link contains ${n} tasks. They replace your open tasks (you can undo it afterwards). Only take them over if you made the link yourself or trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.', syncAskSwitch: 'This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `The link contains ${n} tasks. They replace your open tasks (you can undo it afterwards). Only take them over if you made the link yourself or trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.', syncAskSwitch: 'This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteLbl: 'Note', noteHas: 'Has a note', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', ultra: 'Ultra', flieder: 'Lilac', signal: 'Signal', revue: 'Revue', coolnight: 'coolnight', desert: 'Desert', duckbones: 'duckbones', tokyonight: 'tokyonight', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -3609,7 +3636,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     tourPull: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourPullm: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourStart: 'Start',
     tour2: 'The board shows all your tasks: Now, Next and Someday. Drag them to sort. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.',
     tour3: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Click the time to change it.`, tour3m: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Tap the time to change it.`,
-    arrangeSec: 'Layout', showSec: 'Show', gridMid: 'Center', gridLeft: 'Left', allThemes: 'All themes', iconsNav: 'Icons', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Shapes', accOwn: 'Custom', sizeSec: 'Size', navTimer: 'Focus & timer', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
+    arrangeSec: 'Layout', showSec: 'Show', gridMid: 'Center', gridLeft: 'Left', allThemes: 'All themes', iconsNav: 'Icons', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Shapes', accOwn: 'Custom', sizeSec: 'Size', navTimer: 'Focus', layoutNav: 'Size and layout', startSec: 'Show on Start', colorsNav: 'Colors', bgLbl: 'Background color', ownNew: 'Your own', ownNewAria: 'Create your own theme', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
     tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip', tourAdd: 'Add a task', tourBoard: 'Show board',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
     lt1: '< 1 min', mins: m => `${m} min`, hours: h => `${h} h`,
@@ -3972,6 +3999,18 @@ function themeId(tile = state.theme) {
   const t = TILES[baseOf(tile)]; if (!t) return tile;
   return (t.styles ? t.styles[styleOf(tile)] : t)[curMode(tile)];
 }
+// Own theme: a background colour per light and dark (bgs[concrete theme]). Text, lines and surfaces are mixed from it, so everything stays readable
+const bgFor = tile => { const b = customOf(tile)?.bgs?.[themeId(tile)]; return isHex(b) ? b : null; };
+function mixHex(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+function lumOf(hex) { return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0); }
+const contrastOf = (a, b) => { const [x, y] = [lumOf(a), lumOf(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+function themeVars(tile = state.theme) {
+  const v = { ...THEMES[themeId(tile)].vars }, bg = bgFor(tile); if (!bg) return v;
+  const fg = readableOn(bg), old = v['--fg']; let m = .6;
+  while (m < 1 && contrastOf(mixHex(bg, fg, m), bg) < 5) m += .05;
+  for (const k of ['--accent', '--accent2']) if (v[k] === old) { v[k] = fg; v[k + '-fg'] = bg; }
+  return { ...v, '--bg': bg, '--fg': fg, '--muted': mixHex(bg, fg, Math.min(1, m)), '--line': mixHex(bg, fg, .14), '--panel': mixHex(bg, '#ffffff', fg === '#0a0a0a' ? .5 : .06), '--card': mixHex(bg, fg, .04), '--tint': mixHex(bg, fg, .04), '--tint2': mixHex(bg, fg, .09) };
+}
 const tileName = tile => customOf(tile)?.name || tr('themeNames')[tile] || THEMES[themeId(tile)]?.name || tile;
 // Map old choices (e.g. “Papier dunkel”, “Alucard”, “Quadrat”) to tile + style + light/dark
 if (!state.variants) state.variants = {};
@@ -4004,7 +4043,7 @@ function segBtn(box, label, on, fn) {
 function renderVariants() {
   // Light / Dark / Automatic – per theme (settings and start screen)
   const mode = lookOf().mode;
-  ['modes', 'wModes'].forEach(id => {
+  ['modes'].forEach(id => {
     const mbox = $(id); mbox.innerHTML = '';
     MODES.forEach(k => segBtn(mbox, tr('variantNames')[k], k === mode, () => setLook('mode', k)));
   });
@@ -4024,17 +4063,18 @@ function applyTheme() {
   document.body.dataset.theme = id;
   document.body.dataset.style = th.style;
   if (th.accent) document.body.dataset.accent = ''; else delete document.body.dataset.accent;
-  Object.entries(th.vars).forEach(([k, v]) => s.setProperty(k, v));
+  const vars = themeVars();
+  Object.entries(vars).forEach(([k, v]) => s.setProperty(k, v));
   // Custom accent colour per theme (colour of the next step) – overrides the theme colour
   const ac = accentFor(id);
   if (ac) accentVars(id).forEach(k => { s.setProperty(k, ac); s.setProperty(k + '-fg', readableOn(ac)); });
   const tc = document.querySelector('meta[name=theme-color]');   // colour of the browser bar on phones
-  if (tc && tc.content !== th.vars['--bg']) { const n = tc.cloneNode(); n.content = th.vars['--bg']; tc.replaceWith(n); }   // a new element: iOS notices a changed attribute late or not at all
-  try { window.MonoAndroid?.bar(th.vars['--bg']); } catch {}   // Android app: bars in the theme colour
-  themeFavicon(ac || th.vars[accentVars(id)[0]]);
+  if (tc && tc.content !== vars['--bg']) { const n = tc.cloneNode(); n.content = vars['--bg']; tc.replaceWith(n); }   // a new element: iOS notices a changed attribute late or not at all
+  try { window.MonoAndroid?.bar(vars['--bg']); } catch {}   // Android app: bars in the theme colour
+  themeFavicon(ac || vars[accentVars(id)[0]]);
   renderThemes();
   renderVariants();
-  renderHighlights();
+  renderHighlights(); renderBgs();
   renderWallpapers();
   renderCustom();
   if (typeof applyLayout === 'function') applyLayout();
@@ -4048,7 +4088,7 @@ function renderLookNav() {
   $('nvAccent').setAttribute('aria-label', ac ? ac.toUpperCase() : tr('fontNames').Theme);
   $('nvWall').textContent = tr('wpNames')[WALLPAPERS.includes(w) ? w : 'none'];
   $('nvFont').textContent = tr('fontNames')[f in FONTS ? f : 'Theme'] || f;
-  $('nvIcons').textContent = tr(emojiOn() ? 'icoEmoji' : state.shapes && !state.simple ? 'icoShapes' : 'icoStd');
+  $('nvIcons').textContent = tr(!iconsOn() ? 'icoOff' : emojiOn() ? 'icoEmoji' : shapesOn() && !state.simple ? 'icoShapes' : 'icoStd');
 }
 // Wallpaper: none or one of the patterns (pure CSS, colours come from the theme)
 const WALLPAPERS = ['verlauf', 'flecken', 'wellen', 'punkte', 'ringe', 'halbton', 'kreuze', 'berge', 'sterne', 'blasen', 'nordlicht'];
@@ -4170,18 +4210,41 @@ function renderHighlights() {
   inp.onchange = () => setAccent(inp.value.toLowerCase());
   lab.appendChild(inp); box.appendChild(lab);
 }
+// Background colour, own themes only. A light colour while the theme is dark (or the other way round) switches it over
+const BG_COLORS = { light: ['#ffffff', '#f6efe2', '#e8f0e4', '#e4edf6', '#f7e6ea'], dark: ['#000000', '#141a24', '#14211a', '#211a2b', '#2a1b16'] };
+function setBg(hex) {
+  const c = customOf(state.theme); if (!c) return;
+  if (hex) { const dark = readableOn(hex) !== '#0a0a0a'; if (dark !== isDarkTheme(themeId())) c.look = { ...c.look, mode: dark ? 'dark' : 'light' }; }
+  c.bgs = { ...c.bgs }; if (hex) c.bgs[themeId()] = hex; else delete c.bgs[themeId()];
+  c.at = Date.now(); touchLook(); save(); applyTheme();
+}
+function renderBgs() {
+  const box = $('bgs'), c = customOf(state.theme); $('bgRow').hidden = !c; box.innerHTML = ''; if (!c) return;
+  const id = themeId(), cur = bgFor(state.theme), presets = BG_COLORS[isDarkTheme(id) ? 'dark' : 'light'];
+  [null, ...presets].forEach(x => {
+    const b = document.createElement('button'), name = x ? x.toUpperCase() : tr('hlNames').none; b.type = 'button';
+    b.title = name; b.setAttribute('aria-label', tr('bgLbl') + ': ' + name); b.style.background = x || THEMES[id].vars['--bg'];
+    b.classList.toggle('on', cur === x); b.setAttribute('aria-pressed', String(cur === x));
+    b.onclick = () => setBg(x); box.appendChild(b);
+  });
+  const own = cur && !presets.includes(cur), lab = document.createElement('label'), inp = document.createElement('input');
+  lab.className = 'hlCustom' + (own ? ' on' : ''); lab.title = tr('hlCustom'); if (own) lab.style.background = cur;
+  inp.type = 'color'; inp.setAttribute('aria-label', tr('bgLbl') + ': ' + tr('hlCustom')); inp.value = cur || THEMES[id].vars['--bg'];
+  inp.oninput = () => { lab.style.background = inp.value; }; inp.onchange = () => setBg(inp.value.toLowerCase());
+  lab.appendChild(inp); box.appendChild(lab);
+}
 function renderThemes() {
   // One tile per theme – variants (light/dark, style) share one. Then the custom themes.
   // Same tiles in the settings and on the start screen (there without custom themes)
-  ['themes', 'themesTop', 'wThemes'].forEach(boxId => {
+  ['themes', 'themesTop'].forEach(boxId => {
   const box = $(boxId), had = box.contains(document.activeElement) && document.activeElement.dataset.tile; box.innerHTML = '';
-  const all = [...Object.keys(TILES), ...(boxId === 'wThemes' ? [] : state.custom.map(c => c.id))];
-  if (boxId === 'themesTop') { const i = all.indexOf(state.theme); all.length = Math.min(all.length, 6); if (i > 5) all[5] = state.theme; }   // the first six, the chosen one always among them
+  const all = [...Object.keys(TILES), ...state.custom.map(c => c.id)];
+  if (boxId === 'themesTop') { const i = all.indexOf(state.theme); all.length = Math.min(all.length, 5); if (i > 4) all[4] = state.theme; }   // the first five, the chosen one always among them, then “Your own”
   all.forEach(tile => {
     const id = themeId(tile), th = THEMES[id];
     const b = document.createElement('button'); b.type = 'button';
     b.className = 'themeTile' + (state.theme === tile ? ' active' : '') + (customOf(tile) ? ' own' : '');
-    const v = { ...th.vars }, ac = accentFor(id, tile);   // Mini preview: background, text and both accent colours (with own choice)
+    const v = themeVars(tile), ac = accentFor(id, tile);   // Mini preview: background, text and both accent colours (with own choice)
     if (ac) accentVars(id).forEach(k => { v[k] = ac; });
     const wp = lookOf(tile).wallpaper;
     b.innerHTML = `<span class="sw" style="background:${v['--bg']};color:${v['--fg']};--accent2:${v['--accent2']};--fg:${v['--fg']}">${WALLPAPERS.includes(wp) ? wpPreview(wp) : ''}<b>Aa</b><i style="background:${v['--accent2']}"></i><i style="background:${v['--accent']}"></i></span>`;
@@ -4191,6 +4254,9 @@ function renderThemes() {
     box.appendChild(b);
     if (had === tile) b.focus({ preventScroll: true, focusVisible: !touch });   // Keyboard: focus stays on the selected tile
   });
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'themeTile newTile'; add.setAttribute('aria-label', tr('ownNewAria'));
+  add.innerHTML = '<span class="sw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="nm"></span>';
+  add.lastChild.textContent = tr('ownNew'); add.onclick = saveOwn; box.appendChild(add);
   });
   $('nvThemes').textContent = Object.keys(TILES).length + state.custom.length;
   $('lookFor').textContent = tr('lookFor', tileName(state.theme));
@@ -4204,15 +4270,17 @@ function renderCustom() {
   $('ownSave').textContent = tr(c ? 'ownSaveCopy' : 'ownSave');
   $('lookSync').checked = !!state.syncThemes;   // the row itself only shows with sync turned on (renderSync)
 }
-$('ownSave').onclick = () => {
+// Your own theme starts as a copy of the current look; from then on every choice under “Customize …” belongs to it
+function saveOwn() {
   const n = state.custom.length + 1, base = baseOf(state.theme), from = themeId();
   const pair = TILES[base].styles ? TILES[base].styles[styleOf(state.theme)] : TILES[base], acc = {};
   [pair.light, pair.dark].forEach(id => { const a = accentFor(id); if (a) acc[id] = a; });
-  const c = { id: ownId(), name: tr('ownName', n), base, variant: styleOf(state.theme), look: { ...lookOf() }, accents: acc, at: Date.now() };
+  const c = { id: ownId(), name: tr('ownName', n), base, variant: styleOf(state.theme), look: { ...lookOf(), icons: icoNow() }, accents: acc, ...(customOf(state.theme)?.bgs && { bgs: { ...customOf(state.theme).bgs } }), at: Date.now() };
   state.custom.push(c); state.theme = c.id; touchLook(); save(); applyTheme();
   infoToast(tr('ownSaved', c.name));
-  if (from) setTimeout(() => $('ownName').focus({ preventScroll: true }), 50);
-};
+  if (from) { if (setPage !== 'look') setGo('look'); setTimeout(() => { $('ownName').focus({ preventScroll: true }); $('ownName').select(); }, 50); }
+}
+$('ownSave').onclick = saveOwn;
 $('ownName').oninput = () => { const c = customOf(state.theme); if (!c) return; c.name = $('ownName').value.slice(0, 40) || tr('ownName', 1); c.at = Date.now(); save(); renderThemes(); renderSetNav(); };
 $('ownName').onblur = () => renderCustom();
 $('ownDel').onclick = () => {
@@ -4336,7 +4404,11 @@ function render() {
   if (tc) { $('taskLabel').dataset.color = ''; $('taskLabel').style.setProperty('--tc', tc.c); }
   else delete $('taskLabel').dataset.color;
   const ti = state.now.length && TASK_ICONS[state.icons[state.now[0]]];
-  if (state.now.length) {   // the icon is a button: tap to change icon and colour; without one a quiet placeholder in the same place
+  if (state.now.length && !iconsOn()) {   // no icons: only the colour (a dot) and the date
+    delete $('taskLabel').dataset.icon;
+    const due = dueChip(state.now[0], true); if (due) $('taskLabel').append(due);
+  }
+  else if (state.now.length) {   // the icon is a button: tap to change icon and colour; without one a quiet placeholder in the same place
     $('taskLabel').dataset.icon = '';
     const b = document.createElement('button'), ic = ti ? state.icons[state.now[0]] : ''; b.type = 'button'; b.id = 'taskIcon'; b.classList.toggle('none', !ti); b.setAttribute('aria-haspopup', 'menu');
     b.title = ti ? tr('mIconAria', iconLabel(ic)) + ' – ' + tr('iconChange') : tr('addIconTitle'); b.setAttribute('aria-label', b.title);
@@ -4350,13 +4422,13 @@ function render() {
     t.title = tr('clickToEdit'); $('done').hidden = false;
   } else {
     t.textContent = (state.backlog.length || state.later.length) ? tr('nothingFocus') : tr('nothing');
-    t.classList.add('empty'); t.classList.remove('editable'); t.title = ''; $('done').hidden = true;
+    t.classList.add('empty'); t.classList.remove('editable'); t.title = tr(pullSource() ? 'pickFocus' : 'newTask'); $('done').hidden = true;
     const src = pullSource();
     if (src && !pausing) { $('next').textContent = tr('pullNext', state[src][0]); $('next').hidden = false; }
   }
-  t.tabIndex = t.classList.contains('editable') ? 0 : -1;
+  t.tabIndex = 0;   // with a task: edit it, without one: pick one or add the first
   setTimeout(() => window.tourCheck?.());
-  t.setAttribute('role', t.tabIndex === 0 ? 'button' : 'heading');
+  t.setAttribute('role', 'button');
 }
 
 /* ---------- Note: free text field below the current task ---------- */
@@ -4386,23 +4458,15 @@ function renderNotes() {
   box.hidden = !task; if (!task) return;
   const v = state.notes[task] || '', sheet = noteSheet();
   ta.readOnly = sheet; box.classList.toggle('tapEdit', sheet && !!v.trim());
-  ta.value = v; ta.hidden = !v.trim(); $('noteAdd').hidden = !!v.trim(); $('noteX').hidden = ta.hidden;
+  const has = !!v.trim(), folded = has && !!state.noteFold;
+  ta.value = v; ta.hidden = $('noteHide').hidden = !has || folded; $('noteShow').hidden = !folded;
   if (!ta.hidden) requestAnimationFrame(growNote);
 }
-$('noteX').onclick = e => {   // delete note (with undo)
-  e.stopPropagation();
-  const task = state.now[0]; if (!task) return;
-  if (state.notes[task]?.trim()) undoable(tr('noteGone'));
-  delete state.notes[task]; $('noteT').value = ''; save(); renderBoard();
-  $('noteT').blur(); renderNotes(); ($('noteBtn').offsetWidth ? $('noteBtn') : $('noteAdd')).focus();
-};
-$('noteBtn').onclick = () => $('noteAdd').click();   // the same as + Note below the task, sits next to New task on wide screens
-$('noteAdd').onclick = e => {
-  e.stopPropagation();
-  if (noteSheet()) { openNote(); return; }
-  $('noteAdd').hidden = true; $('noteX').hidden = false; $('noteT').hidden = false; $('noteT').value = ''; growNote(); $('noteT').focus();
-};
-$('notes').addEventListener('click', e => { if (noteSheet() && !e.target.closest('#noteX, #noteAdd') && state.notes[state.now[0]]?.trim()) openNote(); });
+// Fold the note away on Start and back (this device, all tasks). Written and deleted on the task's own page: tap the task
+function foldNote(on) { state.noteFold = on; save(); $('noteT').blur(); renderNotes(); $(on ? 'noteShow' : 'noteHide').focus({ preventScroll: true }); }
+$('noteHide').onclick = e => { e.stopPropagation(); foldNote(true); };
+$('noteShow').onclick = e => { e.stopPropagation(); foldNote(false); };
+$('notes').addEventListener('click', e => { if (noteSheet() && !e.target.closest('#noteHide, #noteShow') && state.notes[state.now[0]]?.trim()) openNote(); });
 let noteFor = null;
 // Shared by both fields: the text belongs to the task that was in front when opening (even if something changes meanwhile)
 function noteInput(ta, task = noteFor) {
@@ -4425,7 +4489,7 @@ function noteKey(e) {
 }
 $('noteT').addEventListener('focus', () => { noteFor = state.now[0]; });
 $('noteT').addEventListener('input', () => { noteFor ||= state.now[0]; noteInput($('noteT')); growNote(); });   // in case no focus event came
-$('noteT').addEventListener('blur', () => { noteFor = null; setTimeout(renderNotes); });   // empty → back to “+ Note”
+$('noteT').addEventListener('blur', () => { noteFor = null; setTimeout(renderNotes); });   // empty → gone, a new one is written on the task's page
 $('noteT').addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.preventDefault(); $('noteT').blur(); return; }
   noteKey(e);
@@ -4757,7 +4821,7 @@ function pullSource() { return state.backlog.length ? 'backlog' : state.later.le
 $('next').onclick = () => {
   if (state.doneText) { clearDone(); return; }
   const src = pullSource();
-  if (src && !state.now.length) { hideToast(); moveTo(src, 0, 'now', 0); if (timerUse() && !T().running && !lockArmed()) startTimer(); }   // hideToast: “Undo” from adding would delete the task just started. Lock announced: start only via Play with a confirmation
+  if (src && !state.now.length) { hideToast(); moveTo(src, 0, 'now', 0); if (timerUse() && !T().running && !lockArmed()) startTimer(); }   // hideToast: an older “Undo” would undo this too. Lock announced: start only via Play with a confirmation
 };
 
 /* ---------- Pomodoro timer for the focus task ---------- */
@@ -4902,7 +4966,7 @@ function updateStep() {
   fitTask();
   // Up next: what comes after the focus task (second in Now, otherwise top of Next)
   const after = state.doneText ? state.now[0] : state.now.length ? (state.now[1] ?? state.backlog[0]) : null;   // Now empty: “Continue with …” already names the next one
-  $('upNext').hidden = !after || state.upNext === false; $('upNextT').textContent = after || '';
+  $('upNext').hidden = !after || !state.upNext; $('upNextT').textContent = after || '';
   let el = null;
   if (state.doneText) el = $('next').hidden ? null : $('next');                       // just completed → Next task
   else if (!state.now.length) el = $('next').hidden ? $('add') : $('next');           // nothing in focus → Continue with … / New task
@@ -5073,14 +5137,16 @@ $('stage').addEventListener('wheel', e => {
 // grid layout and shapes: can be switched on and off for every theme
 function applyLayout() {
   document.body.classList.toggle('grid', !!state.grid);
-  document.body.classList.toggle('shapes', !!state.shapes);
+  document.body.classList.toggle('shapes', shapesOn());
   $('gridSeg').querySelectorAll('button').forEach(b => { const on = !!b.dataset.v === !!state.grid; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
-  $('shapesOn').checked = !!state.shapes;
-  $('upNextOn').checked = state.upNext !== false;
+  $('shapesOn').checked = shapesOn();
+  $('upNextOn').checked = !!state.upNext;
   const emo = emojiOn(), kiosk = document.body.dataset.style === 'kiosk', was = document.body.classList.contains('emoji');
   document.body.classList.toggle('emoji', emo);
   $('emojiOn').checked = emo; $('emojiOn').disabled = kiosk; $('emojiKiosk').hidden = !kiosk;   // Kiosk is the emoji theme: always on there
-  if (emo !== was) renderIcons();
+  const off = !iconsOn(), wasOff = document.body.classList.contains('noIcons');
+  document.body.classList.toggle('noIcons', off); $('iconsOn').checked = !off; $('emojiRow').hidden = $('shapesRow').hidden = off;
+  if (emo !== was || off !== wasOff) renderIcons();
   $('sideOn').checked = state.side !== false;
   $('sidePosRow').hidden = state.side === false;
   applySideSize();
@@ -5088,9 +5154,10 @@ function applyLayout() {
   $('gridRow').hidden = themeId() === 'raster';   // grid is already built in there
 }
 $('gridSeg').querySelectorAll('button').forEach(b => { b.onclick = () => { state.grid = !!b.dataset.v; save(); applyLayout(); fitTask(); }; });
-$('shapesOn').onchange = e => { state.shapes = e.target.checked; save(); applyLayout(); renderLookNav(); };
-$('emojiOn').onchange = e => { state[document.body.dataset.style === 'anks' ? 'emojiAnks' : 'emoji'] = e.target.checked; save(); applyLayout(); renderLookNav(); };
-$('upNextOn').onchange = e => { state.upNext = e.target.checked; save(); updateStep(); };   // Up next ("Danach") on Start, on by default
+$('iconsOn').onchange = e => setIco('off', !e.target.checked);
+$('shapesOn').onchange = e => setIco('shapes', e.target.checked);
+$('emojiOn').onchange = e => setIco('emoji', e.target.checked);
+$('upNextOn').onchange = e => { state.upNext = e.target.checked; save(); updateStep(); };   // Up next ("Danach") on Start, off by default
 // Everything that shows task or routine icons, after switching between icons and emoji
 function renderIcons() {
   if (document.readyState === 'loading') return;   // first start: the normal rendering follows
@@ -5122,10 +5189,10 @@ function zenGo() {
   zenTimer = null;
   if (zenOff) return;
   if (!document.body.classList.contains('focusing') || zenBusy()) { zenWake(); return; }
-  document.body.classList.add('zen');
+  document.body.classList.remove('zenFast'); document.body.classList.add('zen');
 }
 function canZen() { return taskShown() && !zenBusy(); }
-function zenOn() { zenOff = false; zenManual = true; clearTimeout(zenTimer); zenTimer = null; document.body.classList.remove('zenBack'); document.body.classList.add('zen'); }
+function zenOn() { zenOff = false; zenManual = true; clearTimeout(zenTimer); zenTimer = null; document.body.classList.remove('zenBack'); document.body.classList.add('zenFast', 'zen'); }
 function zenStop() { zenManual = false; zenOff = document.body.classList.contains('focusing'); zenWake(); }
 function zenToggle() { if (document.body.classList.contains('zen')) zenStop(); else if (canZen()) zenOn(); }
 // button at the top right (next to Aa) → calm view on
@@ -5149,6 +5216,19 @@ $('zenBtn').onclick = () => { if (canZen()) { $('zenBtn').blur(); zenOn(); } };
 }, { capture: true, passive: true }));
 addEventListener('click', e => { if (zenSwallow) { zenSwallow = false; e.preventDefault(); e.stopPropagation(); } }, { capture: true });
 addEventListener('pointerup', () => setTimeout(() => { zenSwallow = false; }, 400), { capture: true, passive: true });
+// Double tap on an empty place on Start: calm view on. The tap that ends it does not count
+let tapAt = 0, tapX = 0, tapY = 0, tapDown = null;
+const emptyPlace = el => !!el?.closest && !el.closest('button, a, input, textarea, select, label, [role=button], [contenteditable=true], .overlay, #notes, #timer, #tEdit, #tInfo, #tabbar, #side, #sizePop, #rowMenu, #toast, #tour, #welcome, #lockScr');
+addEventListener('pointerdown', e => { tapDown = e.isPrimary && e.button === 0 && !zenSwallow && emptyPlace(e.target) ? [e.clientX, e.clientY] : null; if (!tapDown) tapAt = 0; }, { passive: true });
+addEventListener('pointercancel', () => { tapDown = null; tapAt = 0; }, { passive: true });
+addEventListener('pointerup', e => {
+  if (!tapDown || Math.hypot(e.clientX - tapDown[0], e.clientY - tapDown[1]) > 12) { tapDown = null; tapAt = 0; return; }
+  tapDown = null;
+  if (e.timeStamp - tapAt < 350 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 40) {
+    tapAt = 0;
+    if (curView() === 'start' && !document.body.classList.contains('zen') && canZen()) { getSelection()?.removeAllRanges(); zenOn(); }
+  } else { tapAt = e.timeStamp; tapX = e.clientX; tapY = e.clientY; }
+}, { passive: true });
 
 /* ---------- Keep the screen awake while the timer runs (Screen Wake Lock; iPhone from iOS 18.4 also as a home screen app) ---------- */
 var canWake = 'wakeLock' in navigator, wakeLock = null, wakeWant = false;   // var: renderTimer may run earlier
@@ -5251,12 +5331,12 @@ ownerSync();
 $('ownerOff').onclick = () => { let ok = false; try { ok = window.MonoAndroid.releaseOwner(); } catch {} ownerSync(); if (ok) infoToast(tr('ownerDone')); };
 $('awakeOn').onchange = e => { state.awake = e.target.checked; save(); syncWake(timerVisible() && T().running); };
 function applyTimerSettings() {
-  $('timerOn').checked = $('timerOnStart').checked = $('teOn').checked = state.timerOn; $('awakeOn').checked = state.awake;
+  $('timerOn').checked = $('teOn').checked = state.timerOn; $('awakeOn').checked = state.awake;
   $('focusMin').value = state.focusMin; $('breakMin').value = state.breakMin;
   document.querySelectorAll('[data-dep=timer]').forEach(el => el.classList.toggle('off', !state.timerOn));
 }
 function setTimerOn(on) { state.timerOn = on; if (!on) resetTimer(); save(); renderTimer(); applyTimerSettings(); }
-$('timerOn').onchange = $('timerOnStart').onchange = e => setTimerOn(e.target.checked);
+$('timerOn').onchange = e => setTimerOn(e.target.checked);
 // right at the timer: switch in the duration field turns it off, the quiet button in its place turns it back on
 $('teOn').onchange = e => { if (e.target.checked) return; setTimerOn(false); $('tOn').focus(); };
 $('tOn').onclick = () => { setTimerOn(true); $('tStart').focus(); };
@@ -5356,7 +5436,14 @@ function renameTask(col, i, v) {
   state[col][i] = v; save();
 }
 // Tap (or Enter / F2): the same “Edit task” page as on the board. Start stays the active tab, closing the page leads back here
-const editFocus = () => { if ($('task').classList.contains('editable')) openEdit(state.now[0]); };
+// Without a task in focus: pick one of the waiting ones (it moves to Now, the timer waits), or add the first one
+const editFocus = () => {
+  if (state.doneText || pausing || isLocked()) return;
+  if (state.now.length) { openEdit(state.now[0]); return; }
+  const wait = ['backlog', 'later'].flatMap(c => state[c].map(x => [x, c])).slice(0, 7);
+  if (!wait.length) { openAdd(); return; }
+  rMenu($('task'), [...wait.map(([x]) => [x, () => { const c = dupIn(x); if (c) { hideToast(); moveTo(c, state[c].indexOf(x), 'now', 0); $('task').focus({ preventScroll: true }); } }]), null, [tr('board'), () => openBoard()]]);
+};
 $('task').addEventListener('click', editFocus);
 $('task').addEventListener('keydown', e => {
   if ((e.key === 'Enter' && !e.ctrlKey && !e.metaKey) || e.key === 'F2') { e.preventDefault(); e.stopPropagation(); editFocus(); }
@@ -5378,6 +5465,8 @@ const TASK_COLORS = {
 const COLOR_KEYS = Object.keys(TASK_COLORS);
 // More than 3 in “Now” (e.g. from a link) → the rest moves to the start of “Next”
 if (state.now.length > MAX_NOW) { state.backlog.unshift(...state.now.splice(MAX_NOW)); save(); }
+// With focus: Someday can be switched off (Options). Its tasks move to Next then; if another device puts some there, it shows as long as it has any
+const noLater = () => !state.simple && state.laterOn === false && !state.later.length;
 const flat = c => c !== 'later' || !state.simpleLater;   // simple mode: part of the one list. Someday is, unless it is switched on as its own section
 const shown = c => c !== 'later' || state.laterOpen || (state.simple && flat(c));   // Someday is collapsed until expanded
 $('foldLater').onclick = () => { state.laterOpen = !state.laterOpen; save(); if (sel?.col === 'later' && !state.laterOpen) sel = null; renderBoard(); };
@@ -5387,16 +5476,16 @@ let warnTimer = null;
 
 function renderBoard() {
   if (sel && !state[sel.col][sel.i]) sel = state[sel.col].length ? { col: sel.col, i: state[sel.col].length - 1 } : null;
+  document.body.classList.toggle('noLater', noLater());
   COLS.forEach(renderCol);
   // Simple mode: the filled sections form one card, only its first and last one have round corners. Empty: Next is the place, where new tasks go too
   const full = COLS.filter(c => flat(c) && state[c].length);
   COLS.forEach(c => { $('list-' + c).parentElement.classList.toggle('flat', flat(c)); $('list-' + c).classList.toggle('sTop', c === (full[0] || 'backlog')); $('list-' + c).classList.toggle('sEnd', c === (full.at(-1) || 'backlog')); });
-  $('clearAll').hidden = !state.backlog.length;
   $('histCount').textContent = state.history.length || '';
   $('histBtn').hidden = !state.history.length || (state.simple && state.simpleHist === false);
   if ($('histOv').classList.contains('open')) renderHistory();
   document.querySelector('.rowi.sel')?.scrollIntoView({ block: 'nearest' });
-  renderSelKeys();
+  renderBoardTip(); renderSelKeys();
 }
 // Bottom of the board: the shortcuts that apply to the selected row (keyboard/mouse only)
 function renderSelKeys() {
@@ -5415,7 +5504,11 @@ function renderSelKeys() {
   ].filter(Boolean).join(' · ');
   box.prepend(said);
 }
-// One-time tip on first opening the board (not on touch)
+// One-time tip that rows can be dragged: only once there are two tasks, before that there is nothing to sort
+function renderBoardTip() {
+  $('boardTip').hidden = !!state.boardTip || COLS.reduce((n, c) => n + state[c].length, 0) < 2;
+  $('boardTipT').textContent = tr(state.simple ? (touch ? 'simpleTipTouch' : 'simpleTip') : touch ? 'boardTipTouch' : 'boardTipText');
+}
 function dismissBoardTip() {
   $('boardTip').hidden = true;
   if (!state.boardTip) { state.boardTip = true; save(); }
@@ -5453,7 +5546,7 @@ function renderCol(col) {
     };
     row.appendChild(chk);
     const color = TASK_COLORS[state.colors[text]];
-    const icon = TASK_ICONS[state.icons[text]] && state.icons[text];
+    const icon = taskIcon(text);
     if (icon) row.insertAdjacentHTML('beforeend', iconSvg(icon, color && color.c, 'ic'));
     if (color && (!icon || emojiOn())) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
     const span = document.createElement('span'); span.className = 't'; span.textContent = text;
@@ -5557,6 +5650,7 @@ $('sideSizeReset').onclick = () => { setSideSize({ sideW: null, sideH: null, sid
 function renderSide() {
   const box = $('sideList');
   const avail = !MINI && COLS.some(c => state[c].length), on = avail && state.side !== false;
+  document.body.classList.toggle('noLater', noLater());
   document.body.classList.toggle('sideAvail', avail);
   document.body.classList.toggle('withSide', on);
   const lb = $('listBtn'); lb.setAttribute('aria-pressed', String(on)); lb.title = tr(on ? 'listHide' : 'listShow'); lb.setAttribute('aria-label', lb.title);
@@ -5599,7 +5693,7 @@ function renderSide() {
         setTimeout(() => { const at = state[col].indexOf(text); if (at >= 0) completeIn(col, at); }, 260);
       };
       row.appendChild(chk);
-      const color = TASK_COLORS[state.colors[text]], icon = TASK_ICONS[state.icons[text]] && state.icons[text];
+      const color = TASK_COLORS[state.colors[text]], icon = taskIcon(text);
       if (icon) row.insertAdjacentHTML('beforeend', iconSvg(icon, color && color.c, 'ic'));
       if (color && (!icon || emojiOn())) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
       const t = document.createElement('span'); t.className = 't'; t.textContent = text; row.appendChild(t);
@@ -5712,8 +5806,8 @@ function openMenu(col, i, anchor, x, y) {
   COLOR_KEYS.forEach((k, n) => swatch(k, TASK_COLORS[k].name + (touch ? '' : ` (${n + 1})`)));
   swatch(null, tr('mNoColor') + (touch ? '' : ' (0)'));
   m.appendChild(sw);
-  item(tr('mIcon') + '…', touch ? '' : 'I', () => openIconPicker(col, i, anchor, x, y));
-  const curIcon = TASK_ICONS[state.icons[text]] && state.icons[text];
+  if (iconsOn()) item(tr('mIcon') + '…', touch ? '' : 'I', () => openIconPicker(col, i, anchor, x, y));
+  const curIcon = taskIcon(text);
   if (curIcon) m.lastChild.insertAdjacentHTML('afterbegin', iconSvg(curIcon, null, 'ic'));
   m.appendChild(document.createElement('hr'));
   item(tr('mDelete'), touch ? '' : tr('kDel'), () => deleteAt(col, i), 'danger');
@@ -5878,7 +5972,7 @@ function moveWithin(col, i, j) {
   save(); render(); askResume(left);
 }
 // Sections to choose from. Simple mode: the one list (new arrivals go to Next) and, if switched on, Someday
-function areas() { return !state.simple ? COLS : state.simpleLater ? ['backlog', 'later'] : ['backlog']; }
+function areas() { return !state.simple ? (noLater() ? COLS.slice(0, 2) : COLS) : state.simpleLater ? ['backlog', 'later'] : ['backlog']; }
 function areaOf(col) { return state.simple && flat(col) ? 'backlog' : col; }
 function areaName(col) { return state.simple && flat(col) ? tr('simpleT') : COL[col].name; }
 // Simple mode: the rows of the list or of Someday. One up/down swaps with the neighbour, also across a section border
@@ -6199,7 +6293,7 @@ function boardKey(e) {
       else { sel = { col, i: j }; renderBoard(); }
       return true;
     }
-    const to = COLS[ci + (up ? -1 : 1)]; if (!to) return true;
+    const to = areas()[ci + (up ? -1 : 1)]; if (!to) return true;
     if (shift) {   // across the border: to the end of the section above or the start of the section below
       if (moveTo(col, i, to, up ? state[to].length : 0)) {
         sel = shown(to) ? { col: to, i: up ? state[to].length - 1 : 0 } : (state[col].length ? { col, i: Math.min(i, state[col].length - 1) } : null);
@@ -6216,7 +6310,7 @@ function boardKey(e) {
   if (k === 'ArrowLeft' || k === 'ArrowRight') {
     const step = k === 'ArrowLeft' ? -1 : 1;
     if (shift) {
-      const to = COLS[ci + step]; if (!to) return true;
+      const to = areas()[ci + step]; if (!to) return true;
       if (moveTo(col, i, to)) { sel = shown(to) ? { col: to, i: state[to].length - 1 } : (state[col].length ? { col, i: Math.min(i, state[col].length - 1) } : null); renderBoard(); }
     } else {   // to the next non-empty column in this direction
       for (let c = ci + step; c >= 0 && c < COLS.length; c += step) {
@@ -6240,9 +6334,6 @@ function openBoard(hint) {
   $('boardHint').textContent = hint || '';
   sel = null;
   renderBoard(); open('boardOv');
-  // On the first visit (once there is something to sort): briefly explain that rows can be dragged
-  $('boardTipT').textContent = tr(state.simple ? (touch ? 'simpleTipTouch' : 'simpleTip') : touch ? 'boardTipTouch' : 'boardTipText');
-  $('boardTip').hidden = state.boardTip || !COLS.some(c => state[c].length);
 }
 
 /* ---------- Day change: open the board for tidying up ---------- */
@@ -6284,7 +6375,7 @@ function close(id, quiet) {
   if (!$(id).classList.contains('open')) return;
   if (id === 'boardOv' && !quiet && document.body.classList.contains('simple')) return;   // simple mode: the list is the home screen, nothing lies below it
   $(id).classList.remove('open'); window.syncTabs?.();
-  if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); if (wSimple) setSimple(true); }
+  if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); setSimple(true); }
   if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); }
   const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
   if (id === 'stepOv') stepClosed();
@@ -6644,6 +6735,7 @@ function submitAdd(v, more) {
   const dup = COLS.find(c => state[c].includes(v));
   if (dup) { $('addOk').textContent = ''; $('addHint').textContent = dupText(v, dup); $('addInput').focus(); return; }
   if (addIcon) state.icons[v] = addIcon;   // saved by addTask, like the date
+  hideToast();   // an older “Undo” would take the new task away with it
   const due = addHit ? { d: addHit.d, ...(addHit.r && { r: addHit.r }) } : addDue && { d: addDue };
   if (due) {
     state.due[v] = due; delete state.dueRang[v];
@@ -6656,9 +6748,11 @@ function submitAdd(v, more) {
     flashRow(v);
     return;
   }
-  undoable(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
   addTask(v);
   close('addOv');
+  // No “Undo” for adding, deleting does that. In the list the new row lights up, elsewhere a short notice says where it went
+  const said = tr(state.simple ? 'simpleAdded' : 'notedBacklog', v);
+  if ($('boardOv').classList.contains('open')) $('added').textContent = said; else infoToast(said);
   flashRow(v);
 }
 const boardRow = text => [...document.querySelectorAll('#boardOv .rowi')].find(r => r.querySelector('.t')?.textContent === text);
@@ -6686,10 +6780,10 @@ function openSettings() {
 $('settingsBtn').onclick = openSettings;
 $('upNext').onclick = () => openBoard();
 const showHelp = () => { $('helpBody').innerHTML = state.simple ? tr('simpleHelp', touch) : tr('helpHtml', touch, state.focusMin, state.breakMin); open('helpOv'); };
-$('helpBtn').onclick = showHelp;
+$('helpBtn').onclick = $('boardHelp').onclick = showHelp;
 /* ---------- Settings: overview → sub-page (like on the iPhone) ---------- */
-const SET_T = { main: 'settings', look: 'appearance', themes: 'allThemes', accent: 'highlight', wall: 'wallpaper', font: 'font', icons: 'iconsNav', layout: 'tabStart', timer: 'navTimer', notes: 'noteNav', sync: 'devNav', help: 'helpNav', feedback: 'fbNav', general: 'general' };
-const SET_UP = { feedback: 'help', themes: 'look', accent: 'look', wall: 'look', font: 'look', icons: 'look' };   // pages two levels deep: where back leads, all others go to the overview
+const SET_T = { main: 'settings', look: 'appearance', themes: 'allThemes', accent: 'colorsNav', wall: 'wallpaper', font: 'font', icons: 'iconsNav', layout: 'layoutNav', list: 'simpleOptsT', timer: 'navTimer', notes: 'noteNav', sync: 'devNav', help: 'helpNav', feedback: 'fbNav', general: 'general' };
+const SET_UP = { feedback: 'help', themes: 'look', accent: 'look', wall: 'look', font: 'look', icons: 'look', layout: 'timer' };   // pages two levels deep: where back leads, all others go to the overview
 let setPage = 'main';
 function setGo(pg, anim = true) {
   const from = setPage; setPage = pg;
@@ -6827,12 +6921,6 @@ sheetDrag($('stepOv').querySelector('.panel'), () => $('stepOv').querySelector('
 sheetDrag($('rowMenu'), () => $('rowMenu').querySelector('.icons') || $('rowMenu'), () => !!menuFor?.sheet, () => { $('rowMenu').hidden = true; $('menuScrim').onclick(); });
 $('helpOpen').onclick = showHelp;
 $('done').onclick = finishTask;   // then the next one in Current moves into focus
-$('clearAll').onclick = () => {
-  if (!state.backlog.length) return;
-  undoable(tr('cleared', state.backlog.length));
-  state.backlog = []; save(); render();
-};
-
 /* ---------- Tour on the very first launch: three hints, can be ended any time, never comes back afterwards ----------
    Robust against unexpected input (several tasks, fast tapping, skipping, opening the board or settings directly):
    the step is always derived from the state; the bubble is re-checked and re-positioned after every render, open and close. */
@@ -6906,35 +6994,10 @@ addEventListener('resize', placeTour);
 // check after render and close – and align again shortly after (dialogs and keyboard are fully gone by then)
 window.tourCheck = () => { if (state.tour >= TOUR.length) return; clearTimeout(tourT); tourT = setTimeout(() => { showTour(); setTimeout(placeTour, 380); }, 30); };
 window.tourHideIf = () => { if (state.tour < TOUR.length) tourHide(); };
-// Start screen: “Let's go” → simple or with focus → pick the look → tour (simple mode: straight to the list)
-var wSimple = false;   // the choice, applied when the welcome closes: until then nothing opens behind it
-function welcomeStep(id) {
-  const w = $('welcome');
-  ['wStep1', 'wStepMode', 'wStep2'].forEach(s => { $(s).hidden = s !== id; });
-  w.classList.add('step2', 'wLock'); setTimeout(() => w.classList.remove('wLock'), 400);   // a second tap doesn't immediately hit the next step
-}
-function welcomeMode() {
-  if ($('wStep1').hidden) return;
-  welcomeStep('wStepMode');
-  setTimeout(() => $('wSimple').focus({ preventScroll: true, focusVisible: !touch }), 60);
-}
-function welcomeNext(simple) {
-  if ($('wStepMode').hidden || $('welcome').classList.contains('wLock')) return;
-  wSimple = simple; welcomeStep('wStep2');
-  renderThemes(); renderVariants();
-  setTimeout(() => ($('wThemes').querySelector('.active') || $('welcomeGo2')).focus({ preventScroll: true, focusVisible: !touch }), 60);
-}
-function welcomeDone() {
-  const w = $('welcome');
-  if (!w.classList.contains('open') || w.classList.contains('wLock')) return;
-  close('welcome');
-}
-$('welcomeGo').onclick = welcomeMode;
-$('wSimple').onclick = () => welcomeNext(true);
-$('wFull').onclick = () => welcomeNext(false);
-$('welcomeGo2').onclick = welcomeDone;
+// Start screen: “Let's go” → the simple list with the field for the first task open. Everything else (focus, routines, look) comes later, in Options
+$('welcomeGo').onclick = () => { if (!$('welcome').classList.contains('open')) return; close('welcome', true); openAdd(); };
 if (MINI) { /* Popup: no welcome and no tour – those come on the first opening of Mono itself */ }
-else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // first opening: brief welcome, simple or with focus, pick the look, then the tour
+else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // first opening: brief welcome, then the simple list
   $('welcome').classList.add('open'); setTimeout(() => $('welcomeGo').focus(), 50);
 } else if (state.tour < TOUR.length) setTimeout(showTour, 600);
 
@@ -6953,6 +7016,8 @@ function fixTplIcons(routines) {
     ? { ...r, at: (r.at || 0) + 1, steps: r.steps.map(s => wrong(s) ? { ...s, icon: icons[s.t] } : s) } : r);
 }
 if (state.v < 5) { state.routines = fixTplIcons(state.routines); state.v = 5; }
+// Version 6: “Up next” on Start is off unless switched on (Options → Start). One task at a time
+if (state.v < 6) { state.upNext = false; state.v = 6; }
 const R_MAX_MIN = 720, R_LOG_MAX = 30;
 const rId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const rIcon = n => typeof n === 'string' && TASK_ICONS[n] ? n : '';
@@ -7166,7 +7231,7 @@ $('routTplOv').querySelector('.panel').addEventListener('scroll', e => $('routTp
 // The pages above the list (new routine, editor) belong to the Routines tab: other tabs close them
 function closeRoutPages() { ['taskOv', 'stepOv', 'routTplOv', 'routNewOv', 'routEdOv'].forEach(v => close(v, true)); }
 function openRoutines() {
-  if (MINI || state.simple) return;
+  if (MINI || !state.routOn) return;
   ['boardOv', 'setOv'].forEach(v => close(v, true));
   renderRoutines(); open('routOv');
 }
@@ -7439,7 +7504,7 @@ function routFromHash() {
   const m = location.hash.match(/^#routine=([a-z0-9]+)$/);
   if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
-  if (rFind(m[1]) && !state.rrun) startRoutine(m[1]);
+  if (rFind(m[1]) && !state.rrun) { if (!state.routOn) setRoutOn(true); startRoutine(m[1]); }
 }
 addEventListener('hashchange', routFromHash);
 
@@ -7469,7 +7534,7 @@ function renderVoice() {
 }
 $('rrVoice').onclick = () => { state.rvoice = !state.rvoice; save(); renderVoice(); if (state.rvoice) rrSayStep(); else try { speechSynthesis.cancel(); } catch {} };
 function startRoutine(id, short) {
-  const r = rFind(id), all = rSteps(r); if (!r || !all.length || state.simple) return;
+  const r = rFind(id), all = rSteps(r); if (!r || !all.length || !state.routOn) return;
   if (state.rrun?.id === id && $('routRun').classList.contains('open')) { showView('start'); return; }   // already running: back to it on Start
   unlockAudio(); askNotify();
   let idx = all.map((s, k) => k).filter(k => !short || !all[k].opt);
@@ -7488,7 +7553,7 @@ function renderRun() {
   const st = rrSteps(run);
   if (run.i >= st.length) run.i = Math.max(0, st.length - 1);   // steps removed meanwhile (other device)
   const s = st[run.i];
-  $('rrName').innerHTML = rIcon(r.icon) ? iconSvg(r.icon, rColor(r.color) && TASK_COLORS[r.color].c) : ''; $('rrName').append(rName(r) + (run.short ? ' · ' + tr('routShortTag') : ''));
+  $('rrName').innerHTML = iconsOn() && rIcon(r.icon) ? iconSvg(r.icon, rColor(r.color) && TASK_COLORS[r.color].c) : ''; $('rrName').append(rName(r) + (run.short ? ' · ' + tr('routShortTag') : ''));
   if (!s) return;
   $('rrCount').textContent = tr('routStepOf', run.i + 1, st.length);
   // first run ever: one line on what to do, gone after the first step
@@ -7515,7 +7580,7 @@ function renderRrMini() {
   $('rrMini').hidden = !on; document.body.classList.toggle('rrMini', on);
   if (!on) return;
   const s = rrSteps(run)[run.i], ms = rrStepMs(), name = rName(r);
-  $('rrMiniIco').innerHTML = rIcon(r.icon) ? iconSvg(r.icon) : ICON_PLAY;
+  $('rrMiniIco').innerHTML = iconsOn() && rIcon(r.icon) ? iconSvg(r.icon) : ICON_PLAY;
   if (rColor(r.color)) $('rrMini').style.setProperty('--rmc', TASK_COLORS[r.color].c); else $('rrMini').style.removeProperty('--rmc');
   if ($('rrMiniName').textContent !== name) $('rrMiniName').textContent = name;
   const st = (s?.t || '') + ' · ' + tr('routStepOf', run.i + 1, rrSteps(run).length);
@@ -7574,7 +7639,7 @@ function routTick() {
 // Reminder at the planned time, on planned days – only while Mono is open (a web app can't wake itself)
 let rSchedMin = '';
 function routSchedTick() {
-  if (MINI || state.simple || !state.routines?.length) return;
+  if (MINI || !state.routOn || !state.routines?.length) return;
   const d = new Date(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   if (hm === rSchedMin) return; rSchedMin = hm;
   if (!noteWanted('rout')) return;
@@ -7638,7 +7703,7 @@ function renderEndSummary(run, st) {
     if (skip && run.idx.some((x, j) => j > k && x === run.idx[k] && run.marks[j] === 'd')) return;   // done later after all
     if (!skip && s.min && ms) { plan += s.min * 60000; real += ms; }
     if (skip) li.className = 'skip';
-    li.innerHTML = s.icon ? iconSvg(s.icon) : '<span class="i"></span>';
+    li.innerHTML = s.icon && iconsOn() ? iconSvg(s.icon) : '<span class="i"></span>';
     const t = document.createElement('span'); t.className = 't'; t.textContent = s.t;
     const v = document.createElement('span'); v.className = 'v';
     v.textContent = skip ? tr('routSkipped') : (fmt(ms).replace(/^0(\d:)/, '$1') + (s.min ? ' / ' + tr('mins', s.min) : ''));
@@ -7690,6 +7755,7 @@ $('rrUndo').onclick = () => {   // finished by mistake: back to the last step
 function routRunClosed() {
   clearTimeout(rrEndT); rrFinished = null; try { speechSynthesis.cancel(); } catch {}
   const run = RR();
+  if (state.simple && curView() === 'start') setTimeout(() => { if (state.simple && curView() === 'start' && !rrAwake()) openBoard(); });   // simple mode: back to the list
   if (!run) { syncWake(timerVisible() && T().running); return; }
   const snap = JSON.stringify(run), r = rFind(run.id);
   state.rrun = null; save(); syncWake(timerVisible() && T().running);
@@ -7725,7 +7791,8 @@ function syncTabs() {
   });
 }
 function showView(v) {
-  if (state.simple && (v === 'start' || v === 'rout')) v = 'board';
+  if (v === 'rout' && !state.routOn) v = 'start';
+  if (v === 'start' && state.simple && !rrAwake()) v = 'board';   // simple mode: the list is the home screen, unless a routine runs
   close('taskOv', true);
   if (v === curView()) {   // tapping the active tab again: scroll to top or back to the overview (like in iOS)
     if (v === 'board') document.querySelector('#boardOv .board').scrollTo({ top: 0, behavior: 'smooth' });
@@ -7748,31 +7815,46 @@ syncTabs();
 
 /* ---------- Simple mode: only one list of tasks and the options, no focus, timer or routines ---------- */
 // This device only. Nothing is deleted: Now, Next and Someday stay as they are (and in sync with other devices), they are only drawn as one list. Someday can keep its own section (state.simpleLater).
-const SIMPLE_SEGS = [['simpleNew', 'simpleNew'], ['simpleSize', 'simpleSize']], simpleSig = () => [state.simple, state.simpleLater, state.simpleHist, state.simpleNew, state.simpleSize].join();
+const SIMPLE_SEGS = [['simpleNew', 'simpleNew'], ['simpleSize', 'simpleSize']], simpleSig = () => [state.simple, state.routOn, state.simpleLater, state.simpleHist, state.simpleNew, state.simpleSize].join();
 function applySimple() {
   const on = !!state.simple && !MINI, tip = (el, key) => { el.dataset.tip = tr(key); el.setAttribute('aria-description', el.dataset.tip); };
-  document.body.classList.toggle('simple', on);
+  document.body.classList.toggle('simple', on); document.body.classList.toggle('routOn', !!state.routOn); $('routOnSw').checked = !!state.routOn;
   document.body.classList.toggle('simpleBig', on && state.simpleSize === 'big');
   [['modeSimple', !!state.simple], ['modeFull', !state.simple]].forEach(([id, v]) => $(id).setAttribute('aria-pressed', String(v)));
+  $('laterOnSw').checked = state.laterOn !== false;
   $('simpleLaterOn').checked = !!state.simpleLater; $('simpleHistOn').checked = state.simpleHist !== false;
   SIMPLE_SEGS.forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => { const v = b.dataset.v === (state[k] || ''); b.classList.toggle('active', v); b.setAttribute('aria-pressed', String(v)); }));
   $('tabBoardT').textContent = $('boardT').textContent = tr(on ? 'simpleT' : 'board');
   tip($('keysInfo'), on ? 'simpleKeysTip' : 'keysTip'); tip($('histOv').querySelector('.info'), on ? 'simpleHistTip' : 'histTip');
+  if (!state.routOn) { closeRoutPages(); close('routOv', true); close('routRun', true); }
   if (!on) return;
   if (pausing) endPause();
-  closeRoutPages(); close('routOv', true); close('routRun', true);
-  if (curView() === 'start') openBoard();
+  if (curView() === 'start' && !rrAwake()) openBoard();
 }
 function setSimple(on) {
   if (on) {
-    state.rrun = null;                                  // a running routine ends
     if (T().running && T().runFrom) resetTimer();       // so does a focus started here (its time is kept); one from another device goes on there
     hideToast();
   }
   state.simple = on; sel = null; save(); applySimple(); render();
 }
 $('modeSimple').onclick = () => { if (!state.simple) setSimple(true); };
-$('modeFull').onclick = () => { if (state.simple) setSimple(false); };
+$('modeFull').onclick = () => { if (!state.simple) return; setSimple(false); if (!state.introSeen) openIntro(); };
+// Routines: a switch of its own, in both modes. Off only hides them (and their reminders), nothing is deleted. This device only
+function setRoutOn(on) { state.routOn = on; if (!on) state.rrun = null; save(); applySimple(); render(); }
+$('routOnSw').onchange = e => setRoutOn(e.target.checked);
+// First switch to “With focus”: how it works, then on to Start
+function openIntro() {
+  state.introSeen = true; save();
+  $('introBody').innerHTML = '<p></p>' + tr('flowPic'); $('introBody').firstChild.textContent = tr('introB', state.focusMin, state.breakMin);
+  open('introOv');
+}
+$('introGo').onclick = () => { close('introOv', true); showView('start'); };
+$('laterOnSw').onchange = e => {   // off: what is in there goes to the end of Next (with undo)
+  const n = state.later.length; state.laterOn = e.target.checked; sel = null;
+  if (!state.laterOn && n) { undoable(tr('laterMoved', n)); state.backlog.push(...state.later.splice(0)); }
+  save(); applySimple(); render();
+};
 $('simpleLaterOn').onchange = e => { state.simpleLater = e.target.checked; if (state.simpleLater) state.laterOpen = true; sel = null; save(); render(); };
 $('simpleHistOn').onchange = e => { state.simpleHist = e.target.checked; save(); render(); };   // only hides the button, completed tasks are still kept
 SIMPLE_SEGS.forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => { b.onclick = () => { state[k] = b.dataset.v; save(); applySimple(); }; }));
@@ -8289,6 +8371,7 @@ async function syncNow() {
       if (remote.rev > sync.rev) {
         const theirs = JSON.parse(await decryptStr(key, remote.data));
         if (!sync.rev) {   // just connected: the look the others already share wins, however new the one here is
+          if (theirs.routines?.length) { state.routOn = true; applySimple(); }   // routines are in use on the other devices
           if (theirs.look) { state.lookAt = 0; delete sync.extra.look; }
           if (!state.syncThemes) { delete sync.extra.themes; delete sync.extra.themesDel; }
         }
@@ -8465,9 +8548,9 @@ function pushItems() {
   for (const text of COLS.flatMap(c => state[c])) { const at = dueAt(dueOf(text)); if (at > now && at < now + PUSH_DAYS * 864e5) (due[at] ||= []).push(text); }
   if (noteWanted('due')) for (const [at, texts] of Object.entries(due)) dues.push({ at: +at, ...dueMsg(texts, at) });
   const all = () => [...dues.sort((a, b) => a.at - b.at).slice(0, PUSH_MAX / 2), ...out.sort((a, b) => a.at - b.at)].slice(0, PUSH_MAX).sort((a, b) => a.at - b.at);   // daily routines must not crowd out a task
-  if (state.simple) return all();
   const t = T(), task = state.now[0] || '';
-  if (t.running) { if (t.mode === 'focus') add('focus', t.endsAt, tr('notifFocusTitle'), tr('notifFocusBody', task, state.breakMin)); else add('break', t.endsAt, tr('notifBreakTitle'), tr('notifBreakBody', task)); }
+  if (t.running && !state.simple) { if (t.mode === 'focus') add('focus', t.endsAt, tr('notifFocusTitle'), tr('notifFocusBody', task, state.breakMin)); else add('break', t.endsAt, tr('notifBreakTitle'), tr('notifBreakBody', task)); }
+  if (!state.routOn) return all();
   const run = state.rrun;
   if (run?.endsAt && rrStepMs()) add('step', run.endsAt, tr('routNotifTitle'), tr('routNotifBody', rrSteps(run)[run.i]?.t || ''));
   for (const r of state.routines) {
@@ -8628,8 +8711,8 @@ function miniInit() {
     if (!v) return;
     const dup = COLS.find(c => state[c].includes(v));
     if (dup) { infoToast(dupText(v, dup)); return; }
-    undoable(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
     addTask(v); $('mIn').value = '';
+    infoToast(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
   };
   // ↗: the extension brings an open Mono tab to the front or opens one (popup.js); without the extension just load Mono
   $('mOpen').onclick = () => { if (parent !== window) parent.postMessage('mono-open', '*'); else location.href = './'; };

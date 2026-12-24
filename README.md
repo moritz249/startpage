@@ -25,7 +25,7 @@ Free, no account, works offline. In English and German.
 - **Calm view.** Hide everything except the task (button at the top right, or F). During focus time this happens by itself after 30 seconds without input.
 - **Board.** Now · Next · Someday. Drag to sort, give tasks a color and an icon, see the focus time per task. Fully usable with the keyboard.
 - **Routines.** Recurring sequences such as a morning routine: steps one after another, large in the middle, each with its own timer. They stay after you finish them, no streaks.
-- **Simple mode (optional).** Just one list of tasks, without focus, timer, routines or sections; a Someday section can be switched on. Pick it on the first start or switch it on in the options.
+- **Starts simple.** At first Mono is just one list of tasks; a Someday section can be switched on. Focus, timer, board and routines are one tap away in the options, if you want them.
 - **Your look.** Themes in light and dark, accent color, font, wallpaper, task size, and your own saved themes.
 - **Sync (optional).** End-to-end encrypted across your devices, no account. Or a one-time copy to another device via QR code or link.
 - **Focus lock** in the Android and Windows apps: lock the device until the focus time is over, or just block distracting sites.

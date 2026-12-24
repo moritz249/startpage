@@ -96,7 +96,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `devices` | Connected devices: random device id (16 hex characters) → `{ "name", "kind", "app", "seen", "out"? }`. See below. |
 | `routines`, `routinesDel` | Routines and deleted routine IDs, see below. Only present once a device has used routines. |
 | `look` | The look shared by all devices (selected theme and its choices), see below. Since 22.12.2026 (web app version 129). |
-| `themes`, `themesDel` | Custom themes and deleted theme IDs, once a device has any. Other clients may ignore them for now, but must send them back unchanged when writing. |
+| `themes`, `themesDel` | Custom themes and deleted theme IDs, once a device has any. Optional in a theme since web version 152: `bgs` (concrete theme → background `#rrggbb`) and `look.icons` (`off`, `emoji`, `shapes`). Other clients may ignore them for now, but must send them back unchanged when writing. |
 
 **Important:**
 - **The task text is the key.** There are no IDs. `colors`, `icons`, `spent`, `notes` and `timer.task` refer to tasks by text;
