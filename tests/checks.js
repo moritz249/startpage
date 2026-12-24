@@ -633,18 +633,22 @@
       } finally { startTimer = s0; close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
     }
 
-    // TC50 First start: choose simple or with focus; the choice applies when the welcome closes
-    const wWas = $('welcome').classList.contains('open'), wait = ms => new Promise(r => setTimeout(r, ms));
-    for (const simple of [true, false]) {
-      ['wStepMode', 'wStep2'].forEach(id => { $(id).hidden = true; }); $('wStep1').hidden = false; $('welcome').classList.remove('step2', 'wLock');
-      state.welcomed = false; showView('start'); $('welcome').classList.add('open');
-      $('welcomeGo').click(); $(simple ? 'wSimple' : 'wFull').click(); const locked = !$('wStepMode').hidden;   // a double tap picks nothing
-      await wait(450); $(simple ? 'wSimple' : 'wFull').click(); const look = !$('wStep2').hidden && !state.simple;
-      await wait(450); $('welcomeGo2').click(); await tick();
-      check(`TC50 Erster Start – ${simple ? 'einfach' : 'mit Fokus'}`, locked && look && !$('welcome').classList.contains('open') && state.welcomed && !!state.simple === simple && curView() === (simple ? 'board' : 'start'), [locked, look, state.simple, curView()].join());
-      setSimple(false); showView('start');
+    // TC50 First start: “Let's go” leads to the simple list with the field for the first task open; Esc also ends in the simple list
+    const wWas = $('welcome').classList.contains('open');
+    for (const esc of [false, true]) {
+      setSimple(false); state.welcomed = false; showView('start'); $('welcome').classList.add('open');
+      if (esc) close('welcome'); else $('welcomeGo').click();
+      await tick();
+      const list = !$('welcome').classList.contains('open') && state.welcomed && state.simple && curView() === 'board', add = $('addOv').classList.contains('open');
+      check(`TC50 Erster Start – einfache Liste${esc ? ' (Esc)' : ', Feld für die erste Aufgabe offen'}`, list && add === !esc, [list, add].join());
+      close('addOv', true); setSimple(false); showView('start');
     }
-    wSimple = false; ['wStepMode', 'wStep2'].forEach(id => { $(id).hidden = true; }); $('wStep1').hidden = false; $('welcome').classList.remove('step2', 'wLock'); $('welcome').classList.toggle('open', wWas);
+    $('welcome').classList.toggle('open', wWas);
+
+    // TC65 The tip about dragging waits for the second task
+    { const was = state.boardTip, shows = n => { Object.assign(state, { boardTip: false, now: [], backlog: ['Tipp 1', 'Tipp 2'].slice(0, n), later: [] }); renderBoard(); return !$('boardTip').hidden; };
+      const got = [0, 1, 2].map(shows); dismissBoardTip(); renderBoard();
+      check('TC65 Tipp zum Ziehen erst ab zwei Aufgaben', got.join() === 'false,false,true' && $('boardTip').hidden, got.join()); state.boardTip = was; Object.assign(state, { backlog: [] }); render(); }
 
     // TC48 Clear the Done list: closes the list, undo brings everything back, merging doesn't bring old entries back
     {

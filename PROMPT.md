@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 24.12.2026 (Erster Start immer einfach, Version 152)**:
+- Wunsch Moritz: „Vielleicht sollten wir zunächst immer einfach starten“, „Aussehen, das kommt auch eher weiter hinten“, danach die erste Aufgabe anlegen
+- „Los geht’s“ öffnet jetzt direkt die einfache Liste mit dem Feld für die erste Aufgabe. Die Auswahl „Einfach / Mit Fokus“ und die Theme-Auswahl beim Start entfallen, beides steht in den Optionen. Wer Mono schon nutzt, behält seinen Modus
+- Startbildschirm: Die Wellen ziehen sichtbar durch (drei Ebenen, zwei Richtungen, ohne Sprung), vorher wippten sie nur um 2,5 %. „mono“ und Text sitzen etwas höher. Still bei „Bewegung reduzieren“
+- Der Tipp zum Ziehen erscheint erst ab zwei Aufgaben (`renderBoardTip`)
+- checks.js: TC50 neu gefasst, TC65 neu. iPhone 13 1061/1061, Desktop 994/1000 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
+
 **Stand 23.12.2026 (Einstellungen neu geordnet, Teil 2, Version 151)**:
 - „Aussehen“ passt auf einen iPhone-Bildschirm: sechs Themes (das gewählte ist immer dabei), „Alle Themes“, Hell oder dunkel. Akzentfarbe, Wallpaper, Schriftart und Symbole haben eigene Seiten, die Zeile zeigt die aktuelle Wahl (`renderLookNav`)
 - „Anordnung & Größe“ heißt jetzt „Start“: Nächste Aufgabe, Timer, Ausrichtung (Mitte oder Links), Größen. „Alle Aufgaben“ erscheint erst ab 1000 px Breite, darunter hatte der Schalter keine Wirkung

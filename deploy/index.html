@@ -1157,32 +1157,14 @@
   /* ===== Start screen: small landing page with blue waves ===== */
   #welcome { --wb: #2563eb; background: var(--bg) !important; align-items: center !important; justify-content: center; overflow: hidden;
              padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }   /* Content in the middle */
-  @media (min-height: 560px) { #welcome:not(.step2) { padding-bottom: calc(16vh + env(safe-area-inset-bottom)); } }   /* first step: a little above the middle, clear of the waves */
-  #welcome.step2 { overflow-y: auto; align-items: safe center !important; }
+  @media (min-height: 560px) { #welcome { padding-bottom: calc(16vh + env(safe-area-inset-bottom)); } }   /* a little above the middle, clear of the waves */
   html body #welcome > .panel { --bg: inherit; --panel: inherit; --fg: inherit; --muted: inherit; --line: inherit; --card: inherit; --tint: inherit; --tint2: inherit; }   /* Dialog colours of individual themes (Atelier) don't apply here: text sits directly on the background */
-  #welcome .wStep { display: flex; flex-direction: column; align-items: center; width: 100%; }
-  #welcome .wStep[hidden] { display: none; }
-  #welcome .wT2 { font-size: 26px; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 20px; font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
-  /* Step 2: simple or with focus. One tap picks and goes on */
-  #welcome .wPick { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 92px; margin: 0 0 12px; padding: 16px 18px; text-align: left; color: var(--fg);
-    border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
-  #welcome .wPick:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
-  #welcome .wPick:focus-visible { outline-offset: -2px; }
-  #welcome .wPick svg { flex: none; width: 30px; height: 30px; color: var(--wb); }
-  #welcome .wPick b { display: block; font-size: 18px; font-weight: 600; line-height: 1.3; }
-  #welcome .wPick small { display: block; margin-top: 3px; font-size: 15px; line-height: 1.35; color: color-mix(in srgb, var(--muted) 70%, var(--fg)); }
-  #welcome .wNote { margin: 8px 0 0; font-size: 14px; color: color-mix(in srgb, var(--muted) 70%, var(--fg)); }
-  #welcome #wThemes { width: 100%; margin-bottom: 18px; }
-  #welcome #wModes { width: 100%; margin-bottom: 26px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
-  #welcome .wWaves { transition: opacity .4s ease; }
-  #welcome.step2 .wWaves { opacity: 0; }
-  #welcome.step2 .panel { animation: panelIn .3s ease; }
   html body #welcome .panel { position: relative; z-index: 1; background: none !important; border: 0 !important; box-shadow: none !important; max-width: 440px; max-height: none; padding: 0 !important; text-align: center; align-items: center; border-radius: 0 !important; }
   #welcome h2 { font-size: clamp(88px, 26vw, 150px); line-height: .95; letter-spacing: -.06em; margin: 0 0 18px; font-family: var(--tf, inherit); font-weight: var(--tw, 600); }
   #welcome .wLead { color: var(--fg); margin: 0 0 36px; font-size: 20px; line-height: 1.35; }
-  html body :is(#welcomeGo, #welcomeGo2) { min-width: 210px; justify-content: center; padding: 15px 28px; font-size: 16px; font-weight: 600; border-radius: 999px; background: var(--wb) !important; color: #fff !important;
+  html body #welcomeGo { min-width: 210px; justify-content: center; padding: 15px 28px; font-size: 16px; font-weight: 600; border-radius: 999px; background: var(--wb) !important; color: #fff !important;
                          border-color: var(--wb) !important; box-shadow: 0 8px 24px color-mix(in srgb, var(--wb) 35%, transparent) !important; }
-  html body :is(#welcomeGo, #welcomeGo2):hover { background: #1d4fd8 !important; }
+  html body #welcomeGo:hover { background: #1d4fd8 !important; }
   #welcomeInst { min-height: 48px; margin-top: 12px; padding: 0 16px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
   /* Install from the browser: numbered steps */
   #setOv #instCard:not([hidden]) + .modePick { margin-top: 22px; }
@@ -1205,7 +1187,6 @@
   .wWaves .w1 { fill: color-mix(in srgb, var(--wb) 16%, var(--bg)); animation-duration: 26s; animation-direction: reverse; }
   .wWaves .w2 { fill: color-mix(in srgb, var(--wb) 42%, var(--bg)); animation-duration: 19s; }
   .wWaves .w3 { fill: var(--wb); }
-  #welcome.step2 .wWaves svg { animation-play-state: paused; }   /* invisible there */
   @keyframes wave { to { transform: translateX(-50%); } }
   /* Reduced motion: the waves stand still (the global .01ms rule alone would make an infinite animation jump every frame) */
   @media (prefers-reduced-motion: reduce) { .wWaves svg { animation: none !important; } }
@@ -2070,14 +2051,7 @@
   </nav>
   <button type="button" id="rrMini" hidden><span class="rmIco" id="rrMiniIco" aria-hidden="true"></span><span class="rmT"><b id="rrMiniName"></b><small id="rrMiniStep"></small></span><span id="rrMiniTime"></span></button>
 
-  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 140 C 240 50 480 60 720 130 S 1200 230 1440 140 C 1680 50 1920 60 2160 130 S 2640 230 2880 140 V480 H0 Z"/></svg><svg class="w2" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 240 C 240 160 480 190 720 260 S 1200 320 1440 240 C 1680 160 1920 190 2160 260 S 2640 320 2880 240 V480 H0 Z"/></svg><svg class="w3" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 345 C 240 285 480 300 720 360 S 1200 405 1440 345 C 1680 285 1920 300 2160 360 S 2640 405 2880 345 V480 H0 Z"/></svg></div><div class="panel"><div class="wStep" id="wStep1"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button><button type="button" id="welcomeInst" data-t="instWelcome" hidden>Als App installieren</button></div>
-    <!-- Step 2: simple mode or the whole app (the same switch as in Options) -->
-    <div class="wStep" id="wStepMode" hidden><h2 class="wT2" id="wModeT" data-t="wMode">Wie möchtest du Mono nutzen?</h2>
-      <button type="button" class="wPick" id="wSimple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg><span><b data-t="wSimple">Einfach</b><small data-t="wSimpleSub">Nur eine Liste mit deinen Aufgaben.</small></span></button>
-      <button type="button" class="wPick" id="wFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><span><b data-t="wFull">Mit Fokus</b><small data-t="wFullSub">Eine Aufgabe nach der anderen, dazu Timer, Board und Routinen.</small></span></button>
-      <p class="wNote" data-t="wModeNote">Später änderbar unter Optionen.</p></div>
-    <!-- Step 3: pick the look right away (applies immediately, the background shows the preview) -->
-    <div class="wStep" id="wStep2" hidden><h2 class="wT2" data-t="pickTheme">Wähle dein Aussehen</h2><div class="themes" id="wThemes"></div><div class="seg" id="wModes"></div><button type="button" class="pill" id="welcomeGo2" data-t="welcomeNext">Weiter</button></div></div></div>
+  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 140 C 240 50 480 60 720 130 S 1200 230 1440 140 C 1680 50 1920 60 2160 130 S 2640 230 2880 140 V480 H0 Z"/></svg><svg class="w2" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 240 C 240 160 480 190 720 260 S 1200 320 1440 240 C 1680 160 1920 190 2160 260 S 2640 320 2880 240 V480 H0 Z"/></svg><svg class="w3" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 345 C 240 285 480 300 720 360 S 1200 405 1440 345 C 1680 285 1920 300 2160 360 S 2640 405 2880 345 V480 H0 Z"/></svg></div><div class="panel"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button><button type="button" id="welcomeInst" data-t="instWelcome" hidden>Als App installieren</button></div></div>
   <!-- Up next: next task, bottom right -->
   <button type="button" id="upNext" hidden><small data-t="upNext">Danach</small><span id="upNextT"></span></button>
   <!-- Wide screens: all tasks at a glance beside the current one (filled by renderSide) -->
@@ -2385,7 +2359,7 @@
         <div class="card nav" id="instCard" hidden>
           <button type="button" class="nrow" id="instOpen"><i class="nic" style="--c:#2f5fd0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></i><span class="nl"><span data-t="instNav">Mono installieren</span><small class="nsub" data-t="instSub">Als App auf den Startbildschirm</small></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
-        <!-- Simple or with focus: the same choice as on the first start -->
+        <!-- Simple (how everyone starts) or with focus -->
         <div class="modePick" role="group" data-t-aria="wMode">
           <button type="button" class="card" id="modeSimple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg><b data-t="wSimple">Einfach</b><small data-t="modeSimpleSub">Nur eine Liste</small></button>
           <button type="button" class="card" id="modeFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><b data-t="wFull">Mit Fokus</b><small data-t="modeFullSub">Timer, Board, Routinen</small></button>
@@ -3407,7 +3381,7 @@ const lang = state.lang === 'en' || state.lang === 'de' ? state.lang : ((navigat
 const q = s => lang === 'de' ? `„${s}“` : `“${s}”`;   // quotation marks per language
 const I18N = {
   de: {
-    settings: 'Optionen', tabStart: 'Start', views: 'Ansichten', pickTheme: 'Wähle dein Aussehen', wMode: 'Wie möchtest du Mono nutzen?', wSimple: 'Einfach', wSimpleSub: 'Nur eine Liste mit deinen Aufgaben.', wFull: 'Mit Fokus', wFullSub: 'Eine Aufgabe nach der anderen, dazu Timer, Board und Routinen.', wModeNote: 'Später änderbar unter Optionen.', welcomeNext: 'Weiter', sizeTitle: 'Größe der Aufgabe', zenTitle: 'Ruhige Ansicht (F)', smaller: 'Kleiner', larger: 'Größer', focus: 'Fokus', reset: 'Zurücksetzen', resetTimer: 'Timer zurücksetzen',
+    settings: 'Optionen', tabStart: 'Start', views: 'Ansichten', wMode: 'Wie möchtest du Mono nutzen?', wSimple: 'Einfach', wFull: 'Mit Fokus', sizeTitle: 'Größe der Aufgabe', zenTitle: 'Ruhige Ansicht (F)', smaller: 'Kleiner', larger: 'Größer', focus: 'Fokus', reset: 'Zurücksetzen', resetTimer: 'Timer zurücksetzen',
     now: 'Jetzt', backlog: 'Als Nächstes', later: 'Irgendwann',
     doneBtn: 'Erledigt', doneTitle: 'Erledigt (Strg+Enter)', nextBtn: 'Nächste Aufgabe →', nextTitle: 'Nächste Aufgabe (Strg+Enter)',
     newTask: 'Neue Aufgabe', newTaskTitle: 'Neue Aufgabe (oder einfach lostippen)', board: 'Board',
@@ -3526,7 +3500,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     local: 'lokal', onlineOnly: 'Nur in der Online-Version.', searching: 'Suche …', noConn: 'Keine Verbindung.', loadingNew: 'Neue Version wird geladen …', latest: 'Du hast die neueste Version.'
   },
   en: {
-    settings: 'Settings', tabStart: 'Home', views: 'Views', pickTheme: 'Pick your look', wMode: 'How do you want to use Mono?', wSimple: 'Simple', wSimpleSub: 'Just one list of your tasks.', wFull: 'With focus', wFullSub: 'One task at a time, plus timer, board and routines.', wModeNote: 'You can change this later in Settings.', welcomeNext: 'Continue', sizeTitle: 'Task size', zenTitle: 'Calm view (F)', smaller: 'Smaller', larger: 'Larger', focus: 'Focus', reset: 'Reset', resetTimer: 'Reset timer',
+    settings: 'Settings', tabStart: 'Home', views: 'Views', wMode: 'How do you want to use Mono?', wSimple: 'Simple', wFull: 'With focus', sizeTitle: 'Task size', zenTitle: 'Calm view (F)', smaller: 'Smaller', larger: 'Larger', focus: 'Focus', reset: 'Reset', resetTimer: 'Reset timer',
     now: 'Now', backlog: 'Next', later: 'Someday',
     doneBtn: 'Done', doneTitle: 'Done (Ctrl+Enter)', nextBtn: 'Next task →', nextTitle: 'Next task (Ctrl+Enter)',
     newTask: 'New task', newTaskTitle: 'New task (or just start typing)', board: 'Board',
@@ -4006,7 +3980,7 @@ function segBtn(box, label, on, fn) {
 function renderVariants() {
   // Light / Dark / Automatic – per theme (settings and start screen)
   const mode = lookOf().mode;
-  ['modes', 'wModes'].forEach(id => {
+  ['modes'].forEach(id => {
     const mbox = $(id); mbox.innerHTML = '';
     MODES.forEach(k => segBtn(mbox, tr('variantNames')[k], k === mode, () => setLook('mode', k)));
   });
@@ -4175,9 +4149,9 @@ function renderHighlights() {
 function renderThemes() {
   // One tile per theme – variants (light/dark, style) share one. Then the custom themes.
   // Same tiles in the settings and on the start screen (there without custom themes)
-  ['themes', 'themesTop', 'wThemes'].forEach(boxId => {
+  ['themes', 'themesTop'].forEach(boxId => {
   const box = $(boxId), had = box.contains(document.activeElement) && document.activeElement.dataset.tile; box.innerHTML = '';
-  const all = [...Object.keys(TILES), ...(boxId === 'wThemes' ? [] : state.custom.map(c => c.id))];
+  const all = [...Object.keys(TILES), ...state.custom.map(c => c.id)];
   if (boxId === 'themesTop') { const i = all.indexOf(state.theme); all.length = Math.min(all.length, 6); if (i > 5) all[5] = state.theme; }   // the first six, the chosen one always among them
   all.forEach(tile => {
     const id = themeId(tile), th = THEMES[id];
@@ -5398,7 +5372,7 @@ function renderBoard() {
   $('histBtn').hidden = !state.history.length || (state.simple && state.simpleHist === false);
   if ($('histOv').classList.contains('open')) renderHistory();
   document.querySelector('.rowi.sel')?.scrollIntoView({ block: 'nearest' });
-  renderSelKeys();
+  renderBoardTip(); renderSelKeys();
 }
 // Bottom of the board: the shortcuts that apply to the selected row (keyboard/mouse only)
 function renderSelKeys() {
@@ -5417,7 +5391,11 @@ function renderSelKeys() {
   ].filter(Boolean).join(' · ');
   box.prepend(said);
 }
-// One-time tip on first opening the board (not on touch)
+// One-time tip that rows can be dragged: only once there are two tasks, before that there is nothing to sort
+function renderBoardTip() {
+  $('boardTip').hidden = !!state.boardTip || COLS.reduce((n, c) => n + state[c].length, 0) < 2;
+  $('boardTipT').textContent = tr(state.simple ? (touch ? 'simpleTipTouch' : 'simpleTip') : touch ? 'boardTipTouch' : 'boardTipText');
+}
 function dismissBoardTip() {
   $('boardTip').hidden = true;
   if (!state.boardTip) { state.boardTip = true; save(); }
@@ -6242,9 +6220,6 @@ function openBoard(hint) {
   $('boardHint').textContent = hint || '';
   sel = null;
   renderBoard(); open('boardOv');
-  // On the first visit (once there is something to sort): briefly explain that rows can be dragged
-  $('boardTipT').textContent = tr(state.simple ? (touch ? 'simpleTipTouch' : 'simpleTip') : touch ? 'boardTipTouch' : 'boardTipText');
-  $('boardTip').hidden = state.boardTip || !COLS.some(c => state[c].length);
 }
 
 /* ---------- Day change: open the board for tidying up ---------- */
@@ -6286,7 +6261,7 @@ function close(id, quiet) {
   if (!$(id).classList.contains('open')) return;
   if (id === 'boardOv' && !quiet && document.body.classList.contains('simple')) return;   // simple mode: the list is the home screen, nothing lies below it
   $(id).classList.remove('open'); window.syncTabs?.();
-  if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); if (wSimple) setSimple(true); }
+  if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); setSimple(true); }
   if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); }
   const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
   if (id === 'stepOv') stepClosed();
@@ -6908,35 +6883,10 @@ addEventListener('resize', placeTour);
 // check after render and close – and align again shortly after (dialogs and keyboard are fully gone by then)
 window.tourCheck = () => { if (state.tour >= TOUR.length) return; clearTimeout(tourT); tourT = setTimeout(() => { showTour(); setTimeout(placeTour, 380); }, 30); };
 window.tourHideIf = () => { if (state.tour < TOUR.length) tourHide(); };
-// Start screen: “Let's go” → simple or with focus → pick the look → tour (simple mode: straight to the list)
-var wSimple = false;   // the choice, applied when the welcome closes: until then nothing opens behind it
-function welcomeStep(id) {
-  const w = $('welcome');
-  ['wStep1', 'wStepMode', 'wStep2'].forEach(s => { $(s).hidden = s !== id; });
-  w.classList.add('step2', 'wLock'); setTimeout(() => w.classList.remove('wLock'), 400);   // a second tap doesn't immediately hit the next step
-}
-function welcomeMode() {
-  if ($('wStep1').hidden) return;
-  welcomeStep('wStepMode');
-  setTimeout(() => $('wSimple').focus({ preventScroll: true, focusVisible: !touch }), 60);
-}
-function welcomeNext(simple) {
-  if ($('wStepMode').hidden || $('welcome').classList.contains('wLock')) return;
-  wSimple = simple; welcomeStep('wStep2');
-  renderThemes(); renderVariants();
-  setTimeout(() => ($('wThemes').querySelector('.active') || $('welcomeGo2')).focus({ preventScroll: true, focusVisible: !touch }), 60);
-}
-function welcomeDone() {
-  const w = $('welcome');
-  if (!w.classList.contains('open') || w.classList.contains('wLock')) return;
-  close('welcome');
-}
-$('welcomeGo').onclick = welcomeMode;
-$('wSimple').onclick = () => welcomeNext(true);
-$('wFull').onclick = () => welcomeNext(false);
-$('welcomeGo2').onclick = welcomeDone;
+// Start screen: “Let's go” → the simple list with the field for the first task open. Everything else (focus, routines, look) comes later, in Options
+$('welcomeGo').onclick = () => { if (!$('welcome').classList.contains('open')) return; close('welcome', true); openAdd(); };
 if (MINI) { /* Popup: no welcome and no tour – those come on the first opening of Mono itself */ }
-else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // first opening: brief welcome, simple or with focus, pick the look, then the tour
+else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // first opening: brief welcome, then the simple list
   $('welcome').classList.add('open'); setTimeout(() => $('welcomeGo').focus(), 50);
 } else if (state.tour < TOUR.length) setTimeout(showTour, 600);
 
