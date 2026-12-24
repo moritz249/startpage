@@ -22,6 +22,7 @@
 
   // ---- Back up state, turn off transitions ----
   const backup = JSON.stringify(state);
+  state.routOn = state.introSeen = true; applySimple();   // routines are a switch of their own (TC66), the picture for “With focus” comes only once
   const noAnim = document.createElement('style');
   noAnim.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
   document.head.append(noAnim);
@@ -405,7 +406,7 @@
 
     // TC44 Simple mode: one list and the options, no focus, timer or routines; the sections stay in the data and come back
     Object.assign(state, { now: ['S1', 'S2'], backlog: ['S3'], later: ['S4'], laterOpen: false, simpleLater: false, timerOn: true, doneText: null, routines: [{ id: 'zzs', name: 'R', steps: [{ t: 'a', min: 1 }], at: 1 }], rrun: null });
-    resetTimer(); showView('opt'); setGo('main', false); setSimple(true); await tick();
+    resetTimer(); showView('opt'); setGo('main', false); setRoutOn(false); setSimple(true); await tick();
     const vis = e => { const c = getComputedStyle(e); return !!e.getClientRects().length && c.visibility !== 'hidden'; };
     const rowsS = () => [...document.querySelectorAll('#boardOv .rowi')].filter(vis).map(r => r.querySelector('.t').textContent).join();
     check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('modeFull')) && vis($('simpleOpts')));
@@ -452,6 +453,7 @@
     $('modeSimple').click(); showView('board'); await tick();
     }
     setSimple(false); await tick();
+    setRoutOn(true); await tick();
     check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
     showView('start');
 
@@ -650,6 +652,23 @@
       const got = [0, 1, 2].map(shows); dismissBoardTip(); renderBoard();
       deleteAt('backlog', 0); submitAdd('Tipp 3'); check('TC65 Hinzufügen in der Liste ohne Hinweis, altes „Rückgängig“ ist weg', $('boardOv').classList.contains('open') && !$('toast').classList.contains('show') && !undoSnap && $('added').textContent.includes('Tipp 3'));
       check('TC65 Tipp zum Ziehen erst ab zwei Aufgaben', got.join() === 'false,false,true' && $('boardTip').hidden, got.join()); state.boardTip = was; Object.assign(state, { backlog: [], history: state.history.filter(h => !h.t.startsWith('Tipp ')) }); showView('start'); render(); }
+
+    // TC66 Routines are a switch of their own, also in simple mode; nothing is deleted
+    { const keep = JSON.stringify([state.routines, state.now, state.backlog, state.later, state.simple]), see = e => !!e.getClientRects().length, tab = () => see($('tabRout'));
+      Object.assign(state, { routines: [{ id: 'zzr', name: 'R', steps: [{ t: 'a', min: 0 }], at: 1 }], now: [], backlog: ['Wartet'], later: [] });
+      setRoutOn(false); const off = !tab(); openRoutines(); const shut = curView() !== 'rout'; startRoutine('zzr'); const idle = !state.rrun;
+      check('TC66 Routinen aus: kein Tab, kein Start, nichts gelöscht', off && shut && idle && state.routines.length === 1, [off, shut, idle].join());
+      setSimple(true); setRoutOn(true); showView('rout'); const on = tab() && !see($('tabStart')) && curView() === 'rout'; startRoutine('zzr'); await tick(); const runs = !!state.rrun && curView() === 'start';
+      showView('board'); const mini = !$('rrMini').hidden; $('rrMini').click(); const back = curView() === 'start'; close('routRun'); hideToast(); await new Promise(r => setTimeout(r, 30));
+      check('TC66 Einfach mit Routinen: Tab, Ablauf und zurück zur Liste', on && runs && mini && back && !state.rrun && curView() === 'board', [on, runs, mini, back, curView()].join());
+      // “With focus” for the first time explains itself once; “Nothing in focus” leads to a task
+      state.introSeen = false; showView('opt'); $('modeFull').click(); const intro = $('introOv').classList.contains('open') && $('introBody').querySelectorAll('.flow li').length === 4; $('introGo').click();
+      const start = curView() === 'start' && !$('introOv').classList.contains('open'); setSimple(true); showView('opt'); $('modeFull').click(); const once = !$('introOv').classList.contains('open');
+      check('TC66 „Mit Fokus“ erklärt sich beim ersten Mal, nur einmal', intro && start && once, [intro, start, once].join());
+      showView('start'); render(); $('task').click(); const items = [...$('rowMenu').querySelectorAll('.mi')].map(b => b.textContent); $('rowMenu').querySelector('.mi')?.click();
+      check('TC66 „Nichts im Fokus“ antippen: Aufgabe wählen', items[0] === 'Wartet' && state.now.join() === 'Wartet' && !T().running, items.join());
+      Object.assign(state, { now: [], backlog: [] }); render(); $('task').click(); check('TC66 Ohne Aufgaben öffnet Antippen das Feld', $('addOv').classList.contains('open')); close('addOv', true);
+      const k = JSON.parse(keep); Object.assign(state, { routines: k[0], now: k[1], backlog: k[2], later: k[3] }); if (state.simple !== k[4]) setSimple(k[4]); setRoutOn(true); showView('start'); render(); }
 
     // TC48 Clear the Done list: closes the list, undo brings everything back, merging doesn't bring old entries back
     {

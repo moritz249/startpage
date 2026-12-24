@@ -111,7 +111,7 @@
   #next { padding: 6px 16px; border: 1px solid var(--line); border-radius: var(--br); font-size: 14px; color: var(--muted); }
   #next:hover { color: var(--fg); border-color: var(--fg); }
   /* Tap the task to edit it */
-  #task.editable { cursor: pointer; border-radius: 6px; }
+  #task:is(.editable, .empty) { cursor: pointer; border-radius: 6px; }
   /* Pause after "Done" */
   #task.paused { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
   #pause { width: 160px; height: 2px; background: var(--line); border-radius: 2px; margin-top: 22px; overflow: hidden; display: inline-block; }
@@ -876,6 +876,7 @@
   .modePick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
   .modePick button { display: flex; flex-direction: column; align-items: flex-start; padding: 14px; text-align: left; color: var(--fg); }
   .modePick .card > * + * { border-top: 0; }
+  #routCard { margin-top: 10px; }
   #setOv .modePick button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--fg); }
   .modePick svg { width: 26px; height: 26px; margin-bottom: 8px; }
   .modePick b { font-size: 16px; font-weight: 600; } .modePick small { margin-top: 2px; font-size: 13px; line-height: 1.3; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
@@ -1235,8 +1236,17 @@
   .rowi.flash { animation: rowFlash 1.6s ease-out; }
   /* Help “How it works”: short lines with icons instead of a text block */
   /* Workflow at the top of the help: many tasks → three → one (same picture as on the info page). Colours: --step like the coloured button */
-  #helpBody .flow { list-style: none; margin: 4px 0 28px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px; column-gap: 16px; }
-  #helpBody .flow li { display: contents; }
+  :is(#helpBody, #introBody) .flow { list-style: none; margin: 4px 0 28px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px; column-gap: 16px; }
+  :is(#helpBody, #introBody) .flow li { display: contents; }
+  /* First switch to “With focus”: the same picture, step by step, once */
+  #introBody p { margin: 0 0 18px; line-height: 1.45; } #introBody .flow { margin-bottom: 20px; font-size: 14px; }
+  #introGo { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; }
+  #introOv .panel { overflow-y: auto; } #introOv .panel > * { flex: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    #introOv.open .flow li > * { animation: flowIn .6s ease-out .3s backwards; }
+    #introOv.open .flow li:nth-child(2) > * { animation-delay: 1.5s; } #introOv.open .flow li:nth-child(3) > * { animation-delay: 2.7s; } #introOv.open .flow li:nth-child(4) > * { animation-delay: 3.9s; }
+  }
+  @keyframes flowIn { from { opacity: 0; transform: translateY(-14px); } }
   .flow b { display: block; font-size: 17px; font-weight: 600; line-height: 1.25; }
   .flow .fTxt span { display: block; margin-top: 2px; line-height: 1.4; text-wrap: balance; color: color-mix(in srgb, var(--muted) 80%, var(--fg)); }
   .fTxt { grid-column: 1; padding-bottom: 16px; }
@@ -1334,7 +1344,8 @@
 
   /* ===== Simple mode (Options): one list of tasks and the options, nothing else. The three sections stay in the data and are drawn as one card (.flat); Someday can stand below it on its own (Options) ===== */
   body.simple :is(#stage, #side, #upNext, #addTop, #sizeBtn, #zenBtn, #listBtn) { visibility: hidden; }
-  body.simple :is(#tabStart, #tabRout, .startOnly) { display: none !important; }
+  body.simple :is(#tabStart, .startOnly) { display: none !important; }
+  body:not(.routOn) :is(#tabRout, .routOnly) { display: none !important; }   /* Routines are switched on in Options, in both modes */
   .icoList { display: none; }
   body.simple #tabBoard .icoBoard { display: none; } body.simple #tabBoard .icoList { display: block; }
   body.simple #boardOv .board { gap: 0; }
@@ -1350,7 +1361,7 @@
   body.simple .emptyRow { display: grid; place-items: center start; height: auto; min-height: 52px; padding: 8px 14px 8px 0; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); font-size: 15px; line-height: 1.35; }
   body.simple #boardOv .histBtn { margin-top: 24px; }
   body.simpleBig #boardOv .rowi { min-height: 66px; } body.simpleBig #boardOv .rowi .t { font-size: 20px; line-height: 1.3; }
-  @media (min-width: 601px) { body.simple #tabbar { width: min(260px, calc(100vw - 32px)); } }
+  @media (min-width: 601px) { body.simple.routOn #tabbar { width: min(390px, calc(100vw - 32px)); } body.simple:not(.routOn) #tabbar { width: min(260px, calc(100vw - 32px)); } }
 
   /* Below the task, when it can be completed: Done alone as the main button, the two side actions together below it
      as quiet text buttons (+ Note · + New task). Phones have their own thumb layout. */
@@ -2351,6 +2362,15 @@
     </div>
   </div>
 
+  <!-- First switch to “With focus”: how it works, as a picture -->
+  <div class="overlay" id="introOv">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 data-t="introT">So geht Fokus</h2></div>
+      <div id="introBody"></div>
+      <button type="button" class="pill primary" id="introGo" data-t="introGo">Ausprobieren</button>
+    </div>
+  </div>
+
   <!-- Settings -->
   <div class="overlay" id="setOv">
     <div class="panel">
@@ -2363,8 +2383,9 @@
         <!-- Simple (how everyone starts) or with focus -->
         <div class="modePick" role="group" data-t-aria="wMode">
           <button type="button" class="card" id="modeSimple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg><b data-t="wSimple">Einfach</b><small data-t="modeSimpleSub">Nur eine Liste</small></button>
-          <button type="button" class="card" id="modeFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><b data-t="wFull">Mit Fokus</b><small data-t="modeFullSub">Timer, Board, Routinen</small></button>
+          <button type="button" class="card" id="modeFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><b data-t="wFull">Mit Fokus</b><small data-t="modeFullSub">Mit Timer und Board</small></button>
         </div>
+        <div class="card" id="routCard"><label class="line"><span><span data-t="routines">Routinen</span><span class="flsub moveSub" data-t="routOnSub"></span></span><input type="checkbox" class="switch" id="routOnSw"></label></div>
         <section class="sec simpleOnly" id="simpleOpts"><div class="secT" data-t="simpleOptsT">Deine Liste</div><div class="card">
           <label class="line" id="simpleLaterRow"><span><span data-t="simpleLaterLbl">„Irgendwann“ zeigen</span><span class="flsub moveSub" data-t="simpleLaterSub"></span></span><input type="checkbox" class="switch" id="simpleLaterOn"></label>
           <label class="line"><span><span data-t="simpleHistLbl">Erledigte Aufgaben zeigen</span><span class="flsub moveSub" data-t="simpleHistSub"></span></span><input type="checkbox" class="switch" id="simpleHistOn"></label>
@@ -2469,8 +2490,8 @@
         <section class="sec" id="noteKinds"><div class="secT" data-t="noteWhich">Wann melden</div><div class="card">
           <label class="line startOnly" data-dep="timer"><span data-t="noteFocus">Fokuszeit ist um</span><input type="checkbox" class="switch" data-note="focus"></label>
           <label class="line startOnly" data-dep="timer"><span data-t="noteBreak">Pause ist um</span><input type="checkbox" class="switch" data-note="break"></label>
-          <label class="line startOnly"><span data-t="noteStep">Schritt einer Routine ist um</span><input type="checkbox" class="switch" data-note="step"></label>
-          <label class="line startOnly"><span data-t="noteRout">Geplante Routine steht an</span><input type="checkbox" class="switch" data-note="rout"></label>
+          <label class="line routOnly"><span data-t="noteStep">Schritt einer Routine ist um</span><input type="checkbox" class="switch" data-note="step"></label>
+          <label class="line routOnly"><span data-t="noteRout">Geplante Routine steht an</span><input type="checkbox" class="switch" data-note="rout"></label>
           <label class="line"><span data-t="noteDue">Erinnerung an eine Aufgabe</span><input type="checkbox" class="switch" data-note="due"></label>
         </div></section>
       </div>
@@ -3348,13 +3369,14 @@ const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoj
   ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, routOn: false, introSeen: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 if (isNew) state.v = 4;
 // Clock, sizes and positions no longer exist – clean up old keys
 ['btnPos', 'bg', 'clock', 'taskSize', 'showClock', 'posClock', 'posTask', 'pos'].forEach(k => delete state[k]);
 // older version had only a single current task 'current'
 if (state.current && !state.now.includes(state.current)) state.now.unshift(state.current);
 delete state.current;
+if (!('routOn' in saved)) state.routOn = !isNew && !state.simple;   // before the switch existed, routines were part of the full app: whoever had them keeps them
 // Version 2: anksbanks becomes the default – switch once, also for already saved data
 if ((state.v || 0) < 2) { state.theme = 'anksbanks'; state.v = 2; }
 // Version 3: font “Theme” becomes the default – anyone still on the old default font gets the theme font once
@@ -3406,7 +3428,7 @@ const I18N = {
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.',
     btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Ausrichtung', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', upNextLbl: 'Nächste Aufgabe', sideLbl: 'Alle Aufgaben', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
-    modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Timer, Board, Routinen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Unter der Liste, für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
+    modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Mit Timer und Board', routOnSub: 'Feste Abläufe, zum Beispiel für morgens', introT: 'So geht Fokus', introB: (f, b) => `Antippen startet ${f} Minuten Fokus, danach ${b} Minuten Pause.`, introGo: 'Ausprobieren', pickFocus: 'Aufgabe für den Fokus wählen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Unter der Liste, für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
     simpleAdded: x => `${q(x)} hinzugefügt`, simpleDup: x => `${q(x)} steht schon in der Liste.`,
     simpleHistTip: 'Hier landen erledigte Aufgaben (die letzten 300).\n↺ holt eine Aufgabe zurück in die Liste.',
     simpleKeysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
@@ -3416,8 +3438,9 @@ const I18N = {
       helpRow('done', 'Erledigt', 'Kreis vor der Aufgabe ' + (m ? 'antippen.' : 'anklicken.') + ' „Rückgängig“ holt sie zurück.') +
       helpRow('board', 'Ordnen', (m ? 'Gedrückt halten und ziehen.' : 'Zeilen ziehen oder ⇧ + ↑ ↓.') + (state.simpleLater ? ' Was warten kann, kommt nach „Irgendwann“.' : '')) +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Doppelklick auf die Aufgabe.') + ' Dort stehen auch Datum und Erinnerung. ⋯: Farbe, Symbol, löschen.') +
-      helpRow('step', 'Mehr Funktionen', 'Optionen → oben „Mit Fokus“ wählen. Dann sind Fokus, Timer, Routinen und das ganze Board wieder da.') + '</ul>',
-    helpHtml: (m, f, b) => helpFlow([['Alles sammeln', 'Neues landet in „Als Nächstes“.'], ['Drei auswählen', 'Zieh höchstens drei nach „Jetzt“.'], ['Eins machen', 'Start zeigt nur diese eine.']], 'Erledigt? Die nächste.') + '<ul class="hl">' +
+      helpRow('step', 'Mehr Funktionen', 'Optionen → oben: „Mit Fokus“ bringt Timer und Board, „Routinen“ schaltest du dort getrennt ein.') + '</ul>',
+    flowPic: () => helpFlow([['Alles sammeln', 'Neues landet in „Als Nächstes“.'], ['Drei auswählen', 'Zieh höchstens drei nach „Jetzt“.'], ['Eins machen', 'Start zeigt nur diese eine.']], 'Erledigt? Die nächste.'),
+    helpHtml: (m, f, b) => tr('flowPic') + '<ul class="hl">' +
       helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
       helpRow('add', 'Neue Aufgabe', (m ? '' : 'Oder einfach lostippen. ') + 'Sie landet in „Als Nächstes“. „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
       helpRow('play', 'Timer', `${f} Min. Fokus, dann ${b} Min. Pause. ${m ? 'Zeit antippen' : 'Klick auf die Zeit'} ändert sie.`) +
@@ -3525,7 +3548,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncHow: 'No account, encrypted. Then scan the QR code with your other device.',
     btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Alignment', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', upNextLbl: 'Next task', sideLbl: 'All tasks', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
-    modeSimpleSub: 'Just one list', modeFullSub: 'Timer, board, routines', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'Below the list, for what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
+    modeSimpleSub: 'Just one list', modeFullSub: 'With timer and board', routOnSub: 'Fixed sequences, for example for the morning', introT: 'How focus works', introB: (f, b) => `One tap starts ${f} minutes of focus, then a ${b}-minute break.`, introGo: 'Try it', pickFocus: 'Pick a task to focus on', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'Below the list, for what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
     simpleAdded: x => `${q(x)} added`, simpleDup: x => `${q(x)} is already in the list.`,
     simpleHistTip: 'Completed tasks end up here (the last 300).\n↺ brings a task back into the list.',
     simpleKeysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
@@ -3535,8 +3558,9 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('done', 'Done', (m ? 'Tap' : 'Click') + ' the circle in front of the task. “Undo” brings it back.') +
       helpRow('board', 'Sort', (m ? 'Press, hold and drag.' : 'Drag rows, or ⇧ + ↑ ↓.') + (state.simpleLater ? ' What can wait goes to Someday.' : '')) +
       helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Double-click the task.') + ' Date and reminder are there too. ⋯: color, icon, delete.') +
-      helpRow('step', 'More features', 'Choose “With focus” at the top of Settings. Focus, timer, routines and the full board are back then.') + '</ul>',
-    helpHtml: (m, f, b) => helpFlow([['Collect everything', 'New tasks go to “Next”.'], ['Pick three', 'Drag up to three to “Now”.'], ['Do one', 'Home shows only this one.']], 'Done? On to the next.') + '<ul class="hl">' +
+      helpRow('step', 'More features', 'At the top of Settings: “With focus” brings the timer and the board, “Routines” has its own switch there.') + '</ul>',
+    flowPic: () => helpFlow([['Collect everything', 'New tasks go to “Next”.'], ['Pick three', 'Drag up to three to “Now”.'], ['Do one', 'Home shows only this one.']], 'Done? On to the next.'),
+    helpHtml: (m, f, b) => tr('flowPic') + '<ul class="hl">' +
       helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
       helpRow('add', 'New task', (m ? '' : 'Or just start typing. ') + 'It goes to “Next”. “Dentist tomorrow 3pm” sets date and reminder too.') +
       helpRow('play', 'Timer', `${f} min focus, then a ${b} min break. ${m ? 'Tap' : 'Click'} the time to change it.`) +
@@ -4327,13 +4351,13 @@ function render() {
     t.title = tr('clickToEdit'); $('done').hidden = false;
   } else {
     t.textContent = (state.backlog.length || state.later.length) ? tr('nothingFocus') : tr('nothing');
-    t.classList.add('empty'); t.classList.remove('editable'); t.title = ''; $('done').hidden = true;
+    t.classList.add('empty'); t.classList.remove('editable'); t.title = tr(pullSource() ? 'pickFocus' : 'newTask'); $('done').hidden = true;
     const src = pullSource();
     if (src && !pausing) { $('next').textContent = tr('pullNext', state[src][0]); $('next').hidden = false; }
   }
-  t.tabIndex = t.classList.contains('editable') ? 0 : -1;
+  t.tabIndex = 0;   // with a task: edit it, without one: pick one or add the first
   setTimeout(() => window.tourCheck?.());
-  t.setAttribute('role', t.tabIndex === 0 ? 'button' : 'heading');
+  t.setAttribute('role', 'button');
 }
 
 /* ---------- Note: free text field below the current task ---------- */
@@ -5333,7 +5357,14 @@ function renameTask(col, i, v) {
   state[col][i] = v; save();
 }
 // Tap (or Enter / F2): the same “Edit task” page as on the board. Start stays the active tab, closing the page leads back here
-const editFocus = () => { if ($('task').classList.contains('editable')) openEdit(state.now[0]); };
+// Without a task in focus: pick one of the waiting ones (it moves to Now, the timer waits), or add the first one
+const editFocus = () => {
+  if (state.doneText || pausing || isLocked()) return;
+  if (state.now.length) { openEdit(state.now[0]); return; }
+  const wait = ['backlog', 'later'].flatMap(c => state[c].map(x => [x, c])).slice(0, 7);
+  if (!wait.length) { openAdd(); return; }
+  rMenu($('task'), [...wait.map(([x]) => [x, () => { const c = dupIn(x); if (c) { hideToast(); moveTo(c, state[c].indexOf(x), 'now', 0); $('task').focus({ preventScroll: true }); } }]), null, [tr('board'), () => openBoard()]]);
+};
 $('task').addEventListener('click', editFocus);
 $('task').addEventListener('keydown', e => {
   if ((e.key === 'Enter' && !e.ctrlKey && !e.metaKey) || e.key === 'F2') { e.preventDefault(); e.stopPropagation(); editFocus(); }
@@ -7122,7 +7153,7 @@ $('routTplOv').querySelector('.panel').addEventListener('scroll', e => $('routTp
 // The pages above the list (new routine, editor) belong to the Routines tab: other tabs close them
 function closeRoutPages() { ['taskOv', 'stepOv', 'routTplOv', 'routNewOv', 'routEdOv'].forEach(v => close(v, true)); }
 function openRoutines() {
-  if (MINI || state.simple) return;
+  if (MINI || !state.routOn) return;
   ['boardOv', 'setOv'].forEach(v => close(v, true));
   renderRoutines(); open('routOv');
 }
@@ -7395,7 +7426,7 @@ function routFromHash() {
   const m = location.hash.match(/^#routine=([a-z0-9]+)$/);
   if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
-  if (rFind(m[1]) && !state.rrun) startRoutine(m[1]);
+  if (rFind(m[1]) && !state.rrun) { if (!state.routOn) setRoutOn(true); startRoutine(m[1]); }
 }
 addEventListener('hashchange', routFromHash);
 
@@ -7425,7 +7456,7 @@ function renderVoice() {
 }
 $('rrVoice').onclick = () => { state.rvoice = !state.rvoice; save(); renderVoice(); if (state.rvoice) rrSayStep(); else try { speechSynthesis.cancel(); } catch {} };
 function startRoutine(id, short) {
-  const r = rFind(id), all = rSteps(r); if (!r || !all.length || state.simple) return;
+  const r = rFind(id), all = rSteps(r); if (!r || !all.length || !state.routOn) return;
   if (state.rrun?.id === id && $('routRun').classList.contains('open')) { showView('start'); return; }   // already running: back to it on Start
   unlockAudio(); askNotify();
   let idx = all.map((s, k) => k).filter(k => !short || !all[k].opt);
@@ -7530,7 +7561,7 @@ function routTick() {
 // Reminder at the planned time, on planned days – only while Mono is open (a web app can't wake itself)
 let rSchedMin = '';
 function routSchedTick() {
-  if (MINI || state.simple || !state.routines?.length) return;
+  if (MINI || !state.routOn || !state.routines?.length) return;
   const d = new Date(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   if (hm === rSchedMin) return; rSchedMin = hm;
   if (!noteWanted('rout')) return;
@@ -7646,6 +7677,7 @@ $('rrUndo').onclick = () => {   // finished by mistake: back to the last step
 function routRunClosed() {
   clearTimeout(rrEndT); rrFinished = null; try { speechSynthesis.cancel(); } catch {}
   const run = RR();
+  if (state.simple && curView() === 'start') setTimeout(() => { if (state.simple && curView() === 'start' && !rrAwake()) openBoard(); });   // simple mode: back to the list
   if (!run) { syncWake(timerVisible() && T().running); return; }
   const snap = JSON.stringify(run), r = rFind(run.id);
   state.rrun = null; save(); syncWake(timerVisible() && T().running);
@@ -7681,7 +7713,8 @@ function syncTabs() {
   });
 }
 function showView(v) {
-  if (state.simple && (v === 'start' || v === 'rout')) v = 'board';
+  if (v === 'rout' && !state.routOn) v = 'start';
+  if (v === 'start' && state.simple && !rrAwake()) v = 'board';   // simple mode: the list is the home screen, unless a routine runs
   close('taskOv', true);
   if (v === curView()) {   // tapping the active tab again: scroll to top or back to the overview (like in iOS)
     if (v === 'board') document.querySelector('#boardOv .board').scrollTo({ top: 0, behavior: 'smooth' });
@@ -7704,31 +7737,40 @@ syncTabs();
 
 /* ---------- Simple mode: only one list of tasks and the options, no focus, timer or routines ---------- */
 // This device only. Nothing is deleted: Now, Next and Someday stay as they are (and in sync with other devices), they are only drawn as one list. Someday can keep its own section (state.simpleLater).
-const SIMPLE_SEGS = [['simpleNew', 'simpleNew'], ['simpleSize', 'simpleSize']], simpleSig = () => [state.simple, state.simpleLater, state.simpleHist, state.simpleNew, state.simpleSize].join();
+const SIMPLE_SEGS = [['simpleNew', 'simpleNew'], ['simpleSize', 'simpleSize']], simpleSig = () => [state.simple, state.routOn, state.simpleLater, state.simpleHist, state.simpleNew, state.simpleSize].join();
 function applySimple() {
   const on = !!state.simple && !MINI, tip = (el, key) => { el.dataset.tip = tr(key); el.setAttribute('aria-description', el.dataset.tip); };
-  document.body.classList.toggle('simple', on);
+  document.body.classList.toggle('simple', on); document.body.classList.toggle('routOn', !!state.routOn); $('routOnSw').checked = !!state.routOn;
   document.body.classList.toggle('simpleBig', on && state.simpleSize === 'big');
   [['modeSimple', !!state.simple], ['modeFull', !state.simple]].forEach(([id, v]) => $(id).setAttribute('aria-pressed', String(v)));
   $('simpleLaterOn').checked = !!state.simpleLater; $('simpleHistOn').checked = state.simpleHist !== false;
   SIMPLE_SEGS.forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => { const v = b.dataset.v === (state[k] || ''); b.classList.toggle('active', v); b.setAttribute('aria-pressed', String(v)); }));
   $('tabBoardT').textContent = $('boardT').textContent = tr(on ? 'simpleT' : 'board');
   tip($('keysInfo'), on ? 'simpleKeysTip' : 'keysTip'); tip($('histOv').querySelector('.info'), on ? 'simpleHistTip' : 'histTip');
+  if (!state.routOn) { closeRoutPages(); close('routOv', true); close('routRun', true); }
   if (!on) return;
   if (pausing) endPause();
-  closeRoutPages(); close('routOv', true); close('routRun', true);
-  if (curView() === 'start') openBoard();
+  if (curView() === 'start' && !rrAwake()) openBoard();
 }
 function setSimple(on) {
   if (on) {
-    state.rrun = null;                                  // a running routine ends
     if (T().running && T().runFrom) resetTimer();       // so does a focus started here (its time is kept); one from another device goes on there
     hideToast();
   }
   state.simple = on; sel = null; save(); applySimple(); render();
 }
 $('modeSimple').onclick = () => { if (!state.simple) setSimple(true); };
-$('modeFull').onclick = () => { if (state.simple) setSimple(false); };
+$('modeFull').onclick = () => { if (!state.simple) return; setSimple(false); if (!state.introSeen) openIntro(); };
+// Routines: a switch of its own, in both modes. Off only hides them (and their reminders), nothing is deleted. This device only
+function setRoutOn(on) { state.routOn = on; if (!on) state.rrun = null; save(); applySimple(); render(); }
+$('routOnSw').onchange = e => setRoutOn(e.target.checked);
+// First switch to “With focus”: how it works, then on to Start
+function openIntro() {
+  state.introSeen = true; save();
+  $('introBody').innerHTML = '<p></p>' + tr('flowPic'); $('introBody').firstChild.textContent = tr('introB', state.focusMin, state.breakMin);
+  open('introOv');
+}
+$('introGo').onclick = () => { close('introOv', true); showView('start'); };
 $('simpleLaterOn').onchange = e => { state.simpleLater = e.target.checked; if (state.simpleLater) state.laterOpen = true; sel = null; save(); render(); };
 $('simpleHistOn').onchange = e => { state.simpleHist = e.target.checked; save(); render(); };   // only hides the button, completed tasks are still kept
 SIMPLE_SEGS.forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => { b.onclick = () => { state[k] = b.dataset.v; save(); applySimple(); }; }));
@@ -8245,6 +8287,7 @@ async function syncNow() {
       if (remote.rev > sync.rev) {
         const theirs = JSON.parse(await decryptStr(key, remote.data));
         if (!sync.rev) {   // just connected: the look the others already share wins, however new the one here is
+          if (theirs.routines?.length) { state.routOn = true; applySimple(); }   // routines are in use on the other devices
           if (theirs.look) { state.lookAt = 0; delete sync.extra.look; }
           if (!state.syncThemes) { delete sync.extra.themes; delete sync.extra.themesDel; }
         }
@@ -8421,9 +8464,9 @@ function pushItems() {
   for (const text of COLS.flatMap(c => state[c])) { const at = dueAt(dueOf(text)); if (at > now && at < now + PUSH_DAYS * 864e5) (due[at] ||= []).push(text); }
   if (noteWanted('due')) for (const [at, texts] of Object.entries(due)) dues.push({ at: +at, ...dueMsg(texts, at) });
   const all = () => [...dues.sort((a, b) => a.at - b.at).slice(0, PUSH_MAX / 2), ...out.sort((a, b) => a.at - b.at)].slice(0, PUSH_MAX).sort((a, b) => a.at - b.at);   // daily routines must not crowd out a task
-  if (state.simple) return all();
   const t = T(), task = state.now[0] || '';
-  if (t.running) { if (t.mode === 'focus') add('focus', t.endsAt, tr('notifFocusTitle'), tr('notifFocusBody', task, state.breakMin)); else add('break', t.endsAt, tr('notifBreakTitle'), tr('notifBreakBody', task)); }
+  if (t.running && !state.simple) { if (t.mode === 'focus') add('focus', t.endsAt, tr('notifFocusTitle'), tr('notifFocusBody', task, state.breakMin)); else add('break', t.endsAt, tr('notifBreakTitle'), tr('notifBreakBody', task)); }
+  if (!state.routOn) return all();
   const run = state.rrun;
   if (run?.endsAt && rrStepMs()) add('step', run.endsAt, tr('routNotifTitle'), tr('routNotifBody', rrSteps(run)[run.i]?.t || ''));
   for (const r of state.routines) {
