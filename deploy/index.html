@@ -2052,6 +2052,7 @@
   <button type="button" id="rrMini" hidden><span class="rmIco" id="rrMiniIco" aria-hidden="true"></span><span class="rmT"><b id="rrMiniName"></b><small id="rrMiniStep"></small></span><span id="rrMiniTime"></span></button>
 
   <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 140 C 240 50 480 60 720 130 S 1200 230 1440 140 C 1680 50 1920 60 2160 130 S 2640 230 2880 140 V480 H0 Z"/></svg><svg class="w2" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 240 C 240 160 480 190 720 260 S 1200 320 1440 240 C 1680 160 1920 190 2160 260 S 2640 320 2880 240 V480 H0 Z"/></svg><svg class="w3" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 345 C 240 285 480 300 720 360 S 1200 405 1440 345 C 1680 285 1920 300 2160 360 S 2640 405 2880 345 V480 H0 Z"/></svg></div><div class="panel"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button><button type="button" id="welcomeInst" data-t="instWelcome" hidden>Als App installieren</button></div></div>
+  <div class="srOnly" id="added" role="status"></div>
   <!-- Up next: next task, bottom right -->
   <button type="button" id="upNext" hidden><small data-t="upNext">Danach</small><span id="upNextT"></span></button>
   <!-- Wide screens: all tasks at a glance beside the current one (filled by renderSide) -->
@@ -4733,7 +4734,7 @@ function pullSource() { return state.backlog.length ? 'backlog' : state.later.le
 $('next').onclick = () => {
   if (state.doneText) { clearDone(); return; }
   const src = pullSource();
-  if (src && !state.now.length) { hideToast(); moveTo(src, 0, 'now', 0); if (timerUse() && !T().running && !lockArmed()) startTimer(); }   // hideToast: “Undo” from adding would delete the task just started. Lock announced: start only via Play with a confirmation
+  if (src && !state.now.length) { hideToast(); moveTo(src, 0, 'now', 0); if (timerUse() && !T().running && !lockArmed()) startTimer(); }   // hideToast: an older “Undo” would undo this too. Lock announced: start only via Play with a confirmation
 };
 
 /* ---------- Pomodoro timer for the focus task ---------- */
@@ -6621,6 +6622,7 @@ function submitAdd(v, more) {
   const dup = COLS.find(c => state[c].includes(v));
   if (dup) { $('addOk').textContent = ''; $('addHint').textContent = dupText(v, dup); $('addInput').focus(); return; }
   if (addIcon) state.icons[v] = addIcon;   // saved by addTask, like the date
+  hideToast();   // an older “Undo” would take the new task away with it
   const due = addHit ? { d: addHit.d, ...(addHit.r && { r: addHit.r }) } : addDue && { d: addDue };
   if (due) {
     state.due[v] = due; delete state.dueRang[v];
@@ -6633,9 +6635,11 @@ function submitAdd(v, more) {
     flashRow(v);
     return;
   }
-  undoable(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
   addTask(v);
   close('addOv');
+  // No “Undo” for adding, deleting does that. In the list the new row lights up, elsewhere a short notice says where it went
+  const said = tr(state.simple ? 'simpleAdded' : 'notedBacklog', v);
+  if ($('boardOv').classList.contains('open')) $('added').textContent = said; else infoToast(said);
   flashRow(v);
 }
 const boardRow = text => [...document.querySelectorAll('#boardOv .rowi')].find(r => r.querySelector('.t')?.textContent === text);
@@ -8580,8 +8584,8 @@ function miniInit() {
     if (!v) return;
     const dup = COLS.find(c => state[c].includes(v));
     if (dup) { infoToast(dupText(v, dup)); return; }
-    undoable(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
     addTask(v); $('mIn').value = '';
+    infoToast(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
   };
   // ↗: the extension brings an open Mono tab to the front or opens one (popup.js); without the extension just load Mono
   $('mOpen').onclick = () => { if (parent !== window) parent.postMessage('mono-open', '*'); else location.href = './'; };

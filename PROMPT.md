@@ -9,6 +9,7 @@ Was sie aktuell kann:
 - „Los geht’s“ öffnet jetzt direkt die einfache Liste mit dem Feld für die erste Aufgabe. Die Auswahl „Einfach / Mit Fokus“ und die Theme-Auswahl beim Start entfallen, beides steht in den Optionen. Wer Mono schon nutzt, behält seinen Modus
 - Startbildschirm: Die Wellen ziehen sichtbar durch (drei Ebenen, zwei Richtungen, ohne Sprung), vorher wippten sie nur um 2,5 %. „mono“ und Text sitzen etwas höher. Still bei „Bewegung reduzieren“
 - Der Tipp zum Ziehen erscheint erst ab zwei Aufgaben (`renderBoardTip`)
+- Kein „Rückgängig“ mehr beim Hinzufügen. In der Liste leuchtet nur die neue Zeile auf, auf Start sagt ein kurzer Hinweis, wo die Aufgabe liegt. Beim Abhaken und Löschen bleibt „Rückgängig“
 - checks.js: TC50 neu gefasst, TC65 neu. iPhone 13 1061/1061, Desktop 994/1000 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
 
 **Stand 23.12.2026 (Einstellungen neu geordnet, Teil 2, Version 151)**:

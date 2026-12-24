@@ -613,7 +613,7 @@
         check('TC57 Start bietet „Weiter mit …“ als nächsten Schritt an', $('next').getClientRects().length > 0 && $('next').classList.contains('isStep') && $('next').textContent === tr('pullNext', 'Erste') && $('task').textContent === tr('nothingFocus'), $('next').textContent);
         const box = id => $(id).getBoundingClientRect(), a = box('toast'), n = box('next');
         check('TC57 Hinweis verdeckt „Weiter mit …“ nicht, „Danach“ nennt die Aufgabe nicht doppelt', $('upNext').hidden && $('toast').classList.contains('show') && (a.bottom <= n.top || a.top >= n.bottom), [a.top, a.bottom, n.top, n.bottom].map(Math.round).join());
-        const hint = !!undoSnap; $('next').click(); await tick(); check('TC57 Ein Tipp holt sie nach Jetzt, startet den Timer und schließt den Hinweis', hint && !undoSnap && state.now.join() === 'Erste' && state.backlog.join() === 'Zweite' && started === 1, [state.now, state.backlog, started].join('|'));
+        const hint = $('toast').classList.contains('show') && $('undoBtn').hidden; $('next').click(); await tick(); check('TC57 Ein Tipp holt sie nach Jetzt, startet den Timer und schließt den Hinweis', hint && !undoSnap && state.now.join() === 'Erste' && state.backlog.join() === 'Zweite' && started === 1, [state.now, state.backlog, started].join('|'));
         Object.assign(state, { now: [], history: [{ t: 'Alte', at: Date.now() }] }); renderHistory(); $('histList').querySelector('.more').click();
         check('TC57 Zurückgeholte Aufgabe landet in Als Nächstes', !state.now.length && state.backlog.join() === 'Zweite,Alte' && $('toastMsg').textContent === tr('backInBacklog', 'Alte'), $('toastMsg').textContent); hideToast();
         const t0 = state.tour; state.tour = 1; tourStep(); const pull = tourNow()[0]; state.now = ['Zweite']; state.backlog = ['Alte']; tourStep(); const run = tourNow()[0]; state.tour = t0;
@@ -646,9 +646,10 @@
     $('welcome').classList.toggle('open', wWas);
 
     // TC65 The tip about dragging waits for the second task
-    { const was = state.boardTip, shows = n => { Object.assign(state, { boardTip: false, now: [], backlog: ['Tipp 1', 'Tipp 2'].slice(0, n), later: [] }); renderBoard(); return !$('boardTip').hidden; };
+    { showView('board'); const was = state.boardTip, shows = n => { Object.assign(state, { boardTip: false, now: [], backlog: ['Tipp 1', 'Tipp 2'].slice(0, n), later: [] }); renderBoard(); return !$('boardTip').hidden; };
       const got = [0, 1, 2].map(shows); dismissBoardTip(); renderBoard();
-      check('TC65 Tipp zum Ziehen erst ab zwei Aufgaben', got.join() === 'false,false,true' && $('boardTip').hidden, got.join()); state.boardTip = was; Object.assign(state, { backlog: [] }); render(); }
+      deleteAt('backlog', 0); submitAdd('Tipp 3'); check('TC65 Hinzufügen in der Liste ohne Hinweis, altes „Rückgängig“ ist weg', $('boardOv').classList.contains('open') && !$('toast').classList.contains('show') && !undoSnap && $('added').textContent.includes('Tipp 3'));
+      check('TC65 Tipp zum Ziehen erst ab zwei Aufgaben', got.join() === 'false,false,true' && $('boardTip').hidden, got.join()); state.boardTip = was; Object.assign(state, { backlog: [], history: state.history.filter(h => !h.t.startsWith('Tipp ')) }); showView('start'); render(); }
 
     // TC48 Clear the Done list: closes the list, undo brings everything back, merging doesn't bring old entries back
     {
