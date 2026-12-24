@@ -4,10 +4,7 @@ rootProject.name = "mono"
 
 pluginManagement {
     repositories {
-        google {
-            // Only Android's own artifacts come from here; everything else is on Maven Central
-            content { includeGroupByRegex("(com\\.android|com\\.google\\.(android|testing|mlkit|firebase)|androidx|android).*") }
-        }
+        google()
         gradlePluginPortal()
         mavenCentral()
     }
@@ -15,10 +12,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
-        google {
-            // Only Android's own artifacts come from here; everything else is on Maven Central
-            content { includeGroupByRegex("(com\\.android|com\\.google\\.(android|testing|mlkit|firebase)|androidx|android).*") }
-        }
+        google()
         mavenCentral()
     }
 }

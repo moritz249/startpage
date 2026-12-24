@@ -35,7 +35,7 @@ flowchart LR
   (`?mini`: task, timer, new task) in a small popup, embedded via `iframe`. Its only permission is host access to `moritz249.github.io`, so the popup shares storage with a
   normal tab instead of getting an empty one of its own.
 - **Sync worker:** Stores only encrypted blobs, see [Sync format](sync-format.md).
-- **iPhone:** So far the web app as a PWA (“Add to Home Screen”). The native app on the shared Kotlin core (`shared/`) is the next big step, see [native-app.md](native-app.md).
+- **iPhone:** The web app as a PWA (“Add to Home Screen”). The native app (`iosApp/`, SwiftUI on the shared Kotlin core) is built and tested in CI, not published yet, see [iosApp/README.md](../iosApp/README.md).
 
 ## Repository layout
 
@@ -53,10 +53,12 @@ chrome/          extension: new tab and popup
 sync-worker/     Cloudflare Worker for sync
 shared/          native core (Kotlin Multiplatform): model, board, timer, sync, storage; built with Gradle from the root
 androidApp/      native Android app (Jetpack Compose on shared/), successor of android/; not shipped yet
+iosApp/          native iPhone app (SwiftUI on shared/); not shipped yet
 tests/           checks.js (in the browser), sync-testdata.mjs (Node)
 docs/            this documentation
 .github/workflows/pages.yml   publishes deploy/ on every push to main
 .github/workflows/core.yml    tests the native core and the native Android app
+.github/workflows/ios.yml     builds and tests the iPhone app on a Mac runner, with screenshots
 ```
 
 ## Principles

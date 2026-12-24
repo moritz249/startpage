@@ -55,7 +55,7 @@ Address: `https://mono-sync.info249.workers.dev`
 
 - At most 512 KB per blob (otherwise `413`); unused blobs expire after one year.
 - A client with a known `rev` > 0 that gets `rev` 0 back: the blob was deleted or has expired. The web app then uploads nothing and disconnects once
-  the server has said so for three minutes (KV may lag behind for about a minute). The native core still uploads again in this case, which brings deleted data back.
+  the server has said so for three minutes (KV may lag behind for about a minute). The native core does the same (`SyncEngine.GONE_MS`).
 - CORS only allows the web app and `localhost:8080`. This only affects browsers; a native app sends no `Origin`.
 - The server knows neither the code nor the content, only the ID and the encrypted blob.
 
@@ -90,7 +90,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `icons` | text → icon name from [Lucide](https://lucide.dev/icons/) (e.g. `house`, `receipt`). Drawn in the task colour. A client that doesn't know a name keeps it and doesn't draw it. Since 18.12.2026 (web app version 82); missing means no icons. |
 | `spent` | text → elapsed focus time in ms (open tasks only; on completion it moves to `history[].ms`) |
 | `notes` | text → note (at most 2000 characters, empty ones are dropped) |
-| `due` | text → `{ "d": "2026-12-24", "r": "09:00" }`: due date and, optionally, the time of a reminder on that day. Local time without a time zone. Since 23.12.2026 (web app version 134); missing means no task has a date. Which reminders were already shown is not synced. The Kotlin core only passes the field on, so a task renamed in the Android app loses its date. |
+| `due` | text → `{ "d": "2026-12-24", "r": "09:00" }`: due date and, optionally, the time of a reminder on that day. Local time without a time zone. Since 23.12.2026 (web app version 134); missing means no task has a date. Which reminders were already shown is not synced. The Kotlin core doesn’t show it, only passes it on, and moves it along when a task is renamed. |
 | `timer` | `mode` `focus`/`break`; `running`; `endsAt` end time in ms (0 when paused); `left` remaining ms when paused, or `null`; `task` text of the task at start; `at` time of the last change |
 | `focusMin`, `breakMin` | Focus and break length in minutes |
 | `devices` | Connected devices: random device id (16 hex characters) → `{ "name", "kind", "app", "seen", "out"? }`. See below. |
