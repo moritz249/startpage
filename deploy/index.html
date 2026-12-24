@@ -1511,54 +1511,73 @@
      Timer (while switched off) and Note as chips below the task ===== */
   #addTop { display: none; }
   @media (max-width: 600px) {
-    html body #stage, html.ios body #stage { justify-content: safe center; padding-top: calc(150px + env(safe-area-inset-top)); padding-bottom: calc(var(--tabH) + 96px); }   /* centred between Up next at the top and Done at the bottom */
-    html body:has(#upNext[hidden]) #stage, html.ios body:has(#upNext[hidden]) #stage { padding-top: calc(76px + env(safe-area-inset-top)); }   /* no Up next: only the button row above */
-    html body:has(#done:not([hidden])) #stage, html.ios body:has(#done:not([hidden])) #stage { padding-bottom: calc(var(--homeH) + var(--rowH, 0px) + 24px); }   /* Done and the timer */
-    /* --doneH: Done, grows with “Buttons” · --homeH: upper edge of everything at the bottom, measured from the screen edge */
-    body { --barH: 64px; --doneH: calc(var(--barH) * var(--bs, 1)); --tz: min(var(--tms, 1), 1.3); --homeH: calc(var(--tabH) + 14px + var(--doneH)); }
-    body:has(#timerWrap:not([hidden]) > #timer:not([hidden])) { --homeH: calc(var(--tabH) + 26px + var(--doneH) + var(--barH) * var(--tz)); }
-    /* Timer: a bar across the width, right above Done. The whole bar is the start / pause button and fills up as the time passes (--p),
-       the time (duration) and the two small buttons lie on top of it. Notices open upwards, the durations in their own sheet (durOv) */
-    #timerWrap { position: fixed; z-index: 5; left: 20px; right: 20px; bottom: calc(var(--tabH) + 26px + var(--doneH)); margin: 0; }
-    html body #current #timer:not([hidden]) { position: relative; display: flex; gap: 0; box-sizing: border-box; width: 100%; height: var(--barH); padding: 0 6px 0 60px; overflow: hidden; border-radius: 20px;
-      background: color-mix(in srgb, var(--fg) 8%, transparent); box-shadow: none; zoom: var(--tz); }   /* --tz: larger would not fit beside each other */
+    html body #stage, html.ios body #stage { justify-content: safe center; padding-top: calc(110px + env(safe-area-inset-top)); padding-bottom: calc(var(--tabH) + 96px); }   /* centred between Up next at the top and the buttons at the bottom */
+    html body:has(#upNext[hidden]) #stage, html.ios body:has(#upNext[hidden]) #stage { padding-top: calc(32px + env(safe-area-inset-top)); }
+    html body:has(#done:not([hidden])) #stage, html.ios body:has(#done:not([hidden])) #stage { padding-bottom: calc(var(--homeH) + var(--rowH, 0px) + 24px); }
+    /* One large button, the next step: start the focus (body.timerBig, also resume and the break), then Done. The other two stand below it as quiet
+       buttons in one row: Done or the running time at the left, New task at the right. Without a timer Done is the large one.
+       --bigH: height of the large one, grows with “Buttons” or “Timer” · --rowS: the row below · --homeH: upper edge of both, from the screen edge */
+    body { --barH: 64px; --rowS: 48px; --doneH: calc(var(--barH) * var(--bs, 1)); --tz: min(var(--tms, 1), 1.3); --bigH: var(--doneH); --bigB: calc(var(--tabH) + 12px + var(--rowS)); --homeH: calc(var(--bigB) + var(--bigH)); }
+    body.timerBig { --bigH: calc(var(--barH) * var(--tz)); }
+    #timerWrap, #actionsHome { position: fixed; z-index: 5; left: 20px; right: 20px; bottom: var(--bigB); margin: 0; }
+    body.timerBig #actionsHome, body:not(.timerBig) #timerWrap { left: 8px; right: auto; bottom: calc(var(--tabH) + 6px); }
+    html body #current #timer:not([hidden]) { position: relative; display: flex; align-items: center; gap: 0; box-sizing: border-box; width: 100%; padding: 0 12px; overflow: hidden; background: none; box-shadow: none; border: 0; }
     #timer #tMode { display: none; }
-    html body #current #timer #tStart { position: absolute; inset: 0; width: 100%; height: 100%; justify-items: start; padding: 0 0 0 20px; border: 0 !important; border-radius: inherit;
-      background: none !important; color: var(--fg) !important; box-shadow: none; transform: none; }
-    html body #current #timer #tStart:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
-    #timer #tStart svg { position: relative; width: 26px; height: 26px; }
-    #timer #tStart::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--step) 30%, transparent); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 1s linear; }
-    #timer :is(#tTime, #tSkip, #tReset) { position: relative; z-index: 1; color: var(--fg); }
-    #timer #tTime { flex: none; margin: 0 auto 0 0; min-height: 44px; font-size: 28px; }
+    #timer :is(#tTime, #tSkip, #tReset) { position: relative; z-index: 1; color: inherit; background: none; box-shadow: none; }
     #timer :is(#tSkip, #tReset) { width: 44px; height: 44px; }
     #timer :is(#tSkip, #tReset) svg { width: 18px; height: 18px; }
-    #timer #tHint { display: block; position: relative; z-index: 1; min-width: 0; padding: 0 12px; text-align: right; line-height: 1.2; font-size: 16px; color: var(--fg); pointer-events: none; }   /* two lines in wide fonts on narrow screens */
-    #timer #tHint:empty { display: none; }
-    /* The bar shows the progress; the line below the task only in the calm view, where the bar is hidden */
+    /* Large: all of it starts or pauses, the time (opens the durations) and the small button lie on top. It fills up as the time passes (--p) */
+    html body.timerBig #current #timer:not([hidden]) { justify-content: center; height: var(--barH); border-radius: 20px; color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, var(--bg)); zoom: var(--tz); }   /* --tz: larger would not fit beside each other */
+    html body.timerBig #current #timer:has(#tStart.isStep) { color: var(--step-fg); background: var(--step); }
+    html body.timerBig #current #timer #tStart { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0 !important; border-radius: inherit; background: none !important; color: inherit !important; box-shadow: none; transform: none; }
+    html body #current #timer #tStart:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+    body.timerBig #timer #tStart svg { display: none; }   /* the sign stands in front of the text instead */
+    body.timerBig #timer #tStart::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, currentColor 16%, transparent); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 1s linear; }
+    body.timerBig #timer #tStart.isStep::before { background: color-mix(in srgb, currentColor 10%, transparent); }
+    body.timerBig #timer #tHint { display: flex; align-items: center; gap: 11px; position: relative; z-index: 1; min-width: 0; line-height: 1.2; font-size: 18px; font-weight: 500; color: inherit; pointer-events: none; }
+    body.timerBig #timer #tHint::before { content: ""; flex: none; width: 13px; height: 16px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+    body.timerBig #timer.running #tHint::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0); }
+    html body.timerBig #timer #tTime { flex: none; min-width: 0; min-height: 44px; margin: 0 0 0 2px; padding: 0 8px; font-size: 18px; color: inherit; }
+    /* Small, while the focus runs: pause and the time, quiet */
+    html body:not(.timerBig) #current #timer:not([hidden]) { height: var(--rowS); padding: 0; zoom: 1; color: var(--fg); }
+    html body:not(.timerBig) #current #timer #tStart { width: 44px; height: 44px; border: 0 !important; background: none !important; color: inherit !important; box-shadow: none; transform: none; }
+    body:not(.timerBig) #timer #tStart svg { width: 20px; height: 20px; }
+    html body:not(.timerBig) #timer #tTime { min-width: 0; min-height: 44px; margin: 0; padding: 0 6px 0 0; font-size: 18px; color: inherit; }
+    body:not(.timerBig) #timer :is(#tHint, #tReset) { display: none; }   /* resetting is offered once it is paused */
+    #timer #tTime { order: 1; } #timer :is(#tSkip, #tReset) { order: 2; }
+    /* How far the focus is: the line below the task, also in the calm view */
     div:has(> #tBar) { position: relative; }
-    #tBar { position: absolute; left: 50%; margin-left: -80px; opacity: 0; transition: opacity .4s; }
+    #tBar { position: absolute; left: 50%; margin-left: -80px; }
     body:is([data-style=raster], .grid) #tBar { left: 0; margin-left: 0; }
-    body.zen #tBar { opacity: 1; transition: opacity var(--zenT) ease; }
-    #tInfo { position: absolute; bottom: calc(100% + 12px); left: 0; right: calc(var(--doneH) + 12px); min-height: var(--doneH); display: flex; align-items: center; margin: 0; text-align: left; }   /* beside the + */
+    body:has(#tBar:not([hidden])) #notes { margin-top: 48px; }
+    #tInfo { position: absolute; bottom: calc(100% + 12px); left: 0; right: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; margin: 0; text-align: center; }
+    body:not(.timerBig) #tInfo { left: 12px; right: auto; width: calc(100vw - 40px); bottom: calc(100% + 18px + var(--bigH)); }
     #tInfo[hidden] { display: none; }
-    body:has(:is(#tInfo, #noteT):not([hidden])) { --rowH: calc(var(--doneH) + 12px); }   /* a notice or a note is as wide as the screen: keep it clear of the + */
-    @media (max-width: 374px) { body { --tz: min(var(--tms, 1), 1); } html body #timer #tTime { font-size: 24px; } #timer #tHint { font-size: 15px; } #timer #tHint:has(~ #tReset:not([hidden])) { padding: 0 2px; font-size: 13px; } }
+    body:has(#tInfo:not([hidden])) { --rowH: 56px; }
+    @media (max-width: 374px) { body { --tz: min(var(--tms, 1), 1); } }
     @media (max-height: 620px) { body { --barH: 52px; } }   /* short screens: more room for the task */
-    #actionsHome { position: fixed; z-index: 5; left: 20px; right: 20px; bottom: calc(var(--tabH) + 14px); margin: 0; }
-    html body #current #actions #done { box-sizing: border-box; height: var(--barH); padding-block: 0; border-radius: 20px; }
     html body #current #actions { align-items: stretch; width: 100%; }
     html body #current #actions :is(#done, #next, #add) { width: 100%; min-width: 0; justify-content: center; padding: 17px 20px; font-size: 17px; border-radius: 16px; }
+    html body #current #actions #done { box-sizing: border-box; height: var(--barH); padding-block: 0; border-radius: 20px; font-size: 18px; }
     html body #current #actions:has(#done:not([hidden])) #add { display: none; }
-    body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; bottom: calc(var(--homeH) + 12px); right: 20px;
-      width: calc(var(--doneH) * .84); height: calc(var(--doneH) * .84); align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--bg); background: color-mix(in srgb, var(--fg) 86%, var(--bg)); transition: opacity .4s; }   /* solid and in the text colour: clearly a button, but not the coloured next step */
-    #addTop svg { width: 26px; height: 26px; }
-    #addTop:hover, #addTop:focus-visible { background: var(--fg); }
+    body:not(:has(#done:not([hidden]))) #actionsHome { bottom: calc(var(--tabH) + 14px); }   /* Continue with … / New task */
+    body.timerBig #actions { zoom: 1; }
+    html body.timerBig #current #actions #done, html body.timerBig #current #actions #done:hover { width: auto; height: var(--rowS); padding: 0 12px; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--fg) !important; font-size: 16px; font-weight: 500; transform: none; }
+    body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; bottom: calc(var(--tabH) + 6px); right: 8px; height: var(--rowS); min-width: 48px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
+      border: 0; border-radius: var(--brs); color: var(--fg); background: none; font-size: 16px; font-weight: 500; }
+    #addTop svg { width: 20px; height: 20px; }
+    #addTop .s, body:not(.timerBig):has(#timerWrap:not([hidden]) > #timer:not([hidden])) #addTop .l { display: none; }
+    body:not(.timerBig):has(#timerWrap:not([hidden]) > #timer:not([hidden])) #addTop .s { display: inline; }   /* beside the running time there is only room for “New” */
+    @media (max-width: 374px) { #addTop .l { display: none; } #addTop .s { display: inline; } }
+    :is(#addTop, body.timerBig #done):active { opacity: .6; }
     html body.zen #addTop { opacity: 0 !important; pointer-events: none !important; transition: opacity var(--zenT) ease !important; }
+    /* Less around the task: no place for a missing icon (tap the task to pick one), no buttons at the top (double tap = calm view, two fingers = size) */
+    :is(#zenBtn, #sizeBtn), #taskIcon.none, #taskLabel:has(> #taskIcon.none:only-child) { display: none !important; }
     /* Up next: a tappable card at the top, below the row of buttons */
-    #upNext:not([hidden]), html body[data-style] #upNext:not([hidden]) { position: fixed; display: flex; align-items: center; gap: 12px; left: 20px; right: 20px; top: calc(70px + env(safe-area-inset-top)); bottom: auto;
+    #upNext:not([hidden]), html body[data-style] #upNext:not([hidden]) { position: fixed; display: flex; align-items: center; gap: 12px; left: 20px; right: 20px; top: calc(16px + env(safe-area-inset-top)); bottom: auto;
       box-sizing: border-box; max-width: none; padding: 12px 16px; text-align: left; border-radius: 14px; color: var(--fg); background: color-mix(in srgb, var(--bg) 60%, transparent);
       border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-    .ios #upNext:not([hidden]), html.ios body[data-style] #upNext:not([hidden]) { top: calc(78px + env(safe-area-inset-top)); }
+    .ios #upNext:not([hidden]), html.ios body[data-style] #upNext:not([hidden]) { top: calc(24px + env(safe-area-inset-top)); }
     #upNext small { flex: none; font-size: 14px; letter-spacing: 0; text-transform: none; }
     #upNext span { flex: 1; font-size: 17px; font-weight: 500; text-transform: none; letter-spacing: 0; }
     #upNext::after { content: "›"; flex: none; font: 400 26px/1 system-ui, -apple-system, sans-serif; color: var(--muted); margin-top: -3px; }
@@ -1574,7 +1593,7 @@
     #notes > :is(#tOn, #noteShow):not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px;
       color: color-mix(in srgb, var(--muted) 55%, var(--fg)); background: color-mix(in srgb, var(--fg) 8%, transparent); }
     #toast, .ios #toast { bottom: calc(var(--tabH) + 90px); }
-    body:has(#done:not([hidden])) #toast { bottom: calc(var(--homeH) + var(--doneH) + 24px); }   /* above the + */
+    body:has(#done:not([hidden])) #toast { bottom: calc(var(--homeH) + 12px); }   /* above the large button */
     body:has(#next:not([hidden])) #toast { bottom: calc(var(--tabH) + 148px); }   /* above “Continue with …”, the next step after adding */
     /* The + and Done only exist on Start: on the other tabs right above the tab bar, on a routine above its Start button */
     html body:has(:is(#boardOv, #routOv, #setOv).open) #toast { bottom: calc(var(--tabH) + 12px); }
@@ -2043,7 +2062,7 @@
   <!-- Task size right on the home screen: Aa top right (like in Safari) -->
   <button type="button" id="sizeBtn" hidden aria-haspopup="true" aria-expanded="false" aria-controls="sizePop" data-t-title="sizeTitle" data-t-aria="sizeTitle"><span class="aS" aria-hidden="true">A</span><span class="aL" aria-hidden="true">A</span></button>
   <!-- next to it: calm view (only the task) -->
-  <button type="button" id="addTop" data-t-title="newTaskTitle" data-t-aria="newTask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" id="addTop" data-t-title="newTaskTitle" data-t-aria="newTask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="l" data-t="newTask">Neue Aufgabe</span><span class="s" data-t="newShort">Neu</span></button>
   <button type="button" id="listBtn" hidden aria-pressed="true" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/><path d="M17 8.5h1M17 11.5h1M17 14.5h1"/></svg></button>
   <button type="button" id="zenBtn" hidden data-t-title="zenTitle" data-t-aria="zenTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div id="sizePop" role="group" data-t-aria="sizeTitle" hidden><button type="button" id="szDown" class="szStep" data-t-aria="smaller" data-t-title="smaller"><span aria-hidden="true">A</span></button><input type="range" id="szRange" min="60" max="250" step="5" data-t-aria="sizeTitle"><button type="button" id="szUp" class="szStep big" data-t-aria="larger" data-t-title="larger"><span aria-hidden="true">A</span></button><output id="szOut" for="szRange"></output></div>
@@ -3487,8 +3506,8 @@ const I18N = {
       helpRow('step', 'Farbiger Knopf', 'Zeigt immer den nächsten Schritt.') +
       helpRow('board', 'Board', 'Jetzt (bis zu 3, die 1 ist dein Fokus), Als Nächstes' + (noLater() ? '' : ', Irgendwann') + '. ' + (m ? 'Gedrückt halten und ziehen ordnet.' : 'Zeilen ziehen ordnet, B öffnet es.')) +
       helpRow('rout', 'Routinen', 'Feste Abläufe wie morgens: Schritt für Schritt, jeder mit eigenem Timer. ' + (m ? 'Eigener Tab unten.' : 'Im Board oben oder Taste R.')) +
-      helpRow('zen', 'Ruhige Ansicht', m ? 'Knopf mit den vier Ecken oben rechts: nur noch die Aufgabe. Oder doppelt auf eine freie Stelle tippen. Einmal daneben tippen holt alles zurück.' : 'Knopf mit den vier Ecken oben rechts (oder F): nur noch die Aufgabe. Doppelklick auf eine freie Stelle geht auch. Klick neben die Aufgabe holt alles zurück.') +
-      helpRow('size', 'Größe', m ? 'Aa oben rechts oder mit zwei Fingern zoomen.' : 'Aa oben rechts oder Strg + Mausrad.') +
+      helpRow('zen', 'Ruhige Ansicht', m ? 'Doppelt auf eine freie Stelle tippen: nur noch die Aufgabe. Einmal daneben tippen holt alles zurück.' : 'Knopf mit den vier Ecken oben rechts (oder F): nur noch die Aufgabe. Doppelklick auf eine freie Stelle geht auch. Klick neben die Aufgabe holt alles zurück.') +
+      helpRow('size', 'Größe', m ? 'Mit zwei Fingern zoomen. Mehr unter Optionen → Fokus.' : 'Aa oben rechts oder Strg + Mausrad.') +
       helpRow('edit', 'Ändern', (m ? 'Aufgabe oder ihr Symbol antippen. Im Board: Aufgabe antippen.' : 'Aufgabe oder ihr Symbol anklicken. Im Board: Doppelklick.') + ' Dort stehen auch Datum und Erinnerung. ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
       (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>Enter</kbd> (neue Aufgabe)</td><td>Hinzufügen, Feld bleibt offen; leer: schließen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Doppelklick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
     syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncPhS: 'Code eingeben', durMax: n => `Höchstens ${n} Minuten`, syncJoin: 'Verbinden',
@@ -3613,8 +3632,8 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('step', 'Colored button', 'Always shows the next step.') +
       helpRow('board', 'Board', 'Now (up to 3, no. 1 is your focus), Next' + (noLater() ? '' : ', Someday') + '. ' + (m ? 'Press, hold and drag to sort.' : 'Drag rows to sort, B opens it.')) +
       helpRow('rout', 'Routines', 'Fixed sequences like a morning routine: step by step, each with its own timer. ' + (m ? 'Own tab at the bottom.' : 'At the top of the board, or press R.')) +
-      helpRow('zen', 'Calm view', m ? 'Four-corners button at the top right: just the task. Or double-tap an empty spot. Tap next to the task to bring everything back.' : 'Four-corners button at the top right (or press F): just the task. Double-clicking an empty spot works too. Click next to the task to bring everything back.') +
-      helpRow('size', 'Size', m ? 'Aa at the top right, or pinch with two fingers.' : 'Aa at the top right, or Ctrl + mouse wheel.') +
+      helpRow('zen', 'Calm view', m ? 'Double-tap an empty spot: just the task. Tap next to the task to bring everything back.' : 'Four-corners button at the top right (or press F): just the task. Double-clicking an empty spot works too. Click next to the task to bring everything back.') +
+      helpRow('size', 'Size', m ? 'Pinch with two fingers. More under Settings → Focus.' : 'Aa at the top right, or Ctrl + mouse wheel.') +
       helpRow('edit', 'Edit', (m ? 'Tap the task or its icon. On the board: tap the task.' : 'Click the task or its icon. On the board: double-click.') + ' Date and reminder are there too. ⋯ on the board: move, color, delete.') + '</ul>' +
       (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>Enter</kbd> (new task)</td><td>Add, keep field open; empty: close</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Double-click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
     syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncPhS: 'Enter code', durMax: n => `At most ${n} minutes`, syncJoin: 'Connect',
@@ -4987,6 +5006,9 @@ function fitTask() {
 addEventListener('resize', () => fitTask());
 document.fonts?.ready.then(() => fitTask());
 document.fonts?.addEventListener?.('loadingdone', () => fitTask());   // another theme or font: its file arrives after the first measurement
+let bigAt = 0;
+// Phones: Done takes the place of “Start focus”. A second tap that comes right after the first must not complete the task
+$('done').addEventListener('click', e => { if (e.isTrusted && barMQ.matches && Date.now() - bigAt < 600) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 function updateStep() {
   fitTask();
   // Up next: what comes after the focus task (second in Now, otherwise top of Next)
@@ -4997,6 +5019,8 @@ function updateStep() {
   else if (!state.now.length) el = $('next').hidden ? $('add') : $('next');           // nothing in focus → Continue with … / New task
   else if (timerVisible()) el = T().running ? (T().mode === 'focus' ? $('done') : null) : $('tStart');   // start the timer, then complete
   else el = $('done');
+  const big = taskShown() && timerVisible() && el !== $('done');
+  if (big !== document.body.classList.contains('timerBig')) { document.body.classList.toggle('timerBig', big); bigAt = Date.now(); }   // phones: the large button is the timer, otherwise Done
   document.querySelectorAll('.isStep').forEach(x => { if (x !== el) x.classList.remove('isStep'); });
   el?.classList.add('isStep');
 }
