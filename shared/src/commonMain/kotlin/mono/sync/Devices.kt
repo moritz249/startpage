@@ -35,7 +35,7 @@ object Devices {
     const val KEEP_MS = 180 * 86_400_000L
     /** Removed entries are dropped this long after removal. */
     const val OUT_KEEP_MS = 30 * 86_400_000L
-    const val NAME_MAX = 40
+    private const val MAX_NAME = 40   // not NAME_MAX: that is a macro in the C headers of iOS
 
     fun of(s: MonoState): JsonObject = s.extras[KEY] as? JsonObject ?: JsonObject(emptyMap())
 
@@ -54,7 +54,7 @@ object Devices {
     fun touch(s: MonoState, self: DeviceSelf, now: Long, force: Boolean): MonoState {
         val d = of(s)
         val e = d[self.id] as? JsonObject
-        val name = self.name.take(NAME_MAX)
+        val name = self.name.take(MAX_NAME)
         val out = LinkedHashMap<String, JsonElement>()
         for ((k, v) in d) {
             if (k == self.id) continue
