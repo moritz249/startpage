@@ -76,42 +76,26 @@ final class MonoUITests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
-    func testDraggingATaskIntoNow() {
+    /// Hold and drag, within a section and into another one.
+    func testDraggingOnTheBoard() {
         launch(demo: true)
         tab(1)
-        let taxes = app.staticTexts["Prepare taxes"].firstMatch
+        let taxes = app.buttons["Prepare taxes"]
+        let dentist = app.buttons["Call the dentist"]
         XCTAssertTrue(taxes.waitForExistence(timeout: 5))
+        XCTAssertLessThan(taxes.frame.minY, dentist.frame.minY)
+        drag(taxes, to: app.buttons["Go shopping"])
+        shot("check-drag-within")
+        XCTAssertGreaterThan(taxes.frame.minY, dentist.frame.minY)
         XCTAssertTrue(app.staticTexts["2/3"].exists)
-        taxes.press(forDuration: 1.0, thenDragTo: app.staticTexts["Write proposal"].firstMatch, withVelocity: .slow, thenHoldForDuration: 0.5)
-        sleep(2)
-        shot("check-drag-a")
-        XCTAssertTrue(app.staticTexts["3/3"].waitForExistence(timeout: 5))
+        drag(taxes, to: app.buttons["Check invoice"])
+        shot("check-drag-into-now")
+        XCTAssertTrue(app.staticTexts["3/3"].exists)
     }
 
-    // Temporary: which drags work?
-    func testDragB() {
-        launch(demo: true)
-        tab(1)
-        let from = app.staticTexts["Prepare taxes"].firstMatch
-        XCTAssertTrue(from.waitForExistence(timeout: 5))
-        from.press(forDuration: 1.0, thenDragTo: app.staticTexts["Go shopping"].firstMatch, withVelocity: .slow, thenHoldForDuration: 0.5)
+    private func drag(_ from: XCUIElement, to: XCUIElement) {
+        from.press(forDuration: 1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.5)
         sleep(2)
-        shot("check-drag-b")
-        XCTAssertGreaterThan(from.frame.minY, app.staticTexts["Call the dentist"].firstMatch.frame.minY)
-    }
-
-    func testDragC() {
-        launch(demo: true)
-        tab(1)
-        let cell = app.cells.containing(.staticText, identifier: "Prepare taxes").firstMatch
-        let target = app.cells.containing(.staticText, identifier: "Check invoice").firstMatch
-        XCTAssertTrue(cell.waitForExistence(timeout: 5))
-        cell.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).press(
-            forDuration: 1.5, thenDragTo: target.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)), withVelocity: 80, thenHoldForDuration: 1)
-        sleep(2)
-        shot("check-drag-c")
-        print(app.debugDescription)
-        XCTAssertTrue(app.staticTexts["3/3"].waitForExistence(timeout: 5))
     }
 
     func testSyncRefusesAWrongCode() {
