@@ -26,20 +26,9 @@ struct BoardView: View {
         NavigationStack {
             List {
                 ForEach(rows, id: \.self) { row in
-                    switch row {
-                    case .heading(let column): heading(column).moveDisabled(true)
-                    case .empty(let column): empty(column).moveDisabled(true)
-                    case .task(let text, let column):
-                        if Lab.v == "D" || Lab.v == "E" {
-                            task(text, column).dropDestination(for: String.self) { items, _ in
-                                guard let item = items.first else { return false }
-                                model.move(item, to: column, index: model.state.column(c: column).firstIndex(of: text))
-                                return true
-                            }
-                        } else { task(text, column) }
-                    }
+                    labRow(row)
                 }
-                .onMove(perform: Lab.v == "D" || Lab.v == "E" ? nil : drop)
+                .onMove(perform: mover)
                 NavigationLink { DoneListView() } label: {
                     HStack {
                         Label("Done", systemImage: "checkmark.circle")
@@ -155,6 +144,28 @@ struct BoardView: View {
         }
     }
 
+    private var mover: ((IndexSet, Int) -> Void)? {
+        if Lab.drops { return nil }
+        return { from, to in drop(from: from, to: to) }
+    }
+
+    @ViewBuilder private func labRow(_ row: Row) -> some View {
+        switch row {
+        case .heading(let column): heading(column).moveDisabled(true)
+        case .empty(let column): empty(column).moveDisabled(true)
+        case .task(let text, let column):
+            if Lab.drops { dropRow(text, column) } else { task(text, column) }
+        }
+    }
+
+    private func dropRow(_ text: String, _ column: Column) -> some View {
+        task(text, column).dropDestination(for: String.self) { (items: [String], _: CGPoint) -> Bool in
+            guard let item = items.first else { return false }
+            model.move(item, to: column, index: model.state.column(c: column).firstIndex(of: text))
+            return true
+        }
+    }
+
     private func words(_ text: String, _ column: Column) -> some View {
         Text(text).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
     }
@@ -218,4 +229,4 @@ struct DoneListView: View {
     }
 }
 
-enum Lab { static let v = UserDefaults.standard.string(forKey: "lab") ?? "A" }
+enum Lab { static let v = UserDefaults.standard.string(forKey: "lab") ?? "A"; static var drops: Bool { v == "D" || v == "E" } }
