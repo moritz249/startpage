@@ -22,6 +22,7 @@
 
   // ---- Back up state, turn off transitions ----
   const backup = JSON.stringify(state);
+  state.routOn = state.introSeen = true; applySimple();   // routines are a switch of their own (TC66), the picture for “With focus” comes only once
   const noAnim = document.createElement('style');
   noAnim.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
   document.head.append(noAnim);
@@ -39,12 +40,12 @@
       if (t.styles) state.variants[tile] = pair[0]; (state.looks[tile] ||= {}).mode = pair[1].light === id ? 'light' : 'dark'; };
     const setL = (k, v) => { (state.looks[state.theme] ||= {})[k] = v; applyTheme(); };
     for (const key of Object.keys(THEMES)) {
-      useTheme(key); applyTheme(); updateStep(); await tick();
+      state.upNext = true; useTheme(key); applyTheme(); updateStep(); await tick();
       check(`TC0 Theme aktiv – ${key}`, document.body.dataset.theme === key, document.body.dataset.theme);
       // actually displayed background
       const shown = [document.body, document.documentElement].map(e => rgb(getComputedStyle(e).backgroundColor)).find(c => c[3] === 255);
       const base = (shown || rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).slice(0, 3);
-      for (const sel of ['#done', '#add', '#addTop', '#tOn', '#noteAdd', '#boardBtn', '#upNext small', '#upNextT', '#side .sHead span', '#side .sRow .t', '#side .sRow.later .t']) {
+      for (const sel of ['#done', '#add', '#addTop', '#tOn', '#noteShow', '#boardBtn', '#upNext small', '#upNextT', '#side .sHead span', '#side .sRow .t', '#side .sRow.later .t']) {
         const el = document.querySelector(sel); if (!el?.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue;   // fixed elements (+ at the top) have no offsetParent
         const r = contrast(el, base);
         check(`TC1 Kontrast ${sel} – ${key}`, r >= 4.5, r.toFixed(1));
@@ -94,6 +95,8 @@
     state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.backlog = ['Steuer vorbereiten']; state.history = state.history.filter(h => h.t !== 'B1'); render();
 
     // TC4 “Up next” shows the second task from Now
+    state.upNext = false; updateStep(); const upOff = $('upNext').hidden; state.upNext = true; updateStep();
+    check('TC4 Danach: erst nach dem Einschalten', upOff && !$('upNext').hidden);
     check('TC4 Danach = zweite Aufgabe', $('upNextT').textContent === 'Rechnung prüfen' && !$('upNext').hidden, $('upNextT').textContent);
 
     // TC5 Without a task, “New task” is the next step
@@ -137,8 +140,10 @@
     state.notes = { 'Angebot für Kunde schreiben': 'Preise prüfen\n- Mail' }; render(); await tick();
     const back2 = await unpackTasks(await packTasks());
     const shown = !$('noteT').hidden && $('noteT').value === state.notes['Angebot für Kunde schreiben'] && !!document.querySelector('.rowi .noteI') && JSON.stringify(back2.notes) === JSON.stringify(state.notes);
-    $('noteX').click(); await tick();
-    check('TC14 Notiz sichtbar, im Board markiert, verlustfrei, × löscht', shown && !state.notes['Angebot für Kunde schreiben'] && !$('noteAdd').hidden);
+    $('noteHide').click(); await tick(); const folded = $('noteT').hidden && $('noteHide').hidden && !$('noteShow').hidden && !!state.notes['Angebot für Kunde schreiben'];
+    $('noteShow').click(); await tick(); const back3 = !$('noteT').hidden && $('noteShow').hidden && !state.noteFold;
+    delete state.notes['Angebot für Kunde schreiben']; renderNotes(); const none = $('noteT').hidden && $('noteHide').hidden && $('noteShow').hidden;
+    check('TC14 Notiz sichtbar, im Board markiert, verlustfrei, ausblendbar, ohne Notiz kein Knopf', shown && folded && back3 && none, [shown, folded, back3, none].join());
     hideToast();
 
     // TC18 Screen stays on while the timer runs; pausing releases it (wake lock simulated)
@@ -162,6 +167,14 @@
     state.tour = tourWas; if (wasWelcome) $('welcome').classList.add('open');
     clearTimeout(zenTimer); zenTimer = null; renderTimer();
 
+    // TC70 Your own theme from the tile: own colours, icons and name, the theme it comes from stays as it was
+    { useTheme('papier'); applyTheme(); openSettings(); setGo('themes', false); const n = state.custom.length, noBg = $('bgRow').hidden, bg0 = getComputedStyle(document.documentElement).getPropertyValue('--bg');
+      document.querySelector('#themes .newTile').click(); await tick(); const c = state.custom.at(-1), made = state.custom.length === n + 1 && state.theme === c.id && setPage === 'look' && !$('bgRow').hidden && noBg;
+      setBg('#14211a'); setIco('off', true); const dark = curMode() === 'dark' && getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#14211a' && contrastOf(themeVars()['--muted'], '#14211a') >= 4.5, off = !iconsOn() && !state.noIcons;
+      const worst = ['#777777', '#7f7f7f', '#808000', '#ff0000', '#00ff00', '#0000ff'].map(x => { setBg(x); const v = themeVars(); return Math.min(contrastOf(v['--fg'], v['--bg']), contrastOf(v['--muted'], v['--bg'])); }).sort((a, b) => a - b)[0];
+      state.theme = 'papier'; applyTheme(); const back = iconsOn() && getComputedStyle(document.documentElement).getPropertyValue('--bg') === bg0;
+      state.custom = state.custom.filter(x => x !== c); save(); setGo('main', false); close('setOv', true); hideToast();
+      check('TC70 Eigenes Theme: Farben, Symbole, bleibt lesbar', made && dark && off && back && worst >= 4.4, [made, dark, off, back, worst.toFixed(1)].join()); }
     // TC23 Custom theme: save, rename, switch, delete, sync merge
     state.theme = 'bauhaus'; (state.looks.bauhaus ||= {}).mode = 'dark'; applyTheme();
     setLook('wallpaper', 'punkte'); setLook('font', 'Schmal'); const bauhausId = themeId('bauhaus');
@@ -182,8 +195,7 @@
     open('addOv'); $('addInput').value = 'Flow-Test'; $('addForm').requestSubmit(); await tick();
     const inNext = state.backlog.join() === 'Flow-Test' && !state.now.length && !$('addOv').classList.contains('open'); hideToast();
     moveTo('backlog', 0, 'now', 0); hideToast(); await tick(); const created = inNext && $('task').textContent.includes('Flow-Test');
-    if (noteSheet()) { openNote(); $('noteE').value = 'Notiz A'; $('noteE').dispatchEvent(new Event('input')); close('noteOv'); }
-    else { $('noteAdd').click(); $('noteT').value = 'Notiz A'; $('noteT').dispatchEvent(new Event('input')); $('noteT').blur(); }
+    $('task').click(); await tick(); $('teNote').value = 'Notiz A'; $('teNote').dispatchEvent(new Event('input')); popPage('taskOv');
     await tick();
     const noted = state.notes['Flow-Test'] === 'Notiz A' && $('noteT').value === 'Notiz A' && $('notes').compareDocumentPosition($('actions')) & Node.DOCUMENT_POSITION_FOLLOWING;
     openBoard(); await tick(); const ni = document.querySelector('.rowi .noteI'); ni?.click(); await tick();
@@ -207,7 +219,7 @@
         return w >= 43.5 && h >= 43.5; };
       const tiny = [], scan = (root, where) => root.querySelectorAll('button, select, input:not([type=checkbox]):not([type=hidden]), .info').forEach(e => { const b = e.getBoundingClientRect(); if (!b.width || !b.height || getComputedStyle(e).visibility === 'hidden') return; if (!hit(e)) tiny.push(where + ':' + (e.id || (e.className + '').split(' ')[0] || e.tagName)); });
       state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick(); scan($('stage'), 'start'); scan($('tabbar'), 'tabs');
-      openSettings(); for (const pg of ['main', 'look', 'themes', 'accent', 'wall', 'font', 'icons', 'layout', 'timer', 'sync', 'help', 'general']) { setGo(pg, false); await tick(); scan($('setOv'), pg); } setGo('main', false); close('setOv');
+      openSettings(); for (const pg of ['main', 'look', 'themes', 'accent', 'wall', 'font', 'icons', 'layout', 'timer', 'list', 'sync', 'help', 'general']) { setGo(pg, false); await tick(); scan($('setOv'), pg); } setGo('main', false); close('setOv');
       openBoard(); await tick(); scan($('boardOv'), 'board'); close('boardOv');
       // Routines: library, new routine (templates), editor and run view
       state.routines = [...state.routines, { id: 'zzcheck', name: 'Check', steps: [{ t: 'a', min: 1 }, { t: 'b', min: 0 }], at: 1 }];
@@ -326,6 +338,27 @@
     $('taskIcon').click(); $('rowMenu').querySelector('.swatches button').click(); const colNew = state.colors.Neu; $('rowMenu').querySelector('.icons button').click();
     const first = state.icons.Neu; setIcon('Neu', null); const ph = $('taskIcon').classList.contains('none');
     check('TC35 Symbol auf Start änderbar', colNew === COLOR_KEYS[0] && first === Object.keys(TASK_ICONS)[0] && ph && !menuFor, [colNew, first, ph].join());
+    // TC67 No icons at all: board, Start and the places to pick one; the colour stays as a dot
+    setIcon('Neu', 'bell'); setColor('Neu', 'red'); renderBoard(); const icoB = !!document.querySelector('.rowi .ic');
+    $('iconsOn').click(); renderBoard(); await tick();
+    const icoOff = !document.querySelector('.rowi .ic') && !$('taskIcon') && !!document.querySelector('.rowi .dot') && getComputedStyle($('addIcon')).display === 'none' && $('emojiRow').hidden && $('shapesRow').hidden && state.icons.Neu === 'bell';
+    $('iconsOn').click(); renderBoard();
+    check('TC67 Symbole ganz ausschaltbar, nichts geht verloren', icoB && icoOff && !!document.querySelector('.rowi .ic') && !!$('taskIcon'), [icoB, icoOff].join()); setIcon('Neu', null);
+    // TC68 With focus: Someday can be switched off, its tasks move to the end of Next
+    { const keep = JSON.stringify([state.backlog, state.later]); state.later = ['Später mal']; render();
+      $('laterOnSw').click(); await tick(); renderBoard();
+      const col = document.querySelector('.col[data-col=later]'), gone = getComputedStyle(col).display === 'none' && state.backlog.at(-1) === 'Später mal' && !state.later.length && areas().join() === 'now,backlog';
+      state.later = ['Vom Handy']; renderBoard(); const still = getComputedStyle(col).display !== 'none';
+      $('laterOnSw').click(); hideToast(); [state.backlog, state.later] = JSON.parse(keep); render(); renderBoard();
+      check('TC68 Irgendwann ausschaltbar, Aufgaben bleiben, Neues vom anderen Gerät sichtbar', gone && still && areas().length === 3, [gone, still].join()); }
+    // TC69 Info button on the board: the help
+    $('boardHelp').click(); check('TC69 Info-Knopf auf dem Board öffnet die Anleitung', $('helpOv').classList.contains('open') && !!document.querySelector('#helpBody .flow')); close('helpOv');
+    // TC71 Double tap on an empty place on Start: calm view at once; not on the task
+    { const tour0 = state.tour, wel = $('welcome').classList.contains('open'); state.tour = 3; $('welcome').classList.remove('open');   // both keep the calm view away
+      showView('start'); state.doneText = null; render(); await tick(); document.activeElement?.blur?.();
+      const tap = el => ['pointerdown', 'pointerup'].forEach(t => el.dispatchEvent(new PointerEvent(t, { bubbles: true, isPrimary: true, button: 0, clientX: 30, clientY: 90 }))), zen = () => document.body.classList.contains('zen');
+      tap($('stage')); const once = zen(); tap($('stage')); const twice = zen(); zenStop(); zenSwallow = false; tap($('task')); tap($('task')); const onTask = zen();
+      check('TC71 Doppeltippen auf eine freie Stelle: ruhige Ansicht', !once && twice && !onTask, [once, twice, onTask].join()); state.tour = tour0; if (wel) $('welcome').classList.add('open'); }
     openAdd(); check('TC34 Neue Aufgabe danach normal', $('addOvTitle').textContent === tr('newTask') && !addIcon && !addDue); close('addOv'); state.timer.task = null;
 
     // TC38 Changing tabs: the new view covers the home screen from the first frame (only its content fades in)
@@ -405,10 +438,10 @@
 
     // TC44 Simple mode: one list and the options, no focus, timer or routines; the sections stay in the data and come back
     Object.assign(state, { now: ['S1', 'S2'], backlog: ['S3'], later: ['S4'], laterOpen: false, simpleLater: false, timerOn: true, doneText: null, routines: [{ id: 'zzs', name: 'R', steps: [{ t: 'a', min: 1 }], at: 1 }], rrun: null });
-    resetTimer(); showView('opt'); setGo('main', false); setSimple(true); await tick();
+    resetTimer(); showView('opt'); setGo('main', false); setRoutOn(false); setSimple(true); await tick();
     const vis = e => { const c = getComputedStyle(e); return !!e.getClientRects().length && c.visibility !== 'hidden'; };
     const rowsS = () => [...document.querySelectorAll('#boardOv .rowi')].filter(vis).map(r => r.querySelector('.t').textContent).join();
-    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('modeFull')) && vis($('simpleOpts')));
+    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('modeFull')) && vis(document.querySelector('[data-go=list]')));
     close('setOv'); await tick();
     check('TC44 Optionen schließen führt zur Liste', curView() === 'board' && !vis($('stage')) && !vis($('done')), curView());
     close('boardOv'); openRoutines(); startRoutine('zzs'); showView('start');
@@ -447,11 +480,12 @@
     const rowH = () => document.querySelector('#boardOv .rowi').getBoundingClientRect().height, h0 = rowH(); $('simpleSize').querySelector('[data-v=big]').click(); await tick(); const h1 = rowH(); $('simpleSize').querySelector('[data-v=""]').click(); await tick();
     check('TC63 Große Zeilen und zurück', h1 > h0 + 8 && rowH() === h0, `${h0} / ${h1}`);
     [state.now, state.backlog, state.later] = JSON.parse(keep); render();
-    showView('opt'); $('modeFull').click(); await tick(); check('TC63 „Mit Fokus“ schaltet um', !state.simple && !vis($('simpleOpts')) && $('modeFull').getAttribute('aria-pressed') === 'true');
+    showView('opt'); $('modeFull').click(); await tick(); check('TC63 „Mit Fokus“ schaltet um', !state.simple && !vis(document.querySelector('[data-go=list]')) && $('modeFull').getAttribute('aria-pressed') === 'true');
     setGo('help', false); $('setOv').querySelector('[data-page=help] [data-go=feedback]').click(); $('setBack').click(); const up1 = setPage; $('setBack').click(); check('TC63 Zurück von Feedback über Hilfe', up1 === 'help' && setPage === 'main', up1);
     $('modeSimple').click(); showView('board'); await tick();
     }
     setSimple(false); await tick();
+    setRoutOn(true); await tick();
     check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
     showView('start');
 
@@ -459,16 +493,16 @@
     {
       const tops = () => [...document.querySelectorAll('#themesTop .themeTile')], marked = () => tops().filter(b => b.classList.contains('active')).map(b => b.dataset.tile).join();
       showView('opt'); const seen = [];
-      for (const t of Object.keys(TILES)) { state.theme = t; applyTheme(); if (tops().length !== 6 || marked() !== t) seen.push(t); }
+      for (const t of Object.keys(TILES)) { state.theme = t; applyTheme(); if (tops().length !== 6 || !tops()[5].classList.contains('newTile') || marked() !== t) seen.push(t); }
       check('TC64 Sechs Themes, das gewählte ist dabei', !seen.length, seen.join());
       useTheme('papier'); state.emoji = false; state.shapes = false; applyTheme(); setGo('look', false);
       $('setOv').querySelector('[data-go=wall]').click(); document.querySelectorAll('#wps button')[1].click(); $('setBack').click(); const up = setPage;
       check('TC64 Wallpaper wählen, zurück zu Aussehen, Zeile zeigt es', up === 'look' && $('nvWall').textContent === tr('wpNames').verlauf, `${up} / ${$('nvWall').textContent}`);
       setLook('font', 'Lexend'); $('shapesOn').click(); check('TC64 Zeilen zeigen Schrift und Symbole', $('nvFont').textContent === 'Lexend' && $('nvIcons').textContent === tr('icoShapes'), `${$('nvFont').textContent} / ${$('nvIcons').textContent}`); $('shapesOn').click();
       const noTitle = [...document.querySelectorAll('#setOv .sPage')].map(p => p.dataset.page).filter(p => { setGo(p, false); return !$('setTitle').textContent.trim(); }); check('TC64 Jede Seite hat einen Titel', !noTitle.length, noTitle.join());
-      setGo('layout', false); const wide = innerWidth >= 1000; check('TC64 „Alle Aufgaben“ nur in breiten Fenstern', !!$('sideOn').closest('.line').getClientRects().length === wide);
+      setGo('timer', false); const wide = innerWidth >= 1000; check('TC64 „Alle Aufgaben“ nur in breiten Fenstern', !!$('sideOn').closest('.line').getClientRects().length === wide); $('setOv').querySelector('[data-go=layout]').click();
       $('gridSeg').querySelector('[data-v="1"]').click(); const left = document.body.classList.contains('grid'); $('gridSeg').querySelector('[data-v=""]').click(); check('TC64 Ausrichtung links und zurück', left && !document.body.classList.contains('grid'));
-      const tOn = state.timerOn; $('timerOnStart').click(); check('TC64 Timer-Schalter auf beiden Seiten gleich', state.timerOn === !tOn && $('timerOn').checked === !tOn); $('timerOnStart').click();
+      $('setBack').click(); check('TC64 Größe und Anordnung führt zurück zu Fokus', setPage === 'timer');
       setGo('main', false); showView('start');
     }
 
@@ -613,7 +647,7 @@
         check('TC57 Start bietet „Weiter mit …“ als nächsten Schritt an', $('next').getClientRects().length > 0 && $('next').classList.contains('isStep') && $('next').textContent === tr('pullNext', 'Erste') && $('task').textContent === tr('nothingFocus'), $('next').textContent);
         const box = id => $(id).getBoundingClientRect(), a = box('toast'), n = box('next');
         check('TC57 Hinweis verdeckt „Weiter mit …“ nicht, „Danach“ nennt die Aufgabe nicht doppelt', $('upNext').hidden && $('toast').classList.contains('show') && (a.bottom <= n.top || a.top >= n.bottom), [a.top, a.bottom, n.top, n.bottom].map(Math.round).join());
-        const hint = !!undoSnap; $('next').click(); await tick(); check('TC57 Ein Tipp holt sie nach Jetzt, startet den Timer und schließt den Hinweis', hint && !undoSnap && state.now.join() === 'Erste' && state.backlog.join() === 'Zweite' && started === 1, [state.now, state.backlog, started].join('|'));
+        const hint = $('toast').classList.contains('show') && $('undoBtn').hidden; $('next').click(); await tick(); check('TC57 Ein Tipp holt sie nach Jetzt, startet den Timer und schließt den Hinweis', hint && !undoSnap && state.now.join() === 'Erste' && state.backlog.join() === 'Zweite' && started === 1, [state.now, state.backlog, started].join('|'));
         Object.assign(state, { now: [], history: [{ t: 'Alte', at: Date.now() }] }); renderHistory(); $('histList').querySelector('.more').click();
         check('TC57 Zurückgeholte Aufgabe landet in Als Nächstes', !state.now.length && state.backlog.join() === 'Zweite,Alte' && $('toastMsg').textContent === tr('backInBacklog', 'Alte'), $('toastMsg').textContent); hideToast();
         const t0 = state.tour; state.tour = 1; tourStep(); const pull = tourNow()[0]; state.now = ['Zweite']; state.backlog = ['Alte']; tourStep(); const run = tourNow()[0]; state.tour = t0;
@@ -633,18 +667,40 @@
       } finally { startTimer = s0; close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
     }
 
-    // TC50 First start: choose simple or with focus; the choice applies when the welcome closes
-    const wWas = $('welcome').classList.contains('open'), wait = ms => new Promise(r => setTimeout(r, ms));
-    for (const simple of [true, false]) {
-      ['wStepMode', 'wStep2'].forEach(id => { $(id).hidden = true; }); $('wStep1').hidden = false; $('welcome').classList.remove('step2', 'wLock');
-      state.welcomed = false; showView('start'); $('welcome').classList.add('open');
-      $('welcomeGo').click(); $(simple ? 'wSimple' : 'wFull').click(); const locked = !$('wStepMode').hidden;   // a double tap picks nothing
-      await wait(450); $(simple ? 'wSimple' : 'wFull').click(); const look = !$('wStep2').hidden && !state.simple;
-      await wait(450); $('welcomeGo2').click(); await tick();
-      check(`TC50 Erster Start – ${simple ? 'einfach' : 'mit Fokus'}`, locked && look && !$('welcome').classList.contains('open') && state.welcomed && !!state.simple === simple && curView() === (simple ? 'board' : 'start'), [locked, look, state.simple, curView()].join());
-      setSimple(false); showView('start');
+    // TC50 First start: “Let's go” leads to the simple list with the field for the first task open; Esc also ends in the simple list
+    const wWas = $('welcome').classList.contains('open');
+    for (const esc of [false, true]) {
+      setSimple(false); state.welcomed = false; showView('start'); $('welcome').classList.add('open');
+      if (esc) close('welcome'); else $('welcomeGo').click();
+      await tick();
+      const list = !$('welcome').classList.contains('open') && state.welcomed && state.simple && curView() === 'board', add = $('addOv').classList.contains('open');
+      check(`TC50 Erster Start – einfache Liste${esc ? ' (Esc)' : ', Feld für die erste Aufgabe offen'}`, list && add === !esc, [list, add].join());
+      close('addOv', true); setSimple(false); showView('start');
     }
-    wSimple = false; ['wStepMode', 'wStep2'].forEach(id => { $(id).hidden = true; }); $('wStep1').hidden = false; $('welcome').classList.remove('step2', 'wLock'); $('welcome').classList.toggle('open', wWas);
+    $('welcome').classList.toggle('open', wWas);
+
+    // TC65 The tip about dragging waits for the second task
+    { showView('board'); const was = state.boardTip, shows = n => { Object.assign(state, { boardTip: false, now: [], backlog: ['Tipp 1', 'Tipp 2'].slice(0, n), later: [] }); renderBoard(); return !$('boardTip').hidden; };
+      const got = [0, 1, 2].map(shows); dismissBoardTip(); renderBoard();
+      deleteAt('backlog', 0); submitAdd('Tipp 3'); check('TC65 Hinzufügen in der Liste ohne Hinweis, altes „Rückgängig“ ist weg', $('boardOv').classList.contains('open') && !$('toast').classList.contains('show') && !undoSnap && $('added').textContent.includes('Tipp 3'));
+      check('TC65 Tipp zum Ziehen erst ab zwei Aufgaben', got.join() === 'false,false,true' && $('boardTip').hidden, got.join()); state.boardTip = was; Object.assign(state, { backlog: [], history: state.history.filter(h => !h.t.startsWith('Tipp ')) }); showView('start'); render(); }
+
+    // TC66 Routines are a switch of their own, also in simple mode; nothing is deleted
+    { const keep = JSON.stringify([state.routines, state.now, state.backlog, state.later, state.simple]), see = e => !!e.getClientRects().length, tab = () => see($('tabRout'));
+      Object.assign(state, { routines: [{ id: 'zzr', name: 'R', steps: [{ t: 'a', min: 0 }], at: 1 }], now: [], backlog: ['Wartet'], later: [] });
+      setRoutOn(false); const off = !tab(); openRoutines(); const shut = curView() !== 'rout'; startRoutine('zzr'); const idle = !state.rrun;
+      check('TC66 Routinen aus: kein Tab, kein Start, nichts gelöscht', off && shut && idle && state.routines.length === 1, [off, shut, idle].join());
+      setSimple(true); setRoutOn(true); showView('rout'); const on = tab() && !see($('tabStart')) && curView() === 'rout'; startRoutine('zzr'); await tick(); const runs = !!state.rrun && curView() === 'start';
+      showView('board'); const mini = !$('rrMini').hidden; $('rrMini').click(); const back = curView() === 'start'; close('routRun'); hideToast(); await new Promise(r => setTimeout(r, 30));
+      check('TC66 Einfach mit Routinen: Tab, Ablauf und zurück zur Liste', on && runs && mini && back && !state.rrun && curView() === 'board', [on, runs, mini, back, curView()].join());
+      // “With focus” for the first time explains itself once; “Nothing in focus” leads to a task
+      state.introSeen = false; showView('opt'); $('modeFull').click(); const intro = $('introOv').classList.contains('open') && $('introBody').querySelectorAll('.flow li').length === 4; $('introGo').click();
+      const start = curView() === 'start' && !$('introOv').classList.contains('open'); setSimple(true); showView('opt'); $('modeFull').click(); const once = !$('introOv').classList.contains('open');
+      check('TC66 „Mit Fokus“ erklärt sich beim ersten Mal, nur einmal', intro && start && once, [intro, start, once].join());
+      showView('start'); render(); $('task').click(); const items = [...$('rowMenu').querySelectorAll('.mi')].map(b => b.textContent); $('rowMenu').querySelector('.mi')?.click();
+      check('TC66 „Nichts im Fokus“ antippen: Aufgabe wählen', items[0] === 'Wartet' && state.now.join() === 'Wartet' && !T().running, items.join());
+      Object.assign(state, { now: [], backlog: [] }); render(); $('task').click(); check('TC66 Ohne Aufgaben öffnet Antippen das Feld', $('addOv').classList.contains('open')); close('addOv', true);
+      const k = JSON.parse(keep); Object.assign(state, { routines: k[0], now: k[1], backlog: k[2], later: k[3] }); if (state.simple !== k[4]) setSimple(k[4]); setRoutOn(true); showView('start'); render(); }
 
     // TC48 Clear the Done list: closes the list, undo brings everything back, merging doesn't bring old entries back
     {
@@ -826,12 +882,12 @@
       }
       instEvt = evt; renderInstall(); showView('start'); }
 
-    // TC63 iPhone: the sync code goes along into the app; pasting a code there needs no typing, and a wrong one says so
+    // TC72 iPhone: the sync code goes along into the app; pasting a code there needs no typing, and a wrong one says so
     { instCode = '0123456789abcdefghjkmnpqrs'; renderInstall(); const go = $('instGo').textContent, alt = $('instAlt').textContent; instCode = ''; renderInstall();
-      check('TC63 Anleitung mit Code', instInApp() || go === tr('copyCode') && alt === tr('instStay'), go);
-      check('TC63 Code aus Link und aus Text', codeFrom('https://x/#sync=0123456789abcdefghjkmnpqrs') === codeFrom('0123 4567 89ab cdef ghjk mnpq rs'));
+      check('TC72 Anleitung mit Code', instInApp() || go === tr('copyCode') && alt === tr('instStay'), go);
+      check('TC72 Code aus Link und aus Text', codeFrom('https://x/#sync=0123456789abcdefghjkmnpqrs') === codeFrom('0123 4567 89ab cdef ghjk mnpq rs'));
       openConnect(); connectWith('Milch kaufen'); await tick();
-      check('TC63 Falscher Code: Hinweis und Feld', $('conOv').classList.contains('open') && vis($('conMsg')) && vis($('conInput')) && $('conSteps').children.length === 3); close('conOv'); }
+      check('TC72 Falscher Code: Hinweis und Feld', $('conOv').classList.contains('open') && vis($('conMsg')) && vis($('conInput')) && $('conSteps').children.length === 3); close('conOv'); }
 
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
