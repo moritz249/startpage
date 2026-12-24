@@ -40,12 +40,12 @@
       if (t.styles) state.variants[tile] = pair[0]; (state.looks[tile] ||= {}).mode = pair[1].light === id ? 'light' : 'dark'; };
     const setL = (k, v) => { (state.looks[state.theme] ||= {})[k] = v; applyTheme(); };
     for (const key of Object.keys(THEMES)) {
-      useTheme(key); applyTheme(); updateStep(); await tick();
+      state.upNext = true; useTheme(key); applyTheme(); updateStep(); await tick();
       check(`TC0 Theme aktiv – ${key}`, document.body.dataset.theme === key, document.body.dataset.theme);
       // actually displayed background
       const shown = [document.body, document.documentElement].map(e => rgb(getComputedStyle(e).backgroundColor)).find(c => c[3] === 255);
       const base = (shown || rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).slice(0, 3);
-      for (const sel of ['#done', '#add', '#addTop', '#tOn', '#noteAdd', '#boardBtn', '#upNext small', '#upNextT', '#side .sHead span', '#side .sRow .t', '#side .sRow.later .t']) {
+      for (const sel of ['#done', '#add', '#addTop', '#tOn', '#noteShow', '#boardBtn', '#upNext small', '#upNextT', '#side .sHead span', '#side .sRow .t', '#side .sRow.later .t']) {
         const el = document.querySelector(sel); if (!el?.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue;   // fixed elements (+ at the top) have no offsetParent
         const r = contrast(el, base);
         check(`TC1 Kontrast ${sel} – ${key}`, r >= 4.5, r.toFixed(1));
@@ -95,6 +95,8 @@
     state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.backlog = ['Steuer vorbereiten']; state.history = state.history.filter(h => h.t !== 'B1'); render();
 
     // TC4 “Up next” shows the second task from Now
+    state.upNext = false; updateStep(); const upOff = $('upNext').hidden; state.upNext = true; updateStep();
+    check('TC4 Danach: erst nach dem Einschalten', upOff && !$('upNext').hidden);
     check('TC4 Danach = zweite Aufgabe', $('upNextT').textContent === 'Rechnung prüfen' && !$('upNext').hidden, $('upNextT').textContent);
 
     // TC5 Without a task, “New task” is the next step
@@ -138,8 +140,10 @@
     state.notes = { 'Angebot für Kunde schreiben': 'Preise prüfen\n- Mail' }; render(); await tick();
     const back2 = await unpackTasks(await packTasks());
     const shown = !$('noteT').hidden && $('noteT').value === state.notes['Angebot für Kunde schreiben'] && !!document.querySelector('.rowi .noteI') && JSON.stringify(back2.notes) === JSON.stringify(state.notes);
-    $('noteX').click(); await tick();
-    check('TC14 Notiz sichtbar, im Board markiert, verlustfrei, × löscht', shown && !state.notes['Angebot für Kunde schreiben'] && !$('noteAdd').hidden);
+    $('noteHide').click(); await tick(); const folded = $('noteT').hidden && $('noteHide').hidden && !$('noteShow').hidden && !!state.notes['Angebot für Kunde schreiben'];
+    $('noteShow').click(); await tick(); const back3 = !$('noteT').hidden && $('noteShow').hidden && !state.noteFold;
+    delete state.notes['Angebot für Kunde schreiben']; renderNotes(); const none = $('noteT').hidden && $('noteHide').hidden && $('noteShow').hidden;
+    check('TC14 Notiz sichtbar, im Board markiert, verlustfrei, ausblendbar, ohne Notiz kein Knopf', shown && folded && back3 && none, [shown, folded, back3, none].join());
     hideToast();
 
     // TC18 Screen stays on while the timer runs; pausing releases it (wake lock simulated)
@@ -163,6 +167,14 @@
     state.tour = tourWas; if (wasWelcome) $('welcome').classList.add('open');
     clearTimeout(zenTimer); zenTimer = null; renderTimer();
 
+    // TC70 Your own theme from the tile: own colours, icons and name, the theme it comes from stays as it was
+    { useTheme('papier'); applyTheme(); openSettings(); setGo('themes', false); const n = state.custom.length, noBg = $('bgRow').hidden, bg0 = getComputedStyle(document.documentElement).getPropertyValue('--bg');
+      document.querySelector('#themes .newTile').click(); await tick(); const c = state.custom.at(-1), made = state.custom.length === n + 1 && state.theme === c.id && setPage === 'look' && !$('bgRow').hidden && noBg;
+      setBg('#14211a'); setIco('off', true); const dark = curMode() === 'dark' && getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#14211a' && contrastOf(themeVars()['--muted'], '#14211a') >= 4.5, off = !iconsOn() && !state.noIcons;
+      const worst = ['#777777', '#7f7f7f', '#808000', '#ff0000', '#00ff00', '#0000ff'].map(x => { setBg(x); const v = themeVars(); return Math.min(contrastOf(v['--fg'], v['--bg']), contrastOf(v['--muted'], v['--bg'])); }).sort((a, b) => a - b)[0];
+      state.theme = 'papier'; applyTheme(); const back = iconsOn() && getComputedStyle(document.documentElement).getPropertyValue('--bg') === bg0;
+      state.custom = state.custom.filter(x => x !== c); save(); setGo('main', false); close('setOv', true); hideToast();
+      check('TC70 Eigenes Theme: Farben, Symbole, bleibt lesbar', made && dark && off && back && worst >= 4.4, [made, dark, off, back, worst.toFixed(1)].join()); }
     // TC23 Custom theme: save, rename, switch, delete, sync merge
     state.theme = 'bauhaus'; (state.looks.bauhaus ||= {}).mode = 'dark'; applyTheme();
     setLook('wallpaper', 'punkte'); setLook('font', 'Schmal'); const bauhausId = themeId('bauhaus');
@@ -183,8 +195,7 @@
     open('addOv'); $('addInput').value = 'Flow-Test'; $('addForm').requestSubmit(); await tick();
     const inNext = state.backlog.join() === 'Flow-Test' && !state.now.length && !$('addOv').classList.contains('open'); hideToast();
     moveTo('backlog', 0, 'now', 0); hideToast(); await tick(); const created = inNext && $('task').textContent.includes('Flow-Test');
-    if (noteSheet()) { openNote(); $('noteE').value = 'Notiz A'; $('noteE').dispatchEvent(new Event('input')); close('noteOv'); }
-    else { $('noteAdd').click(); $('noteT').value = 'Notiz A'; $('noteT').dispatchEvent(new Event('input')); $('noteT').blur(); }
+    $('task').click(); await tick(); $('teNote').value = 'Notiz A'; $('teNote').dispatchEvent(new Event('input')); popPage('taskOv');
     await tick();
     const noted = state.notes['Flow-Test'] === 'Notiz A' && $('noteT').value === 'Notiz A' && $('notes').compareDocumentPosition($('actions')) & Node.DOCUMENT_POSITION_FOLLOWING;
     openBoard(); await tick(); const ni = document.querySelector('.rowi .noteI'); ni?.click(); await tick();
@@ -208,7 +219,7 @@
         return w >= 43.5 && h >= 43.5; };
       const tiny = [], scan = (root, where) => root.querySelectorAll('button, select, input:not([type=checkbox]):not([type=hidden]), .info').forEach(e => { const b = e.getBoundingClientRect(); if (!b.width || !b.height || getComputedStyle(e).visibility === 'hidden') return; if (!hit(e)) tiny.push(where + ':' + (e.id || (e.className + '').split(' ')[0] || e.tagName)); });
       state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick(); scan($('stage'), 'start'); scan($('tabbar'), 'tabs');
-      openSettings(); for (const pg of ['main', 'look', 'themes', 'accent', 'wall', 'font', 'icons', 'layout', 'timer', 'sync', 'help', 'general']) { setGo(pg, false); await tick(); scan($('setOv'), pg); } setGo('main', false); close('setOv');
+      openSettings(); for (const pg of ['main', 'look', 'themes', 'accent', 'wall', 'font', 'icons', 'layout', 'timer', 'list', 'sync', 'help', 'general']) { setGo(pg, false); await tick(); scan($('setOv'), pg); } setGo('main', false); close('setOv');
       openBoard(); await tick(); scan($('boardOv'), 'board'); close('boardOv');
       // Routines: library, new routine (templates), editor and run view
       state.routines = [...state.routines, { id: 'zzcheck', name: 'Check', steps: [{ t: 'a', min: 1 }, { t: 'b', min: 0 }], at: 1 }];
@@ -327,6 +338,27 @@
     $('taskIcon').click(); $('rowMenu').querySelector('.swatches button').click(); const colNew = state.colors.Neu; $('rowMenu').querySelector('.icons button').click();
     const first = state.icons.Neu; setIcon('Neu', null); const ph = $('taskIcon').classList.contains('none');
     check('TC35 Symbol auf Start änderbar', colNew === COLOR_KEYS[0] && first === Object.keys(TASK_ICONS)[0] && ph && !menuFor, [colNew, first, ph].join());
+    // TC67 No icons at all: board, Start and the places to pick one; the colour stays as a dot
+    setIcon('Neu', 'bell'); setColor('Neu', 'red'); renderBoard(); const icoB = !!document.querySelector('.rowi .ic');
+    $('iconsOn').click(); renderBoard(); await tick();
+    const icoOff = !document.querySelector('.rowi .ic') && !$('taskIcon') && !!document.querySelector('.rowi .dot') && getComputedStyle($('addIcon')).display === 'none' && $('emojiRow').hidden && $('shapesRow').hidden && state.icons.Neu === 'bell';
+    $('iconsOn').click(); renderBoard();
+    check('TC67 Symbole ganz ausschaltbar, nichts geht verloren', icoB && icoOff && !!document.querySelector('.rowi .ic') && !!$('taskIcon'), [icoB, icoOff].join()); setIcon('Neu', null);
+    // TC68 With focus: Someday can be switched off, its tasks move to the end of Next
+    { const keep = JSON.stringify([state.backlog, state.later]); state.later = ['Später mal']; render();
+      $('laterOnSw').click(); await tick(); renderBoard();
+      const col = document.querySelector('.col[data-col=later]'), gone = getComputedStyle(col).display === 'none' && state.backlog.at(-1) === 'Später mal' && !state.later.length && areas().join() === 'now,backlog';
+      state.later = ['Vom Handy']; renderBoard(); const still = getComputedStyle(col).display !== 'none';
+      $('laterOnSw').click(); hideToast(); [state.backlog, state.later] = JSON.parse(keep); render(); renderBoard();
+      check('TC68 Irgendwann ausschaltbar, Aufgaben bleiben, Neues vom anderen Gerät sichtbar', gone && still && areas().length === 3, [gone, still].join()); }
+    // TC69 Info button on the board: the help
+    $('boardHelp').click(); check('TC69 Info-Knopf auf dem Board öffnet die Anleitung', $('helpOv').classList.contains('open') && !!document.querySelector('#helpBody .flow')); close('helpOv');
+    // TC71 Double tap on an empty place on Start: calm view at once; not on the task
+    { const tour0 = state.tour, wel = $('welcome').classList.contains('open'); state.tour = 3; $('welcome').classList.remove('open');   // both keep the calm view away
+      showView('start'); state.doneText = null; render(); await tick(); document.activeElement?.blur?.();
+      const tap = el => ['pointerdown', 'pointerup'].forEach(t => el.dispatchEvent(new PointerEvent(t, { bubbles: true, isPrimary: true, button: 0, clientX: 30, clientY: 90 }))), zen = () => document.body.classList.contains('zen');
+      tap($('stage')); const once = zen(); tap($('stage')); const twice = zen(); zenStop(); zenSwallow = false; tap($('task')); tap($('task')); const onTask = zen();
+      check('TC71 Doppeltippen auf eine freie Stelle: ruhige Ansicht', !once && twice && !onTask, [once, twice, onTask].join()); state.tour = tour0; if (wel) $('welcome').classList.add('open'); }
     openAdd(); check('TC34 Neue Aufgabe danach normal', $('addOvTitle').textContent === tr('newTask') && !addIcon && !addDue); close('addOv'); state.timer.task = null;
 
     // TC38 Changing tabs: the new view covers the home screen from the first frame (only its content fades in)
@@ -409,7 +441,7 @@
     resetTimer(); showView('opt'); setGo('main', false); setRoutOn(false); setSimple(true); await tick();
     const vis = e => { const c = getComputedStyle(e); return !!e.getClientRects().length && c.visibility !== 'hidden'; };
     const rowsS = () => [...document.querySelectorAll('#boardOv .rowi')].filter(vis).map(r => r.querySelector('.t').textContent).join();
-    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('modeFull')) && vis($('simpleOpts')));
+    check('TC44 nur zwei Tabs', [...document.querySelectorAll('#tabbar .tab')].filter(vis).map(b => b.id).join() === 'tabBoard,tabOpt' && !vis(document.querySelector('[data-go=timer]')) && vis($('modeFull')) && vis(document.querySelector('[data-go=list]')));
     close('setOv'); await tick();
     check('TC44 Optionen schließen führt zur Liste', curView() === 'board' && !vis($('stage')) && !vis($('done')), curView());
     close('boardOv'); openRoutines(); startRoutine('zzs'); showView('start');
@@ -448,7 +480,7 @@
     const rowH = () => document.querySelector('#boardOv .rowi').getBoundingClientRect().height, h0 = rowH(); $('simpleSize').querySelector('[data-v=big]').click(); await tick(); const h1 = rowH(); $('simpleSize').querySelector('[data-v=""]').click(); await tick();
     check('TC63 Große Zeilen und zurück', h1 > h0 + 8 && rowH() === h0, `${h0} / ${h1}`);
     [state.now, state.backlog, state.later] = JSON.parse(keep); render();
-    showView('opt'); $('modeFull').click(); await tick(); check('TC63 „Mit Fokus“ schaltet um', !state.simple && !vis($('simpleOpts')) && $('modeFull').getAttribute('aria-pressed') === 'true');
+    showView('opt'); $('modeFull').click(); await tick(); check('TC63 „Mit Fokus“ schaltet um', !state.simple && !vis(document.querySelector('[data-go=list]')) && $('modeFull').getAttribute('aria-pressed') === 'true');
     setGo('help', false); $('setOv').querySelector('[data-page=help] [data-go=feedback]').click(); $('setBack').click(); const up1 = setPage; $('setBack').click(); check('TC63 Zurück von Feedback über Hilfe', up1 === 'help' && setPage === 'main', up1);
     $('modeSimple').click(); showView('board'); await tick();
     }
@@ -461,16 +493,16 @@
     {
       const tops = () => [...document.querySelectorAll('#themesTop .themeTile')], marked = () => tops().filter(b => b.classList.contains('active')).map(b => b.dataset.tile).join();
       showView('opt'); const seen = [];
-      for (const t of Object.keys(TILES)) { state.theme = t; applyTheme(); if (tops().length !== 6 || marked() !== t) seen.push(t); }
+      for (const t of Object.keys(TILES)) { state.theme = t; applyTheme(); if (tops().length !== 6 || !tops()[5].classList.contains('newTile') || marked() !== t) seen.push(t); }
       check('TC64 Sechs Themes, das gewählte ist dabei', !seen.length, seen.join());
       useTheme('papier'); state.emoji = false; state.shapes = false; applyTheme(); setGo('look', false);
       $('setOv').querySelector('[data-go=wall]').click(); document.querySelectorAll('#wps button')[1].click(); $('setBack').click(); const up = setPage;
       check('TC64 Wallpaper wählen, zurück zu Aussehen, Zeile zeigt es', up === 'look' && $('nvWall').textContent === tr('wpNames').verlauf, `${up} / ${$('nvWall').textContent}`);
       setLook('font', 'Lexend'); $('shapesOn').click(); check('TC64 Zeilen zeigen Schrift und Symbole', $('nvFont').textContent === 'Lexend' && $('nvIcons').textContent === tr('icoShapes'), `${$('nvFont').textContent} / ${$('nvIcons').textContent}`); $('shapesOn').click();
       const noTitle = [...document.querySelectorAll('#setOv .sPage')].map(p => p.dataset.page).filter(p => { setGo(p, false); return !$('setTitle').textContent.trim(); }); check('TC64 Jede Seite hat einen Titel', !noTitle.length, noTitle.join());
-      setGo('layout', false); const wide = innerWidth >= 1000; check('TC64 „Alle Aufgaben“ nur in breiten Fenstern', !!$('sideOn').closest('.line').getClientRects().length === wide);
+      setGo('timer', false); const wide = innerWidth >= 1000; check('TC64 „Alle Aufgaben“ nur in breiten Fenstern', !!$('sideOn').closest('.line').getClientRects().length === wide); $('setOv').querySelector('[data-go=layout]').click();
       $('gridSeg').querySelector('[data-v="1"]').click(); const left = document.body.classList.contains('grid'); $('gridSeg').querySelector('[data-v=""]').click(); check('TC64 Ausrichtung links und zurück', left && !document.body.classList.contains('grid'));
-      const tOn = state.timerOn; $('timerOnStart').click(); check('TC64 Timer-Schalter auf beiden Seiten gleich', state.timerOn === !tOn && $('timerOn').checked === !tOn); $('timerOnStart').click();
+      $('setBack').click(); check('TC64 Größe und Anordnung führt zurück zu Fokus', setPage === 'timer');
       setGo('main', false); showView('start');
     }
 

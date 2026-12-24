@@ -38,7 +38,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 13 | Light / dark per theme (`looks`) | One setting for all themes | 3 |
 | 14 | Button size and timer size | Task size only | 3 |
 | 14a | Tapping the task on Start opens the full “Edit task” page (web version 142) | Tapping only renames | 2 |
-| 15 | Layout: align left (grid), shapes instead of symbols ● ▲ ■, emoji instead of icons | Missing | 3 |
+| 15 | Layout: align left (grid), shapes instead of symbols ● ▲ ■, emoji instead of icons, no icons at all | Missing | 3 |
 | 16 | Drawn theme extras (grain on Papier, viewfinder corners on Taktik, Bauhaus bars) | Missing | 3 |
 | 17 | Own themes: save, rename, delete, sync (`custom`, `syncThemes`), same look on all devices (`look`) | Synced ones are kept but not shown | 3 |
 | 18 | Welcome (pick a theme) and tour on the very first start | Missing (import from the shell instead) | 4 |
@@ -46,6 +46,7 @@ with the Bauhaus styles, help (“How it works”), timer on/off.
 | 21 | New and restored tasks always go to Next, also when Now is empty (web version 141) | Still become the focus if Now is empty (`Board.add`, `MonoModel.add`) | 2 |
 | 24 | On phones the timer is a bar above Done that starts, pauses and fills up; the larger + sits above it (web version 145) | Timer above the task, + as before | 2 |
 | 25 | Help starts with a picture of the workflow: collect, pick three, do one (web version 148) | List only | 2 |
+| 26 | Routines, Someday and “Up next” each have a switch, a note on Start can be folded away, calm view by double tap (web version 152) | Missing | 3 |
 | 20 | Keyboard shortcuts, compact view `?mini`, several windows | – (phone; the share sheet covers quick capture) | – |
 | 21 | Focus lock of the whole device in the preview | Needs device owner, so only in the release build that replaces the shell | release |
 | 22 | Simple mode: one task list, no focus, timer or routines (`simple`), with its list options (`simpleLater`, `simpleHist`, `simpleNew`, `simpleSize`) | Missing | 3 |

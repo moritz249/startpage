@@ -4,6 +4,18 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 24.12.2026 (Fokus-Screen, Einstellungen und eigene Themes, Version 152)**:
+- Wünsche Moritz aus dem Review: weniger auf dem Fokus-Screen, Symbole ganz abschaltbar, Einstellungen in beiden Modi gleich, eigenes Theme mit Farben, Hintergrund, Schrift, Symbolen und Namen
+- Routinen sind ein eigener Schalter in den Optionen (`routOn`, für Neue aus, nur dieses Gerät). Aus blendet sie nur aus, es wird nichts gelöscht
+- Beim ersten Wechsel auf „Mit Fokus“ zeigt „So geht Fokus“ das Schaubild einmal animiert (`openIntro`, `introSeen`). Tippen auf „Nichts im Fokus“ bietet die wartenden Aufgaben an
+- Start: „Danach“ ist aus, einmalig auch für alle, die Mono schon nutzen (`state.v` 6), einschalten geht unter Fokus → „Auf Start zeigen“. Kein „+ Notiz“ mehr, Notizen schreibt und löscht man auf der Seite der Aufgabe (antippen). Eine vorhandene Notiz lässt sich ausblenden (`noteFold`). Das + ist deckend und blasst im Fokus nicht mehr aus
+- Ruhige Ansicht: von Hand in 0,25 s statt 1,6 s, dazu Doppeltippen auf eine freie Stelle. Von selbst kommt sie weiter langsam
+- Board: Info-Knopf oben rechts öffnet „So geht’s“, das Schaubild ist auch dort animiert. „Als Nächstes leeren“ ist weg. „Irgendwann“ lässt sich ausschalten (`laterOn`): Aufgaben daraus rücken ans Ende von „Als Nächstes“ (mit „Rückgängig“). Legt ein anderes Gerät dort etwas ab, bleibt der Bereich sichtbar, solange etwas drin ist
+- Optionen: in beiden Modi dieselbe Seite. Die erste Zeile gehört zum Modus: „Deine Liste“ oder „Fokus“ (Timer, Sperre, Start, Board, darunter „Größe und Anordnung“)
+- Symbole: Schalter „Symbole zeigen“ (`noIcons`), gilt auch für Routinen. Eine Farbe bleibt als Punkt sichtbar
+- Eigenes Theme: Kachel „Eigenes“ bei den Themes legt eine Kopie an und fragt nach dem Namen. Neu daran: Hintergrundfarbe (`bgs`, je hell und dunkel, Text und Flächen werden passend gemischt, `themeVars`) und eigene Symbol-Wahl (`look.icons`)
+- checks.js: TC66 bis TC71 neu, TC4, TC14, TC24, TC44, TC64 angepasst. iPhone 13 1035/1035, Desktop 1006/1012 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
+
 **Stand 24.12.2026 (Erster Start immer einfach, Version 152)**:
 - Wunsch Moritz: „Vielleicht sollten wir zunächst immer einfach starten“, „Aussehen, das kommt auch eher weiter hinten“, danach die erste Aufgabe anlegen
 - „Los geht’s“ öffnet jetzt direkt die einfache Liste mit dem Feld für die erste Aufgabe. Die Auswahl „Einfach / Mit Fokus“ und die Theme-Auswahl beim Start entfallen, beides steht in den Optionen. Wer Mono schon nutzt, behält seinen Modus

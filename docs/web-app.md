@@ -60,11 +60,11 @@ Fields in `state` (defaults are at `let state = Object.assign(…)`):
 | Routines | `routines`, `routinesDel` (yes); `rrun` = running routine `{ id, idx, short, redo, i, t0, endsAt, left, marks, st, s0, pz, pAt, rang }`, `rvoice`, `rremind` (no) | partly |
 | Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `sound`, `noteOff`, `awake` (no) | partly |
 | Look | `theme`, `looks`, `lookBase`, `variants`, `accents`, `lookAt` (time of the choice), `syncThemes` (switch, per device) | the selected theme with its choices, unless `syncThemes` is off |
-| Sizes and layout | `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes`, `emoji`, `emojiAnks`, `side`, `sidePos`, `sideW`, `sideH`, `sideBH` | no |
-| Custom themes | `custom`, `customDel` | yes, unless `syncThemes` is off |
+| Sizes and layout | `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes`, `emoji`, `emojiAnks`, `noIcons`, `upNext`, `noteFold`, `side`, `sidePos`, `sideW`, `sideH`, `sideBH` | no |
+| Custom themes | `custom`, `customDel` (own background colours in `bgs`, icon choice in `look.icons`) | yes, unless `syncThemes` is off |
 | Lock (apps) | `siteBlock`, `lockArm`, `blockOff`, `blockCustom` | no |
-| Onboarding | `tour`, `welcomed`, `boardTip`, `glowed`, `laterOpen` | no |
-| Other | `simple`, `lang`, `lastDay`, `v` | no |
+| Onboarding | `tour`, `welcomed`, `boardTip`, `glowed`, `laterOpen`, `introSeen` | no |
+| Other | `simple`, `routOn`, `laterOn`, `lang`, `lastDay`, `v` | no |
 
 - **Tasks have no IDs.** The text is the key for colour, time and note; duplicate texts are rejected when adding.
   `save()` removes colours, times and notes whose task no longer exists.
