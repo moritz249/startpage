@@ -29,10 +29,17 @@ struct BoardView: View {
                     switch row {
                     case .heading(let column): heading(column).moveDisabled(true)
                     case .empty(let column): empty(column).moveDisabled(true)
-                    case .task(let text, let column): task(text, column)
+                    case .task(let text, let column):
+                        if Lab.v == "D" || Lab.v == "E" {
+                            task(text, column).dropDestination(for: String.self) { items, _ in
+                                guard let item = items.first else { return false }
+                                model.move(item, to: column, index: model.state.column(c: column).firstIndex(of: text))
+                                return true
+                            }
+                        } else { task(text, column) }
                     }
                 }
-                .onMove(perform: drop)
+                .onMove(perform: Lab.v == "D" || Lab.v == "E" ? nil : drop)
                 NavigationLink { DoneListView() } label: {
                     HStack {
                         Label("Done", systemImage: "checkmark.circle")
@@ -110,18 +117,17 @@ struct BoardView: View {
                     .contentShape(.rect)
             }
             .accessibilityLabel("Complete \(text)")
-            Button { editing = TaskRef(id: text) } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(text)
-                        .fontWeight(column == .now ? .semibold : .regular)
-                        .foregroundStyle(column == .someday ? t.muted : t.fg)
-                    if let note = model.state.notes[text] {
-                        Text(note).font(.footnote).foregroundStyle(t.muted).lineLimit(1)
-                    }
+            Group {
+                switch Lab.v {
+                case "B": words(text, column).onTapGesture { editing = TaskRef(id: text) }
+                case "C": words(text, column)
+                case "D": Button { editing = TaskRef(id: text) } label: { words(text, column) }.draggable(text)
+                case "E": words(text, column).onTapGesture { editing = TaskRef(id: text) }.draggable(text)
+                default: Button { editing = TaskRef(id: text) } label: { words(text, column) }
                 }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(.rect)
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
             .accessibilityHint("Edits the task")
             Menu {
                 if text != model.state.focus {
@@ -147,6 +153,10 @@ struct BoardView: View {
         .swipeActions(edge: .leading) {
             Button("Complete", systemImage: "checkmark") { model.complete(text) }.tint(.green)
         }
+    }
+
+    private func words(_ text: String, _ column: Column) -> some View {
+        Text(text).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
     }
 
     /// Turns a position in the whole list into a section and a position within it.
@@ -207,3 +217,5 @@ struct DoneListView: View {
         return minutes > 0 ? "\(day) · \(minutes) min" : day
     }
 }
+
+enum Lab { static let v = UserDefaults.standard.string(forKey: "lab") ?? "A" }
