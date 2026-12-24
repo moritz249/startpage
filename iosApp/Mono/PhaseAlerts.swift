@@ -18,7 +18,7 @@ final class PhaseAlerts: NSObject, UNUserNotificationCenterDelegate {
         #if DEBUG
         if Demo.isTest { return }   // the system's question would cover the screen in UI tests
         #endif
-        center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        Task { [center] in _ = try? await center.requestAuthorization(options: [.alert, .sound]) }
     }
 
     func update(state: MonoState, isBreak: Bool) {

@@ -140,7 +140,7 @@ struct TaskSheet: View {
 
     private func colors(_ selected: TaskColor?) -> some View {
         HStack(spacing: 0) {
-            ForEach([TaskColor?.none] + TaskColor.all, id: \.self) { color in
+            ForEach(TaskColor.choices, id: \.self) { color in
                 Button { model.setColor(key, color) } label: {
                     ZStack {
                         if let color { Circle().fill(color.color) } else { Circle().strokeBorder(t.muted, lineWidth: 1.5) }

@@ -2,7 +2,7 @@ import MonoCore
 import SwiftUI
 
 /// One of the web app's themes with its light and dark form. The values are generated, see ThemeTokens.swift.
-struct Theme: Identifiable {
+nonisolated struct Theme: Identifiable {
     let id: String
     let name: String
     let light: ThemeTokens
@@ -11,7 +11,7 @@ struct Theme: Identifiable {
     static func named(_ id: String) -> Theme { all.first { $0.id == id } ?? all[0] }
 }
 
-struct ThemeTokens {
+nonisolated struct ThemeTokens {
     let dark: Bool
     /// Font family for the large task and titles, nil = system font.
     let font: String?
@@ -49,7 +49,7 @@ struct ThemeTokens {
     ]
 }
 
-extension Color {
+nonisolated extension Color {
     /// 0xRRGGBBAA
     init(hex: UInt32) {
         func part(_ shift: UInt32) -> Double { Double((hex >> shift) & 0xFF) / 255 }
@@ -62,7 +62,8 @@ extension EnvironmentValues {
 }
 
 extension TaskColor {
-    static let all: [TaskColor] = [.red, .orange, .yellow, .green, .blue, .purple]
+    /// Every choice in the task sheet, first “no color”.
+    static let choices: [TaskColor?] = [nil, .red, .orange, .yellow, .green, .blue, .purple]
 
     var color: Color {
         switch self {
