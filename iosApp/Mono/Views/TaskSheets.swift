@@ -65,7 +65,7 @@ struct AddTaskSheet: View {
     }
 }
 
-/// Everything about one task: name, note, colour, section, complete, delete. Done saves, and so does closing.
+/// Everything about one task: name, note, colour, section, complete, delete. Save closes it, pulling it down saves too.
 struct TaskSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var t
@@ -120,7 +120,7 @@ struct TaskSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { if save() { dismiss() } }.accessibilityIdentifier("saveTask")
+                    Button("Save") { if save() { dismiss() } }.accessibilityIdentifier("saveTask")
                 }
             }
         }

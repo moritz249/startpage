@@ -81,7 +81,36 @@ final class MonoUITests: XCTestCase {
         tab(1)
         let taxes = app.staticTexts["Prepare taxes"].firstMatch
         XCTAssertTrue(taxes.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["2/3"].exists)
         taxes.press(forDuration: 1.0, thenDragTo: app.staticTexts["Write proposal"].firstMatch, withVelocity: .slow, thenHoldForDuration: 0.5)
+        sleep(2)
+        shot("check-drag-a")
+        XCTAssertTrue(app.staticTexts["3/3"].waitForExistence(timeout: 5))
+    }
+
+    // Temporary: which drags work?
+    func testDragB() {
+        launch(demo: true)
+        tab(1)
+        let from = app.staticTexts["Prepare taxes"].firstMatch
+        XCTAssertTrue(from.waitForExistence(timeout: 5))
+        from.press(forDuration: 1.0, thenDragTo: app.staticTexts["Go shopping"].firstMatch, withVelocity: .slow, thenHoldForDuration: 0.5)
+        sleep(2)
+        shot("check-drag-b")
+        XCTAssertGreaterThan(from.frame.minY, app.staticTexts["Call the dentist"].firstMatch.frame.minY)
+    }
+
+    func testDragC() {
+        launch(demo: true)
+        tab(1)
+        let cell = app.cells.containing(.staticText, identifier: "Prepare taxes").firstMatch
+        let target = app.cells.containing(.staticText, identifier: "Check invoice").firstMatch
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        cell.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).press(
+            forDuration: 1.5, thenDragTo: target.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)), withVelocity: 80, thenHoldForDuration: 1)
+        sleep(2)
+        shot("check-drag-c")
+        print(app.debugDescription)
         XCTAssertTrue(app.staticTexts["3/3"].waitForExistence(timeout: 5))
     }
 
