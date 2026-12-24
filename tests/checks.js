@@ -425,11 +425,10 @@
       Object.assign(state, { now: ['Eins'], backlog: Array.from({ length: 25 }, (_, i) => 'Aufgabe ' + i), later: ['Zuletzt'], laterOpen: true, doneText: null,
         routines: Array.from({ length: 25 }, (_, i) => ({ id: 'zz' + i, name: 'Routine ' + i, steps: [{ t: 'a', min: 1 }], at: 1 })) });
       showView('start'); render(); await tick();
-      const s = $('addTop').getBoundingClientRect();
       for (const [v, id, list, rows] of [['board', 'boardAdd', '#boardOv .board', '#boardOv .rowi'], ['rout', 'routNew', '#routList', '#routList .rrow']]) {
         showView(v); await tick(); const box = document.querySelector(list); box.scrollTop = box.scrollHeight; await tick();
         const b = $(id).getBoundingClientRect(), last = [...document.querySelectorAll(rows)].at(-1).getBoundingClientRect().bottom, gap = $('tabbar').getBoundingClientRect().top - b.bottom;
-        check(`TC43 + wie auf Start – ${v}`, Math.abs(b.right - s.right) < 1 && gap >= 12 && gap <= 24 && b.width >= 44, `rechts ${b.right} / ${s.right}, Abstand zur Tab-Leiste ${Math.round(gap)}`);
+        check(`TC43 + unten rechts – ${v}`, Math.abs(innerWidth - 20 - b.right) < 1 && gap >= 12 && gap <= 24 && b.width >= 44, `rechts ${b.right}, Abstand zur Tab-Leiste ${Math.round(gap)}`);
         check(`TC43 Ende der Liste frei vom + – ${v}`, last <= b.top, `${Math.round(last)} / ${Math.round(b.top)}`);
         if (v === 'board') { deleteAt('backlog', 0); await tick(); const t = $('toast').getBoundingClientRect(); check('TC43 Rückgängig über dem +', t.bottom <= b.top, `${Math.round(t.bottom)} / ${Math.round(b.top)}`); hideToast(); }
       }
@@ -790,7 +789,7 @@
     check('TC58 Schließen führt zurück nach Start, neuer Name steht da', !$('taskOv').classList.contains('open') && onStart() && $('task').textContent === 'Neu' && !document.activeElement.closest('.overlay'), $('task').textContent);
     state.now = []; render(); $('task').click(); check('TC58 Ohne Aufgabe öffnet sich nichts', !$('taskOv').classList.contains('open')); close('taskOv', true);
 
-    // TC59 iPhone: timer bar (all of it starts and pauses) above Done, + at the right above it, all in thumb reach; nothing overlaps or is cut off, at every size, running or not; the Undo toast sits above the +
+    // TC59 iPhone: one large button (start / resume / break, while the focus runs Done), the other two in one row below it; nothing overlaps or is cut off, at every size; the Undo toast sits above the large one
     if (innerWidth <= 600) {
       const box = id => $(id).getBoundingClientRect(), bad = [];
       try {
@@ -799,17 +798,18 @@
           for (const [k, v] of [['--bs', bs], ['--tms', ts]]) document.documentElement.style.setProperty(k, v / 100);
           resetTimer(); state.timer.mode = mode; if (run) startTimer(); showView('start'); render(); renderTimer(); await tick();
           const t = box('timer'), d = box('done'), a = box('addTop'), at = `${font} ${bs}/${ts} ${mode}${run ? ' läuft' : ''}`;
-          const btns = ['tHint', 'tSkip', 'tReset'].filter(id => $(id).getClientRects().length).map(box), st = box('tStart');
-          if (a.width < 38 || t.bottom > d.top || t.top < innerHeight / 2) bad.push(at + ': Timer nicht direkt über Erledigt');
-          if (a.bottom > t.top || t.top - a.bottom > 20 || Math.abs(a.right - d.right) > 1 || Math.abs(d.right - t.right) > 1) bad.push(at + `: Plus nicht rechts über dem Timer (${[a.bottom, t.top, a.right, d.right].map(Math.round)})`);
-          if (Math.abs(st.width - t.width) > 1 || $('tHint').scrollWidth > $('tHint').clientWidth || btns.some(b => b.right > t.right + 1) || (btns[0] && box('tTime').right > btns[0].left + 1) || t.right > innerWidth) bad.push(at + ': Timer abgeschnitten');
-          undoable('x'); await tick(); if (box('toast').bottom > a.top) bad.push(at + ': Rückgängig verdeckt das Plus'); hideToast();
+          const done = mode === 'focus' && run, big = done ? d : t, small = done ? t : d, seen = ['tHint', 'tTime', 'tSkip', 'tReset'].filter(id => $(id).getClientRects().length).map(box);
+          if (big.width < innerWidth - 42 || big.height < 38 || big.top < innerHeight / 2) bad.push(at + ': großer Knopf fehlt');
+          if ([small, a].some(b => b.top < big.bottom - 1 || b.height < 44 || b.bottom > box('tabbar').top || b.left < 0 || b.right > innerWidth)) bad.push(at + ': Zeile darunter passt nicht');
+          if (small.right > a.left + 1) bad.push(at + `: Knöpfe überlappen (${Math.round(small.right)} / ${Math.round(a.left)})`);
+          if ($('addTop').scrollWidth > $('addTop').clientWidth || seen.some((b, k) => b.right > t.right + 1 || b.left < t.left - 1 || (k && seen[k - 1].right > b.left + 1))) bad.push(at + ': Timer abgeschnitten');
+          undoable('x'); await tick(); if (box('toast').bottom > big.top) bad.push(at + ': Rückgängig verdeckt den Knopf'); hideToast();
         }
       } finally {
         setL('font', 'Theme'); const b = JSON.parse(backup); for (const [k, v] of [['--bs', b.btnScale], ['--tms', b.timerScale]]) document.documentElement.style.setProperty(k, (v || 100) / 100);
         resetTimer(); renderTimer();
       }
-      check('TC59 Timer, Erledigt und Plus unten', !bad.length, bad.join('; '));
+      check('TC59 Ein großer Knopf, zwei kleine darunter', !bad.length, bad.join('; '));
     }
 
     // TC57 Easy-to-read fonts: load, reach every text (also where a theme sets its own font), and the task loses capitals; another font undoes it

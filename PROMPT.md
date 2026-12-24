@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 24.12.2026 (Fokus-Screen: ein großer Schritt, Version 154)**:
+- Moritz hat aus drei Entwürfen „Ein großer Schritt“ gewählt. Gilt am Handy (bis 600 px), Tablet und Desktop bleiben
+- Unten steht genau ein großer farbiger Knopf: „Fokus starten“, bei angehaltenem Timer „Weiter“, im Fokus „Erledigt“. Darunter klein in einer Zeile „Erledigt“ oder Pause und Restzeit, rechts „Neue Aufgabe“ (`body.timerBig`, `--bigH`, `--rowS`). Ohne Timer ist „Erledigt“ der große Knopf
+- „Erledigt“ rückt an die Stelle von „Fokus starten“: Ein zweiter Tipp in den ersten 0,6 s zählt nicht
+- Weg am Handy: Platzhalter-Smiley (Symbol über die Aufgabe wählen), Knöpfe für ruhige Ansicht (Doppeltippen) und Größe (zwei Finger oder Optionen). Der Fortschritt steht als Linie unter der Aufgabe
+- checks.js: TC59 neu gefasst, TC43 angepasst. iPhone 13 1038/1038, Desktop 1009/1015 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone. Die native Android-App ist unverändert
+
 **Stand 24.12.2026 (iPhone: Sync kommt bei der Installation mit, Version 153)**:
 - Wunsch Moritz: Code am PC gescannt, in Safari zum Home-Bildschirm hinzugefügt, die App war nicht gesynct. Unerfahrene sollen es sofort verstehen, „Code ist lang“
 - Ursache: iOS trennt den Speicher von Safari und App, und die App startete immer an der Adresse ohne Code
