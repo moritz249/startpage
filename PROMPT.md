@@ -4,6 +4,16 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 24.12.2026 (iPhone: Sync kommt bei der Installation mit, Version 153)**:
+- Wunsch Moritz: Code am PC gescannt, in Safari zum Home-Bildschirm hinzugefügt, die App war nicht gesynct. Unerfahrene sollen es sofort verstehen, „Code ist lang“
+- Ursache: iOS trennt den Speicher von Safari und App, und die App startete immer an der Adresse ohne Code
+- Scannen öffnet jetzt gleich die Anleitung zum Installieren. Die Seite nennt dabei `install.webmanifest` ohne `start_url`, damit startet die App an der Adresse mit dem Code. Beim ersten Öffnen fragt sie „Deine Aufgaben laden?“, danach nicht mehr
+- Reserve ohne Eintippen: „Code kopieren“ in Safari, in der App „Aufgaben von anderem Gerät holen“ → „Code einfügen“ (Willkommensbild und Sync-Seite)
+- Wer im iPhone-Browser schon Aufgaben ohne Sync hat, bekommt „Aufgaben mitnehmen“ (schaltet Sync ein) oder „Ohne Aufgaben installieren“
+- Sync-Code und Server unverändert: Ein kürzerer Code wäre leichter zu erraten, ein Einmal-Code bräuchte den Server
+- Solange die Anleitung offen ist, steht der Code in der Adresszeile. Wer die Seite dann verschickt, verschickt den Zugang mit
+- checks.js: TC62 angepasst, TC72 neu. iPhone 13 1038/1038, Pixel 7 1038/1038, Desktop 1009/1015 (bekanntes TC2). Ganzer Weg in Chromium mit nachgestelltem Server geprüft. Nicht geprüft: echtes iPhone, also ob Safari die Adresse samt Code wirklich übernimmt
+
 **Stand 24.12.2026 (Fokus-Screen, Einstellungen und eigene Themes, Version 152)**:
 - Wünsche Moritz aus dem Review: weniger auf dem Fokus-Screen, Symbole ganz abschaltbar, Einstellungen in beiden Modi gleich, eigenes Theme mit Farben, Hintergrund, Schrift, Symbolen und Namen
 - Routinen sind ein eigener Schalter in den Optionen (`routOn`, für Neue aus, nur dieses Gerät). Aus blendet sie nur aus, es wird nichts gelöscht

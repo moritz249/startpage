@@ -871,13 +871,23 @@
     { const can = instCan(), evt = instEvt; instEvt = null; showView('opt'); setGo('main', false); renderInstall(); await tick();
       check('TC62 Eintrag nur im Browser auf Handy und Tablet', vis($('instOpen')) === can, String(can));
       if (can && !instInApp()) {
-        $('instOpen').click(); await tick(); const p = $('instOv').querySelector('.panel').getBoundingClientRect();
+        const had = sync; sync = null; $('instOpen').click(); await tick();
+        check('TC62 iPhone mit Aufgaben: erst mitnehmen anbieten', vis($('instAlt')) === instIos() && ($('instGo').textContent === tr('instTake')) === instIos(), $('instGo').textContent);
+        if (instIos()) { $('instAlt').click(); await tick(); }
+        const p = $('instOv').querySelector('.panel').getBoundingClientRect();
         check('TC62 Anleitung mit drei Schritten passt auf den Bildschirm', $('instOv').classList.contains('open') && $('instSteps').children.length === 3 && p.top >= 0 && p.bottom <= innerHeight + 1, `${Math.round(p.top)}–${Math.round(p.bottom)}`);
-        check('TC62 Hinweis auf getrennten Speicher nur auf iPhone und iPad', vis($('instData')) === instIos()); $('instGo').click();
+        $('instGo').click(); sync = had;
         let asked = 0; instEvt = { prompt: async () => { asked++; }, userChoice: Promise.resolve({ outcome: 'dismissed' }) }; $('instOpen').click(); await tick();
         check('TC62 Dialog des Browsers statt Anleitung, nur einmal', asked === 1 && !instEvt && !$('instOv').classList.contains('open'), String(asked));
       }
       instEvt = evt; renderInstall(); showView('start'); }
+
+    // TC72 iPhone: the sync code goes along into the app; pasting a code there needs no typing, and a wrong one says so
+    { instCode = '0123456789abcdefghjkmnpqrs'; renderInstall(); const go = $('instGo').textContent, alt = $('instAlt').textContent; instCode = ''; renderInstall();
+      check('TC72 Anleitung mit Code', instInApp() || go === tr('copyCode') && alt === tr('instStay'), go);
+      check('TC72 Code aus Link und aus Text', codeFrom('https://x/#sync=0123456789abcdefghjkmnpqrs') === codeFrom('0123 4567 89ab cdef ghjk mnpq rs'));
+      openConnect(); connectWith('Milch kaufen'); await tick();
+      check('TC72 Falscher Code: Hinweis und Feld', $('conOv').classList.contains('open') && vis($('conMsg')) && vis($('conInput')) && $('conSteps').children.length === 3); close('conOv'); }
 
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
