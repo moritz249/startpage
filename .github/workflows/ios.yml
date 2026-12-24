@@ -1,0 +1,77 @@
+# Builds and tests the iPhone app (iosApp/) on GitHub's Macs, which are free for public repositories.
+# The screenshots of the test run are attached as "ios-screenshots".
+name: iPhone app
+
+on:
+  push:
+    branches: [main]
+    paths: ['iosApp/**', 'shared/**', 'docs/sync-testdata.json', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['iosApp/**', 'shared/**', 'docs/sync-testdata.json', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: xcode-27   # the Xcode version that Kotlin 2.5 supports
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - name: Pick a simulator
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | grep iPhone
+          id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          phones = [d for r, l in sorted(json.load(sys.stdin)["devices"].items()) if "iOS" in r for d in l if "iPhone" in d["name"]]
+          big = [d for d in phones if "Pro Max" in d["name"]] or phones
+          print(big[-1]["udid"])')
+          echo "SIM=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+      - name: App tests and screenshots
+        working-directory: iosApp
+        run: |
+          set -o pipefail
+          xcodebuild test -project Mono.xcodeproj -scheme Mono -destination "id=$SIM" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/test.log" | grep -E "error:|warning:|Test [Cc]ase|passed|failed|BUILD|TEST" | grep -v "Metadata extraction"
+      - name: Release build for a real iPhone (unsigned)
+        working-directory: iosApp
+        run: |
+          set -o pipefail
+          xcodebuild archive -project Mono.xcodeproj -scheme Mono -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/Mono.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning:|ARCHIVE|BUILD" | grep -v "Metadata extraction"
+          plutil -p "$RUNNER_TEMP/Mono.xcarchive/Products/Applications/Mono.app/Info.plist"
+          du -sh "$RUNNER_TEMP/Mono.xcarchive/Products/Applications/Mono.app"
+      - name: Core tests in the simulator (CryptoKit reads the web app's data)
+        run: ./gradlew -Pmono.android=false :shared:iosSimulatorArm64Test
+      - name: Collect screenshots
+        if: always()
+        run: |
+          mkdir -p shots raw
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path raw || true
+          python3 - <<'PY'
+          import json, os, re, shutil
+          if os.path.exists("raw/manifest.json"):
+              for test in json.load(open("raw/manifest.json")):
+                  for a in test["attachments"]:
+                      name = re.sub(r"_\d+_[0-9A-F-]{36}", "", a["suggestedHumanReadableName"])
+                      shutil.copy("raw/" + a["exportedFileName"], "shots/" + re.sub(r"[^\w.-]", "_", name))
+          PY
+          cp "$RUNNER_TEMP"/*.log shots/ || true
+          ls shots
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: shots

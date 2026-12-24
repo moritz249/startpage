@@ -1,5 +1,5 @@
 // Mono core: model, board rules, focus timer, sync (format, encryption, merge), storage.
-// Shared by the iPhone app (framework "MonoCore") and later the native Android app. See docs/native-app.md.
+// Shared by the iPhone app (framework "MonoCore", see src/iosMain/kotlin/mono/ios) and the native Android app. See docs/native-app.md.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -47,6 +47,11 @@ kotlin {
 // The JVM tests read the shared test vectors from docs/ (generated from the web app)
 tasks.withType<Test>().configureEach {
     systemProperty("mono.testdata", rootProject.file("docs/sync-testdata.json").absolutePath)
+}
+
+// The same test vectors in the iPhone simulator (only on a Mac)
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    environment("SIMCTL_CHILD_MONO_TESTDATA", rootProject.file("docs/sync-testdata.json").absolutePath)
 }
 
 // Command-line sync check against a worker: ./gradlew :shared:syncTool --args="show <code>" (see SyncTool.kt)

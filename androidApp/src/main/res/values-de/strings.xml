@@ -229,4 +229,5 @@
     <string name="dev_hint">„Entfernen“ meldet ein Gerät beim nächsten Sync ab, die Aufgaben dort bleiben erhalten. Gerät verloren? „Neuer Code“ sperrt alle anderen aus.</string>
     <string name="dev_removed">„%1$s“ wird abgemeldet</string>
     <string name="dev_out">Dieses Gerät wurde vom Sync abgemeldet. Deine Aufgaben bleiben hier.</string>
+    <string name="sync_gone">Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.</string>
 </resources>

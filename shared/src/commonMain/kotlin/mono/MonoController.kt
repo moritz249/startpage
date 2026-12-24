@@ -86,6 +86,9 @@ sealed interface MonoEvent {
 
     /** Another device removed this one from the device list: sync is off here now, the tasks stay. */
     data object SignedOut : MonoEvent
+
+    /** The sync data was deleted from the server on another device (or expired): sync is off here now, the tasks stay. */
+    data object SyncDeleted : MonoEvent
 }
 
 /**
@@ -280,6 +283,33 @@ class MonoController(
         }
     }
 
+    /**
+     * “Delete data from the server”: deletes the encrypted blob and turns sync off here; the other devices notice and turn
+     * it off too ([SyncEngine.GONE_MS]). The tasks stay everywhere. Returns false, with sync still on, if the server
+     * hasn't confirmed it. Waits for a running round, which could otherwise upload the data again.
+     */
+    suspend fun deleteSyncData(): Boolean = syncMutex.withLock {
+        val s = session ?: return false
+        debounceJob?.cancel()
+        try {
+            engine.delete(s.code)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return false
+        }
+        if (session?.code == s.code) endSession()
+        true
+    }
+
+    /** Sync is over on this device: forgets the code and the device list, keeps the tasks. */
+    private fun endSession() {
+        session = null
+        change { st, _ -> Devices.clear(st) }
+        persist()
+        _syncStatus.value = SyncStatus.Off
+    }
+
     // ---- Connected devices ----
 
     /** The device list for display; this device first. */
@@ -312,16 +342,19 @@ class MonoController(
             val next = engine.sync(s, local, me)
             if (session?.code != s.code) return false   // turned off or switched meanwhile
             if (next.signedOut) {   // removed on another device: disconnect, keep the tasks, new device id from now on
-                session = null
-                change { st, _ -> Devices.clear(st) }
-                persist()
+                endSession()
                 device?.renew()
-                _syncStatus.value = SyncStatus.Off
                 _events.tryEmit(MonoEvent.SignedOut)
+                return false
+            }
+            if (next.deleted) {   // deleted from the server on another device: uploading would bring it back
+                endSession()
+                _events.tryEmit(MonoEvent.SyncDeleted)
                 return false
             }
             session = next
             persist()
+            if (next.goneSince != 0L) return false   // not sure yet, see SyncEngine.GONE_MS
             _syncStatus.value = SyncStatus.Synced(next.code, next.at, next.newer)
             true
         } catch (e: CancellationException) {

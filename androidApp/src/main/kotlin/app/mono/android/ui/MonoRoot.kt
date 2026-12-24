@@ -167,8 +167,11 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen = Screen.FOCUS
     var linkAsk by remember { mutableStateOf<LinkAsk?>(null) }
     LaunchedEffect(host) { host.linkAsks.collect { linkAsk = it } }
     linkAsk?.let { a -> LinkAskDialog(a, onDismiss = { linkAsk = null }, onGo = { linkAsk = null; a.onGo() }) }
-    LaunchedEffect(model) {   // removed from the device list on another device
-        model.controller.events.collect { if (it == MonoEvent.SignedOut) notify.show(ctx.getString(R.string.dev_out), null) }
+    LaunchedEffect(model) {   // sync ended by another device: this one removed, or the data deleted
+        model.controller.events.collect {
+            if (it == MonoEvent.SignedOut) notify.show(ctx.getString(R.string.dev_out), null)
+            if (it == MonoEvent.SyncDeleted) notify.show(ctx.getString(R.string.sync_gone), null)
+        }
     }
 
     val now = clockTicker(model, state.timer.running || pauseUntil > 0 || lockedUntil > 0)

@@ -15,7 +15,8 @@ import mono.sync.SyncCode
 import mono.sync.SyncCrypto
 import mono.sync.SyncDecryptException
 import mono.sync.SyncKeys
-import java.io.File
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -23,11 +24,16 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Checks the core against docs/sync-testdata.json, which is generated from the web app's own functions (N-04). */
+/** The text of docs/sync-testdata.json. */
+expect fun syncTestData(): String
+
+/**
+ * Checks the core against docs/sync-testdata.json, which is generated from the web app's own functions (N-04).
+ * Runs on the JVM and in the iPhone simulator, so both crypto providers (JDK, CryptoKit) are checked.
+ */
+@OptIn(ExperimentalEncodingApi::class)
 class SyncTestDataTest {
-    private val data: JsonObject = Json.parseToJsonElement(
-        File(System.getProperty("mono.testdata") ?: "../docs/sync-testdata.json").readText(),
-    ).jsonObject
+    private val data: JsonObject = Json.parseToJsonElement(syncTestData()).jsonObject
 
     private fun list(key: String): List<JsonObject> = data.getValue(key).jsonArray.map { it.jsonObject }
     private fun JsonObject.str(key: String) = getValue(key).jsonPrimitive.content
@@ -45,7 +51,7 @@ class SyncTestDataTest {
             assertEquals(code, SyncCode.parse(c.str("display")))
             val keys = SyncKeys.derive(code)
             assertEquals(c.str("id"), keys.id)
-            assertEquals(c.str("keyHex"), keys.key.joinToString("") { "%02x".format(it) })
+            assertEquals(c.str("keyHex"), keys.key.joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') })
         }
     }
 
@@ -71,7 +77,7 @@ class SyncTestDataTest {
         assertNotEquals(one, two)
         assertEquals(b.str("plaintext"), SyncCrypto.decrypt(key, one))
         // IV (12) + ciphertext + tag (16), as WebCrypto produces it
-        assertEquals(12 + b.str("plaintext").encodeToByteArray().size + 16, java.util.Base64.getDecoder().decode(one).size)
+        assertEquals(12 + b.str("plaintext").encodeToByteArray().size + 16, Base64.decode(one).size)
     }
 
     @Test

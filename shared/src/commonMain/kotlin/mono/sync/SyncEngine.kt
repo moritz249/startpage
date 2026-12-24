@@ -11,10 +11,13 @@ import mono.model.MonoState
  *
  * [signedOut]: another device removed this one from the list of connected devices (set by [SyncEngine.sync]; the
  * caller then turns sync off on this device and forgets it).
+ *
+ * [goneSince]: since when the server has said that the known blob no longer exists (0: it does); [deleted]: it has said
+ * so for [SyncEngine.GONE_MS], so the data was deleted on another device or has expired. The caller turns sync off here.
  */
 data class SyncSession(
     val code: String, val rev: Int = 0, val last: String? = null, val at: Long = 0, val newer: Boolean = false,
-    val signedOut: Boolean = false,
+    val signedOut: Boolean = false, val goneSince: Long = 0, val deleted: Boolean = false,
 )
 
 /** Access to the local state during a sync. */
@@ -35,8 +38,9 @@ interface LocalState {
  *
  * A payload from a newer app (higher `v`) is read and merged, but nothing is uploaded over it ([SyncSession.newer]).
  *
- * Unlike the web app, a server revision *below* the known one (the blob expired or was deleted) is treated like a new
- * one, so the device uploads again instead of getting stuck on conflicts.
+ * If the server no longer has the blob this device knows, it was deleted on another device or has expired. As in the web
+ * app nothing is uploaded then, otherwise the deleted data would come back; after [GONE_MS] the session ends
+ * ([SyncSession.deleted]). The wait is there because the server can answer “nothing there” for a minute after a write.
  *
  * Layers below, from the bottom: [SyncCode] (the code), [SyncKeys]/[SyncCrypto] (ID, key, AES), [SyncApi] (HTTP),
  * [PayloadCodec] (JSON ↔ [MonoState]), [Merger] (combining two states).
@@ -52,6 +56,11 @@ class SyncEngine(private val api: SyncApi, private val clock: Clock) {
         val keys = SyncKeys.derive(session.code)
         var s = session
         var remote = api.get(keys.id)
+        if (s.rev != 0 && remote.rev == 0) {
+            val since = if (s.goneSince != 0L) s.goneSince else clock.now()
+            return s.copy(goneSince = since, deleted = clock.now() - since > GONE_MS)
+        }
+        s = s.copy(goneSince = 0)
         repeat(MAX_ATTEMPTS) {
             if (remote.rev != s.rev) {
                 val data = remote.data
@@ -82,10 +91,12 @@ class SyncEngine(private val api: SyncApi, private val clock: Clock) {
         return s.copy(at = clock.now())
     }
 
-    /** Deletes the blob of a code on the server (when switching to a new code). */
+    /** Deletes the blob of a code on the server (when switching to a new code, or “Delete data from the server”). */
     suspend fun delete(code: String) = api.delete(SyncKeys.derive(code).id)
 
     companion object {
         const val MAX_ATTEMPTS = 3
+        /** How long the server has to say that the data is gone before a device believes it, as in the web app. */
+        const val GONE_MS = 180_000L
     }
 }

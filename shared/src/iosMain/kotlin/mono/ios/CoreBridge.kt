@@ -1,0 +1,129 @@
+package mono.ios
+
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import mono.Action
+import mono.ActionResult
+import mono.MonoController
+import mono.MonoEvent
+import mono.SyncStatus
+import mono.ThisDevice
+import mono.board.Board
+import mono.model.Column
+import mono.model.MonoState
+import mono.model.TimerMode
+import mono.store.FileStateStore
+import mono.sync.DeviceEntry
+import mono.sync.DeviceSelf
+import mono.sync.SyncCode
+import mono.timer.FocusTimer
+import platform.Foundation.NSUserDefaults
+
+/**
+ * This iPhone in the list of connected devices: a random id and an optional own name, kept in the user defaults.
+ * [autoName] comes from the app (iOS only tells apps the general “iPhone”).
+ */
+class AppleDevice(private val autoName: String, private val kind: String) : ThisDevice {
+    private val defaults = NSUserDefaults.standardUserDefaults
+
+    /** Own name, null = [autoName]. */
+    var name: String?
+        get() = defaults.stringForKey("device.name")
+        set(v) {
+            val t = v?.trim()?.take(40)
+            if (t.isNullOrEmpty() || t == autoName) defaults.removeObjectForKey("device.name") else defaults.setObject(t, "device.name")
+        }
+
+    override val self: DeviceSelf
+        get() {
+            val id = defaults.stringForKey("device.id") ?: DeviceSelf.newId().also { defaults.setObject(it, "device.id") }
+            return DeviceSelf(id, name ?: autoName, kind, "ios")
+        }
+
+    override fun renew() = defaults.removeObjectForKey("device.id")
+}
+
+/** What a changed board action led to, flattened for Swift: [duplicate] is the section that already has the task. */
+class Outcome(val ok: Boolean, val duplicate: Column?)
+
+/** Sync for display: [phase] is `off`, `connecting`, `synced`, `newer` (only reading) or `failed`; [at] the last success. */
+class SyncInfo(val phase: String, val code: String?, val at: Long)
+
+/**
+ * The core as the iPhone app sees it. Swift can't collect a `StateFlow` or call `suspend` functions comfortably, so this
+ * class turns both into callbacks. Everything runs on the main thread; the callbacks arrive there too.
+ */
+class CoreBridge(path: String, val device: AppleDevice) {
+    private val scope = MainScope()
+    private val controller = MonoController(FileStateStore(path), scope, device = device)
+
+    val state: MonoState get() = controller.state.value
+    val sync: SyncInfo get() = info(controller.syncStatus.value)
+
+    /** Calls back with the current values right away and after every change, for as long as the app lives. */
+    fun watch(onState: (MonoState) -> Unit, onSync: (SyncInfo) -> Unit, onEvent: (MonoEvent) -> Unit): Job = scope.launch {
+        launch { controller.state.collect { onState(it) } }
+        launch { controller.syncStatus.collect { onSync(info(it)) } }
+        launch { controller.events.collect { onEvent(it) } }
+    }
+
+    fun dispatch(action: Action): Outcome = when (val r = controller.dispatch(action)) {
+        ActionResult.Ok -> Outcome(true, null)
+        is ActionResult.Duplicate -> Outcome(false, r.column)
+        ActionResult.Invalid -> Outcome(false, null)
+    }
+
+    fun undo(): Boolean = controller.undo()
+    fun tick() = controller.tick()
+
+    fun isBreak(): Boolean = state.timer.mode == TimerMode.BREAK
+    fun isFresh(): Boolean = FocusTimer.isFresh(state)
+    fun remainingMs(now: Long): Long = FocusTimer.remaining(state, now)
+    fun phaseMs(): Long = FocusTimer.phaseMs(state)
+    fun spentMs(text: String, now: Long): Long = FocusTimer.spentNow(state, text, now)
+    fun suggestions(query: String): List<String> = Board.suggestions(state, query)
+
+    // ---- Sync ----
+
+    fun startSync(input: String): Boolean = controller.startSync(input)
+    fun isSyncCode(input: String): Boolean = SyncCode.parse(input) != null
+    /** Turns sync on, or replaces the code and deletes the old data (not named `new…`: Objective-C reserves that prefix). */
+    fun createSyncCode(): String = controller.newSyncCode()
+    fun stopSync() = controller.stopSync()
+
+    fun syncNow() {
+        if (controller.syncCode != null) scope.launch { controller.syncNow() }
+    }
+
+    fun deleteSyncData(done: (Boolean) -> Unit) {
+        scope.launch { done(controller.deleteSyncData()) }
+    }
+
+    fun formatCode(code: String): String = SyncCode.format(code)
+    fun syncLink(code: String): String = SyncCode.link(code)
+
+    /** This device first. */
+    fun devices(): List<DeviceEntry> = controller.devices()
+    fun isThisDevice(id: String): Boolean = id == device.self.id
+    fun removeDevice(id: String) {
+        controller.removeDevice(id)
+    }
+
+    fun renameDevice(name: String) {
+        device.name = name
+        controller.deviceChanged()
+    }
+
+    /** “Reset everything” on this device; the copy on the server stays for the other devices. */
+    fun resetAll() {
+        controller.resetAll()
+    }
+
+    private fun info(s: SyncStatus): SyncInfo = when (s) {
+        SyncStatus.Off -> SyncInfo("off", null, 0)
+        is SyncStatus.Connecting -> SyncInfo("connecting", s.code, 0)
+        is SyncStatus.Synced -> SyncInfo(if (s.newer) "newer" else "synced", s.code, s.at)
+        is SyncStatus.Failed -> SyncInfo("failed", s.code, s.lastAt)
+    }
+}

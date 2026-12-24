@@ -114,6 +114,7 @@ OUT = {
     'deploy/icons/icon-192.png': (192, 'tile'),
     'deploy/icons/icon-512.png': (512, 'tile'),
     'deploy/icons/icon-maskable-512.png': (512, 'maskable'),
+    'iosApp/Mono/Assets.xcassets/AppIcon.appiconset/icon-1024.png': (1024, 'ios'),   # App Store: no transparency
     'chrome/Mono/icons/icon-16.png': (16, 'tile'),
     'chrome/Mono/icons/icon-32.png': (32, 'tile'),
     'chrome/Mono/icons/icon-48.png': (48, 'tile'),
@@ -128,7 +129,8 @@ OUT = {
 if __name__ == '__main__':
     big = {k: icon(k) for k in ('tile', 'ios', 'maskable')}
     for path, (size, kind) in OUT.items():
-        big[kind].resize((size, size), Image.LANCZOS).save(path, optimize=True)
+        im = big[kind].resize((size, size), Image.LANCZOS)
+        (im.convert('RGB') if size == 1024 else im).save(path, optimize=True)
         print(path)
     for res in ('android/res/drawable', 'androidApp/src/main/res/drawable'):
         for name, xml in android_layers().items():
