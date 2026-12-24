@@ -7,7 +7,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fafaf9">
 <meta name="description" content="Mono – eine Aufgabe nach der anderen.">
-<link rel="manifest" href="manifest.webmanifest">
+<!-- iPhone and iPad: the installed app has its own storage and knows nothing of the browser's. Opened with a sync code (#sync=…), the page names a manifest
+     without start_url: the app then starts at this very address and brings the code along. Safari reads the manifest only once, so this has to happen here. -->
+<script>
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest',
+    href: /^#sync=/.test(location.hash) && !navigator.standalone && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'install.webmanifest' : 'manifest.webmanifest' }));
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" id="favicon">
@@ -1182,22 +1187,21 @@
   html body :is(#welcomeGo, #welcomeGo2) { min-width: 210px; justify-content: center; padding: 15px 28px; font-size: 16px; font-weight: 600; border-radius: 999px; background: var(--wb) !important; color: #fff !important;
                          border-color: var(--wb) !important; box-shadow: 0 8px 24px color-mix(in srgb, var(--wb) 35%, transparent) !important; }
   html body :is(#welcomeGo, #welcomeGo2):hover { background: #1d4fd8 !important; }
-  #welcomeInst { min-height: 48px; margin-top: 12px; padding: 0 16px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+  :is(#welcomeInst, #welcomeCon) { min-height: 48px; margin-top: 12px; padding: 0 16px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
   /* Install from the browser: numbered steps */
   #setOv #instCard:not([hidden]) + .modePick { margin-top: 22px; }
-  #instOv { z-index: 12; }
-  #instOv .panel { overflow-y: auto; } #instOv .panel > * { flex: none; }
+  #instOv, #conOv, #linkAsk { z-index: 12; }
+  :is(#instOv, #conOv) .panel { overflow-y: auto; } :is(#instOv, #conOv) .panel > * { flex: none; }
   #instLead { margin: 0 0 14px; line-height: 1.45; }
-  #instSteps { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: inst; }
-  #instSteps li { counter-increment: inst; display: grid; grid-template-columns: 30px 1fr; column-gap: 14px; padding: 10px 0; }
-  #instSteps li::before { content: counter(inst); grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 600; background: color-mix(in srgb, var(--fg) 10%, transparent); }
-  #instSteps b { font-size: 17px; font-weight: 600; line-height: 30px; }
-  #instSteps b svg { width: 22px; height: 22px; margin-left: 8px; vertical-align: -4px; }
-  #instSteps small { grid-column: 2; font-size: 15px; line-height: 1.4; color: color-mix(in srgb, var(--muted) 70%, var(--fg)); }
-  #instData { margin: 0 0 10px; padding: 14px 16px 16px; border-radius: 16px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
-  #instData p { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
-  #instSync { min-height: 44px; }
-  #instGo { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; }
+  .stepList { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: inst; }
+  .stepList li { counter-increment: inst; display: grid; grid-template-columns: 30px 1fr; column-gap: 14px; padding: 10px 0; }
+  .stepList li::before { content: counter(inst); grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 600; background: color-mix(in srgb, var(--fg) 10%, transparent); }
+  .stepList b { font-size: 17px; font-weight: 600; line-height: 30px; }
+  .stepList b svg { width: 22px; height: 22px; margin-left: 8px; vertical-align: -4px; }
+  .stepList small { grid-column: 2; font-size: 15px; line-height: 1.4; color: color-mix(in srgb, var(--muted) 70%, var(--fg)); }
+  .instAlt { min-height: 44px; margin-top: 8px; padding: 0 12px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+  #conMsg { margin: 0 0 12px; line-height: 1.45; }
+  :is(#instGo, #conPaste) { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; }
   .wWaves { position: absolute; left: 0; right: 0; bottom: 0; height: 30vh; pointer-events: none; }
   .wWaves svg { position: absolute; left: -5%; bottom: 0; width: 110%; height: 100%; display: block; overflow: visible; }
   .wWaves path { animation: wave 9s ease-in-out infinite alternate; transform-origin: center bottom; }
@@ -2068,7 +2072,7 @@
   </nav>
   <button type="button" id="rrMini" hidden><span class="rmIco" id="rrMiniIco" aria-hidden="true"></span><span class="rmT"><b id="rrMiniName"></b><small id="rrMiniStep"></small></span><span id="rrMiniTime"></span></button>
 
-  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg viewBox="0 0 1440 480" preserveAspectRatio="none"><path class="w1" d="M0 150 C 240 60 480 60 720 130 S 1200 220 1440 120 V480 H0 Z"/><path class="w2" d="M0 250 C 260 170 520 200 760 260 S 1220 320 1440 220 V480 H0 Z"/><path class="w3" d="M0 350 C 220 300 500 300 760 360 S 1240 420 1440 330 V480 H0 Z"/></svg></div><div class="panel"><div class="wStep" id="wStep1"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button><button type="button" id="welcomeInst" data-t="instWelcome" hidden>Als App installieren</button></div>
+  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg viewBox="0 0 1440 480" preserveAspectRatio="none"><path class="w1" d="M0 150 C 240 60 480 60 720 130 S 1200 220 1440 120 V480 H0 Z"/><path class="w2" d="M0 250 C 260 170 520 200 760 260 S 1220 320 1440 220 V480 H0 Z"/><path class="w3" d="M0 350 C 220 300 500 300 760 360 S 1240 420 1440 330 V480 H0 Z"/></svg></div><div class="panel"><div class="wStep" id="wStep1"><h2 id="welcomeT">mono</h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button><button type="button" id="welcomeInst" data-t="instWelcome" hidden>Als App installieren</button><button type="button" id="welcomeCon" data-t="conWelcome" hidden>Aufgaben von anderem Gerät holen</button></div>
     <!-- Step 2: simple mode or the whole app (the same switch as in Options) -->
     <div class="wStep" id="wStepMode" hidden><h2 class="wT2" id="wModeT" data-t="wMode">Wie möchtest du Mono nutzen?</h2>
       <button type="button" class="wPick" id="wSimple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/></svg><span><b data-t="wSimple">Einfach</b><small data-t="wSimpleSub">Nur eine Liste mit deinen Aufgaben.</small></span></button>
@@ -2362,9 +2366,19 @@
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="instT" data-t="instNav">Mono installieren</h2></div>
       <p id="instLead"></p>
-      <div id="instData"><p></p><button type="button" class="pill" id="instSync"></button></div>
-      <ol id="instSteps"></ol>
+      <ol id="instSteps" class="stepList"></ol>
       <button type="button" class="pill rGo" id="instGo"></button>
+      <button type="button" class="instAlt" id="instAlt"></button>
+    </div>
+  </div>
+  <!-- Installed iPhone app without tasks: get the code from another device without typing it -->
+  <div class="overlay" id="conOv" role="dialog" aria-modal="true" aria-labelledby="conT">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="conT" data-t="conNav">Mit anderem Gerät verbinden</h2></div>
+      <ol id="conSteps" class="stepList"></ol>
+      <p id="conMsg" role="status" hidden></p>
+      <form id="conForm" class="syncJoin" hidden><input type="text" id="conInput" data-t-ph="syncPhS" data-t-aria="syncPh" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="pill" data-t="syncJoin">Verbinden</button></form>
+      <button type="button" class="pill rGo" id="conPaste" data-t="conPaste">Code einfügen</button>
     </div>
   </div>
   <div class="overlay" id="helpOv">
@@ -2504,6 +2518,7 @@
           <div id="syncOff">
             <div class="line"><span><span data-t="syncLbl">Aufgaben auf allen Geräten</span><span class="flsub moveSub" data-t="syncHow"></span></span><button type="button" class="pill" id="syncStart" data-t="syncStart">Einschalten</button></div>
             <form id="syncJoin" class="syncJoin"><input type="text" id="syncInput" data-t-ph="syncPhS" data-t-aria="syncPh" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="pill" data-t="syncJoin">Verbinden</button></form>
+            <button type="button" class="toSync" id="conOpen" hidden><span data-t="conOpen">Code scannen statt eintippen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
           <div id="syncOn" hidden>
             <div class="syncBox"><div id="syncQr"></div><div><div class="flsub" data-t="syncScan">Mit dem anderen Gerät scannen</div><button type="button" id="syncCode" data-t-title="copyCode"></button><div id="syncState" class="flsub" role="status"></div></div></div>
@@ -3471,12 +3486,17 @@ const I18N = {
     instIos: [['Tippe auf „Teilen“', 'Nicht zu sehen? Dann zuerst auf ••• tippen.'], ['Wähle „Zum Home-Bildschirm“', 'Steht weiter unten, manchmal erst unter „Mehr“.'], ['Tippe auf „Hinzufügen“', '„Als Web-App öffnen“ eingeschaltet lassen, falls es dasteht.']],
     instAnd: [['Öffne das Menü des Browsers', 'Meist ⋮ oder ≡ oben oder unten am Rand.'], ['Wähle „App installieren“', 'Heißt je nach Browser auch „Zum Startbildschirm hinzufügen“.'], ['Bestätige mit „Installieren“ oder „Hinzufügen“', '']],
     instIn: b => `Du siehst Mono gerade innerhalb einer anderen App. Von hier aus geht das Installieren nicht. Kopiere den Link und öffne ihn in ${b}.`,
-    instData: 'Browser und App speichern getrennt. Schalte zuerst Sync ein, sonst ist die App am Anfang leer.', instDataSync: 'Browser und App speichern getrennt. Kopiere deinen Sync-Code und gib ihn danach in der App ein.', instToSync: 'Zu Sync', instDone: 'Mono ist installiert und liegt bei deinen Apps.',
+    instDone: 'Mono ist installiert und liegt bei deinen Apps.',
+    instData: 'Browser und App speichern getrennt. Damit deine Aufgaben mitkommen, schaltet Mono Sync ein: verschlüsselt und ohne Konto.', instTake: 'Aufgaben mitnehmen',
+    instLeadSync: 'Dein Sync-Code kommt mit in die App. Tippe dort auf „Aufgaben laden“. Bleibt die App leer, hilft „Code kopieren“.', instStay: 'Lieber im Browser nutzen', instPlain: 'Ohne Aufgaben installieren',
+    conNav: 'Aufgaben holen', conWelcome: 'Aufgaben von anderem Gerät holen', conOpen: 'Code scannen statt eintippen', conPaste: 'Code einfügen', conBad: 'Da war kein Sync-Code dabei. Kopiere ihn noch einmal oder gib ihn hier ein.',
+    conSteps: [['Öffne Mono am anderen Gerät', 'Unter Optionen → Sync steht ein QR-Code. Sonst dort zuerst „Einschalten“.'], ['Scanne ihn mit der Kamera', 'Safari öffnet sich. Tippe dort auf „Code kopieren“.'], ['Komm hierher zurück', 'Tippe unten auf „Code einfügen“.']],
+    iconAskT: 'Deine Aufgaben laden?', iconAskB: 'Mono verbindet diese App mit deinem anderen Gerät und hält beide gleich. Nur laden, wenn du den Code von deinem eigenen Gerät hast.', iconAskGo: 'Aufgaben laden',
     fbNav: 'Feedback geben', fbPh: 'Was gefällt dir, was stört dich, was fehlt?', fbMail: 'E-Mail öffnen', fbInfo: x => `Geht mit: ${x}. Keine Aufgaben.`, fbFull: 'Danke für dein Feedback! Morgen kannst du wieder schreiben.', fbCopy: 'Kein Mailprogramm? Adresse kopieren', fbSubject: 'Feedback zu Mono', fbOwn: 'Eigenes Theme', fbDark: 'dunkel', fbLight: 'hell',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
-    takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `Der Link enthält ${n} Aufgaben. Sie ersetzen deine offenen Aufgaben (Rückgängig ist danach möglich). Nur übernehmen, wenn du den Link selbst erstellt hast oder dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskSwitch: 'Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, syncSafari: 'Mono vom Home-Bildschirm? Code kopieren und dort unter Sync einfügen.', noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `Der Link enthält ${n} Aufgaben. Sie ersetzen deine offenen Aufgaben (Rückgängig ist danach möglich). Nur übernehmen, wenn du den Link selbst erstellt hast oder dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskSwitch: 'Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, noteAdd: '+ Notiz', noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', noteDel: 'Notiz löschen', noteGone: 'Notiz gelöscht', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Papier', ultra: 'Ultra', flieder: 'Flieder', signal: 'Signal', revue: 'Revue', coolnight: 'coolnight', desert: 'Desert', duckbones: 'duckbones', tokyonight: 'tokyonight', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -3590,12 +3610,17 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     instIos: [['Tap “Share”', 'Can’t see it? Tap ••• first.'], ['Choose “Add to Home Screen”', 'It is further down, sometimes under “More”.'], ['Tap “Add”', 'Leave “Open as Web App” switched on if it is shown.']],
     instAnd: [['Open the browser’s menu', 'Usually ⋮ or ≡ at the top or bottom edge.'], ['Choose “Install app”', 'Some browsers call it “Add to Home screen”.'], ['Confirm with “Install” or “Add”', '']],
     instIn: b => `You are viewing Mono inside another app, and it can’t be installed from here. Copy the link and open it in ${b}.`,
-    instData: 'The browser and the app store tasks separately. Switch on sync first, or the app starts empty.', instDataSync: 'The browser and the app store tasks separately. Copy your sync code and enter it in the app afterwards.', instToSync: 'Go to sync', instDone: 'Mono is installed. You will find it with your apps.',
+    instDone: 'Mono is installed. You will find it with your apps.',
+    instData: 'The browser and the app store tasks separately. To bring your tasks along, Mono turns on sync: encrypted and without an account.', instTake: 'Bring my tasks along',
+    instLeadSync: 'Your sync code comes along into the app. Tap “Load tasks” there. If the app stays empty, use “Copy code”.', instStay: 'Use it in the browser instead', instPlain: 'Install without tasks',
+    conNav: 'Get your tasks', conWelcome: 'Get tasks from another device', conOpen: 'Scan the code instead of typing', conPaste: 'Paste code', conBad: 'That was not a sync code. Copy it again or enter it here.',
+    conSteps: [['Open Mono on your other device', 'Settings → Sync shows a QR code. If not, tap “Turn on” there first.'], ['Scan it with the camera', 'Safari opens. Tap “Copy code” there.'], ['Come back here', 'Tap “Paste code” below.']],
+    iconAskT: 'Load your tasks?', iconAskB: 'Mono connects this app with your other device and keeps both the same. Only load if the code comes from your own device.', iconAskGo: 'Load tasks',
     fbNav: 'Give feedback', fbPh: 'What do you like, what bothers you, what is missing?', fbMail: 'Open email', fbInfo: x => `Included: ${x}. No tasks.`, fbFull: 'Thank you for your feedback! You can write again tomorrow.', fbCopy: 'No mail app? Copy the address', fbSubject: 'Feedback on Mono', fbOwn: 'Own theme', fbDark: 'dark', fbLight: 'light',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
-    takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `The link contains ${n} tasks. They replace your open tasks (you can undo it afterwards). Only take them over if you made the link yourself or trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.', syncAskSwitch: 'This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, syncSafari: 'Using Mono from your Home Screen? Copy the code and paste it there under Sync.', noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `The link contains ${n} tasks. They replace your open tasks (you can undo it afterwards). Only take them over if you made the link yourself or trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.', syncAskSwitch: 'This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, noteAdd: '+ Note', noteLbl: 'Note', noteHas: 'Has a note', noteDel: 'Delete note', noteGone: 'Note deleted', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', ultra: 'Ultra', flieder: 'Lilac', signal: 'Signal', revue: 'Revue', coolnight: 'coolnight', desert: 'Desert', duckbones: 'duckbones', tokyonight: 'tokyonight', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -6288,6 +6313,7 @@ function close(id, quiet) {
   if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); }
   const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
   if (id === 'stepOv') stepClosed();
+  if (id === 'instOv') instClosed();
   if (id === 'durOv') durClosed();
   if (id === 'routEdOv') { if ($('stepOv').classList.contains('open')) close('stepOv', true); reCommit(); }
   if (id === 'routRun') routRunClosed();
@@ -7860,40 +7886,68 @@ async function copyText(text) {
   try { await navigator.clipboard.writeText(text); }
   catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
 }
-function renderInstall() {
-  $('instCard').hidden = $('welcomeInst').hidden = !instCan();
-  const inApp = instInApp(), ios = instIos(), steps = inApp || instEvt ? [] : tr(ios ? 'instIos' : 'instAnd');
-  $('instLead').textContent = inApp ? tr('instIn', ios ? 'Safari' : 'Chrome') : tr('instLead');
-  $('instSteps').hidden = !steps.length;
-  $('instSteps').replaceChildren(...steps.map(([t, sub], i) => {
+let instAsk = false, instPlain = false, instCode = '';   // iPhone and iPad, page opened with #sync=…: this code goes along into the app. It stays in the address while the steps are open, because the app starts at that address
+const hasData = () => !!(state.now.length || state.backlog.length || state.later.length || state.routines.length || state.history.length);
+function stepList(ol, steps, share) {
+  ol.replaceChildren(...steps.map(([t, sub], i) => {
     const li = document.createElement('li'), b = document.createElement('b'); b.textContent = t; li.append(b);
-    if (ios && !i) b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M7 10.5H5.5V21h13V10.5H17"/></svg>');
+    if (share && !i) b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M7 10.5H5.5V21h13V10.5H17"/></svg>');
     if (sub) { const s = document.createElement('small'); s.textContent = sub; li.append(s); }
     return li;
   }));
-  // iOS keeps the storage of the home screen app apart from the browser: say so before someone finds an empty app
-  const has = state.now.length || state.backlog.length || state.later.length || state.routines.length || state.history.length;
-  $('instData').hidden = !ios || inApp || !SYNC_URL || !(has || sync);
-  $('instData').querySelector('p').textContent = tr(sync ? 'instDataSync' : 'instData');
-  $('instLead').hidden = !$('instData').hidden;   // the note about the tasks matters more, and the steps should fit without scrolling
-  $('instSync').textContent = tr(sync ? 'copyCode' : 'instToSync');
-  $('instGo').textContent = tr(inApp ? 'copyLink' : instEvt ? 'instGo' : 'instOk');
+}
+function renderInstall() {
+  $('instCard').hidden = $('welcomeInst').hidden = !instCan();
+  $('welcomeCon').hidden = $('conOpen').hidden = !(instIos() && isApp() && SYNC_URL);
+  const inApp = instInApp(), ios = instIos();
+  // iOS keeps the storage of the home screen app apart from the browser: offer to bring the tasks along first, otherwise the app would start empty
+  instAsk = ios && !inApp && !instCode && !instPlain && !!SYNC_URL && hasData();
+  const steps = inApp || instEvt || instAsk ? [] : tr(ios ? 'instIos' : 'instAnd');
+  $('instLead').textContent = inApp ? tr('instIn', ios ? 'Safari' : 'Chrome') : tr(instCode ? 'instLeadSync' : instAsk ? 'instData' : 'instLead');
+  $('instSteps').hidden = !steps.length; stepList($('instSteps'), steps, ios);
+  $('instGo').textContent = tr(inApp ? 'copyLink' : instCode ? 'copyCode' : instAsk ? 'instTake' : instEvt ? 'instGo' : 'instOk');
+  $('instAlt').hidden = !instAsk && !instCode || inApp; $('instAlt').textContent = tr(instCode ? 'instStay' : 'instPlain');
+}
+// Reload with the code in the address, so that Safari reads the right manifest (see the head of the page)
+function installWith(code) { history.replaceState(null, '', location.pathname + location.search + '#sync=' + code); location.reload(); }
+function instClosed() {   // from close(): the code leaves the address bar
+  instPlain = false; if (!instCode) return;
+  instCode = ''; history.replaceState(null, '', location.pathname + location.search); renderInstall();
 }
 async function askInstall() {
   const e = instEvt; instEvt = null;   // the browser allows each event only once; after “no” it sends a new one or the steps apply
   try { await e.prompt(); await e.userChoice; } catch {}
   renderInstall();
 }
-function openInstall() { if (instEvt) return askInstall(); renderInstall(); open('instOv'); }
+function openInstall() {
+  if (instEvt) return askInstall();
+  if (instIos() && sync && !instInApp()) return installWith(sync.code);
+  renderInstall(); open('instOv');
+}
 $('instOpen').onclick = $('welcomeInst').onclick = openInstall;
 $('instGo').onclick = async () => {
-  if (instInApp()) { await copyText(APP_URL); $('instGo').textContent = tr('copied'); return; }
+  if (instInApp() || instCode) {
+    const label = $('instGo').textContent;
+    await copyText(instInApp() ? instCode ? syncLink(instCode) : APP_URL : fmtCode(instCode));
+    $('instGo').textContent = tr('copied'); setTimeout(() => { if ($('instGo').textContent === tr('copied')) $('instGo').textContent = label; }, 2500); return;
+  }
+  if (instAsk) { startSync(newSyncCode()); return installWith(sync.code); }
   close('instOv'); if (instEvt) askInstall();
 };
-$('instSync').onclick = async () => {
-  if (sync) { await copyText(fmtCode(sync.code)); $('instSync').textContent = tr('copied'); return; }
-  close('instOv', true); if (!$('setOv').classList.contains('open')) openSettings(); setGo('sync');
+$('instAlt').onclick = () => {
+  if (!instCode) { instPlain = true; renderInstall(); return; }
+  const code = instCode; close('instOv'); if (code !== sync?.code) askSync(code);
 };
+// Installed iPhone app: scan with the camera, copy in Safari, paste here
+function openConnect() { stepList($('conSteps'), tr('conSteps')); $('conMsg').hidden = $('conForm').hidden = true; $('conInput').value = ''; open('conOv'); }
+function connectWith(text) {
+  const code = codeFrom(text);
+  if (code.length !== 26) { $('conMsg').textContent = tr('conBad'); $('conMsg').hidden = $('conForm').hidden = false; return; }
+  close('conOv', true); appSync(code);
+}
+$('welcomeCon').onclick = $('conOpen').onclick = openConnect;
+$('conPaste').onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch {} connectWith(t); };   // iOS shows its own “Paste” bubble first
+$('conForm').onsubmit = e => { e.preventDefault(); connectWith($('conInput').value); };
 addEventListener('beforeinstallprompt', e => {
   if (!instCan()) return;   // on the computer the browser's own button in the address bar is enough
   e.preventDefault(); instEvt = e; renderInstall();
@@ -8192,6 +8246,7 @@ if (sync) { const was = state.lookAt; applyLook(); if (state.lookAt !== was) { a
 const newSyncCode = () => [...crypto.getRandomValues(new Uint8Array(26))].map(b => B32[b & 31]).join('');
 const normCode = s => (s || '').toLowerCase().replace(/o/g, '0').replace(/[il]/g, '1').replace(/u/g, 'v').replace(/[^0-9a-z]/g, '').split('').filter(c => B32.includes(c)).join('');
 const fmtCode = c => c.match(/.{1,4}/g).join(' ');
+const codeFrom = v => normCode(v.includes('#sync=') ? v.split('#sync=')[1] : v);   // code or whole link
 const syncLink = c => APP_URL + '#sync=' + c;
 const b64 = u8 => btoa(String.fromCharCode(...u8));
 const unb64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
@@ -8314,6 +8369,12 @@ async function syncNow() {
     if (syncAgain) { syncAgain = false; syncNow(); }
   }
 }
+const ICON_KEY = 'mono-icon';   // the code the home screen icon carries, once it has been used
+const askSync = code => askLink(tr('syncAskT'), tr(sync ? 'syncAskSwitch' : 'syncAskB'), tr('syncAskGo'), () => startSync(code));
+function appSync(code) {   // first connection in the installed app: skip welcome and tour, the tasks are on their way
+  try { localStorage.setItem(ICON_KEY, code); } catch {}
+  state.tour = TOUR.length; close('welcome', true); save(); startSync(code); infoToast(tr('syncConnecting'));
+}
 function startSync(code) {
   sync = { code, rev: 0, last: null, at: 0, extra: sync?.extra || {}, devices: {} };   // "New code" takes the unknown fields along, but no devices
   saveSync(); renderSync(); syncNow();
@@ -8400,21 +8461,26 @@ if (SYNC_URL) {
   const fromHash = () => {
     const m = location.hash.match(/^#sync=([0-9a-z]+)/i);
     if (!m) return;
+    const code = normCode(m[1]), ok = code.length === 26;
+    // iPhone in the browser: people scan to get Mono onto the phone → show how to install it, the code stays in the address until the steps are closed
+    if (ok && instIos() && instCan()) {
+      if (!document.querySelector('link[rel=manifest][href^=install]')) return location.reload();   // code came into an open page
+      instCode = code; renderInstall(); open('instOv'); return;
+    }
     history.replaceState(null, '', location.pathname + location.search);
-    const code = normCode(m[1]);
-    if (code.length === 26 && code !== sync?.code) askLink(tr('syncAskT'), tr(sync ? 'syncAskSwitch' : 'syncAskB'), tr('syncAskGo'), () => startSync(code));
-    // iPhone: QR codes always open Safari, never the home screen app → offer the code for pasting there
-    if (code.length === 26 && document.documentElement.classList.contains('ios') && !isApp())
-      setTimeout(() => toastWith(tr('syncSafari'), tr('copyCode'), async () => {
-        try { await navigator.clipboard.writeText(fmtCode(code)); } catch {}
-        $('toastMsg').textContent = tr('copied'); $('undoBtn').hidden = true; clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 2500);
-      }, 20000), 800);
+    if (!ok || code === sync?.code) return;
+    if (!(instIos() && isApp())) return askSync(code);
+    // Installed iPhone app: the icon carries the code on every start. Ask on the first one, not again after connecting or once there are tasks
+    let seen; try { seen = localStorage.getItem(ICON_KEY); } catch {}
+    if (sync || seen === code) return;
+    if (hasData()) try { localStorage.setItem(ICON_KEY, code); } catch {}
+    askLink(tr('iconAskT'), tr('iconAskB'), tr('iconAskGo'), () => appSync(code));
   };
   addEventListener('hashchange', fromHash);
   $('syncStart').onclick = () => startSync(newSyncCode());
   $('syncJoin').onsubmit = e => {
     e.preventDefault();
-    const v = $('syncInput').value, code = normCode(v.includes('#sync=') ? v.split('#sync=')[1] : v);   // code or whole link
+    const v = $('syncInput').value, code = codeFrom(v);
     if (code.length !== 26) { $('syncInput').setAttribute('aria-invalid', 'true'); $('syncInput').focus(); return; }
     $('syncInput').value = ''; $('syncInput').removeAttribute('aria-invalid'); startSync(code);
   };

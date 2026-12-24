@@ -34,7 +34,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Routines | Library (Today by time, templates in their own box), editor (icon + colour, weekdays + time, step menu), run view step by step with its own timer, voice, short version, history `log`, start link `#routine=<id>`, reminder while open, `mergeRoutines` for sync |
 | Tabs | Four tabs at the bottom on every screen: Start · Board · Routines · Options (`showView`, `syncTabs`) |
 | Simple mode | `state.simple`: only the task list and Options (`applySimple`, `body.simple`); the three sections stay in the data and are drawn as one list (`flatRows`, `moveFlat`). `state.simpleLater` (off by default, this device only) keeps Someday as its own section below it (`flat`, `areas`). Also this device only: `simpleHist` (button for completed tasks), `simpleNew` (`'top'` = new tasks first, `addTask`), `simpleSize` (`'big'` = larger rows) |
-| Install from the browser | Phones and tablets only (`instCan()`): entry in Options and on the welcome screen, link `…/#install`. Android browsers with `beforeinstallprompt` show their own dialog, all others and iOS the steps (`#instOv`). On iOS the home screen app has its own storage, so the sheet points to sync first |
+| Install from the browser | Phones and tablets only (`instCan()`): entry in Options and on the welcome screen, link `…/#install`. Android browsers with `beforeinstallprompt` show their own dialog, all others and iOS the steps (`#instOv`). On iOS the home screen app has its own storage: opened with `#sync=<code>`, the page names `install.webmanifest` (no `start_url`, so the app starts at that address, code included) and shows the steps; the app then asks once whether to load the tasks (`mono-icon` remembers the code). The code stays in the address only while the steps are open. Fallback without typing: “Copy code” in Safari, “Paste code” in the app (`#conOv`) |
 | Continue on another device | Tasks compressed into a link `#take=…`, no server |
 | QR code | Encoder (byte mode, level M, versions 1–10) |
 | Sync | see [Sync format](sync-format.md) |
@@ -49,6 +49,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | `localStorage` | `startpage-sync` | sync session `{ code, rev, last, at, extra, devices }` |
 | `localStorage` | `mono-push` | iPhone: random id for planned notifications and the last plan sent (only this device) |
 | `localStorage` | `mono-device` | this device's id and optional own name for the device list in sync `{ id, name? }` |
+| `localStorage` | `mono-icon` | installed iPhone app: the sync code its icon carries, once used, so it doesn't ask again |
 | `localStorage` | `startpage-sync-url` | testing only: a different sync server |
 | `sessionStorage` | `mono-reset` | state before “Reset everything”, for undo |
 

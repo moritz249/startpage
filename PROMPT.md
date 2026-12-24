@@ -4,6 +4,16 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 24.12.2026 (iPhone: Sync kommt bei der Installation mit, Version 152)**:
+- Wunsch Moritz: Code am PC gescannt, in Safari zum Home-Bildschirm hinzugefügt, die App war nicht gesynct. Unerfahrene sollen es sofort verstehen, „Code ist lang“
+- Ursache: iOS trennt den Speicher von Safari und App, und die App startete immer an der Adresse ohne Code
+- Scannen öffnet jetzt gleich die Anleitung zum Installieren. Die Seite nennt dabei `install.webmanifest` ohne `start_url`, damit startet die App an der Adresse mit dem Code. Beim ersten Öffnen fragt sie „Deine Aufgaben laden?“, danach nicht mehr
+- Reserve ohne Eintippen: „Code kopieren“ in Safari, in der App „Aufgaben von anderem Gerät holen“ → „Code einfügen“ (Willkommensbild und Sync-Seite)
+- Wer im iPhone-Browser schon Aufgaben ohne Sync hat, bekommt „Aufgaben mitnehmen“ (schaltet Sync ein) oder „Ohne Aufgaben installieren“
+- Sync-Code und Server unverändert: Ein kürzerer Code wäre leichter zu erraten, ein Einmal-Code bräuchte den Server
+- Solange die Anleitung offen ist, steht der Code in der Adresszeile. Wer die Seite dann verschickt, verschickt den Zugang mit
+- checks.js: TC62 angepasst, TC63 neu. iPhone 13 1063/1063, Pixel 7 1063/1063, Desktop 996/1002 (bekanntes TC2). Ganzer Weg in Chromium mit nachgestelltem Server geprüft. Nicht geprüft: echtes iPhone, also ob Safari die Adresse samt Code wirklich übernimmt
+
 **Stand 23.12.2026 (Einstellungen neu geordnet, Teil 2, Version 151)**:
 - „Aussehen“ passt auf einen iPhone-Bildschirm: sechs Themes (das gewählte ist immer dabei), „Alle Themes“, Hell oder dunkel. Akzentfarbe, Wallpaper, Schriftart und Symbole haben eigene Seiten, die Zeile zeigt die aktuelle Wahl (`renderLookNav`)
 - „Anordnung & Größe“ heißt jetzt „Start“: Nächste Aufgabe, Timer, Ausrichtung (Mitte oder Links), Größen. „Alle Aufgaben“ erscheint erst ab 1000 px Breite, darunter hatte der Schalter keine Wirkung
