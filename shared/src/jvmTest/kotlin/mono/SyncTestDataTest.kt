@@ -98,7 +98,8 @@ class SyncTestDataTest {
         for (m in list("merge")) {
             val remote = PayloadCodec.fromJson(m.getValue("remote").jsonObject)
             val local = PayloadCodec.fromJson(m.getValue("local").jsonObject)
-            val got = PayloadCodec.toJson(Merger.merge(remote, local))
+            val base = m["base"]?.let { PayloadCodec.fromJson(it.jsonObject) }
+            val got = PayloadCodec.toJson(Merger.merge(remote, local, base))
             val expected = withV(m.getValue("expected").jsonObject)
             assertEquals(expected, got, m.str("name"))
             // same text, field for field, as JSON.stringify in the web app

@@ -101,6 +101,23 @@ class SyncEngineTest {
     }
 
     @Test
+    fun deletedTasksDoNotComeBackWhenBothDevicesChangedSomething() = runTest {
+        val server = FakeSyncServer()
+        val engine = SyncEngine(server, Clock { 0 })
+        val a = Device(MonoState(backlog = listOf("A", "B", "C")), SyncSession(code))
+        val b = Device(MonoState(), SyncSession(code))
+        a.session = engine.sync(a.session, a)
+        b.session = engine.sync(b.session, b)
+        a.state = Board.remove(a.state, "A")
+        b.state = Board.remove(b.state, "B")
+        a.session = engine.sync(a.session, a)
+        b.session = engine.sync(b.session, b)
+        a.session = engine.sync(a.session, a)
+        assertEquals(listOf("C"), b.state.backlog)
+        assertEquals(listOf("C"), a.state.backlog)
+    }
+
+    @Test
     fun aServerThatLostTheDataGetsItAgain() = runTest {
         val server = FakeSyncServer()
         val engine = SyncEngine(server, Clock { 0 })

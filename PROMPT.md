@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 24.12.2026 (Sync und Rückgängig: drei Fehler aus dem Review, Version 155)**:
+- Erledigte und gelöschte Aufgaben kommen nicht mehr zurück, wenn zwei Geräte gleichzeitig etwas ändern. `mergeSync(remote, local, base)` vergleicht jetzt mit dem letzten gemeinsamen Stand (`sync.last`). Auch Verschieben, Notiz, Farbe und Datum bleiben so erhalten. Haben beide dasselbe geändert, gilt der Server. Beim ersten Verbinden gibt es keinen gemeinsamen Stand, dann wird wie bisher nur ergänzt
+- „Rückgängig“ nimmt nur die eigene Änderung zurück. Was inzwischen vom anderen Gerät kam, bleibt (`undoState`, Abgleich in `applySync`)
+- Aufgaben namens „constructor“, „toString“ oder „__proto__“ legen das Board nicht mehr lahm: Die Tabellen je Aufgabentext haben keinen Prototyp mehr
+- Kotlin-Kern gleich geändert (`Merger.merge` mit `base`), 9 neue Fälle in `docs/sync-testdata.json`, Format beschrieben in `docs/sync-format.md`
+- checks.js: TC73 und TC74 neu. iPhone 13 1042/1042, Desktop 1013/1019 (bekanntes TC2 von main). Dazu zwei Browser mit nachgebautem Server durchgespielt. Nicht geprüft: echte Geräte. Offen: Der Server-Speicher (Workers KV) kann kurz einen alten Stand liefern, dann kann bei gleichzeitigen Änderungen weiterhin etwas verloren gehen
+
 **Stand 24.12.2026 (Fokus-Screen: ein großer Schritt, Version 154)**:
 - Moritz hat aus drei Entwürfen „Ein großer Schritt“ gewählt. Gilt am Handy (bis 600 px), Tablet und Desktop bleiben
 - Unten steht genau ein großer farbiger Knopf: „Fokus starten“, bei angehaltenem Timer „Weiter“, im Fokus „Erledigt“. Darunter klein in einer Zeile „Erledigt“ oder Pause und Restzeit, rechts „Neue Aufgabe“ (`body.timerBig`, `--bigH`, `--rowS`). Ohne Timer ist „Erledigt“ der große Knopf

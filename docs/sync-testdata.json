@@ -670,7 +670,7 @@
       }
     },
     {
-      "name": "A task deleted locally that the server still has stays (server wins)",
+      "name": "Without base: a task the server has and this device doesn't stays",
       "remote": {
         "now": [],
         "backlog": [
@@ -1457,6 +1457,956 @@
             "out": 6000
           }
         }
+      }
+    },
+    {
+      "name": "Base: completed here while the server got a new task → stays completed",
+      "base": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "A",
+            "at": 2000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "A",
+            "at": 2000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Base: deleted on the server while something was added here → stays deleted",
+      "base": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "remote": {
+        "now": [],
+        "backlog": [
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {
+          "A": "red",
+          "C": "blue"
+        },
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {
+          "C": "blue"
+        },
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Base: deleted here while the server moved another task → stays deleted, the move counts",
+      "base": {
+        "now": [
+          "A"
+        ],
+        "backlog": [
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "remote": {
+        "now": [
+          "A",
+          "C"
+        ],
+        "backlog": [
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [
+          "A"
+        ],
+        "backlog": [
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [
+          "A",
+          "C"
+        ],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Base: moved here while the server got a new task → the move counts",
+      "base": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [
+          "B"
+        ],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [
+          "B"
+        ],
+        "backlog": [
+          "A",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Base: moved on both sides → the server's place counts",
+      "base": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "remote": {
+        "now": [
+          "A"
+        ],
+        "backlog": [
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "B"
+        ],
+        "later": [
+          "A"
+        ],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [
+          "A"
+        ],
+        "backlog": [
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Base: lists unchanged on the server → order and sections as here",
+      "base": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {
+          "A": "from there"
+        },
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [
+          "C"
+        ],
+        "backlog": [
+          "B",
+          "A",
+          "D"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [
+          "C"
+        ],
+        "backlog": [
+          "B",
+          "A",
+          "D"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {
+          "A": "from there"
+        },
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Base: a completed task brought back here leaves the Done list again",
+      "base": {
+        "now": [],
+        "backlog": [
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "A",
+            "at": 1000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "remote": {
+        "now": [],
+        "backlog": [
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "A",
+            "at": 1000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "B",
+          "C",
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Base: notes, colours and focus time changed here are carried over, changed on both sides the server's stay",
+      "base": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {
+          "A": "red"
+        },
+        "spent": {
+          "A": 1000,
+          "B": 1000
+        },
+        "notes": {
+          "A": "old",
+          "B": "old",
+          "C": "gone"
+        },
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {
+          "A": "red"
+        },
+        "spent": {
+          "A": 3000,
+          "B": 1000
+        },
+        "notes": {
+          "A": "old",
+          "B": "there",
+          "C": "gone"
+        },
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {
+          "A": "blue",
+          "B": "green"
+        },
+        "spent": {
+          "A": 2000,
+          "B": 5000
+        },
+        "notes": {
+          "A": "here",
+          "B": "here"
+        },
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {
+          "A": "blue",
+          "B": "green"
+        },
+        "spent": {
+          "A": 3000,
+          "B": 5000
+        },
+        "notes": {
+          "A": "here",
+          "B": "there"
+        },
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      }
+    },
+    {
+      "name": "Base: clearing the Done list was undone here → the entries stay",
+      "base": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "historyDel": 5000
+      },
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "historyDel": 5000
+      },
+      "local": {
+        "now": [],
+        "backlog": [],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "X",
+            "at": 4000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [
+          {
+            "t": "X",
+            "at": 4000
+          }
+        ],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5
       }
     }
   ]
