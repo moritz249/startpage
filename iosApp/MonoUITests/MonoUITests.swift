@@ -42,6 +42,7 @@ final class MonoUITests: XCTestCase {
         app.buttons["newTask"].tap()
         let field = app.descendants(matching: .any)["newTaskText"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()   // a slow Mac may not have focused it yet
         field.typeText("Write letter")
         app.buttons["addAsFocus"].tap()
         XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
@@ -50,6 +51,7 @@ final class MonoUITests: XCTestCase {
         // the same text again is refused
         app.buttons["newTask"].tap()
         XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()   // a slow Mac may not have focused it yet
         field.typeText("Write letter")
         app.buttons["addToNext"].tap()
         XCTAssertTrue(app.staticTexts["“Write letter” is already in Now."].waitForExistence(timeout: 3))
@@ -93,6 +95,7 @@ final class MonoUITests: XCTestCase {
         launch()
         app.buttons["newTask"].tap()
         XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
+        any("newTaskText").tap()
         any("newTaskText").typeText("Dentist tomorrow 3pm")
         XCTAssertTrue(app.buttons["foundDate"].waitForExistence(timeout: 3))
         shot("check-found-date")
