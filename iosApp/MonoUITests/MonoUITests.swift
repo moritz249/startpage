@@ -347,7 +347,9 @@ final class MonoUITests: XCTestCase {
         waitForExpectations(timeout: 5)
         app.buttons["foldSomeday"].tap()
         tab(3)
-        scroll(to: app.switches["somedayOn"])
+        app.buttons["startOptions"].tap()
+        XCTAssertTrue(app.switches["somedayOn"].waitForExistence(timeout: 5))
+        shot("check-start-options")
         flip("somedayOn")
         XCTAssertTrue(anyLabel(containing: "tasks are now in Next").waitForExistence(timeout: 5))
         tab(1)
@@ -367,12 +369,41 @@ final class MonoUITests: XCTestCase {
         shot("check-drag-into-now")
     }
 
+    /// New tasks go to Next, so Now and Someday are empty; both can be filled by dragging, and Next can become empty.
+    func testDraggingIntoEmptySections() {
+        launch()
+        tab(1)
+        for text in ["Water plants", "Call mum"] {
+            app.buttons["newTaskBoard"].tap()
+            XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
+            any("newTaskText").tap()
+            any("newTaskText").typeText(text)
+            app.buttons["addToNext"].tap()
+            XCTAssertTrue(app.buttons[text].waitForExistence(timeout: 5))
+        }
+        let now = app.staticTexts["Drag a task here to start with it."], someday = app.staticTexts["For anything that can wait."]
+        XCTAssertTrue(now.exists && someday.exists)
+        drag("Call mum", to: now) { self.app.staticTexts["1/3"].exists && self.isInOrder("Call mum", "Water plants") }
+        XCTAssertFalse(now.exists)
+        shot("check-drag-into-empty")
+        drag("Water plants", to: someday) { !someday.exists }
+        XCTAssertTrue(app.staticTexts["New tasks land here."].waitForExistence(timeout: 5))
+        XCTAssertTrue(isInOrder("Call mum", "Water plants"))
+        // A heading can be lifted, but it goes back
+        app.staticTexts["Next"].press(forDuration: 2, thenDragTo: app.buttons["Call mum"], withVelocity: .slow, thenHoldForDuration: 1)
+        sleep(2)
+        XCTAssertTrue(app.staticTexts["1/3"].exists)
+        XCTAssertGreaterThan(app.staticTexts["Next"].frame.minY, app.buttons["Call mum"].frame.minY)
+    }
+
     /// On a slow Mac the first drag can come too early to lift the row; then nothing has moved and this tries again.
     /// A task in a wrong place fails at once.
-    private func drag(_ task: String, to target: String, until done: () -> Bool) {
+    private func drag(_ task: String, to target: String, until done: () -> Bool) { drag(task, to: app.buttons[target], until: done) }
+
+    private func drag(_ task: String, to target: XCUIElement, until done: () -> Bool) {
         let before = order()
         for _ in 1...3 {
-            app.buttons[task].press(forDuration: 2, thenDragTo: app.buttons[target], withVelocity: .slow, thenHoldForDuration: 1)
+            app.buttons[task].press(forDuration: 2, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 1)
             let end = Date(timeIntervalSinceNow: 5)
             while Date() < end {
                 if done() { return }
@@ -385,7 +416,7 @@ final class MonoUITests: XCTestCase {
     }
 
     private func order() -> String {
-        ["Write proposal", "Check invoice", "Prepare taxes", "Call the dentist", "Go shopping", "Repair the bike"]
+        ["Write proposal", "Check invoice", "Prepare taxes", "Call the dentist", "Go shopping", "Repair the bike", "Water plants", "Call mum"]
             .filter { app.buttons[$0].exists }
             .sorted { app.buttons[$0].frame.minY < app.buttons[$1].frame.minY }
             .joined(separator: ", ")

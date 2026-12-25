@@ -134,7 +134,7 @@ struct AppearanceView: View {
                     }
                     .clipShape(.rect(cornerRadius: 10))
                 }
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? t.fg : t.line, lineWidth: selected ? 2.5 : 1))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? t.fg : t.edge, lineWidth: selected ? 2.5 : 1))
                 Text(theme.name).font(.caption).fontWeight(selected ? .semibold : .regular).foregroundStyle(t.fg)
             }
         }
@@ -170,7 +170,7 @@ private struct AccentRow: View {
     private func circle(_ color: Color, _ value: Hex?, isOn: Bool) -> some View {
         Button { model.setAccent(value, for: t.id, settings) } label: {
             Circle().fill(color)
-                .overlay(Circle().strokeBorder(t.line))
+                .overlay(Circle().strokeBorder(t.edge))
                 .frame(width: 30, height: 30)
                 .padding(4)
                 .overlay { if isOn { Circle().strokeBorder(t.fg, lineWidth: 2.5) } }
@@ -186,10 +186,25 @@ private struct WallpaperPage: View {
     @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
+    @Environment(\.accessibilityReduceMotion) private var calm
 
     var body: some View {
         @Bindable var settings = settings
+        let moves = settings.wallpaperMoves && !calm
         Form {
+            // As on Start, and moving; the small ones stand still
+            Section {
+                ZStack {
+                    t.bg
+                    if let wallpaper = t.wallpaper {
+                        WallpaperView(wallpaper: wallpaper, t: t, moves: moves).id("\(wallpaper.rawValue) \(moves)")
+                    }
+                    Text(model.state.focus ?? String(localized: "One task at a time")).font(t.display(28)).multilineTextAlignment(.center).lineLimit(3).padding(20)
+                }
+                .frame(height: 260)
+                .accessibilityHidden(true)
+            }
+            .listRowInsets(EdgeInsets())
             Section {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 12)], spacing: 16) {
                     tile(nil)
@@ -221,7 +236,7 @@ private struct WallpaperPage: View {
                 }
                 .frame(height: 120)
                 .clipShape(.rect(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(isOn ? t.fg : t.line, lineWidth: isOn ? 2.5 : 1))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(isOn ? t.fg : t.edge, lineWidth: isOn ? 2.5 : 1))
                 Text(wallpaper?.title ?? "None").font(.caption).fontWeight(isOn ? .semibold : .regular)
             }
         }

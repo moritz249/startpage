@@ -209,6 +209,6 @@ struct QuietButton: ButtonStyle {
 extension View {
     /// Background and rows of a system list in the theme's colours.
     func themedList(_ t: ThemeTokens) -> some View {
-        scrollContentBackground(.hidden).background(t.bg.ignoresSafeArea())
+        scrollContentBackground(.hidden).background(t.page.ignoresSafeArea())
     }
 }

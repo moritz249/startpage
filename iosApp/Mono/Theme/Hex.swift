@@ -47,3 +47,27 @@ nonisolated struct Hex: Equatable {
         return mixed(readable, min(1, part))
     }
 }
+
+/// The surfaces of a list for a background of one's own, with the contrasts the built-in themes have (tests/design-tokens.mjs).
+nonisolated struct ListColors {
+    let page, panel, line, edge, button: Hex
+
+    init(background bg: Hex) {
+        let text = bg.readable, isDark = text == .white
+        // Lighter rows on a dark page, but darker ones if white text would become too weak on them
+        panel = !isDark ? bg.mixed(.white, 0.5) : bg.contrast(text) < 6 ? bg.mixed(.black, until: 1.14, from: bg) : bg.mixed(text, 0.06).mixed(text, until: 1.14, from: bg)
+        page = isDark ? bg : bg.mixed(text, until: 1.14, from: panel)
+        line = bg.mixed(text, 0.14).mixed(text, until: 1.4, from: panel)
+        edge = line.mixed(text, until: 2.2, from: panel)
+        button = bg.mixed(text, 0.09).mixed(text, until: 1.14, from: panel)
+    }
+}
+
+nonisolated extension Hex {
+    /// With as little of another colour as it takes to stand out.
+    func mixed(_ other: Hex, until ratio: Double, from ground: Hex) -> Hex {
+        var part = 0.0
+        while part < 1, mixed(other, part).contrast(ground) < ratio { part += 0.02 }
+        return mixed(other, min(1, part))
+    }
+}
