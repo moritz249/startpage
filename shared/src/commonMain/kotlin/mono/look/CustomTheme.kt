@@ -3,6 +3,7 @@ package mono.look
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import mono.fields
 import mono.items
 import mono.model.MonoState
@@ -15,6 +16,7 @@ import mono.routine.Routine
  * A theme of one's own: a [base] theme with changes. [accents] and [backgrounds] belong to a concrete theme (light and dark
  * have their own id, e.g. `papier` and `papierDunkel`) and are colours like `#rrggbb`. [variant] only for themes with
  * several styles (Bauhaus). [mode] is `auto`, `light` or `dark`, [font] a name of the web app's list, `Theme` = the theme's own.
+ * [wallpaper] null: none. [icons] null: as chosen for the device.
  */
 data class CustomTheme(
     val id: String,
@@ -25,19 +27,24 @@ data class CustomTheme(
     val font: String = "Theme",
     val accents: Map<String, String> = emptyMap(),
     val backgrounds: Map<String, String> = emptyMap(),
+    val wallpaper: String? = null,
+    val icons: IconChoice? = null,
 ) {
     companion object {
         fun newId(now: Long): String = "c" + Routine.newId(now)
     }
 }
 
-/** Custom themes in the synced state (payload fields `themes` and `themesDel`). What this client doesn't know (wallpaper, icons) stays. */
+/** How icons are shown: not at all, as emoji, and whether the buttons on Start are shapes (● ▲ ■). */
+data class IconChoice(val isOff: Boolean, val emoji: Boolean, val shapes: Boolean)
+
+/** Custom themes in the synced state (payload fields `themes` and `themesDel`). What this client doesn't know stays. */
 object CustomThemes {
     private const val LIST = "themes"
     private const val DELETED = "themesDel"
     private const val NAME_MAX = 40
     private val HEX = Regex("#[0-9a-fA-F]{6}")
-    private val MODES = setOf("auto", "light", "dark")
+    internal val MODES = setOf("auto", "light", "dark")
 
     fun list(s: MonoState): List<CustomTheme> = raw(s).mapNotNull(::read)
 
@@ -47,8 +54,12 @@ object CustomThemes {
         if (clean.name.isEmpty() || old != null && read(old) == clean) return s
         val look = JsonObject(old?.get("look").fields())
             .with("mode", JsonPrimitive(clean.mode))
-            .with("wallpaper", old?.get("look").fields()["wallpaper"] ?: JsonPrimitive(null as String?))
+            .with("wallpaper", JsonPrimitive(clean.wallpaper))
             .with("font", JsonPrimitive(clean.font))
+            .with("icons", clean.icons?.let {
+                JsonObject(old?.get("look").fields()["icons"].fields())
+                    .with("off", JsonPrimitive(it.isOff)).with("emoji", JsonPrimitive(it.emoji)).with("shapes", JsonPrimitive(it.shapes))
+            })
         val new = JsonObject(old.orEmpty())
             .with("id", JsonPrimitive(clean.id))
             .with("name", JsonPrimitive(clean.name))
@@ -71,7 +82,7 @@ object CustomThemes {
     private fun write(s: MonoState, list: List<JsonObject>, deleted: List<String>): MonoState =
         s.copy(extras = JsonObject(s.extras + (LIST to JsonArray(list)) + (DELETED to JsonArray(deleted.map(::JsonPrimitive)))))
 
-    private fun colors(m: Map<String, String>): Map<String, String> = m.filterValues { HEX.matches(it) }.mapValues { it.value.lowercase() }
+    internal fun colors(m: Map<String, String>): Map<String, String> = m.filterValues { HEX.matches(it) }.mapValues { it.value.lowercase() }
 
     private fun hexes(m: Map<String, String>) = JsonObject(m.mapValues { JsonPrimitive(it.value) })
 
@@ -87,6 +98,11 @@ object CustomThemes {
             font = look["font"].text() ?: "Theme",
             accents = map("accents"),
             backgrounds = map("bgs"),
+            wallpaper = look["wallpaper"].text(),
+            icons = (look["icons"] as? JsonObject)?.let { i ->
+                fun on(key: String) = (i[key] as? JsonPrimitive)?.booleanOrNull == true
+                IconChoice(on("off"), on("emoji"), on("shapes"))
+            },
         )
     }
 }

@@ -159,4 +159,14 @@ class BoardTest {
         assertEquals(listOf("Bake bread", "Cabbage"), Board.suggestions(s, ""))
         assertEquals(listOf("Bake bread", "Cabbage"), Board.suggestions(s, "ba"))
     }
+
+    @Test
+    fun arrangingTheSimpleListKeepsTheSizeOfEverySection() {
+        val s = MonoState(now = listOf("A", "B"), backlog = listOf("C", "D"), later = listOf("E"))
+        val all = listOf(Column.NOW, Column.NEXT, Column.SOMEDAY)
+        val n = Board.arrange(s, all, listOf("A", "C", "B", "E", "D"))
+        assertEquals(listOf(listOf("A", "C"), listOf("B", "E"), listOf("D")), listOf(n.now, n.backlog, n.later))
+        assertEquals(s, Board.arrange(s, all, listOf("A", "B")))
+        assertEquals(listOf("E"), Board.arrange(s, all.take(2), listOf("D", "C", "B", "A")).later)
+    }
 }

@@ -1,11 +1,13 @@
 package mono.board
 
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import mono.model.Column
 import mono.model.Done
 import mono.model.MonoState
 import mono.model.TaskColor
 import mono.timer.FocusTimer
+import mono.with
 
 /** Outcome of a board change that can be refused. */
 sealed interface BoardResult {
@@ -30,6 +32,9 @@ object Board {
     const val MAX_NOW = 3
     const val HISTORY_MAX = 300
     const val NOTE_MAX = 2000
+
+    /** Payload field: when the Done list was last cleared. */
+    internal const val CLEARED = "historyDel"
 
     private val WHITESPACE = Regex("\\s+")
 
@@ -95,6 +100,34 @@ object Board {
 
     /** Deletes everything in Next, as the web app's “Clear Next” (colours, times and notes go with the tasks). */
     fun clearNext(s: MonoState): MonoState = tidy(s.copy(backlog = emptyList()))
+
+    /**
+     * The simple list shows several sections as one ([columns], in this order). It gets the new [order]; every section keeps its
+     * number of tasks, so a task next to a border changes places with its neighbour. Ignored unless [order] has exactly these tasks.
+     */
+    fun arrange(s: MonoState, columns: List<Column>, order: List<String>): MonoState {
+        val old = columns.flatMap { s.column(it) }
+        if (order == old || order.size != old.size || order.toSet() != old.toSet()) return s
+        var n = s
+        var at = 0
+        for (c in columns) {
+            val size = s.column(c).size
+            n = n.withColumn(c, order.subList(at, at + size))
+            at += size
+        }
+        return tidy(n)
+    }
+
+    /** Someday is switched off: what is in there goes to the end of Next. */
+    fun emptySomeday(s: MonoState): MonoState = if (s.later.isEmpty()) s else tidy(s.copy(backlog = s.backlog + s.later, later = emptyList()))
+
+    /**
+     * Clears the Done list. `historyDel` tells the other devices, otherwise merging would bring the entries back from there; it is
+     * never before the newest entry, because a device whose clock is ahead may have written later times.
+     */
+    fun clearHistory(s: MonoState, now: Long): MonoState =
+        if (s.history.isEmpty()) s
+        else s.copy(history = emptyList(), extras = s.extras.with(CLEARED, JsonPrimitive(maxOf(now, s.history.maxOf { it.at }))))
 
     /** Deletes an open task (its colour, time and note go with it). */
     fun remove(s: MonoState, text: String): MonoState {

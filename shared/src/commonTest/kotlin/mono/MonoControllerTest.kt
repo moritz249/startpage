@@ -70,6 +70,31 @@ class MonoControllerTest {
     }
 
     @Test
+    fun clearingTheDoneListIsNotedForOtherDevicesAndCanBeUndone() = runTest {
+        val c = controller()
+        c.dispatch(Action.Add("A"))
+        c.dispatch(Action.Complete("A"))
+        c.dispatch(Action.ClearHistory)
+        assertEquals(emptyList(), c.state.value.history)
+        assertEquals(start.toString(), c.state.value.extras["historyDel"].toString())
+        assertTrue(c.undo())
+        assertEquals(listOf("A"), c.state.value.history.map { it.t })
+        assertNull(c.state.value.extras["historyDel"])
+    }
+
+    @Test
+    fun switchingSomedayOffMovesItsTasksToNext() = runTest {
+        val c = controller()
+        listOf("A", "B", "C").forEach { c.dispatch(Action.Add(it)) }
+        c.dispatch(Action.Move("B", Column.SOMEDAY))
+        c.dispatch(Action.EmptySomeday)
+        assertEquals(listOf("C", "B"), c.state.value.backlog)
+        assertEquals(emptyList(), c.state.value.later)
+        assertTrue(c.undo())
+        assertEquals(listOf("B"), c.state.value.later)
+    }
+
+    @Test
     fun takingALinkReplacesTheOpenTasksAndCanBeUndone() = runTest {
         val c = controller()
         c.dispatch(Action.Add("Old"))

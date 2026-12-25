@@ -13,9 +13,13 @@ import mono.board.Board
 import mono.board.DateWords
 import mono.board.Due
 import mono.board.FoundDate
+import mono.board.TakenTasks
 import mono.board.TaskDetails
+import mono.board.TaskLink
 import mono.look.CustomTheme
 import mono.look.CustomThemes
+import mono.look.SharedLook
+import mono.look.SharedLooks
 import mono.model.Column
 import mono.model.MonoState
 import mono.model.TimerMode
@@ -27,7 +31,13 @@ import mono.sync.DeviceEntry
 import mono.sync.DeviceSelf
 import mono.sync.SyncCode
 import mono.timer.FocusTimer
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import platform.Foundation.NSData
 import platform.Foundation.NSUserDefaults
+import platform.Foundation.create
+import platform.posix.memcpy
 
 /**
  * This iPhone in the list of connected devices: a random id and an optional own name, kept in the user defaults.
@@ -111,6 +121,28 @@ class CoreBridge(path: String, val device: AppleDevice) {
     fun themes(): List<CustomTheme> = CustomThemes.list(state)
     fun createThemeId(now: Long): String = CustomTheme.newId(now)
 
+    /** The look shared by all devices, null if none was chosen yet. */
+    fun sharedLook(): SharedLook? = SharedLooks.read(state)
+
+    // ---- Continue on another device ----
+
+    /** The link with the open tasks; [deflate] compresses raw. If it can't, the link is longer, but every version reads it. */
+    fun taskLink(deflate: (NSData) -> NSData?): String =
+        try {
+            TaskLink.link(state) { raw -> requireNotNull(deflate(raw.toData())).toBytes() }
+        } catch (_: IllegalArgumentException) {
+            TaskLink.link(state, null)
+        }
+    /** The tasks in such a link, null if it is none or damaged. [inflate] undoes raw deflate. */
+    fun tasksIn(link: String, inflate: (NSData) -> NSData?): TakenTasks? {
+        val code = TaskLink.codeOf(link) ?: return null
+        return try {
+            TaskLink.unpack(code) { packed -> requireNotNull(inflate(packed.toData())).toBytes() }
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
     // ---- Sync ----
 
     fun startSync(input: String): Boolean = controller.startSync(input)
@@ -153,4 +185,13 @@ class CoreBridge(path: String, val device: AppleDevice) {
         is SyncStatus.Synced -> SyncInfo(if (s.newer) "newer" else "synced", s.code, s.at)
         is SyncStatus.Failed -> SyncInfo("failed", s.code, s.lastAt)
     }
+}
+
+@OptIn(ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)
+private fun ByteArray.toData(): NSData =
+    if (isEmpty()) NSData() else usePinned { NSData.create(bytes = it.addressOf(0), length = size.toULong()) }
+
+@OptIn(ExperimentalForeignApi::class)
+private fun NSData.toBytes(): ByteArray = ByteArray(length.toInt()).also { out ->
+    if (out.isNotEmpty()) out.usePinned { memcpy(it.addressOf(0), bytes, length) }
 }

@@ -20,6 +20,8 @@ import mono.board.TakenTasks
 import mono.board.TaskDetails
 import mono.look.CustomTheme
 import mono.look.CustomThemes
+import mono.look.SharedLook
+import mono.look.SharedLooks
 import mono.model.Column
 import mono.model.MonoState
 import mono.model.TaskColor
@@ -59,6 +61,12 @@ sealed interface Action {
     data class Remove(val text: String) : Action
     /** Empties Next (the web app's “Clear Next”), undoable as one step. */
     data object ClearNext : Action
+    /** Someday is switched off: its tasks go to Next, undoable. */
+    data object EmptySomeday : Action
+    /** Empties the Done list on all devices, undoable. */
+    data object ClearHistory : Action
+    /** New order of the simple list, see [Board.arrange]. */
+    data class Arrange(val columns: List<Column>, val order: List<String>) : Action
     data class SetColor(val text: String, val color: TaskColor?) : Action
     data class SetNote(val text: String, val note: String) : Action
     /** [icon] null: none. */
@@ -85,6 +93,8 @@ sealed interface Action {
     /** Adds a custom theme or replaces the one with the same id. */
     data class SaveTheme(val theme: CustomTheme) : Action
     data class DeleteTheme(val id: String) : Action
+    /** The look for all devices; its time is set here. */
+    data class SetLook(val look: SharedLook) : Action
 }
 
 sealed interface ActionResult {
@@ -188,6 +198,9 @@ class MonoController(
                 is Action.Rename -> board(Board.rename(s, action.old, action.new), s)
                 is Action.Remove -> Board.remove(s, action.text)
                 Action.ClearNext -> Board.clearNext(s)
+                Action.EmptySomeday -> Board.emptySomeday(s)
+                Action.ClearHistory -> Board.clearHistory(s, now)
+                is Action.Arrange -> Board.arrange(s, action.columns, action.order)
                 is Action.SetColor -> Board.setColor(s, action.text, action.color)
                 is Action.SetNote -> Board.setNote(s, action.text, action.note)
                 is Action.SetIcon -> TaskDetails.setIcon(s, action.text, action.icon)
@@ -199,6 +212,7 @@ class MonoController(
                 is Action.UnlogRun -> Routines.unlog(s, action.run, now)
                 is Action.SaveTheme -> CustomThemes.save(s, action.theme, now)
                 is Action.DeleteTheme -> CustomThemes.delete(s, action.id)
+                is Action.SetLook -> SharedLooks.choose(s, action.look, now)
                 is Action.Restore -> board(Board.restore(s, action.text), s)
                 Action.StartTimer -> if (s.timer.running) s else FocusTimer.start(s, now)
                 Action.HoldTimer -> if (s.timer.running) FocusTimer.hold(s, now) else s
@@ -210,7 +224,9 @@ class MonoController(
                 }
             }
         }
-        if (action is Action.Complete || action is Action.Remove || action is Action.Restore || action == Action.ClearNext || action is Action.Take) {
+        if (action is Action.Complete || action is Action.Remove || action is Action.Restore || action == Action.ClearNext ||
+            action == Action.EmptySomeday || action == Action.ClearHistory || action is Action.Take
+        ) {
             if (_state.value != before) undoSnapshot = before
         }
         return result
@@ -225,7 +241,7 @@ class MonoController(
                 now = snap.now, backlog = snap.backlog, later = snap.later, doneText = snap.doneText,
                 history = snap.history, colors = snap.colors, spent = snap.spent, notes = snap.notes,
             )
-            TaskDetails.restore(board, snap)
+            TaskDetails.restore(board, snap).let { it.copy(extras = it.extras.with(Board.CLEARED, snap.extras[Board.CLEARED])) }
         }
         return true
     }
@@ -240,7 +256,7 @@ class MonoController(
         val code = SyncCode.parse(input) ?: return false
         if (session?.code != code) {
             session = SyncSession(code)
-            change { s, _ -> Devices.clear(s) }   // a new code starts with its own device list
+            change { s, _ -> SharedLooks.yield(Devices.clear(s)) }   // a new code starts with its own device list
             persist()
         }
         _syncStatus.value = SyncStatus.Connecting(code)

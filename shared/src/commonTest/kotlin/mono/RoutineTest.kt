@@ -8,6 +8,9 @@ import mono.board.Due
 import mono.board.TaskDetails
 import mono.look.CustomTheme
 import mono.look.CustomThemes
+import mono.look.IconChoice
+import mono.look.SharedLook
+import mono.look.SharedLooks
 import mono.model.Column
 import mono.model.MonoState
 import mono.model.TaskColor
@@ -134,16 +137,36 @@ class RoutineTest {
     }
 
     @Test
-    fun customThemeKeepsWhatThisAppDoesNotShow() {
-        val s = state("""{"themes":[{"id":"c1","name":"Mine","base":"nord","variant":null,"look":{"mode":"dark","wallpaper":"berge","font":"Syne","icons":{"emoji":true}},"accents":{"nord":"#FF0000","x":"red"},"at":5}],"themesDel":["c0"]}""")
+    fun customThemeKeepsWhatThisAppDoesNotKnow() {
+        val s = state("""{"themes":[{"id":"c1","name":"Mine","base":"nord","variant":null,"look":{"mode":"dark","wallpaper":"berge","font":"Syne","icons":{"emoji":true},"glow":1},"accents":{"nord":"#FF0000","x":"red"},"at":5}],"themesDel":["c0"]}""")
         val t = CustomThemes.list(s).single()
-        assertEquals(CustomTheme("c1", "Mine", "nord", null, "dark", "Syne", mapOf("nord" to "#ff0000")), t)
+        assertEquals(CustomTheme("c1", "Mine", "nord", null, "dark", "Syne", mapOf("nord" to "#ff0000"), wallpaper = "berge", icons = IconChoice(isOff = false, emoji = true, shapes = false)), t)
         val n = CustomThemes.save(s, t.copy(name = "Yours", backgrounds = mapOf("nord" to "#101010")), 9)
         assertEquals(
-            """{"themes":[{"id":"c1","name":"Yours","base":"nord","variant":null,"look":{"mode":"dark","wallpaper":"berge","font":"Syne","icons":{"emoji":true}},"accents":{"nord":"#ff0000"},"at":9,"bgs":{"nord":"#101010"}}],"themesDel":["c0"]}""",
+            """{"themes":[{"id":"c1","name":"Yours","base":"nord","variant":null,"look":{"mode":"dark","wallpaper":"berge","font":"Syne","icons":{"emoji":true,"off":false,"shapes":false},"glow":1},"accents":{"nord":"#ff0000"},"at":9,"bgs":{"nord":"#101010"}}],"themesDel":["c0"]}""",
             n.extras.toString(),
         )
         assertSame(s, CustomThemes.save(s, t, 9))
         assertTrue("\"themesDel\":[\"c0\",\"c1\"]" in CustomThemes.delete(n, "c1").extras.toString())
+    }
+
+    @Test
+    fun aChosenLookIsAlwaysNewerThanTheKnownOne() {
+        val look = SharedLook(0, "nord", mode = "dark", wallpaper = "berge", accents = mapOf("nord" to "#FF0000", "x" to "red"))
+        val s = SharedLooks.choose(MonoState(), look, 50)
+        assertEquals(
+            """{"look":{"at":50,"theme":"nord","mode":"dark","wallpaper":"berge","font":"Theme","accents":{"nord":"#ff0000"}}}""", s.extras.toString(),
+        )
+        assertEquals(look.copy(at = 50, accents = mapOf("nord" to "#ff0000")), SharedLooks.read(s))
+        assertEquals(51, SharedLooks.read(SharedLooks.choose(s, look.copy(theme = "papier"), 9))?.at)
+        assertSame(s, SharedLooks.choose(s, SharedLooks.read(s)!!, 99))
+        assertEquals(1, SharedLooks.read(SharedLooks.yield(s))?.at)
+        assertNull(SharedLooks.read(state("""{"look":{"at":5}}""")))
+    }
+
+    @Test
+    fun aSharedCustomThemeOnlyNamesItself() {
+        val s = CustomThemes.save(MonoState(), CustomTheme("c1", "Mine", "nord"), 3)
+        assertEquals("""{"at":4,"theme":"c1"}""", SharedLooks.choose(s, SharedLook(0, "c1", mode = "dark"), 4).extras["look"].toString())
     }
 }
