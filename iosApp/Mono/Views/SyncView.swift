@@ -7,6 +7,9 @@ struct SyncView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var t
     @State private var input = ""
+    /// The input that was no valid code. The message shows as long as exactly this is in the field: clearing it in `onChange` could
+    /// come after the submit and take the new message away.
+    @State private var refused: String?
     @State private var scanning = false
     /// A valid code that waits for the confirmation.
     @State private var joining: String?
@@ -82,20 +85,19 @@ struct SyncView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .font(.body.monospaced())
-                .onChange(of: input) { problem = nil }
                 .onSubmit(join)
                 .accessibilityIdentifier("syncCode")
             Button("Connect", action: join).disabled(input.isEmpty)
         } header: {
             Text("Already have a code?")
         } footer: {
-            if let problem { Text(problem).foregroundStyle(t.danger) }
+            if refused == input { Text("Not a valid code").foregroundStyle(t.danger) }
         }
         .listRowBackground(t.panel)
     }
 
     private func join() {
-        if model.core.isSyncCode(input: input) { joining = input } else { problem = String(localized: "Not a valid code") }
+        if model.core.isSyncCode(input: input) { joining = input } else { refused = input }
     }
 
     // MARK: On
