@@ -90,7 +90,7 @@ final class DeviceSettings {
     init(isFirstStart: Bool) {
         if store.object(forKey: "setUp") == nil {
             store.set(true, forKey: "setUp")
-            if isFirstStart { Self.newUser.forEach { store.set($1, forKey: $0) } }
+            if isFirstStart { for (key, value) in Self.newUser { store.set(value, forKey: key) } }
         }
         store.register(defaults: [
             "theme": "papier", "mode": "auto", "sameLook": true, "wallpaperMoves": true, "emojiAnks": true, "taskScale": 1.0, "buttonScale": 1.0,
