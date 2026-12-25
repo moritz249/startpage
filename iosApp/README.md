@@ -23,9 +23,13 @@ iPhone, choose your team once under target *Mono* → *Signing & Capabilities*.
 |---|---|
 | `Mono/MonoApp.swift`, `Views/RootView.swift` | Start of the app, tabs, notice with Undo, button styles |
 | `Mono/AppModel.swift` | The only place that talks to the core: state for the views, actions, sync times |
-| `Mono/PhaseAlerts.swift` | Notification at the end of a phase, planned on the iPhone (no push server) |
-| `Mono/DeviceSettings.swift` | Theme, light/dark, task size, timer on/off; not synced |
-| `Mono/Views/` | Start, board, sheets for tasks, settings, sync, QR scanner |
+| `Mono/PhaseAlerts.swift`, `ReminderPlan.swift` | Notifications for the end of a phase or a routine step, due tasks and routines, planned on the iPhone (no push server) |
+| `Mono/DeviceSettings.swift` | Everything set on this iPhone: look, sizes, simple mode, timer, routines, notifications; only the look is synced, if wanted |
+| `Mono/Day.swift`, `RoutineDraft.swift` | Calendar days for display; a routine while it is being edited |
+| `Mono/Views/` | Welcome, Start, board, simple list, sheets for tasks, routines (list, templates, editor, run), settings, appearance, theme editor, sync, copying tasks once, QR scanner |
+| `Mono/Theme/` | Colours, own themes, look per theme (`Look.swift`), wallpapers, icons, fonts |
+| `Mono/Data/` | The web app's icons and routine templates, generated: `node tests/app-data.mjs` |
+| `Mono/FocusLock.swift`, `MonoShield/` | Focus lock, switched off, see [below](#focus-lock) |
 | `Mono/Theme/ThemeTokens.swift` | The web app's themes, generated: `node tests/design-tokens.mjs` |
 | `Mono/Localizable.xcstrings` | English (the keys) and German |
 | `Mono/Demo.swift` | Sample tasks for tests and screenshots, only in debug builds |
@@ -41,7 +45,20 @@ The project uses folders that Xcode keeps in step by itself: a new file in `Mono
 (unsigned) and the core tests in the simulator. The latter decrypt data encrypted by the web app with CryptoKit. The screenshots are in the run
 as `ios-screenshots`.
 
-## Not in the first version
+## Focus lock
 
-Widget, Shortcuts, Live Activity and focus lock (phase 3 in [native-app.md](../docs/native-app.md#7-roadmap)); routines, icons, due dates and custom
-themes from the web app. The core passes these on unchanged, so nothing is lost when both sync.
+Written, but not part of the app: it blocks chosen apps and websites while the focus timer runs. Apple only allows that with the
+[Family Controls entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.family-controls),
+and with it a free Apple account can no longer install Mono. It compiles on GitHub, but it has never run on an iPhone. With a paid account:
+
+1. Request the entitlement (distribution) for `io.github.moritz249.mono` and `io.github.moritz249.mono.shield`.
+2. Target *Mono* → *Signing & Capabilities*: add *Family Controls*. *Build Settings* → *Active Compilation Conditions*: add `FOCUS_LOCK`.
+3. *File → New → Target → Device Activity Monitor Extension*, name `MonoShield`, bundle id `io.github.moritz249.mono.shield`. Use
+   `MonoShield/MonoShield.swift` as its only source file and add *Family Controls* there, too.
+4. Try it on a real iPhone (the German texts are there already); the simulator can't block apps. Check above all that the apps are free
+   again at the end of the phase while Mono is closed.
+
+## Not in the app yet
+
+Widget, Shortcuts and Live Activity (phase 3 in [native-app.md](../docs/native-app.md#7-roadmap)). What
+the web app has and the iPhone deliberately has not is in [parity.md](../docs/parity.md#deliberate-differences).

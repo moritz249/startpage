@@ -1,11 +1,13 @@
 package mono.board
 
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import mono.model.Column
 import mono.model.Done
 import mono.model.MonoState
 import mono.model.TaskColor
 import mono.timer.FocusTimer
+import mono.with
 
 /** Outcome of a board change that can be refused. */
 sealed interface BoardResult {
@@ -31,8 +33,8 @@ object Board {
     const val HISTORY_MAX = 300
     const val NOTE_MAX = 2000
 
-    /** Payload fields this client only passes on, but which are keyed by task text ([MonoState.extras]). */
-    private val BY_TASK = setOf("icons", "due")
+    /** Payload field: when the Done list was last cleared. */
+    internal const val CLEARED = "historyDel"
 
     private val WHITESPACE = Regex("\\s+")
 
@@ -99,13 +101,41 @@ object Board {
     /** Deletes everything in Next, as the web app's “Clear Next” (colours, times and notes go with the tasks). */
     fun clearNext(s: MonoState): MonoState = tidy(s.copy(backlog = emptyList()))
 
+    /**
+     * The simple list shows several sections as one ([columns], in this order). It gets the new [order]; every section keeps its
+     * number of tasks, so a task next to a border changes places with its neighbour. Ignored unless [order] has exactly these tasks.
+     */
+    fun arrange(s: MonoState, columns: List<Column>, order: List<String>): MonoState {
+        val old = columns.flatMap { s.column(it) }
+        if (order == old || order.size != old.size || order.toSet() != old.toSet()) return s
+        var n = s
+        var at = 0
+        for (c in columns) {
+            val size = s.column(c).size
+            n = n.withColumn(c, order.subList(at, at + size))
+            at += size
+        }
+        return tidy(n)
+    }
+
+    /** Someday is switched off: what is in there goes to the end of Next. */
+    fun emptySomeday(s: MonoState): MonoState = if (s.later.isEmpty()) s else tidy(s.copy(backlog = s.backlog + s.later, later = emptyList()))
+
+    /**
+     * Clears the Done list. `historyDel` tells the other devices, otherwise merging would bring the entries back from there; it is
+     * never before the newest entry, because a device whose clock is ahead may have written later times.
+     */
+    fun clearHistory(s: MonoState, now: Long): MonoState =
+        if (s.history.isEmpty()) s
+        else s.copy(history = emptyList(), extras = s.extras.with(CLEARED, JsonPrimitive(maxOf(now, s.history.maxOf { it.at }))))
+
     /** Deletes an open task (its colour, time and note go with it). */
     fun remove(s: MonoState, text: String): MonoState {
         val col = s.columnOf(text) ?: return s
         return tidy(s.withColumn(col, s.column(col) - text))
     }
 
-    /** Renames an open task; colour, focus time, note, a running timer and what only the web app shows (icon, due date) move along. */
+    /** Renames an open task; colour, focus time, note, a running timer, icon and due date move along. */
     fun rename(s: MonoState, old: String, new: String): BoardResult {
         val v = cleanText(new)
         val col = s.columnOf(old) ?: return BoardResult.Invalid
@@ -118,7 +148,7 @@ object Board {
             spent = s.spent.moved(),
             notes = s.notes.moved(),
             timer = if (s.timer.task == old) s.timer.copy(task = v) else s.timer,
-            extras = JsonObject(s.extras.mapValues { (k, e) -> if (k in BY_TASK && e is JsonObject) JsonObject(e.moved()) else e }),
+            extras = JsonObject(s.extras.mapValues { (k, e) -> if (k in TaskDetails.FIELDS && e is JsonObject) JsonObject(e.moved()) else e }),
         )
         return BoardResult.Ok(tidy(n), col)
     }
@@ -154,7 +184,7 @@ object Board {
 
     /**
      * Keeps the state consistent, as the web app does on every save: Now holds at most [MAX_NOW] (the rest goes to the
-     * front of Next); colours, times and notes of tasks that are neither open nor being shown as done are dropped,
+     * front of Next); colours, times, notes, icons and due dates of tasks that are neither open nor being shown as done are dropped,
      * and so are blank notes.
      */
     fun tidy(s: MonoState): MonoState {
@@ -164,6 +194,7 @@ object Board {
         val colors = n.colors.filterKeys { it in all }
         val spent = n.spent.filterKeys { it in all }
         val notes = n.notes.filter { (k, v) -> k in all && v.isNotBlank() }
+        n = TaskDetails.tidy(n, all)
         return if (colors.size == n.colors.size && spent.size == n.spent.size && notes.size == n.notes.size) n
         else n.copy(colors = colors, spent = spent, notes = notes)
     }

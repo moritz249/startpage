@@ -24,6 +24,15 @@ function grab(name) {
 const names = ['B32', 'MAX_NOW', 'normCode', 'fmtCode', 'b64', 'unb64', 'syncKeys', 'encryptStr', 'decryptStr', 'mergeDevices', 'mergeRoutines', 'mergeSync'];
 const web = new Function(`${names.map(grab).join('\n')}\nreturn { ${names.join(', ')} };`)();
 
+// findDate with a fixed “now” and language: everything from the word lists up to its end
+const dates = (now, lang) => {
+  const a = html.indexOf('const DAY_WORDS ='), b = html.indexOf('let addHit = null', a);
+  if (a < 0 || b < 0) throw new Error('findDate not found in deploy/index.html');
+  const at = new Date(...now).getTime();
+  class FixedDate extends Date { constructor(...x) { if (x.length) super(...x); else super(at); } }
+  return new Function('Date', 'lang', `${grab('today')}\n${grab('dayPlus')}\n${html.slice(a, b)}\nreturn findDate;`)(FixedDate, lang);
+};
+
 const hex = u8 => [...new Uint8Array(u8)].map(b => b.toString(16).padStart(2, '0')).join('');
 const rawKey = async code => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mono-key:' + code)));
 
@@ -133,10 +142,31 @@ const mergeCases = [
     local: st({ backlog: ['A', 'B', 'C'], notes: { A: 'here', B: 'here' }, colors: { A: 'blue', B: 'green' }, spent: { A: 2000, B: 5000 } }) },
   { name: 'Base: clearing the Done list was undone here → the entries stay',
     base: st({ historyDel: 5000 }), remote: st({ backlog: ['A'], historyDel: 5000 }),
-    local: st({ history: [{ t: 'X', at: 4000 }] }) }
+    local: st({ history: [{ t: 'X', at: 4000 }] }) },
+  { name: 'Icon and due date of a new local task go with it',
+    remote: st({ backlog: ['A'], icons: { A: 'house' } }),
+    local: st({ backlog: ['A', 'B'], icons: { A: 'mail', B: 'car' }, due: { B: { d: '2026-12-24', r: '09:00' } } }) },
+  { name: 'Base: icons and due dates changed here are carried over, changed on both sides the server\'s stay',
+    base: st({ backlog: ['A', 'B', 'C'], icons: { A: 'house', B: 'mail' }, due: { A: { d: '2026-12-24' }, C: { d: '2026-12-25', r: '08:00' } } }),
+    remote: st({ backlog: ['A', 'B', 'C', 'D'], icons: { A: 'house', B: 'car' }, due: { A: { d: '2026-12-24' }, C: { d: '2026-12-25', r: '08:00' } } }),
+    local: st({ backlog: ['A', 'B', 'C'], icons: { A: 'star', C: 'gift' }, due: { A: { d: '2026-12-31', r: '10:00' } } }) }
 ];
+// Dates in the text of a new task (findDate; the core has the same rules in DateWords.kt)
+const dateTexts = ['Decathlon morgen 15 Uhr', 'Morgen einkaufen', 'Arzt heute um 23:59 Uhr', 'Übermorgen lesen', 'Kino morgen Abend um 8', 'Sport Freitag',
+  'Paket in 3 Tagen', 'Steuer bis morgen.', 'Dentist tomorrow 3pm', 'Rechnung vom 12.12. morgen bezahlen', 'Kapitel 3 am Montag', 'Geschenk am 24.12. um 10:30',
+  'Morgen', 'heute 15 Uhr', 'Mo anrufen', 'so machen', 'Guten Morgen sagen', 'am Morgen Yoga', 'jeden Freitag Sport', 'jeden Tag 8 Uhr Yoga', 'Rechnung vom 12.12. prüfen',
+  'Für morgen packen', 'Morgenroutine', 'Version 2.5 testen', '2.5 Liter Milch', 'von Montag bis Freitag Urlaub', '24. bis 26.12. Urlaub', 'heute oder morgen putzen',
+  'von 15 bis 16 Uhr Yoga', '15-16 Uhr Yoga', 'Termin 31.2. prüfen', 'Laufen 5:30 min', 'every Friday gym', 'Call mum on Jan 3', 'Pay rent on the 1st of February 2027',
+  'Meeting 2027-03-01 9:15', 'Friseur am 29.2.', 'Miete in einem Monat', 'Zahnarzt nächste Woche Dienstag 8 Uhr', 'Report by Friday 5 pm', 'Yoga at 7 am', 'Müll raus 7 Uhr',
+  'Wäsche (morgen)', 'Party tonight', 'Brunch Sonntag Mittag um 1', 'Mi 14:30 Zahnarzt', 'Am Do Pakete holen', 'Auto TÜV März 2027', 'Büro am 3. März', 'ÜBERMORGEN ÄPFEL KAUFEN',
+  'Bis Freitag, 8.1. Antrag abgeben', 'Milch und Brot', 'Urlaub ab 3.1. planen', 'in zwei Wochen Reifen wechseln', 'next week Monday review', 'Um 18 Uhr kochen', 'Anruf 25:00 Uhr', 'Tisch für 4 heute um 19 Uhr'];
+const dateNows = [[2026, 11, 25, 10, 30], [2027, 0, 31, 21, 5]];   // a Friday morning, the last day of a month in the evening
 
 // ---- Generate ----
+const dateCases = texts => dateNows.flatMap(now => ['de', 'en'].map(lang => {
+  const find = dates(now, lang), two = n => String(n).padStart(2, '0');
+  return { today: `${now[0]}-${two(now[1] + 1)}-${two(now[2])}`, minute: now[3] * 60 + now[4], lang, cases: texts.map(input => ({ input, found: find(input) })) };
+}));
 async function build(old) {
   const codes = [];
   for (const code of [CODE_A, CODE_B]) codes.push({ code, display: web.fmtCode(code), link: `https://moritz249.github.io/startpage/#sync=${code}`,
@@ -148,7 +178,7 @@ async function build(old) {
   if (!old) for (const code of [CODE_A, CODE_B]) blocks.push({ code, plaintext, data: await web.encryptStr((await web.syncKeys(code)).key, plaintext) });
   const merge = mergeCases.map(c => ({ ...c, expected: web.mergeSync(c.remote, c.local, c.base) }));
   return { about: 'Test data for the Mono sync format, generated with the code from deploy/index.html. See docs/sync-format.md.',
-    maxNow: web.MAX_NOW, codes, normalize, blocks, merge };
+    maxNow: web.MAX_NOW, codes, normalize, blocks, merge, dates: dateCases(dateTexts) };
 }
 
 const check = process.argv.includes('--check');
@@ -162,7 +192,7 @@ if (!check) {
   const fresh = await build(old);
   let bad = 0;
   const ok = (name, cond) => { if (!cond) bad++; console.log(`${cond ? 'ok   ' : 'FAIL '} ${name}`); };
-  for (const k of ['maxNow', 'codes', 'normalize', 'merge']) ok(`${k} matches the current code`, JSON.stringify(old[k]) === JSON.stringify(fresh[k]));
+  for (const k of ['maxNow', 'codes', 'normalize', 'merge', 'dates']) ok(`${k} matches the current code`, JSON.stringify(old[k]) === JSON.stringify(fresh[k]));
   for (const b of old.blocks) {
     const got = await web.decryptStr((await web.syncKeys(b.code)).key, b.data).catch(() => null);
     ok(`blob for ${b.code} decrypts`, got === b.plaintext);

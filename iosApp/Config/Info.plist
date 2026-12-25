@@ -3,10 +3,24 @@
 <plist version="1.0">
 <dict>
 	<!-- Everything else comes from the build settings (INFOPLIST_KEY_…). -->
+	<!-- Start link of a routine: mono-focus:routine=<id> -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.github.moritz249.mono</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mono-focus</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
+		<string>atkinson_next.ttf</string>
 		<string>fraunces.ttf</string>
 		<string>instrument_serif.ttf</string>
+		<string>lexend.ttf</string>
 		<string>space_grotesk.ttf</string>
 		<string>syne.ttf</string>
 	</array>

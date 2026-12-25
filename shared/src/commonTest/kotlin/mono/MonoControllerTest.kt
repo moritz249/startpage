@@ -7,6 +7,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import mono.board.Due
+import mono.board.TaskDetails
 import mono.model.Column
 import mono.model.TaskColor
 import mono.model.TimerMode
@@ -65,6 +67,31 @@ class MonoControllerTest {
         assertTrue(c.undo())
         assertEquals(listOf("B", "C"), c.state.value.backlog)
         assertEquals(TaskColor.RED, c.state.value.colors["B"])
+    }
+
+    @Test
+    fun clearingTheDoneListIsNotedForOtherDevicesAndCanBeUndone() = runTest {
+        val c = controller()
+        c.dispatch(Action.Add("A"))
+        c.dispatch(Action.Complete("A"))
+        c.dispatch(Action.ClearHistory)
+        assertEquals(emptyList(), c.state.value.history)
+        assertEquals(start.toString(), c.state.value.extras["historyDel"].toString())
+        assertTrue(c.undo())
+        assertEquals(listOf("A"), c.state.value.history.map { it.t })
+        assertNull(c.state.value.extras["historyDel"])
+    }
+
+    @Test
+    fun switchingSomedayOffMovesItsTasksToNext() = runTest {
+        val c = controller()
+        listOf("A", "B", "C").forEach { c.dispatch(Action.Add(it)) }
+        c.dispatch(Action.Move("B", Column.SOMEDAY))
+        c.dispatch(Action.EmptySomeday)
+        assertEquals(listOf("C", "B"), c.state.value.backlog)
+        assertEquals(emptyList(), c.state.value.later)
+        assertTrue(c.undo())
+        assertEquals(listOf("B"), c.state.value.later)
     }
 
     @Test
@@ -198,5 +225,18 @@ class MonoControllerTest {
         assertEquals(listOf("A"), b.state.value.now)
         assertEquals(listOf("B"), b.state.value.backlog)
         assertTrue(server.blobs.isEmpty())
+    }
+
+    @Test
+    fun undoBringsBackIconAndDueDate() = runTest {
+        val c = controller()
+        c.dispatch(Action.Add("A"))
+        c.dispatch(Action.SetIcon("A", "car"))
+        c.dispatch(Action.SetDue("A", Due("2026-12-24")))
+        val before = c.state.value
+        c.dispatch(Action.Remove("A"))
+        assertNull(TaskDetails.icon(c.state.value, "A"))
+        assertTrue(c.undo())
+        assertEquals(before, c.state.value)
     }
 }

@@ -7,35 +7,44 @@ nonisolated struct Theme: Identifiable {
     let name: String
     let light: ThemeTokens
     let dark: ThemeTokens
+    var mode = DeviceSettings.Mode.auto
+    /// The chosen style, for themes that have several.
+    var style: String?
 
     static func named(_ id: String) -> Theme { all.first { $0.id == id } ?? all[0] }
 }
 
 nonisolated struct ThemeTokens {
-    let dark: Bool
+    /// The concrete theme, e.g. `papierDunkel`; the colours of a custom theme are kept under it.
+    let id: String
+    var dark: Bool
     /// Font family for the large task and titles, nil = system font.
-    let font: String?
-    let weight: Double
+    var font: String?
+    var weight: Double
     let tracking: Double
     let uppercase: Bool
-    let bg, fg, muted, line, panel, danger, step, stepFg, button: Color
+    var bg, fg, muted, line, panel, danger, step, stepFg, button: Color
+    /// Colour of wallpapers (`--accent2` in the web app).
+    var pattern: Color
     let buttonRadius: CGFloat
     let cardRadius: CGFloat
-
-    init(
-        dark: Bool, font: String?, weight: Double, tracking: Double, uppercase: Bool,
-        bg: Color, fg: Color, muted: Color, line: Color, panel: Color, danger: Color, step: Color, stepFg: Color, button: Color,
-        buttonRadius: CGFloat, cardRadius: CGFloat
-    ) {
-        self.dark = dark; self.font = font; self.weight = weight; self.tracking = tracking; self.uppercase = uppercase
-        self.bg = bg; self.fg = fg; self.muted = muted; self.line = line; self.panel = panel
-        self.danger = danger; self.step = step; self.stepFg = stepFg; self.button = button
-        self.buttonRadius = buttonRadius; self.cardRadius = cardRadius
-    }
+    var wallpaper: Wallpaper?
+    var icons = IconMode.line
+    /// ● ▲ ■ on the buttons for Done, New task and Board.
+    var shapes = false
+    /// The easy-to-read fonts are used for all text, not only for the task.
+    var easyFont = false
 
     /// The theme's lettering at a size in points.
     func display(_ size: CGFloat) -> Font {
+        switch font {
+        case "Serif": return .system(size: size, weight: .semibold, design: .serif)
+        case "Mono": return .system(size: size, weight: .semibold, design: .monospaced)
+        case "Narrow": return .system(size: size, weight: .semibold).width(.condensed)
+        default: break
+        }
         guard let font, let file = Self.files[font] else { return .system(size: size, weight: .semibold) }
+        guard Self.variable.contains(font) else { return .custom(file, fixedSize: size) }
         // The font files are variable: the weight is set on the axis `wght`
         let attributes: [UIFontDescriptor.AttributeName: Any] = [
             .name: file,
@@ -44,9 +53,27 @@ nonisolated struct ThemeTokens {
         return Font(UIFont(descriptor: UIFontDescriptor(fontAttributes: attributes), size: size))
     }
 
+    /// The font for all other text. Nil = the system's.
+    var textFont: Font? {
+        guard easyFont, let font, let file = Self.files[font] else { return nil }
+        return .custom(file == "OpenDyslexic-Bold" ? "OpenDyslexic-Regular" : file, size: 17, relativeTo: .body)
+    }
+
     private static let files = [
         "SpaceGrotesk": "SpaceGrotesk-Light", "InstrumentSerif": "InstrumentSerif-Regular", "Syne": "Syne-Regular", "Fraunces": "Fraunces-Regular",
+        "Atkinson": "AtkinsonHyperlegibleNext-Regular", "Lexend": "Lexend-Regular", "Palatino": "Palatino-Bold",
+        "Basteleur": "Basteleur-Bold", "OpenDyslexic": "OpenDyslexic-Bold",
     ]
+    private static let variable: Set = ["SpaceGrotesk", "Syne", "Fraunces", "Atkinson", "Lexend"]
+
+    /// Basteleur and OpenDyslexic have a reserved font name and may only be passed on as they are, in the web's format woff2.
+    /// iOS reads that format too, but only if the app registers the files itself. Returns the ones that are there.
+    static let webFonts: Set<String> = {
+        for file in ["basteleur-bold", "opendyslexic", "opendyslexic-bold"] {
+            if let url = Bundle.main.url(forResource: file, withExtension: "woff2") { CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil) }
+        }
+        return Set(["Basteleur", "OpenDyslexic"].filter { UIFont(name: files[$0]!, size: 12) != nil })
+    }()
 }
 
 nonisolated extension Color {

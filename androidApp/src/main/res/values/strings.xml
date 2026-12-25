@@ -188,7 +188,7 @@
     <string name="help_size">Aa at the top right, or pinch with two fingers.</string>
     <string name="help_edit_t">Edit</string>
     <string name="help_edit">Tap the task. ⋯ on the board: move, colour, delete.</string>
-    <!-- Step 2 of docs/android-parity.md -->
+    <!-- Step 2 of docs/parity.md -->
     <string name="notify">Notify me when time is up</string>
     <string name="language">Language</string>
     <string name="lang_system">Phone</string>

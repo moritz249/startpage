@@ -188,7 +188,7 @@
     <string name="help_size">Aa oben rechts oder mit zwei Fingern zoomen.</string>
     <string name="help_edit_t">Ändern</string>
     <string name="help_edit">Aufgabe antippen. ⋯ im Board: verschieben, Farbe, löschen.</string>
-    <!-- Step 2 of docs/android-parity.md -->
+    <!-- Step 2 of docs/parity.md -->
     <string name="notify">Benachrichtigung, wenn die Zeit um ist</string>
     <string name="language">Sprache</string>
     <string name="lang_system">Telefon</string>

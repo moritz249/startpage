@@ -1,14 +1,22 @@
 import MonoCore
 import SwiftUI
 
-/// New task: type, Return adds it. Suggests tasks that were done before.
+/// New task: type, Return adds it. A date in the text (“tomorrow 3pm”) is recognised. Suggests tasks that were done before.
 struct AddTaskSheet: View {
     @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
     @State private var text = ""
     @State private var problem: String?
+    @State private var icon: String?
+    @State private var due: Due?
+    /// The date found in the text was taken away with a tap, so this task gets none from its text.
+    @State private var skipFound = false
+
+    /// A date picked by hand wins over one in the text.
+    private var found: FoundDate? { skipFound || due != nil ? nil : model.findDate(text) }
 
     var body: some View {
         NavigationStack {
@@ -20,6 +28,7 @@ struct AddTaskSheet: View {
                         .submitLabel(.done)
                         .onChange(of: text) { _, new in
                             problem = nil
+                            if empty { skipFound = false }
                             // A field that wraps gets Return as a line break
                             if new.contains("\n") {
                                 text = new.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
@@ -27,15 +36,33 @@ struct AddTaskSheet: View {
                             }
                         }
                         .accessibilityIdentifier("newTaskText")
+                    if let found {
+                        Button { skipFound = true } label: {
+                            HStack {
+                                DueLabel(due: found.due)
+                                Spacer()
+                                Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(t.muted)
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Removes the date")
+                        .accessibilityIdentifier("foundDate")
+                    }
                 } footer: {
                     if let problem { Text(problem).foregroundStyle(t.danger) }
                 }
                 .listRowBackground(t.panel)
                 Section {
-                    Button("Add to Next") { add() }.accessibilityIdentifier("addToNext")
-                    Button("Make it my focus") { add(asFocus: true) }.accessibilityIdentifier("addAsFocus")
+                    Button(settings.simple ? "Add" : "Add to Next") { add() }.accessibilityIdentifier("addToNext")
+                    if !settings.simple { Button("Make it my focus") { add(asFocus: true) }.accessibilityIdentifier("addAsFocus") }
                 }
                 .disabled(empty)
+                .listRowBackground(t.panel)
+                Section {
+                    IconRow(icon: $icon)
+                    if found == nil { DueRows(due: $due) }
+                }
                 .listRowBackground(t.panel)
                 let known = model.core.suggestions(query: text)
                 if !known.isEmpty {
@@ -52,22 +79,25 @@ struct AddTaskSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
-        .onAppear { focused = true }
+        .onAppear { focused = true }   // full height: a lower sheet would grow with the keyboard and move the buttons under the finger
     }
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private func add(asFocus: Bool = false) {
         guard !empty else { return }
-        problem = model.add(text, asFocus: asFocus)
+        let found = self.found   // read again: midnight or the time may have passed while typing
+        let new = found?.text ?? text, due = due ?? found?.due
+        problem = settings.simple
+            ? model.addSimple(new, onTop: settings.simpleOnTop, icon: icon, due: due) : model.add(new, asFocus: asFocus, icon: icon, due: due)
         if problem == nil { dismiss() }
     }
 }
 
-/// Everything about one task: name, note, colour, section, complete, delete. Save closes it, pulling it down saves too.
+/// Everything about one task: name, note, due date, icon, colour, section, complete, delete. Save closes it, pulling it down saves too.
 struct TaskSheet: View {
     @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.dismiss) private var dismiss
     @State private var key: String
@@ -97,20 +127,27 @@ struct TaskSheet: View {
                     if let problem { Text(problem).foregroundStyle(t.danger) }
                 }
                 .listRowBackground(t.panel)
-                Section("Color") {
-                    colors(state.colors[key])
+                Section {
+                    DueRows(due: Binding { model.due(key) } set: { model.setDue(key, $0) })
+                }
+                .listRowBackground(t.panel)
+                Section("Icon and color") {
+                    IconRow(icon: Binding { model.icon(key) } set: { model.setIcon(key, $0) }, color: state.colors[key])
+                    ColorRow(selected: state.colors[key]) { model.setColor(key, $0) }
                 }
                 .listRowBackground(t.panel)
                 Section {
-                    Picker("Section", selection: section) {
-                        ForEach(Column.all, id: \.self) { Text($0.title).tag($0) }
+                    if !settings.simple {
+                        Picker("Section", selection: section) {
+                            ForEach(sections, id: \.self) { Text($0.title).tag($0) }
+                        }
                     }
                     let minutes = model.core.spentMs(text: key, now: Date.now.ms) / 60000
                     if minutes > 0 { LabeledContent("Focus time", value: "\(minutes) min") }
                 }
                 .listRowBackground(t.panel)
                 Section {
-                    Button("Complete") { finish { model.complete($0) } }
+                    Button("Complete") { finish { settings.simple ? model.completeSimple($0) : model.complete($0) } }
                     Button("Delete task", role: .destructive) { finish { model.remove($0) } }.foregroundStyle(t.danger)
                 }
                 .listRowBackground(t.panel)
@@ -134,29 +171,10 @@ struct TaskSheet: View {
         }
     }
 
+    private var sections: [Column] { settings.somedayOn || model.state.columnOf(text: key) == .someday ? Column.all : [.now, .next] }
+
     private var section: Binding<Column> {
         Binding { model.state.columnOf(text: key) ?? .next } set: { model.move(key, to: $0) }
-    }
-
-    private func colors(_ selected: TaskColor?) -> some View {
-        HStack(spacing: 0) {
-            ForEach(TaskColor.choices, id: \.self) { color in
-                Button { model.setColor(key, color) } label: {
-                    ZStack {
-                        if let color { Circle().fill(color.color) } else { Circle().strokeBorder(t.muted, lineWidth: 1.5) }
-                        if selected == color {
-                            Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(color == nil ? t.fg : .white)
-                        }
-                    }
-                    .frame(width: 30, height: 30)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(color?.title ?? "No color")
-                .accessibilityAddTraits(selected == color ? .isSelected : [])
-            }
-        }
     }
 
     /// Returns false if the new name was refused (another task already has it).

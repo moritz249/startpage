@@ -22,6 +22,17 @@ enum Demo {
         _ = core.dispatch(action: ActionSetColor(text: t[0], color: .blue))
         _ = core.dispatch(action: ActionSetColor(text: t[3], color: .green))
         _ = core.dispatch(action: ActionSetNote(text: t[0], note: t[8]))
+        for (text, icon) in [(t[0], "pencil"), (t[2], "receipt"), (t[3], "phone"), (t[4], "shopping-cart"), (t[5], "bike"), (t[6], "languages")] {
+            _ = core.dispatch(action: ActionSetIcon(text: text, icon: icon))
+        }
+        _ = core.dispatch(action: ActionSetDue(text: t[0], due: Due(day: Day.text(.now), time: nil)))
+        for (id, index) in [("demo1", 0), ("demo2", 5)] where index < RoutineTemplate.all.count {
+            let template = RoutineTemplate.all[index]
+            var routine = RoutineDraft(id: id, template: template, steps: template.steps)
+            routine.days = index == 0 ? Set(0...6) : [1, 2, 3, 4, 5]
+            routine.time = index == 0 ? "07:00" : "17:30"
+            _ = core.dispatch(action: ActionSaveRoutine(routine: routine.routine))
+        }
     }
 }
 #endif

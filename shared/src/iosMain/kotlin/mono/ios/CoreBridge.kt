@@ -10,15 +10,35 @@ import mono.MonoEvent
 import mono.SyncStatus
 import mono.ThisDevice
 import mono.board.Board
+import mono.board.DateWords
+import mono.board.Due
+import mono.board.FoundDate
+import mono.board.TakenTasks
+import mono.board.TaskDetails
+import mono.board.TaskLink
+import mono.look.CustomTheme
+import mono.look.CustomThemes
+import mono.look.SharedLook
+import mono.look.SharedLooks
 import mono.model.Column
 import mono.model.MonoState
 import mono.model.TimerMode
+import mono.routine.Routine
+import mono.routine.RoutineRun
+import mono.routine.Routines
 import mono.store.FileStateStore
+import mono.store.Persisted
 import mono.sync.DeviceEntry
 import mono.sync.DeviceSelf
 import mono.sync.SyncCode
 import mono.timer.FocusTimer
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import platform.Foundation.NSData
 import platform.Foundation.NSUserDefaults
+import platform.Foundation.create
+import platform.posix.memcpy
 
 /**
  * This iPhone in the list of connected devices: a random id and an optional own name, kept in the user defaults.
@@ -78,11 +98,52 @@ class CoreBridge(path: String, val device: AppleDevice) {
     fun tick() = controller.tick()
 
     fun isBreak(): Boolean = state.timer.mode == TimerMode.BREAK
-    fun isFresh(): Boolean = FocusTimer.isFresh(state)
+    /** For the [state] a view shows, which may be a moment older than the core's: mixing both leaves the timer drawn as paused. */
+    fun isFresh(state: MonoState): Boolean = FocusTimer.isFresh(state)
     fun remainingMs(now: Long): Long = FocusTimer.remaining(state, now)
     fun phaseMs(): Long = FocusTimer.phaseMs(state)
     fun spentMs(text: String, now: Long): Long = FocusTimer.spentNow(state, text, now)
     fun suggestions(query: String): List<String> = Board.suggestions(state, query)
+
+    /** The text as it is stored: one line, no spaces at the ends. */
+    fun cleanText(text: String): String = Board.cleanText(text)
+    fun icon(text: String): String? = TaskDetails.icon(state, text)
+    fun due(text: String): Due? = TaskDetails.due(state, text)
+    /** [today] as `2026-12-24`, [minute] since midnight. */
+    fun findDate(text: String, today: String, minute: Int, english: Boolean): FoundDate? = DateWords.find(text, today, minute, english)
+
+    // ---- Routines and custom themes ----
+
+    fun routines(): List<Routine> = Routines.list(state)
+    fun routine(id: String): Routine? = Routines.find(state, id)
+    fun createRoutineId(now: Long): String = Routine.newId(now)
+    /** Null if the routine has no steps. */
+    fun startRun(routine: Routine, short: Boolean, now: Long): RoutineRun? = RoutineRun.start(routine, short, now)
+    fun decodeRun(text: String): RoutineRun? = RoutineRun.decode(text)
+    fun themes(): List<CustomTheme> = CustomThemes.list(state)
+    fun createThemeId(now: Long): String = CustomTheme.newId(now)
+
+    /** The look shared by all devices, null if none was chosen yet. */
+    fun sharedLook(): SharedLook? = SharedLooks.read(state)
+
+    // ---- Continue on another device ----
+
+    /** The link with the open tasks; [deflate] compresses raw. If it can't, the link is longer, but every version reads it. */
+    fun taskLink(deflate: (NSData) -> NSData?): String =
+        try {
+            TaskLink.link(state) { raw -> requireNotNull(deflate(raw.toData())).toBytes() }
+        } catch (_: IllegalArgumentException) {
+            TaskLink.link(state, null)
+        }
+    /** The tasks in such a link, null if it is none or damaged. [inflate] undoes raw deflate. */
+    fun tasksIn(link: String, inflate: (NSData) -> NSData?): TakenTasks? {
+        val code = TaskLink.codeOf(link) ?: return null
+        return try {
+            TaskLink.unpack(code) { packed -> requireNotNull(inflate(packed.toData())).toBytes() }
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
 
     // ---- Sync ----
 
@@ -117,8 +178,16 @@ class CoreBridge(path: String, val device: AppleDevice) {
 
     /** “Reset everything” on this device; the copy on the server stays for the other devices. */
     fun resetAll() {
-        controller.resetAll()
+        beforeReset = controller.resetAll()
     }
+
+    /** Brings back what [resetAll] removed last, with sync if it was on. */
+    fun undoReset() {
+        beforeReset?.let { controller.restoreAll(it) }
+        beforeReset = null
+    }
+
+    private var beforeReset: Persisted? = null
 
     private fun info(s: SyncStatus): SyncInfo = when (s) {
         SyncStatus.Off -> SyncInfo("off", null, 0)
@@ -126,4 +195,13 @@ class CoreBridge(path: String, val device: AppleDevice) {
         is SyncStatus.Synced -> SyncInfo(if (s.newer) "newer" else "synced", s.code, s.at)
         is SyncStatus.Failed -> SyncInfo("failed", s.code, s.lastAt)
     }
+}
+
+@OptIn(ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)
+private fun ByteArray.toData(): NSData =
+    if (isEmpty()) NSData() else usePinned { NSData.create(bytes = it.addressOf(0), length = size.toULong()) }
+
+@OptIn(ExperimentalForeignApi::class)
+private fun NSData.toBytes(): ByteArray = ByteArray(length.toInt()).also { out ->
+    if (out.isNotEmpty()) out.usePinned { memcpy(it.addressOf(0), bytes, length) }
 }

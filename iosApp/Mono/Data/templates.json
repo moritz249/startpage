@@ -1,0 +1,758 @@
+{
+ "de": [
+  {
+   "name": "Morgens",
+   "icon": "sun",
+   "color": "yellow",
+   "when": "Nach dem Aufstehen",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Ein Glas Wasser trinken",
+     "minutes": 1,
+     "icon": "glass-water"
+    },
+    {
+     "text": "Bett machen",
+     "minutes": 2,
+     "icon": "bed"
+    },
+    {
+     "text": "Raus ins Tageslicht, 10 Minuten gehen",
+     "minutes": 10,
+     "icon": "footprints"
+    },
+    {
+     "text": "Duschen",
+     "minutes": 10,
+     "icon": "shower-head"
+    },
+    {
+     "text": "Wichtigste Aufgabe: wann und wo?",
+     "minutes": 3,
+     "icon": "flag"
+    }
+   ],
+   "source": "Burns u. a. (2021): Tageslicht, Stimmung und Schlaf, UK Biobank",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/34488088/"
+  },
+  {
+   "name": "Vor dem Fokus",
+   "icon": "target",
+   "color": "blue",
+   "when": "Vor der ersten Fokus-Runde",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Handy weglegen",
+     "minutes": 1,
+     "icon": "smartphone"
+    },
+    {
+     "text": "Wasser holen",
+     "minutes": 2,
+     "icon": "glass-water"
+    },
+    {
+     "text": "Ein Ziel für heute festlegen",
+     "minutes": 3,
+     "icon": "flag"
+    }
+   ]
+  },
+  {
+   "name": "Kurze Pause",
+   "icon": "timer",
+   "color": "green",
+   "when": "Zwischen zwei Fokus-Runden",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Weg vom Bildschirm, aufstehen",
+     "minutes": 1,
+     "icon": "monitor"
+    },
+    {
+     "text": "Kurz gehen oder dehnen",
+     "minutes": 4,
+     "icon": "person-walking"
+    },
+    {
+     "text": "Wasser trinken",
+     "minutes": 1,
+     "icon": "glass-water"
+    },
+    {
+     "text": "Langsam atmen",
+     "minutes": 2,
+     "icon": "wind"
+    }
+   ],
+   "source": "Albulescu u. a. (2022): Meta-Analyse zu kurzen Pausen",
+   "url": "https://doi.org/10.1371/journal.pone.0272460"
+  },
+  {
+   "name": "Bewegungsrunde",
+   "icon": "footprints",
+   "color": "red",
+   "when": "Einmal am Tag, gern draußen",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Zügig gehen",
+     "minutes": 20,
+     "icon": "footprints"
+    },
+    {
+     "text": "Dehnen",
+     "minutes": 5,
+     "icon": "person-arms-spread"
+    }
+   ],
+   "source": "Pearce u. a. (2022): Bewegung und Depressionsrisiko, Meta-Analyse",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35416941/"
+  },
+  {
+   "name": "Durchatmen",
+   "icon": "wind",
+   "color": "blue",
+   "when": "Wenn es stressig wird",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Langsam atmen, etwa 6 Atemzüge pro Minute",
+     "minutes": 5,
+     "icon": "wind"
+    }
+   ],
+   "source": "Fincham u. a. (2023): Atemübungen und Stress, Meta-Analyse",
+   "url": "https://doi.org/10.1038/s41598-022-27247-y"
+  },
+  {
+   "name": "Feierabend",
+   "icon": "briefcase",
+   "color": "orange",
+   "when": "Am Ende des Arbeitstags",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Neue Aufgaben ins Board übernehmen",
+     "minutes": 5,
+     "icon": "list-checks"
+    },
+    {
+     "text": "Kalender der nächsten zwei Wochen ansehen",
+     "minutes": 3,
+     "icon": "calendar"
+    },
+    {
+     "text": "Wochenplan prüfen und anpassen",
+     "minutes": 5,
+     "icon": "clipboard"
+    },
+    {
+     "text": "Rechner aus, laut „Feierabend“ sagen",
+     "minutes": 1,
+     "icon": "laptop"
+    }
+   ],
+   "source": "Cal Newport: Shutdown Ritual",
+   "url": "https://calnewport.com/drastically-reduce-stress-with-a-work-shutdown-ritual/"
+  },
+  {
+   "name": "Wochenrückblick",
+   "icon": "notebook-pen",
+   "color": "green",
+   "when": "Freitagnachmittag",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Lose Zettel und Notizen einsammeln",
+     "minutes": 5,
+     "icon": "sticky-note"
+    },
+    {
+     "text": "Eingänge auf null bringen",
+     "minutes": 15,
+     "icon": "inbox"
+    },
+    {
+     "text": "Kopf leeren: alles aufschreiben",
+     "minutes": 10,
+     "icon": "brain"
+    },
+    {
+     "text": "Board durchgehen: Jetzt und Als Nächstes",
+     "minutes": 10,
+     "icon": "list-checks"
+    },
+    {
+     "text": "Kalender: letzte und nächste Woche",
+     "minutes": 10,
+     "icon": "calendar"
+    },
+    {
+     "text": "Irgendwann-Liste durchsehen",
+     "minutes": 5,
+     "icon": "moon"
+    },
+    {
+     "text": "Routinen prüfen: Was tut mir noch gut?",
+     "minutes": 3,
+     "icon": "repeat"
+    }
+   ],
+   "source": "David Allen: GTD Weekly Review",
+   "url": "https://gettingthingsdone.com/wp-content/uploads/2014/10/Weekly_Review_Checklist.pdf"
+  },
+  {
+   "name": "Abend runterfahren",
+   "icon": "moon",
+   "color": "purple",
+   "when": "Eine Stunde vor dem Schlafen",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Bildschirme weglegen",
+     "minutes": 1,
+     "icon": "smartphone"
+    },
+    {
+     "text": "To-do-Liste für morgen schreiben",
+     "minutes": 5,
+     "icon": "list-checks"
+    },
+    {
+     "text": "Drei gute Dinge von heute aufschreiben",
+     "minutes": 5,
+     "icon": "notebook-pen",
+     "optional": true
+    },
+    {
+     "text": "Lesen bei gedämpftem Licht",
+     "minutes": 20,
+     "icon": "book-open"
+    },
+    {
+     "text": "Ins Bett, jeden Tag zur gleichen Zeit",
+     "minutes": 0,
+     "icon": "bed"
+    }
+   ],
+   "source": "Chaput u. a. (2020): Schlafzeit und Regelmäßigkeit, systematischer Review",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/33054339/"
+  },
+  {
+   "name": "Abend nach Benjamin Franklin",
+   "icon": "moon",
+   "color": "purple",
+   "when": "18 Uhr",
+   "famous": true,
+   "steps": [
+    {
+     "text": "Dinge an ihren Platz räumen",
+     "minutes": 15,
+     "icon": "archive"
+    },
+    {
+     "text": "Abendessen, Musik oder Gespräch",
+     "minutes": 60,
+     "icon": "music"
+    },
+    {
+     "text": "Fragen: Was habe ich heute Gutes getan?",
+     "minutes": 10,
+     "icon": "notebook-pen"
+    }
+   ],
+   "source": "Franklin, Autobiografie (1784), Tagesplan",
+   "url": "https://www.gutenberg.org/ebooks/148"
+  },
+  {
+   "name": "Morgen nach Tim Ferriss",
+   "icon": "leaf",
+   "color": "green",
+   "when": "Die ersten 60–90 Minuten (3 von 5 reichen)",
+   "famous": true,
+   "steps": [
+    {
+     "text": "Bett machen",
+     "minutes": 3,
+     "icon": "bed"
+    },
+    {
+     "text": "Meditieren",
+     "minutes": 15,
+     "icon": "brain"
+    },
+    {
+     "text": "Hängen oder ein paar Übungen",
+     "minutes": 5,
+     "icon": "activity",
+     "optional": true
+    },
+    {
+     "text": "Tee aufbrühen",
+     "minutes": 5,
+     "icon": "coffee",
+     "optional": true
+    },
+    {
+     "text": "Journal schreiben",
+     "minutes": 10,
+     "icon": "notebook-pen",
+     "optional": true
+    }
+   ],
+   "source": "Tim Ferriss: 5 Morning Rituals (2015)",
+   "url": "https://www.inc.com/chris-winfield/5-morning-rituals-that-help-you-win-the-day-.html"
+  },
+  {
+   "name": "Morgen nach Andrew Huberman",
+   "icon": "sunrise",
+   "color": "yellow",
+   "when": "Nach dem Aufwachen, Bildschirm erst später",
+   "famous": true,
+   "steps": [
+    {
+     "text": "Zwei Gläser Wasser trinken",
+     "minutes": 1,
+     "icon": "glass-water"
+    },
+    {
+     "text": "Yoga Nidra (tiefe Ruhe im Liegen)",
+     "minutes": 35,
+     "icon": "flower-2",
+     "optional": true
+    },
+    {
+     "text": "Raus ins Sonnenlicht",
+     "minutes": 10,
+     "icon": "sun"
+    },
+    {
+     "text": "Kälte: kalt duschen oder Eisbad",
+     "minutes": 5,
+     "icon": "snowflake",
+     "optional": true
+    },
+    {
+     "text": "Training",
+     "minutes": 60,
+     "icon": "dumbbell"
+    },
+    {
+     "text": "Jetzt erst Kaffee",
+     "minutes": 10,
+     "icon": "coffee"
+    }
+   ],
+   "source": "Huberman Lab: Daily Tools (2021)",
+   "url": "https://www.hubermanlab.com/episode/maximizing-productivity-physical-and-mental-health-with-daily-tools"
+  },
+  {
+   "name": "Abend nach Bill Gates",
+   "icon": "book-open",
+   "color": "purple",
+   "when": "Vor dem Schlafen",
+   "famous": true,
+   "steps": [
+    {
+     "text": "Abwaschen",
+     "minutes": 15,
+     "icon": "droplets"
+    },
+    {
+     "text": "Eine Stunde lesen",
+     "minutes": 60,
+     "icon": "book-open"
+    },
+    {
+     "text": "Schlafen",
+     "minutes": 0,
+     "icon": "moon"
+    }
+   ],
+   "source": "Gates im Reddit-AMA (2014) und der Seattle Times",
+   "url": "https://www.cnbc.com/2017/03/31/2-science-backed-things-bill-gates-does-to-unwind.html"
+  }
+ ],
+ "en": [
+  {
+   "name": "Morning",
+   "icon": "sun",
+   "color": "yellow",
+   "when": "After getting up",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Drink a glass of water",
+     "minutes": 1,
+     "icon": "glass-water"
+    },
+    {
+     "text": "Make the bed",
+     "minutes": 2,
+     "icon": "bed"
+    },
+    {
+     "text": "Go outside into daylight, walk 10 minutes",
+     "minutes": 10,
+     "icon": "footprints"
+    },
+    {
+     "text": "Shower",
+     "minutes": 10,
+     "icon": "shower-head"
+    },
+    {
+     "text": "Most important task: when and where?",
+     "minutes": 3,
+     "icon": "flag"
+    }
+   ],
+   "source": "Burns et al. (2021): daylight, mood and sleep, UK Biobank",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/34488088/"
+  },
+  {
+   "name": "Before focus",
+   "icon": "target",
+   "color": "blue",
+   "when": "Before the first focus round",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Put the phone away",
+     "minutes": 1,
+     "icon": "smartphone"
+    },
+    {
+     "text": "Get water",
+     "minutes": 2,
+     "icon": "glass-water"
+    },
+    {
+     "text": "Set one goal for today",
+     "minutes": 3,
+     "icon": "flag"
+    }
+   ]
+  },
+  {
+   "name": "Short break",
+   "icon": "timer",
+   "color": "green",
+   "when": "Between two focus rounds",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Away from the screen, stand up",
+     "minutes": 1,
+     "icon": "monitor"
+    },
+    {
+     "text": "Walk a bit or stretch",
+     "minutes": 4,
+     "icon": "person-walking"
+    },
+    {
+     "text": "Drink water",
+     "minutes": 1,
+     "icon": "glass-water"
+    },
+    {
+     "text": "Breathe slowly",
+     "minutes": 2,
+     "icon": "wind"
+    }
+   ],
+   "source": "Albulescu et al. (2022): meta-analysis on micro-breaks",
+   "url": "https://doi.org/10.1371/journal.pone.0272460"
+  },
+  {
+   "name": "Movement round",
+   "icon": "footprints",
+   "color": "red",
+   "when": "Once a day, ideally outside",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Brisk walk",
+     "minutes": 20,
+     "icon": "footprints"
+    },
+    {
+     "text": "Stretch",
+     "minutes": 5,
+     "icon": "person-arms-spread"
+    }
+   ],
+   "source": "Pearce et al. (2022): physical activity and depression risk, meta-analysis",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35416941/"
+  },
+  {
+   "name": "Breathe",
+   "icon": "wind",
+   "color": "blue",
+   "when": "When things get stressful",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Breathe slowly, about 6 breaths a minute",
+     "minutes": 5,
+     "icon": "wind"
+    }
+   ],
+   "source": "Fincham et al. (2023): breathwork and stress, meta-analysis",
+   "url": "https://doi.org/10.1038/s41598-022-27247-y"
+  },
+  {
+   "name": "End of work",
+   "icon": "briefcase",
+   "color": "orange",
+   "when": "At the end of the workday",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Move new tasks onto the board",
+     "minutes": 5,
+     "icon": "list-checks"
+    },
+    {
+     "text": "Check the calendar for the next two weeks",
+     "minutes": 3,
+     "icon": "calendar"
+    },
+    {
+     "text": "Review and adjust the weekly plan",
+     "minutes": 5,
+     "icon": "clipboard"
+    },
+    {
+     "text": "Computer off, say “shutdown complete”",
+     "minutes": 1,
+     "icon": "laptop"
+    }
+   ],
+   "source": "Cal Newport: Shutdown Ritual",
+   "url": "https://calnewport.com/drastically-reduce-stress-with-a-work-shutdown-ritual/"
+  },
+  {
+   "name": "Weekly review",
+   "icon": "notebook-pen",
+   "color": "green",
+   "when": "Friday afternoon",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Collect loose papers and notes",
+     "minutes": 5,
+     "icon": "sticky-note"
+    },
+    {
+     "text": "Get inboxes to zero",
+     "minutes": 15,
+     "icon": "inbox"
+    },
+    {
+     "text": "Empty your head: write it all down",
+     "minutes": 10,
+     "icon": "brain"
+    },
+    {
+     "text": "Go through the board: Now and Next",
+     "minutes": 10,
+     "icon": "list-checks"
+    },
+    {
+     "text": "Calendar: last and next week",
+     "minutes": 10,
+     "icon": "calendar"
+    },
+    {
+     "text": "Look through Someday",
+     "minutes": 5,
+     "icon": "moon"
+    },
+    {
+     "text": "Check routines: what still does me good?",
+     "minutes": 3,
+     "icon": "repeat"
+    }
+   ],
+   "source": "David Allen: GTD Weekly Review",
+   "url": "https://gettingthingsdone.com/wp-content/uploads/2014/10/Weekly_Review_Checklist.pdf"
+  },
+  {
+   "name": "Wind down",
+   "icon": "moon",
+   "color": "purple",
+   "when": "An hour before sleep",
+   "famous": false,
+   "steps": [
+    {
+     "text": "Put screens away",
+     "minutes": 1,
+     "icon": "smartphone"
+    },
+    {
+     "text": "Write a to-do list for tomorrow",
+     "minutes": 5,
+     "icon": "list-checks"
+    },
+    {
+     "text": "Write down three good things from today",
+     "minutes": 5,
+     "icon": "notebook-pen",
+     "optional": true
+    },
+    {
+     "text": "Read in soft light",
+     "minutes": 20,
+     "icon": "book-open"
+    },
+    {
+     "text": "Bed, same time every day",
+     "minutes": 0,
+     "icon": "bed"
+    }
+   ],
+   "source": "Chaput et al. (2020): sleep timing and consistency, systematic review",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/33054339/"
+  },
+  {
+   "name": "Benjamin Franklin’s evening",
+   "icon": "moon",
+   "color": "purple",
+   "when": "6 p.m.",
+   "famous": true,
+   "steps": [
+    {
+     "text": "Put things in their places",
+     "minutes": 15,
+     "icon": "archive"
+    },
+    {
+     "text": "Supper, music or conversation",
+     "minutes": 60,
+     "icon": "music"
+    },
+    {
+     "text": "Ask: What good have I done today?",
+     "minutes": 10,
+     "icon": "notebook-pen"
+    }
+   ],
+   "source": "Franklin, Autobiography (1784), daily scheme",
+   "url": "https://www.gutenberg.org/ebooks/148"
+  },
+  {
+   "name": "Tim Ferriss’s morning",
+   "icon": "leaf",
+   "color": "green",
+   "when": "The first 60–90 minutes (3 of 5 is enough)",
+   "famous": true,
+   "steps": [
+    {
+     "text": "Make the bed",
+     "minutes": 3,
+     "icon": "bed"
+    },
+    {
+     "text": "Meditate",
+     "minutes": 15,
+     "icon": "brain"
+    },
+    {
+     "text": "Hang or a few reps",
+     "minutes": 5,
+     "icon": "activity",
+     "optional": true
+    },
+    {
+     "text": "Make tea",
+     "minutes": 5,
+     "icon": "coffee",
+     "optional": true
+    },
+    {
+     "text": "Journal",
+     "minutes": 10,
+     "icon": "notebook-pen",
+     "optional": true
+    }
+   ],
+   "source": "Tim Ferriss: 5 Morning Rituals (2015)",
+   "url": "https://www.inc.com/chris-winfield/5-morning-rituals-that-help-you-win-the-day-.html"
+  },
+  {
+   "name": "Andrew Huberman’s morning",
+   "icon": "sunrise",
+   "color": "yellow",
+   "when": "After waking, screens later",
+   "famous": true,
+   "steps": [
+    {
+     "text": "Drink two glasses of water",
+     "minutes": 1,
+     "icon": "glass-water"
+    },
+    {
+     "text": "Yoga nidra (deep rest lying down)",
+     "minutes": 35,
+     "icon": "flower-2",
+     "optional": true
+    },
+    {
+     "text": "Get out into sunlight",
+     "minutes": 10,
+     "icon": "sun"
+    },
+    {
+     "text": "Cold: cold shower or ice bath",
+     "minutes": 5,
+     "icon": "snowflake",
+     "optional": true
+    },
+    {
+     "text": "Workout",
+     "minutes": 60,
+     "icon": "dumbbell"
+    },
+    {
+     "text": "Only now coffee",
+     "minutes": 10,
+     "icon": "coffee"
+    }
+   ],
+   "source": "Huberman Lab: Daily Tools (2021)",
+   "url": "https://www.hubermanlab.com/episode/maximizing-productivity-physical-and-mental-health-with-daily-tools"
+  },
+  {
+   "name": "Bill Gates’s evening",
+   "icon": "book-open",
+   "color": "purple",
+   "when": "Before sleep",
+   "famous": true,
+   "steps": [
+    {
+     "text": "Do the dishes",
+     "minutes": 15,
+     "icon": "droplets"
+    },
+    {
+     "text": "Read for an hour",
+     "minutes": 60,
+     "icon": "book-open"
+    },
+    {
+     "text": "Sleep",
+     "minutes": 0,
+     "icon": "moon"
+    }
+   ],
+   "source": "Gates in his Reddit AMA (2014) and The Seattle Times",
+   "url": "https://www.cnbc.com/2017/03/31/2-science-backed-things-bill-gates-does-to-unwind.html"
+  }
+ ]
+}

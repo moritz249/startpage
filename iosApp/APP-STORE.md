@@ -71,9 +71,11 @@ Auf dem Home-Bildschirm heißt die App weiter „Mono“.
 > • START: deine aktuelle Aufgabe und ein Knopf für den nächsten Schritt
 > • BOARD: Jetzt (höchstens drei), Als Nächstes und Irgendwann, sortiert durch Ziehen
 > • FOKUS-TIMER: Fokus und Pause im Wechsel, Längen einstellbar, mit Mitteilung am Ende
-> • NOTIZEN UND FARBEN zu jeder Aufgabe
+> • NOTIZEN, SYMBOLE UND FARBEN zu jeder Aufgabe
+> • FÄLLIG AM: „Zahnarzt morgen 15 Uhr“ tippen, Mono erinnert dich
+> • ROUTINEN: wiederkehrende Abläufe, immer nur ein Schritt auf einmal, mit Vorlagen
 > • SYNC, wenn du willst: dieselben Aufgaben auf iPhone und im Browser, per QR-Code verbunden
-> • 17 THEMES, hell und dunkel
+> • 17 THEMES, hell und dunkel, und deine eigenen
 >
 > Ohne Konto, ohne Werbung, ohne Tracking. Deine Aufgaben bleiben auf deinem iPhone. Schaltest du Sync ein, werden sie vorher auf dem Gerät verschlüsselt; der Betreiber kann sie nicht lesen.
 
@@ -86,9 +88,11 @@ Auf dem Home-Bildschirm heißt die App weiter „Mono“.
 > • START: your current task and one button for the next step
 > • BOARD: Now (three at most), Next and Someday, sorted by dragging
 > • FOCUS TIMER: focus and break in turn, lengths you choose, a notification at the end
-> • NOTES AND COLORS for every task
+> • NOTES, ICONS AND COLORS for every task
+> • DUE DATES: type “Dentist tomorrow 3pm” and Mono reminds you
+> • ROUTINES: recurring sequences, one step at a time, with templates
 > • SYNC if you want it: the same tasks on iPhone and in the browser, connected by QR code
-> • 17 THEMES, light and dark
+> • 17 THEMES, light and dark, and your own
 >
 > No account, no ads, no tracking. Your tasks stay on your iPhone. If you turn on sync, they are encrypted on the device first; the operator cannot read them.
 

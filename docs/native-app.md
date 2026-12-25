@@ -2,9 +2,10 @@
 
 [← Documentation](README.md) · [Project README](../README.md)
 
-As of 14 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); phase 4 (native Android) built in [`androidApp/`](../androidApp),
+As of 25 Dec 2026 · Status: phase 1 (core) built in [`shared/`](../shared); phase 4 (native Android) built in [`androidApp/`](../androidApp),
 alpha 6 published (fixed preview key since alpha 5, so later alphas install over it), alpha 2 confirmed on a phone. The iPhone app
-(phase 2) is built in [`iosApp/`](../iosApp) and tested on GitHub's Macs since 24 Dec 2026. **Next: a real iPhone, then the App Store** ([steps](../iosApp/APP-STORE.md), German).
+(phase 2) is built in [`iosApp/`](../iosApp), tested on Macs since 24 Dec 2026 and, since 25 Dec, installed from Xcode on a first real
+iPhone. What each app can do: [parity.md](parity.md). **Next: everyday use on the iPhone, then the App Store** ([steps](../iosApp/APP-STORE.md), German).
 **Decided 14 Dec 2026:** the web app stays plain JavaScript and does not move onto the Kotlin core. Web app and core are kept in
 step through the shared test vectors in [sync-testdata.json](sync-testdata.json), which both sides check in CI.
 Recorded ideas are in [ideas.md](ideas.md), the research on the core features in [forschung.md](forschung.md) (German).
@@ -36,7 +37,7 @@ the native apps through the existing Cloudflare Worker, so the native core must 
 | Core: files | `kotlinx-io` | One JSON file, in the App Group container on iOS |
 | Core ↔ Swift | `CoreBridge` in `shared/src/iosMain` | Turns `StateFlow` and `suspend` into callbacks. SKIE was planned, but one small class does it without a compiler plugin that has to follow every Kotlin version |
 | iOS UI | SwiftUI, `@Observable` | Hence minimum **iOS 17** |
-| Notifications | UserNotifications | End of a focus or break phase |
+| Notifications | UserNotifications | End of a focus or break phase or of a routine step, due tasks, planned routines |
 | QR code | VisionKit (scan), Core Image (display) | |
 | Quick capture | App Intents, WidgetKit, Share Extension | Share the file through the App Group |
 | Live Activity | ActivityKit | Running timer on the Lock Screen and in the Dynamic Island |
@@ -79,7 +80,9 @@ would have to be rewritten for Android).
 | F-17 | Quick capture without opening the app: Shortcut/Siri, widget, share sheet | E |
 | F-18 | Running timer as a Live Activity | E |
 | F-19 | Focus lock: block selected apps and websites during focus | E |
-| F-20 | Create and sync custom themes | – |
+| F-20 | Create and sync custom themes | M |
+| F-21 | Icon per task, due date with an optional reminder, also recognised in the text (“tomorrow 3pm”) | M |
+| F-22 | Routines: templates, editor, schedule with reminder, running step by step with timers | M |
 
 ### Non-functional
 
@@ -98,7 +101,7 @@ would have to be rewritten for Android).
 
 ### Constraints
 
-- A Mac with Xcode for anything iOS (not available yet: borrow or buy; an Apple silicon MacBook Air or Mac mini is enough);
+- A Mac with Xcode for anything iOS (there is one, but not always at hand; pull requests are also tested on GitHub's Macs);
   a paid developer account for TestFlight, Live Activities in the App Store and the focus lock. Until then, phase 1 (the core) needs no Mac.
 - The sync server stays the existing worker; no new backend.
 - Tasks have no IDs; the text is the key (because of the web app).
@@ -157,7 +160,9 @@ flowchart TB
 shared/
   src/commonMain/kotlin/mono/
     model/    MonoState, Done, TimerState, TaskColor, Column
-    board/    Board
+    board/    Board, TaskDetails (icon, due date), DateWords (“tomorrow 3pm”)
+    routine/  Routine, RoutineRun
+    look/     CustomTheme
     timer/    FocusTimer
     sync/     SyncCode, SyncCrypto (+ SyncKeys), PayloadCodec, Merger, SyncApi (+ HttpSyncApi), SyncEngine
     store/    StateStore (+ Persisted, MemoryStateStore, FileStateStore)
@@ -338,7 +343,8 @@ Notes:
 - **Everything in `Board`, `FocusTimer`, `Merger` and `SyncCrypto` is a pure function:** state in, new state out, time passed as a
   parameter. That makes them easy to test and directly checkable against `sync-testdata.json`.
 - `TimerState.runFrom` exists only locally; `PayloadCodec` drops it when writing (like `syncTimerOf` in the web app).
-- `extras` holds unknown fields such as `themes` and writes them back unchanged (N-05).
+- `extras` holds unknown fields and writes them back unchanged (N-05). Icons, due dates, routines and custom themes live there too: `TaskDetails`,
+  `Routines` and `CustomThemes` read and change single entries, so fields added by a newer client survive.
 - `MonoController` is the only place with side effects: saving, triggering sync (debounced by 1.5 s), publishing state.
 
 ## 5. Class diagram: iPhone
@@ -506,19 +512,19 @@ stateDiagram-v2
 |---|---|---|---|
 | **0 · Specification** | Sync format as its own document, test vectors generated from the web app | no | ✓ done: [sync-format.md](sync-format.md), [sync-testdata.json](sync-testdata.json) |
 | **1 · Core** | `shared/` with model, board, timer, sync, store; tests on the JVM | no | ✓ built, see [Core status](#9-core-status); still open: a run against a deployed test worker |
-| **2 · iPhone MVP** | Requirements marked M | yes | Built and tested in the simulator; still open: runs on a real iPhone via TestFlight and syncs with the web app |
-| **3 · iPhone extensions** | Quick capture, Live Activity, focus lock | yes, paid account | Family Controls entitlement approved |
+| **2 · iPhone MVP** | Requirements marked M | yes | Built, first version runs on a real iPhone (25 Dec 2026, from Xcode); still open: sync with the web app and notifications confirmed there, TestFlight |
+| **3 · iPhone extensions** | Quick capture, Live Activity, focus lock (written, switched off: [iosApp/README.md](../iosApp/README.md#focus-lock)) | yes, paid account | Family Controls entitlement approved |
 | **4 · Native Android** | Jetpack Compose on the same core, replaces the WebView shell | no | Built, see [Android status](#10-android-status); still open: a real device, then replace `Mono.apk` |
 | **5 · Desktop (maybe)** | Compose Multiplatform; the web app stays either way | – | – |
 
 ## 8. Open questions
 
 - ~~Does the CryptoKit provider decrypt the web app's blobs?~~ Yes, `sync-testdata.json` runs in the iPhone simulator in CI
-- ~~How routines extend the payload~~ solved 18.12.2026: fields `routines`/`routinesDel`, `v` stays 1 ([sync-format.md](sync-format.md#5-payload)); the core merges them, the native apps don't show them yet
+- ~~How routines extend the payload~~ solved 18.12.2026: fields `routines`/`routinesDel`, `v` stays 1 ([sync-format.md](sync-format.md#5-payload)); the core merges them, the iPhone app shows them, Android not yet
 - ~~Minimum version, themes in the MVP~~ iOS 17; all 17 tiles, Bauhaus only as Raster
 - Repository: keep building here or create a separate `mono` repository
 - Keep the Android WebView shell until the native Android app reaches feature parity?
-- Routines in the iPhone MVP or after it ([ideas.md](ideas.md#1-routines))
+- ~~Routines in the iPhone MVP or after it~~ in it, built 24 Dec 2026
 - Ideas from the research: “I'll continue here” note (built in the web app), “keep going in flow” timer option ([ideas.md](ideas.md#2-ideas-from-the-research))
 
 ## 9. Core status
@@ -567,12 +573,12 @@ JVM target. Build and test commands, and what the app does compared with the she
 - `assembleRelease`, `assemblePreview` and `assembleDebug` build without warnings.
 - Alpha 2 (“Mono Preview”, optimised build) installs and works on a phone (Galaxy S10e, 13 Dec 2026).
 
-Feature gaps against the web app, and the order in which they are closed: [android-parity.md](android-parity.md).
+Feature gaps against the web app, and the order in which they are closed: [parity.md](parity.md).
 
 **Not checked yet**
 - Alpha 5 and 6 on a phone (alphas 3 and 4 did not install over alpha 2 on the Galaxy S10e: each alpha had a new random key). Not yet confirmed on the device at all: sync, alarms with the app
   closed, notifications, site block, QR scanning, sharing; device owner lock and the import from the shell need the release build.
 - Custom themes, the appearance extras (accent colour, font, wallpaper, layout) and the tour are not in the app yet
-  ([android-parity.md](android-parity.md)). In it: the 22 built-in themes (alpha 3); drag & drop on the board, Clear Next, durations
+  ([parity.md](parity.md)). In it: the 22 built-in themes (alpha 3); drag & drop on the board, Clear Next, durations
   at the timer, the calm view, task size (Aa, pinch), help, the new-day board and keep-screen-on (alpha 4); the language switch,
   “continue on another device”, reset everything, share and the update notice (alpha 6).

@@ -102,7 +102,7 @@ class BoardTest {
     @Test
     fun renameMovesColourTimeNoteAndTimer() {
         var s = MonoState(
-            now = listOf("A"), colors = mapOf("A" to TaskColor.BLUE), spent = mapOf("A" to 5),
+            now = listOf("A"), backlog = listOf("B"), colors = mapOf("A" to TaskColor.BLUE), spent = mapOf("A" to 5),
             notes = mapOf("A" to "note"),
             extras = Json.parseToJsonElement("""{"icons":{"A":"house"},"due":{"B":{"d":"2026-12-24"}},"look":{"A":1}}""") as JsonObject,
         )
@@ -158,5 +158,15 @@ class BoardTest {
         val s = MonoState(backlog = listOf("Bike"), history = listOf(Done("Bake bread", 3), Done("Bike", 2), Done("Cabbage", 1)))
         assertEquals(listOf("Bake bread", "Cabbage"), Board.suggestions(s, ""))
         assertEquals(listOf("Bake bread", "Cabbage"), Board.suggestions(s, "ba"))
+    }
+
+    @Test
+    fun arrangingTheSimpleListKeepsTheSizeOfEverySection() {
+        val s = MonoState(now = listOf("A", "B"), backlog = listOf("C", "D"), later = listOf("E"))
+        val all = listOf(Column.NOW, Column.NEXT, Column.SOMEDAY)
+        val n = Board.arrange(s, all, listOf("A", "C", "B", "E", "D"))
+        assertEquals(listOf(listOf("A", "C"), listOf("B", "E"), listOf("D")), listOf(n.now, n.backlog, n.later))
+        assertEquals(s, Board.arrange(s, all, listOf("A", "B")))
+        assertEquals(listOf("E"), Board.arrange(s, all.take(2), listOf("D", "C", "B", "A")).later)
     }
 }

@@ -1,33 +1,167 @@
 import Foundation
 import Observation
 
-/// Settings that stay on this iPhone (they are not synced), kept in the user defaults.
+/// Settings that stay on this iPhone, kept in the user defaults. The look is one of them; `SharedLook` in the core carries it to
+/// the other devices (see Theme/Look.swift).
 @Observable
 final class DeviceSettings {
-    enum Mode: String, CaseIterable { case auto, light, dark }
+    nonisolated enum Mode: String, CaseIterable { case auto, light, dark }
 
-    static let taskScales = 0.6...1.6
-
-    var theme: String { didSet { store.set(theme, forKey: "theme") } }
-    var mode: Mode { didSet { store.set(mode.rawValue, forKey: "mode") } }
-    /// Size of the large task, 1 = normal.
-    var taskScale: Double { didSet { store.set(taskScale, forKey: "taskScale") } }
-    var timerOn: Bool { didSet { store.set(timerOn, forKey: "timerOn") } }
-
-    private let store = UserDefaults.standard
-
-    init() {
-        store.register(defaults: ["theme": "papier", "mode": "auto", "taskScale": 1.0, "timerOn": true])
-        theme = store.string(forKey: "theme") ?? "papier"
-        mode = Mode(rawValue: store.string(forKey: "mode") ?? "") ?? .auto
-        taskScale = store.double(forKey: "taskScale")
-        timerOn = store.bool(forKey: "timerOn")
+    /// What was chosen for one theme. Nil = nothing chosen yet.
+    nonisolated struct LookChoice: Codable, Equatable {
+        var mode: String?
+        var wallpaper: String?
+        var font: String?
     }
 
-    func reset() {
-        theme = "papier"
-        mode = .auto
-        taskScale = 1
-        timerOn = true
+    /// Everything about the look: a value of its own, so that one `onChange` sees every change.
+    nonisolated struct Look: Codable, Equatable {
+        var choices: [String: LookChoice] = [:]
+        /// Accent colour per concrete theme (light and dark are two), like `#2f5fd0`.
+        var accents: [String: String] = [:]
+        /// Style of a theme that has several (Bauhaus).
+        var variants: [String: String] = [:]
+    }
+
+    /// Kinds of notifications, named as in the web app.
+    nonisolated enum Note: String, CaseIterable { case focus, `break`, step, rout, due }
+
+    static let taskScales = 0.6...2.5
+    static let otherScales = 0.6...1.6
+
+    // MARK: Look
+
+    var theme: String { didSet { store.set(theme, forKey: "theme") } }
+    /// For themes without a choice of their own.
+    var mode: Mode { didSet { store.set(mode.rawValue, forKey: "mode") } }
+    var look: Look { didSet { store.set(try? JSONEncoder().encode(look), forKey: "look") } }
+    var sameLook: Bool { didSet { store.set(sameLook, forKey: "sameLook") } }
+    var wallpaperMoves: Bool { didSet { store.set(wallpaperMoves, forKey: "wallpaperMoves") } }
+    var iconsOff: Bool { didSet { store.set(iconsOff, forKey: "iconsOff") } }
+    var emoji: Bool { didSet { store.set(emoji, forKey: "emoji") } }
+    /// anksbanks shows emoji unless this is switched off.
+    var emojiAnks: Bool { didSet { store.set(emojiAnks, forKey: "emojiAnks") } }
+    var shapes: Bool { didSet { store.set(shapes, forKey: "shapes") } }
+    /// Start aligned to the left instead of centred.
+    var alignLeft: Bool { didSet { store.set(alignLeft, forKey: "alignLeft") } }
+    /// Size of the large task, 1 = normal.
+    var taskScale: Double { didSet { store.set(taskScale, forKey: "taskScale") } }
+    var buttonScale: Double { didSet { store.set(buttonScale, forKey: "buttonScale") } }
+    var timerScale: Double { didSet { store.set(timerScale, forKey: "timerScale") } }
+
+    // MARK: Behaviour
+
+    /// Only one list of tasks; no focus, no timer.
+    var simple: Bool { didSet { store.set(simple, forKey: "simple") } }
+    var simpleLater: Bool { didSet { store.set(simpleLater, forKey: "simpleLater") } }
+    var simpleDone: Bool { didSet { store.set(simpleDone, forKey: "simpleDone") } }
+    var simpleOnTop: Bool { didSet { store.set(simpleOnTop, forKey: "simpleOnTop") } }
+    var simpleLarge: Bool { didSet { store.set(simpleLarge, forKey: "simpleLarge") } }
+    var timerOn: Bool { didSet { store.set(timerOn, forKey: "timerOn") } }
+    var stayAwake: Bool { didSet { store.set(stayAwake, forKey: "stayAwake") } }
+    var upNext: Bool { didSet { store.set(upNext, forKey: "upNext") } }
+    var noteFolded: Bool { didSet { store.set(noteFolded, forKey: "noteFolded") } }
+    var somedayOn: Bool { didSet { store.set(somedayOn, forKey: "somedayOn") } }
+    var somedayOpen: Bool { didSet { store.set(somedayOpen, forKey: "somedayOpen") } }
+    /// The Routines tab; off, no routine reminds either.
+    var routinesOn: Bool { didSet { store.set(routinesOn, forKey: "routinesOn") } }
+    /// Read the steps of a running routine aloud.
+    var readSteps: Bool { didSet { store.set(readSteps, forKey: "readSteps") } }
+    /// Notifications that were switched off.
+    var notesOff: [String] { didSet { store.set(notesOff, forKey: "notesOff") } }
+    var sound: Bool { didSet { store.set(sound, forKey: "sound") } }
+
+    // MARK: What was already shown
+
+    var welcomed: Bool { didSet { store.set(welcomed, forKey: "welcomed") } }
+    /// “How focus works”, shown when changing to the full mode for the first time.
+    var focusExplained: Bool { didSet { store.set(focusExplained, forKey: "focusExplained") } }
+    var routinesExplained: Bool { didSet { store.set(routinesExplained, forKey: "routinesExplained") } }
+
+    private let store = UserDefaults.standard
+    private static let keys = [
+        "theme", "mode", "look", "sameLook", "wallpaperMoves", "iconsOff", "emoji", "emojiAnks", "shapes", "alignLeft", "taskScale", "buttonScale",
+        "timerScale", "simple", "simpleLater", "simpleDone", "simpleOnTop", "simpleLarge", "timerOn", "stayAwake", "upNext", "noteFolded",
+        "somedayOn", "somedayOpen", "routinesOn", "readSteps", "notesOff", "sound", "welcomed", "focusExplained", "routinesExplained",
+    ]
+
+    /// `isFirstStart`: Mono was never used on this iPhone. It then begins like the web app: with the welcome and the simple list.
+    /// Whoever used the app before keeps what they know.
+    init(isFirstStart: Bool) {
+        if store.object(forKey: "setUp") == nil {
+            store.set(true, forKey: "setUp")
+            if isFirstStart { for (key, value) in Self.newUser { store.set(value, forKey: key) } }
+        }
+        store.register(defaults: [
+            "theme": "papier", "mode": "auto", "sameLook": true, "wallpaperMoves": true, "emojiAnks": true, "taskScale": 1.0, "buttonScale": 1.0,
+            "timerScale": 1.0, "simpleDone": true, "timerOn": true, "stayAwake": true, "upNext": true, "somedayOn": true, "somedayOpen": true,
+            "routinesOn": true, "sound": true, "welcomed": true, "focusExplained": true,
+        ])
+        theme = store.string(forKey: "theme") ?? "papier"
+        mode = Mode(rawValue: store.string(forKey: "mode") ?? "") ?? .auto
+        look = store.data(forKey: "look").flatMap { try? JSONDecoder().decode(Look.self, from: $0) } ?? Look()
+        sameLook = store.bool(forKey: "sameLook")
+        wallpaperMoves = store.bool(forKey: "wallpaperMoves")
+        iconsOff = store.bool(forKey: "iconsOff")
+        emoji = store.bool(forKey: "emoji")
+        emojiAnks = store.bool(forKey: "emojiAnks")
+        shapes = store.bool(forKey: "shapes")
+        alignLeft = store.bool(forKey: "alignLeft")
+        taskScale = store.double(forKey: "taskScale")
+        buttonScale = store.double(forKey: "buttonScale")
+        timerScale = store.double(forKey: "timerScale")
+        simple = store.bool(forKey: "simple")
+        simpleLater = store.bool(forKey: "simpleLater")
+        simpleDone = store.bool(forKey: "simpleDone")
+        simpleOnTop = store.bool(forKey: "simpleOnTop")
+        simpleLarge = store.bool(forKey: "simpleLarge")
+        timerOn = store.bool(forKey: "timerOn")
+        stayAwake = store.bool(forKey: "stayAwake")
+        upNext = store.bool(forKey: "upNext")
+        noteFolded = store.bool(forKey: "noteFolded")
+        somedayOn = store.bool(forKey: "somedayOn")
+        somedayOpen = store.bool(forKey: "somedayOpen")
+        routinesOn = store.bool(forKey: "routinesOn")
+        readSteps = store.bool(forKey: "readSteps")
+        notesOff = store.stringArray(forKey: "notesOff") ?? []
+        sound = store.bool(forKey: "sound")
+        welcomed = store.bool(forKey: "welcomed")
+        focusExplained = store.bool(forKey: "focusExplained")
+        routinesExplained = store.bool(forKey: "routinesExplained")
+    }
+
+    /// The web app's look for new people: Papier with waves, Space Grotesk and a blue accent.
+    private static let newLook = Look(
+        choices: ["papier": LookChoice(wallpaper: "wellen", font: "Grotesk")], accents: ["papier": "#2f5fd0", "papierDunkel": "#86a8f0"]
+    )
+
+    private static var newUser: [String: Any] {
+        ["look": (try? JSONEncoder().encode(newLook)) ?? Data(), "simple": true, "routinesOn": false, "upNext": false, "welcomed": false, "focusExplained": false]
+    }
+
+    // MARK: Reset
+
+    /// All settings as they are now, for `restore`.
+    func snapshot() -> [String: Any] {
+        Dictionary(uniqueKeysWithValues: Self.keys.compactMap { key in store.object(forKey: key).map { (key, $0) } })
+    }
+
+    /// Back to how Mono begins, without the welcome.
+    func reset() { apply(Self.newUser.merging(["welcomed": true]) { $1 }) }
+
+    func restore(_ old: [String: Any]) { apply(old) }
+
+    private func apply(_ values: [String: Any]) {
+        Self.keys.forEach { store.removeObject(forKey: $0) }
+        values.forEach { store.set($1, forKey: $0) }
+        let new = DeviceSettings(isFirstStart: false)
+        theme = new.theme; mode = new.mode; look = new.look; sameLook = new.sameLook; wallpaperMoves = new.wallpaperMoves
+        iconsOff = new.iconsOff; emoji = new.emoji; emojiAnks = new.emojiAnks; shapes = new.shapes; alignLeft = new.alignLeft
+        taskScale = new.taskScale; buttonScale = new.buttonScale; timerScale = new.timerScale
+        simple = new.simple; simpleLater = new.simpleLater; simpleDone = new.simpleDone; simpleOnTop = new.simpleOnTop; simpleLarge = new.simpleLarge
+        timerOn = new.timerOn; stayAwake = new.stayAwake; upNext = new.upNext; noteFolded = new.noteFolded
+        somedayOn = new.somedayOn; somedayOpen = new.somedayOpen; routinesOn = new.routinesOn; readSteps = new.readSteps
+        notesOff = new.notesOff; sound = new.sound; welcomed = new.welcomed
+        focusExplained = new.focusExplained; routinesExplained = new.routinesExplained
     }
 }
