@@ -89,24 +89,28 @@ final class MonoUITests: XCTestCase {
         shot("check-drag-into-now")
     }
 
-    /// On a slow Mac the first drag can come too early to lift the row, or its drop shows seconds later. So this waits for the
-    /// expected order and only then tries again.
+    /// On a slow Mac the first drag can come too early to lift the row; then nothing has moved and this tries again.
+    /// A task in a wrong place fails at once.
     private func drag(_ task: String, to target: String, until done: () -> Bool) {
-        var seen: [String] = []
+        let before = order()
         for _ in 1...3 {
             app.buttons[task].press(forDuration: 2, thenDragTo: app.buttons[target], withVelocity: .slow, thenHoldForDuration: 1)
-            let end = Date(timeIntervalSinceNow: 10)
+            let end = Date(timeIntervalSinceNow: 5)
             while Date() < end {
                 if done() { return }
                 usleep(300_000)
             }
-            seen.append(["Write proposal", "Check invoice", "Prepare taxes", "Call the dentist", "Go shopping", "Repair the bike"]
-                .filter { app.buttons[$0].exists }
-                .sorted { app.buttons[$0].frame.minY < app.buttons[$1].frame.minY }
-                .joined(separator: ", "))
+            if order() != before { break }
         }
         shot("failed-drag")
-        XCTFail("“\(task)” didn't get to “\(target)”. Order after each try: \(seen.joined(separator: " | "))")
+        XCTFail("“\(task)” didn't get to “\(target)”. Before: \(before). After: \(order())")
+    }
+
+    private func order() -> String {
+        ["Write proposal", "Check invoice", "Prepare taxes", "Call the dentist", "Go shopping", "Repair the bike"]
+            .filter { app.buttons[$0].exists }
+            .sorted { app.buttons[$0].frame.minY < app.buttons[$1].frame.minY }
+            .joined(separator: ", ")
     }
 
     private func isInOrder(_ tasks: String...) -> Bool {

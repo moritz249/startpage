@@ -15,7 +15,11 @@ struct BoardView: View {
         case empty(Column)
     }
 
-    private var rows: [Row] {
+    /// Kept in the view's own state: a dropped row must have its new place in the same update as the drop. Read straight from
+    /// the model, the change comes one update later, and the list then applies the move a second time.
+    @State private var rows: [Row] = []
+
+    private var modelRows: [Row] {
         Column.all.flatMap { column -> [Row] in
             let tasks = model.state.column(c: column)
             return [.heading(column)] + (tasks.isEmpty ? [.empty(column)] : tasks.map { .task($0, column) })
@@ -55,6 +59,7 @@ struct BoardView: View {
                     .accessibilityIdentifier("newTaskBoard")
             }
         }
+        .onChange(of: model.state, initial: true) { rows = modelRows }
         .sheet(isPresented: $adding) { AddTaskSheet() }
         .sheet(item: $editing) { TaskSheet(text: $0.id) }
     }
@@ -162,6 +167,7 @@ struct BoardView: View {
             }
         }
         model.move(text, to: column, index: index)
+        rows = modelRows
     }
 }
 
