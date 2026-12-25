@@ -18,4 +18,6 @@ dependencyResolutionManagement {
 }
 
 include(":shared")
-include(":androidApp")
+
+// Xcode passes -Pmono.android=false: the iPhone app needs neither the Android app nor an Android SDK
+if (providers.gradleProperty("mono.android").orNull != "false") include(":androidApp")

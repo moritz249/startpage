@@ -48,12 +48,13 @@ Free, no account, works offline. In English and German.
 - **Web app:** one HTML file with vanilla JavaScript, no framework, no build step: [`deploy/index.html`](deploy/index.html). Installable as a PWA with an offline cache.
 - **Sync:** the pairing code derives both the server ID and the AES-256-GCM key, so the [Cloudflare Worker](sync-worker/) only ever sees encrypted blobs. Format and merge rules: [docs/sync-format.md](docs/sync-format.md).
 - **App shells with focus lock:** Android (Java) and Windows (C#, WebView2) wrap the web app and add the lock through a shared JavaScript bridge. The [browser extension](chrome/) shows Mono in every new tab.
-- **Native apps:** a shared Kotlin Multiplatform core ([`shared/`](shared)) and a native Android app in Jetpack Compose ([`androidApp/`](androidApp), in alpha). SwiftUI for the iPhone comes next.
+- **Native apps:** a shared Kotlin Multiplatform core ([`shared/`](shared)) and a native Android app in Jetpack Compose ([`androidApp/`](androidApp), in alpha). The iPhone app in SwiftUI is in [`iosApp/`](iosApp), not in the App Store yet.
 
 ```
 deploy/        the web app, published as a GitHub Page (info page, downloads, offline cache)
 shared/        native core (Kotlin Multiplatform)
 androidApp/    native Android app (Jetpack Compose)
+iosApp/        native iPhone app (SwiftUI)
 android/       Android shell with focus lock
 windows/       Windows shell with focus lock
 chrome/        browser extension

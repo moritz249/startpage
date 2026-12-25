@@ -35,7 +35,7 @@ class MemoryStateStore(var data: Persisted? = null) : StateStore {
 }
 
 /**
- * Everything in one JSON file: `{ "v": 1, "state": <payload with timer.runFrom>, "sync": { code, rev, last, at, newer? } }`.
+ * Everything in one JSON file: `{ "v": 1, "state": <payload with timer.runFrom>, "sync": { code, rev, last, at, newer?, goneSince? } }`.
  * Written to a temporary file first and then moved, so a crash never leaves half a file. A file that can't be read is
  * kept next to it as `<name>.broken` instead of being overwritten.
  * (On iOS the app and its extensions share the file through the App Group; coordinating their writes is the app's job.)
@@ -72,6 +72,7 @@ class FileStateStore(path: String) : StateStore {
                     put("last", s.last)
                     put("at", s.at)
                     if (s.newer) put("newer", true)
+                    if (s.goneSince != 0L) put("goneSince", s.goneSince)
                 })
             }
         }.toString()
@@ -86,6 +87,7 @@ class FileStateStore(path: String) : StateStore {
                     last = (s["last"] as? JsonPrimitive)?.contentOrNull,
                     at = (s["at"] as? JsonPrimitive)?.longOrNull ?: 0L,
                     newer = (s["newer"] as? JsonPrimitive)?.booleanOrNull ?: false,
+                    goneSince = (s["goneSince"] as? JsonPrimitive)?.longOrNull ?: 0L,
                 )
             }
             return Persisted(state, sync)

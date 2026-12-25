@@ -118,18 +118,36 @@ class SyncEngineTest {
     }
 
     @Test
-    fun aServerThatLostTheDataGetsItAgain() = runTest {
+    fun dataDeletedOnTheServerIsNotUploadedAgain() = runTest {
+        var now = 1_000L
         val server = FakeSyncServer()
-        val engine = SyncEngine(server, Clock { 0 })
+        val engine = SyncEngine(server, Clock { now })
         val a = Device(MonoState(now = listOf("A")), SyncSession(code))
         a.session = engine.sync(a.session, a)
         a.add("B")
         a.session = engine.sync(a.session, a)
         assertEquals(2, a.session.rev)
-        server.blobs.clear()   // expired
+        val before = server.blobs.toMap()
+        server.blobs.clear()   // deleted on another device, or expired
+        a.add("C")
         a.session = engine.sync(a.session, a)
-        assertEquals(1, a.session.rev)
+        assertTrue(server.blobs.isEmpty())
+        assertEquals(1_000L, a.session.goneSince)
+        assertFalse(a.session.deleted)
+
+        now += SyncEngine.GONE_MS   // the server was only lagging behind: go on as before
+        server.blobs.putAll(before)
+        a.session = engine.sync(a.session, a)
+        assertEquals(0L, a.session.goneSince)
+        assertEquals(3, a.session.rev)
         assertEquals(a.state, serverState(server))
+
+        server.blobs.clear()   // really gone: after three minutes the session is over
+        a.session = engine.sync(a.session, a)
+        now += SyncEngine.GONE_MS + 1
+        a.session = engine.sync(a.session, a)
+        assertTrue(a.session.deleted)
+        assertTrue(server.blobs.isEmpty())
     }
 
     @Test

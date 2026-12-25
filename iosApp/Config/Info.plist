@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Everything else comes from the build settings (INFOPLIST_KEY_…). -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>fraunces.ttf</string>
+		<string>instrument_serif.ttf</string>
+		<string>space_grotesk.ttf</string>
+		<string>syne.ttf</string>
+	</array>
+	<!-- Sync encrypts with iOS's own CryptoKit and CommonCrypto only, see APP-STORE.md -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+</dict>
+</plist>

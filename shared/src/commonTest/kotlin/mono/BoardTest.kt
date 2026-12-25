@@ -1,5 +1,7 @@
 package mono
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import mono.board.Board
 import mono.board.BoardResult
 import mono.model.Column
@@ -102,6 +104,7 @@ class BoardTest {
         var s = MonoState(
             now = listOf("A"), colors = mapOf("A" to TaskColor.BLUE), spent = mapOf("A" to 5),
             notes = mapOf("A" to "note"),
+            extras = Json.parseToJsonElement("""{"icons":{"A":"house"},"due":{"B":{"d":"2026-12-24"}},"look":{"A":1}}""") as JsonObject,
         )
         s = FocusTimer.start(s, 0)
         s = ok(Board.rename(s, "A", "A2"))
@@ -110,6 +113,7 @@ class BoardTest {
         assertEquals(mapOf("A2" to 5L), s.spent)
         assertEquals(mapOf("A2" to "note"), s.notes)
         assertEquals("A2", s.timer.task)
+        assertEquals("""{"icons":{"A2":"house"},"due":{"B":{"d":"2026-12-24"}},"look":{"A":1}}""", s.extras.toString())
         assertEquals(s, FocusTimer.settle(s, 1).state)   // the timer keeps running
         assertIs<BoardResult.Duplicate>(Board.rename(MonoState(now = listOf("A", "B")), "A", "B"))
     }

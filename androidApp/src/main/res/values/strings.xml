@@ -229,4 +229,5 @@
     <string name="dev_hint">“Remove” signs a device out at its next sync; its tasks stay there. Lost a device? “New code” locks out all others.</string>
     <string name="dev_removed">“%1$s” will be signed out</string>
     <string name="dev_out">This device was signed out of sync. Your tasks stay here.</string>
+    <string name="sync_gone">The sync data was deleted from the server. Sync is now off here, your tasks stay.</string>
 </resources>

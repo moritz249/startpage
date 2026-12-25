@@ -1,5 +1,6 @@
 package mono.board
 
+import kotlinx.serialization.json.JsonObject
 import mono.model.Column
 import mono.model.Done
 import mono.model.MonoState
@@ -29,6 +30,9 @@ object Board {
     const val MAX_NOW = 3
     const val HISTORY_MAX = 300
     const val NOTE_MAX = 2000
+
+    /** Payload fields this client only passes on, but which are keyed by task text ([MonoState.extras]). */
+    private val BY_TASK = setOf("icons", "due")
 
     private val WHITESPACE = Regex("\\s+")
 
@@ -101,7 +105,7 @@ object Board {
         return tidy(s.withColumn(col, s.column(col) - text))
     }
 
-    /** Renames an open task; colour, focus time, note and a running timer move along. */
+    /** Renames an open task; colour, focus time, note, a running timer and what only the web app shows (icon, due date) move along. */
     fun rename(s: MonoState, old: String, new: String): BoardResult {
         val v = cleanText(new)
         val col = s.columnOf(old) ?: return BoardResult.Invalid
@@ -114,6 +118,7 @@ object Board {
             spent = s.spent.moved(),
             notes = s.notes.moved(),
             timer = if (s.timer.task == old) s.timer.copy(task = v) else s.timer,
+            extras = JsonObject(s.extras.mapValues { (k, e) -> if (k in BY_TASK && e is JsonObject) JsonObject(e.moved()) else e }),
         )
         return BoardResult.Ok(tidy(n), col)
     }

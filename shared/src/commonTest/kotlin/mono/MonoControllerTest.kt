@@ -166,4 +166,37 @@ class MonoControllerTest {
         assertNotNull(server.blobs[SyncKeys.derive(second).id])
     }
 
+    @Test
+    fun deletingTheSyncDataEndsSyncOnAllDevicesAndKeepsTheTasks() = runTest {
+        val server = FakeSyncServer()
+        val a = controller(server = server)
+        val b = controller(server = server)
+        a.dispatch(Action.Add("A"))
+        val code = a.newSyncCode()
+        runCurrent()
+        assertTrue(b.startSync(code))
+        runCurrent()
+
+        server.offline = true
+        assertEquals(false, a.deleteSyncData())   // not confirmed: sync stays on
+        assertEquals(code, a.syncCode)
+        server.offline = false
+        assertTrue(a.deleteSyncData())
+        assertNull(a.syncCode)
+        assertEquals(SyncStatus.Off, a.syncStatus.value)
+        assertEquals(listOf("A"), a.state.value.now)
+
+        val event = backgroundScope.async { b.events.first() }
+        b.dispatch(Action.Add("B"))
+        assertEquals(false, b.syncNow())
+        assertEquals(code, b.syncCode)
+        advanceTimeBy(181_000)
+        assertEquals(false, b.syncNow())
+        runCurrent()
+        assertEquals(MonoEvent.SyncDeleted, event.await())
+        assertNull(b.syncCode)
+        assertEquals(listOf("A"), b.state.value.now)
+        assertEquals(listOf("B"), b.state.value.backlog)
+        assertTrue(server.blobs.isEmpty())
+    }
 }
