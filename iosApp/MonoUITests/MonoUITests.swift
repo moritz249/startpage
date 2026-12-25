@@ -85,6 +85,8 @@ final class MonoUITests: XCTestCase {
         XCTAssertTrue(taxes.waitForExistence(timeout: 5))
         XCTAssertLessThan(taxes.frame.minY, dentist.frame.minY)
         drag(taxes, to: app.buttons["Go shopping"])
+        // The first drag on a freshly started simulator sometimes never lifts the row.
+        if taxes.frame.minY < dentist.frame.minY { drag(taxes, to: app.buttons["Go shopping"]) }
         shot("check-drag-within")
         XCTAssertLessThan(dentist.frame.minY, taxes.frame.minY)
         XCTAssertTrue(app.staticTexts["2/3"].exists)
@@ -93,32 +95,6 @@ final class MonoUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["3/3"].exists)
         XCTAssertLessThan(taxes.frame.minY, dentist.frame.minY)
         XCTAssertLessThan(dentist.frame.minY, app.buttons["Go shopping"].frame.minY)
-    }
-
-    func testLab() {
-        continueAfterFailure = true
-        for mode in ["settled", "at once", "query first", "coordinates", "twice"] {
-            launch(demo: true)
-            tab(1)
-            let taxes = app.buttons["Prepare taxes"], shopping = app.buttons["Go shopping"], invoice = app.buttons["Check invoice"]
-            XCTAssertTrue(taxes.waitForExistence(timeout: 5))
-            func order(_ step: String) {
-                let names = ["Write proposal", "Check invoice", "Prepare taxes", "Call the dentist", "Go shopping", "Repair the bike", "Learn Japanese"]
-                let l = names.map { ($0, app.buttons[$0].exists ? app.buttons[$0].frame.minY : -1) }.sorted { $0.1 < $1.1 }
-                print("LAB \(mode) \(step): \(l.map { "\($0.0.prefix(4))@\(Int($0.1))" }) \(app.buttons["doneList"].value ?? "")")
-                shot("lab-\(mode.prefix(3))-\(step)")
-            }
-            func byPoint(_ a: XCUIElement, _ b: XCUIElement) {
-                a.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).press(forDuration: 1.5, thenDragTo: b.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)), withVelocity: 150, thenHoldForDuration: 1)
-                sleep(2)
-            }
-            if mode == "settled" || mode == "coordinates" || mode == "twice" { sleep(4) }
-            if mode == "query first" { order("0") }
-            if mode == "coordinates" { byPoint(taxes, shopping) } else { drag(taxes, to: shopping) }
-            order("1")
-            if mode == "twice" { drag(taxes, to: shopping) } else if mode == "coordinates" { byPoint(taxes, invoice) } else { drag(taxes, to: invoice) }
-            order("2")
-        }
     }
 
     private func drag(_ from: XCUIElement, to: XCUIElement) {
