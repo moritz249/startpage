@@ -302,6 +302,10 @@ struct WallpaperView: View {
 }
 
 /// A layer that slowly goes from one position to the other: there and back, or (`back` false) round and round.
+///
+/// iOS drops an endless animation when the app or the tab goes away, so it has to start again afterwards. Setting its value back
+/// doesn't end the old one, though: both would add up and shift the layer too far. Only a new view is sure to have no old
+/// motion, so every start gets one.
 private struct Moving<Content: View>: View {
     let moves: Bool
     let seconds: Double
@@ -309,9 +313,9 @@ private struct Moving<Content: View>: View {
     let back: Bool
     let anchor: UnitPoint
     let content: Content
-    @State private var there = false
+    @State private var starts = 0
+    @State private var isAway = false
     @Environment(\.scenePhase) private var phase
-    @Environment(DeviceSettings.self) private var settings
 
     init(_ moves: Bool, _ seconds: Double, from: Pose = Pose(), to: Pose, back: Bool = true, anchor: UnitPoint = .center, @ViewBuilder content: () -> Content) {
         self.moves = moves
@@ -324,30 +328,46 @@ private struct Moving<Content: View>: View {
     }
 
     var body: some View {
+        Motion(moves: moves, seconds: seconds, from: from, to: to, back: back, anchor: anchor, content: content)
+            .id(starts)
+            .transition(.identity)
+            .onAppear(perform: comeBack)
+            .onDisappear { isAway = true }
+            .onChange(of: phase) { _, new in
+                if new == .active { comeBack() } else if new == .background { isAway = true }
+            }
+    }
+
+    private func comeBack() {
+        guard isAway else { return }
+        isAway = false
+        starts += 1
+    }
+}
+
+/// One start of a `Moving` layer; it moves until it is replaced.
+private struct Motion<Content: View>: View {
+    let moves: Bool
+    let seconds: Double
+    let from, to: Pose
+    let back: Bool
+    let anchor: UnitPoint
+    let content: Content
+    @State private var there = false
+    @Environment(DeviceSettings.self) private var settings
+
+    var body: some View {
         let pose = there ? to : from
         content
             .scaleEffect(x: pose.scale, y: pose.scale * pose.scaleY, anchor: anchor)
             .opacity(pose.opacity)
             .offset(x: pose.x, y: pose.y)
-            .onAppear(perform: start)
-            .onDisappear(perform: stop)
-            .onChange(of: phase) { _, new in
-                if new == .active { start() } else if new == .background { stop() }
+            .onAppear {
+                guard moves, !there else { return }
+                let seconds = seconds / settings.wallpaperSpeed
+                let once: Animation = back ? .easeInOut(duration: seconds) : .linear(duration: seconds)
+                withAnimation(once.repeatForever(autoreverses: back)) { there = true }
             }
-    }
-
-    private func start() {
-        guard moves, !there else { return }
-        let seconds = seconds / settings.wallpaperSpeed
-        let once: Animation = back ? .easeInOut(duration: seconds) : .linear(duration: seconds)
-        withAnimation(once.repeatForever(autoreverses: back)) { there = true }
-    }
-
-    /// iOS drops an endless animation when the app or the tab goes away. Only from its beginning can it start again; it also saves power.
-    private func stop() {
-        var plain = Transaction()
-        plain.disablesAnimations = true
-        withTransaction(plain) { there = false }
     }
 }
 

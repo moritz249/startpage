@@ -384,6 +384,16 @@ final class MonoUITests: XCTestCase {
         tab(1)
         sleep(1)
         shot("check-look-board")
+        // The wallpaper has to be whole after coming back, too: no gaps, no edges
+        tab(0)
+        sleep(4)
+        shot("check-wallpaper-after-tab")
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+        sleep(4)
+        shot("check-wallpaper-after-home")
     }
 
     /// Another icon for the Home Screen: iOS confirms the change with an alert of its own.

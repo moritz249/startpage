@@ -168,6 +168,7 @@ struct FocusView: View {
                 .padding(.horizontal, 14)
                 .frame(minHeight: 36)
                 .background(t.button, in: Capsule())
+                .overlay(Capsule().strokeBorder(t.edge))
                 .frame(minHeight: 44)
                 .contentShape(.rect)
         }
@@ -302,6 +303,7 @@ private struct LargeTimer: View {
                         }
                     }
                     .clipShape(.rect(cornerRadius: min(t.buttonRadius + 6, 29)))
+                    .overlay { if running { RoundedRectangle(cornerRadius: min(t.buttonRadius + 6, 29)).strokeBorder(t.edge) } }
                 }
                 .accessibilityLabel(running ? "Pause" : title)
                 .accessibilityIdentifier(fresh ? "startTimer" : "toggleTimer")
@@ -394,6 +396,7 @@ private struct RowButton: ButtonStyle {
         configuration.label
             .font((t.textFont ?? .system(size: letters * settings.buttonScale)).weight(.medium))
             .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .padding(.horizontal, 12)
             .frame(minHeight: max(44, 48 * settings.buttonScale))
             .foregroundStyle(t.fg)

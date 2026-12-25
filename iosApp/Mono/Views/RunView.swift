@@ -8,6 +8,7 @@ struct RunView: View {
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.accessibilityReduceMotion) private var calm
+    @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .largeTitle) private var stepSize = 46.0
 
     var body: some View {
@@ -20,6 +21,8 @@ struct RunView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
+            // With very large text the step scrolls; its time then stands below, where it is always whole
+            if textSize.isAccessibilitySize, hasClock { StepClock(run: run).padding(.vertical, 8) }
             bottom
         }
         .padding(.horizontal, 20)
@@ -28,6 +31,7 @@ struct RunView: View {
         .task(id: run.endsAt) { await timeIsUp() }
     }
 
+    private var hasClock: Bool { !run.isFinished && run.stepMs > 0 }
     private var color: TaskColor? { model.routine(run.routineId)?.color }
 
     /// Rises with every step.
@@ -104,7 +108,7 @@ struct RunView: View {
                 IconView(icon, size: 44, relativeTo: .largeTitle).foregroundStyle(color?.color ?? t.fg)
             }
             large(run.step.text).accessibilityIdentifier("runText")
-            if run.stepMs > 0 { StepClock(run: run) }
+            if hasClock && !textSize.isAccessibilitySize { StepClock(run: run) }
             if let next = run.next {
                 Text("Then: \(next.text)").font(.subheadline).foregroundStyle(t.muted).multilineTextAlignment(.center)
             } else {

@@ -16,6 +16,7 @@ struct SettingsView: View {
                         mode("With focus", "One task at a time, with timer and board.", "timer", simple: false)
                     }
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(6)   // iOS rounds the row more than the cards and would cut off their corners
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
