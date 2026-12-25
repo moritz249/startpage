@@ -42,9 +42,11 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 |---|---|---|---|
 | All built-in themes, light and dark | ✓ | ✓ | ✓ |
 | Light / dark, style, accent colour, wallpaper and font per theme | ✓ | ✓ | **open** |
+| Strength and speed of the wallpaper | ✓ | ✓ | **open** |
 | Easy-to-read fonts: Atkinson, Lexend, OpenDyslexic | ✓ | ✓ | **open** |
 | Own themes: build, change, delete, sync | ✓ | ✓ | **open** (kept, not shown) |
 | Same look on all devices | ✓ | ✓ | **open** |
+| App icon: dark and tinted form, choice of colours | – | ✓ | **open** |
 | Size of the task | ✓ | ✓ | ✓ |
 | Size of buttons and timer; align left; shapes; emoji; no icons | ✓ | ✓ | **open** |
 | Drawn extras: grain on Papier, viewfinder corners on Taktik, Bauhaus bars | ✓ | – | **open** |
@@ -67,6 +69,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 - **Only in the web app:** keyboard shortcuts, the compact view `?mini`, several windows, installing from the browser and the side list
   on wide screens. A phone has no use for them.
 - **Web, timer outside the app and widget:** a website can't offer either.
+- **App icon:** a web page can't change the icon of an installed app, so this is only for the phone apps.
 - **iPhone, focus lock:** written, but switched off. Apple only allows it with a paid account ([iosApp/README.md](../iosApp/README.md#focus-lock)).
 - **iPhone, links:** links to the web app (sync, copied tasks) open the web app, not Mono. Opening them in the app needs a paid account.
   Until then: scan the QR code in the app or paste the link there. For the start link of a routine the app has its own address.

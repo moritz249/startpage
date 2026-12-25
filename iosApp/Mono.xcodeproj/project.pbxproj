@@ -392,6 +392,7 @@
 		523AF537946B79C4F8369ED3 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconPapier AppIconSignal AppIconFlieder AppIconRevue AppIconKoenigsblau AppIconDunkelrot";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -428,6 +429,7 @@
 		C582DEC943FF7B743AA0691D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconPapier AppIconSignal AppIconFlieder AppIconRevue AppIconKoenigsblau AppIconDunkelrot";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				FRAMEWORK_SEARCH_PATHS = (

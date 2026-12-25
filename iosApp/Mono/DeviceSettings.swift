@@ -37,6 +37,10 @@ final class DeviceSettings {
     var look: Look { didSet { store.set(try? JSONEncoder().encode(look), forKey: "look") } }
     var sameLook: Bool { didSet { store.set(sameLook, forKey: "sameLook") } }
     var wallpaperMoves: Bool { didSet { store.set(wallpaperMoves, forKey: "wallpaperMoves") } }
+    /// How many times faster than usual, and how much stronger the pattern is.
+    var wallpaperSpeed: Double { didSet { store.set(wallpaperSpeed, forKey: "wallpaperSpeed") } }
+    var wallpaperStrength: Double { didSet { store.set(wallpaperStrength, forKey: "wallpaperStrength") } }
+    static let wallpaperSpeeds = [1, 2, 3.5], wallpaperStrengths = [0.6, 1, 1.4]
     var iconsOff: Bool { didSet { store.set(iconsOff, forKey: "iconsOff") } }
     var emoji: Bool { didSet { store.set(emoji, forKey: "emoji") } }
     /// anksbanks shows emoji unless this is switched off.
@@ -84,7 +88,7 @@ final class DeviceSettings {
 
     private let store = UserDefaults.standard
     private static let keys = [
-        "theme", "mode", "look", "sameLook", "wallpaperMoves", "iconsOff", "emoji", "emojiAnks", "shapes", "alignLeft", "taskScale", "buttonScale",
+        "theme", "mode", "look", "sameLook", "wallpaperMoves", "wallpaperSpeed", "wallpaperStrength", "iconsOff", "emoji", "emojiAnks", "shapes", "alignLeft", "taskScale", "buttonScale",
         "timerScale", "simple", "simpleLater", "simpleDone", "simpleOnTop", "simpleLarge", "timerOn", "liveTimer", "taskWhenLocked", "stayAwake", "upNext", "noteFolded",
         "somedayOn", "somedayOpen", "routinesOn", "readSteps", "notesOff", "sound", "welcomed", "focusExplained", "routinesExplained",
     ]
@@ -97,7 +101,7 @@ final class DeviceSettings {
             if isFirstStart { for (key, value) in Self.newUser { store.set(value, forKey: key) } }
         }
         store.register(defaults: [
-            "theme": "papier", "mode": "auto", "sameLook": true, "wallpaperMoves": true, "emojiAnks": true, "taskScale": 1.0, "buttonScale": 1.0,
+            "theme": "papier", "mode": "auto", "sameLook": true, "wallpaperMoves": true, "wallpaperSpeed": 1.0, "wallpaperStrength": 1.0, "emojiAnks": true, "taskScale": 1.0, "buttonScale": 1.0,
             "timerScale": 1.0, "simpleDone": true, "timerOn": true, "liveTimer": true, "stayAwake": true, "upNext": true, "somedayOn": true, "somedayOpen": true,
             "routinesOn": true, "sound": true, "welcomed": true, "focusExplained": true,
         ])
@@ -106,6 +110,8 @@ final class DeviceSettings {
         look = store.data(forKey: "look").flatMap { try? JSONDecoder().decode(Look.self, from: $0) } ?? Look()
         sameLook = store.bool(forKey: "sameLook")
         wallpaperMoves = store.bool(forKey: "wallpaperMoves")
+        wallpaperSpeed = max(0.1, store.double(forKey: "wallpaperSpeed"))
+        wallpaperStrength = store.double(forKey: "wallpaperStrength")
         iconsOff = store.bool(forKey: "iconsOff")
         emoji = store.bool(forKey: "emoji")
         emojiAnks = store.bool(forKey: "emojiAnks")
@@ -162,6 +168,7 @@ final class DeviceSettings {
         values.forEach { store.set($1, forKey: $0) }
         let new = DeviceSettings(isFirstStart: false)
         theme = new.theme; mode = new.mode; look = new.look; sameLook = new.sameLook; wallpaperMoves = new.wallpaperMoves
+        wallpaperSpeed = new.wallpaperSpeed; wallpaperStrength = new.wallpaperStrength
         iconsOff = new.iconsOff; emoji = new.emoji; emojiAnks = new.emojiAnks; shapes = new.shapes; alignLeft = new.alignLeft
         taskScale = new.taskScale; buttonScale = new.buttonScale; timerScale = new.timerScale
         simple = new.simple; simpleLater = new.simpleLater; simpleDone = new.simpleDone; simpleOnTop = new.simpleOnTop; simpleLarge = new.simpleLarge

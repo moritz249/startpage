@@ -13,7 +13,7 @@ extension AppModel {
         let base = Theme.styled(id, settings.look.variants[id]), choice = settings.look.choices[base.id]
         func tokens(_ t: ThemeTokens) -> ThemeTokens {
             t.lettered(choice?.font ?? "Theme").changed(accent: Hex(settings.look.accents[t.id]), background: nil)
-                .showing(wallpaper: choice?.wallpaper, icons: t.icons(settings.iconChoice(for: base.id)), shapes: settings.shapes)
+                .showing(wallpaper: choice?.wallpaper, icons: t.icons(settings.iconChoice(for: base.id)), shapes: settings.shapes, strength: settings.wallpaperStrength)
         }
         return Theme(id: base.id, name: base.name, light: tokens(base.light), dark: tokens(base.dark), mode: mode(id, settings))
     }
@@ -134,11 +134,13 @@ nonisolated extension Theme {
 }
 
 nonisolated extension ThemeTokens {
-    func showing(wallpaper: String?, icons: IconMode, shapes: Bool) -> ThemeTokens {
+    func showing(wallpaper: String?, icons: IconMode, shapes: Bool, strength: Double) -> ThemeTokens {
         var t = self
         t.wallpaper = wallpaper.flatMap { Wallpaper(rawValue: $0) }
         t.icons = icons
         t.shapes = shapes
+        // Quiet text stays readable on a strong pattern
+        if strength > 1 && t.wallpaper != nil { t.muted = t.fg.opacity(0.85) }
         return t
     }
 

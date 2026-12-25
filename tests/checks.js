@@ -417,6 +417,16 @@
       state.wpMove = false; renderWallpapers(); await tick(); if (wpAnims().length) wpBad.push(w + ' läuft trotz Schalter aus');
       state.wpMove = true;
     }
+    // Strength and speed: both take effect, and the large task stays readable where the pattern is strongest
+    const wpWas = [state.wpPower, state.wpSpeed], wpOpt = [], share = () => parseFloat(getComputedStyle(document.body).getPropertyValue('--wp32'));
+    setLook('wallpaper', 'flecken');
+    for (const [v, n] of [['soft', 19.2], ['', 32], ['strong', 44.8]]) { document.querySelector(`#wpPower [data-v="${v}"]`).click(); if (share() !== n || state.wpPower !== v) wpOpt.push(`Stärke ${v} ${share()}`); }
+    if (!wpLess) for (const [v, n] of [['', 36000], ['mid', 18000], ['fast', 36000 / 3.5]]) {
+      document.querySelector(`#wpSpeed [data-v="${v}"]`).click(); await tick();
+      const d = wpAnims().find(x => x.animationName === 'wpBlobA')?.effect.getTiming().duration; if (Math.abs(d - n) > 5) wpOpt.push(`Tempo ${v} ${d}`);
+    }
+    [state.wpPower, state.wpSpeed] = wpWas; renderWallpapers();
+    check('TC42 Stärke und Tempo wirken', !wpOpt.length, wpOpt.join(', '));
     noAnim.disabled = false;
     check('TC42 Hintergründe bewegen sich nur, wenn sie sollen', !wpBad.length, wpBad.join(', '));
 

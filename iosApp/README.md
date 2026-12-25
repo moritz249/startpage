@@ -36,6 +36,7 @@ widget (`….widget`) and the app group (`group.…`) follow from it; iOS refuse
 | `MonoWidget/` | Widget extension: the current task (Home Screen, Lock Screen) and the focus timer (Lock Screen, Dynamic Island) |
 | `MonoShared/` | What the app and the widget extension both need: the data they pass on |
 | `Mono/FocusLock.swift`, `MonoShield/` | Focus lock, switched off, see [below](#focus-lock) |
+| `Mono/Assets.xcassets/` | App icons in light, dark and tinted, drawn by `node iosApp/app-icons.mjs` (needs Playwright) |
 | `Mono/Theme/ThemeTokens.swift` | The web app's themes, generated: `node tests/design-tokens.mjs` |
 | `Mono/Localizable.xcstrings` | English (the keys) and German |
 | `Mono/Demo.swift` | Sample tasks for tests and screenshots, only in debug builds |

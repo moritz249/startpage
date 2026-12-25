@@ -13,7 +13,7 @@ final class MonoUITests: XCTestCase {
                                "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-liveTimer", liveTimer ? "YES" : "NO", "-taskScale", "1", "-routinesOn", "YES", "-routinesExplained", demo ? "YES" : "NO",
                                "-simple", simple ? "YES" : "NO", "-welcomed", welcomed ? "YES" : "NO", "-focusExplained", "NO", "-upNext", "YES",
                                "-somedayOn", "YES", "-somedayOpen", "YES", "-simpleLater", "NO", "-simpleDone", "YES", "-simpleOnTop", "NO",
-                               "-emoji", "NO", "-iconsOff", "NO", "-shapes", "NO", "-noteFolded", "NO"]
+                               "-emoji", "NO", "-iconsOff", "NO", "-shapes", "NO", "-noteFolded", "NO", "-wallpaperSpeed", "1", "-wallpaperStrength", "1"]
         if demo { app.launchArguments.append("-demo") }
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launch()
@@ -302,6 +302,12 @@ final class MonoUITests: XCTestCase {
         shot("check-wallpapers")
         app.buttons["wallpaper-berge"].tap()
         XCTAssertTrue(app.buttons["wallpaper-berge"].isSelected)
+        for choice in ["Strong", "Lively"] {
+            scroll(to: app.buttons[choice])
+            app.buttons[choice].tap()
+            XCTAssertTrue(app.buttons[choice].isSelected)
+        }
+        shot("check-wallpaper-strong")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["font"].waitForExistence(timeout: 5))
         app.buttons["font"].tap()
@@ -321,6 +327,23 @@ final class MonoUITests: XCTestCase {
         tab(1)
         sleep(1)
         shot("check-look-board")
+    }
+
+    /// Another icon for the Home Screen: iOS confirms the change with an alert of its own.
+    func testAppIcon() {
+        launch(demo: true)
+        tab(3)
+        app.buttons["appearance"].tap()
+        for name in ["AppIconSignal", "AppIcon"] {
+            scroll(to: app.buttons["icon-" + name])
+            app.buttons["icon-" + name].tap()
+            let ok = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.firstMatch
+            XCTAssertTrue(ok.waitForExistence(timeout: 10) || app.alerts.buttons.firstMatch.waitForExistence(timeout: 2))
+            (ok.exists ? ok : app.alerts.buttons.firstMatch).tap()
+            expectation(for: NSPredicate(format: "isSelected == YES"), evaluatedWith: app.buttons["icon-" + name])
+            waitForExpectations(timeout: 5)
+            shot("check-icon-\(name)")
+        }
     }
 
     /// The tasks as a link; an invalid one is refused. The link itself is tested in the core.
