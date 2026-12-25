@@ -82,7 +82,7 @@ struct RoutineEditor: View {
                     .accessibilityIdentifier("startThisRoutine")
                     .padding(.horizontal, 20)
                     .padding(.vertical, 8)
-                    .background(t.bg)
+                    .background(t.page)
             }
         }
         .sheet(item: $editing) { step in

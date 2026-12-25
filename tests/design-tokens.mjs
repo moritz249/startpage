@@ -168,12 +168,33 @@ ${lines.join('\n')}
 `;
 
 // ---- Swift (the iPhone app needs part of the values) ----
+// The web app's cards have a tint and partly an outline. iOS lists only have a page and rows on it, so both need enough contrast:
+// dark themes get lighter rows, light ones a darker page. Lines and outlines become stronger until they can be seen.
+const over = (c, base) => c.length === 9 ? mix(c.slice(0, 7), parseInt(c.slice(7), 16) / 255, base) : c;
+const light = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+  .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+/** `c`, mixed with as little of `fg` as it takes to stand out from `from`. */
+function until(c, fg, from, ratio) {
+  for (let p = 0; p <= 1; p += .01) { const m = mix(fg, p, c); if (contrast(m, from) >= ratio) return m; }
+  throw new Error(`${c} never stands out from ${from}`);
+}
+function listColors(c, dark) {
+  let page = c.bg, panel = over(c.panel, c.bg);
+  if (contrast(panel, page) < 1.14) {
+    if (dark || light(panel) < light(page)) panel = until(light(panel) < light(page) && dark ? page : panel, c.fg, page, 1.14);
+    else page = until(page, c.fg, panel, 1.14);
+  }
+  const line = until(over(c.line, panel), c.fg, panel, 1.4);
+  return { page, panel, line, muted: until(over(c.muted, page), c.fg, page, 4.5), edge: until(line, c.fg, panel, 2.2), button: until(over(c.button, panel), c.fg, panel, 1.14) };
+}
 const sw = col => `Color(hex: 0x${(col.slice(1, 7) + (col.length === 9 ? col.slice(7) : 'ff')).toUpperCase()})`;
 const swTheme = id => {
-  const t = themes[id], c = t.colors;
+  const t = themes[id], c = { ...t.colors, ...listColors(t.colors, t.dark) };
   return `ThemeTokens(
             id: ${str(id)}, dark: ${t.dark}, font: ${t.fonts.display ? str(t.fonts.display) : 'nil'}, weight: ${t.task.weight}, tracking: ${t.task.letterSpacing}, uppercase: ${t.task.uppercase},
             bg: ${sw(c.bg)}, fg: ${sw(c.fg)}, muted: ${sw(c.muted)}, line: ${sw(c.line)}, panel: ${sw(c.panel)},
+            page: ${sw(c.page)}, edge: ${sw(c.edge)},
             danger: ${sw(c.danger)}, step: ${sw(c.step)}, stepFg: ${sw(c.stepFg)}, button: ${sw(c.button)}, pattern: ${sw(c.accent2)},
             buttonRadius: ${t.shape.button}, cardRadius: ${t.shape.card})`;
 };

@@ -287,7 +287,7 @@ struct TemplateView: View {
             .accessibilityIdentifier("useTemplate")
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .background(t.bg)
+            .background(t.page)
         }
     }
 }

@@ -37,14 +37,16 @@ struct BoardView: View {
             List {
                 ForEach(rows, id: \.self) { row in
                     switch row {
-                    case .heading(let column): heading(column).moveDisabled(true)
-                    case .empty(let column): empty(column).moveDisabled(true)
+                    // iOS puts nothing in the place of a row that can't be moved. So only the first heading is fixed: every section
+                    // can also be reached when it is empty, and at its end. A heading that was dragged goes back (see `drop`).
+                    case .heading(let column): heading(column).moveDisabled(column == .now)
+                    case .empty(let column): empty(column)
                     case .task(let text, let column):
                         TaskRow(text: text, column: column, columns: [column], targets: columns.filter { $0 != column }) { editing = TaskRef(id: text) }
                     }
                 }
                 .onMove(perform: drop)
-                DoneLink().listRowBackground(t.bg)
+                DoneLink().listRowBackground(t.page)
             }
             .listStyle(.plain)
             .themedList(t)
@@ -92,7 +94,7 @@ struct BoardView: View {
         .frame(minHeight: 44)
         .padding(.top, column == .now ? 0 : 16)
         .accessibilityAddTraits(.isHeader)
-        .listRowBackground(t.bg)
+        .listRowBackground(t.page)
         .listRowSeparator(.hidden)
     }
 
@@ -106,7 +108,12 @@ struct BoardView: View {
 
     /// Turns a position in the whole list into a section and a position within it.
     private func drop(from: IndexSet, to: Int) {
-        guard let source = from.first, case .task(let text, _) = rows[source] else { return }
+        guard let source = from.first else { return }
+        guard case .task(let text, _) = rows[source] else {
+            rows.move(fromOffsets: from, toOffset: to)
+            Task { withAnimation { rows = modelRows } }
+            return
+        }
         var column = Column.now
         var index = 0
         for (i, row) in rows.prefix(to).enumerated() where i != source {

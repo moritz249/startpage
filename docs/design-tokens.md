@@ -35,6 +35,9 @@ Every concrete theme (38: 19 looks, each light and dark) has:
 | Fonts | `display`, `label`, `timerMono` | Task and titles; labels and buttons (Taktik: Space Mono in capitals); timer in monospace (Papier) |
 | Task | `weight`, `letterSpacing` (em), `uppercase` | Lettering of the large task |
 
+The iPhone app gets `page` (behind the rows of a list) and `edge` (outlines) in addition. For it, `panel`, `line`, `button` and `muted` are
+strengthened where needed: rows stand out from the page by at least 1.14:1, lines 1.4:1, outlines 2.2:1, secondary text 4.5:1.
+
 ## Rules that are formulas
 
 These follow from the colours above and are computed in the app (`MonoTokens` in `Theme.kt`), as in the web app's CSS:

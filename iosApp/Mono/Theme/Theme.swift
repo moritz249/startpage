@@ -23,7 +23,10 @@ nonisolated struct ThemeTokens {
     var weight: Double
     let tracking: Double
     let uppercase: Bool
-    var bg, fg, muted, line, panel, danger, step, stepFg, button: Color
+    var bg, fg, muted, line, panel: Color
+    /// Behind the rows of a list, and the outline of what can be tapped. Both are chosen so that they can be seen (tests/design-tokens.mjs).
+    var page, edge: Color
+    var danger, step, stepFg, button: Color
     /// Colour of wallpapers (`--accent2` in the web app).
     var pattern: Color
     let buttonRadius: CGFloat

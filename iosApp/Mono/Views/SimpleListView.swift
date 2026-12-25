@@ -33,7 +33,7 @@ struct SimpleListView: View {
                 }
                 ForEach(rows, id: \.self) { row in
                     switch row {
-                    case .someday: heading.moveDisabled(true)
+                    case .someday: heading   // can be moved, so that a task can take its place (see BoardView)
                     case .task(let text, let column):
                         let isLater = settings.simpleLater && column == .someday
                         TaskRow(text: text, column: column, columns: isLater ? [.someday] : list, targets: targets(isLater)) { editing = TaskRef(id: text) }
@@ -81,8 +81,13 @@ struct SimpleListView: View {
     }
 
     private func drop(from: IndexSet, to: Int) {
-        guard let source = from.first, case .task(let text, let column) = rows[source] else { return }
+        guard let source = from.first else { return }
+        let row = rows[source]
         rows.move(fromOffsets: from, toOffset: to)
+        guard case .task(let text, let column) = row else {
+            Task { withAnimation { rows = modelRows } }
+            return
+        }
         let border = rows.firstIndex(of: .someday) ?? rows.count
         let new = rows.firstIndex(of: .task(text, column)) ?? 0
         let order = rows.prefix(border).compactMap { row -> String? in if case .task(let text, _) = row { text } else { nil } }
