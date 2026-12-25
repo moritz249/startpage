@@ -8,6 +8,7 @@ struct FocusView: View {
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.accessibilityReduceMotion) private var calm
+    @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .largeTitle) private var taskSize = 46.0
     @Binding var tab: Tab
     @State private var adding = false
@@ -251,9 +252,9 @@ struct FocusView: View {
             .accessibilityIdentifier("done")
     }
 
-    /// Next to the running time there is only room for “New”.
+    /// Next to the running time, and with very large text, there is only room for “New”.
     private func addButton(short: Bool = false) -> some View {
-        Button { adding = true } label: { Label(short ? "New" : "New task", systemImage: t.shapes ? "triangle.fill" : "plus") }
+        Button { adding = true } label: { Label(short || textSize.isAccessibilitySize ? "New" : "New task", systemImage: t.shapes ? "triangle.fill" : "plus") }
             .accessibilityLabel("New task")
             .accessibilityIdentifier("newTask")
     }

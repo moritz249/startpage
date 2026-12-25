@@ -21,8 +21,14 @@ struct RunView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-            // With very large text the step scrolls; its time then stands below, where it is always whole
-            if textSize.isAccessibilitySize, hasClock { StepClock(run: run).padding(.vertical, 8) }
+            // With very large text the step scrolls; its time and what comes next then stand below, where they are always whole
+            if textSize.isAccessibilitySize, !run.isFinished {
+                VStack(spacing: 4) {
+                    if hasClock { StepClock(run: run) }
+                    nextStep.lineLimit(1)
+                }
+                .padding(.vertical, 8)
+            }
             bottom
         }
         .padding(.horizontal, 20)
@@ -109,13 +115,15 @@ struct RunView: View {
             }
             large(run.step.text).accessibilityIdentifier("runText")
             if hasClock && !textSize.isAccessibilitySize { StepClock(run: run) }
-            if let next = run.next {
-                Text("Then: \(next.text)").font(.subheadline).foregroundStyle(t.muted).multilineTextAlignment(.center)
-            } else {
-                Text("Last step").font(.subheadline).foregroundStyle(t.muted)
-            }
+            if !textSize.isAccessibilitySize { nextStep.multilineTextAlignment(.center) }
         }
         .padding(.vertical, 16)
+    }
+
+    private var nextStep: some View {
+        Group { if let next = run.next { Text("Then: \(next.text)") } else { Text("Last step") } }
+            .font(.subheadline)
+            .foregroundStyle(t.muted)
     }
 
     private func large(_ text: String) -> some View {
