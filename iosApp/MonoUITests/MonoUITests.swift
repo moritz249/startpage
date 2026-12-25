@@ -8,12 +8,12 @@ final class MonoUITests: XCTestCase {
 
     override func setUp() { continueAfterFailure = false }
 
-    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, simple: Bool = false, welcomed: Bool = true, liveTimer: Bool = false) {
+    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, simple: Bool = false, welcomed: Bool = true, liveTimer: Bool = false, tour: Int = 3) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_US",
                                "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-liveTimer", liveTimer ? "YES" : "NO", "-taskScale", "1", "-routinesOn", "YES", "-routinesExplained", demo ? "YES" : "NO",
                                "-simple", simple ? "YES" : "NO", "-welcomed", welcomed ? "YES" : "NO", "-focusExplained", "NO", "-upNext", "YES",
                                "-somedayOn", "YES", "-somedayOpen", "YES", "-simpleLater", "NO", "-simpleDone", "YES", "-simpleOnTop", "NO",
-                               "-emoji", "NO", "-iconsOff", "NO", "-shapes", "NO", "-noteFolded", "NO"]
+                               "-emoji", "NO", "-iconsOff", "NO", "-shapes", "NO", "-noteFolded", "NO", "-wallpaperSpeed", "1", "-wallpaperStrength", "1", "-tour", "\(tour)"]
         if demo { app.launchArguments.append("-demo") }
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launch()
@@ -70,6 +70,7 @@ final class MonoUITests: XCTestCase {
         XCTAssertEqual(toggle.label, "Pause")
         toggle.tap()
         XCTAssertEqual(toggle.label, "Resume")
+        shot("check-paused")
 
         // done, undo, done again
         app.buttons["done"].tap()
@@ -254,7 +255,12 @@ final class MonoUITests: XCTestCase {
 
     /// Changing the mode: the explanation comes once, then Start and the board are there.
     func testFromSimpleToFocus() {
-        launch(demo: true, simple: true)
+        launch(demo: true, simple: true, tour: 0)
+        app.buttons["listMenu"].tap()
+        XCTAssertTrue(app.buttons["Show completed tasks"].waitForExistence(timeout: 5) || app.switches["Show completed tasks"].exists)
+        shot("check-list-menu")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap()   // closes the menu
+        sleep(1)
         // the row's label also has the date and the note
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Write proposal, '")).firstMatch.waitForExistence(timeout: 5))
         shot("check-simple-demo")
@@ -264,6 +270,57 @@ final class MonoUITests: XCTestCase {
         shot("check-intro")
         app.buttons["introGo"].tap()
         XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+        // There are tasks already, so the tour begins at the timer
+        XCTAssertTrue(anyLabel(containing: "One tap gives you 25 min").waitForExistence(timeout: 5))
+        shot("check-tour-timer")
+        app.buttons["tourSkip"].tap()
+        expectation(for: NSPredicate(format: "exists == NO"), evaluatedWith: app.buttons["tourGo"])
+        waitForExpectations(timeout: 5)
+    }
+
+    /// The tour with an empty board, every hint followed.
+    func testTour() {
+        launch(tour: 0)
+        let go = app.buttons["tourGo"]
+        XCTAssertTrue(go.waitForExistence(timeout: 5))
+        shot("check-tour-add")
+        go.tap()
+        XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
+        any("newTaskText").tap()
+        any("newTaskText").typeText("Write letter")
+        app.buttons["addToNext"].tap()
+        XCTAssertTrue(app.buttons["pullNext"].waitForExistence(timeout: 5))
+        XCTAssertTrue(anyLabel(containing: "waiting in “Next”").waitForExistence(timeout: 5))
+        shot("check-tour-pull")
+        go.tap()
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+        XCTAssertTrue(anyLabel(containing: "One tap gives you").waitForExistence(timeout: 5))
+        go.tap()
+        XCTAssertTrue(anyLabel(containing: "The board shows all your tasks").waitForExistence(timeout: 5))
+        shot("check-tour-board")
+        go.tap()
+        XCTAssertTrue(app.buttons["newTaskBoard"].waitForExistence(timeout: 5))
+        tab(0)
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+        XCTAssertFalse(go.exists)
+    }
+
+    /// The timer is switched off where its time is, even while it runs, and turned on again below the task.
+    func testSwitchingTheTimerOff() {
+        launch(demo: true)
+        app.buttons["startTimer"].tap()
+        XCTAssertTrue(app.buttons["chooseMinutes"].waitForExistence(timeout: 5))
+        app.buttons["chooseMinutes"].tap()
+        XCTAssertTrue(app.switches["timerSwitch"].waitForExistence(timeout: 5))
+        flip("timerSwitch")
+        shot("check-timer-switch")
+        app.buttons["minutesDone"].tap()
+        XCTAssertTrue(app.buttons["timerChip"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["toggleTimer"].exists)
+        XCTAssertTrue(app.buttons["done"].exists)
+        shot("check-timer-off")
+        app.buttons["timerChip"].tap()
+        XCTAssertTrue(app.buttons["startTimer"].waitForExistence(timeout: 5), "It starts from the beginning again")
     }
 
     func testCalmViewNoteAndMinutes() {
@@ -302,6 +359,12 @@ final class MonoUITests: XCTestCase {
         shot("check-wallpapers")
         app.buttons["wallpaper-berge"].tap()
         XCTAssertTrue(app.buttons["wallpaper-berge"].isSelected)
+        for choice in ["Strong", "Lively"] {
+            scroll(to: app.buttons[choice])
+            app.buttons[choice].tap()
+            XCTAssertTrue(app.buttons[choice].isSelected)
+        }
+        shot("check-wallpaper-strong")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["font"].waitForExistence(timeout: 5))
         app.buttons["font"].tap()
@@ -321,6 +384,33 @@ final class MonoUITests: XCTestCase {
         tab(1)
         sleep(1)
         shot("check-look-board")
+        // The wallpaper has to be whole after coming back, too: no gaps, no edges
+        tab(0)
+        sleep(4)
+        shot("check-wallpaper-after-tab")
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+        sleep(4)
+        shot("check-wallpaper-after-home")
+    }
+
+    /// Another icon for the Home Screen: iOS confirms the change with an alert of its own.
+    func testAppIcon() {
+        launch(demo: true)
+        tab(3)
+        app.buttons["appearance"].tap()
+        for name in ["AppIconSignal", "AppIcon"] {
+            scroll(to: app.buttons["icon-" + name])
+            app.buttons["icon-" + name].tap()
+            let ok = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.firstMatch
+            XCTAssertTrue(ok.waitForExistence(timeout: 10) || app.alerts.buttons.firstMatch.waitForExistence(timeout: 2))
+            (ok.exists ? ok : app.alerts.buttons.firstMatch).tap()
+            expectation(for: NSPredicate(format: "isSelected == YES"), evaluatedWith: app.buttons["icon-" + name])
+            waitForExpectations(timeout: 5)
+            shot("check-icon-\(name)")
+        }
     }
 
     /// The tasks as a link; an invalid one is refused. The link itself is tested in the core.

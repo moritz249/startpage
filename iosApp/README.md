@@ -29,13 +29,14 @@ widget (`….widget`) and the shared keychain group (`….shared`) follow from i
 | `Mono/PhaseAlerts.swift`, `ReminderPlan.swift` | Notifications for the end of a phase or a routine step, due tasks and routines, planned on the iPhone (no push server) |
 | `Mono/DeviceSettings.swift` | Everything set on this iPhone: look, sizes, simple mode, timer, routines, notifications; only the look is synced, if wanted |
 | `Mono/Day.swift`, `RoutineDraft.swift` | Calendar days for display; a routine while it is being edited |
-| `Mono/Views/` | Welcome, Start, board, simple list, sheets for tasks, routines (list, templates, editor, run), settings, appearance, theme editor, sync, copying tasks once, QR scanner |
+| `Mono/Views/` | Welcome, tour, Start, board, simple list, sheets for tasks, routines (list, templates, editor, run), settings, appearance, theme editor, sync, copying tasks once, QR scanner |
 | `Mono/Theme/` | Colours, own themes, look per theme (`Look.swift`), wallpapers, icons, fonts |
 | `Mono/Data/` | The web app's icons and routine templates, generated: `node tests/app-data.mjs` |
 | `Mono/Glance.swift` | Keeps the widget and the Live Activity up to date, see [below](#widget-and-live-activity) |
 | `MonoWidget/` | Widget extension: the current task (Home Screen, Lock Screen) and the focus timer (Lock Screen, Dynamic Island) |
 | `MonoShared/` | What the app and the widget extension both need: the data they pass on |
 | `Mono/FocusLock.swift`, `MonoShield/` | Focus lock, switched off, see [below](#focus-lock) |
+| `Mono/Assets.xcassets/` | App icons in light, dark and tinted, drawn by `node iosApp/app-icons.mjs` (needs Playwright) |
 | `Mono/Theme/ThemeTokens.swift` | The web app's themes, generated: `node tests/design-tokens.mjs` |
 | `Mono/Localizable.xcstrings` | English (the keys) and German |
 | `Mono/Demo.swift` | Sample tasks for tests and screenshots, only in debug builds |

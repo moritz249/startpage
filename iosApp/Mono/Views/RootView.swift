@@ -70,6 +70,8 @@ private struct Effects: ViewModifier {
             .onChange(of: settings.look) { model.shareLook(settings) }
             .onChange(of: settings.theme) { model.shareLook(settings) }
             .onChange(of: settings.sameLook) { _, on in if on { model.takeLook(settings) } }
+            // Wherever it was switched off: no timer goes on unseen
+            .onChange(of: settings.timerOn) { _, on in if !on { model.resetTimer() } }
             .onChange(of: settings.simple) { _, simple in
                 if simple {
                     if model.state.timer.running { model.resetTimer() }
@@ -187,6 +189,7 @@ struct PrimaryButton: ButtonStyle {
         configuration.label
             .font((t.textFont ?? .system(size: letters * settings.buttonScale)).weight(.semibold))
             .multilineTextAlignment(.center)
+            .minimumScaleFactor(0.6)
             .padding(.horizontal, 16)
             .padding(.vertical, 12 * settings.buttonScale)
             .frame(maxWidth: .infinity, minHeight: max(44, 58 * settings.buttonScale))
@@ -205,11 +208,15 @@ struct QuietButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: letters * settings.buttonScale, weight: .medium))
+            // Very large text gets smaller instead of breaking within a word
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
             .padding(.horizontal, 12)
             .padding(.vertical, 8 * settings.buttonScale)
             .frame(maxWidth: .infinity, minHeight: max(44, 48 * settings.buttonScale))
             .foregroundStyle(t.fg)
             .background(t.button, in: .rect(cornerRadius: min(t.buttonRadius + 6, 24)))
+            .overlay(RoundedRectangle(cornerRadius: min(t.buttonRadius + 6, 24)).strokeBorder(t.edge))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
