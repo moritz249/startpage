@@ -32,6 +32,7 @@ final class AppModel {
 
     @ObservationIgnored let core: CoreBridge
     @ObservationIgnored private let alerts = PhaseAlerts()
+    @ObservationIgnored private let glance = Glance()
     @ObservationIgnored private var pauseTask: Task<Void, Never>?
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private let voice = AVSpeechSynthesizer()
@@ -87,6 +88,7 @@ final class AppModel {
         state = new
         if old.timer != new.timer || old.focus != new.focus { alerts.update(state: new, isBreak: core.isBreak()) }
         if old.timer != new.timer { keepAwake() }
+        glance.update(core, mayStart: old.timer != new.timer)
         #if FOCUS_LOCK
         if old.timer != new.timer { updateLock() }
         #endif
@@ -101,6 +103,9 @@ final class AppModel {
         planStepEnd()
         planReminders()
     }
+
+    /// What the widget and the Live Activity show, and in which colours.
+    func setGlance(_ options: Glance.Options) { glance.set(options, core) }
 
     func setStayAwake(_ on: Bool) {
         stayAwake = on
@@ -149,6 +154,7 @@ final class AppModel {
     /// Catches up on the timer (it runs on timestamps) and syncs now and every 20 seconds, as the web app does.
     func becameActive() {
         core.tick()
+        glance.update(core, mayStart: false)
         alerts.update(state: state, isBreak: core.isBreak())
         planReminders()
         planStepEnd()
@@ -384,6 +390,10 @@ final class AppModel {
     }
 
     func open(_ url: URL, _ settings: DeviceSettings) {
+        if url.absoluteString == "mono-focus:start" {   // the widget and the Live Activity
+            goTo = .start
+            return
+        }
         guard let id = url.absoluteString.wholeMatch(of: /mono-focus:routine=([a-z0-9]+)/)?.output.1, run == nil,
               let routine = routine(String(id)), !routine.steps.isEmpty else { return }
         settings.routinesOn = true

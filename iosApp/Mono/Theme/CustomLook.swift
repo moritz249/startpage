@@ -80,6 +80,11 @@ nonisolated extension ThemeTokens {
     }
 }
 
+extension ThemeTokens {
+    /// The colours the widget needs.
+    var palette: GlanceData.Palette { .init(bg: Hex(bg).rgba, fg: Hex(fg).rgba, muted: Hex(muted).rgba) }
+}
+
 extension Theme {
     /// A theme of one's own on top of the theme it was made from. Nil if this version doesn't know that one.
     init?(_ c: CustomTheme, _ settings: DeviceSettings) {

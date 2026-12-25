@@ -4299,6 +4299,39 @@
           }
         }
       }
+    },
+    "Timer in the Dynamic Island": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer in der Dynamic Island"
+          }
+        }
+      }
+    },
+    "Task on the Lock Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgabe auf dem Sperrbildschirm"
+          }
+        }
+      }
+    },
+    "The running timer is also on the Lock Screen. Without the task, it only shows the time there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der laufende Timer steht auch auf dem Sperrbildschirm. Ohne Aufgabe zeigt er dort nur die Zeit."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

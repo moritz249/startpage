@@ -15,7 +15,10 @@ open startpage/iosApp/Mono.xcodeproj
 ```
 
 Choose a simulator and press ▶. The first build takes a few minutes, because it downloads Gradle and the Kotlin compiler. For your own
-iPhone, choose your team once under target *Mono* → *Signing & Capabilities*.
+iPhone, choose your team once under the targets *Mono* and *MonoWidget* → *Signing & Capabilities*.
+
+For another bundle id, change only `MONO_BUNDLE_ID` in the build settings of the project (not of a target). The ids of the app, the
+widget (`….widget`) and the app group (`group.…`) follow from it; iOS refuses the app if they don't match.
 
 ## Layout
 
@@ -29,6 +32,9 @@ iPhone, choose your team once under target *Mono* → *Signing & Capabilities*.
 | `Mono/Views/` | Welcome, Start, board, simple list, sheets for tasks, routines (list, templates, editor, run), settings, appearance, theme editor, sync, copying tasks once, QR scanner |
 | `Mono/Theme/` | Colours, own themes, look per theme (`Look.swift`), wallpapers, icons, fonts |
 | `Mono/Data/` | The web app's icons and routine templates, generated: `node tests/app-data.mjs` |
+| `Mono/Glance.swift` | Keeps the widget and the Live Activity up to date, see [below](#widget-and-live-activity) |
+| `MonoWidget/` | Widget extension: the current task (Home Screen, Lock Screen) and the focus timer (Lock Screen, Dynamic Island) |
+| `MonoShared/` | What the app and the widget extension both need: the data they pass on |
 | `Mono/FocusLock.swift`, `MonoShield/` | Focus lock, switched off, see [below](#focus-lock) |
 | `Mono/Theme/ThemeTokens.swift` | The web app's themes, generated: `node tests/design-tokens.mjs` |
 | `Mono/Localizable.xcstrings` | English (the keys) and German |
@@ -45,6 +51,18 @@ The project uses folders that Xcode keeps in step by itself: a new file in `Mono
 (unsigned) and the core tests in the simulator. The latter decrypt data encrypted by the web app with CryptoKit. The screenshots are in the run
 as `ios-screenshots`.
 
+## Widget and Live Activity
+
+- **The tasks stay in the app's own file.** `Glance` writes a small copy for display (`glance.json`: current task, the next three, running
+  phase, colours) into the app group. The widget only reads it, so it can't change or lose tasks. A widget that changes tasks would need the
+  core and `mono.json` in the app group; that move isn't made yet.
+- **No server.** iOS counts down by itself. While Mono is closed, nothing changes the widget: tasks from other devices appear
+  there after Mono was opened. At the end of a phase the Live Activity says that it is over and goes away when Mono is opened.
+- **Lock Screen.** The Live Activity shows the task there only if *Settings → Timer & Start → Task on the Lock Screen* is on (off at first). The widget shows it,
+  because whoever wants it there adds it; iOS can hide it while the iPhone is locked.
+- **Signing.** The Live Activity needs no capability. The widget needs the app group. Without one it only says “Open Mono once”; to install without it, build with
+  `CODE_SIGN_ENTITLEMENTS=` (empty).
+
 ## Focus lock
 
 Written, but not part of the app: it blocks chosen apps and websites while the focus timer runs. Apple only allows that with the
@@ -60,5 +78,5 @@ and with it a free Apple account can no longer install Mono. It compiles on GitH
 
 ## Not in the app yet
 
-Widget, Shortcuts and Live Activity (phase 3 in [native-app.md](../docs/native-app.md#7-roadmap)). What
+Shortcuts and sharing to Mono (phase 3 in [native-app.md](../docs/native-app.md#7-roadmap)). What
 the web app has and the iPhone deliberately has not is in [parity.md](../docs/parity.md#deliberate-differences).

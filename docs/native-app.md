@@ -34,12 +34,13 @@ the native apps through the existing Cloudflare Worker, so the native core must 
 | Core: concurrency | `kotlinx.coroutines` | `StateFlow` for state, debouncing sync |
 | Core: HTTP | Ktor Client | Darwin engine on iOS, OkHttp/CIO on the JVM |
 | Core: crypto | `cryptography-kotlin` | SHA-256 and AES-GCM; provider "optimal": JDK on the JVM, CryptoKit (AES-GCM) and CommonCrypto (SHA-256) on iOS |
-| Core: files | `kotlinx-io` | One JSON file, in the App Group container on iOS |
+| Core: files | `kotlinx-io` | One JSON file; on iOS in the app's own folder, in the App Group container once quick capture needs it |
 | Core ↔ Swift | `CoreBridge` in `shared/src/iosMain` | Turns `StateFlow` and `suspend` into callbacks. SKIE was planned, but one small class does it without a compiler plugin that has to follow every Kotlin version |
 | iOS UI | SwiftUI, `@Observable` | Hence minimum **iOS 17** |
 | Notifications | UserNotifications | End of a focus or break phase or of a routine step, due tasks, planned routines |
 | QR code | VisionKit (scan), Core Image (display) | |
-| Quick capture | App Intents, WidgetKit, Share Extension | Share the file through the App Group |
+| Quick capture | App Intents, Share Extension | Share the file through the App Group |
+| Widget | WidgetKit | Built; reads a small copy from the App Group, not the file itself |
 | Live Activity | ActivityKit | Running timer on the Lock Screen and in the Dynamic Island |
 | Focus lock | FamilyControls, ManagedSettings, DeviceActivity | Needs an entitlement approved by Apple |
 | Core tests | `kotlin.test` on the JVM | Runs on Windows, uses `sync-testdata.json` |
@@ -151,7 +152,8 @@ flowchart TB
 
 - **`shared`** contains everything that is synced, plus the rules for it. No UI and no platform APIs except file, HTTP and crypto.
 - **`iosApp`** renders state and forwards input to the `MonoController`. Appearance, notifications, Live Activity and focus lock are iOS-only.
-- **Widget, Shortcut and Share** run as separate processes. They use the same core and the same file in the App Group container;
+- **The widget** runs as a separate process and only reads a small copy (`glance.json`) that the app writes into the App Group container.
+- **Shortcut and Share** (not built yet) run as separate processes. They use the same core and the same file in the App Group container;
   writes go through `NSFileCoordinator` so the app and its extensions never overwrite each other.
 
 ### Folders
@@ -174,6 +176,7 @@ androidApp/        native Android app (Compose), see androidApp/README.md
 iosApp/
   Mono/            app, views, AppModel, services
   MonoWidget/      widget and Live Activity
+  MonoShared/      data the app passes to them
   MonoIntents/     Shortcuts (App Intents)
   MonoShare/       share extension
   MonoShield/      focus lock (DeviceActivity extension)
@@ -407,7 +410,7 @@ classDiagram
 ```
 
 `AppModel` observes `MonoController.state` and reschedules the notification (`endsAt`) on every timer change. Live Activity and
-focus lock (both phase 3) hook in at the same point.
+widget (`Glance`) hook in at the same point, as does the focus lock (phase 3).
 
 ## 6. Flows
 
@@ -513,7 +516,7 @@ stateDiagram-v2
 | **0 · Specification** | Sync format as its own document, test vectors generated from the web app | no | ✓ done: [sync-format.md](sync-format.md), [sync-testdata.json](sync-testdata.json) |
 | **1 · Core** | `shared/` with model, board, timer, sync, store; tests on the JVM | no | ✓ built, see [Core status](#9-core-status); still open: a run against a deployed test worker |
 | **2 · iPhone MVP** | Requirements marked M | yes | Built, first version runs on a real iPhone (25 Dec 2026, from Xcode); still open: sync with the web app and notifications confirmed there, TestFlight |
-| **3 · iPhone extensions** | Quick capture, Live Activity, focus lock (written, switched off: [iosApp/README.md](../iosApp/README.md#focus-lock)) | yes, paid account | Family Controls entitlement approved |
+| **3 · iPhone extensions** | Live Activity and widget (built), quick capture, focus lock (written, switched off: [iosApp/README.md](../iosApp/README.md#focus-lock)) | yes, paid account | Family Controls entitlement approved |
 | **4 · Native Android** | Jetpack Compose on the same core, replaces the WebView shell | no | Built, see [Android status](#10-android-status); still open: a real device, then replace `Mono.apk` |
 | **5 · Desktop (maybe)** | Compose Multiplatform; the web app stays either way | – | – |
 

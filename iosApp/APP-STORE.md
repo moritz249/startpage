@@ -14,7 +14,7 @@
 ### 2. Auf dem eigenen iPhone testen (kostenlos)
 
 1. Xcode → Settings → Accounts: mit dem Apple Account anmelden.
-2. Projekt *Mono* → Target *Mono* → Signing & Capabilities: als Team „Personal Team“ wählen.
+2. Projekt *Mono* → Signing & Capabilities: bei den Targets *Mono* und *MonoWidget* als Team „Personal Team“ wählen.
 3. iPhone per Kabel verbinden, auf dem iPhone den Entwicklermodus einschalten (Einstellungen → Datenschutz & Sicherheit), dann ▶.
    Beim ersten Start fragt iOS, ob du dem Entwickler vertraust (Einstellungen → Allgemein → VPN & Geräteverwaltung).
 
@@ -24,6 +24,8 @@ Mit einem kostenlosen Account läuft die App nur wenige Tage, danach drückst du
 
 - [ ] QR-Code aus der Web-App scannen, Aufgaben kommen an; Änderungen gehen in beide Richtungen
 - [ ] Fokus starten, iPhone sperren: Die Mitteilung kommt am Ende
+- [ ] Fokus starten, zum Home-Bildschirm: Der Timer läuft in der Dynamic Island und auf dem Sperrbildschirm
+- [ ] Widget „Aktuelle Aufgabe“ hinzufügen: Es zeigt die Aufgabe und ändert sich mit ihr
 - [ ] Aufgabe im Board gedrückt halten und in einen anderen Abschnitt ziehen
 - [ ] „Daten vom Server löschen“ (mit einem Test-Code, nicht mit deinem echten)
 
