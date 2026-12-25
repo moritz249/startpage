@@ -32,9 +32,8 @@ nonisolated extension ThemeTokens {
             t.bg = Color(bg)
             t.fg = Color(text)
             t.muted = Color(bg.muted)
-            t.line = Color(bg.mixed(text, 0.14))
-            t.panel = Color(bg.mixed(Hex(r: 255, g: 255, b: 255), text == .black ? 0.5 : 0.06))
-            t.button = Color(bg.mixed(text, 0.09))
+            let list = ListColors(background: bg)
+            (t.page, t.panel, t.line, t.edge, t.button) = (Color(list.page), Color(list.panel), Color(list.line), Color(list.edge), Color(list.button))
         }
         if let accent {
             t.step = Color(accent)

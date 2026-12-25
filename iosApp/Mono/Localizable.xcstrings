@@ -3627,17 +3627,6 @@
         }
       }
     },
-    "Mode": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modus"
-          }
-        }
-      }
-    },
     "Simple": {
       "extractionState": "manual",
       "localizations": {
@@ -4263,6 +4252,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start-Link kopiert. Öffnen startet die Routine, z. B. aus dem Kalender oder einem Kurzbefehl."
+          }
+        }
+      }
+    },
+    "Timer & Start": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer & Start"
+          }
+        }
+      }
+    },
+    "General": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allgemein"
+          }
+        }
+      }
+    },
+    "Help & feedback": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe & Feedback"
+          }
+        }
+      }
+    },
+    "One task at a time": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Aufgabe nach der anderen"
           }
         }
       }

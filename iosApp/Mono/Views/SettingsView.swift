@@ -5,146 +5,247 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
-    @Environment(\.openURL) private var openURL
-    @State private var askReset = false
-
-    private static let site = "https://moritz249.github.io/startpage/"
-    /// The pages have both languages; the part after # jumps to the right one.
-    private func page(_ name: String) -> URL { URL(string: Self.site + name + "/#" + String(localized: "en", comment: "Language code: en or de"))! }
 
     var body: some View {
         @Bindable var settings = settings
         NavigationStack {
             Form {
                 Section {
-                    Picker("Mode", selection: $settings.simple) {
-                        Text("Simple").tag(true)
-                        Text("With focus").tag(false)
+                    HStack(spacing: 12) {
+                        mode("Simple", "Only one list of tasks.", "list.bullet", simple: true)
+                        mode("With focus", "One task at a time, with timer and board.", "timer", simple: false)
                     }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("mode")
-                    Toggle("Routines", isOn: $settings.routinesOn).tint(.green).accessibilityIdentifier("routinesOn")
-                } footer: {
-                    Text(settings.simple ? "Only one list of tasks." : "One task at a time, with timer and board.").foregroundStyle(t.muted)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                .listRowBackground(t.panel)
-                if settings.simple { list }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
                 Section {
+                    if settings.simple {
+                        NavigationLink { ListOptionsView() } label: { row("Your list", "list.bullet", 0xFF6B2C) }.accessibilityIdentifier("listOptions")
+                    } else {
+                        NavigationLink { StartOptionsView() } label: { row("Timer & Start", "timer", 0xFF6B2C) }.accessibilityIdentifier("startOptions")
+                    }
                     NavigationLink { AppearanceView() } label: {
-                        LabeledContent("Appearance", value: model.theme(settings.theme, settings).name)
+                        LabeledContent { Text(model.theme(settings.theme, settings).name) } label: { row("Appearance", "circle.lefthalf.filled", 0x0A84FF) }
                     }
                     .accessibilityIdentifier("appearance")
-                    NavigationLink { SyncView() } label: {
-                        LabeledContent("Devices & sync", value: model.sync.phase == "off" ? String(localized: "Off") : String(localized: "On"))
-                    }
-                    .accessibilityIdentifier("sync")
+                    NavigationLink { NotificationsView() } label: { row("Notifications", "bell", 0xE5383B) }.accessibilityIdentifier("notifications")
                 }
                 .listRowBackground(t.panel)
-                if !settings.simple { focus }
                 Section {
-                    NavigationLink("Notifications") { NotificationsView() }.accessibilityIdentifier("notifications")
-                    if !settings.simple || settings.routinesOn {
-                        Toggle("Keep the display on while a timer runs", isOn: $settings.stayAwake).tint(.green)
-                    }
-                    Button("Language") { open(UIApplication.openSettingsURLString) }
+                    Toggle(isOn: $settings.routinesOn) { row("Routines", "repeat", 0x5E5CE6) }.tint(.green).accessibilityIdentifier("routinesOn")
                 }
                 .listRowBackground(t.panel)
                 #if FOCUS_LOCK
                 FocusLockSection()
                 #endif
                 Section {
-                    NavigationLink("How it works") { HelpView() }
-                    Link("Help & contact", destination: page("support"))
-                    Link("Send feedback", destination: feedback)
-                    ShareLink(item: URL(string: Self.site)!, message: Text("One task at a time:")) { Text("Recommend Mono") }
-                    Link("Privacy", destination: page("privacy"))
-                    Link("Licenses", destination: page("licenses"))
-                }
-                .listRowBackground(t.panel)
-                Section {
-                    Button("Reset everything", role: .destructive) { askReset = true }.foregroundStyle(t.danger)
-                } footer: {
-                    Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
-                        .foregroundStyle(t.muted)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 12)
+                    NavigationLink { SyncView() } label: {
+                        LabeledContent { Text(model.sync.phase == "off" ? "Off" : "On") } label: { row("Devices & sync", "arrow.triangle.2.circlepath", 0x30B158) }
+                    }
+                    .accessibilityIdentifier("sync")
+                    NavigationLink { GeneralView() } label: { row("General", "gearshape", 0x8E8E93) }.accessibilityIdentifier("general")
+                    NavigationLink { AboutView() } label: { row("Help & feedback", "questionmark.circle", 0xAF52DE) }.accessibilityIdentifier("help")
                 }
                 .listRowBackground(t.panel)
             }
             .foregroundStyle(t.fg)
             .themedList(t)
             .navigationTitle("Settings")
-            .confirmationDialog("Reset everything?", isPresented: $askReset, titleVisibility: .visible) {
-                Button("Reset everything", role: .destructive) {
-                    let old = settings.snapshot()
-                    model.resetAll { settings.restore(old) }
-                    settings.reset()
-                }
-            } message: {
-                Text("Deletes all tasks and settings on this iPhone and turns sync off here. Data on the sync server stays; you can delete it under Devices & sync first.")
-            }
         }
     }
 
-    @ViewBuilder private var focus: some View {
+    /// The web app's rows: a white icon on its own colour.
+    private func row(_ title: LocalizedStringKey, _ icon: String, _ color: UInt32) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(Color(hex: color << 8 | 255), in: .rect(cornerRadius: 8))
+                .accessibilityHidden(true)
+            Text(title)
+        }
+    }
+
+    private func mode(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, _ icon: String, simple: Bool) -> some View {
+        let isOn = settings.simple == simple
+        return Button { settings.simple = simple } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Image(systemName: icon).font(.title3).accessibilityHidden(true)
+                Text(title).font(.headline)
+                Text(detail).font(.footnote).foregroundStyle(t.muted).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(t.fg)
+            .padding(14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(t.panel, in: .rect(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(isOn ? t.fg : t.edge, lineWidth: isOn ? 2.5 : 1))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityHint(detail)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// What Start shows, and how long focus and break are.
+private struct StartOptionsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
+    @Environment(\.theme) private var t
+
+    var body: some View {
         @Bindable var settings = settings
-        Section("Focus timer") {
-            Toggle("Timer on Start", isOn: $settings.timerOn).tint(.green)
-            if settings.timerOn {
-                Stepper(value: minutes(forBreak: false), in: 5...240, step: 5) {
-                    LabeledContent("Focus", value: "\(model.state.focusMin) min")
-                }
-                Stepper(value: minutes(forBreak: true), in: 1...60) {
-                    LabeledContent("Break", value: "\(model.state.breakMin) min")
+        Form {
+            Section("Focus timer") {
+                Toggle("Timer on Start", isOn: $settings.timerOn).tint(.green)
+                if settings.timerOn {
+                    Stepper(value: minutes(forBreak: false), in: 5...240, step: 5) {
+                        LabeledContent("Focus", value: "\(model.state.focusMin) min")
+                    }
+                    Stepper(value: minutes(forBreak: true), in: 1...60) {
+                        LabeledContent("Break", value: "\(model.state.breakMin) min")
+                    }
                 }
             }
-        }
-        .listRowBackground(t.panel)
-        if settings.timerOn {
-            Section {
-                Toggle("Timer in the Dynamic Island", isOn: $settings.liveTimer).tint(.green).accessibilityIdentifier("liveTimer")
-                if settings.liveTimer {
-                    Toggle("Task on the Lock Screen", isOn: $settings.taskWhenLocked).tint(.green).accessibilityIdentifier("taskWhenLocked")
+            .listRowBackground(t.panel)
+            if settings.timerOn {
+                Section {
+                    Toggle("Timer in the Dynamic Island", isOn: $settings.liveTimer).tint(.green).accessibilityIdentifier("liveTimer")
+                    if settings.liveTimer {
+                        Toggle("Task on the Lock Screen", isOn: $settings.taskWhenLocked).tint(.green).accessibilityIdentifier("taskWhenLocked")
+                    }
+                } footer: {
+                    Text("The running timer is also on the Lock Screen. Without the task, it only shows the time there.").foregroundStyle(t.muted)
                 }
+                .listRowBackground(t.panel)
+            }
+            Section {
+                Toggle("Show the next task on Start", isOn: $settings.upNext).tint(.green)
+                Toggle("Show Someday", isOn: $settings.somedayOn).tint(.green).accessibilityIdentifier("somedayOn")
+                    .onChange(of: settings.somedayOn) { _, on in if !on { model.emptySomeday() } }
             } footer: {
-                Text("The running timer is also on the Lock Screen. Without the task, it only shows the time there.").foregroundStyle(t.muted)
+                Text("Someday is for what can wait. Off: its tasks move to Next.").foregroundStyle(t.muted)
             }
             .listRowBackground(t.panel)
         }
-        Section {
-            Toggle("Show the next task on Start", isOn: $settings.upNext).tint(.green)
-            Toggle("Show Someday", isOn: $settings.somedayOn).tint(.green).accessibilityIdentifier("somedayOn")
-                .onChange(of: settings.somedayOn) { _, on in if !on { model.emptySomeday() } }
-        } footer: {
-            Text("Someday is for what can wait. Off: its tasks move to Next.").foregroundStyle(t.muted)
-        }
-        .listRowBackground(t.panel)
+        .foregroundStyle(t.fg)
+        .themedList(t)
+        .navigationTitle("Timer & Start")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    @ViewBuilder private var list: some View {
+    private func minutes(forBreak: Bool) -> Binding<Int> {
+        Binding { Int(forBreak ? model.state.breakMin : model.state.focusMin) } set: { model.setMinutes($0, forBreak: forBreak) }
+    }
+}
+
+/// The options of the simple list.
+private struct ListOptionsView: View {
+    @Environment(DeviceSettings.self) private var settings
+    @Environment(\.theme) private var t
+
+    var body: some View {
         @Bindable var settings = settings
-        Section("Your list") {
-            Toggle("Show Someday", isOn: $settings.simpleLater).tint(.green).accessibilityIdentifier("simpleLater")
-            Toggle("Show completed tasks", isOn: $settings.simpleDone).tint(.green)
-            Picker("New tasks", selection: $settings.simpleOnTop) {
-                Text("Top").tag(true)
-                Text("Bottom").tag(false)
+        Form {
+            Section {
+                Toggle("Show Someday", isOn: $settings.simpleLater).tint(.green).accessibilityIdentifier("simpleLater")
+                Toggle("Show completed tasks", isOn: $settings.simpleDone).tint(.green)
+                Picker("New tasks", selection: $settings.simpleOnTop) {
+                    Text("Top").tag(true)
+                    Text("Bottom").tag(false)
+                }
+                Picker("Size", selection: $settings.simpleLarge) {
+                    Text("Normal").tag(false)
+                    Text("Large").tag(true)
+                }
             }
-            Picker("Size", selection: $settings.simpleLarge) {
-                Text("Normal").tag(false)
-                Text("Large").tag(true)
-            }
+            .listRowBackground(t.panel)
         }
-        .listRowBackground(t.panel)
+        .foregroundStyle(t.fg)
+        .themedList(t)
+        .navigationTitle("Your list")
+        .navigationBarTitleDisplayMode(.inline)
     }
+}
 
-    private func open(_ settingsPage: String) {
-        if let url = URL(string: settingsPage) { openURL(url) }
+private struct GeneralView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
+    @Environment(\.theme) private var t
+    @Environment(\.openURL) private var openURL
+    @State private var askReset = false
+
+    var body: some View {
+        @Bindable var settings = settings
+        Form {
+            Section {
+                Button("Language") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                if !settings.simple || settings.routinesOn {
+                    Toggle("Keep the display on while a timer runs", isOn: $settings.stayAwake).tint(.green)
+                }
+            }
+            .listRowBackground(t.panel)
+            Section {
+                Button("Reset everything", role: .destructive) { askReset = true }.foregroundStyle(t.danger).accessibilityIdentifier("reset")
+            }
+            .listRowBackground(t.panel)
+        }
+        .foregroundStyle(t.fg)
+        .themedList(t)
+        .navigationTitle("General")
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("Reset everything?", isPresented: $askReset, titleVisibility: .visible) {
+            Button("Reset everything", role: .destructive) {
+                let old = settings.snapshot()
+                model.resetAll { settings.restore(old) }
+                settings.reset()
+            }
+        } message: {
+            Text("Deletes all tasks and settings on this iPhone and turns sync off here. Data on the sync server stays; you can delete it under Devices & sync first.")
+        }
+    }
+}
+
+private struct AboutView: View {
+    @Environment(\.theme) private var t
+
+    private static let site = "https://moritz249.github.io/startpage/"
+    /// The pages have both languages; the part after # jumps to the right one.
+    private func page(_ name: String) -> URL { URL(string: Self.site + name + "/#" + String(localized: "en", comment: "Language code: en or de"))! }
+    private var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
+
+    var body: some View {
+        Form {
+            Section {
+                NavigationLink("How it works") { HelpView() }
+                Link("Send feedback", destination: feedback)
+                Link("Help & contact", destination: page("support"))
+            }
+            .listRowBackground(t.panel)
+            Section {
+                ShareLink(item: URL(string: Self.site)!, message: Text("One task at a time:")) { Text("Recommend Mono") }
+                Link("Privacy", destination: page("privacy"))
+                Link("Licenses", destination: page("licenses"))
+            } footer: {
+                Text("Version \(version)").foregroundStyle(t.muted).frame(maxWidth: .infinity).padding(.top, 12)
+            }
+            .listRowBackground(t.panel)
+        }
+        .foregroundStyle(t.fg)
+        .themedList(t)
+        .navigationTitle("Help & feedback")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// Opens the mail app; only the version and the system come along, no tasks.
     private var feedback: URL {
-        let system = UIDevice.current.systemVersion, version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        let system = UIDevice.current.systemVersion
         var mail = URLComponents()
         mail.scheme = "mailto"
         mail.path = "info249@proton.me"
@@ -153,10 +254,6 @@ struct SettingsView: View {
             URLQueryItem(name: "body", value: "\n\n---\nMono \(version), iOS \(system)"),
         ]
         return mail.url!
-    }
-
-    private func minutes(forBreak: Bool) -> Binding<Int> {
-        Binding { Int(forBreak ? model.state.breakMin : model.state.focusMin) } set: { model.setMinutes($0, forBreak: forBreak) }
     }
 }
 

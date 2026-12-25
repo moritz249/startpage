@@ -58,7 +58,7 @@ as `ios-screenshots`.
   core and `mono.json` in the app group; that move isn't made yet.
 - **No server.** iOS counts down by itself. While Mono is closed, nothing changes the widget: tasks from other devices appear
   there after Mono was opened. At the end of a phase the Live Activity says that it is over and goes away when Mono is opened.
-- **Lock Screen.** The Live Activity shows the task there only if *Settings → Task on the Lock Screen* is on (off at first). The widget shows it,
+- **Lock Screen.** The Live Activity shows the task there only if *Settings → Timer & Start → Task on the Lock Screen* is on (off at first). The widget shows it,
   because whoever wants it there adds it; iOS can hide it while the iPhone is locked.
 - **Signing.** The Live Activity needs no capability. The widget needs the app group. Without one it only says “Open Mono once”; to install without it, build with
   `CODE_SIGN_ENTITLEMENTS=` (empty).

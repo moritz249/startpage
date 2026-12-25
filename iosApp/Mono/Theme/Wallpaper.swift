@@ -308,6 +308,7 @@ private struct Moving<Content: View>: View {
     let anchor: UnitPoint
     let content: Content
     @State private var there = false
+    @Environment(\.scenePhase) private var phase
 
     init(_ moves: Bool, _ seconds: Double, from: Pose = Pose(), to: Pose, back: Bool = true, anchor: UnitPoint = .center, @ViewBuilder content: () -> Content) {
         self.moves = moves
@@ -325,11 +326,24 @@ private struct Moving<Content: View>: View {
             .scaleEffect(x: pose.scale, y: pose.scale * pose.scaleY, anchor: anchor)
             .opacity(pose.opacity)
             .offset(x: pose.x, y: pose.y)
-            .onAppear {
-                guard moves else { return }
-                let once: Animation = back ? .easeInOut(duration: seconds) : .linear(duration: seconds)
-                withAnimation(once.repeatForever(autoreverses: back)) { there = true }
+            .onAppear(perform: start)
+            .onDisappear(perform: stop)
+            .onChange(of: phase) { _, new in
+                if new == .active { start() } else if new == .background { stop() }
             }
+    }
+
+    private func start() {
+        guard moves, !there else { return }
+        let once: Animation = back ? .easeInOut(duration: seconds) : .linear(duration: seconds)
+        withAnimation(once.repeatForever(autoreverses: back)) { there = true }
+    }
+
+    /// iOS drops an endless animation when the app or the tab goes away. Only from its beginning can it start again; it also saves power.
+    private func stop() {
+        var plain = Transaction()
+        plain.disablesAnimations = true
+        withTransaction(plain) { there = false }
     }
 }
 
