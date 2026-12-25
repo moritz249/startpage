@@ -32,6 +32,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Calm view | ✓ | ✓ | ✓ (**open**: by double tap) |
 | Notifications: end of a phase, sound, each kind on its own | ✓ | ✓ | ✓ end of a phase and sound; the rest comes with routines and due dates |
 | Keep the display on | ✓ | ✓ | ✓ |
+| Running timer outside the app | – | ✓ Dynamic Island and Lock Screen | **open** |
+| Widget with the current task | – | ✓ Home Screen and Lock Screen | **open** |
 | Focus lock for sites and apps | with the Windows and Android shells | – | ✓ (whole device: release build only) |
 
 ## Appearance
@@ -64,6 +66,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 
 - **Only in the web app:** keyboard shortcuts, the compact view `?mini`, several windows, installing from the browser and the side list
   on wide screens. A phone has no use for them.
+- **Web, timer outside the app and widget:** a website can't offer either.
 - **iPhone, focus lock:** written, but switched off. Apple only allows it with a paid account ([iosApp/README.md](../iosApp/README.md#focus-lock)).
 - **iPhone, links:** links to the web app (sync, copied tasks) open the web app, not Mono. Opening them in the app needs a paid account.
   Until then: scan the QR code in the app or paste the link there. For the start link of a routine the app has its own address.

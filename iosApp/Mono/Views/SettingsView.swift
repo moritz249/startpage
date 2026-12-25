@@ -100,6 +100,17 @@ struct SettingsView: View {
             }
         }
         .listRowBackground(t.panel)
+        if settings.timerOn {
+            Section {
+                Toggle("Timer in the Dynamic Island", isOn: $settings.liveTimer).tint(.green).accessibilityIdentifier("liveTimer")
+                if settings.liveTimer {
+                    Toggle("Task on the Lock Screen", isOn: $settings.taskWhenLocked).tint(.green).accessibilityIdentifier("taskWhenLocked")
+                }
+            } footer: {
+                Text("The running timer is also on the Lock Screen. Without the task, it only shows the time there.").foregroundStyle(t.muted)
+            }
+            .listRowBackground(t.panel)
+        }
         Section {
             Toggle("Show the next task on Start", isOn: $settings.upNext).tint(.green)
             Toggle("Show Someday", isOn: $settings.somedayOn).tint(.green).accessibilityIdentifier("somedayOn")

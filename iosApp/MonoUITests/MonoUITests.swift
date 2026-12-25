@@ -8,9 +8,9 @@ final class MonoUITests: XCTestCase {
 
     override func setUp() { continueAfterFailure = false }
 
-    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, simple: Bool = false, welcomed: Bool = true) {
+    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, simple: Bool = false, welcomed: Bool = true, liveTimer: Bool = false) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_US",
-                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-taskScale", "1", "-routinesOn", "YES", "-routinesExplained", demo ? "YES" : "NO",
+                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-liveTimer", liveTimer ? "YES" : "NO", "-taskScale", "1", "-routinesOn", "YES", "-routinesExplained", demo ? "YES" : "NO",
                                "-simple", simple ? "YES" : "NO", "-welcomed", welcomed ? "YES" : "NO", "-focusExplained", "NO", "-upNext", "YES",
                                "-somedayOn", "YES", "-somedayOpen", "YES", "-simpleLater", "NO", "-simpleDone", "YES", "-simpleOnTop", "NO",
                                "-emoji", "NO", "-iconsOff", "NO", "-shapes", "NO", "-noteFolded", "NO"]
@@ -434,6 +434,24 @@ final class MonoUITests: XCTestCase {
             launch(demo: true, language: language, dark: true, theme: "nord")
             shot("\(language)-5-dark")
         }
+    }
+
+    /// The picture shows whether the timer is in the Dynamic Island; the test itself can't look into it.
+    func testTimerOutsideTheApp() {
+        launch(demo: true, language: "de", liveTimer: true)
+        app.buttons["startTimer"].tap()
+        XCTAssertTrue(app.buttons["toggleTimer"].waitForExistence(timeout: 3))
+        sleep(1)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        shot("check-dynamic-island")
+        app.activate()
+        XCTAssertTrue(app.buttons["toggleTimer"].waitForExistence(timeout: 5))
+        tab(3)
+        scroll(to: app.switches["taskWhenLocked"])
+        XCTAssertTrue(app.switches["liveTimer"].exists)
+        XCTAssertTrue(app.switches["taskWhenLocked"].exists)
+        shot("check-live-timer")
     }
 
     /// Not for the store: to look at the rest, and at very large text.

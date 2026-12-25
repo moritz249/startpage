@@ -51,12 +51,20 @@ private struct Effects: ViewModifier {
         let sound, routines: Bool
     }
 
+    private var glance: Glance.Options {
+        let theme = model.theme(settings.theme, settings)
+        // A theme that is always light or always dark looks the same in the widget
+        let light = theme.mode == .dark ? theme.dark : theme.light, dark = theme.mode == .light ? theme.light : theme.dark
+        return Glance.Options(simple: settings.simple, liveTimer: settings.liveTimer, taskWhenLocked: settings.taskWhenLocked, light: light.palette, dark: dark.palette)
+    }
+
     func body(content: Content) -> some View {
         content
             .onChange(of: Notes(off: settings.notesOff, sound: settings.sound, routines: settings.routinesOn), initial: true) { _, new in
                 model.setNotes(off: new.off, sound: new.sound, routines: new.routines)
             }
             .onChange(of: settings.stayAwake, initial: true) { _, on in model.setStayAwake(on) }
+            .onChange(of: glance, initial: true) { _, new in model.setGlance(new) }
             // The look: what another device chose comes in, what is chosen here goes out
             .onChange(of: model.sharedLook, initial: true) { model.takeLook(settings) }
             .onChange(of: settings.look) { model.shareLook(settings) }

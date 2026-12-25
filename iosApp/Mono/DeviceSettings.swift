@@ -58,6 +58,10 @@ final class DeviceSettings {
     var simpleOnTop: Bool { didSet { store.set(simpleOnTop, forKey: "simpleOnTop") } }
     var simpleLarge: Bool { didSet { store.set(simpleLarge, forKey: "simpleLarge") } }
     var timerOn: Bool { didSet { store.set(timerOn, forKey: "timerOn") } }
+    /// The running timer on the Lock Screen and in the Dynamic Island.
+    var liveTimer: Bool { didSet { store.set(liveTimer, forKey: "liveTimer") } }
+    /// Off at first: anyone can read the Lock Screen.
+    var taskWhenLocked: Bool { didSet { store.set(taskWhenLocked, forKey: "taskWhenLocked") } }
     var stayAwake: Bool { didSet { store.set(stayAwake, forKey: "stayAwake") } }
     var upNext: Bool { didSet { store.set(upNext, forKey: "upNext") } }
     var noteFolded: Bool { didSet { store.set(noteFolded, forKey: "noteFolded") } }
@@ -81,7 +85,7 @@ final class DeviceSettings {
     private let store = UserDefaults.standard
     private static let keys = [
         "theme", "mode", "look", "sameLook", "wallpaperMoves", "iconsOff", "emoji", "emojiAnks", "shapes", "alignLeft", "taskScale", "buttonScale",
-        "timerScale", "simple", "simpleLater", "simpleDone", "simpleOnTop", "simpleLarge", "timerOn", "stayAwake", "upNext", "noteFolded",
+        "timerScale", "simple", "simpleLater", "simpleDone", "simpleOnTop", "simpleLarge", "timerOn", "liveTimer", "taskWhenLocked", "stayAwake", "upNext", "noteFolded",
         "somedayOn", "somedayOpen", "routinesOn", "readSteps", "notesOff", "sound", "welcomed", "focusExplained", "routinesExplained",
     ]
 
@@ -94,7 +98,7 @@ final class DeviceSettings {
         }
         store.register(defaults: [
             "theme": "papier", "mode": "auto", "sameLook": true, "wallpaperMoves": true, "emojiAnks": true, "taskScale": 1.0, "buttonScale": 1.0,
-            "timerScale": 1.0, "simpleDone": true, "timerOn": true, "stayAwake": true, "upNext": true, "somedayOn": true, "somedayOpen": true,
+            "timerScale": 1.0, "simpleDone": true, "timerOn": true, "liveTimer": true, "stayAwake": true, "upNext": true, "somedayOn": true, "somedayOpen": true,
             "routinesOn": true, "sound": true, "welcomed": true, "focusExplained": true,
         ])
         theme = store.string(forKey: "theme") ?? "papier"
@@ -116,6 +120,8 @@ final class DeviceSettings {
         simpleOnTop = store.bool(forKey: "simpleOnTop")
         simpleLarge = store.bool(forKey: "simpleLarge")
         timerOn = store.bool(forKey: "timerOn")
+        liveTimer = store.bool(forKey: "liveTimer")
+        taskWhenLocked = store.bool(forKey: "taskWhenLocked")
         stayAwake = store.bool(forKey: "stayAwake")
         upNext = store.bool(forKey: "upNext")
         noteFolded = store.bool(forKey: "noteFolded")
@@ -159,7 +165,7 @@ final class DeviceSettings {
         iconsOff = new.iconsOff; emoji = new.emoji; emojiAnks = new.emojiAnks; shapes = new.shapes; alignLeft = new.alignLeft
         taskScale = new.taskScale; buttonScale = new.buttonScale; timerScale = new.timerScale
         simple = new.simple; simpleLater = new.simpleLater; simpleDone = new.simpleDone; simpleOnTop = new.simpleOnTop; simpleLarge = new.simpleLarge
-        timerOn = new.timerOn; stayAwake = new.stayAwake; upNext = new.upNext; noteFolded = new.noteFolded
+        timerOn = new.timerOn; liveTimer = new.liveTimer; taskWhenLocked = new.taskWhenLocked; stayAwake = new.stayAwake; upNext = new.upNext; noteFolded = new.noteFolded
         somedayOn = new.somedayOn; somedayOpen = new.somedayOpen; routinesOn = new.routinesOn; readSteps = new.readSteps
         notesOff = new.notesOff; sound = new.sound; welcomed = new.welcomed
         focusExplained = new.focusExplained; routinesExplained = new.routinesExplained
