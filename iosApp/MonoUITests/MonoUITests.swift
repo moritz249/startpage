@@ -8,9 +8,9 @@ final class MonoUITests: XCTestCase {
 
     override func setUp() { continueAfterFailure = false }
 
-    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, lab: String = "A") {
+    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_US",
-                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-taskScale", "1", "-lab", lab]
+                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-taskScale", "1"]
         if demo { app.launchArguments.append("-demo") }
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launch()
@@ -76,32 +76,23 @@ final class MonoUITests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
-    func testLabA() { lab("A") }
-    func testLabB() { lab("B") }
-    func testLabC() { lab("C") }
-    func testLabD() { lab("D") }
-    func testLabE() { lab("E") }
-    private func lab(_ v: String) {
-        continueAfterFailure = true
-        app.launchArguments = []
-        launch(demo: true, lab: v)
+    /// Hold and drag, within a section and into another one.
+    func testDraggingOnTheBoard() {
+        launch(demo: true)
         tab(1)
-        func order(_ step: String) {
-            let names = ["Write proposal", "Check invoice", "Prepare taxes", "Call the dentist", "Go shopping", "Repair the bike", "Learn Japanese"]
-            let l = names.map { ($0, app.buttons[$0].exists ? app.buttons[$0].frame.minY : -1) }.sorted { $0.1 < $1.1 }
-            print("LAB \(v) \(step): \(l.map { "\($0.0.prefix(5))@\(Int($0.1))" }) now \(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '/3'")).firstMatch.label)")
-        }
-        XCTAssertTrue(app.buttons["Prepare taxes"].waitForExistence(timeout: 5))
-        order("start")
-        drag(app.buttons["Prepare taxes"], to: app.buttons["Go shopping"])
-        order("within")
-        drag(app.buttons["Prepare taxes"], to: app.buttons["Check invoice"])
-        order("into now")
-        let a = app.buttons["Repair the bike"].coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
-        a.press(forDuration: 1.5, thenDragTo: app.buttons["Go shopping"].coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.2)), withVelocity: 150, thenHoldForDuration: 1)
-        sleep(2)
-        order("coordinates")
-        shot("lab-\(v)")
+        let taxes = app.buttons["Prepare taxes"]
+        let dentist = app.buttons["Call the dentist"]
+        XCTAssertTrue(taxes.waitForExistence(timeout: 5))
+        XCTAssertLessThan(taxes.frame.minY, dentist.frame.minY)
+        drag(taxes, to: app.buttons["Go shopping"])
+        shot("check-drag-within")
+        XCTAssertLessThan(dentist.frame.minY, taxes.frame.minY)
+        XCTAssertTrue(app.staticTexts["2/3"].exists)
+        drag(taxes, to: app.buttons["Check invoice"])
+        shot("check-drag-into-now")
+        XCTAssertTrue(app.staticTexts["3/3"].exists)
+        XCTAssertLessThan(taxes.frame.minY, dentist.frame.minY)
+        XCTAssertLessThan(dentist.frame.minY, app.buttons["Go shopping"].frame.minY)
     }
 
     private func drag(_ from: XCUIElement, to: XCUIElement) {

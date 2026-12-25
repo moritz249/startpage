@@ -46,8 +46,18 @@ final class AppModel {
         return dir.appending(path: "mono.json").path(percentEncoded: false)
     }
 
+    /// Takes the new state over at once. The core's callback only comes a moment later, and by then a list in which a row
+    /// was just dropped would already have redrawn itself from the old order.
+    @discardableResult
+    private func dispatch(_ action: Action) -> Outcome {
+        let result = core.dispatch(action: action)
+        changed(core.state)
+        return result
+    }
+
     private func changed(_ new: MonoState) {
         let old = state
+        guard old != new else { return }
         state = new
         if old.timer != new.timer || old.focus != new.focus { alerts.update(state: new, isBreak: core.isBreak()) }
     }
@@ -100,7 +110,7 @@ final class AppModel {
 
     /// New tasks go to Next, as in the web app; `asFocus` makes it the large task. Returns a message if it was refused.
     func add(_ text: String, asFocus: Bool = false) -> String? {
-        let result = core.dispatch(action: ActionAdd(text: text, column: asFocus ? .now : .next))
+        let result = dispatch(ActionAdd(text: text, column: asFocus ? .now : .next))
         return result.ok ? nil : refusal(result, text)
     }
 
@@ -123,28 +133,28 @@ final class AppModel {
 
     func endPause() {
         pauseTask?.cancel()
-        if state.doneText != nil { _ = core.dispatch(action: ActionClearDone.shared) }
+        if state.doneText != nil { dispatch(ActionClearDone.shared) }
     }
 
     func complete(_ text: String) {
-        _ = core.dispatch(action: ActionComplete(text: text))
+        dispatch(ActionComplete(text: text))
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         notice = Notice(text: String(localized: "“\(text)” done"), undo: true)
     }
 
     func remove(_ text: String) {
-        _ = core.dispatch(action: ActionRemove(text: text))
+        dispatch(ActionRemove(text: text))
         notice = Notice(text: String(localized: "“\(text)” deleted"), undo: true)
     }
 
     func clearNext() {
-        _ = core.dispatch(action: ActionClearNext.shared)
+        dispatch(ActionClearNext.shared)
         notice = Notice(text: String(localized: "Next cleared"), undo: true)
     }
 
     /// Brings a task back from the Done list; like a new one it goes to Next.
     func restore(_ text: String) {
-        guard core.dispatch(action: ActionRestore(text: text)).ok else { return }
+        guard dispatch(ActionRestore(text: text)).ok else { return }
         if state.now.contains(text) { move(text, to: .next) }
         notice = Notice(text: String(localized: "“\(text)” is back in Next"), undo: true)
     }
@@ -152,12 +162,13 @@ final class AppModel {
     func undo() {
         pauseTask?.cancel()
         _ = core.undo()
+        changed(core.state)
         notice = nil
     }
 
     /// `index` nil: at the end.
     func move(_ text: String, to column: Column, index: Int? = nil) {
-        _ = core.dispatch(action: ActionMove(text: text, to: column, index: index.map { KotlinInt(int: Int32($0)) }))
+        dispatch(ActionMove(text: text, to: column, index: index.map { KotlinInt(int: Int32($0)) }))
     }
 
     /// The first task from Next, otherwise from Someday, becomes the large one.
@@ -168,27 +179,27 @@ final class AppModel {
 
     /// Returns a message if the new text was refused.
     func rename(_ old: String, to new: String) -> String? {
-        let result = core.dispatch(action: ActionRename(old: old, new: new))
+        let result = dispatch(ActionRename(old: old, new: new))
         return result.ok ? nil : refusal(result, new)
     }
 
-    func setColor(_ text: String, _ color: TaskColor?) { _ = core.dispatch(action: ActionSetColor(text: text, color: color)) }
-    func setNote(_ text: String, _ note: String) { _ = core.dispatch(action: ActionSetNote(text: text, note: note)) }
+    func setColor(_ text: String, _ color: TaskColor?) { dispatch(ActionSetColor(text: text, color: color)) }
+    func setNote(_ text: String, _ note: String) { dispatch(ActionSetNote(text: text, note: note)) }
 
     // MARK: Timer
 
     func startTimer() {
         alerts.askOnce()
-        _ = core.dispatch(action: ActionStartTimer.shared)
+        dispatch(ActionStartTimer.shared)
     }
 
-    func holdTimer() { _ = core.dispatch(action: ActionHoldTimer.shared) }
-    func skipPhase() { _ = core.dispatch(action: ActionSkipPhase.shared) }
-    func resetTimer() { _ = core.dispatch(action: ActionResetTimer.shared) }
+    func holdTimer() { dispatch(ActionHoldTimer.shared) }
+    func skipPhase() { dispatch(ActionSkipPhase.shared) }
+    func resetTimer() { dispatch(ActionResetTimer.shared) }
 
     func setMinutes(_ minutes: Int, forBreak: Bool) {
         let kind: TimerMode = forBreak ? TimerMode.focus.other : .focus
-        _ = core.dispatch(action: ActionSetDuration(kind: kind, minutes: Int32(minutes)))
+        dispatch(ActionSetDuration(kind: kind, minutes: Int32(minutes)))
     }
 
     /// Remaining time of the current phase in seconds, rounded up so that it starts at 25:00 and ends at 0:00.
