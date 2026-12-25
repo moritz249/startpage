@@ -77,7 +77,7 @@ struct RoutinesView: View {
                                 .frame(width: 44, height: 44)
                                 .foregroundStyle(t.fg)
                                 .background(t.button, in: .circle)
-                                .contentShape(.circle)
+                                .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Start \(routine.title)")

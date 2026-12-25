@@ -328,7 +328,11 @@ final class MonoUITests: XCTestCase {
         for index in 0..<4 {
             tab(index)
             sleep(1)
-            try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .trait])
+            try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .trait]) { issue in
+                // Every issue still fails the test; this only says where it is
+                XCTFail("Tab \(index): \(issue.compactDescription): \(issue.element?.debugDescription.prefix(300) ?? "unknown element")")
+                return false
+            }
         }
     }
 }
