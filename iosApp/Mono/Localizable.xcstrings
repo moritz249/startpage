@@ -694,17 +694,6 @@
         }
       }
     },
-    "Next task": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nächste Aufgabe"
-          }
-        }
-      }
-    },
     "No color": {
       "extractionState": "manual",
       "localizations": {
@@ -1075,28 +1064,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start"
-          }
-        }
-      }
-    },
-    "Start break · %lld min": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause starten · %lld min"
-          }
-        }
-      }
-    },
-    "Start focus · %lld min": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fokus starten · %lld min"
           }
         }
       }
@@ -4450,6 +4417,204 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dunkelrot"
+          }
+        }
+      }
+    },
+    "Continue with “%@”": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter mit „%@“"
+          }
+        }
+      }
+    },
+    "New": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu"
+          }
+        }
+      }
+    },
+    "Start focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fokus starten"
+          }
+        }
+      }
+    },
+    "Start break": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause starten"
+          }
+        }
+      }
+    },
+    "Below the task you can turn it on again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter der Aufgabe schaltest du ihn wieder ein."
+          }
+        }
+      }
+    },
+    "Don’t show here": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier nicht anzeigen"
+          }
+        }
+      }
+    },
+    "You find it again in Settings, under Timer & Start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du findest es wieder in den Einstellungen unter „Timer & Start“."
+          }
+        }
+      }
+    },
+    "Turn timer on": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer einschalten"
+          }
+        }
+      }
+    },
+    "Skip the tour": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour überspringen"
+          }
+        }
+      }
+    },
+    "Add tasks here. They go to “Next”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier legst du Aufgaben an. Sie landen in „Als Nächstes“."
+          }
+        }
+      }
+    },
+    "Your task is waiting in “Next”. Move it to “Now” here and get started.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an."
+          }
+        }
+      }
+    },
+    "One tap gives you %lld min of focus, then %lld min of break. Tap the time to change it or to turn the timer off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Tipp gibt dir %1$lld Min. Fokus und danach %2$lld Min. Pause. Tipp auf die Zeit, um sie zu ändern oder den Timer auszuschalten."
+          }
+        }
+      }
+    },
+    "The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Gedrückt halten und ziehen ordnet sie."
+          }
+        }
+      }
+    },
+    "Add a task": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgabe anlegen"
+          }
+        }
+      }
+    },
+    "Show board": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Board ansehen"
+          }
+        }
+      }
+    },
+    "Show the tour again": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour noch mal zeigen"
+          }
+        }
+      }
+    },
+    "List options": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optionen der Liste"
+          }
+        }
+      }
+    },
+    "Begin": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfangen"
           }
         }
       }

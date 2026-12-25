@@ -143,25 +143,32 @@ private struct StartOptionsView: View {
     }
 }
 
-/// The options of the simple list.
-private struct ListOptionsView: View {
+/// The options of the simple list, in the settings and in the menu at the list itself.
+struct ListOptions: View {
     @Environment(DeviceSettings.self) private var settings
-    @Environment(\.theme) private var t
 
     var body: some View {
         @Bindable var settings = settings
+        Toggle("Show Someday", isOn: $settings.simpleLater).tint(.green).accessibilityIdentifier("simpleLater")
+        Toggle("Show completed tasks", isOn: $settings.simpleDone).tint(.green)
+        Picker("New tasks", selection: $settings.simpleOnTop) {
+            Text("Top").tag(true)
+            Text("Bottom").tag(false)
+        }
+        Picker("Size", selection: $settings.simpleLarge) {
+            Text("Normal").tag(false)
+            Text("Large").tag(true)
+        }
+    }
+}
+
+private struct ListOptionsView: View {
+    @Environment(\.theme) private var t
+
+    var body: some View {
         Form {
             Section {
-                Toggle("Show Someday", isOn: $settings.simpleLater).tint(.green).accessibilityIdentifier("simpleLater")
-                Toggle("Show completed tasks", isOn: $settings.simpleDone).tint(.green)
-                Picker("New tasks", selection: $settings.simpleOnTop) {
-                    Text("Top").tag(true)
-                    Text("Bottom").tag(false)
-                }
-                Picker("Size", selection: $settings.simpleLarge) {
-                    Text("Normal").tag(false)
-                    Text("Large").tag(true)
-                }
+                ListOptions()
             }
             .listRowBackground(t.panel)
         }
@@ -213,6 +220,8 @@ private struct GeneralView: View {
 }
 
 private struct AboutView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
 
     private static let site = "https://moritz249.github.io/startpage/"
@@ -224,6 +233,13 @@ private struct AboutView: View {
         Form {
             Section {
                 NavigationLink("How it works") { HelpView() }
+                if !settings.simple {
+                    Button("Show the tour again") {
+                        settings.tour = 0
+                        model.goTo = .start
+                    }
+                    .accessibilityIdentifier("showTour")
+                }
                 Link("Send feedback", destination: feedback)
                 Link("Help & contact", destination: page("support"))
             }

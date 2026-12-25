@@ -84,13 +84,15 @@ final class DeviceSettings {
     var welcomed: Bool { didSet { store.set(welcomed, forKey: "welcomed") } }
     /// “How focus works”, shown when changing to the full mode for the first time.
     var focusExplained: Bool { didSet { store.set(focusExplained, forKey: "focusExplained") } }
+    /// How much of the tour on Start was confirmed; `TourStep.count` = over.
+    var tour: Int { didSet { store.set(tour, forKey: "tour") } }
     var routinesExplained: Bool { didSet { store.set(routinesExplained, forKey: "routinesExplained") } }
 
     private let store = UserDefaults.standard
     private static let keys = [
         "theme", "mode", "look", "sameLook", "wallpaperMoves", "wallpaperSpeed", "wallpaperStrength", "iconsOff", "emoji", "emojiAnks", "shapes", "alignLeft", "taskScale", "buttonScale",
         "timerScale", "simple", "simpleLater", "simpleDone", "simpleOnTop", "simpleLarge", "timerOn", "liveTimer", "taskWhenLocked", "stayAwake", "upNext", "noteFolded",
-        "somedayOn", "somedayOpen", "routinesOn", "readSteps", "notesOff", "sound", "welcomed", "focusExplained", "routinesExplained",
+        "somedayOn", "somedayOpen", "routinesOn", "readSteps", "notesOff", "sound", "welcomed", "focusExplained", "routinesExplained", "tour",
     ]
 
     /// `isFirstStart`: Mono was never used on this iPhone. It then begins like the web app: with the welcome and the simple list.
@@ -103,7 +105,7 @@ final class DeviceSettings {
         store.register(defaults: [
             "theme": "papier", "mode": "auto", "sameLook": true, "wallpaperMoves": true, "wallpaperSpeed": 1.0, "wallpaperStrength": 1.0, "emojiAnks": true, "taskScale": 1.0, "buttonScale": 1.0,
             "timerScale": 1.0, "simpleDone": true, "timerOn": true, "liveTimer": true, "stayAwake": true, "upNext": true, "somedayOn": true, "somedayOpen": true,
-            "routinesOn": true, "sound": true, "welcomed": true, "focusExplained": true,
+            "routinesOn": true, "sound": true, "welcomed": true, "focusExplained": true, "tour": TourStep.count,
         ])
         theme = store.string(forKey: "theme") ?? "papier"
         mode = Mode(rawValue: store.string(forKey: "mode") ?? "") ?? .auto
@@ -140,6 +142,7 @@ final class DeviceSettings {
         welcomed = store.bool(forKey: "welcomed")
         focusExplained = store.bool(forKey: "focusExplained")
         routinesExplained = store.bool(forKey: "routinesExplained")
+        tour = store.integer(forKey: "tour")
     }
 
     /// The web app's look for new people: Papier with waves, Space Grotesk and a blue accent.
@@ -148,7 +151,7 @@ final class DeviceSettings {
     )
 
     private static var newUser: [String: Any] {
-        ["look": (try? JSONEncoder().encode(newLook)) ?? Data(), "simple": true, "routinesOn": false, "upNext": false, "welcomed": false, "focusExplained": false]
+        ["look": (try? JSONEncoder().encode(newLook)) ?? Data(), "simple": true, "routinesOn": false, "upNext": false, "welcomed": false, "focusExplained": false, "tour": 0]
     }
 
     // MARK: Reset
@@ -175,6 +178,6 @@ final class DeviceSettings {
         timerOn = new.timerOn; liveTimer = new.liveTimer; taskWhenLocked = new.taskWhenLocked; stayAwake = new.stayAwake; upNext = new.upNext; noteFolded = new.noteFolded
         somedayOn = new.somedayOn; somedayOpen = new.somedayOpen; routinesOn = new.routinesOn; readSteps = new.readSteps
         notesOff = new.notesOff; sound = new.sound; welcomed = new.welcomed
-        focusExplained = new.focusExplained; routinesExplained = new.routinesExplained
+        focusExplained = new.focusExplained; routinesExplained = new.routinesExplained; tour = new.tour
     }
 }

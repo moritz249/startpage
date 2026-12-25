@@ -70,6 +70,8 @@ private struct Effects: ViewModifier {
             .onChange(of: settings.look) { model.shareLook(settings) }
             .onChange(of: settings.theme) { model.shareLook(settings) }
             .onChange(of: settings.sameLook) { _, on in if on { model.takeLook(settings) } }
+            // Wherever it was switched off: no timer goes on unseen
+            .onChange(of: settings.timerOn) { _, on in if !on { model.resetTimer() } }
             .onChange(of: settings.simple) { _, simple in
                 if simple {
                     if model.state.timer.running { model.resetTimer() }

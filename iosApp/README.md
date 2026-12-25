@@ -29,7 +29,7 @@ widget (`….widget`) and the app group (`group.…`) follow from it; iOS refuse
 | `Mono/PhaseAlerts.swift`, `ReminderPlan.swift` | Notifications for the end of a phase or a routine step, due tasks and routines, planned on the iPhone (no push server) |
 | `Mono/DeviceSettings.swift` | Everything set on this iPhone: look, sizes, simple mode, timer, routines, notifications; only the look is synced, if wanted |
 | `Mono/Day.swift`, `RoutineDraft.swift` | Calendar days for display; a routine while it is being edited |
-| `Mono/Views/` | Welcome, Start, board, simple list, sheets for tasks, routines (list, templates, editor, run), settings, appearance, theme editor, sync, copying tasks once, QR scanner |
+| `Mono/Views/` | Welcome, tour, Start, board, simple list, sheets for tasks, routines (list, templates, editor, run), settings, appearance, theme editor, sync, copying tasks once, QR scanner |
 | `Mono/Theme/` | Colours, own themes, look per theme (`Look.swift`), wallpapers, icons, fonts |
 | `Mono/Data/` | The web app's icons and routine templates, generated: `node tests/app-data.mjs` |
 | `Mono/Glance.swift` | Keeps the widget and the Live Activity up to date, see [below](#widget-and-live-activity) |
