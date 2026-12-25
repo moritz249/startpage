@@ -2408,6 +2408,1648 @@
         "focusMin": 25,
         "breakMin": 5
       }
+    },
+    {
+      "name": "Icon and due date of a new local task go with it",
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "icons": {
+          "A": "house"
+        }
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "icons": {
+          "A": "mail",
+          "B": "car"
+        },
+        "due": {
+          "B": {
+            "d": "2026-12-24",
+            "r": "09:00"
+          }
+        }
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "icons": {
+          "A": "house",
+          "B": "car"
+        },
+        "due": {
+          "B": {
+            "d": "2026-12-24",
+            "r": "09:00"
+          }
+        }
+      }
+    },
+    {
+      "name": "Base: icons and due dates changed here are carried over, changed on both sides the server's stay",
+      "base": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "icons": {
+          "A": "house",
+          "B": "mail"
+        },
+        "due": {
+          "A": {
+            "d": "2026-12-24"
+          },
+          "C": {
+            "d": "2026-12-25",
+            "r": "08:00"
+          }
+        }
+      },
+      "remote": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "icons": {
+          "A": "house",
+          "B": "car"
+        },
+        "due": {
+          "A": {
+            "d": "2026-12-24"
+          },
+          "C": {
+            "d": "2026-12-25",
+            "r": "08:00"
+          }
+        }
+      },
+      "local": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "icons": {
+          "A": "star",
+          "C": "gift"
+        },
+        "due": {
+          "A": {
+            "d": "2026-12-31",
+            "r": "10:00"
+          }
+        }
+      },
+      "expected": {
+        "now": [],
+        "backlog": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "later": [],
+        "doneText": null,
+        "history": [],
+        "colors": {},
+        "spent": {},
+        "notes": {},
+        "timer": {
+          "mode": "focus",
+          "running": false,
+          "endsAt": 0,
+          "left": null,
+          "task": null,
+          "at": 0
+        },
+        "focusMin": 25,
+        "breakMin": 5,
+        "icons": {
+          "A": "star",
+          "B": "car",
+          "C": "gift"
+        },
+        "due": {
+          "A": {
+            "d": "2026-12-31",
+            "r": "10:00"
+          }
+        }
+      }
+    }
+  ],
+  "dates": [
+    {
+      "today": "2026-12-25",
+      "minute": 630,
+      "lang": "de",
+      "cases": [
+        {
+          "input": "Decathlon morgen 15 Uhr",
+          "found": {
+            "text": "Decathlon",
+            "d": "2026-12-26",
+            "r": "15:00"
+          }
+        },
+        {
+          "input": "Morgen einkaufen",
+          "found": {
+            "text": "Einkaufen",
+            "d": "2026-12-26"
+          }
+        },
+        {
+          "input": "Arzt heute um 23:59 Uhr",
+          "found": {
+            "text": "Arzt",
+            "d": "2026-12-25",
+            "r": "23:59"
+          }
+        },
+        {
+          "input": "Übermorgen lesen",
+          "found": {
+            "text": "Lesen",
+            "d": "2026-12-27"
+          }
+        },
+        {
+          "input": "Kino morgen Abend um 8",
+          "found": {
+            "text": "Kino",
+            "d": "2026-12-26",
+            "r": "20:00"
+          }
+        },
+        {
+          "input": "Sport Freitag",
+          "found": {
+            "text": "Sport",
+            "d": "2027-01-01"
+          }
+        },
+        {
+          "input": "Paket in 3 Tagen",
+          "found": {
+            "text": "Paket",
+            "d": "2026-12-28"
+          }
+        },
+        {
+          "input": "Steuer bis morgen.",
+          "found": {
+            "text": "Steuer.",
+            "d": "2026-12-26"
+          }
+        },
+        {
+          "input": "Dentist tomorrow 3pm",
+          "found": {
+            "text": "Dentist",
+            "d": "2026-12-26",
+            "r": "15:00"
+          }
+        },
+        {
+          "input": "Rechnung vom 12.12. morgen bezahlen",
+          "found": {
+            "text": "Rechnung vom 12.12. bezahlen",
+            "d": "2026-12-26"
+          }
+        },
+        {
+          "input": "Kapitel 3 am Montag",
+          "found": {
+            "text": "Kapitel 3",
+            "d": "2026-12-28"
+          }
+        },
+        {
+          "input": "Geschenk am 24.12. um 10:30",
+          "found": {
+            "text": "Geschenk",
+            "d": "2027-12-24",
+            "r": "10:30"
+          }
+        },
+        {
+          "input": "Morgen",
+          "found": null
+        },
+        {
+          "input": "heute 15 Uhr",
+          "found": null
+        },
+        {
+          "input": "Mo anrufen",
+          "found": null
+        },
+        {
+          "input": "so machen",
+          "found": null
+        },
+        {
+          "input": "Guten Morgen sagen",
+          "found": null
+        },
+        {
+          "input": "am Morgen Yoga",
+          "found": null
+        },
+        {
+          "input": "jeden Freitag Sport",
+          "found": null
+        },
+        {
+          "input": "jeden Tag 8 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "Rechnung vom 12.12. prüfen",
+          "found": null
+        },
+        {
+          "input": "Für morgen packen",
+          "found": null
+        },
+        {
+          "input": "Morgenroutine",
+          "found": null
+        },
+        {
+          "input": "Version 2.5 testen",
+          "found": null
+        },
+        {
+          "input": "2.5 Liter Milch",
+          "found": null
+        },
+        {
+          "input": "von Montag bis Freitag Urlaub",
+          "found": null
+        },
+        {
+          "input": "24. bis 26.12. Urlaub",
+          "found": null
+        },
+        {
+          "input": "heute oder morgen putzen",
+          "found": null
+        },
+        {
+          "input": "von 15 bis 16 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "15-16 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "Termin 31.2. prüfen",
+          "found": null
+        },
+        {
+          "input": "Laufen 5:30 min",
+          "found": null
+        },
+        {
+          "input": "every Friday gym",
+          "found": null
+        },
+        {
+          "input": "Call mum on Jan 3",
+          "found": null
+        },
+        {
+          "input": "Pay rent on the 1st of February 2027",
+          "found": {
+            "text": "Pay rent on the",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Meeting 2027-03-01 9:15",
+          "found": {
+            "text": "Meeting",
+            "d": "2027-03-01",
+            "r": "09:15"
+          }
+        },
+        {
+          "input": "Friseur am 29.2.",
+          "found": {
+            "text": "Friseur",
+            "d": "2028-02-29"
+          }
+        },
+        {
+          "input": "Miete in einem Monat",
+          "found": {
+            "text": "Miete",
+            "d": "2027-01-25"
+          }
+        },
+        {
+          "input": "Zahnarzt nächste Woche Dienstag 8 Uhr",
+          "found": {
+            "text": "Zahnarzt",
+            "d": "2026-12-29",
+            "r": "08:00"
+          }
+        },
+        {
+          "input": "Report by Friday 5 pm",
+          "found": {
+            "text": "Report",
+            "d": "2027-01-01",
+            "r": "17:00"
+          }
+        },
+        {
+          "input": "Yoga at 7 am",
+          "found": null
+        },
+        {
+          "input": "Müll raus 7 Uhr",
+          "found": {
+            "text": "Müll raus",
+            "d": "2026-12-26",
+            "r": "07:00"
+          }
+        },
+        {
+          "input": "Wäsche (morgen)",
+          "found": {
+            "text": "Wäsche",
+            "d": "2026-12-26"
+          }
+        },
+        {
+          "input": "Party tonight",
+          "found": {
+            "text": "Party",
+            "d": "2026-12-25",
+            "r": "20:00"
+          }
+        },
+        {
+          "input": "Brunch Sonntag Mittag um 1",
+          "found": {
+            "text": "Brunch",
+            "d": "2026-12-27",
+            "r": "13:00"
+          }
+        },
+        {
+          "input": "Mi 14:30 Zahnarzt",
+          "found": {
+            "text": "Zahnarzt",
+            "d": "2026-12-30",
+            "r": "14:30"
+          }
+        },
+        {
+          "input": "Am Do Pakete holen",
+          "found": {
+            "text": "Pakete holen",
+            "d": "2026-12-31"
+          }
+        },
+        {
+          "input": "Auto TÜV März 2027",
+          "found": null
+        },
+        {
+          "input": "Büro am 3. März",
+          "found": {
+            "text": "Büro",
+            "d": "2027-03-03"
+          }
+        },
+        {
+          "input": "ÜBERMORGEN ÄPFEL KAUFEN",
+          "found": {
+            "text": "ÄPFEL KAUFEN",
+            "d": "2026-12-27"
+          }
+        },
+        {
+          "input": "Bis Freitag, 8.1. Antrag abgeben",
+          "found": {
+            "text": "Antrag abgeben",
+            "d": "2027-01-08"
+          }
+        },
+        {
+          "input": "Milch und Brot",
+          "found": null
+        },
+        {
+          "input": "Urlaub ab 3.1. planen",
+          "found": null
+        },
+        {
+          "input": "in zwei Wochen Reifen wechseln",
+          "found": {
+            "text": "Reifen wechseln",
+            "d": "2027-01-08"
+          }
+        },
+        {
+          "input": "next week Monday review",
+          "found": {
+            "text": "review",
+            "d": "2026-12-28"
+          }
+        },
+        {
+          "input": "Um 18 Uhr kochen",
+          "found": {
+            "text": "Kochen",
+            "d": "2026-12-25",
+            "r": "18:00"
+          }
+        },
+        {
+          "input": "Anruf 25:00 Uhr",
+          "found": null
+        },
+        {
+          "input": "Tisch für 4 heute um 19 Uhr",
+          "found": {
+            "text": "Tisch für 4",
+            "d": "2026-12-25",
+            "r": "19:00"
+          }
+        }
+      ]
+    },
+    {
+      "today": "2026-12-25",
+      "minute": 630,
+      "lang": "en",
+      "cases": [
+        {
+          "input": "Decathlon morgen 15 Uhr",
+          "found": {
+            "text": "Decathlon",
+            "d": "2026-12-26",
+            "r": "15:00"
+          }
+        },
+        {
+          "input": "Morgen einkaufen",
+          "found": {
+            "text": "Einkaufen",
+            "d": "2026-12-26"
+          }
+        },
+        {
+          "input": "Arzt heute um 23:59 Uhr",
+          "found": {
+            "text": "Arzt",
+            "d": "2026-12-25",
+            "r": "23:59"
+          }
+        },
+        {
+          "input": "Übermorgen lesen",
+          "found": {
+            "text": "Lesen",
+            "d": "2026-12-27"
+          }
+        },
+        {
+          "input": "Kino morgen Abend um 8",
+          "found": {
+            "text": "Kino",
+            "d": "2026-12-26",
+            "r": "20:00"
+          }
+        },
+        {
+          "input": "Sport Freitag",
+          "found": {
+            "text": "Sport",
+            "d": "2027-01-01"
+          }
+        },
+        {
+          "input": "Paket in 3 Tagen",
+          "found": {
+            "text": "Paket",
+            "d": "2026-12-28"
+          }
+        },
+        {
+          "input": "Steuer bis morgen.",
+          "found": {
+            "text": "Steuer.",
+            "d": "2026-12-26"
+          }
+        },
+        {
+          "input": "Dentist tomorrow 3pm",
+          "found": {
+            "text": "Dentist",
+            "d": "2026-12-26",
+            "r": "15:00"
+          }
+        },
+        {
+          "input": "Rechnung vom 12.12. morgen bezahlen",
+          "found": {
+            "text": "Rechnung vom 12.12. bezahlen",
+            "d": "2026-12-26"
+          }
+        },
+        {
+          "input": "Kapitel 3 am Montag",
+          "found": {
+            "text": "Kapitel 3",
+            "d": "2026-12-28"
+          }
+        },
+        {
+          "input": "Geschenk am 24.12. um 10:30",
+          "found": {
+            "text": "Geschenk",
+            "d": "2027-12-24",
+            "r": "10:30"
+          }
+        },
+        {
+          "input": "Morgen",
+          "found": null
+        },
+        {
+          "input": "heute 15 Uhr",
+          "found": null
+        },
+        {
+          "input": "Mo anrufen",
+          "found": null
+        },
+        {
+          "input": "so machen",
+          "found": null
+        },
+        {
+          "input": "Guten Morgen sagen",
+          "found": null
+        },
+        {
+          "input": "am Morgen Yoga",
+          "found": null
+        },
+        {
+          "input": "jeden Freitag Sport",
+          "found": null
+        },
+        {
+          "input": "jeden Tag 8 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "Rechnung vom 12.12. prüfen",
+          "found": null
+        },
+        {
+          "input": "Für morgen packen",
+          "found": null
+        },
+        {
+          "input": "Morgenroutine",
+          "found": null
+        },
+        {
+          "input": "Version 2.5 testen",
+          "found": null
+        },
+        {
+          "input": "2.5 Liter Milch",
+          "found": null
+        },
+        {
+          "input": "von Montag bis Freitag Urlaub",
+          "found": null
+        },
+        {
+          "input": "24. bis 26.12. Urlaub",
+          "found": null
+        },
+        {
+          "input": "heute oder morgen putzen",
+          "found": null
+        },
+        {
+          "input": "von 15 bis 16 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "15-16 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "Termin 31.2. prüfen",
+          "found": null
+        },
+        {
+          "input": "Laufen 5:30 min",
+          "found": null
+        },
+        {
+          "input": "every Friday gym",
+          "found": null
+        },
+        {
+          "input": "Call mum on Jan 3",
+          "found": {
+            "text": "Call mum",
+            "d": "2027-01-03"
+          }
+        },
+        {
+          "input": "Pay rent on the 1st of February 2027",
+          "found": {
+            "text": "Pay rent on the",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Meeting 2027-03-01 9:15",
+          "found": {
+            "text": "Meeting",
+            "d": "2027-03-01",
+            "r": "09:15"
+          }
+        },
+        {
+          "input": "Friseur am 29.2.",
+          "found": {
+            "text": "Friseur",
+            "d": "2028-02-29"
+          }
+        },
+        {
+          "input": "Miete in einem Monat",
+          "found": {
+            "text": "Miete",
+            "d": "2027-01-25"
+          }
+        },
+        {
+          "input": "Zahnarzt nächste Woche Dienstag 8 Uhr",
+          "found": {
+            "text": "Zahnarzt",
+            "d": "2026-12-29",
+            "r": "08:00"
+          }
+        },
+        {
+          "input": "Report by Friday 5 pm",
+          "found": {
+            "text": "Report",
+            "d": "2027-01-01",
+            "r": "17:00"
+          }
+        },
+        {
+          "input": "Yoga at 7 am",
+          "found": {
+            "text": "Yoga",
+            "d": "2026-12-26",
+            "r": "07:00"
+          }
+        },
+        {
+          "input": "Müll raus 7 Uhr",
+          "found": {
+            "text": "Müll raus",
+            "d": "2026-12-26",
+            "r": "07:00"
+          }
+        },
+        {
+          "input": "Wäsche (morgen)",
+          "found": {
+            "text": "Wäsche",
+            "d": "2026-12-26"
+          }
+        },
+        {
+          "input": "Party tonight",
+          "found": {
+            "text": "Party",
+            "d": "2026-12-25",
+            "r": "20:00"
+          }
+        },
+        {
+          "input": "Brunch Sonntag Mittag um 1",
+          "found": {
+            "text": "Brunch",
+            "d": "2026-12-27",
+            "r": "13:00"
+          }
+        },
+        {
+          "input": "Mi 14:30 Zahnarzt",
+          "found": {
+            "text": "Zahnarzt",
+            "d": "2026-12-30",
+            "r": "14:30"
+          }
+        },
+        {
+          "input": "Am Do Pakete holen",
+          "found": {
+            "text": "Pakete holen",
+            "d": "2026-12-31"
+          }
+        },
+        {
+          "input": "Auto TÜV März 2027",
+          "found": null
+        },
+        {
+          "input": "Büro am 3. März",
+          "found": {
+            "text": "Büro",
+            "d": "2027-03-03"
+          }
+        },
+        {
+          "input": "ÜBERMORGEN ÄPFEL KAUFEN",
+          "found": {
+            "text": "ÄPFEL KAUFEN",
+            "d": "2026-12-27"
+          }
+        },
+        {
+          "input": "Bis Freitag, 8.1. Antrag abgeben",
+          "found": {
+            "text": "Antrag abgeben",
+            "d": "2027-01-08"
+          }
+        },
+        {
+          "input": "Milch und Brot",
+          "found": null
+        },
+        {
+          "input": "Urlaub ab 3.1. planen",
+          "found": null
+        },
+        {
+          "input": "in zwei Wochen Reifen wechseln",
+          "found": {
+            "text": "Reifen wechseln",
+            "d": "2027-01-08"
+          }
+        },
+        {
+          "input": "next week Monday review",
+          "found": {
+            "text": "review",
+            "d": "2026-12-28"
+          }
+        },
+        {
+          "input": "Um 18 Uhr kochen",
+          "found": {
+            "text": "Kochen",
+            "d": "2026-12-25",
+            "r": "18:00"
+          }
+        },
+        {
+          "input": "Anruf 25:00 Uhr",
+          "found": null
+        },
+        {
+          "input": "Tisch für 4 heute um 19 Uhr",
+          "found": {
+            "text": "Tisch für 4",
+            "d": "2026-12-25",
+            "r": "19:00"
+          }
+        }
+      ]
+    },
+    {
+      "today": "2027-01-31",
+      "minute": 1265,
+      "lang": "de",
+      "cases": [
+        {
+          "input": "Decathlon morgen 15 Uhr",
+          "found": {
+            "text": "Decathlon",
+            "d": "2027-02-01",
+            "r": "15:00"
+          }
+        },
+        {
+          "input": "Morgen einkaufen",
+          "found": {
+            "text": "Einkaufen",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Arzt heute um 23:59 Uhr",
+          "found": {
+            "text": "Arzt",
+            "d": "2027-01-31",
+            "r": "23:59"
+          }
+        },
+        {
+          "input": "Übermorgen lesen",
+          "found": {
+            "text": "Lesen",
+            "d": "2027-02-02"
+          }
+        },
+        {
+          "input": "Kino morgen Abend um 8",
+          "found": {
+            "text": "Kino",
+            "d": "2027-02-01",
+            "r": "20:00"
+          }
+        },
+        {
+          "input": "Sport Freitag",
+          "found": {
+            "text": "Sport",
+            "d": "2027-02-05"
+          }
+        },
+        {
+          "input": "Paket in 3 Tagen",
+          "found": {
+            "text": "Paket",
+            "d": "2027-02-03"
+          }
+        },
+        {
+          "input": "Steuer bis morgen.",
+          "found": {
+            "text": "Steuer.",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Dentist tomorrow 3pm",
+          "found": {
+            "text": "Dentist",
+            "d": "2027-02-01",
+            "r": "15:00"
+          }
+        },
+        {
+          "input": "Rechnung vom 12.12. morgen bezahlen",
+          "found": {
+            "text": "Rechnung vom 12.12. bezahlen",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Kapitel 3 am Montag",
+          "found": {
+            "text": "Kapitel 3",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Geschenk am 24.12. um 10:30",
+          "found": {
+            "text": "Geschenk",
+            "d": "2027-12-24",
+            "r": "10:30"
+          }
+        },
+        {
+          "input": "Morgen",
+          "found": null
+        },
+        {
+          "input": "heute 15 Uhr",
+          "found": null
+        },
+        {
+          "input": "Mo anrufen",
+          "found": null
+        },
+        {
+          "input": "so machen",
+          "found": null
+        },
+        {
+          "input": "Guten Morgen sagen",
+          "found": null
+        },
+        {
+          "input": "am Morgen Yoga",
+          "found": null
+        },
+        {
+          "input": "jeden Freitag Sport",
+          "found": null
+        },
+        {
+          "input": "jeden Tag 8 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "Rechnung vom 12.12. prüfen",
+          "found": null
+        },
+        {
+          "input": "Für morgen packen",
+          "found": null
+        },
+        {
+          "input": "Morgenroutine",
+          "found": null
+        },
+        {
+          "input": "Version 2.5 testen",
+          "found": null
+        },
+        {
+          "input": "2.5 Liter Milch",
+          "found": null
+        },
+        {
+          "input": "von Montag bis Freitag Urlaub",
+          "found": null
+        },
+        {
+          "input": "24. bis 26.12. Urlaub",
+          "found": null
+        },
+        {
+          "input": "heute oder morgen putzen",
+          "found": null
+        },
+        {
+          "input": "von 15 bis 16 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "15-16 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "Termin 31.2. prüfen",
+          "found": null
+        },
+        {
+          "input": "Laufen 5:30 min",
+          "found": null
+        },
+        {
+          "input": "every Friday gym",
+          "found": null
+        },
+        {
+          "input": "Call mum on Jan 3",
+          "found": null
+        },
+        {
+          "input": "Pay rent on the 1st of February 2027",
+          "found": {
+            "text": "Pay rent on the",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Meeting 2027-03-01 9:15",
+          "found": {
+            "text": "Meeting",
+            "d": "2027-03-01",
+            "r": "09:15"
+          }
+        },
+        {
+          "input": "Friseur am 29.2.",
+          "found": {
+            "text": "Friseur",
+            "d": "2028-02-29"
+          }
+        },
+        {
+          "input": "Miete in einem Monat",
+          "found": {
+            "text": "Miete",
+            "d": "2027-02-28"
+          }
+        },
+        {
+          "input": "Zahnarzt nächste Woche Dienstag 8 Uhr",
+          "found": {
+            "text": "Zahnarzt",
+            "d": "2027-02-02",
+            "r": "08:00"
+          }
+        },
+        {
+          "input": "Report by Friday 5 pm",
+          "found": {
+            "text": "Report",
+            "d": "2027-02-05",
+            "r": "17:00"
+          }
+        },
+        {
+          "input": "Yoga at 7 am",
+          "found": null
+        },
+        {
+          "input": "Müll raus 7 Uhr",
+          "found": {
+            "text": "Müll raus",
+            "d": "2027-02-01",
+            "r": "07:00"
+          }
+        },
+        {
+          "input": "Wäsche (morgen)",
+          "found": {
+            "text": "Wäsche",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Party tonight",
+          "found": {
+            "text": "Party",
+            "d": "2027-01-31",
+            "r": "20:00"
+          }
+        },
+        {
+          "input": "Brunch Sonntag Mittag um 1",
+          "found": {
+            "text": "Brunch",
+            "d": "2027-02-07",
+            "r": "13:00"
+          }
+        },
+        {
+          "input": "Mi 14:30 Zahnarzt",
+          "found": {
+            "text": "Zahnarzt",
+            "d": "2027-02-03",
+            "r": "14:30"
+          }
+        },
+        {
+          "input": "Am Do Pakete holen",
+          "found": {
+            "text": "Pakete holen",
+            "d": "2027-02-04"
+          }
+        },
+        {
+          "input": "Auto TÜV März 2027",
+          "found": null
+        },
+        {
+          "input": "Büro am 3. März",
+          "found": {
+            "text": "Büro",
+            "d": "2027-03-03"
+          }
+        },
+        {
+          "input": "ÜBERMORGEN ÄPFEL KAUFEN",
+          "found": {
+            "text": "ÄPFEL KAUFEN",
+            "d": "2027-02-02"
+          }
+        },
+        {
+          "input": "Bis Freitag, 8.1. Antrag abgeben",
+          "found": {
+            "text": "Antrag abgeben",
+            "d": "2028-01-08"
+          }
+        },
+        {
+          "input": "Milch und Brot",
+          "found": null
+        },
+        {
+          "input": "Urlaub ab 3.1. planen",
+          "found": null
+        },
+        {
+          "input": "in zwei Wochen Reifen wechseln",
+          "found": {
+            "text": "Reifen wechseln",
+            "d": "2027-02-14"
+          }
+        },
+        {
+          "input": "next week Monday review",
+          "found": {
+            "text": "review",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Um 18 Uhr kochen",
+          "found": {
+            "text": "Kochen",
+            "d": "2027-02-01",
+            "r": "18:00"
+          }
+        },
+        {
+          "input": "Anruf 25:00 Uhr",
+          "found": null
+        },
+        {
+          "input": "Tisch für 4 heute um 19 Uhr",
+          "found": {
+            "text": "Tisch für 4",
+            "d": "2027-01-31",
+            "r": "19:00"
+          }
+        }
+      ]
+    },
+    {
+      "today": "2027-01-31",
+      "minute": 1265,
+      "lang": "en",
+      "cases": [
+        {
+          "input": "Decathlon morgen 15 Uhr",
+          "found": {
+            "text": "Decathlon",
+            "d": "2027-02-01",
+            "r": "15:00"
+          }
+        },
+        {
+          "input": "Morgen einkaufen",
+          "found": {
+            "text": "Einkaufen",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Arzt heute um 23:59 Uhr",
+          "found": {
+            "text": "Arzt",
+            "d": "2027-01-31",
+            "r": "23:59"
+          }
+        },
+        {
+          "input": "Übermorgen lesen",
+          "found": {
+            "text": "Lesen",
+            "d": "2027-02-02"
+          }
+        },
+        {
+          "input": "Kino morgen Abend um 8",
+          "found": {
+            "text": "Kino",
+            "d": "2027-02-01",
+            "r": "20:00"
+          }
+        },
+        {
+          "input": "Sport Freitag",
+          "found": {
+            "text": "Sport",
+            "d": "2027-02-05"
+          }
+        },
+        {
+          "input": "Paket in 3 Tagen",
+          "found": {
+            "text": "Paket",
+            "d": "2027-02-03"
+          }
+        },
+        {
+          "input": "Steuer bis morgen.",
+          "found": {
+            "text": "Steuer.",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Dentist tomorrow 3pm",
+          "found": {
+            "text": "Dentist",
+            "d": "2027-02-01",
+            "r": "15:00"
+          }
+        },
+        {
+          "input": "Rechnung vom 12.12. morgen bezahlen",
+          "found": {
+            "text": "Rechnung vom 12.12. bezahlen",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Kapitel 3 am Montag",
+          "found": {
+            "text": "Kapitel 3",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Geschenk am 24.12. um 10:30",
+          "found": {
+            "text": "Geschenk",
+            "d": "2027-12-24",
+            "r": "10:30"
+          }
+        },
+        {
+          "input": "Morgen",
+          "found": null
+        },
+        {
+          "input": "heute 15 Uhr",
+          "found": null
+        },
+        {
+          "input": "Mo anrufen",
+          "found": null
+        },
+        {
+          "input": "so machen",
+          "found": null
+        },
+        {
+          "input": "Guten Morgen sagen",
+          "found": null
+        },
+        {
+          "input": "am Morgen Yoga",
+          "found": null
+        },
+        {
+          "input": "jeden Freitag Sport",
+          "found": null
+        },
+        {
+          "input": "jeden Tag 8 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "Rechnung vom 12.12. prüfen",
+          "found": null
+        },
+        {
+          "input": "Für morgen packen",
+          "found": null
+        },
+        {
+          "input": "Morgenroutine",
+          "found": null
+        },
+        {
+          "input": "Version 2.5 testen",
+          "found": null
+        },
+        {
+          "input": "2.5 Liter Milch",
+          "found": null
+        },
+        {
+          "input": "von Montag bis Freitag Urlaub",
+          "found": null
+        },
+        {
+          "input": "24. bis 26.12. Urlaub",
+          "found": null
+        },
+        {
+          "input": "heute oder morgen putzen",
+          "found": null
+        },
+        {
+          "input": "von 15 bis 16 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "15-16 Uhr Yoga",
+          "found": null
+        },
+        {
+          "input": "Termin 31.2. prüfen",
+          "found": null
+        },
+        {
+          "input": "Laufen 5:30 min",
+          "found": null
+        },
+        {
+          "input": "every Friday gym",
+          "found": null
+        },
+        {
+          "input": "Call mum on Jan 3",
+          "found": {
+            "text": "Call mum",
+            "d": "2028-01-03"
+          }
+        },
+        {
+          "input": "Pay rent on the 1st of February 2027",
+          "found": {
+            "text": "Pay rent on the",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Meeting 2027-03-01 9:15",
+          "found": {
+            "text": "Meeting",
+            "d": "2027-03-01",
+            "r": "09:15"
+          }
+        },
+        {
+          "input": "Friseur am 29.2.",
+          "found": {
+            "text": "Friseur",
+            "d": "2028-02-29"
+          }
+        },
+        {
+          "input": "Miete in einem Monat",
+          "found": {
+            "text": "Miete",
+            "d": "2027-02-28"
+          }
+        },
+        {
+          "input": "Zahnarzt nächste Woche Dienstag 8 Uhr",
+          "found": {
+            "text": "Zahnarzt",
+            "d": "2027-02-02",
+            "r": "08:00"
+          }
+        },
+        {
+          "input": "Report by Friday 5 pm",
+          "found": {
+            "text": "Report",
+            "d": "2027-02-05",
+            "r": "17:00"
+          }
+        },
+        {
+          "input": "Yoga at 7 am",
+          "found": {
+            "text": "Yoga",
+            "d": "2027-02-01",
+            "r": "07:00"
+          }
+        },
+        {
+          "input": "Müll raus 7 Uhr",
+          "found": {
+            "text": "Müll raus",
+            "d": "2027-02-01",
+            "r": "07:00"
+          }
+        },
+        {
+          "input": "Wäsche (morgen)",
+          "found": {
+            "text": "Wäsche",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Party tonight",
+          "found": {
+            "text": "Party",
+            "d": "2027-01-31",
+            "r": "20:00"
+          }
+        },
+        {
+          "input": "Brunch Sonntag Mittag um 1",
+          "found": {
+            "text": "Brunch",
+            "d": "2027-02-07",
+            "r": "13:00"
+          }
+        },
+        {
+          "input": "Mi 14:30 Zahnarzt",
+          "found": {
+            "text": "Zahnarzt",
+            "d": "2027-02-03",
+            "r": "14:30"
+          }
+        },
+        {
+          "input": "Am Do Pakete holen",
+          "found": {
+            "text": "Pakete holen",
+            "d": "2027-02-04"
+          }
+        },
+        {
+          "input": "Auto TÜV März 2027",
+          "found": null
+        },
+        {
+          "input": "Büro am 3. März",
+          "found": {
+            "text": "Büro",
+            "d": "2027-03-03"
+          }
+        },
+        {
+          "input": "ÜBERMORGEN ÄPFEL KAUFEN",
+          "found": {
+            "text": "ÄPFEL KAUFEN",
+            "d": "2027-02-02"
+          }
+        },
+        {
+          "input": "Bis Freitag, 8.1. Antrag abgeben",
+          "found": {
+            "text": "Antrag abgeben",
+            "d": "2028-01-08"
+          }
+        },
+        {
+          "input": "Milch und Brot",
+          "found": null
+        },
+        {
+          "input": "Urlaub ab 3.1. planen",
+          "found": null
+        },
+        {
+          "input": "in zwei Wochen Reifen wechseln",
+          "found": {
+            "text": "Reifen wechseln",
+            "d": "2027-02-14"
+          }
+        },
+        {
+          "input": "next week Monday review",
+          "found": {
+            "text": "review",
+            "d": "2027-02-01"
+          }
+        },
+        {
+          "input": "Um 18 Uhr kochen",
+          "found": {
+            "text": "Kochen",
+            "d": "2027-02-01",
+            "r": "18:00"
+          }
+        },
+        {
+          "input": "Anruf 25:00 Uhr",
+          "found": null
+        },
+        {
+          "input": "Tisch für 4 heute um 19 Uhr",
+          "found": {
+            "text": "Tisch für 4",
+            "d": "2027-01-31",
+            "r": "19:00"
+          }
+        }
+      ]
     }
   ]
 }

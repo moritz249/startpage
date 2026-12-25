@@ -116,12 +116,18 @@ struct BoardView: View {
             }
             .accessibilityLabel("Complete \(text)")
             Button { editing = TaskRef(id: text) } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(text)
-                        .fontWeight(column == .now ? .semibold : .regular)
-                        .foregroundStyle(column == .someday ? t.muted : t.fg)
-                    if let note = model.state.notes[text] {
-                        Text(note).font(.footnote).foregroundStyle(t.muted).lineLimit(1)
+                HStack(spacing: 10) {
+                    if let icon = model.icon(text) {
+                        IconView(icon).foregroundStyle(model.state.colors[text]?.color ?? t.muted)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(text)
+                            .fontWeight(column == .now ? .semibold : .regular)
+                            .foregroundStyle(column == .someday ? t.muted : t.fg)
+                        if let due = model.due(text) { DueLabel(due: due).font(.footnote) }
+                        if let note = model.state.notes[text] {
+                            Text(note).font(.footnote).foregroundStyle(t.muted).lineLimit(1)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

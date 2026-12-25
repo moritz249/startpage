@@ -69,7 +69,9 @@ struct FocusView: View {
             VStack(spacing: 20) {
                 Button { editing = TaskRef(id: focus) } label: {
                     VStack(spacing: 14) {
-                        if let color = state.colors[focus] {
+                        if let icon = model.icon(focus) {
+                            IconView(icon, size: 40, relativeTo: .largeTitle).foregroundStyle(state.colors[focus]?.color ?? t.fg)
+                        } else if let color = state.colors[focus] {
                             Capsule().fill(color.color).frame(width: 44, height: 6).accessibilityHidden(true)
                         }
                         taskText(focus).foregroundStyle(t.fg)
@@ -78,6 +80,7 @@ struct FocusView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("focusTask")
                 .accessibilityHint("Edits the task")
+                if let due = model.due(focus) { DueLabel(due: due).font(.subheadline) }
                 if let note = state.notes[focus] {
                     Text(note).font(.body).foregroundStyle(t.muted).multilineTextAlignment(.center).lineLimit(6)
                 }

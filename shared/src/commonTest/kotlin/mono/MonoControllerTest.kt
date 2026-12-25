@@ -7,6 +7,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import mono.board.Due
+import mono.board.TaskDetails
 import mono.model.Column
 import mono.model.TaskColor
 import mono.model.TimerMode
@@ -198,5 +200,18 @@ class MonoControllerTest {
         assertEquals(listOf("A"), b.state.value.now)
         assertEquals(listOf("B"), b.state.value.backlog)
         assertTrue(server.blobs.isEmpty())
+    }
+
+    @Test
+    fun undoBringsBackIconAndDueDate() = runTest {
+        val c = controller()
+        c.dispatch(Action.Add("A"))
+        c.dispatch(Action.SetIcon("A", "car"))
+        c.dispatch(Action.SetDue("A", Due("2026-12-24")))
+        val before = c.state.value
+        c.dispatch(Action.Remove("A"))
+        assertNull(TaskDetails.icon(c.state.value, "A"))
+        assertTrue(c.undo())
+        assertEquals(before, c.state.value)
     }
 }

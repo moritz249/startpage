@@ -102,7 +102,7 @@ class BoardTest {
     @Test
     fun renameMovesColourTimeNoteAndTimer() {
         var s = MonoState(
-            now = listOf("A"), colors = mapOf("A" to TaskColor.BLUE), spent = mapOf("A" to 5),
+            now = listOf("A"), backlog = listOf("B"), colors = mapOf("A" to TaskColor.BLUE), spent = mapOf("A" to 5),
             notes = mapOf("A" to "note"),
             extras = Json.parseToJsonElement("""{"icons":{"A":"house"},"due":{"B":{"d":"2026-12-24"}},"look":{"A":1}}""") as JsonObject,
         )

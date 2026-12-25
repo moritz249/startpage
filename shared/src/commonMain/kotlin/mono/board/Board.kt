@@ -31,9 +31,6 @@ object Board {
     const val HISTORY_MAX = 300
     const val NOTE_MAX = 2000
 
-    /** Payload fields this client only passes on, but which are keyed by task text ([MonoState.extras]). */
-    private val BY_TASK = setOf("icons", "due")
-
     private val WHITESPACE = Regex("\\s+")
 
     /** Task texts are single-line: runs of whitespace become one space, ends are trimmed. */
@@ -105,7 +102,7 @@ object Board {
         return tidy(s.withColumn(col, s.column(col) - text))
     }
 
-    /** Renames an open task; colour, focus time, note, a running timer and what only the web app shows (icon, due date) move along. */
+    /** Renames an open task; colour, focus time, note, a running timer, icon and due date move along. */
     fun rename(s: MonoState, old: String, new: String): BoardResult {
         val v = cleanText(new)
         val col = s.columnOf(old) ?: return BoardResult.Invalid
@@ -118,7 +115,7 @@ object Board {
             spent = s.spent.moved(),
             notes = s.notes.moved(),
             timer = if (s.timer.task == old) s.timer.copy(task = v) else s.timer,
-            extras = JsonObject(s.extras.mapValues { (k, e) -> if (k in BY_TASK && e is JsonObject) JsonObject(e.moved()) else e }),
+            extras = JsonObject(s.extras.mapValues { (k, e) -> if (k in TaskDetails.FIELDS && e is JsonObject) JsonObject(e.moved()) else e }),
         )
         return BoardResult.Ok(tidy(n), col)
     }
@@ -154,7 +151,7 @@ object Board {
 
     /**
      * Keeps the state consistent, as the web app does on every save: Now holds at most [MAX_NOW] (the rest goes to the
-     * front of Next); colours, times and notes of tasks that are neither open nor being shown as done are dropped,
+     * front of Next); colours, times, notes, icons and due dates of tasks that are neither open nor being shown as done are dropped,
      * and so are blank notes.
      */
     fun tidy(s: MonoState): MonoState {
@@ -164,6 +161,7 @@ object Board {
         val colors = n.colors.filterKeys { it in all }
         val spent = n.spent.filterKeys { it in all }
         val notes = n.notes.filter { (k, v) -> k in all && v.isNotBlank() }
+        n = TaskDetails.tidy(n, all)
         return if (colors.size == n.colors.size && spent.size == n.spent.size && notes.size == n.notes.size) n
         else n.copy(colors = colors, spent = spent, notes = notes)
     }

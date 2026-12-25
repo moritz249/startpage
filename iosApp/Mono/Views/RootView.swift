@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum Tab: Hashable { case start, board, settings }
+enum Tab: Hashable { case start, board, routines, settings }
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
@@ -8,36 +8,65 @@ struct RootView: View {
     @State private var tab = Tab.start
 
     var body: some View {
+        let theme = model.theme(settings.theme)
+        let mode = theme.mode ?? settings.mode
         // Its own view, so that it sees the light or dark chosen here
-        Themed(tab: $tab)
-            .preferredColorScheme(settings.mode == .auto ? nil : settings.mode == .dark ? .dark : .light)
+        Themed(theme: theme, tab: $tab)
+            .preferredColorScheme(mode == .auto ? nil : mode == .dark ? .dark : .light)
+            .onChange(of: model.goTo) { _, new in
+                guard let new else { return }
+                tab = new == .routines && !settings.routinesOn ? .start : new
+                model.goTo = nil
+            }
+            .onChange(of: settings.routinesOn, initial: true) { _, on in model.planReminders(routines: on) }
+    }
+}
+
+extension AppModel {
+    /// The theme with this id: one of Mono's or one of your own. Papier if it is gone.
+    func theme(_ id: String) -> Theme {
+        themes.first { $0.id == id }.flatMap { Theme($0) } ?? Theme.named(id)
     }
 }
 
 private struct Themed: View {
+    @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.colorScheme) private var scheme
+    let theme: Theme
     @Binding var tab: Tab
 
     var body: some View {
-        let theme = Theme.named(settings.theme)
         let t = scheme == .dark ? theme.dark : theme.light
         TabView(selection: $tab) {
-            FocusView(tab: $tab)
+            Group {
+                if let run = model.run { RunView(run: run) } else { FocusView(tab: $tab) }
+            }
                 .modifier(NoticeOverlay())
                 .tabItem { Label("Start", systemImage: "house") }
                 .tag(Tab.start)
             BoardView()
+                .modifier(RunBar(tab: $tab))
                 .modifier(NoticeOverlay())
                 .tabItem { Label("Board", systemImage: "rectangle.split.3x1") }
                 .tag(Tab.board)
+            if settings.routinesOn {
+                RoutinesView()
+                    .modifier(RunBar(tab: $tab))
+                    .modifier(NoticeOverlay())
+                    .tabItem { Label("Routines", systemImage: "repeat") }
+                    .tag(Tab.routines)
+            }
             SettingsView()
+                .modifier(RunBar(tab: $tab))
                 .modifier(NoticeOverlay())
                 .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(Tab.settings)
         }
         .tint(t.fg)
         .environment(\.theme, t)
+        // An own background can be dark in light mode: the system's own controls then follow it
+        .environment(\.colorScheme, t.dark ? .dark : .light)
     }
 }
 
@@ -54,7 +83,7 @@ private struct NoticeOverlay: ViewModifier {
                     Text(notice.text).font(.subheadline).lineLimit(3)
                     Spacer(minLength: 0)
                     if notice.undo {
-                        Button("Undo") { model.undo() }
+                        Button(notice.actionTitle ?? String(localized: "Undo")) { model.undo() }
                             .font(.subheadline.weight(.semibold))
                             .frame(minHeight: 44)
                             .accessibilityIdentifier("undo")

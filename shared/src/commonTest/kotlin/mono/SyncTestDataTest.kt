@@ -9,6 +9,9 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import mono.board.Board
+import mono.board.DateWords
+import mono.board.Due
+import mono.board.FoundDate
 import mono.sync.Merger
 import mono.sync.PayloadCodec
 import mono.sync.SyncCode
@@ -110,6 +113,17 @@ class SyncTestDataTest {
             assertEquals(expected, got, m.str("name"))
             // same text, field for field, as JSON.stringify in the web app
             assertEquals(expected.toString(), got.toString(), m.str("name"))
+        }
+    }
+
+    /** Dates in the text of a new task: the web app's `findDate` and [DateWords] find the same. */
+    @Test
+    fun datesInTheText() {
+        for (group in list("dates")) for (c in group.getValue("cases").jsonArray.map { it.jsonObject }) {
+            val input = c.str("input")
+            val expected = (c["found"] as? JsonObject)?.let { FoundDate(it.str("text"), Due(it.str("d"), it["r"]?.jsonPrimitive?.content)) }
+            val got = DateWords.find(input, group.str("today"), group.getValue("minute").jsonPrimitive.int, group.str("lang") == "en")
+            assertEquals(expected, got, "“$input” (${group.str("lang")}, ${group.str("today")})")
         }
     }
 

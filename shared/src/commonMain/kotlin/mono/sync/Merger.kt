@@ -7,6 +7,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import mono.board.Board
+import mono.board.TaskDetails
+import mono.fields
 import mono.model.Column
 import mono.model.MonoState
 import mono.timer.FocusTimer
@@ -48,11 +50,13 @@ object Merger {
         val spent = remote.spent.toMutableMap()
         val notes = remote.notes.toMutableMap()
         val open = cols.values.flatten().toMutableSet()
+        val added = mutableListOf<String>()
         val done = remote.history.filter { (it.t to it.at) !in known }.map { it.t }.toSet()
         for (col in Column.entries) for (t in local.column(col)) {   // new here
             if (t in open || t in had || t in done) continue
             put(col, t)
             open.add(t)
+            added.add(t)
             local.colors[t]?.let { colors[t] = it }
             local.spent[t]?.takeIf { it != 0L }?.let { spent[t] = it }
             local.notes[t]?.takeIf { it.isNotEmpty() }?.let { notes[t] = it }
@@ -91,6 +95,7 @@ object Merger {
             spent = spent,
             notes = notes,
         )
+        r = mergeDetails(r, local, base, added, open)
         if (cleared != delRemote) {
             r = r.copy(extras = JsonObject(if (cleared == 0.0) r.extras - "historyDel" else r.extras + ("historyDel" to local.extras.getValue("historyDel"))))
         }
@@ -121,6 +126,24 @@ object Merger {
             r = r.copy(extras = JsonObject(r.extras + ("routinesDel" to JsonArray(del)) + ("routines" to JsonArray(routines))))
         }
         return r
+    }
+
+    /** Icons and due dates, by the same rules as colours; they are kept in [MonoState.extras] (see [TaskDetails]). */
+    private fun mergeDetails(r: MonoState, local: MonoState, base: MonoState?, added: List<String>, open: Set<String>): MonoState {
+        val extras = r.extras.toMutableMap()
+        for (field in TaskDetails.FIELDS) {
+            val here = local.extras[field].fields()
+            val entries = r.extras[field].fields().toMutableMap()
+            var changed = false
+            for (t in added) here[t]?.let { entries[t] = it; changed = true }
+            if (base != null) for (t in open) {
+                val before = entries[t]
+                carry(entries, here[t], base.extras[field].fields()[t], t)
+                if (entries[t] != before) changed = true
+            }
+            if (changed) extras[field] = JsonObject(entries)
+        }
+        return r.copy(extras = JsonObject(extras))
     }
 
     /** Carries a value changed here since `base` over to [into], unless it was changed there too. */

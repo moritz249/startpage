@@ -7,34 +7,32 @@ nonisolated struct Theme: Identifiable {
     let name: String
     let light: ThemeTokens
     let dark: ThemeTokens
+    /// Light or dark as a custom theme has it, nil = as set for this iPhone.
+    var mode: DeviceSettings.Mode?
 
     static func named(_ id: String) -> Theme { all.first { $0.id == id } ?? all[0] }
 }
 
 nonisolated struct ThemeTokens {
-    let dark: Bool
+    /// The concrete theme, e.g. `papierDunkel`; the colours of a custom theme are kept under it.
+    let id: String
+    var dark: Bool
     /// Font family for the large task and titles, nil = system font.
-    let font: String?
-    let weight: Double
+    var font: String?
+    var weight: Double
     let tracking: Double
     let uppercase: Bool
-    let bg, fg, muted, line, panel, danger, step, stepFg, button: Color
+    var bg, fg, muted, line, panel, danger, step, stepFg, button: Color
     let buttonRadius: CGFloat
     let cardRadius: CGFloat
 
-    init(
-        dark: Bool, font: String?, weight: Double, tracking: Double, uppercase: Bool,
-        bg: Color, fg: Color, muted: Color, line: Color, panel: Color, danger: Color, step: Color, stepFg: Color, button: Color,
-        buttonRadius: CGFloat, cardRadius: CGFloat
-    ) {
-        self.dark = dark; self.font = font; self.weight = weight; self.tracking = tracking; self.uppercase = uppercase
-        self.bg = bg; self.fg = fg; self.muted = muted; self.line = line; self.panel = panel
-        self.danger = danger; self.step = step; self.stepFg = stepFg; self.button = button
-        self.buttonRadius = buttonRadius; self.cardRadius = cardRadius
-    }
-
     /// The theme's lettering at a size in points.
     func display(_ size: CGFloat) -> Font {
+        switch font {
+        case "Serif": return .system(size: size, weight: .semibold, design: .serif)
+        case "Mono": return .system(size: size, weight: .semibold, design: .monospaced)
+        default: break
+        }
         guard let font, let file = Self.files[font] else { return .system(size: size, weight: .semibold) }
         // The font files are variable: the weight is set on the axis `wght`
         let attributes: [UIFontDescriptor.AttributeName: Any] = [

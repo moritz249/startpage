@@ -10,9 +10,18 @@ import mono.MonoEvent
 import mono.SyncStatus
 import mono.ThisDevice
 import mono.board.Board
+import mono.board.DateWords
+import mono.board.Due
+import mono.board.FoundDate
+import mono.board.TaskDetails
+import mono.look.CustomTheme
+import mono.look.CustomThemes
 import mono.model.Column
 import mono.model.MonoState
 import mono.model.TimerMode
+import mono.routine.Routine
+import mono.routine.RoutineRun
+import mono.routine.Routines
 import mono.store.FileStateStore
 import mono.sync.DeviceEntry
 import mono.sync.DeviceSelf
@@ -83,6 +92,24 @@ class CoreBridge(path: String, val device: AppleDevice) {
     fun phaseMs(): Long = FocusTimer.phaseMs(state)
     fun spentMs(text: String, now: Long): Long = FocusTimer.spentNow(state, text, now)
     fun suggestions(query: String): List<String> = Board.suggestions(state, query)
+
+    /** The text as it is stored: one line, no spaces at the ends. */
+    fun cleanText(text: String): String = Board.cleanText(text)
+    fun icon(text: String): String? = TaskDetails.icon(state, text)
+    fun due(text: String): Due? = TaskDetails.due(state, text)
+    /** [today] as `2026-12-24`, [minute] since midnight. */
+    fun findDate(text: String, today: String, minute: Int, english: Boolean): FoundDate? = DateWords.find(text, today, minute, english)
+
+    // ---- Routines and custom themes ----
+
+    fun routines(): List<Routine> = Routines.list(state)
+    fun routine(id: String): Routine? = Routines.find(state, id)
+    fun createRoutineId(now: Long): String = Routine.newId(now)
+    /** Null if the routine has no steps. */
+    fun startRun(routine: Routine, short: Boolean, now: Long): RoutineRun? = RoutineRun.start(routine, short, now)
+    fun decodeRun(text: String): RoutineRun? = RoutineRun.decode(text)
+    fun themes(): List<CustomTheme> = CustomThemes.list(state)
+    fun createThemeId(now: Long): String = CustomTheme.newId(now)
 
     // ---- Sync ----
 

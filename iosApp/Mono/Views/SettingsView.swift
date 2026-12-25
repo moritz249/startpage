@@ -1,3 +1,4 @@
+import MonoCore
 import SwiftUI
 
 struct SettingsView: View {
@@ -17,7 +18,7 @@ struct SettingsView: View {
             Form {
                 Section {
                     NavigationLink { AppearanceView() } label: {
-                        LabeledContent("Appearance", value: Theme.named(settings.theme).name)
+                        LabeledContent("Appearance", value: model.theme(settings.theme).name)
                     }
                     .accessibilityIdentifier("appearance")
                     NavigationLink { SyncView() } label: {
@@ -41,6 +42,15 @@ struct SettingsView: View {
                     }
                 }
                 .listRowBackground(t.panel)
+                Section {
+                    Toggle("Routines", isOn: $settings.routinesOn).tint(.green).accessibilityIdentifier("routinesOn")
+                } footer: {
+                    Text("Recurring sequences in their own tab, step by step.").foregroundStyle(t.muted)
+                }
+                .listRowBackground(t.panel)
+                #if FOCUS_LOCK
+                FocusLockSection()
+                #endif
                 Section {
                     NavigationLink("How it works") { HelpView() }
                     Link("Help & contact", destination: page("support"))
@@ -78,15 +88,18 @@ struct SettingsView: View {
 }
 
 struct AppearanceView: View {
+    @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         @Bindable var settings = settings
+        let own = model.themes
+        let selected = own.first { $0.id == settings.theme }
         Form {
             Section("Light or dark") {
-                Picker("Light or dark", selection: $settings.mode) {
+                Picker("Light or dark", selection: mode(selected)) {
                     Text("Automatic").tag(DeviceSettings.Mode.auto)
                     Text("Light").tag(DeviceSettings.Mode.light)
                     Text("Dark").tag(DeviceSettings.Mode.dark)
@@ -111,11 +124,45 @@ struct AppearanceView: View {
                 .padding(.vertical, 8)
             }
             .listRowBackground(t.panel)
+            Section {
+                if !own.isEmpty {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 12)], spacing: 16) {
+                        ForEach(own.compactMap { Theme($0) }) { tile($0) }
+                    }
+                    .padding(.vertical, 8)
+                }
+                if let selected {
+                    NavigationLink("Edit “\(selected.name)”") { ThemeEditor(id: selected.id) }.accessibilityIdentifier("editTheme")
+                }
+                Button("Make a theme from this one") { copy(selected) }.accessibilityIdentifier("newTheme")
+            } header: {
+                Text("Your own")
+            } footer: {
+                Text("Your own themes come along to your other devices when sync is on.").foregroundStyle(t.muted)
+            }
+            .listRowBackground(t.panel)
         }
         .foregroundStyle(t.fg)
         .themedList(t)
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// A theme of one's own has its own light or dark.
+    private func mode(_ own: CustomTheme?) -> Binding<DeviceSettings.Mode> {
+        guard let own else { return Bindable(settings).mode }
+        return Binding { DeviceSettings.Mode(rawValue: own.mode) ?? .auto } set: { new in model.change(own.id) { $0.mode = new.rawValue } }
+    }
+
+    /// Starts as a copy of the current look.
+    private func copy(_ own: CustomTheme?) {
+        let id = model.core.createThemeId(now: Date.now.ms)
+        model.save(CustomTheme(
+            id: id, name: String(localized: "My theme \(model.themes.count + 1)"), base: own?.base ?? Theme.named(settings.theme).id,
+            variant: own == nil ? Theme.firstStyle(settings.theme) : own?.variant, mode: own?.mode ?? settings.mode.rawValue, font: own?.font ?? "Theme",
+            accents: own?.accents ?? [:], backgrounds: own?.backgrounds ?? [:]
+        ))
+        settings.theme = id
     }
 
     private func tile(_ theme: Theme) -> some View {
@@ -149,7 +196,9 @@ struct HelpView: View {
             item("3.circle", "Pick three", "On the board, drag up to three tasks into Now.")
             item("scope", "Do one", "Start shows only the first one. Start the focus timer and stay with it.")
             item("checkmark", "Done", "The next task moves up by itself.")
-            item("hand.tap", "Change", "Tap a task to rename it, add a note or a color.")
+            item("hand.tap", "Change", "Tap a task to rename it, add a note, a date, an icon or a color.")
+            item("calendar", "Dates in the text", "“Dentist tomorrow 3pm” sets the date and a reminder by itself.")
+            item("repeat", "Routines", "Recurring sequences, like your morning. Mono shows one step at a time.")
         }
         .themedList(t)
         .navigationTitle("How it works")
