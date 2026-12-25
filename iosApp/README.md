@@ -37,7 +37,7 @@ The project uses folders that Xcode keeps in step by itself: a new file in `Mono
 
 ## Checked automatically
 
-[`ios.yml`](../.github/workflows/ios.yml) runs on GitHub's Macs for every change: UI tests, Apple's accessibility audit, a release build
+[`ios.yml`](../.github/workflows/ios.yml) runs on GitHub's Macs for every pull request that changes the app or the core: UI tests, Apple's accessibility audit, a release build
 (unsigned) and the core tests in the simulator. The latter decrypt data encrypted by the web app with CryptoKit. The screenshots are in the run
 as `ios-screenshots`.
 

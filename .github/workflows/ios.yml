@@ -1,11 +1,9 @@
 # Builds and tests the iPhone app (iosApp/) on GitHub's Macs, which are free for public repositories.
+# Only for pull requests: a second run after merging would test the same code again, and Macs are scarce.
 # The screenshots of the test run are attached as "ios-screenshots".
 name: iPhone app
 
 on:
-  push:
-    branches: [main]
-    paths: ['iosApp/**', 'shared/**', 'docs/sync-testdata.json', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/ios.yml']
   pull_request:
     paths: ['iosApp/**', 'shared/**', 'docs/sync-testdata.json', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/ios.yml']
   workflow_dispatch:
