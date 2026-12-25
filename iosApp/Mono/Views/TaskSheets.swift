@@ -78,8 +78,7 @@ struct AddTaskSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
-        .onAppear { focused = true }
+        .onAppear { focused = true }   // full height: a lower sheet would grow with the keyboard and move the buttons under the finger
     }
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }

@@ -75,12 +75,12 @@ struct FocusView: View {
                             Capsule().fill(color.color).frame(width: 44, height: 6).accessibilityHidden(true)
                         }
                         taskText(focus).foregroundStyle(t.fg)
+                        if let due = model.due(focus) { DueLabel(due: due).font(.subheadline) }
                     }
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("focusTask")
                 .accessibilityHint("Edits the task")
-                if let due = model.due(focus) { DueLabel(due: due).font(.subheadline) }
                 if let note = state.notes[focus] {
                     Text(note).font(.body).foregroundStyle(t.muted).multilineTextAlignment(.center).lineLimit(6)
                 }

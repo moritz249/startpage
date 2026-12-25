@@ -104,7 +104,7 @@ final class MonoUITests: XCTestCase {
         XCTAssertTrue(focus.waitForExistence(timeout: 5))
         XCTAssertTrue(focus.label.contains("Dentist"))
         XCTAssertFalse(focus.label.contains("3pm"))
-        XCTAssertTrue(anyLabel(containing: "Due: Tomorrow, 3:00").waitForExistence(timeout: 3))
+        XCTAssertTrue(focus.label.contains("Due: Tomorrow, 3:00"), focus.label)
 
         // icon, and the date removed again
         focus.tap()
