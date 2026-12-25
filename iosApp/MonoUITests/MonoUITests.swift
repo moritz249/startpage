@@ -80,26 +80,38 @@ final class MonoUITests: XCTestCase {
     func testDraggingOnTheBoard() {
         launch(demo: true)
         tab(1)
-        let taxes = app.buttons["Prepare taxes"]
-        let dentist = app.buttons["Call the dentist"]
-        XCTAssertTrue(taxes.waitForExistence(timeout: 5))
-        XCTAssertLessThan(taxes.frame.minY, dentist.frame.minY)
-        drag(taxes, to: app.buttons["Go shopping"])
-        // The first drag on a freshly started simulator sometimes never lifts the row.
-        if taxes.frame.minY < dentist.frame.minY { drag(taxes, to: app.buttons["Go shopping"]) }
-        shot("check-drag-within")
-        XCTAssertLessThan(dentist.frame.minY, taxes.frame.minY)
+        XCTAssertTrue(app.buttons["Prepare taxes"].waitForExistence(timeout: 5))
+        drag("Prepare taxes", to: "Go shopping") { self.isInOrder("Call the dentist", "Prepare taxes", "Repair the bike") }
         XCTAssertTrue(app.staticTexts["2/3"].exists)
-        drag(taxes, to: app.buttons["Check invoice"])
-        shot("check-drag-into-now")
+        shot("check-drag-within")
+        drag("Prepare taxes", to: "Check invoice") { self.isInOrder("Prepare taxes", "Check invoice", "Call the dentist", "Go shopping") }
         XCTAssertTrue(app.staticTexts["3/3"].exists)
-        XCTAssertLessThan(taxes.frame.minY, dentist.frame.minY)
-        XCTAssertLessThan(dentist.frame.minY, app.buttons["Go shopping"].frame.minY)
+        shot("check-drag-into-now")
     }
 
-    private func drag(_ from: XCUIElement, to: XCUIElement) {
-        from.press(forDuration: 1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.5)
-        sleep(2)
+    /// On a slow Mac the first drag can come too early to lift the row, or its drop shows seconds later. So this waits for the
+    /// expected order and only then tries again.
+    private func drag(_ task: String, to target: String, until done: () -> Bool) {
+        var seen: [String] = []
+        for _ in 1...3 {
+            app.buttons[task].press(forDuration: 2, thenDragTo: app.buttons[target], withVelocity: .slow, thenHoldForDuration: 1)
+            let end = Date(timeIntervalSinceNow: 10)
+            while Date() < end {
+                if done() { return }
+                usleep(300_000)
+            }
+            seen.append(["Write proposal", "Check invoice", "Prepare taxes", "Call the dentist", "Go shopping", "Repair the bike"]
+                .filter { app.buttons[$0].exists }
+                .sorted { app.buttons[$0].frame.minY < app.buttons[$1].frame.minY }
+                .joined(separator: ", "))
+        }
+        shot("failed-drag")
+        XCTFail("“\(task)” didn't get to “\(target)”. Order after each try: \(seen.joined(separator: " | "))")
+    }
+
+    private func isInOrder(_ tasks: String...) -> Bool {
+        let tops = tasks.map { app.buttons[$0].frame.minY }
+        return zip(tops, tops.dropFirst()).allSatisfy { $0 < $1 }
     }
 
     func testSyncRefusesAWrongCode() {
