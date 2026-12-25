@@ -27,6 +27,7 @@ import mono.routine.Routine
 import mono.routine.RoutineRun
 import mono.routine.Routines
 import mono.store.FileStateStore
+import mono.store.Persisted
 import mono.sync.DeviceEntry
 import mono.sync.DeviceSelf
 import mono.sync.SyncCode
@@ -176,8 +177,16 @@ class CoreBridge(path: String, val device: AppleDevice) {
 
     /** “Reset everything” on this device; the copy on the server stays for the other devices. */
     fun resetAll() {
-        controller.resetAll()
+        beforeReset = controller.resetAll()
     }
+
+    /** Brings back what [resetAll] removed last, with sync if it was on. */
+    fun undoReset() {
+        beforeReset?.let { controller.restoreAll(it) }
+        beforeReset = null
+    }
+
+    private var beforeReset: Persisted? = null
 
     private fun info(s: SyncStatus): SyncInfo = when (s) {
         SyncStatus.Off -> SyncInfo("off", null, 0)

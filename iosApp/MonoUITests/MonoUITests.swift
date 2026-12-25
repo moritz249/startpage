@@ -8,9 +8,11 @@ final class MonoUITests: XCTestCase {
 
     override func setUp() { continueAfterFailure = false }
 
-    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil) {
+    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, simple: Bool = false, welcomed: Bool = true) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_US",
-                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-taskScale", "1", "-routinesOn", "YES", "-routinesExplained", demo ? "YES" : "NO"]
+                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-taskScale", "1", "-routinesOn", "YES", "-routinesExplained", demo ? "YES" : "NO",
+                               "-simple", simple ? "YES" : "NO", "-welcomed", welcomed ? "YES" : "NO", "-focusExplained", "NO", "-upNext", "YES",
+                               "-somedayOn", "YES", "-somedayOpen", "YES", "-simpleLater", "NO", "-simpleDone", "YES", "-simpleOnTop", "NO"]
         if demo { app.launchArguments.append("-demo") }
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launch()
@@ -205,6 +207,146 @@ final class MonoUITests: XCTestCase {
         shot("check-theme-editor")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(anyLabel(containing: "blue").waitForExistence(timeout: 5))
+    }
+
+    /// The very first start: welcome, the simple list, and from there to the full Mono.
+    func testWelcomeAndSimpleList() {
+        launch(simple: true, welcomed: false)
+        XCTAssertTrue(app.buttons["welcomeGo"].waitForExistence(timeout: 5))
+        shot("check-welcome")
+        app.buttons["welcomeGo"].tap()
+        XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
+        any("newTaskText").tap()
+        any("newTaskText").typeText("Buy milk")
+        XCTAssertFalse(app.buttons["addAsFocus"].exists)
+        app.buttons["addToNext"].tap()
+        XCTAssertTrue(app.buttons["Buy milk"].waitForExistence(timeout: 5))
+        app.buttons["newTask"].tap()
+        XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
+        any("newTaskText").tap()
+        any("newTaskText").typeText("Read book")
+        app.buttons["addToNext"].tap()
+        XCTAssertTrue(app.buttons["Read book"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isInOrder("Buy milk", "Read book"))
+
+        // up and down without dragging
+        app.buttons["More for Read book"].tap()
+        app.buttons["Move up"].tap()
+        expectation(for: NSPredicate { _, _ in self.isInOrder("Read book", "Buy milk") }, evaluatedWith: nil)
+        waitForExpectations(timeout: 5)
+        shot("check-simple")
+
+        // done, and the Done list emptied and brought back
+        app.buttons["Complete Buy milk"].tap()
+        XCTAssertTrue(app.buttons["doneList"].waitForExistence(timeout: 5))
+        app.buttons["doneList"].tap()
+        XCTAssertTrue(app.staticTexts["Buy milk"].waitForExistence(timeout: 5))
+        app.buttons["doneMore"].tap()
+        app.buttons["Clear the list"].tap()
+        XCTAssertTrue(app.staticTexts["Completed tasks land here."].waitForExistence(timeout: 5))
+        app.buttons["undo"].tap()
+        XCTAssertTrue(app.staticTexts["Buy milk"].waitForExistence(timeout: 5))
+    }
+
+    /// Changing the mode: the explanation comes once, then Start and the board are there.
+    func testFromSimpleToFocus() {
+        launch(demo: true, simple: true)
+        XCTAssertTrue(app.buttons["Write proposal"].waitForExistence(timeout: 5))
+        shot("check-simple-demo")
+        tab(2)   // Tasks, Routines, Settings
+        app.buttons["With focus"].tap()
+        XCTAssertTrue(app.buttons["introGo"].waitForExistence(timeout: 5))
+        shot("check-intro")
+        app.buttons["introGo"].tap()
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+    }
+
+    func testCalmViewNoteAndMinutes() {
+        launch(demo: true)
+        XCTAssertTrue(app.buttons["hideNote"].waitForExistence(timeout: 5))
+        app.buttons["hideNote"].tap()
+        XCTAssertTrue(app.buttons["showNote"].waitForExistence(timeout: 3))
+        app.buttons["showNote"].tap()
+        app.buttons["startTimer"].tap()
+        XCTAssertTrue(app.buttons["chooseMinutes"].waitForExistence(timeout: 3))
+        app.buttons["chooseMinutes"].tap()
+        XCTAssertTrue(app.buttons["minutesDone"].waitForExistence(timeout: 5))
+        shot("check-minutes")
+        app.buttons["minutesDone"].tap()
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+        sleep(1)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).doubleTap()
+        XCTAssertTrue(app.buttons["endQuiet"].waitForExistence(timeout: 5))
+        sleep(1)
+        shot("check-calm")
+        app.buttons["endQuiet"].tap()
+        XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 5))
+    }
+
+    /// Accent colour, wallpaper, font and icons of a theme. OpenDyslexic also shows that iOS reads the web's font format.
+    func testLook() {
+        launch(demo: true, theme: "nord")
+        tab(3)
+        app.buttons["appearance"].tap()
+        scroll(to: app.buttons["#ea7a1a"])
+        app.buttons["#ea7a1a"].tap()
+        XCTAssertTrue(app.buttons["#ea7a1a"].isSelected)
+        scroll(to: app.buttons["wallpaper"])
+        app.buttons["wallpaper"].tap()
+        XCTAssertTrue(app.buttons["wallpaper-berge"].waitForExistence(timeout: 5))
+        shot("check-wallpapers")
+        app.buttons["wallpaper-berge"].tap()
+        XCTAssertTrue(app.buttons["wallpaper-berge"].isSelected)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["font"].waitForExistence(timeout: 5))
+        app.buttons["font"].tap()
+        XCTAssertTrue(app.buttons["font-Theme"].waitForExistence(timeout: 5))
+        shot("check-fonts")
+        scroll(to: app.buttons["font-OpenDyslexic"])
+        shot("check-fonts-easy")
+        app.buttons["font-Lexend"].tap()
+        XCTAssertTrue(app.buttons["font-OpenDyslexic"].exists, "iOS didn't take the woff2 fonts")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["icons"].tap()
+        XCTAssertTrue(app.switches["emoji"].waitForExistence(timeout: 5))
+        app.switches["emoji"].switches.firstMatch.tap()
+        tab(0)
+        sleep(1)
+        shot("check-look-start")
+        tab(1)
+        sleep(1)
+        shot("check-look-board")
+    }
+
+    /// The tasks as a link; an invalid one is refused. The link itself is tested in the core.
+    func testCopyOnce() {
+        launch(demo: true)
+        tab(3)
+        app.buttons["sync"].tap()
+        scroll(to: any("takeLink"))
+        any("takeLink").tap()
+        any("takeLink").typeText("https://example.org/#take=zzz\n")
+        XCTAssertTrue(app.staticTexts["There are no tasks in this link."].waitForExistence(timeout: 5))
+        app.buttons["sendTasks"].tap()
+        XCTAssertTrue(any("shareTasks").waitForExistence(timeout: 5))
+        shot("check-send")
+    }
+
+    func testSomedayCanBeFoldedAndSwitchedOff() {
+        launch(demo: true)
+        tab(1)
+        scroll(to: app.buttons["foldSomeday"])
+        XCTAssertTrue(app.buttons["Repair the bike"].waitForExistence(timeout: 5))
+        app.buttons["foldSomeday"].tap()
+        expectation(for: NSPredicate(format: "exists == NO"), evaluatedWith: app.buttons["Repair the bike"])
+        waitForExpectations(timeout: 5)
+        app.buttons["foldSomeday"].tap()
+        tab(3)
+        scroll(to: app.switches["somedayOn"])
+        app.switches["somedayOn"].switches.firstMatch.tap()
+        XCTAssertTrue(anyLabel(containing: "tasks are now in Next").waitForExistence(timeout: 5))
+        tab(1)
+        XCTAssertFalse(app.buttons["foldSomeday"].exists)
     }
 
     /// Hold and drag, within a section and into another one.

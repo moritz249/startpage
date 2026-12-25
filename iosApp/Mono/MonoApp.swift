@@ -2,9 +2,14 @@ import SwiftUI
 
 @main
 struct MonoApp: App {
-    @State private var model = AppModel()
-    @State private var settings = DeviceSettings()
+    @State private var settings: DeviceSettings
+    @State private var model: AppModel
     @Environment(\.scenePhase) private var phase
+
+    init() {
+        _settings = State(initialValue: DeviceSettings(isFirstStart: AppModel.isFirstStart))
+        _model = State(initialValue: AppModel())
+    }
 
     var body: some Scene {
         WindowGroup {

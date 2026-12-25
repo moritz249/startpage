@@ -11,6 +11,11 @@ final class PhaseAlerts: NSObject, UNUserNotificationCenterDelegate {
     private var plannedStep: Task<Void, Never>?
     private var plannedReminders: Task<Void, Never>?
     private var reminders: ReminderPlan?
+    /// Kinds that were switched off: `focus`, `break`, `step`, `rout`, `due`.
+    var off: Set<String> = []
+    var sound = true {
+        didSet { if sound != oldValue { reminders = nil } }   // plan them again with or without sound
+    }
     /// Called with the notification's id when someone taps it.
     var opened: (String) -> Void = { _ in }
 
@@ -31,10 +36,10 @@ final class PhaseAlerts: NSObject, UNUserNotificationCenterDelegate {
         planned?.cancel()
         center.removePendingNotificationRequests(withIdentifiers: [Self.id])
         let end = Date(ms: state.timer.endsAt)
-        guard state.timer.running, end > .now else { return }
+        guard state.timer.running, end > .now, !off.contains(isBreak ? "break" : "focus") else { return }
 
         let content = UNMutableNotificationContent()
-        content.sound = .default
+        content.sound = sound ? .default : nil
         if isBreak {
             content.title = String(localized: "The break is over")
             if let focus = state.focus { content.body = String(localized: "Continue with: \(focus)") }
@@ -54,9 +59,9 @@ final class PhaseAlerts: NSObject, UNUserNotificationCenterDelegate {
     func updateStep(_ text: String?, end: Date?) {
         plannedStep?.cancel()
         center.removePendingNotificationRequests(withIdentifiers: [Self.step])
-        guard let text, let end, end > .now else { return }
+        guard let text, let end, end > .now, !off.contains("step") else { return }
         let content = UNMutableNotificationContent()
-        content.sound = .default
+        content.sound = sound ? .default : nil
         content.title = String(localized: "Time for the next step")
         content.body = String(localized: "“\(text)” is up.")
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: end.timeIntervalSinceNow, repeats: false)
@@ -81,7 +86,7 @@ final class PhaseAlerts: NSObject, UNUserNotificationCenterDelegate {
             for item in plan.items {
                 guard !Task.isCancelled else { return }
                 let content = UNMutableNotificationContent()
-                content.sound = .default
+                content.sound = sound ? .default : nil
                 content.title = item.title
                 content.body = item.body
                 let parts = Day.local.dateComponents([.year, .month, .day, .hour, .minute], from: item.at)

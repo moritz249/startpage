@@ -25,6 +25,8 @@ final class AppModel {
     var notice: Notice?
     /// The routine running on this iPhone. It is kept, so that it goes on after iOS closed the app.
     private(set) var run: RoutineRun?
+    /// The welcome ended with “Let’s go”: the list opens the field for the first task.
+    var wantsFirstTask = false
     /// Where a tapped notification leads; the tabs follow it.
     var goTo: Tab?
 
@@ -33,7 +35,7 @@ final class AppModel {
     @ObservationIgnored private var pauseTask: Task<Void, Never>?
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private let voice = AVSpeechSynthesizer()
-    @ObservationIgnored private var remindOfRoutines = true
+    @ObservationIgnored private var stayAwake = true
     private static let runKey = "routineRun"
 
     init() {
@@ -58,6 +60,9 @@ final class AppModel {
         }
     }
 
+    /// Nothing was ever saved on this iPhone. Ask before the model is created, because the core writes the file.
+    static var isFirstStart: Bool { !FileManager.default.fileExists(atPath: storePath()) }
+
     /// One JSON file, written by the core. UI tests start with an empty one.
     private static func storePath() -> String {
         var dir = URL.applicationSupportDirectory.appending(path: "Mono")
@@ -81,15 +86,34 @@ final class AppModel {
         guard old != new else { return }
         state = new
         if old.timer != new.timer || old.focus != new.focus { alerts.update(state: new, isBreak: core.isBreak()) }
+        if old.timer != new.timer { keepAwake() }
         #if FOCUS_LOCK
         if old.timer != new.timer { updateLock() }
         #endif
         planReminders()
     }
 
-    /// Tells iOS which reminders to deliver. `routines` false: the Routines tab is off, so none of them reminds.
-    func planReminders(routines: Bool? = nil) {
-        if let routines { remindOfRoutines = routines }
+    /// Which notifications are wanted, and with or without sound. `routines` false: the Routines tab is off, so none of them reminds.
+    func setNotes(off: [String], sound: Bool, routines: Bool) {
+        alerts.off = Set(off).union(routines ? [] : ["rout"])
+        alerts.sound = sound
+        alerts.update(state: state, isBreak: core.isBreak())
+        planStepEnd()
+        planReminders()
+    }
+
+    func setStayAwake(_ on: Bool) {
+        stayAwake = on
+        keepAwake()
+    }
+
+    /// The screen stays on while the timer or a routine runs.
+    private func keepAwake() {
+        UIApplication.shared.isIdleTimerDisabled = stayAwake && (state.timer.running || run.map { !$0.isFinished } ?? false)
+    }
+
+    /// Tells iOS which reminders to deliver.
+    func planReminders() {
         #if DEBUG
         if Demo.isTest { return }
         #endif
@@ -97,11 +121,11 @@ final class AppModel {
             guard let due = core.due(text: text), let time = due.time else { return nil }
             return .init(text: text, day: due.day, time: time)
         }
-        let schedules = !remindOfRoutines ? [] : core.routines().compactMap { r -> ReminderPlan.Schedule? in
+        let schedules = core.routines().compactMap { r -> ReminderPlan.Schedule? in
             guard let time = r.time, !r.steps.isEmpty, !r.days.isEmpty else { return nil }
             return .init(id: r.id, name: r.title, days: r.days.map(\.intValue), time: time, last: r.last > 0 ? Date(ms: r.last) : nil)
         }
-        alerts.update(ReminderPlan(tasks: tasks, routines: schedules, now: .now))
+        alerts.update(ReminderPlan(tasks: alerts.off.contains("due") ? [] : tasks, routines: alerts.off.contains("rout") ? [] : schedules, now: .now))
     }
 
     private func happened(_ event: MonoEvent) {
@@ -172,9 +196,10 @@ final class AppModel {
         return nil
     }
 
-    private func refusal(_ r: Outcome, _ text: String) -> String? {
+    /// `simple`: only one list is shown, so its sections have no names.
+    private func refusal(_ r: Outcome, _ text: String, simple: Bool = UserDefaults.standard.bool(forKey: "simple")) -> String? {
         guard let column = r.duplicate else { return nil }
-        return String(localized: "“\(text)” is already in \(column.title).")
+        return simple ? String(localized: "“\(text)” is already in the list.") : String(localized: "“\(text)” is already in \(column.title).")
     }
 
     /// Completes the large task, shows it as done for a moment and lets the next one move up.
@@ -200,6 +225,47 @@ final class AppModel {
         notice = Notice(text: String(localized: "“\(text)” done"), undo: true)
     }
 
+    // MARK: The simple list
+
+    /// Now, Next and (unless it has its own section) Someday, drawn as one list. Nothing is moved by switching to it.
+    func simpleColumns(_ settings: DeviceSettings) -> [Column] { settings.simpleLater ? [.now, .next] : Column.all }
+
+    /// To the end of the list, or to its top. The list starts with Now, so there a task goes in front; a fourth one moves on to Next.
+    func addSimple(_ text: String, onTop: Bool, icon: String?, due: Due?) -> String? {
+        if let refused = add(text, icon: icon, due: due) { return refused }
+        if onTop { move(core.cleanText(text: text), to: state.now.isEmpty ? .next : .now, index: 0) }
+        return nil
+    }
+
+    /// Without the pause that Start shows after a completed task.
+    func completeSimple(_ text: String) {
+        complete(text)
+        dispatch(ActionClearDone.shared)
+    }
+
+    func arrange(_ columns: [Column], _ order: [String]) { dispatch(ActionArrange(columns: columns, order: order)) }
+
+    /// One place up (-1) or down (1) within what the list shows as one.
+    func shift(_ text: String, by step: Int, in columns: [Column]) {
+        var order = columns.flatMap { state.column(c: $0) }
+        guard let at = order.firstIndex(of: text), order.indices.contains(at + step) else { return }
+        order.swapAt(at, at + step)
+        arrange(columns, order)
+    }
+
+    /// Someday was switched off: its tasks go to Next.
+    func emptySomeday() {
+        let count = state.later.count
+        guard count > 0 else { return }
+        dispatch(ActionEmptySomeday.shared)
+        notice = Notice(text: String(localized: "\(count) tasks are now in Next"), undo: true)
+    }
+
+    func clearDoneList() {
+        dispatch(ActionClearHistory.shared)
+        notice = Notice(text: String(localized: "Done list cleared"), undo: true)
+    }
+
     func remove(_ text: String) {
         dispatch(ActionRemove(text: text))
         notice = Notice(text: String(localized: "“\(text)” deleted"), undo: true)
@@ -214,7 +280,8 @@ final class AppModel {
     func restore(_ text: String) {
         guard dispatch(ActionRestore(text: text)).ok else { return }
         if state.now.contains(text) { move(text, to: .next) }
-        notice = Notice(text: String(localized: "“\(text)” is back in Next"), undo: true)
+        let simple = UserDefaults.standard.bool(forKey: "simple")
+        notice = Notice(text: simple ? String(localized: "“\(text)” is back in the list") : String(localized: "“\(text)” is back in Next"), undo: true)
     }
 
     func undo() {
@@ -248,6 +315,8 @@ final class AppModel {
 
     func setColor(_ text: String, _ color: TaskColor?) { dispatch(ActionSetColor(text: text, color: color)) }
     func setNote(_ text: String, _ note: String) { dispatch(ActionSetNote(text: text, note: note)) }
+
+    func share(_ look: SharedLook) { dispatch(ActionSetLook(look: look)) }
 
     func setIcon(_ text: String, _ icon: String?) { dispatch(ActionSetIcon(text: text, icon: icon)) }
 
@@ -290,6 +359,16 @@ final class AppModel {
         dispatch(ActionSaveRoutine(routine: routine))
     }
 
+    /// A copy right below, without its schedule, so that it doesn't remind twice.
+    func duplicate(_ routine: Routine) {
+        var draft = RoutineDraft(routine)
+        draft.id = core.createRoutineId(now: Date.now.ms)
+        draft.name = String(localized: "\(routine.title) (copy)")
+        draft.days = []
+        draft.time = nil
+        dispatch(ActionSaveRoutine(routine: draft.routine))
+    }
+
     func delete(_ routine: Routine) {
         if run?.routineId == routine.id { setRun(nil) }
         dispatch(ActionDeleteRoutine(id: routine.id))
@@ -306,10 +385,10 @@ final class AppModel {
         planStepEnd()
     }
 
-    /// The screen stays on while a routine runs, and iOS announces the end of the step.
+    /// iOS announces the end of the step.
     private func planStepEnd() {
         let active = run.map { !$0.isFinished } ?? false
-        UIApplication.shared.isIdleTimerDisabled = active
+        keepAwake()
         guard let run, active, run.endsAt > 0 else { return alerts.updateStep(nil, end: nil) }
         alerts.updateStep(run.step.text, end: Date(ms: run.endsAt))
     }
@@ -398,7 +477,7 @@ final class AppModel {
             let id = core.createThemeId(now: Date.now.ms)
             save(CustomTheme(
                 id: id, name: theme.name, base: theme.base, variant: theme.variant, mode: theme.mode, font: theme.font,
-                accents: theme.accents, backgrounds: theme.backgrounds
+                accents: theme.accents, backgrounds: theme.backgrounds, wallpaper: theme.wallpaper, icons: theme.icons
             ))
             undone(id)
         }
@@ -430,12 +509,37 @@ final class AppModel {
         1 - Double(core.remainingMs(now: date.ms)) / Double(max(1, core.phaseMs()))
     }
 
+    // MARK: Continue on another device
+
+    /// A link with the open tasks. They are in the part after #, which browsers don't send to the server.
+    func taskLink() -> String {
+        core.taskLink { raw in (try? (raw as NSData).compressed(using: .zlib)) as Data? }
+    }
+
+    func tasks(in link: String) -> TakenTasks? {
+        core.tasksIn(link: link) { packed in (try? (packed as NSData).decompressed(using: .zlib)) as Data? }
+    }
+
+    func take(_ tasks: TakenTasks) {
+        dispatch(ActionTake(tasks: tasks))
+        notice = Notice(text: String(localized: "\(Int(tasks.count)) tasks taken over"), undo: true)
+    }
+
     // MARK: Everything
 
-    func resetAll() {
+    /// Empties this iPhone; for a moment it can be undone. `undoSettings` puts back the old settings then.
+    func resetAll(undoSettings: @escaping () -> Void) {
+        let oldRun = run
         setRun(nil)
         core.resetAll()
-        notice = nil
+        changed(core.state)
+        notice = Notice(text: String(localized: "Everything reset"), undo: true) { [weak self] in
+            guard let self else { return }
+            core.undoReset()
+            changed(core.state)
+            setRun(oldRun)
+            undoSettings()
+        }
     }
 }
 

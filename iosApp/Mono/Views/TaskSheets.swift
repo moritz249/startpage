@@ -4,6 +4,7 @@ import SwiftUI
 /// New task: type, Return adds it. A date in the text (“tomorrow 3pm”) is recognised. Suggests tasks that were done before.
 struct AddTaskSheet: View {
     @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
@@ -53,8 +54,8 @@ struct AddTaskSheet: View {
                 }
                 .listRowBackground(t.panel)
                 Section {
-                    Button("Add to Next") { add() }.accessibilityIdentifier("addToNext")
-                    Button("Make it my focus") { add(asFocus: true) }.accessibilityIdentifier("addAsFocus")
+                    Button(settings.simple ? "Add" : "Add to Next") { add() }.accessibilityIdentifier("addToNext")
+                    if !settings.simple { Button("Make it my focus") { add(asFocus: true) }.accessibilityIdentifier("addAsFocus") }
                 }
                 .disabled(empty)
                 .listRowBackground(t.panel)
@@ -86,7 +87,9 @@ struct AddTaskSheet: View {
     private func add(asFocus: Bool = false) {
         guard !empty else { return }
         let found = self.found   // read again: midnight or the time may have passed while typing
-        problem = model.add(found?.text ?? text, asFocus: asFocus, icon: icon, due: due ?? found?.due)
+        let new = found?.text ?? text, due = due ?? found?.due
+        problem = settings.simple
+            ? model.addSimple(new, onTop: settings.simpleOnTop, icon: icon, due: due) : model.add(new, asFocus: asFocus, icon: icon, due: due)
         if problem == nil { dismiss() }
     }
 }
@@ -94,6 +97,7 @@ struct AddTaskSheet: View {
 /// Everything about one task: name, note, due date, icon, colour, section, complete, delete. Save closes it, pulling it down saves too.
 struct TaskSheet: View {
     @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.dismiss) private var dismiss
     @State private var key: String
@@ -133,15 +137,17 @@ struct TaskSheet: View {
                 }
                 .listRowBackground(t.panel)
                 Section {
-                    Picker("Section", selection: section) {
-                        ForEach(Column.all, id: \.self) { Text($0.title).tag($0) }
+                    if !settings.simple {
+                        Picker("Section", selection: section) {
+                            ForEach(sections, id: \.self) { Text($0.title).tag($0) }
+                        }
                     }
                     let minutes = model.core.spentMs(text: key, now: Date.now.ms) / 60000
                     if minutes > 0 { LabeledContent("Focus time", value: "\(minutes) min") }
                 }
                 .listRowBackground(t.panel)
                 Section {
-                    Button("Complete") { finish { model.complete($0) } }
+                    Button("Complete") { finish { settings.simple ? model.completeSimple($0) : model.complete($0) } }
                     Button("Delete task", role: .destructive) { finish { model.remove($0) } }.foregroundStyle(t.danger)
                 }
                 .listRowBackground(t.panel)
@@ -164,6 +170,8 @@ struct TaskSheet: View {
             }
         }
     }
+
+    private var sections: [Column] { settings.somedayOn || model.state.columnOf(text: key) == .someday ? Column.all : [.now, .next] }
 
     private var section: Binding<Column> {
         Binding { model.state.columnOf(text: key) ?? .next } set: { model.move(key, to: $0) }

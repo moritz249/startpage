@@ -1,24 +1,29 @@
 import MonoCore
 import SwiftUI
 
-/// The parts of a custom theme that can be edited here; the rest (e.g. the web app's wallpaper) stays as it is.
+/// The parts of a custom theme that can be changed.
 struct ThemeDraft {
     var name, mode, font: String
     var accents, backgrounds: [String: String]
+    var wallpaper: String?
+    var icons: IconChoice?
 }
 
 extension AppModel {
     func change(_ themeId: String, _ edit: (inout ThemeDraft) -> Void) {
         guard let old = themes.first(where: { $0.id == themeId }) else { return }
-        var d = ThemeDraft(name: old.name, mode: old.mode, font: old.font, accents: old.accents, backgrounds: old.backgrounds)
+        var d = ThemeDraft(
+            name: old.name, mode: old.mode, font: old.font, accents: old.accents, backgrounds: old.backgrounds, wallpaper: old.wallpaper, icons: old.icons
+        )
         edit(&d)
         save(CustomTheme(
-            id: old.id, name: d.name, base: old.base, variant: old.variant, mode: d.mode, font: d.font, accents: d.accents, backgrounds: d.backgrounds
+            id: old.id, name: d.name, base: old.base, variant: old.variant, mode: d.mode, font: d.font, accents: d.accents, backgrounds: d.backgrounds,
+            wallpaper: d.wallpaper, icons: d.icons
         ))
     }
 }
 
-/// Name, lettering and colours of a theme of one's own. Every change shows at once.
+/// Name and colours of a theme of one's own. Every change shows at once.
 struct ThemeEditor: View {
     let id: String
     @Environment(AppModel.self) private var model
@@ -30,19 +35,12 @@ struct ThemeEditor: View {
     var body: some View {
         Form {
             if let own = model.themes.first(where: { $0.id == id }), let base = Theme.base(own) {
-                let font = own.font
                 Section("Name") {
                     TextField("Name", text: $name)
                         .onChange(of: name) { _, new in
                             if !new.trimmingCharacters(in: .whitespaces).isEmpty { model.change(id) { $0.name = new } }
                         }
                         .accessibilityIdentifier("themeName")
-                }
-                .listRowBackground(t.panel)
-                Section("Font of the task") {
-                    Picker("Font", selection: Binding { font } set: { new in model.change(id) { $0.font = new } }) {
-                        ForEach(fonts(own.font), id: \.self) { Text(fontName($0)).tag($0) }
-                    }
                 }
                 .listRowBackground(t.panel)
                 colors("Light colors", own, base.light)
@@ -83,32 +81,9 @@ struct ThemeEditor: View {
         .listRowBackground(t.panel)
     }
 
-    /// The font chosen in the web app stays in the list, even if this app doesn't have it.
-    private func fonts(_ current: String) -> [String] {
-        ThemeTokens.fontChoices.contains(current) ? ThemeTokens.fontChoices : ThemeTokens.fontChoices + [current]
-    }
-
-    private func fontName(_ name: String) -> String {
-        switch name {
-        case "Theme": String(localized: "From the theme")
-        case "Standard": String(localized: "iPhone font")
-        case "Grotesk": "Space Grotesk"
-        case "Instrument": "Instrument Serif"
-        case "Mono": "Monospace"
-        default: name
-        }
-    }
-
     private func delete(_ own: CustomTheme) {
         if settings.theme == own.id { settings.theme = own.base }
         model.delete(own) { settings.theme = $0 }
         dismiss()
-    }
-}
-
-extension Theme {
-    /// A tile with several styles (Bauhaus) shows its first one here; a copy has to say which. Nil for all others.
-    static func firstStyle(_ id: String) -> String? {
-        styles.contains { $0.id.hasPrefix(id + ".") } ? all.first { $0.id == id }?.light.id : nil
     }
 }

@@ -17,8 +17,21 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    Picker("Mode", selection: $settings.simple) {
+                        Text("Simple").tag(true)
+                        Text("With focus").tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("mode")
+                    Toggle("Routines", isOn: $settings.routinesOn).tint(.green).accessibilityIdentifier("routinesOn")
+                } footer: {
+                    Text(settings.simple ? "Only one list of tasks." : "One task at a time, with timer and board.").foregroundStyle(t.muted)
+                }
+                .listRowBackground(t.panel)
+                if settings.simple { list }
+                Section {
                     NavigationLink { AppearanceView() } label: {
-                        LabeledContent("Appearance", value: model.theme(settings.theme).name)
+                        LabeledContent("Appearance", value: model.theme(settings.theme, settings).name)
                     }
                     .accessibilityIdentifier("appearance")
                     NavigationLink { SyncView() } label: {
@@ -27,25 +40,13 @@ struct SettingsView: View {
                     .accessibilityIdentifier("sync")
                 }
                 .listRowBackground(t.panel)
-                Section("Focus timer") {
-                    Toggle("Timer on Start", isOn: $settings.timerOn).tint(.green)
-                    if settings.timerOn {
-                        Stepper(value: minutes(forBreak: false), in: 5...240, step: 5) {
-                            LabeledContent("Focus", value: "\(model.state.focusMin) min")
-                        }
-                        Stepper(value: minutes(forBreak: true), in: 1...60) {
-                            LabeledContent("Break", value: "\(model.state.breakMin) min")
-                        }
-                        Button("Notifications in iOS Settings") {
-                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
-                        }
-                    }
-                }
-                .listRowBackground(t.panel)
+                if !settings.simple { focus }
                 Section {
-                    Toggle("Routines", isOn: $settings.routinesOn).tint(.green).accessibilityIdentifier("routinesOn")
-                } footer: {
-                    Text("Recurring sequences in their own tab, step by step.").foregroundStyle(t.muted)
+                    NavigationLink("Notifications") { NotificationsView() }.accessibilityIdentifier("notifications")
+                    if !settings.simple || settings.routinesOn {
+                        Toggle("Keep the display on while a timer runs", isOn: $settings.stayAwake).tint(.green)
+                    }
+                    Button("Language") { open(UIApplication.openSettingsURLString) }
                 }
                 .listRowBackground(t.panel)
                 #if FOCUS_LOCK
@@ -54,6 +55,8 @@ struct SettingsView: View {
                 Section {
                     NavigationLink("How it works") { HelpView() }
                     Link("Help & contact", destination: page("support"))
+                    Link("Send feedback", destination: feedback)
+                    ShareLink(item: URL(string: Self.site)!, message: Text("One task at a time:")) { Text("Recommend Mono") }
                     Link("Privacy", destination: page("privacy"))
                     Link("Licenses", destination: page("licenses"))
                 }
@@ -73,7 +76,8 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .confirmationDialog("Reset everything?", isPresented: $askReset, titleVisibility: .visible) {
                 Button("Reset everything", role: .destructive) {
-                    model.resetAll()
+                    let old = settings.snapshot()
+                    model.resetAll { settings.restore(old) }
                     settings.reset()
                 }
             } message: {
@@ -82,109 +86,66 @@ struct SettingsView: View {
         }
     }
 
+    @ViewBuilder private var focus: some View {
+        @Bindable var settings = settings
+        Section("Focus timer") {
+            Toggle("Timer on Start", isOn: $settings.timerOn).tint(.green)
+            if settings.timerOn {
+                Stepper(value: minutes(forBreak: false), in: 5...240, step: 5) {
+                    LabeledContent("Focus", value: "\(model.state.focusMin) min")
+                }
+                Stepper(value: minutes(forBreak: true), in: 1...60) {
+                    LabeledContent("Break", value: "\(model.state.breakMin) min")
+                }
+            }
+        }
+        .listRowBackground(t.panel)
+        Section {
+            Toggle("Show the next task on Start", isOn: $settings.upNext).tint(.green)
+            Toggle("Show Someday", isOn: $settings.somedayOn).tint(.green).accessibilityIdentifier("somedayOn")
+        } footer: {
+            Text("Someday is for what can wait. Off: its tasks move to Next.").foregroundStyle(t.muted)
+        }
+        .listRowBackground(t.panel)
+        .onChange(of: settings.somedayOn) { _, on in if !on { model.emptySomeday() } }
+    }
+
+    @ViewBuilder private var list: some View {
+        @Bindable var settings = settings
+        Section("Your list") {
+            Toggle("Show Someday", isOn: $settings.simpleLater).tint(.green).accessibilityIdentifier("simpleLater")
+            Toggle("Show completed tasks", isOn: $settings.simpleDone).tint(.green)
+            Picker("New tasks", selection: $settings.simpleOnTop) {
+                Text("Top").tag(true)
+                Text("Bottom").tag(false)
+            }
+            Picker("Size", selection: $settings.simpleLarge) {
+                Text("Normal").tag(false)
+                Text("Large").tag(true)
+            }
+        }
+        .listRowBackground(t.panel)
+    }
+
+    private func open(_ settingsPage: String) {
+        if let url = URL(string: settingsPage) { openURL(url) }
+    }
+
+    /// Opens the mail app; only the version and the system come along, no tasks.
+    private var feedback: URL {
+        let system = UIDevice.current.systemVersion, version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        var mail = URLComponents()
+        mail.scheme = "mailto"
+        mail.path = "info249@proton.me"
+        mail.queryItems = [
+            URLQueryItem(name: "subject", value: String(localized: "Feedback on Mono")),
+            URLQueryItem(name: "body", value: "\n\n---\nMono \(version), iOS \(system)"),
+        ]
+        return mail.url!
+    }
+
     private func minutes(forBreak: Bool) -> Binding<Int> {
         Binding { Int(forBreak ? model.state.breakMin : model.state.focusMin) } set: { model.setMinutes($0, forBreak: forBreak) }
-    }
-}
-
-struct AppearanceView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(DeviceSettings.self) private var settings
-    @Environment(\.theme) private var t
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        @Bindable var settings = settings
-        let own = model.themes
-        let selected = own.first { $0.id == settings.theme }
-        Form {
-            Section("Light or dark") {
-                Picker("Light or dark", selection: mode(selected)) {
-                    Text("Automatic").tag(DeviceSettings.Mode.auto)
-                    Text("Light").tag(DeviceSettings.Mode.light)
-                    Text("Dark").tag(DeviceSettings.Mode.dark)
-                }
-                .pickerStyle(.segmented)
-            }
-            .listRowBackground(t.panel)
-            Section("Size of the task") {
-                Slider(value: $settings.taskScale, in: DeviceSettings.taskScales, step: 0.1) {
-                    Text("Size of the task")
-                } minimumValueLabel: {
-                    Image(systemName: "textformat.size.smaller")
-                } maximumValueLabel: {
-                    Image(systemName: "textformat.size.larger")
-                }
-            }
-            .listRowBackground(t.panel)
-            Section("Theme") {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 12)], spacing: 16) {
-                    ForEach(Theme.all) { tile($0) }
-                }
-                .padding(.vertical, 8)
-            }
-            .listRowBackground(t.panel)
-            Section {
-                if !own.isEmpty {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 12)], spacing: 16) {
-                        ForEach(own.compactMap { Theme($0) }) { tile($0) }
-                    }
-                    .padding(.vertical, 8)
-                }
-                if let selected {
-                    NavigationLink("Edit “\(selected.name)”") { ThemeEditor(id: selected.id) }.accessibilityIdentifier("editTheme")
-                }
-                Button("Make a theme from this one") { copy(selected) }.accessibilityIdentifier("newTheme")
-            } header: {
-                Text("Your own")
-            } footer: {
-                Text("Your own themes come along to your other devices when sync is on.").foregroundStyle(t.muted)
-            }
-            .listRowBackground(t.panel)
-        }
-        .foregroundStyle(t.fg)
-        .themedList(t)
-        .navigationTitle("Appearance")
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    /// A theme of one's own has its own light or dark.
-    private func mode(_ own: CustomTheme?) -> Binding<DeviceSettings.Mode> {
-        guard let own else { return Bindable(settings).mode }
-        let id = own.id, now = DeviceSettings.Mode(rawValue: own.mode) ?? .auto
-        return Binding { now } set: { new in model.change(id) { $0.mode = new.rawValue } }
-    }
-
-    /// Starts as a copy of the current look.
-    private func copy(_ own: CustomTheme?) {
-        let id = model.core.createThemeId(now: Date.now.ms)
-        model.save(CustomTheme(
-            id: id, name: String(localized: "My theme \(model.themes.count + 1)"), base: own?.base ?? Theme.named(settings.theme).id,
-            variant: own == nil ? Theme.firstStyle(settings.theme) : own?.variant, mode: own?.mode ?? settings.mode.rawValue, font: own?.font ?? "Theme",
-            accents: own?.accents ?? [:], backgrounds: own?.backgrounds ?? [:]
-        ))
-        settings.theme = id
-    }
-
-    private func tile(_ theme: Theme) -> some View {
-        let look = scheme == .dark ? theme.dark : theme.light
-        let selected = settings.theme == theme.id
-        return Button { settings.theme = theme.id } label: {
-            VStack(spacing: 6) {
-                HStack {
-                    Text(verbatim: "Aa").font(look.display(19)).foregroundStyle(look.fg)
-                    Spacer()
-                    Circle().fill(look.step).frame(width: 14, height: 14)
-                }
-                .padding(12)
-                .background(look.bg, in: .rect(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? t.fg : t.line, lineWidth: selected ? 2.5 : 1))
-                Text(theme.name).font(.caption).fontWeight(selected ? .semibold : .regular).foregroundStyle(t.fg)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(theme.name)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -193,10 +154,10 @@ struct HelpView: View {
 
     var body: some View {
         List {
-            item("tray.and.arrow.down", "Collect", "Something on your mind? New task puts it into Next, and your head is free again.")
-            item("3.circle", "Pick three", "On the board, drag up to three tasks into Now.")
-            item("scope", "Do one", "Start shows only the first one. Start the focus timer and stay with it.")
-            item("checkmark", "Done", "The next task moves up by itself.")
+            FlowPicture().padding(.vertical, 8).listRowBackground(t.panel)
+            item("play", "Focus", "Start the focus timer and stay with the one task. Tap the time to change the minutes.")
+            item("moon.zzz", "Calm view", "After half a minute of focus everything but the task steps back. Or double-tap next to the task. A tap brings it back.")
+            item("textformat.size", "Size", "Pinch the task with two fingers. More under Settings, Appearance.")
             item("hand.tap", "Change", "Tap a task to rename it, add a note, a date, an icon or a color.")
             item("calendar", "Dates in the text", "“Dentist tomorrow 3pm” sets the date and a reminder by itself.")
             item("repeat", "Routines", "Recurring sequences, like your morning. Mono shows one step at a time.")
@@ -218,5 +179,50 @@ struct HelpView: View {
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
         .listRowBackground(t.panel)
+    }
+}
+
+/// Which notifications Mono sends, and whether they make a sound. Only on this iPhone.
+struct NotificationsView: View {
+    @Environment(DeviceSettings.self) private var settings
+    @Environment(\.theme) private var t
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        @Bindable var settings = settings
+        Form {
+            Section {
+                if !settings.simple {
+                    Toggle("Focus time is over", isOn: wants(.focus))
+                    Toggle("The break is over", isOn: wants(.break))
+                }
+                if settings.routinesOn {
+                    Toggle("A routine step is over", isOn: wants(.step))
+                    Toggle("A planned routine is due", isOn: wants(.rout))
+                }
+                Toggle("Reminder for a task", isOn: wants(.due)).accessibilityIdentifier("noteDue")
+            }
+            .listRowBackground(t.panel)
+            Section {
+                Toggle("Sound", isOn: $settings.sound)
+                Button("Notifications in iOS Settings") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
+            } footer: {
+                Text("If nothing arrives, check whether iOS allows Mono to send notifications.").foregroundStyle(t.muted)
+            }
+            .listRowBackground(t.panel)
+        }
+        .tint(.green)
+        .foregroundStyle(t.fg)
+        .themedList(t)
+        .navigationTitle("Notifications")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func wants(_ kind: DeviceSettings.Note) -> Binding<Bool> {
+        Binding { !settings.notesOff.contains(kind.rawValue) } set: { on in
+            settings.notesOff = settings.notesOff.filter { $0 != kind.rawValue } + (on ? [] : [kind.rawValue])
+        }
     }
 }

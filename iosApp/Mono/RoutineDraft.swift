@@ -11,7 +11,7 @@ struct RoutineDraft: Hashable {
         var isOptional = false
     }
 
-    let id: String
+    var id: String
     var name = ""
     var trigger = ""
     var steps: [Step] = []

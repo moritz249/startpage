@@ -24,6 +24,7 @@ struct SyncView: View {
     var body: some View {
         Form {
             if let code = model.sync.code { on(code) } else { off }
+            CopyOnce()
         }
         .foregroundStyle(t.fg)
         .themedList(t)

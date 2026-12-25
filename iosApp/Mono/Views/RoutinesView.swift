@@ -88,6 +88,11 @@ struct RoutinesView: View {
                 .listRowSeparatorTint(t.line)
                 .swipeActions(edge: .trailing) {
                     Button("Delete", systemImage: "trash", role: .destructive) { model.delete(routine) }.tint(.red)
+                    Button("Duplicate", systemImage: "plus.square.on.square") { model.duplicate(routine) }.tint(.gray)
+                }
+                .contextMenu {
+                    Button("Duplicate", systemImage: "plus.square.on.square") { model.duplicate(routine) }
+                    Button("Delete", systemImage: "trash", role: .destructive) { model.delete(routine) }
                 }
             }
         } header: {
@@ -153,10 +158,12 @@ struct RoutineIcon: View {
     @Environment(\.theme) private var t
 
     var body: some View {
-        IconView(IconSet.has(icon) ? icon! : "repeat", size: 22)
-            .foregroundStyle(color?.color ?? t.fg)
-            .frame(width: 40, height: 40)
-            .background(color?.color.opacity(0.16) ?? t.button, in: .rect(cornerRadius: 10))
+        if t.icons != .off {
+            IconView(IconSet.has(icon) ? icon! : "repeat", size: 22)
+                .foregroundStyle(color?.color ?? t.fg)
+                .frame(width: 40, height: 40)
+                .background(color?.color.opacity(0.16) ?? t.button, in: .rect(cornerRadius: 10))
+        }
     }
 }
 
@@ -315,7 +322,7 @@ struct StepLine: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            if let icon, IconSet.has(icon) { IconView(icon).foregroundStyle(t.muted) }
+            if t.icons != .off, let icon, IconSet.has(icon) { IconView(icon).foregroundStyle(t.muted) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(text).foregroundStyle(t.fg)
                 if isOptional { Text("Optional").font(.footnote).foregroundStyle(t.muted) }

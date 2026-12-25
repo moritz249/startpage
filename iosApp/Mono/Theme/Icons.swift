@@ -5,7 +5,7 @@ import SwiftUI
 /// What is saved and synced is the name.
 struct IconInfo: Decodable, Identifiable {
     let name, de, en, words, line: String
-    let fill: String?
+    let fill, emoji: String?
 
     var id: String { name }
     var label: String { Locale.current.language.languageCode?.identifier == "de" ? de : en }
@@ -21,6 +21,7 @@ enum IconSet {
     private static var paths: [String: Path] = [:]
 
     static func has(_ name: String?) -> Bool { name.map { byName[$0] != nil } ?? false }
+    static func emoji(_ name: String) -> String? { byName[name]?.emoji }
     static func label(_ name: String) -> String { byName[name]?.label ?? name }
 
     /// Every word typed must begin a word of the icon, so that “sport” doesn't find “transport”.
@@ -45,8 +46,8 @@ enum IconSet {
     }
 }
 
-private extension Path {
-    /// Reads `M x y`, `L x y`, `C …` and `Z`, on a field of 24 × 24.
+extension Path {
+    /// Reads `M x y`, `L x y`, `Q …`, `C …` and `Z`.
     init(commands: String) {
         self.init()
         var rest = Substring(commands)
@@ -58,6 +59,7 @@ private extension Path {
             switch (command, n.count) {
             case ("M", 2): move(to: point(0))
             case ("L", 2): addLine(to: point(0))
+            case ("Q", 4): addQuadCurve(to: point(2), control: point(0))
             case ("C", 6): addCurve(to: point(4), control1: point(0), control2: point(2))
             case ("Z", _): closeSubpath()
             default: return
@@ -69,6 +71,7 @@ private extension Path {
 /// One icon, drawn as large as the text next to it. A name this version doesn't know shows nothing.
 struct IconView: View {
     let name: String
+    @Environment(\.theme) private var t
     @ScaledMetric private var side: CGFloat
 
     init(_ name: String, size: CGFloat = 20, relativeTo style: Font.TextStyle = .body) {
@@ -79,9 +82,13 @@ struct IconView: View {
     var body: some View {
         let scale = CGAffineTransform(scaleX: side / 24, y: side / 24)
         ZStack {
-            IconSet.line(name).applying(scale)
-                .stroke(style: StrokeStyle(lineWidth: side / 12, lineCap: .round, lineJoin: .round))
-            IconSet.fill(name).applying(scale).fill()
+            if t.icons == .emoji, let emoji = IconSet.emoji(name) {
+                Text(emoji).font(.system(size: side * 0.8)).fixedSize()
+            } else {
+                IconSet.line(name).applying(scale)
+                    .stroke(style: StrokeStyle(lineWidth: side / 12, lineCap: .round, lineJoin: .round))
+                IconSet.fill(name).applying(scale).fill()
+            }
         }
         .frame(width: side, height: side)
         .accessibilityHidden(true)

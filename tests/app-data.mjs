@@ -21,9 +21,10 @@ const web = new Function(`
   ${between('const TASK_ICONS = {', '\n};')}
   ${between('const ICON_WORDS = {', '\n};')}
   ${between('const ICON_BASE =', ';')}
+  ${between('const ICON_EMOJI = ', ';\n')}
   const labels = ${between("{ 'house': 'Home'", ' }')};
   const de = [${between('routTpls: [', '\n  ]').slice('routTpls: ['.length)}, en = [${between('routTpls: [', '\n  ]', html.indexOf("routines: 'Routines'")).slice('routTpls: ['.length)};
-  return { TASK_ICONS, ICON_WORDS, ICON_BASE, labels, de, en };`)();
+  return { TASK_ICONS, ICON_WORDS, ICON_BASE, ICON_EMOJI, labels, de, en };`)();
 
 // ---- SVG → absolute M, L, C, Z ----
 const num = n => { const r = Math.round(n * 1000) / 1000; return String(r === 0 ? 0 : r); };
@@ -115,7 +116,7 @@ const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, 
 const icons = Object.entries(web.TASK_ICONS).map(([name, svg]) => {
   const readable = name.replace(/-\d$/, '').replace(/-/g, ' ');
   return { name, de: web.ICON_WORDS[name]?.split(/[,|]/)[0] || readable, en: web.labels[name] || readable,
-    words: [...new Set(plain(name + ' ' + (web.ICON_WORDS[name] || '')).split(/[^a-z0-9]+/).filter(Boolean))].join(' '), ...convert(svg, name) };
+    words: [...new Set(plain(name + ' ' + (web.ICON_WORDS[name] || '')).split(/[^a-z0-9]+/).filter(Boolean))].join(' '), ...convert(svg, name), ...(web.ICON_EMOJI[name] && { emoji: web.ICON_EMOJI[name] }) };
 });
 const template = t => ({ name: t.name, icon: t.icon, color: t.color, when: t.when, famous: !!t.famous,
   steps: t.steps.map(([text, minutes, icon, optional]) => ({ text, minutes: minutes || 0, ...(icon && { icon }), ...(optional && { optional: true }) })),

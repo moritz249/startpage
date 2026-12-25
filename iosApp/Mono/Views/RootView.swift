@@ -1,3 +1,4 @@
+import MonoCore
 import SwiftUI
 
 enum Tab: Hashable { case start, board, routines, settings }
@@ -8,24 +9,70 @@ struct RootView: View {
     @State private var tab = Tab.start
 
     var body: some View {
-        let theme = model.theme(settings.theme)
-        let mode = theme.mode ?? settings.mode
+        let theme = model.theme(settings.theme, settings)
+        let mode = theme.mode
         // Its own view, so that it sees the light or dark chosen here
         Themed(theme: theme, tab: $tab)
             .preferredColorScheme(mode == .auto ? nil : mode == .dark ? .dark : .light)
             .onChange(of: model.goTo) { _, new in
                 guard let new else { return }
-                tab = new == .routines && !settings.routinesOn ? .start : new
+                tab = existing(new)
                 model.goTo = nil
             }
-            .onChange(of: settings.routinesOn, initial: true) { _, on in model.planReminders(routines: on) }
+            .onChange(of: Shown(settings, model.run), initial: true) { tab = existing(tab) }
+    }
+
+    /// Which tabs there are depends on the settings; one that is gone leads to the tasks.
+    private func existing(_ wanted: Tab) -> Tab {
+        switch wanted {
+        case .start where settings.simple && model.run == nil: .board
+        case .routines where !settings.routinesOn: settings.simple ? .board : .start
+        default: wanted
+        }
+    }
+
+    private struct Shown: Equatable {
+        let simple, routines, isRunning: Bool
+
+        init(_ settings: DeviceSettings, _ run: RoutineRun?) {
+            (simple, routines, isRunning) = (settings.simple, settings.routinesOn, run != nil)
+        }
     }
 }
 
-extension AppModel {
-    /// The theme with this id: one of Mono's or one of your own. Papier if it is gone.
-    func theme(_ id: String) -> Theme {
-        themes.first { $0.id == id }.flatMap { Theme($0) } ?? Theme.named(id)
+/// What has to happen when a setting changes, wherever that was.
+private struct Effects: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
+    @State private var explaining = false
+
+    private struct Notes: Equatable {
+        let off: [String]
+        let sound, routines: Bool
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: Notes(off: settings.notesOff, sound: settings.sound, routines: settings.routinesOn), initial: true) { _, new in
+                model.setNotes(off: new.off, sound: new.sound, routines: new.routines)
+            }
+            .onChange(of: settings.stayAwake, initial: true) { _, on in model.setStayAwake(on) }
+            // The look: what another device chose comes in, what is chosen here goes out
+            .onChange(of: model.sharedLook, initial: true) { model.takeLook(settings) }
+            .onChange(of: settings.look) { model.shareLook(settings) }
+            .onChange(of: settings.theme) { model.shareLook(settings) }
+            .onChange(of: settings.sameLook) { _, on in if on { model.takeLook(settings) } }
+            .onChange(of: settings.simple) { _, simple in
+                if simple {
+                    if model.state.timer.running { model.resetTimer() }
+                    model.endPause()
+                } else if !settings.focusExplained {
+                    explaining = true
+                }
+            }
+            .sheet(isPresented: $explaining, onDismiss: { settings.focusExplained = true }) { FocusIntro() }
+            .overlay { if !settings.welcomed { WelcomeView().transition(.opacity) } }
+            .animation(.easeInOut(duration: 0.4), value: settings.welcomed)
     }
 }
 
@@ -39,16 +86,25 @@ private struct Themed: View {
     var body: some View {
         let t = scheme == .dark ? theme.dark : theme.light
         TabView(selection: $tab) {
-            Group {
-                if let run = model.run { RunView(run: run) } else { FocusView(tab: $tab) }
-            }
+            // The simple mode has no Start; only a running routine needs it
+            if !settings.simple || model.run != nil {
+                Group {
+                    if let run = model.run { RunView(run: run) } else { FocusView(tab: $tab) }
+                }
                 .modifier(NoticeOverlay())
                 .tabItem { Label("Start", systemImage: "house") }
                 .tag(Tab.start)
-            BoardView()
+            }
+            Group { if settings.simple { SimpleListView() } else { BoardView() } }
                 .modifier(RunBar(tab: $tab))
                 .modifier(NoticeOverlay())
-                .tabItem { Label("Board", systemImage: "rectangle.split.3x1") }
+                .tabItem {
+                    if settings.simple {
+                        Label("Tasks", systemImage: "checklist")
+                    } else {
+                        Label("Board", systemImage: t.shapes ? "square.fill" : "rectangle.split.3x1")
+                    }
+                }
                 .tag(Tab.board)
             if settings.routinesOn {
                 RoutinesView()
@@ -64,7 +120,9 @@ private struct Themed: View {
                 .tag(Tab.settings)
         }
         .tint(t.fg)
+        .modifier(Effects())
         .environment(\.theme, t)
+        .environment(\.font, t.textFont)
         // An own background can be dark in light mode: the system's own controls then follow it
         .environment(\.colorScheme, t.dark ? .dark : .light)
     }
@@ -113,14 +171,16 @@ private struct NoticeOverlay: ViewModifier {
 struct PrimaryButton: ButtonStyle {
     @Environment(\.theme) private var t
     @Environment(\.isEnabled) private var enabled
+    @Environment(DeviceSettings.self) private var settings
+    @ScaledMetric private var letters = 17.0
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .font((t.textFont ?? .system(size: letters * settings.buttonScale)).weight(.semibold))
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 58)
+            .padding(.vertical, 12 * settings.buttonScale)
+            .frame(maxWidth: .infinity, minHeight: max(44, 58 * settings.buttonScale))
             .foregroundStyle(t.stepFg)
             .background(t.step, in: .rect(cornerRadius: min(t.buttonRadius + 6, 29)))
             .opacity(!enabled ? 0.4 : configuration.isPressed ? 0.8 : 1)
@@ -130,13 +190,15 @@ struct PrimaryButton: ButtonStyle {
 /// A neutral button next to or below the primary one.
 struct QuietButton: ButtonStyle {
     @Environment(\.theme) private var t
+    @Environment(DeviceSettings.self) private var settings
+    @ScaledMetric(relativeTo: .subheadline) private var letters = 15.0
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.medium))
+            .font(.system(size: letters * settings.buttonScale, weight: .medium))
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .padding(.vertical, 8 * settings.buttonScale)
+            .frame(maxWidth: .infinity, minHeight: max(44, 48 * settings.buttonScale))
             .foregroundStyle(t.fg)
             .background(t.button, in: .rect(cornerRadius: min(t.buttonRadius + 6, 24)))
             .opacity(configuration.isPressed ? 0.7 : 1)

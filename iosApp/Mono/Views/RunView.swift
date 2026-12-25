@@ -39,7 +39,7 @@ struct RunView: View {
                     .frame(height: area.size.height * (run.isFinished ? 1 : Double(run.index) / Double(run.steps.count)))
             }
         }
-        .background(t.bg)
+        .background { Backdrop() }
         .ignoresSafeArea()
         .animation(calm ? nil : .easeInOut(duration: 0.8), value: run.marks.count)
         .accessibilityHidden(true)
@@ -100,7 +100,7 @@ struct RunView: View {
 
     private var step: some View {
         VStack(spacing: 20) {
-            if let icon = run.step.icon, IconSet.has(icon) {
+            if t.icons != .off, let icon = run.step.icon, IconSet.has(icon) {
                 IconView(icon, size: 44, relativeTo: .largeTitle).foregroundStyle(color?.color ?? t.fg)
             }
             large(run.step.text).accessibilityIdentifier("runText")
