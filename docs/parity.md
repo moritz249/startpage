@@ -17,7 +17,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 |---|---|---|---|
 | Start with the task, up next, note; Done, pause, next task, undo | ✓ | ✓ | ✓ |
 | Tapping the task on Start opens “Edit task” | ✓ | ✓ | **open** (only renames) |
-| One large button at the bottom of Start: start focus, then Done | ✓ | ✓ | **open** |
+| One large button at the bottom of Start: start focus, then Done; below it the running time at the left, “New” at the right | ✓ | ✓ | **open** |
+| Switch the timer off at its time, and on again below the task | ✓ | ✓ | **open** |
 | Focus timer with start, pause, skip, reset; minutes at the timer | ✓ | ✓ | ✓ |
 | Board with Now / Next / Someday, drag & drop, task menu, colours, notes | ✓ | ✓ | ✓ |
 | Icons for tasks | ✓ | ✓ | **open** |
@@ -42,9 +43,11 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 |---|---|---|---|
 | All built-in themes, light and dark | ✓ | ✓ | ✓ |
 | Light / dark, style, accent colour, wallpaper and font per theme | ✓ | ✓ | **open** |
+| Strength and speed of the wallpaper | ✓ | ✓ | **open** |
 | Easy-to-read fonts: Atkinson, Lexend, OpenDyslexic | ✓ | ✓ | **open** |
 | Own themes: build, change, delete, sync | ✓ | ✓ | **open** (kept, not shown) |
 | Same look on all devices | ✓ | ✓ | **open** |
+| App icon: dark and tinted form, choice of colours | – | ✓ | **open** |
 | Size of the task | ✓ | ✓ | ✓ |
 | Size of buttons and timer; align left; shapes; emoji; no icons | ✓ | ✓ | **open** |
 | Drawn extras: grain on Papier, viewfinder corners on Taktik, Bauhaus bars | ✓ | – | **open** |
@@ -56,6 +59,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Sync with code, QR and link; device list | ✓ | ✓ | ✓ |
 | Copy the tasks once by link or QR, without sync | ✓ | ✓ | ✓ |
 | Welcome on the very first start, focus explained once | ✓ | ✓ | **open** |
+| Begins as a simple list; focus, board and routines are added in the settings when wanted | ✓ | ✓ | **open** |
+| Short tour on Start: add, start, board | ✓ | ✓ can be shown again under Help & feedback | **open** |
 | Help with a picture of the workflow | ✓ | ✓ | **open** (list only) |
 | German and English, switch | ✓ | ✓ in the iOS settings, linked from Mono | ✓ |
 | Reset everything with undo, recommend the app | ✓ | ✓ | ✓ |
@@ -67,10 +72,13 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 - **Only in the web app:** keyboard shortcuts, the compact view `?mini`, several windows, installing from the browser and the side list
   on wide screens. A phone has no use for them.
 - **Web, timer outside the app and widget:** a website can't offer either.
+- **App icon:** a web page can't change the icon of an installed app, so this is only for the phone apps.
 - **iPhone, focus lock:** written, but switched off. Apple only allows it with a paid account ([iosApp/README.md](../iosApp/README.md#focus-lock)).
 - **iPhone, links:** links to the web app (sync, copied tasks) open the web app, not Mono. Opening them in the app needs a paid account.
   Until then: scan the QR code in the app or paste the link there. For the start link of a routine the app has its own address.
 - **iPhone, drawn extras:** at the edges of the screen they would collide with the status bar and the tab bar.
+- **iPhone, options where they are used:** the simple list has its options in a menu of its own, and “Up next” can be hidden by holding it.
+  Both are also in the settings, as in the web app.
 - **iPhone, updates:** Xcode, later the App Store, brings new versions; the app doesn't look for them itself.
 - **iPhone, Basteleur and OpenDyslexic:** their licence reserves the font name, so the unchanged web files are used. If an iOS version
   can't read them, Kiosk shows Fraunces and OpenDyslexic is missing from the list.
@@ -81,7 +89,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 1. **Everyday:** new tasks to Next, “Edit task”, one large button, clear Done, icons, due dates, then routines and simple mode.
    The core has all of this already.
 2. **Appearance:** the look per theme first ([`SharedLook.kt`](../shared/src/commonMain/kotlin/mono/look/SharedLook.kt)), the rest builds on it.
-3. **First start:** welcome, the workflow picture, folding Someday.
+3. **First start:** welcome, tour, the workflow picture, folding Someday.
 
 Each step is one or more PRs and a new alpha; the info page and the README follow automatically
 ([release-links.mjs](../tests/release-links.mjs)).

@@ -8,10 +8,13 @@ struct FocusView: View {
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.accessibilityReduceMotion) private var calm
+    @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .largeTitle) private var taskSize = 46.0
     @Binding var tab: Tab
     @State private var adding = false
     @State private var editing: TaskRef?
+    /// The minutes are open. Kept here, because the timer that opens them can be switched off in there.
+    @State private var choosing = false
     /// The calm view.
     @State private var quiet = false
     /// Counts touches, so that the calm view waits until nothing was touched for a while.
@@ -41,18 +44,20 @@ struct FocusView: View {
                     .accessibilityIdentifier("endQuiet")
             }
         }
-        .overlay(alignment: .bottom) { if quiet && state.timer.running { QuietProgress() } }
         .animation(calm ? nil : .easeInOut(duration: 0.6), value: quiet)
+        .animation(calm ? nil : .snappy, value: tour)
         .toolbar(quiet ? .hidden : .visible, for: .tabBar)
         .simultaneousGesture(TapGesture().onEnded { touches += 1 })
         .simultaneousGesture(pinch)
-        .task(id: QuietWait(isFocusing: isFocusing, touches: touches, isBusy: adding || editing != nil)) { await waitForQuiet() }
+        .task(id: QuietWait(isFocusing: isFocusing, touches: touches, isBusy: adding || choosing || editing != nil)) { await waitForQuiet() }
         .onChange(of: isFocusing) { _, now in if !now { quiet = false } }
         .onChange(of: state.focus) { quiet = false }
+        .onChange(of: tab) { _, new in if new == .board, tour == .board { settings.tour = TourStep.count } }
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
         .background { Backdrop() }
         .sheet(isPresented: $adding) { AddTaskSheet() }
+        .sheet(isPresented: $choosing) { MinutesSheet() }
         .sheet(item: $editing) { TaskSheet(text: $0.id) }
     }
 
@@ -70,7 +75,7 @@ struct FocusView: View {
         #if DEBUG
         if Demo.isTest { return }
         #endif
-        guard isFocusing, !adding, editing == nil, !UIAccessibility.isVoiceOverRunning else { return }
+        guard isFocusing, !adding, !choosing, editing == nil, !UIAccessibility.isVoiceOverRunning else { return }
         try? await Task.sleep(for: .seconds(30))
         if !Task.isCancelled { quiet = true }
     }
@@ -111,6 +116,12 @@ struct FocusView: View {
         .buttonStyle(.plain)
         .padding(.top, 12)
         .accessibilityHint("Opens the board")
+        .contextMenu {
+            Button("Don’t show here", systemImage: "eye.slash") {
+                settings.upNext = false
+                model.notice = .init(text: String(localized: "You find it again in Settings, under Timer & Start."), undo: true) { settings.upNext = true }
+            }
+        }
     }
 
     @ViewBuilder private var middle: some View {
@@ -137,6 +148,8 @@ struct FocusView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("focusTask")
                 .accessibilityHint("Edits the task")
+                if timerReady && !model.core.isBreak() && !model.core.isFresh(state: state) { ProgressLine() }
+                if !settings.timerOn { timerChip.modifier(Hidden(when: quiet)) }
                 if let note = state.notes[focus] { noteText(note).modifier(Hidden(when: quiet)) }
             }
             .padding(.vertical, 16)
@@ -145,6 +158,24 @@ struct FocusView: View {
                 .font(.title3)
                 .foregroundStyle(t.muted)
         }
+    }
+
+    /// While the timer is switched off, it can be turned on again where one looks for it.
+    private var timerChip: some View {
+        Button { settings.timerOn = true } label: {
+            Label("Timer", systemImage: "timer")
+                .font(.subheadline)
+                .foregroundStyle(t.fg)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 36)
+                .background(t.button, in: Capsule())
+                .overlay(Capsule().strokeBorder(t.edge))
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Turn timer on")
+        .accessibilityIdentifier("timerChip")
     }
 
     private var side: HorizontalAlignment { settings.alignLeft ? .leading : .center }
@@ -183,38 +214,35 @@ struct FocusView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    // MARK: Bottom: the timer once it has started, the next step, and the rest quietly below
+    // MARK: Bottom: one large button for the next step, the other things quietly in a row below it, as in the web app
+
+    /// There is a task that can be focused on, and the timer isn't switched off.
+    private var timerReady: Bool { settings.timerOn && state.focus != nil && state.doneText == nil }
 
     @ViewBuilder private var bottom: some View {
-        let timerReady = settings.timerOn && state.focus != nil && state.doneText == nil
-        let fresh = model.core.isFresh(state: state)
-        VStack(spacing: 10) {
-            if timerReady && !fresh { TimerBar() }
+        VStack(spacing: 4) {
+            if let step = tour { TourBubble(step: step, number: step.number) { go(step) } skip: { settings.tour = TourStep.count } .padding(.bottom, 8) }
             if state.doneText != nil {
                 Button("Continue") { model.endPause() }.buttonStyle(PrimaryButton())
             } else if state.focus == nil {
-                if state.backlog.isEmpty && state.later.isEmpty {
-                    addButton.buttonStyle(PrimaryButton())
+                if let next = state.backlog.first ?? state.later.first {
+                    Button { model.pullNext() } label: { Text("Continue with “\(next)”").lineLimit(2) }
+                        .buttonStyle(PrimaryButton())
+                        .accessibilityIdentifier("pullNext")
+                    HStack { Spacer(minLength: 0); addButton() }.buttonStyle(RowButton())
                 } else {
-                    Button("Next task") { model.pullNext() }.buttonStyle(PrimaryButton())
-                    addButton.buttonStyle(QuietButton())
+                    addButton().buttonStyle(PrimaryButton())
                 }
-            } else if timerReady && fresh {
-                Button { model.startTimer() } label: {
-                    Label(
-                        model.core.isBreak() ? "Start break · \(Int(state.breakMin)) min" : "Start focus · \(Int(state.focusMin)) min",
-                        systemImage: "play.fill"
-                    )
-                }
-                .buttonStyle(PrimaryButton())
-                .accessibilityIdentifier("startTimer")
-                HStack(spacing: 10) {
-                    doneButton.buttonStyle(QuietButton())
-                    addButton.buttonStyle(QuietButton())
-                }
+            } else if timerReady && !isFocusing {
+                LargeTimer { choosing = true }
+                HStack { doneButton; Spacer(minLength: 0); addButton() }.buttonStyle(RowButton())
             } else {
                 doneButton.buttonStyle(PrimaryButton())
-                addButton.buttonStyle(QuietButton())
+                HStack {
+                    if timerReady { SmallTimer { choosing = true } }
+                    Spacer(minLength: 0)
+                    addButton(short: timerReady).buttonStyle(RowButton())
+                }
             }
         }
     }
@@ -224,85 +252,184 @@ struct FocusView: View {
             .accessibilityIdentifier("done")
     }
 
-    private var addButton: some View {
-        Button { adding = true } label: { Label("New task", systemImage: t.shapes ? "triangle.fill" : "plus") }
+    /// Next to the running time, and with very large text, there is only room for “New”.
+    private func addButton(short: Bool = false) -> some View {
+        Button { adding = true } label: { Label(short || textSize.isAccessibilitySize ? "New" : "New task", systemImage: t.shapes ? "triangle.fill" : "plus") }
+            .accessibilityLabel("New task")
             .accessibilityIdentifier("newTask")
+    }
+
+    // MARK: Tour
+
+    /// Which hint fits is read from the tasks, so that nothing can get out of step; `settings.tour` only remembers what was confirmed.
+    private var tour: TourStep? {
+        guard settings.tour < TourStep.count, state.doneText == nil, !adding, editing == nil else { return nil }
+        if settings.tour == 0 && state.open.isEmpty && state.history.isEmpty { return .add }
+        if settings.tour < 2 {
+            if state.focus == nil { if !state.open.isEmpty { return .pull } } else if settings.timerOn { return .timer }
+        }
+        return .board
+    }
+
+    private func go(_ step: TourStep) {
+        switch step {
+        case .add: adding = true
+        case .pull: model.pullNext()
+        case .timer: settings.tour = 2
+        case .board: tab = .board   // ends the tour, see `onChange` above
+        }
     }
 }
 
-/// Remaining time with pause, skip and reset; the bar fills up as the phase goes on.
-private struct TimerBar: View {
+/// The timer as the large button, whenever starting it is the next step, and during a break: a tap anywhere starts or pauses,
+/// the time opens the minutes. It fills up as the phase goes on.
+private struct LargeTimer: View {
+    let choose: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
-    @ScaledMetric(relativeTo: .title2) private var digits = 22.0
-    @State private var choosing = false
+    @ScaledMetric private var letters = 18.0
 
     var body: some View {
-        let height = max(44, 58 * settings.timerScale)
-        let running = model.state.timer.running
-        let isBreak = model.core.isBreak()
+        let scale = settings.timerScale
+        let running = model.state.timer.running, isBreak = model.core.isBreak(), fresh = model.core.isFresh(state: model.state)
+        let title: LocalizedStringKey = running ? (isBreak ? "Break" : "Focus") : !fresh ? "Resume" : isBreak ? "Start break" : "Start focus"
         TimelineView(.periodic(from: .now, by: running ? 0.5 : 60)) { _ in
-            let now = Date.now
-            HStack(spacing: 4) {
+            ZStack {
                 Button { running ? model.holdTimer() : model.startTimer() } label: {
-                    Image(systemName: running ? "pause.fill" : "play.fill").font(.title3).frame(width: 48, height: height)
-                }
-                .accessibilityLabel(running ? "Pause" : "Resume")
-                .accessibilityIdentifier("toggleTimer")
-                Button { choosing = true } label: {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(clock(model.remaining(at: now)))
-                            .font(.system(size: digits * settings.timerScale, weight: .medium).monospacedDigit())
-                            .accessibilityIdentifier("clock")
-                        Text(isBreak ? "Break" : "Focus").font(.caption).foregroundStyle(t.fg.opacity(0.75))
+                    GeometryReader { area in
+                        ZStack(alignment: .leading) {
+                            running ? t.button : t.step
+                            (running ? t.fg : t.stepFg).opacity(0.14).frame(width: fresh ? 0 : area.size.width * model.progress(at: .now))
+                        }
                     }
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
+                    .clipShape(.rect(cornerRadius: min(t.buttonRadius + 6, 29)))
+                    .overlay { if running { RoundedRectangle(cornerRadius: min(t.buttonRadius + 6, 29)).strokeBorder(t.edge) } }
                 }
-                .accessibilityHint("Changes the minutes")
-                .accessibilityIdentifier("chooseMinutes")
-                Spacer(minLength: 0)
-                Button { model.skipPhase() } label: {
-                    Image(systemName: "forward.end.fill").frame(width: 48, height: height)
+                .accessibilityLabel(running ? "Pause" : title)
+                .accessibilityIdentifier(fresh ? "startTimer" : "toggleTimer")
+                HStack(spacing: 2) {
+                    HStack(spacing: 10) {
+                        Image(systemName: running ? "pause.fill" : "play.fill")
+                        Text(title)
+                    }
+                    .font((t.textFont ?? .system(size: letters * min(scale, 1.3))).weight(.semibold))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    ClockButton(size: letters * min(scale, 1.3), choose: choose)
+                    if running { SkipButton() }
+                    if !(fresh && !isBreak) {
+                        Button { model.resetTimer() } label: { Image(systemName: "arrow.counterclockwise").frame(width: 44, height: 44).contentShape(.rect) }
+                            .accessibilityLabel("Reset timer")
+                    }
                 }
-                .accessibilityLabel(isBreak ? "Skip break" : "Skip to break")
-                Button { model.resetTimer() } label: {
-                    Image(systemName: "arrow.counterclockwise").frame(width: 48, height: height)
-                }
-                .accessibilityLabel("Reset timer")
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 12)
             }
+            .frame(height: max(44, 58 * scale))
+            .foregroundStyle(running ? t.fg : t.stepFg)
             .buttonStyle(.plain)
-            .foregroundStyle(t.fg)
-            .frame(minHeight: height)
-            .padding(.horizontal, 6)
-            .background {
-                GeometryReader { area in
-                    ZStack(alignment: .leading) {
-                        t.button
-                        t.fg.opacity(0.16).frame(width: area.size.width * model.progress(at: now))
-                    }
-                }
-                .clipShape(.rect(cornerRadius: min(t.buttonRadius + 6, 29)))
-            }
         }
-        .sheet(isPresented: $choosing) { MinutesSheet() }
     }
-
-    private func clock(_ seconds: Int) -> String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
 }
 
-/// Minutes of focus and break as two wheels.
+/// While the focus runs, “Done” is the large button and the time stands quietly below it.
+private struct SmallTimer: View {
+    let choose: () -> Void
+    @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
+    @Environment(\.theme) private var t
+    @ScaledMetric private var letters = 18.0
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+            HStack(spacing: 0) {
+                Button { model.holdTimer() } label: { Image(systemName: "pause.fill").font(.title3).frame(width: 44, height: 48).contentShape(.rect) }
+                    .accessibilityLabel("Pause")
+                    .accessibilityIdentifier("toggleTimer")
+                ClockButton(size: letters * settings.timerScale, choose: choose)
+                SkipButton()
+            }
+            .lineLimit(1)
+            .foregroundStyle(t.fg)
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+/// The remaining time; a tap opens the minutes and the switch of the timer.
+private struct ClockButton: View {
+    let size: Double
+    let choose: () -> Void
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let seconds = model.remaining(at: .now)
+        Button(action: choose) {
+            Text(verbatim: String(format: "%d:%02d", seconds / 60, seconds % 60))
+                .font(.system(size: size, weight: .medium).monospacedDigit())
+                .padding(.horizontal, 8)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
+        }
+        .accessibilityHint("Changes the minutes")
+        .accessibilityIdentifier("chooseMinutes")
+    }
+}
+
+private struct SkipButton: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Button { model.skipPhase() } label: { Image(systemName: "forward.end.fill").frame(width: 44, height: 44).contentShape(.rect) }
+            .accessibilityLabel(model.core.isBreak() ? "Skip break" : "Skip to break")
+    }
+}
+
+/// The quiet buttons in the row below the large one.
+private struct RowButton: ButtonStyle {
+    @Environment(\.theme) private var t
+    @Environment(DeviceSettings.self) private var settings
+    @ScaledMetric private var letters = 16.0
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font((t.textFont ?? .system(size: letters * settings.buttonScale)).weight(.medium))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 12)
+            .frame(minHeight: max(44, 48 * settings.buttonScale))
+            .foregroundStyle(t.fg)
+            .contentShape(.rect)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// Minutes of focus and break as two wheels, and the switch for the whole timer.
 struct MinutesSheet: View {
     @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        @Bindable var settings = settings
         NavigationStack {
-            HStack(spacing: 0) {
-                wheel("Focus", forBreak: false, 1...240)
-                wheel("Break", forBreak: true, 1...60)
+            VStack(spacing: 12) {
+                Toggle(isOn: $settings.timerOn) {
+                    Text("Timer").font(.headline)
+                    if !settings.timerOn { Text("Below the task you can turn it on again.").font(.footnote).foregroundStyle(t.muted) }
+                }
+                .tint(.green)
+                .padding(.horizontal, 8)
+                .accessibilityIdentifier("timerSwitch")
+                HStack(spacing: 0) {
+                    wheel("Focus", forBreak: false, 1...240)
+                    wheel("Break", forBreak: true, 1...60)
+                }
+                .disabled(!settings.timerOn)
+                .opacity(settings.timerOn ? 1 : 0.35)
             }
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -312,7 +439,7 @@ struct MinutesSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.accessibilityIdentifier("minutesDone") } }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 
     private func wheel(_ title: LocalizedStringKey, forBreak: Bool, _ range: ClosedRange<Int>) -> some View {
@@ -326,20 +453,18 @@ struct MinutesSheet: View {
     }
 }
 
-/// In the calm view only a thin line shows how far the phase is.
-private struct QuietProgress: View {
+/// How far the focus is: a thin line below the task, also in the calm view.
+private struct ProgressLine: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var t
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 5)) { _ in
-            GeometryReader { area in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(t.line)
-                    Capsule().fill(t.muted).frame(width: area.size.width * model.progress(at: .now))
-                }
+        TimelineView(.periodic(from: .now, by: model.state.timer.running ? 1 : 60)) { _ in
+            ZStack(alignment: .leading) {
+                Capsule().fill(t.line)
+                Capsule().fill(t.muted).frame(width: 160 * model.progress(at: .now))
             }
-            .frame(height: 4)
+            .frame(width: 160, height: 4)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

@@ -55,6 +55,7 @@ struct AppearanceView: View {
                 }
             }
             .listRowBackground(t.panel)
+            AppIcons()
             if model.sync.phase != "off" {
                 Section {
                     Toggle("Same on all devices", isOn: $settings.sameLook).tint(.green).accessibilityIdentifier("sameLook")
@@ -144,6 +145,64 @@ struct AppearanceView: View {
     }
 }
 
+/// The icon on the Home Screen, in the colours of some themes. iOS itself switches between light, dark and tinted, and tells about
+/// every change; so it only changes here, not with the theme.
+private struct AppIcons: View {
+    @Environment(\.theme) private var t
+    @State private var current = UIApplication.shared.alternateIconName
+
+    /// Nil is the main icon, in blue. The others are drawn by iosApp/app-icons.mjs.
+    private static let all: [(name: String?, title: String)] = [
+        (nil, String(localized: "Blue")), ("AppIconPapier", "Papier"), ("AppIconSignal", "Signal"), ("AppIconFlieder", "Flieder"), ("AppIconRevue", "Revue"),
+        ("AppIconKoenigsblau", String(localized: "Royal blue")), ("AppIconDunkelrot", String(localized: "Dark red")),
+    ]
+
+    var body: some View {
+        if UIApplication.shared.supportsAlternateIcons {
+            Section {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 8)], spacing: 12) {
+                    ForEach(Self.all, id: \.title) { icon in tile(icon.name, icon.title) }
+                }
+                .padding(.vertical, 8)
+            } header: {
+                Text("App icon")
+            } footer: {
+                Text("In dark mode, iOS shows each icon in its dark form.").foregroundStyle(t.muted)
+            }
+            .listRowBackground(t.panel)
+        }
+    }
+
+    private func tile(_ name: String?, _ title: String) -> some View {
+        let isOn = current == name
+        return Button { choose(name) } label: {
+            VStack(spacing: 6) {
+                Image((name ?? "AppIcon") + "Preview")
+                    .resizable()
+                    .frame(width: 60, height: 60)
+                    .clipShape(.rect(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(t.edge))
+                    .padding(4)
+                    .overlay { if isOn { RoundedRectangle(cornerRadius: 18).strokeBorder(t.fg, lineWidth: 2.5) } }
+                Text(title).font(.caption).fontWeight(isOn ? .semibold : .regular).foregroundStyle(t.fg)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier("icon-\(name ?? "AppIcon")")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private func choose(_ name: String?) {
+        guard name != current else { return }
+        Task {
+            try? await UIApplication.shared.setAlternateIconName(name)
+            current = UIApplication.shared.alternateIconName   // unchanged if iOS refused
+        }
+    }
+}
+
 /// The colour of the next step: the theme's own, some suggestions, or any other. Light and dark each have theirs.
 private struct AccentRow: View {
     @Environment(AppModel.self) private var model
@@ -197,7 +256,7 @@ private struct WallpaperPage: View {
                 ZStack {
                     t.bg
                     if let wallpaper = t.wallpaper {
-                        WallpaperView(wallpaper: wallpaper, t: t, moves: moves).id("\(wallpaper.rawValue) \(moves)")
+                        WallpaperView(wallpaper: wallpaper, t: t, moves: moves).id("\(wallpaper.rawValue) \(moves) \(settings.wallpaperSpeed)")
                     }
                     Text(model.state.focus ?? String(localized: "One task at a time")).font(t.display(28)).multilineTextAlignment(.center).lineLimit(3).padding(20)
                 }
@@ -214,9 +273,13 @@ private struct WallpaperPage: View {
             }
             .listRowBackground(t.panel)
             Section {
+                choice("Strength", ["Soft", "Normal", "Strong"], DeviceSettings.wallpaperStrengths, $settings.wallpaperStrength)
                 Toggle("Move the background", isOn: $settings.wallpaperMoves).tint(.green)
+                if settings.wallpaperMoves {
+                    choice("Speed", ["Calm", "Medium", "Lively"], DeviceSettings.wallpaperSpeeds, $settings.wallpaperSpeed)
+                }
             } footer: {
-                Text("Slowly, on Start and in routines. Always still if iOS is set to reduce motion.").foregroundStyle(t.muted)
+                Text("On Start and in routines. Always still if iOS is set to reduce motion.").foregroundStyle(t.muted)
             }
             .listRowBackground(t.panel)
         }
@@ -224,6 +287,17 @@ private struct WallpaperPage: View {
         .themedList(t)
         .navigationTitle("Wallpaper")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func choice(_ title: LocalizedStringKey, _ names: [LocalizedStringKey], _ values: [Double], _ value: Binding<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).accessibilityHidden(true)
+            Picker(title, selection: value) {
+                ForEach(values.indices, id: \.self) { Text(names[$0]).tag(values[$0]) }
+            }
+            .pickerStyle(.segmented)
+        }
+        .padding(.vertical, 4)
     }
 
     private func tile(_ wallpaper: Wallpaper?) -> some View {

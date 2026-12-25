@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 25.12.2026 (Hintergrund: Stärke und Tempo, Version 157)**:
+- Wunsch Moritz: mehr Individualität bei den Hintergründen; aus drei Vorschlägen „1“
+- Stärke Zart / Normal / Kräftig (0,6 / 1 / 1,4), Tempo Ruhig / Mittel / Lebhaft (1 / 2 / 3,5). Gilt für alle Themes auf diesem Gerät (`state.wpPower`, `state.wpSpeed`), Attribute `data-wps`, `data-wpv` am body
+- Die Farbanteile stehen als Variablen `--wp6` … `--wp75` ausgeschrieben, weil ältere Safari-Versionen in `color-mix` nicht rechnen können. Bei „Kräftig“ wird `--muted` dunkler, damit kleine Texte lesbar bleiben
+- iPhone-App: dasselbe. Android: offen (docs/parity.md)
+- checks.js: TC42 ergänzt. iPhone 13 1051/1051, Desktop 1021/1027 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 25.12.2026 (Routinen so schlank wie der Fokus-Screen, Version 156)**:
 - Wunsch Moritz: „Routinen überarbeiten, vereinfachen. Ähnlich wie Fokus-Screen“
 - Ablauf: Schritt, Fortschrittslinie, „Danach“. Unten „Erledigt“ als einziger großer Knopf an derselben Stelle wie auf Start, darunter Pause mit Restzeit und „Überspringen“ (`.rrBig`, `.rrRow`, `.rrQuiet`). Seltenes liegt hinter ⋯ (`rrMore`): ± 1 Minute, vorheriger Schritt, vorlesen, beenden. „Schritt 1 von 4“ und „Fertig um“ sind weg

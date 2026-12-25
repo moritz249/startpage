@@ -92,7 +92,7 @@ extension Theme {
         func look(_ t: ThemeTokens) -> ThemeTokens {
             let icons = c.icons ?? settings.iconChoice(for: base.id)
             return t.lettered(c.font).changed(accent: Hex(c.accents[t.id]), background: Hex(c.backgrounds[t.id]))
-                .showing(wallpaper: c.wallpaper, icons: t.icons(icons), shapes: icons.shapes)
+                .showing(wallpaper: c.wallpaper, icons: t.icons(icons), shapes: icons.shapes, strength: settings.wallpaperStrength)
         }
         self.init(id: c.id, name: c.name, light: look(base.light), dark: look(base.dark), mode: DeviceSettings.Mode(rawValue: c.mode) ?? .auto)
     }

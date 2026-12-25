@@ -8,6 +8,7 @@ struct RunView: View {
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.accessibilityReduceMotion) private var calm
+    @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .largeTitle) private var stepSize = 46.0
 
     var body: some View {
@@ -20,6 +21,14 @@ struct RunView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
+            // With very large text the step scrolls; its time and what comes next then stand below, where they are always whole
+            if textSize.isAccessibilitySize, !run.isFinished {
+                VStack(spacing: 4) {
+                    if hasClock { StepClock(run: run) }
+                    nextStep.lineLimit(1)
+                }
+                .padding(.vertical, 8)
+            }
             bottom
         }
         .padding(.horizontal, 20)
@@ -28,6 +37,7 @@ struct RunView: View {
         .task(id: run.endsAt) { await timeIsUp() }
     }
 
+    private var hasClock: Bool { !run.isFinished && run.stepMs > 0 }
     private var color: TaskColor? { model.routine(run.routineId)?.color }
 
     /// Rises with every step.
@@ -104,14 +114,16 @@ struct RunView: View {
                 IconView(icon, size: 44, relativeTo: .largeTitle).foregroundStyle(color?.color ?? t.fg)
             }
             large(run.step.text).accessibilityIdentifier("runText")
-            if run.stepMs > 0 { StepClock(run: run) }
-            if let next = run.next {
-                Text("Then: \(next.text)").font(.subheadline).foregroundStyle(t.muted).multilineTextAlignment(.center)
-            } else {
-                Text("Last step").font(.subheadline).foregroundStyle(t.muted)
-            }
+            if hasClock && !textSize.isAccessibilitySize { StepClock(run: run) }
+            if !textSize.isAccessibilitySize { nextStep.multilineTextAlignment(.center) }
         }
         .padding(.vertical, 16)
+    }
+
+    private var nextStep: some View {
+        Group { if let next = run.next { Text("Then: \(next.text)") } else { Text("Last step") } }
+            .font(.subheadline)
+            .foregroundStyle(t.muted)
     }
 
     private func large(_ text: String) -> some View {

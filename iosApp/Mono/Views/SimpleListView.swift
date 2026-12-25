@@ -46,6 +46,11 @@ struct SimpleListView: View {
             .scrollContentBackground(.hidden)
             .background { Backdrop() }
             .navigationTitle("Tasks")
+            .toolbar {
+                Menu { ListOptions().pickerStyle(.menu) } label: { Image(systemName: "ellipsis") }
+                    .accessibilityLabel("List options")
+                    .accessibilityIdentifier("listMenu")
+            }
             .safeAreaInset(edge: .bottom) {
                 Button { adding = true } label: { Label("New task", systemImage: t.shapes ? "triangle.fill" : "plus") }
                     .buttonStyle(PrimaryButton())

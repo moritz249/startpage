@@ -34,7 +34,7 @@ struct Backdrop: View {
             if let wallpaper = t.wallpaper {
                 let moves = settings.wallpaperMoves && !calm
                 WallpaperView(wallpaper: wallpaper, t: t, moves: moves)
-                    .id("\(wallpaper.rawValue) \(moves)")   // a motion that repeats forever only ends with its view
+                    .id("\(wallpaper.rawValue) \(moves) \(settings.wallpaperSpeed)")   // a motion that repeats forever only ends with its view
             }
         }
         .ignoresSafeArea()
@@ -46,6 +46,7 @@ struct WallpaperView: View {
     let wallpaper: Wallpaper
     let t: ThemeTokens
     var moves = false
+    @Environment(DeviceSettings.self) private var settings
 
     var body: some View {
         GeometryReader { area in
@@ -66,7 +67,7 @@ struct WallpaperView: View {
         case .berge: mountains(w, h)
         case .nordlicht: northernLights(w, h)
         case .punkte:
-            Moving(moves, 16, to: .init(x: 22, y: 22), back: false) { grid(22, radius: 1.45, t.fg.opacity(0.14), w, h) }
+            Moving(moves, 16, to: .init(x: 22, y: 22), back: false) { grid(22, radius: 1.45, ink(0.14), w, h) }
         case .halbton:
             Moving(moves, 10, to: .init(x: 12, y: 12), back: false) { grid(12, radius: 2.65, tint(0.26), w, h) }
                 .mask(alignment: .topLeading) {
@@ -81,7 +82,7 @@ struct WallpaperView: View {
             }
         case .sterne:
             ZStack {
-                dots(Self.stars[0], t.fg.opacity(0.24))
+                dots(Self.stars[0], ink(0.24))
                 Moving(moves, 9, to: .init(opacity: 0.3)) { dots(Self.stars[1], tint(0.75)) }
                 Moving(moves, 7, from: .init(opacity: 0.3), to: .init()) { dots(Self.stars[2], tint(0.75)) }
             }
@@ -94,7 +95,8 @@ struct WallpaperView: View {
         }
     }
 
-    private func tint(_ opacity: Double) -> Color { t.pattern.opacity(opacity) }
+    private func tint(_ opacity: Double) -> Color { t.pattern.opacity(min(1, opacity * settings.wallpaperStrength)) }
+    private func ink(_ opacity: Double) -> Color { t.fg.opacity(min(1, opacity * settings.wallpaperStrength)) }
 
     // MARK: Soft colours
 
@@ -107,7 +109,7 @@ struct WallpaperView: View {
     private func blobs(_ w: Double, _ h: Double) -> some View {
         ZStack(alignment: .topLeading) {
             Moving(moves, 36, to: .init(x: 0.15 * w, y: 0.12 * h, scale: 1.12)) { blob(tint(0.32), 0.12, 0.18, 0.52, 0.49, w, h) }
-            Moving(moves, 44, to: .init(x: -0.15 * w, y: 0.15 * h)) { blob(t.fg.opacity(0.14), 0.88, 0.28, 0.5, 0.41, w, h) }
+            Moving(moves, 44, to: .init(x: -0.15 * w, y: 0.15 * h)) { blob(ink(0.14), 0.88, 0.28, 0.5, 0.41, w, h) }
             Moving(moves, 40, to: .init(x: -0.13 * w, y: -0.13 * h, scale: 1.1)) { blob(tint(0.22), 0.55, 0.96, 0.35, 0.61, w, h) }
         }
     }
@@ -213,7 +215,7 @@ struct WallpaperView: View {
 
     /// One half of a grid, like the squares of one colour on a chessboard.
     private func crosses(shifted: Bool) -> some View {
-        let color = t.fg.opacity(0.14)
+        let color = ink(0.14)
         return Canvas { context, size in
             var path = Path()
             for (column, x) in stride(from: 14.0, to: size.width + 28, by: 28).enumerated() {
@@ -300,6 +302,10 @@ struct WallpaperView: View {
 }
 
 /// A layer that slowly goes from one position to the other: there and back, or (`back` false) round and round.
+///
+/// iOS drops an endless animation when the app or the tab goes away, so it has to start again afterwards. Setting its value back
+/// doesn't end the old one, though: both would add up and shift the layer too far. Only a new view is sure to have no old
+/// motion, so every start gets one.
 private struct Moving<Content: View>: View {
     let moves: Bool
     let seconds: Double
@@ -307,7 +313,8 @@ private struct Moving<Content: View>: View {
     let back: Bool
     let anchor: UnitPoint
     let content: Content
-    @State private var there = false
+    @State private var starts = 0
+    @State private var isAway = false
     @Environment(\.scenePhase) private var phase
 
     init(_ moves: Bool, _ seconds: Double, from: Pose = Pose(), to: Pose, back: Bool = true, anchor: UnitPoint = .center, @ViewBuilder content: () -> Content) {
@@ -321,29 +328,46 @@ private struct Moving<Content: View>: View {
     }
 
     var body: some View {
+        Motion(moves: moves, seconds: seconds, from: from, to: to, back: back, anchor: anchor, content: content)
+            .id(starts)
+            .transition(.identity)
+            .onAppear(perform: comeBack)
+            .onDisappear { isAway = true }
+            .onChange(of: phase) { _, new in
+                if new == .active { comeBack() } else if new == .background { isAway = true }
+            }
+    }
+
+    private func comeBack() {
+        guard isAway else { return }
+        isAway = false
+        starts += 1
+    }
+}
+
+/// One start of a `Moving` layer; it moves until it is replaced.
+private struct Motion<Content: View>: View {
+    let moves: Bool
+    let seconds: Double
+    let from, to: Pose
+    let back: Bool
+    let anchor: UnitPoint
+    let content: Content
+    @State private var there = false
+    @Environment(DeviceSettings.self) private var settings
+
+    var body: some View {
         let pose = there ? to : from
         content
             .scaleEffect(x: pose.scale, y: pose.scale * pose.scaleY, anchor: anchor)
             .opacity(pose.opacity)
             .offset(x: pose.x, y: pose.y)
-            .onAppear(perform: start)
-            .onDisappear(perform: stop)
-            .onChange(of: phase) { _, new in
-                if new == .active { start() } else if new == .background { stop() }
+            .onAppear {
+                guard moves, !there else { return }
+                let seconds = seconds / settings.wallpaperSpeed
+                let once: Animation = back ? .easeInOut(duration: seconds) : .linear(duration: seconds)
+                withAnimation(once.repeatForever(autoreverses: back)) { there = true }
             }
-    }
-
-    private func start() {
-        guard moves, !there else { return }
-        let once: Animation = back ? .easeInOut(duration: seconds) : .linear(duration: seconds)
-        withAnimation(once.repeatForever(autoreverses: back)) { there = true }
-    }
-
-    /// iOS drops an endless animation when the app or the tab goes away. Only from its beginning can it start again; it also saves power.
-    private func stop() {
-        var plain = Transaction()
-        plain.disablesAnimations = true
-        withTransaction(plain) { there = false }
     }
 }
 
