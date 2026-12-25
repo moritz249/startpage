@@ -176,6 +176,17 @@
           }
         }
       }
+    },
+    "If this stays, Mono was installed without access for widgets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bleibt das so, wurde Mono ohne Zugriff für Widgets installiert."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

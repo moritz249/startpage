@@ -15,9 +15,9 @@
 			</array>
 		</dict>
 	</array>
-	<!-- Folder shared with the widget, see Mono.entitlements -->
-	<key>MonoAppGroup</key>
-	<string>group.$(MONO_BUNDLE_ID)</string>
+	<!-- Keychain group shared with the widget, see Mono.entitlements -->
+	<key>MonoKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)$(MONO_BUNDLE_ID).shared</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIAppFonts</key>

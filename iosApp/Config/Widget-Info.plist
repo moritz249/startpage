@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>MonoAppGroup</key>
-	<string>group.$(MONO_BUNDLE_ID)</string>
+	<key>MonoKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)$(MONO_BUNDLE_ID).shared</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

@@ -1,7 +1,8 @@
 import Foundation
+import Security
 
 /// The small copy of the board that the widget shows. The tasks themselves stay in the app's own file: the widget can't change or
-/// lose anything, and without this file it only asks to open Mono.
+/// lose anything, and without this copy it only asks to open Mono.
 nonisolated struct GlanceData: Codable, Equatable, Sendable {
     /// Colours as 0xRRGGBBAA.
     struct Palette: Codable, Equatable, Sendable {
@@ -21,22 +22,32 @@ nonisolated struct GlanceData: Codable, Equatable, Sendable {
     var phase: Phase?
     var light, dark: Palette
 
-    // MARK: File in the app group, the only folder both can read
+    // MARK: Item in a shared keychain group, the only place both can read with a free Apple account
+    // (it can't sign an app group, the usual shared folder)
 
-    /// Nil if the app was signed without the app group.
-    private static var file: URL? {
-        guard let group = Bundle.main.object(forInfoDictionaryKey: "MonoAppGroup") as? String else { return nil }
-        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appending(path: "glance.json")
+    private static var item: [CFString: Any]? {
+        guard let group = Bundle.main.object(forInfoDictionaryKey: "MonoKeychainGroup") as? String else { return nil }
+        return [
+            kSecClass: kSecClassGenericPassword, kSecAttrService: "glance", kSecAttrAccount: "glance", kSecAttrAccessGroup: group,
+            kSecUseDataProtectionKeychain: true,
+        ]
     }
 
     static func load() -> GlanceData? {
-        guard let file, let data = try? Data(contentsOf: file) else { return nil }
+        guard var query = item else { return nil }
+        query[kSecReturnData] = true
+        var found: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &found) == errSecSuccess, let data = found as? Data else { return nil }
         return try? JSONDecoder().decode(GlanceData.self, from: data)
     }
 
-    /// False if there is no app group.
+    /// False if the app was signed without the keychain group.
     func save() -> Bool {
-        guard let file = Self.file, let data = try? JSONEncoder().encode(self) else { return false }
-        return (try? data.write(to: file, options: .atomic)) != nil
+        guard let item = Self.item, let data = try? JSONEncoder().encode(self) else { return false }
+        // Readable while the iPhone is locked, for the Lock Screen; never in a backup for another device
+        let new: [CFString: Any] = [kSecValueData: data, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        let status = SecItemUpdate(item as CFDictionary, new as CFDictionary)
+        if status == errSecItemNotFound { return SecItemAdd(item.merging(new) { $1 } as CFDictionary, nil) == errSecSuccess }
+        return status == errSecSuccess
     }
 }

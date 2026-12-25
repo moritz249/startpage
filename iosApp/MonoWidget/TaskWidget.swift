@@ -13,7 +13,7 @@ struct TaskWidget: Widget {
 
 struct TaskEntry: TimelineEntry {
     let date: Date
-    /// Nil: Mono wasn't opened yet, or it was installed without the app group.
+    /// Nil: Mono wasn't opened yet, or it was signed without the keychain group.
     let data: GlanceData?
 
     /// The phase that still runs at this entry's time.
@@ -95,6 +95,9 @@ struct TaskWidgetView: View {
                     .minimumScaleFactor(0.7)
                     .foregroundStyle(Color(rgba: palette.fg))
                     .privacySensitive()
+                if entry.data == nil {
+                    Text("If this stays, Mono was installed without access for widgets.").font(.caption2).foregroundStyle(Color(rgba: palette.muted))
+                }
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
