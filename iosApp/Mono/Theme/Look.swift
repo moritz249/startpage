@@ -117,7 +117,11 @@ nonisolated extension Theme {
     /// A theme in one of its styles; themes without styles stay as they are.
     static func styled(_ id: String, _ variant: String?) -> Theme {
         let base = named(id)
-        guard let variant, let other = styles.first(where: { $0.id == base.id + "." + variant }) else { return base }
+        guard let variant, let other = styles.first(where: { $0.id == base.id + "." + variant }) else {
+            var first = base
+            first.style = styleNames(base.id).first?.id
+            return first
+        }
         return Theme(id: base.id, name: base.name, light: other.light, dark: other.dark, style: variant)
     }
 

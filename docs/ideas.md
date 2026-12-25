@@ -28,7 +28,7 @@ it keeps unknown fields, sends them back unchanged and writes a version field `v
 ([sync-format.md](sync-format.md#5-payload)). Installed PWAs only pick this up after their next update, so routines
 should ship some time after that.
 
-Open: do routines belong in the iPhone MVP, or after it?
+Decided 24 Dec 2026: routines are part of the first iPhone version ([parity.md](parity.md)).
 
 ## 2. Ideas from the research
 

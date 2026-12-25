@@ -19,7 +19,7 @@ Kotlin for Java developers, where to change what.
 | [Development and release](development.md) | Run locally, test, bump versions, build the apps, ship |
 | [Sync format](sync-format.md) | Encryption, server API, payload and merge rules, with [test vectors](sync-testdata.json) |
 | [Native app](native-app.md) | Native apps on the shared Kotlin core: stack, requirements, class diagrams, flows, core and Android status |
-| [Android parity](android-parity.md) | What the native Android app still lacks compared with the web app, and in which step it comes |
+| [Parity](parity.md) | What the web, iPhone and Android apps can do, what is still open, deliberate differences |
 | [Research](forschung.md) (German) | The studies behind Mono: finding, certainty, limits, consequence for the app, source |
 | [Ideas](ideas.md) | Recorded ideas that are not scheduled yet |
 
@@ -42,4 +42,4 @@ Kotlin for Java developers, where to change what.
 - **how a feature works in detail:** in the code, `deploy/index.html`; sections are headed `/* ---------- Name ---------- */`, see [Web app](web-app.md#sections-of-the-script).
 - **why something is the way it is:** in [PROMPT.md](../PROMPT.md), at the corresponding entry.
 - **which study a feature or template is based on:** in [forschung.md](forschung.md).
-- **what is still open:** [PROMPT.md](../PROMPT.md) (web app) and [native-app.md](native-app.md#8-open-questions) (native app), [android-parity.md](android-parity.md) (Android app), ideas not yet scheduled in [ideas.md](ideas.md).
+- **what is still open:** [PROMPT.md](../PROMPT.md) (web app) and [native-app.md](native-app.md#8-open-questions) (native app), [parity.md](parity.md) (Android app), ideas not yet scheduled in [ideas.md](ideas.md).

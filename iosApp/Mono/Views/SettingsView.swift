@@ -103,11 +103,11 @@ struct SettingsView: View {
         Section {
             Toggle("Show the next task on Start", isOn: $settings.upNext).tint(.green)
             Toggle("Show Someday", isOn: $settings.somedayOn).tint(.green).accessibilityIdentifier("somedayOn")
+                .onChange(of: settings.somedayOn) { _, on in if !on { model.emptySomeday() } }
         } footer: {
             Text("Someday is for what can wait. Off: its tasks move to Next.").foregroundStyle(t.muted)
         }
         .listRowBackground(t.panel)
-        .onChange(of: settings.somedayOn) { _, on in if !on { model.emptySomeday() } }
     }
 
     @ViewBuilder private var list: some View {

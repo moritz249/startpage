@@ -101,7 +101,7 @@ struct AppearanceView: View {
         let id = model.core.createThemeId(now: Date.now.ms), theme = Theme.styled(settings.theme, settings.look.variants[settings.theme])
         model.save(CustomTheme(
             id: id, name: String(localized: "My theme \(model.themes.count + 1)"), base: own?.base ?? theme.id,
-            variant: own == nil ? theme.style ?? Theme.styleNames(theme.id).first?.id : own?.variant,
+            variant: own == nil ? theme.style : own?.variant,
             mode: model.mode(settings.theme, settings).rawValue, font: model.font(settings),
             accents: own?.accents ?? settings.look.accents.filter { $0.key == theme.light.id || $0.key == theme.dark.id },
             backgrounds: own?.backgrounds ?? [:], wallpaper: model.wallpaper(settings), icons: model.icons(settings)

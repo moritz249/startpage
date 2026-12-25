@@ -70,6 +70,7 @@ private struct Effects: ViewModifier {
                     explaining = true
                 }
             }
+            .onOpenURL { model.open($0, settings) }
             .sheet(isPresented: $explaining, onDismiss: { settings.focusExplained = true }) { FocusIntro() }
             .overlay { if !settings.welcomed { WelcomeView().transition(.opacity) } }
             .animation(.easeInOut(duration: 0.4), value: settings.welcomed)

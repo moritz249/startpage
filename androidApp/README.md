@@ -26,7 +26,7 @@ including the sync code and the lock settings, so updating over the shell keeps 
 
 The app has the web app's 22 themes (colours and fonts generated from [design-tokens.json](../docs/design-tokens.json)), each in
 light and dark. Not taken over (deliberately, for now): custom themes (synced ones are kept, not shown), accent colour, font,
-wallpaper and layout options, the onboarding tour, keyboard shortcuts. What is still missing and when it comes: [android-parity.md](../docs/android-parity.md).
+wallpaper and layout options, the onboarding tour, keyboard shortcuts. What is still missing and when it comes: [parity.md](../docs/parity.md).
 
 ## Build
 

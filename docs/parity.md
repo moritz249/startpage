@@ -1,0 +1,84 @@
+# Web, iPhone, Android: what each app can do
+
+[← Documentation](README.md) · [Native app](native-app.md) · [iPhone app](../iosApp/README.md) · [Android app](../androidApp/README.md)
+
+As of 25 Dec 2026. The goal is the same scope everywhere. The web app ([`deploy/index.html`](../deploy/index.html)) is the reference.
+
+**Rule:** a pull request that adds or changes a feature updates this table. If one of the apps doesn't get it in the same PR, its
+column says **open** and the row is the to-do list. Board, timer, routines and sync rules belong in the core ([`shared/`](../shared)), so
+that both phone apps get them at once; only the web app has its own copy, checked against [sync-testdata.json](sync-testdata.json).
+Themes, icons and routine templates are generated from the web app ([design-tokens.md](design-tokens.md)).
+
+✓ there · **open** still to be built · – deliberately not, see [below](#deliberate-differences)
+
+## Everyday
+
+| Feature | Web | iPhone | Android |
+|---|---|---|---|
+| Start with the task, up next, note; Done, pause, next task, undo | ✓ | ✓ | ✓ |
+| Tapping the task on Start opens “Edit task” | ✓ | ✓ | **open** (only renames) |
+| One large button at the bottom of Start: start focus, then Done | ✓ | ✓ | **open** |
+| Focus timer with start, pause, skip, reset; minutes at the timer | ✓ | ✓ | ✓ |
+| Board with Now / Next / Someday, drag & drop, task menu, colours, notes | ✓ | ✓ | ✓ |
+| Icons for tasks | ✓ | ✓ | **open** |
+| Due dates, also typed in the text (“tomorrow 3 pm”), with a reminder | ✓ | ✓ | **open** |
+| New and restored tasks go to Next, also when Now is empty | ✓ | ✓ | **open** |
+| Done list with restore, suggestions while adding | ✓ | ✓ | ✓ |
+| Clear the Done list | ✓ | ✓ | **open** (only takes it over from another device) |
+| Routines: templates, editor, run, short version, days, reminder, reading aloud | ✓ | ✓ | **open** |
+| Start link of a routine | ✓ | ✓ own address `mono-focus:` | **open** |
+| Simple mode: one list, without focus, and its options | ✓ | ✓ | **open** |
+| Switches for routines, Someday and “Up next”; folding Someday and the note | ✓ | ✓ | **open** |
+| Calm view | ✓ | ✓ | ✓ (**open**: by double tap) |
+| Notifications: end of a phase, sound, each kind on its own | ✓ | ✓ | ✓ end of a phase and sound; the rest comes with routines and due dates |
+| Keep the display on | ✓ | ✓ | ✓ |
+| Focus lock for sites and apps | with the Windows and Android shells | – | ✓ (whole device: release build only) |
+
+## Appearance
+
+| Feature | Web | iPhone | Android |
+|---|---|---|---|
+| All built-in themes, light and dark | ✓ | ✓ | ✓ |
+| Light / dark, style, accent colour, wallpaper and font per theme | ✓ | ✓ | **open** |
+| Easy-to-read fonts: Atkinson, Lexend, OpenDyslexic | ✓ | ✓ | **open** |
+| Own themes: build, change, delete, sync | ✓ | ✓ | **open** (kept, not shown) |
+| Same look on all devices | ✓ | ✓ | **open** |
+| Size of the task | ✓ | ✓ | ✓ |
+| Size of buttons and timer; align left; shapes; emoji; no icons | ✓ | ✓ | **open** |
+| Drawn extras: grain on Papier, viewfinder corners on Taktik, Bauhaus bars | ✓ | – | **open** |
+
+## Devices, first start, the rest
+
+| Feature | Web | iPhone | Android |
+|---|---|---|---|
+| Sync with code, QR and link; device list | ✓ | ✓ | ✓ |
+| Copy the tasks once by link or QR, without sync | ✓ | ✓ | ✓ |
+| Welcome on the very first start, focus explained once | ✓ | ✓ | **open** |
+| Help with a picture of the workflow | ✓ | ✓ | **open** (list only) |
+| German and English, switch | ✓ | ✓ in the iOS settings, linked from Mono | ✓ |
+| Reset everything with undo, recommend the app | ✓ | ✓ | ✓ |
+| Send feedback | ✓ | ✓ | **open** |
+| Board greeting on a new day | – | – | ✓ |
+
+## Deliberate differences
+
+- **Only in the web app:** keyboard shortcuts, the compact view `?mini`, several windows, installing from the browser and the side list
+  on wide screens. A phone has no use for them.
+- **iPhone, focus lock:** written, but switched off. Apple only allows it with a paid account ([iosApp/README.md](../iosApp/README.md#focus-lock)).
+- **iPhone, links:** links to the web app (sync, copied tasks) open the web app, not Mono. Opening them in the app needs a paid account.
+  Until then: scan the QR code in the app or paste the link there. For the start link of a routine the app has its own address.
+- **iPhone, drawn extras:** at the edges of the screen they would collide with the status bar and the tab bar.
+- **iPhone, updates:** Xcode, later the App Store, brings new versions; the app doesn't look for them itself.
+- **iPhone, Basteleur and OpenDyslexic:** their licence reserves the font name, so the unchanged web files are used. If an iOS version
+  can't read them, Kiosk shows Fraunces and OpenDyslexic is missing from the list.
+- **iPhone, “Same look on all devices” off:** own themes are still synced, only the choice stays on the device.
+
+## Order for Android
+
+1. **Everyday:** new tasks to Next, “Edit task”, one large button, clear Done, icons, due dates, then routines and simple mode.
+   The core has all of this already.
+2. **Appearance:** the look per theme first ([`SharedLook.kt`](../shared/src/commonMain/kotlin/mono/look/SharedLook.kt)), the rest builds on it.
+3. **First start:** welcome, the workflow picture, folding Someday.
+
+Each step is one or more PRs and a new alpha; the info page and the README follow automatically
+([release-links.mjs](../tests/release-links.mjs)).

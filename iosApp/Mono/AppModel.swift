@@ -377,6 +377,19 @@ final class AppModel {
         }
     }
 
+    /// Opening it starts the routine right away, e.g. from the calendar or a shortcut. The address belongs to this app, not to the web app.
+    func copyStartLink(_ routine: Routine) {
+        UIPasteboard.general.string = "mono-focus:routine=" + routine.id
+        notice = Notice(text: String(localized: "Start link copied. Opening it starts the routine, e.g. from your calendar or a shortcut."))
+    }
+
+    func open(_ url: URL, _ settings: DeviceSettings) {
+        guard let id = url.absoluteString.wholeMatch(of: /mono-focus:routine=([a-z0-9]+)/)?.output.1, run == nil,
+              let routine = routine(String(id)), !routine.steps.isEmpty else { return }
+        settings.routinesOn = true
+        start(routine, short: false, aloud: settings.readSteps)
+    }
+
     // MARK: A running routine
 
     private func setRun(_ new: RoutineRun?) {

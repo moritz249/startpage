@@ -4244,6 +4244,28 @@
           }
         }
       }
+    },
+    "Copy start link": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start-Link kopieren"
+          }
+        }
+      }
+    },
+    "Start link copied. Opening it starts the routine, e.g. from your calendar or a shortcut.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start-Link kopiert. Öffnen startet die Routine, z. B. aus dem Kalender oder einem Kurzbefehl."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

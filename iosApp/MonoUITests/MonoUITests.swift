@@ -12,7 +12,8 @@ final class MonoUITests: XCTestCase {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_US",
                                "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-taskScale", "1", "-routinesOn", "YES", "-routinesExplained", demo ? "YES" : "NO",
                                "-simple", simple ? "YES" : "NO", "-welcomed", welcomed ? "YES" : "NO", "-focusExplained", "NO", "-upNext", "YES",
-                               "-somedayOn", "YES", "-somedayOpen", "YES", "-simpleLater", "NO", "-simpleDone", "YES", "-simpleOnTop", "NO"]
+                               "-somedayOn", "YES", "-somedayOpen", "YES", "-simpleLater", "NO", "-simpleDone", "YES", "-simpleOnTop", "NO",
+                               "-emoji", "NO", "-iconsOff", "NO", "-shapes", "NO", "-noteFolded", "NO"]
         if demo { app.launchArguments.append("-demo") }
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launch()
@@ -38,6 +39,9 @@ final class MonoUITests: XCTestCase {
     private func scroll(to element: XCUIElement) {
         for _ in 1...8 where !(element.exists && element.isHittable) { app.swipeUp() }
     }
+
+    /// The middle of a switch’s row does nothing, only the switch itself on the right.
+    private func flip(_ id: String) { app.switches[id].coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
 
     func testFirstTaskUntilDone() {
         launch()
@@ -285,7 +289,7 @@ final class MonoUITests: XCTestCase {
 
     /// Accent colour, wallpaper, font and icons of a theme. OpenDyslexic also shows that iOS reads the web's font format.
     func testLook() {
-        launch(demo: true, theme: "nord")
+        launch(demo: true, theme: "dracula")   // a theme no other test uses, because its look is kept
         tab(3)
         app.buttons["appearance"].tap()
         scroll(to: app.buttons["#ea7a1a"])
@@ -309,7 +313,7 @@ final class MonoUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["icons"].tap()
         XCTAssertTrue(app.switches["emoji"].waitForExistence(timeout: 5))
-        app.switches["emoji"].switches.firstMatch.tap()
+        flip("emoji")
         tab(0)
         sleep(1)
         shot("check-look-start")
@@ -343,7 +347,7 @@ final class MonoUITests: XCTestCase {
         app.buttons["foldSomeday"].tap()
         tab(3)
         scroll(to: app.switches["somedayOn"])
-        app.switches["somedayOn"].switches.firstMatch.tap()
+        flip("somedayOn")
         XCTAssertTrue(anyLabel(containing: "tasks are now in Next").waitForExistence(timeout: 5))
         tab(1)
         XCTAssertFalse(app.buttons["foldSomeday"].exists)

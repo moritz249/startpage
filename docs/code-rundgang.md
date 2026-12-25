@@ -51,12 +51,13 @@ flowchart TB
   können. Er hat **keine Oberfläche**. Er wird für die JVM (Android, Tests) und für iOS gebaut.
 - **Android-App** (`androidApp/`): die native Oberfläche auf dem Kern. Sie zeigt Bildschirme an und reicht jede
   Benutzeraktion an den Kern weiter.
+- **iPhone-App** (`iosApp/`): dasselbe für das iPhone, in SwiftUI. Sie nutzt den Kern als Framework `MonoCore`.
 
 Web-App und Kern teilen **keinen Code**, nur das Datenformat. Dass beide gleich rechnen, sichern die Testfälle in
 `docs/sync-testdata.json`: Sie werden aus der Web-App erzeugt (`node tests/sync-testdata.mjs`), und die Kotlin-Tests
 prüfen jeden einzelnen Fall (`SyncTestDataTest.kt`). Viele Kotlin-Kommentare nennen deshalb die passende
-JavaScript-Funktion, z. B. „`mergeSync(remote, local)` of the web app“. Der vereinbarte nächste Schritt ist, die Web-App
-auf den Kotlin-Kern umzustellen; dann gäbe es die Logik nur noch einmal.
+JavaScript-Funktion, z. B. „`mergeSync(remote, local)` of the web app“. Die Web-App bleibt bei JavaScript
+(entschieden am 14.12.2026). Eine neue Regel gehört deshalb an beide Stellen, siehe [parity.md](parity.md).
 
 ## 2. Welche Ordner zählen
 
@@ -64,6 +65,7 @@ auf den Kotlin-Kern umzustellen; dann gäbe es die Logik nur noch einmal.
 |---|---|---|---|
 | `shared/` | Kotlin | **aktiv, hier anfangen** | Kern: Datenmodell, Board-Regeln, Timer, Sync, Speichern |
 | `androidApp/` | Kotlin | **aktiv** (Alpha) | Native Android-App mit Compose |
+| `iosApp/` | Swift | **aktiv** | Native iPhone-App mit SwiftUI, siehe [README](../iosApp/README.md) |
 | `deploy/` | HTML/CSS/JS | aktiv | Web-App (`index.html`), Info-Seite, Downloads; wird 1:1 als GitHub Page veröffentlicht |
 | `docs/` | Markdown | aktiv | Dokumentation, Sync-Testdaten |
 | `tests/` | JavaScript | aktiv | Prüfungen für Web-App und Sync-Format (kein Kotlin) |

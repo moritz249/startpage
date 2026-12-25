@@ -24,10 +24,10 @@ iPhone, choose your team once under target *Mono* → *Signing & Capabilities*.
 | `Mono/MonoApp.swift`, `Views/RootView.swift` | Start of the app, tabs, notice with Undo, button styles |
 | `Mono/AppModel.swift` | The only place that talks to the core: state for the views, actions, sync times |
 | `Mono/PhaseAlerts.swift`, `ReminderPlan.swift` | Notifications for the end of a phase or a routine step, due tasks and routines, planned on the iPhone (no push server) |
-| `Mono/DeviceSettings.swift` | Theme, light/dark, task size, timer and routines on/off; not synced |
+| `Mono/DeviceSettings.swift` | Everything set on this iPhone: look, sizes, simple mode, timer, routines, notifications; only the look is synced, if wanted |
 | `Mono/Day.swift`, `RoutineDraft.swift` | Calendar days for display; a routine while it is being edited |
-| `Mono/Views/` | Start, board, sheets for tasks, routines (list, templates, editor, run), settings, theme editor, sync, QR scanner |
-| `Mono/Theme/` | Colours, own themes, icons |
+| `Mono/Views/` | Welcome, Start, board, simple list, sheets for tasks, routines (list, templates, editor, run), settings, appearance, theme editor, sync, copying tasks once, QR scanner |
+| `Mono/Theme/` | Colours, own themes, look per theme (`Look.swift`), wallpapers, icons, fonts |
 | `Mono/Data/` | The web app's icons and routine templates, generated: `node tests/app-data.mjs` |
 | `Mono/FocusLock.swift`, `MonoShield/` | Focus lock, switched off, see [below](#focus-lock) |
 | `Mono/Theme/ThemeTokens.swift` | The web app's themes, generated: `node tests/design-tokens.mjs` |
@@ -60,6 +60,5 @@ and with it a free Apple account can no longer install Mono. It compiles on GitH
 
 ## Not in the app yet
 
-Widget, Shortcuts and Live Activity (phase 3 in [native-app.md](../docs/native-app.md#7-roadmap)). From the web app: wallpapers, emoji instead of
-icons, the same look on all devices, the simple mode and the start link of a routine. The core passes the synced parts on unchanged, so nothing is
-lost when both sync.
+Widget, Shortcuts and Live Activity (phase 3 in [native-app.md](../docs/native-app.md#7-roadmap)). What
+the web app has and the iPhone deliberately has not is in [parity.md](../docs/parity.md#deliberate-differences).

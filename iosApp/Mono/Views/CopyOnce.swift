@@ -15,9 +15,27 @@ struct CopyOnce: View {
     var body: some View {
         Section {
             if !model.state.open.isEmpty {
-                Button("Show QR code and link", systemImage: "qrcode") { showing = true }.accessibilityIdentifier("sendTasks")
+                Button("Show QR code and link", systemImage: "qrcode") { showing = true }
+                    .accessibilityIdentifier("sendTasks")
+                    .sheet(isPresented: $showing) { SendTasks() }
             }
             Button("Scan tasks from another device", systemImage: "qrcode.viewfinder") { scanning = true }
+                .sheet(isPresented: $scanning) {
+                    ScannerSheet { text in
+                        guard offer(text) else { return false }
+                        scanning = false
+                        return true
+                    }
+                }
+                .alert("Take over the tasks from this link?", isPresented: Binding { offered != nil } set: { if !$0 { offered = nil } }, presenting: offered) { tasks in
+                    Button("Take over") {
+                        model.take(tasks)
+                        input = ""
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: { tasks in
+                    Text("The link contains \(Int(tasks.count)) tasks. They replace your open tasks; you can undo it afterwards. Only take them over if you made the link yourself or trust the sender.")
+                }
             TextField("Paste a link with tasks", text: $input)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -34,23 +52,6 @@ struct CopyOnce: View {
             }
         }
         .listRowBackground(t.panel)
-        .sheet(isPresented: $scanning) {
-            ScannerSheet { text in
-                guard offer(text) else { return false }
-                scanning = false
-                return true
-            }
-        }
-        .sheet(isPresented: $showing) { SendTasks() }
-        .alert("Take over the tasks from this link?", isPresented: Binding { offered != nil } set: { if !$0 { offered = nil } }, presenting: offered) { tasks in
-            Button("Take over") {
-                model.take(tasks)
-                input = ""
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: { tasks in
-            Text("The link contains \(Int(tasks.count)) tasks. They replace your open tasks; you can undo it afterwards. Only take them over if you made the link yourself or trust the sender.")
-        }
     }
 
     private func offer(_ text: String) -> Bool {

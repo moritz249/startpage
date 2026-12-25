@@ -276,7 +276,6 @@ private struct TimerBar: View {
             .foregroundStyle(t.fg)
             .frame(minHeight: height)
             .padding(.horizontal, 6)
-            .sheet(isPresented: $choosing) { MinutesSheet() }
             .background {
                 GeometryReader { area in
                     ZStack(alignment: .leading) {
@@ -287,6 +286,7 @@ private struct TimerBar: View {
                 .clipShape(.rect(cornerRadius: min(t.buttonRadius + 6, 29)))
             }
         }
+        .sheet(isPresented: $choosing) { MinutesSheet() }
     }
 
     private func clock(_ seconds: Int) -> String { String(format: "%d:%02d", seconds / 60, seconds % 60) }

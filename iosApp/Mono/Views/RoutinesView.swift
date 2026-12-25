@@ -92,6 +92,7 @@ struct RoutinesView: View {
                 }
                 .contextMenu {
                     Button("Duplicate", systemImage: "plus.square.on.square") { model.duplicate(routine) }
+                    if !routine.steps.isEmpty { Button("Copy start link", systemImage: "link") { model.copyStartLink(routine) } }
                     Button("Delete", systemImage: "trash", role: .destructive) { model.delete(routine) }
                 }
             }
