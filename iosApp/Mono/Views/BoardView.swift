@@ -15,8 +15,7 @@ struct BoardView: View {
         case empty(Column)
     }
 
-    /// Kept in the view's own state: a dropped row must have its new place in the same update as the drop. Read straight from
-    /// the model, the change comes one update later, and the list then applies the move a second time.
+    /// Kept in the view's own state, so that a dropped row can move here first and in the model afterwards (see `drop`).
     @State private var rows: [Row] = []
 
     private var modelRows: [Row] {
@@ -172,8 +171,13 @@ struct BoardView: View {
             case .empty: break
             }
         }
-        model.move(text, to: column, index: index)
-        rows = modelRows
+        // First exactly the move the list has already shown, and the model only after this update. If both change at once,
+        // the list can draw the old rows in between and apply the move a second time.
+        rows.move(fromOffsets: from, toOffset: to)
+        Task {
+            model.move(text, to: column, index: index)
+            rows = modelRows
+        }
     }
 }
 
