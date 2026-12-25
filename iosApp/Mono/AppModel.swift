@@ -88,7 +88,7 @@ final class AppModel {
         state = new
         if old.timer != new.timer || old.focus != new.focus { alerts.update(state: new, isBreak: core.isBreak()) }
         if old.timer != new.timer { keepAwake() }
-        glance.update(new, core, mayStart: old.timer != new.timer)
+        glance.update(core, mayStart: old.timer != new.timer)
         #if FOCUS_LOCK
         if old.timer != new.timer { updateLock() }
         #endif
@@ -105,7 +105,7 @@ final class AppModel {
     }
 
     /// What the widget and the Live Activity show, and in which colours.
-    func setGlance(_ options: Glance.Options) { glance.set(options, state, core) }
+    func setGlance(_ options: Glance.Options) { glance.set(options, core) }
 
     func setStayAwake(_ on: Bool) {
         stayAwake = on
@@ -154,7 +154,7 @@ final class AppModel {
     /// Catches up on the timer (it runs on timestamps) and syncs now and every 20 seconds, as the web app does.
     func becameActive() {
         core.tick()
-        glance.update(state, core, mayStart: false)
+        glance.update(core, mayStart: false)
         alerts.update(state: state, isBreak: core.isBreak())
         planReminders()
         planStepEnd()

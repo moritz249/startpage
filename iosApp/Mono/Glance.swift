@@ -18,8 +18,9 @@ final class Glance {
     private var running: Task<Void, Never>?
 
     /// `mayStart`: only a change of the timer starts a Live Activity. Whoever swiped it away doesn't get it back by opening Mono.
-    func update(_ state: MonoState, _ core: CoreBridge, mayStart: Bool) {
+    func update(_ core: CoreBridge, mayStart: Bool) {
         guard let options else { return }   // the settings arrive with the first view
+        let state = core.state   // the newest one, because the times below come from the core as well
         let isBreak = core.isBreak()
         let left = Double(core.remainingMs(now: Date.now.ms)) / 1000, length = Double(core.phaseMs()) / 1000
         let end = state.timer.running ? Date(ms: state.timer.endsAt) : Date.now.addingTimeInterval(left)
@@ -33,7 +34,7 @@ final class Glance {
         ))
 
         var content: FocusActivity.ContentState?
-        if options.liveTimer, state.timer.running || !core.isFresh() {
+        if options.liveTimer, state.timer.running || !core.isFresh(state: state) {
             content = .init(
                 isBreak: isBreak, start: start, end: end, pausedLeft: state.timer.running ? nil : Int(left.rounded(.up)),
                 task: state.focus.map { String($0.prefix(200)) },   // iOS allows 4 KB in all
@@ -47,11 +48,11 @@ final class Glance {
         }
     }
 
-    func set(_ new: Options, _ state: MonoState, _ core: CoreBridge) {
+    func set(_ new: Options, _ core: CoreBridge) {
         guard new != options else { return }
         let switchedOn = options.map { !$0.liveTimer && new.liveTimer } ?? false
         options = new
-        update(state, core, mayStart: switchedOn)
+        update(core, mayStart: switchedOn)
     }
 
     private func save(_ new: GlanceData) {
