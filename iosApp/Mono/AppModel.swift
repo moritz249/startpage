@@ -34,7 +34,7 @@ final class AppModel {
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private let voice = AVSpeechSynthesizer()
     @ObservationIgnored private var remindOfRoutines = true
-    @ObservationIgnored private var runKey: String { "routineRun" }
+    private static let runKey = "routineRun"
 
     init() {
         let device = AppleDevice(autoName: UIDevice.current.name, kind: UIDevice.current.userInterfaceIdiom == .pad ? "tablet" : "phone")
@@ -49,7 +49,10 @@ final class AppModel {
             onSync: { [weak self] new in self?.sync = new },
             onEvent: { [weak self] event in self?.happened(event) }
         )
-        if let saved = UserDefaults.standard.string(forKey: runKey) { run = core.decodeRun(text: saved) }
+        if let saved = UserDefaults.standard.string(forKey: Self.runKey) { run = core.decodeRun(text: saved) }
+        #if DEBUG
+        if Demo.isTest { run = nil }
+        #endif
         alerts.opened = { [weak self] id in
             self?.goTo = id.hasPrefix("routine-") ? .routines : id.hasPrefix("due-") ? .board : .start
         }
@@ -78,6 +81,9 @@ final class AppModel {
         guard old != new else { return }
         state = new
         if old.timer != new.timer || old.focus != new.focus { alerts.update(state: new, isBreak: core.isBreak()) }
+        #if FOCUS_LOCK
+        if old.timer != new.timer { updateLock() }
+        #endif
         planReminders()
     }
 
@@ -107,6 +113,13 @@ final class AppModel {
         }
     }
 
+    #if FOCUS_LOCK
+    /// Only while a focus phase runs, not in breaks or while it is paused.
+    private func updateLock() {
+        FocusLock.shared.update(until: state.timer.running && !core.isBreak() ? Date(ms: state.timer.endsAt) : nil)
+    }
+    #endif
+
     // MARK: App in front and in the background
 
     /// Catches up on the timer (it runs on timestamps) and syncs now and every 20 seconds, as the web app does.
@@ -115,6 +128,9 @@ final class AppModel {
         alerts.update(state: state, isBreak: core.isBreak())
         planReminders()
         planStepEnd()
+        #if FOCUS_LOCK
+        updateLock()
+        #endif
         pollTask?.cancel()
         pollTask = Task { [core] in
             while !Task.isCancelled {
@@ -286,7 +302,7 @@ final class AppModel {
 
     private func setRun(_ new: RoutineRun?) {
         run = new
-        if let new { UserDefaults.standard.set(new.encode(), forKey: runKey) } else { UserDefaults.standard.removeObject(forKey: runKey) }
+        if let new { UserDefaults.standard.set(new.encode(), forKey: Self.runKey) } else { UserDefaults.standard.removeObject(forKey: Self.runKey) }
         planStepEnd()
     }
 

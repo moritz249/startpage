@@ -3,9 +3,9 @@ name: Core
 
 on:
   push:
-    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'deploy/index.html', 'tests/design-tokens.mjs', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
+    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'deploy/index.html', 'tests/design-tokens.mjs', 'tests/app-data.mjs', 'iosApp/Mono/Data/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
   pull_request:
-    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'deploy/index.html', 'tests/design-tokens.mjs', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
+    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'deploy/index.html', 'tests/design-tokens.mjs', 'tests/app-data.mjs', 'iosApp/Mono/Data/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,8 @@ jobs:
         run: node tests/sync-testdata.mjs --check
       - name: Design tokens still match the web app
         run: node tests/design-tokens.mjs --check
+      - name: Icons and routine templates still match the web app
+        run: node tests/app-data.mjs --check
       - name: Core tests (JVM)
         run: ./gradlew :shared:jvmTest
       - name: Core compiles for iOS (klibs only; linking needs a Mac)

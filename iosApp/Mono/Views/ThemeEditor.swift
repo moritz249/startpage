@@ -30,6 +30,7 @@ struct ThemeEditor: View {
     var body: some View {
         Form {
             if let own = model.themes.first(where: { $0.id == id }), let base = Theme.base(own) {
+                let font = own.font
                 Section("Name") {
                     TextField("Name", text: $name)
                         .onChange(of: name) { _, new in
@@ -39,7 +40,7 @@ struct ThemeEditor: View {
                 }
                 .listRowBackground(t.panel)
                 Section("Font of the task") {
-                    Picker("Font", selection: Binding { own.font } set: { new in model.change(id) { $0.font = new } }) {
+                    Picker("Font", selection: Binding { font } set: { new in model.change(id) { $0.font = new } }) {
                         ForEach(fonts(own.font), id: \.self) { Text(fontName($0)).tag($0) }
                     }
                 }

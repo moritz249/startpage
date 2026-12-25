@@ -36,7 +36,7 @@ the native apps through the existing Cloudflare Worker, so the native core must 
 | Core: files | `kotlinx-io` | One JSON file, in the App Group container on iOS |
 | Core ↔ Swift | `CoreBridge` in `shared/src/iosMain` | Turns `StateFlow` and `suspend` into callbacks. SKIE was planned, but one small class does it without a compiler plugin that has to follow every Kotlin version |
 | iOS UI | SwiftUI, `@Observable` | Hence minimum **iOS 17** |
-| Notifications | UserNotifications | End of a focus or break phase |
+| Notifications | UserNotifications | End of a focus or break phase or of a routine step, due tasks, planned routines |
 | QR code | VisionKit (scan), Core Image (display) | |
 | Quick capture | App Intents, WidgetKit, Share Extension | Share the file through the App Group |
 | Live Activity | ActivityKit | Running timer on the Lock Screen and in the Dynamic Island |
@@ -79,7 +79,9 @@ would have to be rewritten for Android).
 | F-17 | Quick capture without opening the app: Shortcut/Siri, widget, share sheet | E |
 | F-18 | Running timer as a Live Activity | E |
 | F-19 | Focus lock: block selected apps and websites during focus | E |
-| F-20 | Create and sync custom themes | – |
+| F-20 | Create and sync custom themes | M |
+| F-21 | Icon per task, due date with an optional reminder, also recognised in the text (“tomorrow 3pm”) | M |
+| F-22 | Routines: templates, editor, schedule with reminder, running step by step with timers | M |
 
 ### Non-functional
 
@@ -157,7 +159,9 @@ flowchart TB
 shared/
   src/commonMain/kotlin/mono/
     model/    MonoState, Done, TimerState, TaskColor, Column
-    board/    Board
+    board/    Board, TaskDetails (icon, due date), DateWords (“tomorrow 3pm”)
+    routine/  Routine, RoutineRun
+    look/     CustomTheme
     timer/    FocusTimer
     sync/     SyncCode, SyncCrypto (+ SyncKeys), PayloadCodec, Merger, SyncApi (+ HttpSyncApi), SyncEngine
     store/    StateStore (+ Persisted, MemoryStateStore, FileStateStore)
@@ -338,7 +342,8 @@ Notes:
 - **Everything in `Board`, `FocusTimer`, `Merger` and `SyncCrypto` is a pure function:** state in, new state out, time passed as a
   parameter. That makes them easy to test and directly checkable against `sync-testdata.json`.
 - `TimerState.runFrom` exists only locally; `PayloadCodec` drops it when writing (like `syncTimerOf` in the web app).
-- `extras` holds unknown fields such as `themes` and writes them back unchanged (N-05).
+- `extras` holds unknown fields and writes them back unchanged (N-05). Icons, due dates, routines and custom themes live there too: `TaskDetails`,
+  `Routines` and `CustomThemes` read and change single entries, so fields added by a newer client survive.
 - `MonoController` is the only place with side effects: saving, triggering sync (debounced by 1.5 s), publishing state.
 
 ## 5. Class diagram: iPhone
@@ -507,7 +512,7 @@ stateDiagram-v2
 | **0 · Specification** | Sync format as its own document, test vectors generated from the web app | no | ✓ done: [sync-format.md](sync-format.md), [sync-testdata.json](sync-testdata.json) |
 | **1 · Core** | `shared/` with model, board, timer, sync, store; tests on the JVM | no | ✓ built, see [Core status](#9-core-status); still open: a run against a deployed test worker |
 | **2 · iPhone MVP** | Requirements marked M | yes | Built and tested in the simulator; still open: runs on a real iPhone via TestFlight and syncs with the web app |
-| **3 · iPhone extensions** | Quick capture, Live Activity, focus lock | yes, paid account | Family Controls entitlement approved |
+| **3 · iPhone extensions** | Quick capture, Live Activity, focus lock (written, switched off: [iosApp/README.md](../iosApp/README.md#focus-lock)) | yes, paid account | Family Controls entitlement approved |
 | **4 · Native Android** | Jetpack Compose on the same core, replaces the WebView shell | no | Built, see [Android status](#10-android-status); still open: a real device, then replace `Mono.apk` |
 | **5 · Desktop (maybe)** | Compose Multiplatform; the web app stays either way | – | – |
 

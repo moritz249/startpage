@@ -8,8 +8,9 @@ struct DueLabel: View {
 
     var body: some View {
         let today = Day.text(.now), over = due.day < today
+        let text = Day.title(due.day) + (due.time.map { ", " + Day.clock($0) } ?? "")
         Label {
-            Text(due.time.map { "\(Day.title(due.day)), \(Day.clock($0))" } ?? Day.title(due.day))
+            Text(text)
         } icon: {
             Image(systemName: due.time == nil ? "calendar" : "bell")
         }
@@ -17,7 +18,7 @@ struct DueLabel: View {
         .fontWeight(over || due.day == today ? .semibold : .regular)
         .foregroundStyle(over ? t.danger : due.day == today ? t.fg : t.muted)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(over ? "Overdue: \(Day.title(due.day))" : "Due \(Day.title(due.day))")
+        .accessibilityLabel(over ? "Overdue: \(text)" : "Due: \(text)")
     }
 }
 
@@ -56,15 +57,18 @@ struct DueRows: View {
     }
 
     private func day(_ due: Due) -> Binding<Date> {
-        Binding { Day.date(due.day) ?? .now } set: { self.due = Due(day: Day.text($0), time: due.time) }
+        let day = due.day, time = due.time
+        return Binding { Day.date(day) ?? .now } set: { self.due = Due(day: Day.text($0), time: time) }
     }
 
     private func time(_ due: Due) -> Binding<Date> {
-        Binding { Day.date(due.day, due.time) ?? .now } set: { self.due = Due(day: due.day, time: Day.time($0)) }
+        let day = due.day, time = due.time
+        return Binding { Day.date(day, time) ?? .now } set: { self.due = Due(day: day, time: Day.time($0)) }
     }
 
     private func reminds(_ due: Due) -> Binding<Bool> {
-        Binding { due.time != nil } set: { self.due = Due(day: due.day, time: $0 ? firstTime(due.day) : nil) }
+        let day = due.day, isOn = due.time != nil
+        return Binding { isOn } set: { self.due = Due(day: day, time: $0 ? firstTime(day) : nil) }
     }
 
     private func isPast(_ due: Due) -> Bool { Day.date(due.day, due.time).map { $0 <= .now } ?? false }

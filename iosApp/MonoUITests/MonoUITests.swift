@@ -10,7 +10,7 @@ final class MonoUITests: XCTestCase {
 
     private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_US",
-                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-taskScale", "1"]
+                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-taskScale", "1", "-routinesOn", "YES", "-routinesExplained", demo ? "YES" : "NO"]
         if demo { app.launchArguments.append("-demo") }
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launch()
@@ -23,7 +23,19 @@ final class MonoUITests: XCTestCase {
         add(picture)
     }
 
+    /// 0 Start, 1 Board, 2 Routines, 3 Settings
     private func tab(_ index: Int) { app.tabBars.buttons.element(boundBy: index).tap() }
+
+    private func any(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+
+    private func anyLabel(containing text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    /// Rows further down in a list only exist once they are scrolled into view.
+    private func scroll(to element: XCUIElement) {
+        for _ in 1...8 where !(element.exists && element.isHittable) { app.swipeUp() }
+    }
 
     func testFirstTaskUntilDone() {
         launch()
@@ -76,6 +88,122 @@ final class MonoUITests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
+    /// “Dentist tomorrow 3pm”: the date leaves the text and becomes the due date.
+    func testDateInTheText() {
+        launch()
+        app.buttons["newTask"].tap()
+        XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
+        any("newTaskText").typeText("Dentist tomorrow 3pm")
+        XCTAssertTrue(app.buttons["foundDate"].waitForExistence(timeout: 3))
+        shot("check-found-date")
+        app.buttons["addAsFocus"].tap()
+        let focus = app.buttons["focusTask"]
+        XCTAssertTrue(focus.waitForExistence(timeout: 5))
+        XCTAssertTrue(focus.label.contains("Dentist"))
+        XCTAssertFalse(focus.label.contains("3pm"))
+        XCTAssertTrue(anyLabel(containing: "Due: Tomorrow, 3:00").waitForExistence(timeout: 3))
+
+        // icon, and the date removed again
+        focus.tap()
+        scroll(to: app.buttons["iconRow"])
+        app.buttons["iconRow"].tap()
+        XCTAssertTrue(app.buttons["icon-bed"].waitForExistence(timeout: 5) || app.searchFields.firstMatch.exists)
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("phone")
+        XCTAssertTrue(app.buttons["icon-phone"].waitForExistence(timeout: 3))
+        shot("check-icons")
+        app.buttons["icon-phone"].tap()
+        XCTAssertTrue(app.buttons["dueRemove"].waitForExistence(timeout: 5))
+        shot("check-due")
+        app.buttons["dueRemove"].tap()
+        XCTAssertTrue(any("dueAdd").waitForExistence(timeout: 3))
+        app.buttons["saveTask"].tap()
+        XCTAssertTrue(focus.waitForExistence(timeout: 5))
+        XCTAssertFalse(anyLabel(containing: "Due: Tomorrow").exists)
+    }
+
+    /// A routine of one's own: create it, run it, skip a step and do it afterwards.
+    func testOwnRoutine() {
+        launch()
+        tab(2)
+        shot("check-routines-first")
+        app.buttons["newRoutine"].tap()
+        XCTAssertTrue(app.buttons["emptyRoutine"].waitForExistence(timeout: 5))
+        app.buttons["emptyRoutine"].tap()
+        XCTAssertTrue(any("routineName").waitForExistence(timeout: 5))
+        any("routineName").tap()
+        any("routineName").typeText("Evening")
+        any("addStep").tap()
+        any("addStep").typeText("Water plants\n")
+        any("addStep").typeText("Stretch\n")
+        shot("check-routine-editor")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(anyLabel(containing: "Evening").waitForExistence(timeout: 5))
+        XCTAssertTrue(anyLabel(containing: "2 steps").exists)
+
+        app.buttons["startRoutine"].tap()
+        let step = any("runText")
+        XCTAssertTrue(step.waitForExistence(timeout: 5))
+        XCTAssertEqual(step.label, "Water plants")
+        sleep(1)   // a second tap within 0.6 s doesn't count
+        app.buttons["skipStep"].tap()
+        expectation(for: NSPredicate(format: "label == 'Stretch'"), evaluatedWith: step)
+        waitForExpectations(timeout: 5)
+        sleep(1)
+        app.buttons["stepDone"].tap()
+        XCTAssertTrue(any("runDone").waitForExistence(timeout: 5))
+        shot("check-routine-done")
+        app.buttons["Do skipped step"].tap()
+        XCTAssertTrue(step.waitForExistence(timeout: 5))
+        XCTAssertEqual(step.label, "Water plants")
+        sleep(1)
+        app.buttons["stepDone"].tap()
+        XCTAssertTrue(app.buttons["closeRun"].waitForExistence(timeout: 5))
+        app.buttons["closeRun"].tap()
+        XCTAssertTrue(app.buttons["newTask"].waitForExistence(timeout: 5))
+        tab(2)
+        XCTAssertTrue(anyLabel(containing: "done today").waitForExistence(timeout: 5))
+    }
+
+    /// A step with a timer: pause, look at the board meanwhile, end it and resume.
+    func testRoutineWithTimer() {
+        launch(demo: true)
+        tab(2)
+        app.buttons["startRoutine"].firstMatch.tap()
+        XCTAssertTrue(any("stepClock").waitForExistence(timeout: 5))
+        app.buttons["pauseStep"].tap()
+        XCTAssertEqual(app.buttons["pauseStep"].label, "Resume")
+        tab(1)
+        XCTAssertTrue(app.buttons["runBar"].waitForExistence(timeout: 5))
+        shot("check-run-bar")
+        app.buttons["runBar"].tap()
+        XCTAssertTrue(app.buttons["runMore"].waitForExistence(timeout: 5))
+        app.buttons["runMore"].tap()
+        app.buttons["End routine"].tap()
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+        app.buttons["undo"].tap()
+        XCTAssertTrue(any("stepClock").waitForExistence(timeout: 5))
+    }
+
+    func testOwnTheme() {
+        launch(demo: true, theme: "nord")
+        tab(3)
+        app.buttons["appearance"].tap()
+        scroll(to: app.buttons["newTheme"])
+        app.buttons["newTheme"].tap()
+        XCTAssertTrue(app.buttons["editTheme"].waitForExistence(timeout: 5))
+        scroll(to: app.buttons["editTheme"])
+        shot("check-own-theme")
+        app.buttons["editTheme"].tap()
+        let name = any("themeName")
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText(" blue")
+        shot("check-theme-editor")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(anyLabel(containing: "blue").waitForExistence(timeout: 5))
+    }
+
     /// Hold and drag, within a section and into another one.
     func testDraggingOnTheBoard() {
         launch(demo: true)
@@ -120,7 +248,7 @@ final class MonoUITests: XCTestCase {
 
     func testSyncRefusesAWrongCode() {
         launch()
-        tab(2)
+        tab(3)
         app.buttons["sync"].tap()
         let code = app.textFields["syncCode"]
         XCTAssertTrue(code.waitForExistence(timeout: 5))
@@ -141,10 +269,19 @@ final class MonoUITests: XCTestCase {
             tab(1)
             XCTAssertTrue(app.buttons["newTaskBoard"].waitForExistence(timeout: 3))
             shot("\(language)-3-board")
-            tab(2)
+            tab(3)
             app.buttons["appearance"].tap()
             sleep(1)
             shot("\(language)-4-themes")
+            tab(2)
+            XCTAssertTrue(app.buttons["startRoutine"].firstMatch.waitForExistence(timeout: 3))
+            shot("\(language)-6-routines")
+            app.buttons["startRoutine"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["stepDone"].waitForExistence(timeout: 3))
+            sleep(1)
+            app.buttons["stepDone"].tap()
+            sleep(2)
+            shot("\(language)-7-routine")
             launch(demo: true, language: language, dark: true, theme: "nord")
             shot("\(language)-5-dark")
         }
@@ -165,6 +302,10 @@ final class MonoUITests: XCTestCase {
         sleep(1)
         shot("check-done")
         tab(2)
+        app.buttons["newRoutine"].tap()
+        sleep(1)
+        shot("check-templates")
+        tab(3)
         sleep(1)
         shot("check-settings")
         launch(demo: true, language: "de", textSize: "UICTContentSizeCategoryAccessibilityXL")
@@ -172,12 +313,16 @@ final class MonoUITests: XCTestCase {
         tab(1)
         sleep(1)
         shot("check-large-board")
+        tab(2)
+        app.buttons["startRoutine"].firstMatch.tap()
+        sleep(1)
+        shot("check-large-routine")
     }
 
     /// Apple's own check for contrast, touch targets, labels and text that is cut off.
     func testAccessibility() throws {
         launch(demo: true)
-        for index in 0..<3 {
+        for index in 0..<4 {
             tab(index)
             sleep(1)
             try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .trait])

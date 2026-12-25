@@ -86,7 +86,7 @@ struct AddTaskSheet: View {
 
     private func add(asFocus: Bool = false) {
         guard !empty else { return }
-        let found = found   // read again: midnight or the time may have passed while typing
+        let found = self.found   // read again: midnight or the time may have passed while typing
         problem = model.add(found?.text ?? text, asFocus: asFocus, icon: icon, due: due ?? found?.due)
         if problem == nil { dismiss() }
     }

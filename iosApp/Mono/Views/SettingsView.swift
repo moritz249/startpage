@@ -151,7 +151,8 @@ struct AppearanceView: View {
     /// A theme of one's own has its own light or dark.
     private func mode(_ own: CustomTheme?) -> Binding<DeviceSettings.Mode> {
         guard let own else { return Bindable(settings).mode }
-        return Binding { DeviceSettings.Mode(rawValue: own.mode) ?? .auto } set: { new in model.change(own.id) { $0.mode = new.rawValue } }
+        let id = own.id, now = DeviceSettings.Mode(rawValue: own.mode) ?? .auto
+        return Binding { now } set: { new in model.change(id) { $0.mode = new.rawValue } }
     }
 
     /// Starts as a copy of the current look.
