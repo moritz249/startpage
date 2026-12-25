@@ -200,8 +200,8 @@ final class MonoUITests: XCTestCase {
         app.buttons["appearance"].tap()
         scroll(to: app.buttons["newTheme"])
         app.buttons["newTheme"].tap()
+        scroll(to: app.buttons["editTheme"])   // below the themes, so it may only exist once it is in view
         XCTAssertTrue(app.buttons["editTheme"].waitForExistence(timeout: 5))
-        scroll(to: app.buttons["editTheme"])
         shot("check-own-theme")
         app.buttons["editTheme"].tap()
         let name = any("themeName")
@@ -255,7 +255,8 @@ final class MonoUITests: XCTestCase {
     /// Changing the mode: the explanation comes once, then Start and the board are there.
     func testFromSimpleToFocus() {
         launch(demo: true, simple: true)
-        XCTAssertTrue(app.buttons["Write proposal"].waitForExistence(timeout: 5))
+        // the row's label also has the date and the note
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Write proposal, '")).firstMatch.waitForExistence(timeout: 5))
         shot("check-simple-demo")
         tab(2)   // Tasks, Routines, Settings
         app.buttons["With focus"].tap()

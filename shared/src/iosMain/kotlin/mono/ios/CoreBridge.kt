@@ -98,7 +98,8 @@ class CoreBridge(path: String, val device: AppleDevice) {
     fun tick() = controller.tick()
 
     fun isBreak(): Boolean = state.timer.mode == TimerMode.BREAK
-    fun isFresh(): Boolean = FocusTimer.isFresh(state)
+    /** For the [state] a view shows, which may be a moment older than the core's: mixing both leaves the timer drawn as paused. */
+    fun isFresh(state: MonoState): Boolean = FocusTimer.isFresh(state)
     fun remainingMs(now: Long): Long = FocusTimer.remaining(state, now)
     fun phaseMs(): Long = FocusTimer.phaseMs(state)
     fun spentMs(text: String, now: Long): Long = FocusTimer.spentNow(state, text, now)
