@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 25.12.2026 (Routinen so schlank wie der Fokus-Screen, Version 156)**:
+- Wunsch Moritz: „Routinen überarbeiten, vereinfachen. Ähnlich wie Fokus-Screen“
+- Ablauf: Schritt, Fortschrittslinie, „Danach“. Unten „Erledigt“ als einziger großer Knopf an derselben Stelle wie auf Start, darunter Pause mit Restzeit und „Überspringen“ (`.rrBig`, `.rrRow`, `.rrQuiet`). Seltenes liegt hinter ⋯ (`rrMore`): ± 1 Minute, vorheriger Schritt, vorlesen, beenden. „Schritt 1 von 4“ und „Fertig um“ sind weg
+- Ein zweiter Tipp in den ersten 0,6 s nach einem Schrittwechsel zählt nicht (`rrTwice`)
+- Abschluss: „Fertig“ groß, „Zurück“ und „Schritt nachholen“ klein, die Zeiten je Schritt zugeklappt
+- Editor: „Starten“ groß, darunter Endzeit und „+ Schritt“. Keine Nummern, „optional“ steht am Schritt statt Kursivschrift mit Erklärung. Im Schritt liegen Verschieben, Duplizieren, Entfernen hinter ⋯
+- Liste: nur noch Uhrzeit und Dauer. Desktop: Die Leiste unten verdeckt „Starten“ und „Speichern“ nicht mehr
+- checks.js: TC75 neu, TC28, TC33, TC37 angepasst. iPhone 13 1050/1050, Desktop 1020/1026 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 24.12.2026 (Sync und Rückgängig: drei Fehler aus dem Review, Version 155)**:
 - Erledigte und gelöschte Aufgaben kommen nicht mehr zurück, wenn zwei Geräte gleichzeitig etwas ändern. `mergeSync(remote, local, base)` vergleicht jetzt mit dem letzten gemeinsamen Stand (`sync.last`). Auch Verschieben, Notiz, Farbe und Datum bleiben so erhalten. Haben beide dasselbe geändert, gilt der Server. Beim ersten Verbinden gibt es keinen gemeinsamen Stand, dann wird wie bisher nur ergänzt
 - „Rückgängig“ nimmt nur die eigene Änderung zurück. Was inzwischen vom anderen Gerät kam, bleibt (`undoState`, Abgleich in `applySync`)

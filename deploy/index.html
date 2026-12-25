@@ -1344,7 +1344,6 @@
     html body #setOv > .panel { padding: 0 28px var(--tabH) !important; }
     html body :is(#routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { padding: 0 28px var(--tabH) !important; }
     html body :is(#routEdOv, #routTplOv, #taskOv) > .panel { padding-bottom: 0 !important; }
-    .reBar { margin: 24px -28px 0; padding: 16px 28px var(--tabH); }
     .rNav { margin: 0 -28px 8px !important; padding: 28px 28px 10px; }
     html body #setOv .phead { margin: 0 -28px; padding: 44px 28px 12px; }
     #stage { padding-bottom: calc(var(--tabH) + 24px); }
@@ -1597,7 +1596,7 @@
     body:has(#next:not([hidden])) #toast { bottom: calc(var(--tabH) + 148px); }   /* above “Continue with …”, the next step after adding */
     /* The + and Done only exist on Start: on the other tabs right above the tab bar, on a routine above its Start button */
     html body:has(:is(#boardOv, #routOv, #setOv).open) #toast { bottom: calc(var(--tabH) + 12px); }
-    html body:has(#routEdOv.open) #toast { bottom: calc(var(--tabH) + 96px); }
+    html body:has(#routEdOv.open) #toast { bottom: calc(var(--tabH) + var(--doneH) + 72px); }
     /* Board and Routines: the + at the bottom right as on Start, but lower, as there is no Done below it: 20px from the right edge and
        from the tab bar (where the view ends). Solid, because the list scrolls underneath; the end of the list scrolls clear of it, the toast sits above it */
     #boardOv .bhead, #routOv .phead { position: static; min-height: 44px; }
@@ -1716,11 +1715,6 @@
   #rrName { display: flex; align-items: center; gap: 8px; }
   #rrName svg { width: 20px; height: 20px; flex: none; }
   #routRun .phead h2 { flex: 1; min-width: 0; overflow: hidden; }
-  #rrVoice { order: 1; margin-left: auto; }
-  #routRun .phead > .xbtn[data-close] { margin-left: 0; }
-  html body .rrHead > #rrBack[hidden] { display: grid !important; visibility: hidden; }
-  #rrVoice svg { width: 20px; height: 20px; }
-  #rrVoice:not(.on) { color: var(--muted); }
   #rrIco svg { width: 44px; height: 44px; color: var(--muted); }
   #rrIco { display: flex; justify-content: center; margin-bottom: 6px; }
   #rrIco[hidden] { display: none; }
@@ -1786,7 +1780,6 @@
   #durOk { width: 100%; min-height: 56px; margin-top: 18px; justify-content: center; font-size: 17px; }
   .reRow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border-radius: calc(var(--brl) + 4px); background: color-mix(in srgb, var(--fg) 5%, transparent); color: var(--fg); font: inherit; text-align: left; }
   .reRow:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
-  .reRow .reNo { width: 16px; flex: none; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .reRow .reSIco { width: 28px; height: 28px; flex: none; display: grid; place-items: center; }
   .reRow .reSIco svg { width: 22px; height: 22px; }
   .reRow .reT { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
@@ -1797,21 +1790,18 @@
   .reStep.lifted .reRow { background: var(--pbg, var(--panel, var(--bg))); box-shadow: 0 12px 32px rgba(0,0,0,.22), 0 0 0 1px var(--line); transform: scale(1.02); transition: transform .15s, box-shadow .15s; }
   body.stDragging, body.stDragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
   @media (pointer: coarse) { .reRow { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } }
-  .reStep.isOpt .reT { font-style: italic; }
-  .reStep.isOpt .reNo { opacity: .55; }
+  :is(.reT, .stRow) small { display: block; font-size: 13px; font-weight: 400; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); }
   #reHint { font-size: 14px; color: var(--muted); margin: 18px 2px 0; text-align: center; }
-  #reHint[hidden], #reOptHint[hidden] { display: none; }
-  .reBar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 12px; margin: 24px -16px 0; padding: 16px 16px 4px; background: linear-gradient(transparent, var(--pbg, var(--panel, var(--bg))) 28%); }
-  html body .reBar #reStart { flex: 1; min-height: 60px; display: flex; align-items: center; gap: 14px; padding: 8px 22px; border-radius: 999px; }
-  .reBar #reStart[hidden] { display: none; }
-  .reBar #reStart svg { width: 22px; height: 22px; flex: none; }
-  .reBar #reStart span { flex: 1; text-align: center; padding-right: 36px; }
-  .reBar #reStart b { display: block; font-size: 17px; }
-  .reBar #reStart small { display: block; font-size: 13px; font-weight: 500; opacity: .8; }
-  .reBar #reStart small:empty { display: none; }
-  .reAddR { width: 60px; height: 60px; flex: none; margin-left: auto; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--fg); }
-  .reAddR:hover { background: color-mix(in srgb, var(--fg) 16%, transparent); }
-  .reAddR svg { width: 24px; height: 24px; }
+  #reHint[hidden] { display: none; }
+  .reBar { position: sticky; bottom: 0; z-index: 2; margin: 24px -16px 0; padding: 20px 20px 0; background: linear-gradient(transparent, var(--pbg, var(--panel, var(--bg))) 28%); }
+  @media (max-width: 600px) { html body #routEdOv > .panel { padding-bottom: 6px !important; } }
+  @media (min-width: 601px) { html body .reBar { padding: 28px 28px calc(var(--tabH) + 8px); margin-inline: -28px; } #routEdOv .rrRow { margin-inline: 0 -12px; } #reEnds { padding-left: 0 !important; } }   /* clear of the floating tab bar */
+  #routEdOv .reBar { margin-top: auto; padding-top: 28px; }   /* few steps: Start stays at the bottom, as on Start */
+  #reEnds { padding-left: 12px; font-size: 15px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-variant-numeric: tabular-nums; }
+  /* nothing to start yet: adding a step is the large next one */
+  html body #reStart[hidden] + .rrRow { margin: 0; }
+  html body #reStart[hidden] + .rrRow #reAdd { flex: 1; height: var(--doneH, 60px); justify-content: center; border-radius: 20px; font-size: 18px; font-weight: 600; background: var(--step); color: var(--step-fg); }
+  #reStart[hidden] + .rrRow #reEnds { display: none; }
   /* Template page */
   #tpNavT { opacity: 0; transition: opacity .2s; }
   #routTplOv.scrolled #tpNavT { opacity: 1; }
@@ -1826,7 +1816,6 @@
   .tpStep .reSIco { width: 28px; height: 28px; flex: none; display: grid; place-items: center; }
   .tpStep .reSIco svg { width: 22px; height: 22px; }
   .tpStep .reT { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
-  .tpStep.isOpt .reT { font-style: italic; }
   .tpStep .reMin { flex: none; font-size: 15px; color: var(--muted); white-space: nowrap; }
   .tpPick { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); }
   .tpPick:hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
@@ -1834,11 +1823,14 @@
   .tpPick .c, .tpPick[aria-pressed=true] .p { display: none; }
   .tpPick[aria-pressed=true] .c { display: inline; }
   .tpPick[aria-pressed=true] { background: var(--fg); color: var(--bg); }
-  html body .reBar .tpAdd { flex: 1; min-height: 60px; border-radius: 999px; justify-content: center; text-align: center; }
+  html body .reBar .tpAdd { width: 100%; min-height: 60px; margin-bottom: 8px; border-radius: 20px !important; justify-content: center; text-align: center; }
   .tpAdd b { display: block; font-size: 17px; }
   .tpAdd small { display: block; font-size: 13px; font-weight: 500; opacity: .8; }
   /* One step on its own: big icon, name, then settings in a group; Duplicate · Remove; Done */
   #stepOv .panel { overflow-y: auto; }
+  #stepOv .phead { gap: 8px; }
+  #stepOv #stMore { order: 1; }
+  #stepOv .phead > .xbtn[data-close] { margin-left: 0; }
   #stepOv .phead h2 { font-size: 15px; color: var(--muted); font-weight: 600; }
   .stHead { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 0 0 20px; }
   .stIco { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg); }
@@ -1859,7 +1851,7 @@
   .stPair .pill { min-height: 48px; justify-content: center; }
   html body .stPair .stDel { color: var(--danger, #e5484d) !important; }
   :is(#stepOv, #routEdOv, #routTplOv, #taskOv) .panel > * { flex-shrink: 0; }
-  #stepOv .stDone { position: sticky; bottom: 0; width: 100%; min-height: 52px; margin-top: 12px; justify-content: center; box-shadow: 0 -12px 16px var(--pbg, var(--panel, var(--bg))); }
+  html body #stepOv .stDone { position: sticky; bottom: 0; width: 100%; min-height: 60px; border-radius: 20px !important; font-size: 17px; margin-top: 12px; justify-content: center; box-shadow: 0 -12px 16px var(--pbg, var(--panel, var(--bg))); }
   #stMin { -moz-appearance: textfield; }
   /* One task on its own page: built like a routine step (icon, name, groups), plus its note */
   html body .panel #teName { display: block; width: 100%; min-height: 48px; resize: none; overflow: hidden; text-align: center; font: inherit; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--fg); padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; outline: none; }
@@ -1943,7 +1935,7 @@
   @media (prefers-reduced-motion: reduce) { .rwL svg { animation: none !important; } .rrWave { transition: none !important; } }
   .rrHint { max-width: 420px; margin: 0; padding: 10px 14px; border-radius: var(--brl); font-size: 14px; line-height: 1.45; color: var(--fg); background: color-mix(in srgb, var(--fg) 7%, var(--bg)); }
   .rrHint[hidden] { display: none; }
-  .rrBody:has(> .rrHint:not([hidden])) { gap: 14px; padding-top: 8px; }   /* first run: room for the hint on a phone */
+  .rrMid:has(> .rrHint:not([hidden])) { gap: 14px; }   /* first run: room for the hint on a phone */
   .rrHint kbd { font: inherit; font-size: 12px; padding: 1px 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); }
   /* First visit: what a routine is, with a small looping demo of the run view */
   .rIntro { margin: 4px 0 18px; padding: 16px; border-radius: calc(var(--brl) + 4px); background: color-mix(in srgb, var(--fg) 6%, transparent); }
@@ -1984,27 +1976,47 @@
   @keyframes rdTap { 0%, 80%, 100% { transform: translateX(-50%) scale(1); } 88% { transform: translateX(-50%) scale(.92); } }
   @keyframes rdRise { 0% { height: 10px; } 33% { height: 18px; } 66% { height: 26px; } 95% { height: 34px; } 100% { height: 10px; } }
   html body #routRun > .panel { max-width: none !important; max-height: none !important; height: 100%; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
-    padding: calc(18px + env(safe-area-inset-top)) 24px calc(var(--tabH) + 16px) !important; overflow-y: auto; text-align: center; }
+    padding: calc(18px + env(safe-area-inset-top)) 20px calc(var(--tabH) + 6px) !important; overflow-y: auto; text-align: center; }
   #routRun .phead { margin: 0; }
   #routRun .phead h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); font-family: inherit; }
-  .rrBody, .rrEnd { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 22px; padding: 24px 0; }
+  /* Built like Start on the phone: the step in the middle, below it one large next step and one quiet row. Everything rare is behind ⋯ */
+  .rrBody, .rrEnd { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
   .rrBody[hidden], .rrEnd[hidden] { display: none; }
-  @media (max-width: 600px) and (max-height: 760px) { .rrBody { gap: 14px; padding: 8px 0; } }   /* iPhone with the tab bar: “Then:” stays visible without scrolling */
+  .rrMid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; width: 100%; padding: 16px 0; }
+  .rrFoot { position: sticky; bottom: 0; z-index: 1; width: min(360px, 100%); }   /* short screen, long step: Done stays reachable */
+  html body .rrBig { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: var(--doneH, calc(60px * var(--bs, 1))); padding: 0 20px; border-radius: 20px !important; font-size: 18px; }
+  html body .rrBig[hidden] { display: none; }
+  html body #rrMore { width: 44px; height: 44px; margin: -6px -12px -6px auto; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--fg); }
+  #rrMore svg { width: 22px; height: 22px; }
+  .rrBig svg { width: 20px; height: 20px; flex: none; }
+  .rrRow { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin: 6px -12px 0; }
+  .rrQuiet { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; min-width: 48px; margin-left: auto; padding: 0 12px; border: 0; border-radius: var(--brs); background: none; color: var(--fg); font: inherit; font-size: 16px; font-weight: 500; }
+  :is(.rrQuiet, #rrMore)[hidden] { display: none; }
+  .rrQuiet svg { width: 20px; height: 20px; }
+  @media (hover: hover) { .rrQuiet:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); } }
+  .rrQuiet:active { opacity: .6; }
+  @media (max-width: 600px) {
+    .rrBody, .rrEnd { gap: 0; }
+    .rrMid { flex: 1; }
+    .rrFoot { width: 100%; }
+  }
   #rrStep { font-family: var(--tf, inherit); font-weight: var(--tw, 600); font-size: clamp(40px, 7.5vw, 104px); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: balance; max-width: min(1100px, 100%); }
-  html body #rrCount { margin: 0; color: var(--fg); }   /* full colour: can sit on the water near the end */
-  .rrHead { display: grid; grid-template-columns: 44px auto 44px; align-items: center; gap: 8px; }
-  #rrBack { justify-self: end; }
-  #rrBack[hidden] { display: grid; visibility: hidden; }
-  #rrUndo::before { content: "‹ "; }
-  .rrTimer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: calc(var(--br) + 2px); background: var(--tint, var(--card)); }
+  #rrUndo { margin-left: 0; }
+  #rrUndo::before { content: "‹"; }
+  /* Pause and the time, quiet: the whole of it pauses */
+  .rrTimer { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding-right: 12px; border-radius: var(--brs); color: var(--fg); }
   .rrTimer[hidden] { display: none; }
-  #rrTime { font-size: 20px; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: left; }
-  #rrTime.over { color: var(--muted); }
-  .rrTimer.paused #rrTime { color: var(--muted); }
-  html body #rrPlay { background: color-mix(in srgb, var(--fg) 12%, transparent) !important; color: var(--fg) !important; }
-  #rrMinus { width: auto; padding: 0 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
-  .rrEnds { margin: -12px 0 0; font-size: 13px; color: var(--fg); font-variant-numeric: tabular-nums; min-height: 1.3em; }
-  #rrEndPlan { margin: -10px 0 0; font-size: 14px; color: var(--fg); }
+  @media (max-height: 520px) { .rrBody, .rrEnd { gap: 8px; } .rrMid { gap: 12px; padding: 4px 0; } #rrIco { display: none; } html body :is(#rrStep, #rrEndT) { font-size: clamp(24px, 8vh, 40px); } html body #routRun > .panel { padding-top: calc(10px + env(safe-area-inset-top)) !important; } }   /* phone on its side */
+  #rrPlay { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; }
+  #rrPlay svg { width: 20px; height: 20px; }
+  #rrPlay::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  #rrPlay:active { opacity: .6; }
+  #rrTime { font-size: 18px; font-variant-numeric: tabular-nums; }
+  #rrTime.over { font-weight: 600; }
+  #rrTimes { width: min(420px, 100%); }
+  #rrTimes summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 15px; color: var(--fg); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--fg) 35%, transparent); cursor: pointer; list-style: none; }
+  #rrTimes summary::-webkit-details-marker { display: none; }
+  #rrEndPlan { margin: 4px 0 8px; font-size: 14px; color: var(--fg); }
   #rrEndPlan:empty { display: none; }
   #rrEndList { list-style: none; margin: 0; padding: 0; width: min(420px, 100%); max-height: 34vh; overflow: auto; }
   #rrEndList:empty { display: none; }
@@ -2015,15 +2027,11 @@
   #rrEndList .i { width: 18px; flex: none; }
   #rrEndList .v { white-space: nowrap; font-variant-numeric: tabular-nums; }
   #rrEndList li.skip .t { text-decoration: line-through; }
-  #rrPlus { width: auto; padding: 0 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
   .rrDots { display: flex; gap: 6px; width: min(420px, 80vw); }
   .rrDots span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
   .rrDots span.done { background: var(--fg); }
   .rrDots span.skip { background: color-mix(in srgb, var(--fg) 35%, transparent); }
   .rrDots span i { display: block; height: 100%; background: var(--fg); transform-origin: left; transform: scaleX(0); transition: transform 1s linear; }
-  .rrBtns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  .rrBtns .pill { padding: 12px 30px; font-size: 15px; }
-  #rrDone::before { content: "✓ "; font-weight: 700; }
   .rrNext { font-size: 14px; color: var(--fg); min-height: 1.4em; }   /* full colour: it can sit on the water */
   .rrNext b { color: var(--fg); font-weight: 600; }
   #rrEndT { font-family: var(--tf, inherit); font-weight: var(--tw, 600); font-size: clamp(40px, 7vw, 88px); letter-spacing: -.02em; margin: 0; }
@@ -2034,15 +2042,11 @@
   #actions .pill#routBtn { display: inline-flex; align-items: center; gap: 7px; }
   #actions .pill#routBtn[hidden] { display: none; }
   @media (max-width: 600px) {
-    #rrStep { font-size: clamp(34px, 11vw, 56px); }
-    .rrBtns { flex-direction: column; align-items: center; }
-    .rrBtns .pill { min-width: 220px; padding: 15px 30px; font-size: 16px; }
+    #rrStep { font-size: clamp(34px, 12.5vw, 60px); }
+    #rrStep.long { font-size: clamp(28px, 9vw, 44px); }
   }
   /* Apple HIG: at least 44 pt to tap, enlarged invisibly like the rest of the app */
   @media (pointer: coarse) {
-    :is(#rrPlay, #rrPlus, #rrMinus, #rrBack) { position: relative; }
-    :is(#rrPlay, #rrPlus, #rrMinus, #rrBack)::after { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
-    .rrTimer { gap: 14px; }
     .reTimeL input { min-height: 44px; }
     .reDays button { min-width: 44px; height: 44px; border-radius: 22px; }
     .reDays { gap: 3px; }
@@ -2289,8 +2293,7 @@
       </div>
       <div id="reSteps" role="list" data-t-aria="routSteps"></div>
       <p id="reHint" data-t="routMinHint">Minuten leer lassen = ohne Timer.</p>
-      <p class="reNote" id="reOptHint" hidden data-t="routOptHint">Kursiv = optional: entfällt, wenn du die Kurzversion startest.</p>
-      <div class="reBar"><button type="button" class="pill rGo" id="reStart"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span><b data-t="routStart">Starten</b><small id="reEnds"></small></span></button><button type="button" class="reAddR" id="reAdd" data-t-aria="routAddStep" data-t-title="routAddStep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="reBar"><button type="button" class="pill rGo rrBig" id="reStart"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-t="routStart">Starten</span></button><div class="rrRow"><small id="reEnds"></small><button type="button" class="rrQuiet" id="reAdd" data-t-aria="routAddStepA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="routStepPh">Schritt</span></button></div></div>
     </form>
   </div>
 
@@ -2309,18 +2312,12 @@
   <!-- One step of a routine: icon, name, minutes, optional; opened by tapping the step -->
   <div class="overlay" id="stepOv">
     <div class="panel">
-      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="stTitle"></h2></div>
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="stTitle"></h2><button type="button" class="xbtn" id="stMore" aria-haspopup="true" data-t-title="routStepMenu" data-t-aria="routStepMenu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
       <div class="stHead"><button type="button" class="stIco" id="stIcon" aria-haspopup="true" data-t-title="routStepIcon" data-t-aria="routStepIcon"></button><input type="text" id="stText" maxlength="200" autocomplete="off" data-t-ph="routStepPh" data-t-aria="routStepPh"></div>
       <div class="rGrp stGrp">
         <label class="stRow"><span data-t="routDur">Dauer</span><span class="stMinW"><input type="number" id="stMin" min="0" inputmode="numeric" data-t-ph="routNoTimer" data-t-aria="routMinAria"><span data-t="minShort">Min.</span></span></label>
-        <label class="stRow"><span data-t="routOptShort">Optional</span><input type="checkbox" class="switch" id="stOpt"></label>
+        <label class="stRow"><span><span data-t="routOptShort">Optional</span><small data-t="routOptSub">Fehlt in der Kurzversion</small></span><input type="checkbox" class="switch" id="stOpt"></label>
       </div>
-      <p class="rGrpNote" data-t="routStepNote">Ohne Minuten läuft kein Timer. Optionale Schritte fallen in der Kurzversion weg.</p>
-      <div class="rGrp stGrp" id="stMoves">
-        <button type="button" class="stRow" id="stUp" data-t="routUp">Nach oben</button>
-        <button type="button" class="stRow" id="stDn" data-t="routDown">Nach unten</button>
-      </div>
-      <div class="stPair"><button type="button" class="pill" id="stDup" data-t="routDup">Duplizieren</button><button type="button" class="pill stDel" id="stDel" data-t="routStepDel">Entfernen</button></div>
       <button type="button" class="pill rGo stDone" id="stDone" data-t="routSave">Fertig</button>
     </div>
   </div>
@@ -2329,25 +2326,30 @@
   <div class="overlay" id="routRun">
     <div class="rrWave" id="rrWave" aria-hidden="true"><div class="rwL l1"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 Q180 8 360 40 T720 40 T1080 40 T1440 40 V80 H0 Z"/></svg></div><div class="rwL l2"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 Q180 8 360 40 T720 40 T1080 40 T1440 40 V80 H0 Z"/></svg></div><div class="rwL l3"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 Q180 8 360 40 T720 40 T1080 40 T1440 40 V80 H0 Z"/></svg></div></div>
     <div class="panel">
-      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="routStop" data-t-title="routStopTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="rrName"></h2><button type="button" class="xbtn" id="rrVoice" aria-pressed="false" data-t-title="routVoice" data-t-aria="routVoice"></button></div>
+      <div class="phead"><h2 id="rrName"></h2><button type="button" class="xbtn" id="rrMore" aria-haspopup="true" data-t-title="routMenu" data-t-aria="routMenu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
       <div class="rrBody" id="rrBody">
-        <div class="rrHead"><button type="button" class="tround ghost" id="rrBack" data-t-title="routBackTitle" data-t-aria="routBackTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="label" id="rrCount"></div><span aria-hidden="true"></span></div>
-        <div class="rrTimer" id="rrTimer"><span id="rrTime">0:00</span><button type="button" class="tround ghost" id="rrMinus" data-t-title="routMinusTitle" data-t-aria="routMinusTitle">−1</button><button type="button" class="tround" id="rrPlay"></button><button type="button" class="tround ghost" id="rrPlus" data-t-title="routPlusTitle" data-t-aria="routPlusTitle">+1</button></div>
-        <div id="rrIco" aria-hidden="true"></div>
-        <div id="rrStep" role="status" aria-live="polite"></div>
-        <div class="rrDots" id="rrDots" aria-hidden="true"></div>
-        <div class="rrBtns"><button type="button" class="pill rGo" id="rrDone" data-t="routStepDone" data-t-title="routStepDoneTitle">Erledigt</button><button type="button" class="pill" id="rrSkip" data-t="routSkip" data-t-title="routSkipTitle">Überspringen</button></div>
-        <div class="rrNext" id="rrNext"></div>
-        <p class="rrEnds" id="rrEnds"></p>
-        <p class="rrHint" id="rrHint" hidden></p>
+        <div class="rrMid">
+          <div id="rrIco" aria-hidden="true"></div>
+          <div id="rrStep" role="status" aria-live="polite"></div>
+          <div class="rrDots" id="rrDots" role="img"></div>
+          <div class="rrNext" id="rrNext"></div>
+          <p class="rrHint" id="rrHint" hidden></p>
+        </div>
+        <div class="rrFoot">
+          <button type="button" class="pill rGo rrBig" id="rrDone" data-t-title="routStepDoneTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-t="routStepDone">Erledigt</span></button>
+          <div class="rrRow"><div class="rrTimer" id="rrTimer"><button type="button" id="rrPlay"></button><span id="rrTime">0:00</span></div><button type="button" class="rrQuiet" id="rrSkip" data-t="routSkip" data-t-title="routSkipTitle">Überspringen</button></div>
+        </div>
       </div>
       <div class="rrEnd" id="rrEnd" hidden>
-        <p id="rrEndT" data-t="routDoneT">Geschafft</p>
-        <p id="rrEndSub"></p>
-        <p id="rrEndPlan"></p>
-        <ul id="rrEndList"></ul>
-        <button type="button" class="pill" id="rrRedo" hidden></button>
-        <div class="rrBtns"><button type="button" class="pill" id="rrUndo" data-t="routUndoEnd" data-t-title="routBackTitle">Zurück</button><button type="button" class="pill rGo" id="rrClose" data-t="routClose">Fertig</button></div>
+        <div class="rrMid">
+          <p id="rrEndT" data-t="routDoneT">Geschafft</p>
+          <p id="rrEndSub"></p>
+          <details id="rrTimes"><summary data-t="routTimes">Zeiten ansehen</summary><p id="rrEndPlan"></p><ul id="rrEndList"></ul></details>
+        </div>
+        <div class="rrFoot">
+          <button type="button" class="pill rGo rrBig" id="rrClose" data-t="routClose">Fertig</button>
+          <div class="rrRow"><button type="button" class="rrQuiet" id="rrUndo" data-t="routUndoEnd" data-t-title="routBackTitle">Zurück</button><button type="button" class="rrQuiet" id="rrRedo" hidden></button></div>
+        </div>
       </div>
     </div>
   </div>
@@ -3723,24 +3725,24 @@ emptyLater: 'Empty – drag tasks here that can wait.',
 Object.assign(I18N.de, {
   routines: 'Routinen', routTitle: 'Routinen: wiederkehrende Abläufe Schritt für Schritt (Taste R)', routNew: '+ Neue Routine', routEdit: 'Routine', routNewT: 'Neue Routine',
   routTip: 'Eine Routine ist ein fester Ablauf aus Schritten, zum Beispiel morgens nach dem Aufstehen. Jeder Schritt kann eine eigene Dauer haben. Beim Starten läuft sie Schritt für Schritt groß in der Mitte. Anders als Aufgaben bleibt eine Routine nach dem Abschluss erhalten.',
-  routEmpty: 'Noch keine Routinen. Eine Routine ist ein fester Ablauf aus Schritten, jeder mit eigener Dauer. Unter „Neue Routine“ findest du Vorlagen oder fängst leer an.',
-  routName: 'Name', routNamePh: 'z. B. Morgens', routWhen: 'Wann?', routWhenPh: 'z. B. nach dem Aufstehen', routSteps: 'Schritte', routAddStep: '+ Schritt',
-  routStepPh: 'Schritt', routTakeAll: 'Alle übernehmen', routTakeN: n => n === 1 ? '1 Schritt übernehmen' : `${n} Schritte übernehmen`, routPickStep: x => `${q(x)} auswählen`, routNoTimer: 'kein Timer', routMenu: 'Mehr zur Routine', routNoSched: 'Ohne Zeitplan', routEnds: t => `endet um ${t}`, routDur: 'Dauer', routOptShort: 'Optional', routStepNote: 'Ohne Minuten läuft kein Timer. Optionale Schritte fallen in der Kurzversion weg.', routMinAria: 'Minuten', routUp: 'Nach oben', routDown: 'Nach unten', routStepDel: 'Entfernen',
+  routEmpty: 'Noch keine Routinen. Mit + legst du die erste an.',
+  routName: 'Name', routNamePh: 'z. B. Morgens', routWhen: 'Wann?', routWhenPh: 'z. B. nach dem Aufstehen', routSteps: 'Schritte', routAddStepA: 'Schritt hinzufügen',
+  routStepPh: 'Schritt', routTakeAll: 'Alle übernehmen', routTakeN: n => n === 1 ? '1 Schritt übernehmen' : `${n} Schritte übernehmen`, routPickStep: x => `${q(x)} auswählen`, routNoTimer: 'kein Timer', routMenu: 'Mehr zur Routine', routNoSched: 'Ohne Zeitplan', routEnds: t => `endet um ${t}`, routDur: 'Dauer', routOptShort: 'Optional', routOptSub: 'Fehlt in der Kurzversion', routTimes: 'Zeiten ansehen', routMinAria: 'Minuten', routUp: 'Nach oben', routDown: 'Nach unten', routStepDel: 'Entfernen',
   routMinHint: 'Minuten leer lassen = Schritt ohne Timer.', routDel: 'Routine löschen', routBack: 'Zurück zu Routinen', routBlank: 'Leere Routine', routBlankSub: 'Eigene Schritte, ohne Vorlage', routStart: 'Starten', routSave: 'Fertig',
   routGone: x => `${q(x)} gelöscht`, routUnnamed: 'Routine', routStartAria: x => `${q(x)} starten`, routEditAria: x => `${q(x)} bearbeiten`,
   routStepsN: n => n === 1 ? '1 Schritt' : `${n} Schritte`, routLast: d => `zuletzt ${d}`, routNoSteps: 'noch keine Schritte',
   routStepOf: (i, n) => `Schritt ${i} von ${n}`, routStepDone: 'Erledigt', routStepDoneTitle: 'Schritt erledigt (Enter)', routSkip: 'Überspringen', routSkipTitle: 'Schritt überspringen (→)',
-  routPlusTitle: 'Eine Minute mehr', routStop: 'Routine beenden', routStopTitle: 'Routine beenden (Esc)', routNext: 'Danach:', routLastStep: 'Letzter Schritt',
-  routNoTimer: 'ohne Timer', routDoneT: 'Geschafft', routClose: 'Fertig', routDoneSub: (n, d) => `${n} erledigt` + (d ? ` · ${d}` : ''), routEndsAt: t => `Fertig um ca. ${t}`, routMinusTitle: 'Eine Minute weniger', routRedo: n => n === 1 ? 'Übersprungenen Schritt nachholen' : `${n} übersprungene nachholen`, routSkipped: 'übersprungen', routVsPlan: (d, fast) => fast ? `${d} schneller als geplant` : `${d} länger als geplant`, routOnPlan: 'Genau im Plan',
+  routPlusTitle: 'Eine Minute mehr', routStop: 'Routine beenden', routNext: 'Danach:', routLastStep: 'Letzter Schritt',
+  routNoTimer: 'ohne Timer', routDoneT: 'Geschafft', routClose: 'Fertig', routDoneSub: (n, d) => `${n} erledigt` + (d ? ` · ${d}` : ''), routMinusTitle: 'Eine Minute weniger', routRedo: n => n === 1 ? 'Schritt nachholen' : `${n} Schritte nachholen`, routSkipped: 'übersprungen', routVsPlan: (d, fast) => fast ? `${d} schneller als geplant` : `${d} länger als geplant`, routOnPlan: 'Genau im Plan',
   routStopped: x => `${q(x)} beendet`, routResume: 'Fortsetzen', routMiniAria: (r, st) => `Routine ${q(r)} läuft: ${st}. Zurück zum Start`, routNotifTitle: 'Zeit für den nächsten Schritt', routNotifBody: x => `${q(x)} ist um.`,
-  routTplsT: 'Vorlagen', routFamousT: 'Berühmte Tagesabläufe', routFamousNote: 'Aus Autobiografien und Interviews, verkürzt auf Schritte.', routSrc: 'Vorlage nach', routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt (←)', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
+  routTplsT: 'Vorlagen', routFamousT: 'Berühmte Tagesabläufe', routFamousNote: 'Aus Autobiografien und Interviews, verkürzt auf Schritte.', routSrc: 'Vorlage nach', routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
   routMine: 'Meine Routinen', routTplIntro: 'Öffnet eine Kopie, die du anpassen kannst.', routTplAria: x => `Vorlage ${q(x)} übernehmen`,
   routIconPick: 'Symbol und Farbe', routDays: 'Wochentage', routTime: 'Uhrzeit', routSchedHint: 'Mit Tagen und Uhrzeit steht die Routine oben unter „Heute“. Solange Mono offen ist, erinnert es dich zur Uhrzeit.',
-  routOptHint: 'Kursive Schritte sind optional: Beim Start wählst du die ganze oder die kurze Version.', routLink: 'Start-Link', routLinkDone: 'Start-Link kopiert. Öffnen startet die Routine sofort, z. B. aus dem Kalender oder einem Kurzbefehl.',
+  routLink: 'Start-Link', routLinkDone: 'Start-Link kopiert. Öffnen startet die Routine sofort, z. B. aus dem Kalender oder einem Kurzbefehl.',
   routVoice: 'Schritte vorlesen', routVoiceUp: 'Zeit um.', routSayMin: n => n === 1 ? '1 Minute' : `${n} Minuten`, routDayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
   routDaily: 'täglich', routWeekdays: 'Mo–Fr', routWeekend: 'Sa + So', routToday: 'Heute', routOther: 'Weitere', routAll: 'Alle', routDoneToday: 'heute erledigt',
   routFull: (n, d) => `Ganz: ${n}` + (d ? ` · ${d}` : ''), routShort: (n, d) => `Kurz: ${n}` + (d ? ` · ${d}` : ''), routShortTag: 'kurz',
-  routOptional: 'Optional (fällt in der Kurzversion weg)', routDup: 'Duplizieren', routStepIcon: 'Symbol', routStepMenu: 'Mehr zum Schritt',
+  routDup: 'Duplizieren', routStepIcon: 'Symbol', routStepMenu: 'Mehr zum Schritt',
   routRemind: x => `Zeit für ${q(x)}`, routRemindBody: 'Deine Routine steht jetzt an.',
   routIntroAria: 'So funktionieren Routinen', routIntroT: 'So funktionieren Routinen', routIntroOk: 'Verstanden',
   routIntro: ['<b>Einmal anlegen:</b> ein fester Ablauf, zum Beispiel für morgens. Jeder Schritt kann eine Dauer haben.',
@@ -3780,24 +3782,24 @@ Object.assign(I18N.de, {
 Object.assign(I18N.en, {
   routines: 'Routines', routTitle: 'Routines: recurring sequences, step by step (key R)', routNew: '+ New routine', routEdit: 'Routine', routNewT: 'New routine',
   routTip: 'A routine is a fixed sequence of steps, for example in the morning after getting up. Each step can have its own duration. When started, it runs step by step, large in the middle. Unlike tasks, a routine stays after you finish it.',
-  routEmpty: 'No routines yet. A routine is a fixed sequence of steps, each with its own duration. Under “New routine” you will find templates, or start empty.',
-  routName: 'Name', routNamePh: 'e.g. Morning', routWhen: 'When?', routWhenPh: 'e.g. after getting up', routSteps: 'Steps', routAddStep: '+ Step',
-  routStepPh: 'Step', routTakeAll: 'Use all', routTakeN: n => n === 1 ? 'Use 1 step' : `Use ${n} steps`, routPickStep: x => `Pick ${q(x)}`, routNoTimer: 'no timer', routMenu: 'More for this routine', routNoSched: 'No schedule', routEnds: t => `ends at ${t}`, routDur: 'Duration', routOptShort: 'Optional', routStepNote: 'Without minutes there is no timer. Optional steps are left out of the short version.', routMinAria: 'Minutes', routUp: 'Move up', routDown: 'Move down', routStepDel: 'Remove',
+  routEmpty: 'No routines yet. Create the first one with +.',
+  routName: 'Name', routNamePh: 'e.g. Morning', routWhen: 'When?', routWhenPh: 'e.g. after getting up', routSteps: 'Steps', routAddStepA: 'Add step',
+  routStepPh: 'Step', routTakeAll: 'Use all', routTakeN: n => n === 1 ? 'Use 1 step' : `Use ${n} steps`, routPickStep: x => `Pick ${q(x)}`, routNoTimer: 'no timer', routMenu: 'More for this routine', routNoSched: 'No schedule', routEnds: t => `ends at ${t}`, routDur: 'Duration', routOptShort: 'Optional', routOptSub: 'Left out in the short version', routTimes: 'Show times', routMinAria: 'Minutes', routUp: 'Move up', routDown: 'Move down', routStepDel: 'Remove',
   routMinHint: 'Leave minutes empty = step without a timer.', routDel: 'Delete routine', routBack: 'Back to routines', routBlank: 'Empty routine', routBlankSub: 'Your own steps, no template', routStart: 'Start', routSave: 'Done',
   routGone: x => `${q(x)} deleted`, routUnnamed: 'Routine', routStartAria: x => `Start ${q(x)}`, routEditAria: x => `Edit ${q(x)}`,
   routStepsN: n => n === 1 ? '1 step' : `${n} steps`, routLast: d => `last ${d}`, routNoSteps: 'no steps yet',
   routStepOf: (i, n) => `Step ${i} of ${n}`, routStepDone: 'Done', routStepDoneTitle: 'Step done (Enter)', routSkip: 'Skip', routSkipTitle: 'Skip step (→)',
-  routPlusTitle: 'One more minute', routStop: 'End routine', routStopTitle: 'End routine (Esc)', routNext: 'Then:', routLastStep: 'Last step',
-  routNoTimer: 'no timer', routDoneT: 'Done', routClose: 'Close', routDoneSub: (n, d) => `${n} done` + (d ? ` · ${d}` : ''), routEndsAt: t => `Done at about ${t}`, routMinusTitle: 'One minute less', routRedo: n => n === 1 ? 'Do the skipped step' : `Do the ${n} skipped steps`, routSkipped: 'skipped', routVsPlan: (d, fast) => fast ? `${d} faster than planned` : `${d} longer than planned`, routOnPlan: 'Right on plan',
+  routPlusTitle: 'One more minute', routStop: 'End routine', routNext: 'Then:', routLastStep: 'Last step',
+  routNoTimer: 'no timer', routDoneT: 'Done', routClose: 'Close', routDoneSub: (n, d) => `${n} done` + (d ? ` · ${d}` : ''), routMinusTitle: 'One minute less', routRedo: n => n === 1 ? 'Do skipped step' : `Do ${n} skipped steps`, routSkipped: 'skipped', routVsPlan: (d, fast) => fast ? `${d} faster than planned` : `${d} longer than planned`, routOnPlan: 'Right on plan',
   routStopped: x => `${q(x)} ended`, routResume: 'Resume', routMiniAria: (r, st) => `Routine ${q(r)} running: ${st}. Back to Home`, routNotifTitle: 'Time for the next step', routNotifBody: x => `${q(x)} is up.`,
-  routTplsT: 'Templates', routFamousT: 'Famous daily routines', routFamousNote: 'From autobiographies and interviews, shortened to steps.', routSrc: 'Template based on', routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step (←)', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
+  routTplsT: 'Templates', routFamousT: 'Famous daily routines', routFamousNote: 'From autobiographies and interviews, shortened to steps.', routSrc: 'Template based on', routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
   routMine: 'My routines', routTplIntro: 'Opens a copy you can adjust.', routTplAria: x => `Use template ${q(x)}`,
   routIconPick: 'Icon and color', routDays: 'Weekdays', routTime: 'Time', routSchedHint: 'With days and a time, the routine shows at the top under “Today”. While Mono is open, it reminds you at that time.',
-  routOptHint: 'Italic steps are optional: when you start, you pick the full or the short version.', routLink: 'Start link', routLinkDone: 'Start link copied. Opening it starts the routine right away, e.g. from your calendar or a shortcut.',
+  routLink: 'Start link', routLinkDone: 'Start link copied. Opening it starts the routine right away, e.g. from your calendar or a shortcut.',
   routVoice: 'Read steps aloud', routVoiceUp: 'Time is up.', routSayMin: n => n === 1 ? '1 minute' : `${n} minutes`, routDayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   routDaily: 'daily', routWeekdays: 'Mon–Fri', routWeekend: 'Sat + Sun', routToday: 'Today', routOther: 'Other', routAll: 'All', routDoneToday: 'done today',
   routFull: (n, d) => `Full: ${n}` + (d ? ` · ${d}` : ''), routShort: (n, d) => `Short: ${n}` + (d ? ` · ${d}` : ''), routShortTag: 'short',
-  routOptional: 'Optional (left out in the short version)', routDup: 'Duplicate', routStepIcon: 'Icon', routStepMenu: 'More for this step',
+  routDup: 'Duplicate', routStepIcon: 'Icon', routStepMenu: 'More for this step',
   routRemind: x => `Time for ${q(x)}`, routRemindBody: 'Your routine is up now.',
   routIntroAria: 'How routines work', routIntroT: 'How routines work', routIntroOk: 'Got it',
   routIntro: ['<b>Set it up once:</b> a fixed sequence, for example for the morning. Each step can have a duration.',
@@ -7103,12 +7105,12 @@ function mergeRoutines(a = [], b = [], del = []) {
   return [...out.values()].sort((x, y) => x.id.localeCompare(y.id));
 }
 function rMeta(r) {
+  // One short line: when, and how long (without minutes: how many steps). Days only where the list isn't already “Today”
   const st = rSteps(r), min = st.reduce((n, s) => n + s.min, 0), parts = [], days = rDays(r);
-  parts.push(st.length ? tr('routStepsN', st.length) : tr('routNoSteps'));
-  if (min) parts.push(durText(min * 60000));
-  if (days.length || rTime(r)) parts.push([days.length ? rDaysText(days) : '', rTime(r)].filter(Boolean).join(' '));
-  if (String(r.when || '').trim() && !(rTime(r) && whenTime(r.when) === rTime(r))) parts.push(String(r.when).trim());
-  if (rDoneToday(r)) parts.push(tr('routDoneToday')); else if (r.last) parts.push(tr('routLast', whenText(r.last)));
+  if (rDoneToday(r)) parts.push(tr('routDoneToday'));
+  else if (days.length || rTime(r)) parts.push([days.length && !(rToday(r) && rTime(r)) ? rDaysText(days) : '', rTime(r)].filter(Boolean).join(' '));
+  else if (String(r.when || '').trim()) parts.push(String(r.when).trim());
+  parts.push(!st.length ? tr('routNoSteps') : min ? durText(min * 60000) : tr('routStepsN', st.length));
   return parts.join(' · ');
 }
 function renderRoutBtn() { $('routBtn').hidden = MINI || !state.routines.length; }
@@ -7208,7 +7210,7 @@ function renderRoutines() {
   if (!state.routIntro) list.appendChild(rIntroBox());
   $('routInfo').setAttribute('aria-expanded', !state.routIntro);
   // Only your own routines: scheduled for today first (by time), then the rest. Templates live under “New routine”.
-  if (!state.routines.length) { const p = document.createElement('p'); p.className = 'rEmpty'; p.textContent = tr('routEmpty'); list.appendChild(p); }
+  if (!state.routines.length && state.routIntro) { const p = document.createElement('p'); p.className = 'rEmpty'; p.textContent = tr('routEmpty'); list.appendChild(p); }
   const today = state.routines.filter(rToday).sort((a, b) => (rTime(a) || '99').localeCompare(rTime(b) || '99'));
   const rest = state.routines.filter(r => !rToday(r));
   if (today.length) rSection(list, 'today', tr('routToday'), today);
@@ -7251,6 +7253,7 @@ function renderRoutNew() {
 }
 // Template page: what it is, its steps; + picks single steps, the button takes all or the picked ones as a new routine
 let tpCur = null;
+const optTag = () => { const x = document.createElement('small'); x.textContent = tr('routOptShort').toLowerCase(); return x; };
 function openTpl(tp) {
   tpCur = tp;
   $('tpName').textContent = $('tpNavT').textContent = tp.name;
@@ -7260,9 +7263,9 @@ function openTpl(tp) {
   if (tp.src) { const a = document.createElement(tp.src[1] ? 'a' : 'span'); a.textContent = tp.src[0]; if (tp.src[1]) { a.href = tp.src[1]; a.target = '_blank'; a.rel = 'noopener'; } $('tpSrc').append(tr('routSrc') + ': ', a); }
   const box = $('tpSteps'); box.innerHTML = '';
   tp.steps.forEach(([t, min, icon, opt], k) => {
-    const row = document.createElement('div'); row.className = 'tpStep' + (opt ? ' isOpt' : ''); row.setAttribute('role', 'listitem');
+    const row = document.createElement('div'); row.className = 'tpStep'; row.setAttribute('role', 'listitem');
     const ic = document.createElement('span'); ic.className = 'reSIco'; ic.innerHTML = icon && TASK_ICONS[icon] ? iconSvg(icon) : '';
-    const n = document.createElement('span'); n.className = 'reT'; n.textContent = t;
+    const n = document.createElement('span'); n.className = 'reT'; n.textContent = t; if (opt) n.appendChild(optTag());
     const m = document.createElement('span'); m.className = 'reMin'; m.textContent = min ? min + ' ' + tr('minShort') : '';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'tpPick'; b.dataset.k = k; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', tr('routPickStep', t));
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="p" d="M12 5v14M5 12h14"/><path class="c" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -7307,13 +7310,13 @@ function startOrChoose(id, anchor) {
 let rEd = null;   // { id, isNew, src }
 const sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 function setIcoBtn(b, name, empty) { b.dataset.icon = name || ''; b.innerHTML = name ? iconSvg(name) : empty; b.classList.toggle('none', !name); }
-// Steps: each one a calm row (number, icon, name, minutes). Tapping it opens the step on its own (stepOv).
+// Steps: each one a calm row (icon, name, minutes). Tapping it opens the step on its own (stepOv).
 // The step's data lives on the row (row._s); readStep() returns it.
 function reStepRow(s = { t: '', min: 0 }) {
   const row = document.createElement('div'); row.className = 'reStep'; row.setAttribute('role', 'listitem');
   row._s = { t: String(s.t || ''), min: s.min || 0, ...(s.icon && { icon: s.icon }), ...(s.opt && { opt: 1 }) };
   const b = document.createElement('button'); b.type = 'button'; b.className = 'reRow';
-  b.innerHTML = '<span class="reNo"></span><span class="reSIco"></span><span class="reT"></span><span class="reMin"></span>';
+  b.innerHTML = '<span class="reSIco"></span><span class="reT"></span><span class="reMin"></span>';
   b.onclick = () => { if (!stDragJustEnded) openStep(row); };
   b.addEventListener('pointerdown', e => stDragDown(e, row));
   row.appendChild(b); reDrawStep(row);
@@ -7324,16 +7327,15 @@ function reDrawStep(row) {
   const ic = b.querySelector('.reSIco'); ic.innerHTML = s.icon && TASK_ICONS[s.icon] ? iconSvg(s.icon) : ''; ic.classList.toggle('none', !ic.innerHTML);
   b.querySelector('.reT').textContent = s.t || tr('routStepPh');
   b.querySelector('.reT').classList.toggle('ph', !s.t);
+  if (s.opt) b.querySelector('.reT').appendChild(optTag());
   b.querySelector('.reMin').textContent = s.min ? s.min + ' ' + tr('minShort') : '';
-  row.classList.toggle('isOpt', !!s.opt);
 }
 const readStep = row => { const s = row._s; const t = s.t.replace(/\s+/g, ' ').trim(), icon = rIcon(s.icon); return { t, min: Math.max(0, Math.min(R_MAX_MIN, Math.round(+s.min || 0))), ...(icon && { icon }), ...(s.opt && { opt: 1 }) }; };
 function reNumber() {
   const rows = [...$('reSteps').children];
-  rows.forEach((r, i) => { r.querySelector('.reNo').textContent = i + 1; r.querySelector('.reRow').setAttribute('aria-label', tr('routStepN', i + 1) + ': ' + (r._s.t || tr('routStepPh')) + (r._s.min ? ', ' + r._s.min + ' ' + tr('minShort') : '')); });
+  rows.forEach((r, i) => { r.querySelector('.reRow').setAttribute('aria-label', tr('routStepN', i + 1) + ': ' + (r._s.t || tr('routStepPh')) + (r._s.min ? ', ' + r._s.min + ' ' + tr('minShort') : '') + (r._s.opt ? ', ' + tr('routOptShort') : '')); });
   const steps = rows.map(readStep).filter(s => s.t);
   $('reStart').hidden = !steps.length;
-  $('reOptHint').hidden = !steps.some(s => s.opt);
   $('reHint').hidden = steps.length > 0;
   reSummary();
 }
@@ -7427,8 +7429,6 @@ function openStep(row, isNew) {
   $('stTitle').textContent = tr('routStepN', i + 1);
   setIcoBtn($('stIcon'), s.icon, R_ICON_EMPTY);
   $('stText').value = s.t; $('stMin').value = s.min || ''; $('stOpt').checked = !!s.opt;
-  $('stUp').hidden = i === 0; $('stDn').hidden = i === rows.length - 1; $('stDup').hidden = isNew;
-  $('stMoves').hidden = $('stUp').hidden && $('stDn').hidden;
   open('stepOv');
   if (!touch || isNew) $('stText').focus();
 }
@@ -7446,10 +7446,12 @@ $('stMin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.prevent
 $('stIcon').onclick = () => iconMenu($('stIcon'), $('stIcon').dataset.icon, n => { setIcoBtn($('stIcon'), n, R_ICON_EMPTY); stSync(); $('stIcon').focus(); });
 $('stDone').onclick = () => close('stepOv');
 const stMove = up => { const row = stRow; if (up) row.previousElementSibling?.before(row); else row.nextElementSibling?.after(row); reNumber(); close('stepOv', true); openStep(row); };
-$('stUp').onclick = () => stMove(true);
-$('stDn').onclick = () => stMove(false);
-$('stDup').onclick = () => { const c = reStepRow(readStep(stRow)); stRow.after(c); reNumber(); close('stepOv', true); openStep(c); };
-$('stDel').onclick = () => { const row = stRow; stRow = null; const f = row.nextElementSibling || row.previousElementSibling; row.remove(); reNumber(); close('stepOv', true); (f?.querySelector('.reRow') || $('reAdd')).focus(); };
+const stDup = () => { const c = reStepRow(readStep(stRow)); stRow.after(c); reNumber(); close('stepOv', true); openStep(c); };
+const stDel = () => { const row = stRow; stRow = null; const f = row.nextElementSibling || row.previousElementSibling; row.remove(); reNumber(); close('stepOv', true); (f?.querySelector('.reRow') || $('reAdd')).focus(); };
+// Rare things behind ⋯; moving also works by dragging the row in the list
+$('stMore').onclick = () => { if (stRow) rMenu($('stMore'), [
+  stRow.previousElementSibling && [tr('routUp'), () => stMove(true)], stRow.nextElementSibling && [tr('routDown'), () => stMove(false)],
+  !stRow._new && [tr('routDup'), stDup], [tr('routStepDel'), stDel, null, true]].filter(Boolean)); };
 // Closing the step: a new step without a name is dropped; focus goes back to its row
 function stepClosed() {
   const row = stRow; stRow = null; if (!row) return;
@@ -7568,11 +7570,12 @@ addEventListener('hashchange', routFromHash);
 // then it counts on (+0:12) until Done – it doesn't jump ahead on its own.
 // state.rrun = { id, idx (step numbers in this run), short, i, t0, endsAt, left, marks: ['d'|'s'], rang, s0, pz, pAt, st: [ms|null] }
 const RR = () => state.rrun;
+let rrStepAt = 0;   // when the current step (or the end) came up, see rrTwice
 const rrSteps = run => { const all = rSteps(rFind(run?.id)); return Array.isArray(run?.idx) ? run.idx.map(k => all[k]).filter(Boolean) : all; };
 function rrStepMs() { const s = rrSteps(RR())[RR()?.i]; return s?.min ? s.min * 60000 : 0; }
 function rrLeft() { const run = RR(); if (!run || !rrStepMs()) return 0; return run.endsAt ? run.endsAt - Date.now() : run.left; }
 function rrBeginStep(i) {
-  const run = RR(); run.i = i; run.rang = false; run.s0 = Date.now(); run.pz = 0; run.pAt = 0;
+  const run = RR(); run.i = i; run.rang = false; rrStepAt = Date.now(); run.s0 = Date.now(); run.pz = 0; run.pAt = 0;
   const ms = rrStepMs(); run.endsAt = ms ? Date.now() + ms : 0; run.left = ms;
 }
 const rrTaken = run => Math.max(0, Date.now() - (run.s0 || Date.now()) - (run.pz || 0) - (run.pAt ? Date.now() - run.pAt : 0));
@@ -7582,13 +7585,7 @@ function rrSay(text) {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang === 'de' ? 'de-DE' : 'en-US'; u.rate = 1; speechSynthesis.speak(u); } catch {}
 }
 function rrSayStep() { const s = rrSteps(RR())[RR()?.i]; if (s) rrSay(s.min ? s.t + ', ' + tr('routSayMin', s.min) : s.t); }
-function renderVoice() {
-  const on = !!state.rvoice, b = $('rrVoice');
-  b.hidden = !('speechSynthesis' in window);
-  b.setAttribute('aria-pressed', on); b.classList.toggle('on', on);
-  b.innerHTML = sv(on ? 'M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14' : 'M11 5 6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6');
-}
-$('rrVoice').onclick = () => { state.rvoice = !state.rvoice; save(); renderVoice(); if (state.rvoice) rrSayStep(); else try { speechSynthesis.cancel(); } catch {} };
+function rrVoiceToggle() { state.rvoice = !state.rvoice; save(); if (state.rvoice) rrSayStep(); else try { speechSynthesis.cancel(); } catch {} }
 function startRoutine(id, short) {
   const r = rFind(id), all = rSteps(r); if (!r || !all.length || !state.routOn) return;
   if (state.rrun?.id === id && $('routRun').classList.contains('open')) { showView('start'); return; }   // already running: back to it on Start
@@ -7601,7 +7598,7 @@ function startRoutine(id, short) {
   close('routOv', true); close('routEdOv', true); close('routTplOv', true); close('routNewOv', true);
   $('rrBody').hidden = false; $('rrEnd').hidden = true;
   hideToast();   // “saved” from the editor would cover Done and Skip
-  open('routRun'); renderRun(); renderVoice(); syncWake(true); rrSayStep();   // focus stays on the view: Enter = done, Space = pause
+  open('routRun'); renderRun(); syncWake(true); rrSayStep();   // focus stays on the view: Enter = done, Space = pause
 }
 function renderRun() {
   const run = RR(), r = rFind(run?.id);
@@ -7611,17 +7608,17 @@ function renderRun() {
   const s = st[run.i];
   $('rrName').innerHTML = iconsOn() && rIcon(r.icon) ? iconSvg(r.icon, rColor(r.color) && TASK_COLORS[r.color].c) : ''; $('rrName').append(rName(r) + (run.short ? ' · ' + tr('routShortTag') : ''));
   if (!s) return;
-  $('rrCount').textContent = tr('routStepOf', run.i + 1, st.length);
   // first run ever: one line on what to do, gone after the first step
   const hint = !state.rrHint && run.i === 0 && !run.marks.length;
   $('rrHint').hidden = !hint; if (hint) $('rrHint').innerHTML = tr(touch ? 'routHintTouch' : 'routHintKeys');
-  $('rrBack').hidden = run.i === 0;
+  $('rrMore').hidden = false;
   if ($('rrStep').textContent !== s.t) $('rrStep').textContent = s.t;
+  $('rrStep').classList.toggle('long', s.t.length > 32);
   $('rrIco').innerHTML = s.icon ? iconSvg(s.icon) : ''; $('rrIco').hidden = !s.icon;
   const nx = st[run.i + 1];
   $('rrNext').innerHTML = '';
   if (nx) { const b = document.createElement('b'); b.textContent = nx.t; $('rrNext').append(tr('routNext') + ' ', b); } else $('rrNext').textContent = tr('routLastStep');
-  const dots = $('rrDots');
+  const dots = $('rrDots'); dots.setAttribute('aria-label', tr('routStepOf', run.i + 1, st.length));
   if (dots.children.length !== st.length) { dots.innerHTML = ''; st.forEach(() => dots.appendChild(document.createElement('span'))); }
   [...dots.children].forEach((d, k) => {
     d.className = k < run.i ? (run.marks[k] === 's' ? 'skip' : 'done') : '';
@@ -7646,7 +7643,6 @@ function renderRrMini() {
 }
 $('rrMini').onclick = () => showView('start');
 function renderRunTimer() {
-  renderRunEnds();
   const run = RR(); if (!run || $('rrBody').hidden) { $('routRun').classList.remove('rrMoving'); return renderRrMini(); }
   const ms = rrStepMs(), box = $('rrTimer'), n = rrSteps(run).length || 1;
   box.hidden = !ms;
@@ -7658,20 +7654,11 @@ function renderRunTimer() {
   const rf = ms => { const t = Math.ceil(ms / 1000); return t >= 3600 ? Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0') : fmt(ms).replace(/^0(\d:)/, '$1'); };
   $('rrTime').textContent = over ? '+' + rf(-left) : rf(left);
   $('rrTime').classList.toggle('over', over);
-  box.classList.toggle('paused', !run.endsAt);
   $('routRun').classList.toggle('rrMoving', !!run.endsAt && state.wpMove !== false);
   const p = !run.endsAt ? tr('routPlay') : tr('routPause');
   $('rrPlay').innerHTML = run.endsAt ? ICON_PAUSE : ICON_PLAY; $('rrPlay').title = p; $('rrPlay').setAttribute('aria-label', p);
   if (bar) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, 1 - left / ms)).toFixed(3)})`;
   renderRrMini();
-}
-// Estimated end of the whole routine: what is left of this step + the planned minutes of the rest (moves with pauses, +1, overtime)
-const clockText = ts => new Date(ts).toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-US', { hour: 'numeric', minute: '2-digit' });
-function renderRunEnds() {
-  const run = RR(); if (!run) return;
-  const rest = rrSteps(run).slice(run.i + 1).reduce((n, s) => n + s.min * 60000, 0) + (rrStepMs() ? Math.max(0, rrLeft()) : 0);
-  const t = rest ? tr('routEndsAt', clockText(Date.now() + rest)) : '';
-  if ($('rrEnds').textContent !== t) $('rrEnds').textContent = t;
 }
 // every second (tick) and exactly at the end of a step
 let rrEndT = null;
@@ -7721,7 +7708,6 @@ function rrBackStep() {
   const run = RR(); if (!run || run.i === 0) return;
   run.marks.length = run.i - 1; run.st = (run.st || []).slice(0, run.i - 1); rrBeginStep(run.i - 1); save(); renderRun(); routTick(); rrSayStep(); rrAnim(-1);
 }
-$('rrBack').onclick = rrBackStep;
 let rrFinished = null;   // { run, last, log } right after the last step, so “Back” on the end screen can undo it
 function rrAdvance(mark) {
   const run = RR(); if (!run) return;
@@ -7738,7 +7724,7 @@ function rrAdvance(mark) {
     r.last = Date.now(); r.at = Date.now();
   }
   state.rrun = null; save(); syncWake(timerVisible() && T().running);
-  $('rrBody').hidden = true; $('rrEnd').hidden = false;
+  $('rrBody').hidden = true; $('rrEnd').hidden = false; $('rrMore').hidden = true; $('rrTimes').open = false; rrStepAt = Date.now();
   $('rrEndSub').textContent = tr('routDoneSub', tr('routStepsN', n), durText(took));
   renderEndSummary(run, st);
   // skipped steps: one tap to do them now (once per run)
@@ -7779,25 +7765,36 @@ $('rrRedo').onclick = () => {   // undo the finish and append the skipped steps 
   save(); $('rrBody').hidden = false; $('rrEnd').hidden = true; renderRun(); routTick(); syncWake(true); rrSayStep(); rrAnim(1);
   $('routRun').querySelector('.panel').focus();
 };
-$('rrDone').onclick = () => rrAdvance('d');
-$('rrSkip').onclick = () => rrAdvance('s');
+// The next step (or Close) comes up under the finger: a second tap right after the first doesn't count
+const rrTwice = e => e.isTrusted && Date.now() - rrStepAt < 600;
+$('rrDone').onclick = e => { if (!rrTwice(e)) rrAdvance('d'); };
+$('rrSkip').onclick = e => { if (!rrTwice(e)) rrAdvance('s'); };
 $('rrPlay').onclick = () => {
   const run = RR(); if (!run) return;
   if (run.endsAt) { run.left = run.endsAt - Date.now(); run.endsAt = 0; run.pAt = Date.now(); }
   else { run.endsAt = Date.now() + run.left; if (run.pAt) run.pz = (run.pz || 0) + Date.now() - run.pAt; run.pAt = 0; }
   save(); routTick(); renderRunTimer();
 };
-$('rrPlus').onclick = () => {
+function rrPlusMin() {
   const run = RR(); if (!run) return;
   if (run.endsAt) run.endsAt = Math.max(run.endsAt, Date.now()) + 60000; else run.left = Math.max(run.left, 0) + 60000;
   run.rang = false; save(); routTick(); renderRunTimer();
-};
-$('rrMinus').onclick = () => {   // a minute less, at most down to now (then the step's time is up)
+}
+function rrMinusMin() {   // a minute less, at most down to now (then the step's time is up)
   const run = RR(); if (!run || !rrStepMs()) return;
   if (run.endsAt) run.endsAt = Math.max(Date.now(), run.endsAt - 60000); else run.left = Math.max(0, run.left - 60000);
   save(); routTick(); renderRunTimer();
+}
+// Everything rare while it runs
+$('rrMore').onclick = () => {
+  const run = RR(); if (!run) return;
+  rMenu($('rrMore'), [
+    ...(rrStepMs() ? [[tr('routPlusTitle'), rrPlusMin], [tr('routMinusTitle'), rrMinusMin]] : []),
+    ...(run.i ? [[tr('routBackTitle'), rrBackStep]] : []),
+    ...('speechSynthesis' in window ? [[tr('routVoice'), rrVoiceToggle, !!state.rvoice]] : []),
+    null, [tr('routStop'), () => close('routRun'), null, true]]);
 };
-$('rrClose').onclick = () => { rrFinished = null; close('routRun'); };
+$('rrClose').onclick = e => { if (rrTwice(e)) return; rrFinished = null; close('routRun'); };
 $('rrUndo').onclick = () => {   // finished by mistake: back to the last step
   if (!rrFinished) return;
   const f = rrFinished, run = JSON.parse(f.run), r = rFind(run.id); rrFinished = null;
@@ -7818,7 +7815,7 @@ function routRunClosed() {
   if (r) toastWith(tr('routStopped', rName(r)), tr('routResume'), () => {
     hideToast(); state.rrun = JSON.parse(snap);
     if (state.rrun.endsAt) state.rrun.endsAt = Math.max(state.rrun.endsAt, Date.now());
-    save(); $('rrBody').hidden = false; $('rrEnd').hidden = true; open('routRun'); renderRun(); renderVoice(); routTick(); syncWake(true);
+    save(); $('rrBody').hidden = false; $('rrEnd').hidden = true; open('routRun'); renderRun(); routTick(); syncWake(true);
   }, 7000);
 }
 window.rrAwake = () => !!RR() && $('routRun').classList.contains('open');
