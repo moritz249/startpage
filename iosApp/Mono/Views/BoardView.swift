@@ -5,6 +5,7 @@ import SwiftUI
 struct BoardView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var t
+    @State private var lab = ""
     @State private var adding = false
     @State private var editing: TaskRef?
 
@@ -43,6 +44,7 @@ struct BoardView: View {
                     .frame(minHeight: 44)
                 }
                 .accessibilityIdentifier("doneList")
+                .accessibilityValue(Text(verbatim: "\(lab) now=\(model.state.now.map { $0.prefix(4) }) next=\(model.state.backlog.map { $0.prefix(4) }) later=\(model.state.later.map { $0.prefix(4) })"))
                 .listRowBackground(t.bg)
                 .listRowSeparator(.hidden)
                 .padding(.top, 16)
@@ -161,6 +163,7 @@ struct BoardView: View {
             case .empty: break
             }
         }
+        lab += " [\(source)>\(to) \(text.prefix(4)) \(column) \(index)]"
         model.move(text, to: column, index: index)
     }
 }
