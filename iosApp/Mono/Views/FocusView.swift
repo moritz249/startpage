@@ -187,7 +187,7 @@ struct FocusView: View {
 
     @ViewBuilder private var bottom: some View {
         let timerReady = settings.timerOn && state.focus != nil && state.doneText == nil
-        let fresh = model.core.isFresh()
+        let fresh = model.core.isFresh(state: state)
         VStack(spacing: 10) {
             if timerReady && !fresh { TimerBar() }
             if state.doneText != nil {
