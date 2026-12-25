@@ -237,7 +237,7 @@
       rrAdvance('d'); await tick(); scan($('routRun'), 'routRun');
       // TC28 Text that can sit on the water is in full text colour (muted would drop below 4.5 : 1 on the darkest layer)
       const fgNow = getComputedStyle($('rrStep')).color;
-      check('TC28 Text über den Wellen in voller Farbe', ['rrNext', 'rrEndSub'].every(id => getComputedStyle($(id)).color === fgNow), ['rrNext', 'rrEndSub'].map(id => getComputedStyle($(id)).color).join(' / '));
+      check('TC28 Text über den Wellen in voller Farbe', ['rrNext', 'rrTime', 'rrSkip', 'rrEndSub'].every(id => getComputedStyle($(id)).color === fgNow), ['rrNext', 'rrTime', 'rrSkip', 'rrEndSub'].map(id => getComputedStyle($(id)).color).join(' / '));
       // TC24 A running routine is the Start tab: other tabs stay usable, the mini bar leads back, the run keeps going
       showView('board'); await tick();
       const miniOn = !$('rrMini').hidden && !!state.rrun && $('routRun').classList.contains('open');
@@ -257,7 +257,7 @@
       probe.style.background = 'var(--wpc)';
       const w = rgb(getComputedStyle(document.querySelector('.rwL.l3')).backgroundColor), wall = mix(rgb(getComputedStyle(probe).backgroundColor), rgb(THEMES[themeId()].vars['--bg']));
       if ([0, 1, 2].some(i => Math.abs(w[i] - wall[i]) > 3)) offTone.push(`${key} ${w.slice(0, 3)} / ${wall}`);
-      for (const id of ['rrCount', 'rrStep', 'rrNext', 'rrEnds', 'rrEndSub', 'rrEndPlan']) {
+      for (const id of ['rrStep', 'rrNext', 'rrTime', 'rrSkip', 'rrEndSub', 'rrEndPlan', 'rrUndo']) {
         $(id).getAnimations().forEach(a => a.cancel());   // the step fades in
         const st = getComputedStyle($(id)), t = rgb(st.color); t[3] *= st.opacity; const c = ratio(mix(t, w), w); if (c < 4.5) offTone.push(`${key} ${id} ${c.toFixed(1)}`);
       }
@@ -310,7 +310,7 @@
     openTEdit(false); hideToast();
 
     // TC33 A template time (“18 Uhr”) isn't repeated next to the set time 18:00
-    check('TC33 Uhrzeit nicht doppelt', !rMeta({ steps: [{ t: 'a', min: 1 }], time: '18:00', when: '18 Uhr' }).includes('18 Uhr') && rMeta({ steps: [], time: '18:00', when: 'Nach dem Essen' }).includes('Nach dem Essen'));
+    check('TC33 Uhrzeit nicht doppelt', !rMeta({ steps: [{ t: 'a', min: 1 }], time: '18:00', when: '18 Uhr' }).includes('18 Uhr') && rMeta({ steps: [], when: 'Nach dem Essen' }).includes('Nach dem Essen'));
 
     // TC36 Privacy, help and licenses are linked in the settings; sync data can be deleted, after a question
     check('TC36 Datenschutz, Hilfe, Lizenzen verlinkt', ['lnkPriv', 'lnkSupp', 'lnkLic'].every(id => $(id).href.startsWith(APP_URL)), $('lnkPriv').href);
@@ -888,6 +888,27 @@
       check('TC72 Code aus Link und aus Text', codeFrom('https://x/#sync=0123456789abcdefghjkmnpqrs') === codeFrom('0123 4567 89ab cdef ghjk mnpq rs'));
       openConnect(); connectWith('Milch kaufen'); await tick();
       check('TC72 Falscher Code: Hinweis und Feld', $('conOv').classList.contains('open') && vis($('conMsg')) && vis($('conInput')) && $('conSteps').children.length === 3); close('conOv'); }
+
+    // TC75 A running routine is built like Start: exactly one large coloured button, the rare actions behind ⋯, a double tap counts once
+    { const keep = JSON.stringify(state); state.routOn = true; state.routines = [{ id: 'zzrun', name: 'Lauf', at: 1, steps: [{ t: 'Eins', min: 5 }, { t: 'Zwei', min: 0 }, { t: 'Drei', min: 1, opt: 1 }] }]; state.rrHint = 1; state.rrun = null;
+      Object.assign(state, { simple: false, timerOn: false, now: ['Eins'] }); applySimple(); showView('start'); render(); await tick(); const onStart = $('done').getBoundingClientRect();
+      startRoutine('zzrun'); await tick();
+      const seen = e => e.getClientRects().length > 0, big = () => [...$('routRun').querySelectorAll('.rGo')].filter(seen).map(e => e.id).join();
+      const b1 = big(), btns = [...$('routRun').querySelectorAll('button')].filter(seen).map(e => e.id).join();
+      check('TC75 Ablauf: ein großer Knopf, sonst nur ⋯, Pause, Überspringen', b1 === 'rrDone' && btns === 'rrMore,rrDone,rrPlay,rrSkip', btns);
+      if (barMQ.matches) { const d = $('rrDone').getBoundingClientRect(), t = onStart; check('TC75 Erledigt liegt wie auf Start', ['left', 'right', 'top', 'bottom'].every(k => Math.abs(t[k] - d[k]) < 1.5), `${Math.round(d.top)}–${Math.round(d.bottom)} / ${Math.round(t.top)}–${Math.round(t.bottom)}`); }
+      $('rrMore').click(); await tick(); const m1 = [...$('rowMenu').querySelectorAll('.mi')].map(e => e.textContent); $('rowMenu').querySelector('.mi').click();
+      check('TC75 ⋯: eine Minute mehr, Routine beenden', m1[0] === tr('routPlusTitle') && m1.at(-1) === tr('routStop') && !m1.includes(tr('routBackTitle')) && rrLeft() > 5.5 * 60000, m1.join(' | '));
+      $('rrDone').click(); check('TC75 Zweiter Tipp direkt danach zählt nicht', rrTwice({ isTrusted: true }) && state.rrun.i === 1, String(state.rrun.i));
+      await tick(); check('TC75 Schritt ohne Minuten: keine Zeit', !seen($('rrTimer')) && seen($('rrSkip')));
+      $('rrMore').click(); await tick(); [...$('rowMenu').querySelectorAll('.mi')].find(e => e.textContent === tr('routBackTitle')).click(); check('TC75 ⋯: vorheriger Schritt', state.rrun.i === 0, String(state.rrun.i));
+      rrAdvance('d'); rrAdvance('s'); rrAdvance('d'); await tick();
+      check('TC75 Abschluss: ein großer Knopf, Zeiten zugeklappt, Schritt nachholen', big() === 'rrClose' && !$('rrTimes').open && seen($('rrRedo')) && !seen($('rrMore')), big());
+      $('rrClose').click(); await tick();
+      editRoutine('zzrun'); await tick(); openStep($('reSteps').children[1]); await tick(); $('stMore').click(); await tick();
+      const m2 = [...$('rowMenu').querySelectorAll('.mi')]; m2[0].click(); await tick();
+      check('TC75 Schritt ⋯: nach oben, nach unten, duplizieren, entfernen', m2.length === 4 && $('reSteps').firstElementChild._s.t === 'Zwei', m2.map(e => e.textContent).join(' | '));
+      close('stepOv', true); rEd = null; close('routEdOv', true); close('routOv', true); hideToast(); Object.assign(state, JSON.parse(keep)); applySimple(); save(); showView('start'); }
 
     // TC73 Undo after a sync: takes back what was done here, keeps what came from the other device
     { const keep = JSON.stringify(state), wasSync = sync; sync = null; state.simple = false; state.later = []; state.now = []; state.backlog = ['Milch', 'Brot']; state.history = []; state.notes = {}; save();

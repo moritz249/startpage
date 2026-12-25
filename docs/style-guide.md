@@ -159,3 +159,8 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
   (just under 20 px above the tab bar), as there is no Done below it. It stays in the
   accent colour, solid, because the list scrolls underneath; the end of the list scrolls clear of it, and the Undo toast
   sits above it. Wider windows keep the + at the top right.
+- **Routines like the focus screen (25.12.2026):** a running routine shows the step, the progress line and what comes next;
+  below it one large button (Done) in the same place as on Start, and one quiet row (pause with the time, Skip). A minute more or
+  less, the previous step, reading aloud and ending are behind ⋯. The end screen folds the times away. A routine's page has Start
+  as the large button with “+ Step” below it; moving, duplicating and removing a step are behind ⋯. A list row says when and how
+  long, nothing else. Optional steps say “optional” instead of being set in italics. The same on every screen size.
