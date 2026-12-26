@@ -14,20 +14,26 @@ nonisolated struct NewTaskIntent: AppIntent {
     }
 }
 
-/// Pauses or resumes the focus timer without opening Mono: the button in the Live Activity and in the widget. As a `LiveActivityIntent`
-/// it runs in the app, which iOS starts in the background for it if needed.
-nonisolated struct HoldTimerIntent: LiveActivityIntent {
-    static let title: LocalizedStringResource = "Pause or resume the timer"
-    /// Only for these buttons, not in Shortcuts.
+/// Pauses the focus timer without opening Mono: the button in the Live Activity and in the widget. As a `LiveActivityIntent` it runs in
+/// the app, which iOS starts in the background for it if needed.
+nonisolated struct PauseTimerIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Pause the timer"
+    /// Only for the buttons, not in Shortcuts.
     static let isDiscoverable = false
 
-    @Parameter(title: "Pause") var pause: Bool
+    @MainActor func perform() async throws -> some IntentResult {
+        await OutsideRequest.shared.holdTimer?(true)
+        return .result()
+    }
+}
 
-    init() {}
-    init(pause: Bool) { self.pause = pause }
+nonisolated struct ResumeTimerIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Resume the timer"
+    /// Only for the buttons, not in Shortcuts.
+    static let isDiscoverable = false
 
     @MainActor func perform() async throws -> some IntentResult {
-        await OutsideRequest.shared.holdTimer?(pause)
+        await OutsideRequest.shared.holdTimer?(false)
         return .result()
     }
 }

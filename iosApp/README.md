@@ -59,7 +59,7 @@ as `ios-screenshots`.
 - **The tasks stay in the app's own file.** `Glance` writes a small copy for display (current task, the next three, running
   phase, colours) into a shared keychain group. The widget only reads it, so it can't change or lose tasks. A widget that changes tasks would need the
   core and `mono.json` in the app group; that move isn't made yet.
-- **Pause.** The button in the Live Activity and in the widget runs `HoldTimerIntent`. As a `LiveActivityIntent` it runs in the app, which iOS starts in
+- **Pause.** The button in the Live Activity and in the widget runs `PauseTimerIntent` or `ResumeTimerIntent`. As a `LiveActivityIntent` it runs in the app, which iOS starts in
   the background, so the timer still has only one owner. While the iPhone is locked, iOS first wants Face ID or the code.
 - **Background.** The widget draws the wallpaper of Start with the same code (`MonoShared/WallpaperView.swift`), but standing still.
 - **No server.** iOS counts down by itself. While Mono is closed, nothing changes the widget: tasks from other devices appear

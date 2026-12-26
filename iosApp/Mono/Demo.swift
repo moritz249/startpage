@@ -15,7 +15,7 @@ enum Demo {
         guard isTest, arguments.contains("-pauseOutside") else { return }
         Task {
             try? await Task.sleep(for: .seconds(4))
-            _ = try? await HoldTimerIntent(pause: true).perform()
+            _ = try? await PauseTimerIntent().perform()
         }
     }
 

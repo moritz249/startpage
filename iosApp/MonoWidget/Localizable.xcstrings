@@ -295,13 +295,24 @@
         }
       }
     },
-    "Pause or resume the timer": {
+    "Pause the timer": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Timer anhalten oder fortsetzen"
+            "value": "Timer anhalten"
+          }
+        }
+      }
+    },
+    "Resume the timer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer fortsetzen"
           }
         }
       }

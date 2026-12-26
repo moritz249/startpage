@@ -31,16 +31,23 @@ struct HoldButton: View {
     var size = 44.0
 
     var body: some View {
-        Button(intent: HoldTimerIntent(pause: !isPaused)) {
-            Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                .font(.system(size: size * 0.4, weight: .semibold))
-                .frame(width: size, height: size)
-                .background(.quaternary, in: .circle)
-                .frame(width: max(44, size), height: max(44, size))
-                .contentShape(.rect)
+        Group {
+            if isPaused {
+                Button(intent: ResumeTimerIntent()) { symbol("play.fill") }.accessibilityLabel("Resume")
+            } else {
+                Button(intent: PauseTimerIntent()) { symbol("pause.fill") }.accessibilityLabel("Pause")
+            }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(isPaused ? "Resume" : "Pause")
+    }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: size * 0.4, weight: .semibold))
+            .frame(width: size, height: size)
+            .background(.quaternary, in: .circle)
+            .frame(width: max(44, size), height: max(44, size))
+            .contentShape(.rect)
     }
 }
 
