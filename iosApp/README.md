@@ -32,6 +32,8 @@ widget (`….widget`) and the shared keychain group (`….shared`) follow from i
 | `Mono/Views/` | Welcome, tour, Start, board, simple list, sheets for tasks, routines (list, templates, editor, run), settings, appearance, theme editor, sync, copying tasks once, QR scanner |
 | `Mono/Theme/` | Colours, own themes, look per theme (`Look.swift`), wallpapers, icons, fonts |
 | `Mono/Data/` | The web app's icons and routine templates, generated: `node tests/app-data.mjs` |
+| `Mono/Shortcuts.swift`, `de.lproj/AppShortcuts.strings` | “New task” and “Start focus” for Siri, Spotlight, the Action button and the held app icon; the German phrases |
+| `Mono/Shake.swift` | Shaking the iPhone offers Undo |
 | `Mono/Glance.swift` | Keeps the widget and the Live Activity up to date, see [below](#widget-and-live-activity) |
 | `MonoWidget/` | Widget extension: the current task (Home Screen, Lock Screen), the number of open tasks, the button “New task” and the focus timer (Lock Screen, Dynamic Island) |
 | `MonoShared/` | What the app and the widget extension both need: the data they pass on |
@@ -83,5 +85,5 @@ and with it a free Apple account can no longer install Mono. It compiles on GitH
 
 ## Not in the app yet
 
-Shortcuts and sharing to Mono (phase 3 in [native-app.md](../docs/native-app.md#7-roadmap)). What
+Sharing to Mono and shortcuts that work without opening it (phase 3 in [native-app.md](../docs/native-app.md#7-roadmap)). What
 the web app has and the iPhone deliberately has not is in [parity.md](../docs/parity.md#deliberate-differences).

@@ -19,4 +19,5 @@ nonisolated struct NewTaskIntent: AppIntent {
 final class OutsideRequest {
     static let shared = OutsideRequest()
     var newTask = false
+    var startFocus = false
 }

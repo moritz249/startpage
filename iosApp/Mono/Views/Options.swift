@@ -15,6 +15,24 @@ struct OptionsMenu<Content: View>: View {
     }
 }
 
+/// Takes back the last change, also after its notice is gone. For the menus ⋯; without anything to take back it isn't there.
+struct UndoButton: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let last = model.undoable {
+            // Not a section: iOS leaves out the identifier of a button that is alone in one
+            Divider()
+            Button { model.undo() } label: {
+                Text(last.actionTitle ?? String(localized: "Undo"))
+                Text(last.text)
+                Image(systemName: "arrow.uturn.backward")
+            }
+            .accessibilityIdentifier("undoLast")
+        }
+    }
+}
+
 /// The simple list.
 struct ListOptions: View {
     @Environment(DeviceSettings.self) private var settings

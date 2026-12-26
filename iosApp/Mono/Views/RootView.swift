@@ -102,6 +102,13 @@ private struct Effects: ViewModifier {
                 }
                 quickly = true
             }
+            .onChange(of: OutsideRequest.shared.startFocus, initial: true) { _, wanted in
+                guard wanted else { return }
+                OutsideRequest.shared.startFocus = false
+                if settings.welcomed { model.startFocus(settings) }
+            }
+            .onChange(of: settings.simple, initial: true) { _, simple in QuickAction.offer(withFocus: !simple) }
+            .modifier(UndoByShaking())
             .overlay {
                 if quickly {
                     QuickAdd(close: { quickly = false }, more: { started = Started(text: $0); quickly = false })
@@ -114,15 +121,37 @@ private struct Effects: ViewModifier {
     }
 }
 
+/// Shaking the iPhone takes back the last change, after a question.
+private struct UndoByShaking: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @State private var shaken: AppModel.Notice?
+    @State private var asksUndo = false
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: .shaken)) { _ in
+                guard let last = model.undoable else { return }
+                shaken = last
+                asksUndo = true
+            }
+            .alert("Undo?", isPresented: $asksUndo, presenting: shaken) { last in
+                Button(last.actionTitle ?? String(localized: "Undo")) { if model.undoable == last { model.undo() } }
+                Button("Cancel", role: .cancel) {}
+            } message: { Text($0.text) }
+    }
+}
+
 private struct Themed: View {
     @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
     let theme: Theme
     @Binding var tab: Tab
 
     var body: some View {
-        let t = scheme == .dark ? theme.dark : theme.light
+        let chosen = scheme == .dark ? theme.dark : theme.light
+        let t = wantsContrast ? chosen.strengthened : chosen
         TabView(selection: $tab) {
             // The simple mode has no Start; only a running routine needs it
             if !settings.simple || model.run != nil {
@@ -161,21 +190,33 @@ private struct Themed: View {
         .environment(\.colorScheme, t.dark ? .dark : .light)
     }
 
+    /// “Increase Contrast” in the iOS settings.
+    private var wantsContrast: Bool {
+        #if DEBUG
+        if Demo.wantsContrast { return true }
+        #endif
+        return contrast == .increased
+    }
+
     /// The tab bar shows only icons; the names are there for VoiceOver.
     private func icon(_ name: String, _ title: LocalizedStringKey) -> some View {
         Image(systemName: name).accessibilityLabel(title)
     }
 }
 
-/// The short message above the tab bar, with Undo. It goes by itself after six seconds or when swiped down.
+/// The short message above the tab bar, with Undo. It goes by itself after six seconds or when swiped down. With VoiceOver or
+/// Switch Control Undo has no time limit; the notice then has a button to close it.
 private struct NoticeOverlay: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var t
     @Environment(\.accessibilityReduceMotion) private var calm
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .bottom, spacing: 0) {
             if let notice = model.notice {
+                let stays = notice.undo && (voiceOver || switchControl)
                 HStack(spacing: 12) {
                     Text(notice.text).font(.subheadline).lineLimit(3)
                     Spacer(minLength: 0)
@@ -184,6 +225,10 @@ private struct NoticeOverlay: ViewModifier {
                             .font(.subheadline.weight(.semibold))
                             .frame(minHeight: 44)
                             .accessibilityIdentifier("undo")
+                    }
+                    if stays {
+                        Button { model.notice = nil } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(.rect) }
+                            .accessibilityLabel("Close")
                     }
                 }
                 .foregroundStyle(t.bg)
@@ -197,6 +242,7 @@ private struct NoticeOverlay: ViewModifier {
                 .transition(calm ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 .task(id: notice.id) {
                     UIAccessibility.post(notification: .announcement, argument: notice.text)
+                    if stays { return }
                     try? await Task.sleep(for: .seconds(6))
                     if !Task.isCancelled, model.notice == notice { model.notice = nil }
                 }

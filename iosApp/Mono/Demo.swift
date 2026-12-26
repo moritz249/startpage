@@ -4,12 +4,15 @@ import MonoCore
 
 /// Launch arguments for UI tests and screenshots; not part of the app that goes to the App Store.
 /// `-uitest`: start with an empty board that is thrown away. `-demo`: with sample tasks. `-newTask`: as if “New task” on the Lock Screen was tapped.
+/// `-startFocus`: as if Siri was asked to start the focus. `-contrast`: as with “Increase Contrast”.
 enum Demo {
     private static let arguments = ProcessInfo.processInfo.arguments
     static let isTest = arguments.contains("-uitest")
+    static let wantsContrast = isTest && arguments.contains("-contrast")
 
     static func fillIfAsked(_ core: CoreBridge) {
         if isTest && arguments.contains("-newTask") { OutsideRequest.shared.newTask = true }
+        if isTest && arguments.contains("-startFocus") { OutsideRequest.shared.startFocus = true }
         guard isTest, arguments.contains("-demo") else { return }
         let german = Locale.current.language.languageCode?.identifier == "de"
         let t = german

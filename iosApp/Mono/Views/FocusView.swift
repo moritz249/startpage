@@ -111,8 +111,10 @@ struct FocusView: View {
             Menu {
                 if settings.timerOn {
                     Button("Duration: \(Int(model.state.focusMin)) min", systemImage: "timer") { choosing = true }
+                    TimerActions()
                 }
                 FocusOptions()
+                UndoButton()
             } label: {
                 Image(systemName: "ellipsis")
                     .foregroundStyle(t.fg)
@@ -123,6 +125,8 @@ struct FocusView: View {
             }
             .accessibilityLabel("Options")
             .accessibilityIdentifier("startMenu")
+            // Otherwise ⋯ reports the width of the whole row to VoiceOver once “Up next” was gone for a moment
+            .accessibilityElement(children: .contain)
         }
         .padding(.top, 12)
     }
@@ -309,12 +313,24 @@ private struct TimerCapsule: View {
         }
         .contextMenu {
             Button("Change the minutes", systemImage: "timer", action: choose)
-            if running || !fresh || isBreak { Button(skip, systemImage: "forward.end") { model.skipPhase() } }
-            if !fresh || isBreak { Button("Reset timer", systemImage: "arrow.counterclockwise") { model.resetTimer() } }
+            TimerActions()
         }
         .accessibilityAction(named: "Change the minutes", choose)
         .accessibilityAction(named: skip) { model.skipPhase() }
         .accessibilityAction(named: "Reset timer") { model.resetTimer() }
+    }
+}
+
+/// Skip and reset, as far as they do something now: in ⋯ and when the time is held down.
+private struct TimerActions: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let isBreak = model.core.isBreak()
+        if model.state.timer.running || isBreak || !model.core.isFresh(state: model.state) {
+            Button(isBreak ? "Skip break" : "Skip to break", systemImage: "forward.end") { model.skipPhase() }
+            Button("Reset timer", systemImage: "arrow.counterclockwise") { model.resetTimer() }
+        }
     }
 }
 
