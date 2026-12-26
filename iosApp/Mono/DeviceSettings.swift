@@ -73,6 +73,17 @@ final class DeviceSettings {
     var somedayOpen: Bool { didSet { store.set(somedayOpen, forKey: "somedayOpen") } }
     /// The Routines tab; off, no routine reminds either.
     var routinesOn: Bool { didSet { store.set(routinesOn, forKey: "routinesOn") } }
+    /// Under a task in the lists.
+    var rowNotes: Bool { didSet { store.set(rowNotes, forKey: "rowNotes") } }
+    var rowDue: Bool { didSet { store.set(rowDue, forKey: "rowDue") } }
+    /// Around the large task on Start.
+    var startNote: Bool { didSet { store.set(startNote, forKey: "startNote") } }
+    var startDue: Bool { didSet { store.set(startDue, forKey: "startDue") } }
+    /// In a running routine: the time of a step, with its signal, and what comes next.
+    var runTimer: Bool { didSet { store.set(runTimer, forKey: "runTimer") } }
+    var runNext: Bool { didSet { store.set(runNext, forKey: "runNext") } }
+    /// Size of the step in a running routine.
+    var runScale: Double { didSet { store.set(runScale, forKey: "runScale") } }
     /// Read the steps of a running routine aloud.
     var readSteps: Bool { didSet { store.set(readSteps, forKey: "readSteps") } }
     /// Notifications that were switched off.
@@ -86,13 +97,13 @@ final class DeviceSettings {
     var focusExplained: Bool { didSet { store.set(focusExplained, forKey: "focusExplained") } }
     /// How much of the tour on Start was confirmed; `TourStep.count` = over.
     var tour: Int { didSet { store.set(tour, forKey: "tour") } }
-    var routinesExplained: Bool { didSet { store.set(routinesExplained, forKey: "routinesExplained") } }
 
     private let store = UserDefaults.standard
     private static let keys = [
         "theme", "mode", "look", "sameLook", "wallpaperMoves", "wallpaperSpeed", "wallpaperStrength", "iconsOff", "emoji", "emojiAnks", "shapes", "alignLeft", "taskScale", "buttonScale",
         "timerScale", "simple", "simpleLater", "simpleDone", "simpleOnTop", "simpleLarge", "timerOn", "liveTimer", "taskWhenLocked", "stayAwake", "upNext", "noteFolded",
-        "somedayOn", "somedayOpen", "routinesOn", "readSteps", "notesOff", "sound", "welcomed", "focusExplained", "routinesExplained", "tour",
+        "somedayOn", "somedayOpen", "routinesOn", "readSteps", "notesOff", "sound", "welcomed", "focusExplained", "tour",
+        "rowNotes", "rowDue", "startNote", "startDue", "runTimer", "runNext", "runScale",
     ]
 
     /// `isFirstStart`: Mono was never used on this iPhone. It then begins like the web app: with the welcome and the simple list.
@@ -106,6 +117,7 @@ final class DeviceSettings {
             "theme": "papier", "mode": "auto", "sameLook": true, "wallpaperMoves": true, "wallpaperSpeed": 1.0, "wallpaperStrength": 1.0, "emojiAnks": true, "taskScale": 1.0, "buttonScale": 1.0,
             "timerScale": 1.0, "simpleDone": true, "timerOn": true, "liveTimer": true, "stayAwake": true, "upNext": true, "somedayOn": true, "somedayOpen": true,
             "routinesOn": true, "sound": true, "welcomed": true, "focusExplained": true, "tour": TourStep.count,
+            "rowNotes": true, "rowDue": true, "startNote": true, "startDue": true, "runTimer": true, "runScale": 1.0,
         ])
         theme = store.string(forKey: "theme") ?? "papier"
         mode = Mode(rawValue: store.string(forKey: "mode") ?? "") ?? .auto
@@ -141,7 +153,13 @@ final class DeviceSettings {
         sound = store.bool(forKey: "sound")
         welcomed = store.bool(forKey: "welcomed")
         focusExplained = store.bool(forKey: "focusExplained")
-        routinesExplained = store.bool(forKey: "routinesExplained")
+        rowNotes = store.bool(forKey: "rowNotes")
+        rowDue = store.bool(forKey: "rowDue")
+        startNote = store.bool(forKey: "startNote")
+        startDue = store.bool(forKey: "startDue")
+        runTimer = store.bool(forKey: "runTimer")
+        runNext = store.bool(forKey: "runNext")
+        runScale = store.double(forKey: "runScale")
         tour = store.integer(forKey: "tour")
     }
 
@@ -178,6 +196,7 @@ final class DeviceSettings {
         timerOn = new.timerOn; liveTimer = new.liveTimer; taskWhenLocked = new.taskWhenLocked; stayAwake = new.stayAwake; upNext = new.upNext; noteFolded = new.noteFolded
         somedayOn = new.somedayOn; somedayOpen = new.somedayOpen; routinesOn = new.routinesOn; readSteps = new.readSteps
         notesOff = new.notesOff; sound = new.sound; welcomed = new.welcomed
-        focusExplained = new.focusExplained; routinesExplained = new.routinesExplained; tour = new.tour
+        focusExplained = new.focusExplained; tour = new.tour
+        rowNotes = new.rowNotes; rowDue = new.rowDue; startNote = new.startNote; startDue = new.startDue; runTimer = new.runTimer; runNext = new.runNext; runScale = new.runScale
     }
 }

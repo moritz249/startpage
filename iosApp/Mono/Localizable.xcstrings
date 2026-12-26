@@ -1200,17 +1200,6 @@
         }
       }
     },
-    "Timer on Start": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Timer auf Start"
-          }
-        }
-      }
-    },
     "Turn off sync on this device": {
       "extractionState": "manual",
       "localizations": {
@@ -1361,39 +1350,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "„%@“ ist zurück in „Als Nächstes“"
-          }
-        }
-      }
-    },
-    "**It stays:** unlike a task, a routine is still there afterwards. Start it again the next day.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**Bleibt erhalten:** Anders als eine Aufgabe ist die Routine danach nicht weg. Am nächsten Tag startest du sie wieder."
-          }
-        }
-      }
-    },
-    "**Set it up once:** a fixed sequence, for example for the morning. Each step can have a duration.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**Einmal anlegen:** ein fester Ablauf, zum Beispiel für morgens. Jeder Schritt kann eine Dauer haben."
-          }
-        }
-      }
-    },
-    "**Start with ▶:** you only see one step, large and with its own timer. “Done” brings the next one.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**Starten mit ▶:** Du siehst immer nur einen Schritt, groß und mit eigenem Timer. „Erledigt“ holt den nächsten."
           }
         }
       }
@@ -1706,17 +1662,6 @@
         }
       }
     },
-    "How routines work": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So funktionieren Routinen"
-          }
-        }
-      }
-    },
     "Icon": {
       "extractionState": "manual",
       "localizations": {
@@ -1746,17 +1691,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Letzter Schritt"
-          }
-        }
-      }
-    },
-    "Leave minutes empty = step without a timer.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Minuten leer lassen = Schritt ohne Timer."
           }
         }
       }
@@ -1871,28 +1805,6 @@
         }
       }
     },
-    "Next week": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nächste Woche"
-          }
-        }
-      }
-    },
-    "No date": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kein Datum"
-          }
-        }
-      }
-    },
     "No icon": {
       "extractionState": "manual",
       "localizations": {
@@ -1915,17 +1827,6 @@
         }
       }
     },
-    "No routines yet. Create the first one with +.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Routinen. Mit + legst du die erste an."
-          }
-        }
-      }
-    },
     "None": {
       "extractionState": "manual",
       "localizations": {
@@ -1933,28 +1834,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keins"
-          }
-        }
-      }
-    },
-    "One minute less": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Minute weniger"
-          }
-        }
-      }
-    },
-    "One more minute": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Minute mehr"
           }
         }
       }
@@ -3693,17 +3572,6 @@
         }
       }
     },
-    "Show the next task on Start": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nächste Aufgabe auf Start zeigen"
-          }
-        }
-      }
-    },
     "Show Someday": {
       "extractionState": "manual",
       "localizations": {
@@ -3722,17 +3590,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "„Irgendwann“ ist für alles, was warten kann. Aus: Die Aufgaben rücken nach „Als Nächstes“."
-          }
-        }
-      }
-    },
-    "Your list": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deine Liste"
           }
         }
       }
@@ -3924,17 +3781,6 @@
         }
       }
     },
-    "No tasks yet.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Aufgaben."
-          }
-        }
-      }
-    },
     "Add": {
       "extractionState": "manual",
       "localizations": {
@@ -4030,17 +3876,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erledigt? Die nächste."
-          }
-        }
-      }
-    },
-    "One tap starts %lld minutes of focus, then a %lld minute break.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antippen startet %lld Minuten Fokus, danach %lld Minuten Pause."
           }
         }
       }
@@ -4208,17 +4043,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start-Link kopiert. Öffnen startet die Routine, z. B. aus dem Kalender oder einem Kurzbefehl."
-          }
-        }
-      }
-    },
-    "Timer & Start": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Timer & Start"
           }
         }
       }
@@ -4487,17 +4311,6 @@
         }
       }
     },
-    "You find it again in Settings, under Timer & Start.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du findest es wieder in den Einstellungen unter „Timer & Start“."
-          }
-        }
-      }
-    },
     "Turn timer on": {
       "extractionState": "manual",
       "localizations": {
@@ -4542,28 +4355,6 @@
         }
       }
     },
-    "One tap gives you %lld min of focus, then %lld min of break. Tap the time to change it or to turn the timer off.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Tipp gibt dir %1$lld Min. Fokus und danach %2$lld Min. Pause. Tipp auf die Zeit, um sie zu ändern oder den Timer auszuschalten."
-          }
-        }
-      }
-    },
-    "The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Gedrückt halten und ziehen ordnet sie."
-          }
-        }
-      }
-    },
     "Add a task": {
       "extractionState": "manual",
       "localizations": {
@@ -4597,17 +4388,6 @@
         }
       }
     },
-    "List options": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optionen der Liste"
-          }
-        }
-      }
-    },
     "Begin": {
       "extractionState": "manual",
       "localizations": {
@@ -4626,6 +4406,380 @@
           "stringUnit": {
             "state": "translated",
             "value": "Öffnet Mono mit dem Feld für eine neue Aufgabe."
+          }
+        }
+      }
+    },
+    "All other tasks wait on the board. Hold and drag to sort.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle anderen Aufgaben warten auf dem Board. Zum Sortieren halten und ziehen."
+          }
+        }
+      }
+    },
+    "All tasks": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Aufgaben"
+          }
+        }
+      }
+    },
+    "By date": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Datum"
+          }
+        }
+      }
+    },
+    "By name": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Name"
+          }
+        }
+      }
+    },
+    "Create the first routine": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erste Routine anlegen"
+          }
+        }
+      }
+    },
+    "Due date": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fällig"
+          }
+        }
+      }
+    },
+    "Due this week": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Woche fällig"
+          }
+        }
+      }
+    },
+    "Everything is saved automatically.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles wird automatisch gespeichert."
+          }
+        }
+      }
+    },
+    "If you like, a timer helps you stay with it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du magst, hilft dir ein Timer dranzubleiben."
+          }
+        }
+      }
+    },
+    "In a week": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In einer Woche"
+          }
+        }
+      }
+    },
+    "Leave open and look at something else": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offen lassen und etwas anderes ansehen"
+          }
+        }
+      }
+    },
+    "List": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste"
+          }
+        }
+      }
+    },
+    "No tasks yet. Add the first one with +.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Aufgaben. Füge die erste mit + hinzu."
+          }
+        }
+      }
+    },
+    "Nothing is due.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts ist fällig."
+          }
+        }
+      }
+    },
+    "One task at a time. The timer is an extra: it counts while you work. A date shows when a task is due.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Aufgabe nach der anderen. Der Timer ist ein Extra: Er zählt, während du arbeitest. Ein Datum zeigt dir, wann eine Aufgabe fällig ist."
+          }
+        }
+      }
+    },
+    "Options": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optionen"
+          }
+        }
+      }
+    },
+    "Pick a date": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum wählen"
+          }
+        }
+      }
+    },
+    "Show": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigen"
+          }
+        }
+      }
+    },
+    "Show date": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum zeigen"
+          }
+        }
+      }
+    },
+    "Show routines": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routinen zeigen"
+          }
+        }
+      }
+    },
+    "Show the next step": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächsten Schritt zeigen"
+          }
+        }
+      }
+    },
+    "Show the next task": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Aufgabe zeigen"
+          }
+        }
+      }
+    },
+    "Shows all tasks again": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt wieder alle Aufgaben"
+          }
+        }
+      }
+    },
+    "Sort": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortieren"
+          }
+        }
+      }
+    },
+    "Sorted by date": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Datum sortiert"
+          }
+        }
+      }
+    },
+    "Sorted by name": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Name sortiert"
+          }
+        }
+      }
+    },
+    "Start shows only this one. All others wait on the board.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start zeigt nur diese eine. Alle anderen warten auf dem Board."
+          }
+        }
+      }
+    },
+    "Step by step": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt für Schritt"
+          }
+        }
+      }
+    },
+    "Text size": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Textgröße"
+          }
+        }
+      }
+    },
+    "This step": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Schritt"
+          }
+        }
+      }
+    },
+    "This is your one task now. If you like, the timer helps: %lld min of focus, then %lld min of break.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist jetzt deine eine Aufgabe. Wenn du magst, hilft der Timer: %1$lld Min. Fokus, dann %2$lld Min. Pause."
+          }
+        }
+      }
+    },
+    "View": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ansicht"
+          }
+        }
+      }
+    },
+    "While one is running": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Während eine läuft"
+          }
+        }
+      }
+    },
+    "You can turn it on again with ⋯.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit ⋯ kannst du sie wieder einschalten."
           }
         }
       }

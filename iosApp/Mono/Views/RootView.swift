@@ -71,6 +71,7 @@ private struct Effects: ViewModifier {
             .onChange(of: settings.look) { model.shareLook(settings) }
             .onChange(of: settings.theme) { model.shareLook(settings) }
             .onChange(of: settings.sameLook) { _, on in if on { model.takeLook(settings) } }
+            .onChange(of: settings.runTimer) { model.planStepEnd() }
             // Wherever it was switched off: no timer goes on unseen
             .onChange(of: settings.timerOn) { _, on in if !on { model.resetTimer() } }
             .onChange(of: settings.simple) { _, simple in
@@ -108,34 +109,30 @@ private struct Themed: View {
             // The simple mode has no Start; only a running routine needs it
             if !settings.simple || model.run != nil {
                 Group {
-                    if let run = model.run { RunView(run: run) } else { FocusView(tab: $tab) }
+                    if let run = model.run { RunView(run: run, tab: $tab) } else { FocusView(tab: $tab) }
                 }
                 .modifier(NoticeOverlay())
-                .tabItem { Label("Start", systemImage: "house") }
+                .tabItem { icon("house", "Start") }
                 .tag(Tab.start)
             }
             Group { if settings.simple { SimpleListView() } else { BoardView() } }
                 .modifier(RunBar(tab: $tab))
                 .modifier(NoticeOverlay())
                 .tabItem {
-                    if settings.simple {
-                        Label("Tasks", systemImage: "checklist")
-                    } else {
-                        Label("Board", systemImage: t.shapes ? "square.fill" : "rectangle.split.3x1")
-                    }
+                    if settings.simple { icon("checklist", "Tasks") } else { icon(t.shapes ? "square.fill" : "rectangle.split.3x1", "Board") }
                 }
                 .tag(Tab.board)
             if settings.routinesOn {
                 RoutinesView()
                     .modifier(RunBar(tab: $tab))
                     .modifier(NoticeOverlay())
-                    .tabItem { Label("Routines", systemImage: "repeat") }
+                    .tabItem { icon("repeat", "Routines") }
                     .tag(Tab.routines)
             }
             SettingsView()
                 .modifier(RunBar(tab: $tab))
                 .modifier(NoticeOverlay())
-                .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tabItem { icon("gearshape", "Settings") }
                 .tag(Tab.settings)
         }
         .tint(t.fg)
@@ -144,6 +141,11 @@ private struct Themed: View {
         .environment(\.font, t.textFont)
         // An own background can be dark in light mode: the system's own controls then follow it
         .environment(\.colorScheme, t.dark ? .dark : .light)
+    }
+
+    /// The tab bar shows only icons; the names are there for VoiceOver.
+    private func icon(_ name: String, _ title: LocalizedStringKey) -> some View {
+        Image(systemName: name).accessibilityLabel(title)
     }
 }
 

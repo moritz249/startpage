@@ -22,15 +22,48 @@ struct DueLabel: View {
     }
 }
 
-/// The rows of a form for the due date: add one, change it, add a reminder time, remove it.
+/// The rows of a form for the due date: one tap for the usual days, a calendar for the others, then a reminder time.
 struct DueRows: View {
     @Binding var due: Due?
     @Environment(\.theme) private var t
+    @ScaledMetric private var chipWidth = 120.0
+    @State private var picking = false
+
+    /// The days with a button of their own.
+    private enum Usual: Int, CaseIterable {
+        case today = 0, tomorrow = 1, nextWeek = 7
+
+        var day: String { Day.text(Day.adding(rawValue, to: .now)) }
+        var title: LocalizedStringKey { self == .today ? "Today" : self == .tomorrow ? "Tomorrow" : "In a week" }
+    }
 
     var body: some View {
+        // A day without a button of its own
+        let other = due.flatMap { due in Usual.allCases.contains { $0.day == due.day } ? nil : due.day }
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Due date")
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: chipWidth), spacing: 8)], spacing: 8) {
+                ForEach(Usual.allCases, id: \.self) { usual in
+                    chip(Text(usual.title), isOn: !picking && due?.day == usual.day) {
+                        picking = false
+                        due = Due(day: usual.day, time: due?.time)
+                    }
+                    .accessibilityIdentifier("due-\(usual.rawValue)")
+                }
+                chip(other.map { Text(Day.title($0)) } ?? Text("Pick a date"), isOn: picking || other != nil) {
+                    if due == nil { due = Due(day: Day.text(.now), time: nil) }
+                    picking.toggle()
+                }
+                .accessibilityIdentifier("duePick")
+            }
+        }
+        .padding(.vertical, 4)
         if let due {
-            DatePicker("Due on", selection: day(due), displayedComponents: .date)
-                .accessibilityIdentifier("dueDay")
+            if picking {
+                DatePicker("Due on", selection: day(due), displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .accessibilityIdentifier("dueDay")
+            }
             Toggle("Reminder", isOn: reminds(due)).tint(.green).accessibilityIdentifier("dueReminder")
             if due.time != nil {
                 DatePicker("Time", selection: time(due), displayedComponents: .hourAndMinute)
@@ -38,22 +71,28 @@ struct DueRows: View {
                     Text("This time is already over, there will be no reminder.").font(.footnote).foregroundStyle(t.muted)
                 }
             }
-            Button("Remove date") { self.due = nil }.accessibilityIdentifier("dueRemove")
-        } else {
-            Menu {
-                Button("Today") { self.due = Due(day: Day.text(.now), time: nil) }
-                Button("Tomorrow") { self.due = Due(day: Day.text(Day.adding(1, to: .now)), time: nil) }
-                Button("Next week") { self.due = Due(day: Day.text(Day.adding(7, to: .now)), time: nil) }
-            } label: {
-                HStack {
-                    Text("Due on").foregroundStyle(t.fg)
-                    Spacer()
-                    Text("No date").foregroundStyle(t.muted)
-                }
-                .contentShape(.rect)
+            Button("Remove date") {
+                picking = false
+                self.due = nil
             }
-            .accessibilityIdentifier("dueAdd")
+            .accessibilityIdentifier("dueRemove")
         }
+    }
+
+    private func chip(_ title: Text, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            title
+                .font(.subheadline.weight(.medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(isOn ? t.bg : t.fg)
+                .background(isOn ? t.fg : t.button, in: .rect(cornerRadius: 12))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     private func day(_ due: Due) -> Binding<Date> {

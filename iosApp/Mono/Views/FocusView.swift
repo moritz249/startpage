@@ -24,7 +24,7 @@ struct FocusView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Group { if settings.upNext, let next = upNext { upNextRow(next) } }.modifier(Hidden(when: quiet))
+            top.modifier(Hidden(when: quiet))
             GeometryReader { area in
                 ScrollView {
                     middle
@@ -34,6 +34,7 @@ struct FocusView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
+            .modifier(TabSwipe(from: .start))
             bottom.modifier(Hidden(when: quiet))
         }
         .overlay {
@@ -83,6 +84,7 @@ struct FocusView: View {
     private var pinch: some Gesture {
         MagnifyGesture()
             .onChanged { value in
+                TabSwipe.pinched()
                 let from = pinchedFrom ?? settings.taskScale
                 pinchedFrom = from
                 let new = min(max(from * value.magnification, DeviceSettings.taskScales.lowerBound), DeviceSettings.taskScales.upperBound)
@@ -97,6 +99,23 @@ struct FocusView: View {
     }
 
     private var state: MonoState { model.state }
+
+    private var top: some View {
+        HStack(spacing: 8) {
+            if settings.upNext, let next = upNext { upNextRow(next) } else { Spacer(minLength: 0) }
+            Menu { FocusOptions() } label: {
+                Image(systemName: "ellipsis")
+                    .foregroundStyle(t.fg)
+                    .frame(width: 48, height: 48)
+                    .background(t.panel, in: .circle)
+                    .overlay(Circle().strokeBorder(t.line))
+                    .contentShape(.circle)
+            }
+            .accessibilityLabel("Options")
+            .accessibilityIdentifier("startMenu")
+        }
+        .padding(.top, 12)
+    }
 
     private func upNextRow(_ next: String) -> some View {
         Button { tab = .board } label: {
@@ -114,12 +133,11 @@ struct FocusView: View {
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(t.line))
         }
         .buttonStyle(.plain)
-        .padding(.top, 12)
         .accessibilityHint("Opens the board")
         .contextMenu {
             Button("Don’t show here", systemImage: "eye.slash") {
                 settings.upNext = false
-                model.notice = .init(text: String(localized: "You find it again in Settings, under Timer & Start."), undo: true) { settings.upNext = true }
+                model.notice = .init(text: String(localized: "You can turn it on again with ⋯."), undo: true) { settings.upNext = true }
             }
         }
     }
@@ -134,7 +152,7 @@ struct FocusView: View {
             .accessibilityLabel("Done: \(done)")
         } else if let focus = state.focus {
             VStack(alignment: side, spacing: 20) {
-                Button { editing = TaskRef(id: focus) } label: {
+                Button { if !TabSwipe.isMoving { editing = TaskRef(id: focus) } } label: {
                     VStack(alignment: side, spacing: 14) {
                         if t.icons != .off, let icon = model.icon(focus) {
                             IconView(icon, size: 40, relativeTo: .largeTitle).foregroundStyle(state.colors[focus]?.color ?? t.fg)
@@ -142,7 +160,8 @@ struct FocusView: View {
                             Capsule().fill(color.color).frame(width: 44, height: 6).accessibilityHidden(true)
                         }
                         taskText(focus).foregroundStyle(t.fg)
-                        if let due = model.due(focus) { DueLabel(due: due).font(.subheadline) }
+                        // Full screen is only about the task itself
+                        if settings.startDue, let due = model.due(focus) { DueLabel(due: due).font(.subheadline).modifier(Hidden(when: quiet)) }
                     }
                 }
                 .buttonStyle(.plain)
@@ -150,7 +169,7 @@ struct FocusView: View {
                 .accessibilityHint("Edits the task")
                 if timerReady && !model.core.isBreak() && !model.core.isFresh(state: state) { ProgressLine() }
                 if !settings.timerOn { timerChip.modifier(Hidden(when: quiet)) }
-                if let note = state.notes[focus] { noteText(note).modifier(Hidden(when: quiet)) }
+                if settings.startNote, let note = state.notes[focus] { noteText(note).modifier(Hidden(when: quiet)) }
             }
             .padding(.vertical, 16)
         } else {

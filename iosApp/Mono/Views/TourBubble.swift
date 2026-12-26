@@ -70,8 +70,8 @@ struct TourBubble: View {
         switch step {
         case .add: Text("Add tasks here. They go to “Next”.")
         case .pull: Text("Your task is waiting in “Next”. Move it to “Now” here and get started.")
-        case .timer: Text("One tap gives you \(Int(model.state.focusMin)) min of focus, then \(Int(model.state.breakMin)) min of break. Tap the time to change it or to turn the timer off.")
-        case .board: Text("The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.")
+        case .timer: Text("This is your one task now. If you like, the timer helps: \(Int(model.state.focusMin)) min of focus, then \(Int(model.state.breakMin)) min of break.")
+        case .board: Text("All other tasks wait on the board. Hold and drag to sort.")
         }
     }
 

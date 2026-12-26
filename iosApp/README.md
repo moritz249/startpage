@@ -59,7 +59,7 @@ as `ios-screenshots`.
   core and `mono.json` in the app group; that move isn't made yet.
 - **No server.** iOS counts down by itself. While Mono is closed, nothing changes the widget: tasks from other devices appear
   there after Mono was opened. At the end of a phase the Live Activity says that it is over and goes away when Mono is opened.
-- **Lock Screen.** The Live Activity shows the task there only if *Settings → Timer & Start → Task on the Lock Screen* is on (off at first). The widget shows it,
+- **Lock Screen.** The Live Activity shows the task there only if *Settings → Focus → Task on the Lock Screen* is on (off at first). The widget shows it,
   because whoever wants it there adds it; iOS can hide it while the iPhone is locked.
 - **Why the keychain?** The usual way is an app group, but a free Apple account can't sign one (tried on 25 Dec 2026). Any profile [allows](https://developer.apple.com/forums/thread/685723)
   keychain groups that begin with the own team ID. iOS keeps the copy after Mono is deleted, until it is installed again. With a paid account an app group is the better place.

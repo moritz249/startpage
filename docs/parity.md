@@ -16,6 +16,13 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Feature | Web | iPhone | Android |
 |---|---|---|---|
 | Start with the task, up next, note; Done, pause, next task, undo | ✓ | ✓ | ✓ |
+| ⋯ on Start: timer, note, date and next task on and off | **open** (only in the settings) | ✓ | **open** |
+| ⋯ on the board and the list: icons, note and date in the rows on and off, sort by date or name, only what is due today or this week | **open** | ✓ | **open** |
+| Board with three different surfaces instead of counters, + at the bottom right | **open** | ✓ | **open** |
+| Colour already while adding; one tap for today, tomorrow or in a week, a calendar for the rest | **open** | ✓ | **open** |
+| Running routine: only the step, back / done / skip below it, own text size, timer and next step on and off | **open** | ✓ | **open** |
+| Tab bar with icons only | **open** | ✓ | **open** |
+| Swiping sideways between Start, board and routines | – | ✓ | **open** |
 | Tapping the task on Start opens “Edit task” | ✓ | ✓ | **open** (only renames) |
 | One large button at the bottom of Start: start focus, then Done; below it the running time at the left, “New” at the right | ✓ | ✓ | **open** |
 | Switch the timer off at its time, and on again below the task | ✓ | ✓ | **open** |
