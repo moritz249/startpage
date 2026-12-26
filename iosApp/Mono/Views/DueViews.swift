@@ -9,12 +9,11 @@ struct DueLabel: View {
     var body: some View {
         let today = Day.text(.now), over = due.day < today
         let text = Day.title(due.day) + (due.time.map { ", " + Day.clock($0) } ?? "")
-        Label {
-            Text(text)
-        } icon: {
+        // No `Label`: in a list iOS puts a wide gap between its icon and its text
+        HStack(spacing: 8) {
             Image(systemName: due.time == nil ? "calendar" : "bell")
+            Text(text)
         }
-        .labelStyle(.titleAndIcon)
         .fontWeight(over || due.day == today ? .semibold : .regular)
         .foregroundStyle(over ? t.danger : due.day == today ? t.fg : t.muted)
         .accessibilityElement(children: .ignore)

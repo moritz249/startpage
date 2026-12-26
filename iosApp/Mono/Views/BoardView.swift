@@ -202,7 +202,7 @@ struct TaskRow: View {
                 Image(systemName: "circle")
                     .font(.title2.weight(.light))
                     .foregroundStyle(model.state.colors[text]?.color ?? t.muted)
-                    .frame(width: 44, height: 44)
+                    .frame(minWidth: 44, minHeight: 44)   // with very large text the circle is wider
                     .contentShape(.rect)
             }
             .accessibilityLabel("Complete \(text)")
@@ -239,14 +239,12 @@ struct TaskRow: View {
                 if model.filter == .all && text != list.last { Button("Move down", systemImage: "arrow.down") { model.shift(text, by: 1, in: columns) } }
                 Button("Delete task", systemImage: "trash", role: .destructive) { model.remove(text) }
             } label: {
-                Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect)
+                Image(systemName: "ellipsis").frame(minWidth: 44, minHeight: 44).contentShape(.rect)
             }
             .foregroundStyle(t.muted)
             .accessibilityLabel("More for \(text)")
         }
         .buttonStyle(.plain)
-        .listRowInsets(EdgeInsets(top: 4, leading: Card.margin + 4, bottom: 4, trailing: Card.margin + 4))
-        .listRowSeparator(.hidden)
         .swipeActions(edge: .trailing) {
             Button("Delete", systemImage: "trash", role: .destructive) { model.remove(text) }.tint(.red)
         }
@@ -254,6 +252,9 @@ struct TaskRow: View {
             Button("Complete", systemImage: "checkmark", action: complete).tint(.green)
         }
         .modifier(TabSwipe.Excluded())
+        // These two have to come last, or iOS ignores them. The card draws its own line
+        .listRowInsets(EdgeInsets(top: 4, leading: Card.margin + 4, bottom: 4, trailing: Card.margin + 4))
+        .listRowSeparator(.hidden)
     }
 
     private func complete() {

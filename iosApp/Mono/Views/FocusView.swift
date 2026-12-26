@@ -120,7 +120,7 @@ struct FocusView: View {
     private func upNextRow(_ next: String) -> some View {
         Button { tab = .board } label: {
             HStack(spacing: 10) {
-                Text("Up next").foregroundStyle(t.muted)
+                Text("Up next").foregroundStyle(t.muted).lineLimit(1).fixedSize()
                 Text(next).lineLimit(1)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(t.muted)
