@@ -164,3 +164,8 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
   less, the previous step, reading aloud and ending are behind ⋯. The end screen folds the times away. A routine's page has Start
   as the large button with “+ Step” below it; moving, duplicating and removing a step are behind ⋯. A list row says when and how
   long, nothing else. Optional steps say “optional” instead of being set in italics. The same on every screen size.
+- **iPhone after the HIG check (26.12.2026):** Undo stays in ⋯ and on shaking the iPhone until the tasks change again; with VoiceOver
+  its notice has no time limit. The task sheet has Cancel next to Save: only what is saved changes the task, pulling it down still
+  saves. A sheet for something new asks before typed text is thrown away and can't be pulled down then. Quiet and red text on the
+  tinted card of Now is mixed with the text colour up to 4.5 : 1; “Increase Contrast” shows quiet text in the text colour, with
+  stronger lines. Whatever holding something down offers is also in ⋯ or on its page.

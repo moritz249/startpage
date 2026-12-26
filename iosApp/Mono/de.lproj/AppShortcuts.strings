@@ -1,0 +1,5 @@
+/* What can be said to Siri; the English phrases are in Shortcuts.swift */
+"New task in ${applicationName}" = "Neue Aufgabe in ${applicationName}";
+"Add a task to ${applicationName}" = "Füge eine Aufgabe zu ${applicationName} hinzu";
+"Start focus in ${applicationName}" = "Starte den Fokus in ${applicationName}";
+"Start the timer in ${applicationName}" = "Starte den Timer in ${applicationName}";

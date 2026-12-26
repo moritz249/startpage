@@ -70,6 +70,7 @@ struct RoutineEditor: View {
             }
             if model.routine(draft.id) != nil {
                 Section {
+                    if !draft.steps.isEmpty { Button("Copy start link") { model.copyStartLink(draft.routine) } }
                     Button("Delete routine", role: .destructive) { delete() }.foregroundStyle(t.danger)
                 }
                 .listRowBackground(t.panel)
@@ -165,11 +166,18 @@ struct RoutineEditor: View {
 
 /// One step: text, minutes, icon, and whether the short version leaves it out.
 private struct StepSheet: View {
-    @State var step: RoutineDraft.Step
+    @State private var step: RoutineDraft.Step
+    private let before: RoutineDraft.Step
     /// nil: remove the step.
-    let done: (RoutineDraft.Step?) -> Void
+    private let done: (RoutineDraft.Step?) -> Void
     @Environment(\.theme) private var t
     @Environment(\.dismiss) private var dismiss
+
+    init(step: RoutineDraft.Step, done: @escaping (RoutineDraft.Step?) -> Void) {
+        _step = State(initialValue: step)
+        before = step
+        self.done = done
+    }
 
     private var trimmed: String { step.text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -208,7 +216,7 @@ private struct StepSheet: View {
             .navigationTitle("Step")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CancelButton(question: "Discard the changes?", asks: step != before) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         step.text = trimmed
@@ -220,6 +228,7 @@ private struct StepSheet: View {
                 }
             }
         }
+        .interactiveDismissDisabled(step != before)
         .presentationDetents([.medium, .large])
     }
 }

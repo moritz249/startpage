@@ -55,10 +55,13 @@ struct TaskWidgetView: View {
     let entry: TaskEntry
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private var palette: GlanceData.Palette {
         let data = entry.data ?? .sample
-        return scheme == .dark ? data.dark : data.light
+        var palette = scheme == .dark ? data.dark : data.light
+        if contrast == .increased { palette.muted = palette.fg }
+        return palette
     }
 
     var body: some View {
