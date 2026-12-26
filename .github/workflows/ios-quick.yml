@@ -1,0 +1,67 @@
+# Temporary: why a dragged task sometimes lands in the wrong place. Goes away before the merge.
+name: iPhone drag
+on:
+  push:
+    branches: [claude/project-thread-pc9ovt]
+    paths: ['.github/workflows/ios-quick.yml']
+permissions:
+  contents: read
+env:
+  KONAN_DATA_DIR: /Users/runner/.gradle/konan
+jobs:
+  drag:
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [57bc413, b0938a3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - run: git checkout -q ${{ matrix.ref }}
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-home-cache-includes: |
+            caches
+            notifications
+            konan
+      - name: Log every drop
+        run: |
+          python3 - <<'PY'
+          p='iosApp/Mono/Views/BoardView.swift'; s=open(p).read()
+          a='        guard let source = from.first else { return }\n        guard case .task(let text, _)'
+          assert s.count(a)==1
+          s=s.replace(a,'        NSLog("MONODROP call %d %d %@", from.first ?? -1, to, rows.map { "\\($0)" }.joined(separator: "|"))\n'+a)
+          b='            model.move(text, to: column, index: index)\n            rows = modelRows\n'
+          assert s.count(b)==1
+          s=s.replace(b,b+'            NSLog("MONODROP done %d %@", index, rows.map { "\\($0)" }.joined(separator: "|"))\n')
+          open(p,'w').write(s)
+          PY
+      - name: Pick a simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          phones = [d for r, l in sorted(json.load(sys.stdin)["devices"].items()) if "iOS" in r for d in l if "iPhone" in d["name"]]
+          big = [d for d in phones if "Pro Max" in d["name"]] or phones
+          print(big[-1]["udid"])')
+          echo "SIM=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+      - name: Build
+        working-directory: iosApp
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Mono.xcodeproj -scheme Mono -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|BUILD"
+      - name: Drag ten times
+        working-directory: iosApp
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Mono.xcodeproj -scheme Mono -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -test-iterations 10 -only-testing:MonoUITests/MonoUITests/testDraggingOnTheBoard 2>&1 | grep -E "error:|Test Case.*(passed|failed)|TEST"
+      - name: Drops
+        if: always()
+        run: xcrun simctl spawn "$SIM" log show --last 25m --style compact --predicate 'eventMessage CONTAINS "MONODROP"' | cut -c1-600
