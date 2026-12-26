@@ -23,6 +23,10 @@ final class AppModel {
     private(set) var state: MonoState
     private(set) var sync: SyncInfo
     var notice: Notice?
+    /// The full sheet for a new task is open.
+    @ObservationIgnored var isAddingTask = false
+    /// Which tasks the lists show; only until Mono is closed, so that nothing seems lost.
+    var filter = Filter.all
     /// The routine running on this iPhone. It is kept, so that it goes on after iOS closed the app.
     private(set) var run: RoutineRun?
     /// The welcome ended with “Let’s go”: the list opens the field for the first task.
@@ -193,12 +197,14 @@ final class AppModel {
     // MARK: Tasks
 
     /// New tasks go to Next, as in the web app; `asFocus` makes it the large task. Returns a message if it was refused.
-    func add(_ text: String, asFocus: Bool = false, icon: String? = nil, due: Due? = nil) -> String? {
+    func add(_ text: String, asFocus: Bool = false, icon: String? = nil, due: Due? = nil, color: TaskColor? = nil) -> String? {
         let result = dispatch(ActionAdd(text: text, column: asFocus ? .now : .next))
         guard result.ok else { return refusal(result, text) }
         let key = core.cleanText(text: text)
         if let icon { setIcon(key, icon) }
         if let due { setDue(key, due) }
+        if let color { setColor(key, color) }
+        if !isShown(key) { filter = .all }   // a new task is always there to be seen
         return nil
     }
 
@@ -237,8 +243,8 @@ final class AppModel {
     func simpleColumns(_ settings: DeviceSettings) -> [Column] { settings.simpleLater ? [.now, .next] : Column.all }
 
     /// To the end of the list, or to its top. The list starts with Now, so there a task goes in front; a fourth one moves on to Next.
-    func addSimple(_ text: String, onTop: Bool, icon: String?, due: Due?) -> String? {
-        if let refused = add(text, icon: icon, due: due) { return refused }
+    func addSimple(_ text: String, onTop: Bool, icon: String?, due: Due?, color: TaskColor?) -> String? {
+        if let refused = add(text, icon: icon, due: due, color: color) { return refused }
         if onTop { move(core.cleanText(text: text), to: state.now.isEmpty ? .next : .now, index: 0) }
         return nil
     }
@@ -257,6 +263,41 @@ final class AppModel {
         guard let at = order.firstIndex(of: text), order.indices.contains(at + step) else { return }
         order.swapAt(at, at + step)
         arrange(columns, order)
+    }
+
+    // MARK: Sorting and filtering by due date
+
+    enum Order { case due, name }
+    enum Filter: CaseIterable { case all, today, week }
+
+    /// Sorts once, each section for itself, or all of them as one list. Afterwards everything can still be dragged.
+    func sort(_ columns: [Column], by order: Order, asOne: Bool) {
+        let old = columns.flatMap { state.column(c: $0) }
+        let new = asOne ? sorted(old, by: order) : columns.flatMap { sorted(state.column(c: $0), by: order) }
+        guard new != old else { return }
+        arrange(columns, new)
+        notice = Notice(text: order == .due ? String(localized: "Sorted by date") : String(localized: "Sorted by name"), undo: true) { [weak self] in
+            self?.arrange(columns, old)
+        }
+    }
+
+    /// Tasks without a date keep their order behind the others.
+    private func sorted(_ tasks: [String], by order: Order) -> [String] {
+        func key(_ text: String) -> String { core.due(text: text).map { $0.day + ($0.time ?? "99") } ?? "~" }
+        return tasks.enumerated().sorted { a, b in
+            let result = order == .name ? a.element.localizedStandardCompare(b.element) : key(a.element).compare(key(b.element), options: .literal)
+            return result == .orderedSame ? a.offset < b.offset : result == .orderedAscending
+        }
+        .map(\.element)
+    }
+
+    /// Whether the filter lets this task through; what is overdue counts as today.
+    func isShown(_ text: String) -> Bool {
+        guard filter != .all else { return true }
+        guard let due = due(text) else { return false }
+        if filter == .today { return due.day <= Day.text(.now) }
+        let week = Calendar.current.dateInterval(of: .weekOfYear, for: .now)
+        return due.day <= Day.text(week.map { $0.end.addingTimeInterval(-3600) } ?? .now)
     }
 
     /// Someday was switched off: its tasks go to Next.
@@ -408,11 +449,11 @@ final class AppModel {
         planStepEnd()
     }
 
-    /// iOS announces the end of the step.
-    private func planStepEnd() {
+    /// iOS announces the end of the step, unless the timer in routines is switched off.
+    func planStepEnd() {
         let active = run.map { !$0.isFinished } ?? false
         keepAwake()
-        guard let run, active, run.endsAt > 0 else { return alerts.updateStep(nil, end: nil) }
+        guard let run, active, run.endsAt > 0, UserDefaults.standard.bool(forKey: "runTimer") else { return alerts.updateStep(nil, end: nil) }
         alerts.updateStep(run.step.text, end: Date(ms: run.endsAt))
     }
 
@@ -471,7 +512,7 @@ final class AppModel {
 
     func sayStep() {
         guard let step = run?.step else { return }
-        say(step.minutes > 0 ? step.text + ", " + String(localized: "\(Int(step.minutes)) minutes") : step.text)
+        say(step.minutes > 0 && UserDefaults.standard.bool(forKey: "runTimer") ? step.text + ", " + String(localized: "\(Int(step.minutes)) minutes") : step.text)
     }
 
     func say(_ text: String) {

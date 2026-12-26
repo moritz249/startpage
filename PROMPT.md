@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 26.12.2026 (Flachere Wellen, Version 158; iPhone-App nach dem ersten Test überarbeitet)**:
+- Wunsch Moritz nach dem Test auf dem iPhone. Web: Wellen halb so hoch und rund statt spitz (Kontrollpunkte wie bei einem Sinus)
+- iPhone-App: + unten rechts, ⋯ oben rechts mit den Einstellungen des Bildschirms, Sortieren und Filtern nach Datum, Wischen zwischen Start, Board und Routinen, Leiste unten nur mit Symbolen, Board mit drei Flächen statt Zählern, laufende Routine nur mit dem Schritt (Zurück, Erledigt, Überspringen), Einstellungen nach Bereichen benannt, Hintergrund nur auf Start und in der laufenden Routine
+- iPhone, Fokus-Screen (Moritz: Variante B): Timer anfangs aus und über ⋯ einschaltbar, dann als kleine Kapsel unter der Aufgabe; unten immer „Erledigt“ und + in einer Reihe. „Neue Aufgabe“ vom Sperrbildschirm öffnet nur ein Feld mit Tastatur. Zeit im Widget größer
+- Web und Android dafür: offen (docs/parity.md)
+- checks.js: iPhone 13 1051/1051, Desktop 1021/1027 (bekanntes TC2 von main). Nicht geprüft: echtes iPhone
+
 **Stand 25.12.2026 (Hintergrund: Stärke und Tempo, Version 157)**:
 - Wunsch Moritz: mehr Individualität bei den Hintergründen; aus drei Vorschlägen „1“
 - Stärke Zart / Normal / Kräftig (0,6 / 1 / 1,4), Tempo Ruhig / Mittel / Lebhaft (1 / 2 / 3,5). Gilt für alle Themes auf diesem Gerät (`state.wpPower`, `state.wpSpeed`), Attribute `data-wps`, `data-wpv` am body

@@ -11,13 +11,17 @@ struct RoutineEditor: View {
     @State private var editing: RoutineDraft.Step?
     @State private var newStep = ""
     @State private var deleted = false
-    @FocusState private var addingStep: Bool
+    @FocusState private var field: Field?
+
+    private enum Field { case name, trigger, step }
 
     var body: some View {
         Form {
             Section {
-                TextField("Name, e.g. Morning", text: $draft.name).accessibilityIdentifier("routineName")
-                TextField("When? e.g. after getting up", text: $draft.trigger)
+                TextField("Name, e.g. Morning", text: $draft.name).focused($field, equals: .name).accessibilityIdentifier("routineName")
+                TextField("When? e.g. after getting up", text: $draft.trigger).focused($field, equals: .trigger)
+            } footer: {
+                Text("Everything is saved automatically.").foregroundStyle(t.muted)
             }
             .listRowBackground(t.panel)
             Section {
@@ -31,7 +35,7 @@ struct RoutineEditor: View {
                 .onMove { draft.steps.move(fromOffsets: $0, toOffset: $1) }
                 .onDelete { draft.steps.remove(atOffsets: $0) }
                 TextField("Add step", text: $newStep)
-                    .focused($addingStep)
+                    .focused($field, equals: .step)
                     .submitLabel(.next)
                     .onSubmit(addStep)
                     .accessibilityIdentifier("addStep")
@@ -76,13 +80,23 @@ struct RoutineEditor: View {
         .navigationTitle(isNew ? "New routine" : "Routine")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            if !draft.steps.isEmpty && !addingStep {
+            if !draft.steps.isEmpty && field == nil {
                 StartRoutine(routine: draft.routine, before: save) { Label("Start routine", systemImage: "play.fill") }
                     .buttonStyle(PrimaryButton())
                     .accessibilityIdentifier("startThisRoutine")
                     .padding(.horizontal, 20)
                     .padding(.vertical, 8)
                     .background(t.page)
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    addStep()
+                    field = nil
+                }
+                .accessibilityIdentifier("closeKeyboard")
             }
         }
         .sheet(item: $editing) { step in
@@ -111,7 +125,7 @@ struct RoutineEditor: View {
         newStep = ""
         guard !text.isEmpty else { return }
         draft.steps.append(.init(text: text))
-        addingStep = true
+        field = .step
     }
 
     private func delete() {
@@ -164,14 +178,13 @@ private struct StepSheet: View {
             Form {
                 Section {
                     TextField("Step", text: $step.text, axis: .vertical).lineLimit(1...3).accessibilityIdentifier("stepText")
-                    LabeledContent("Minutes") {
-                        TextField("no timer", text: minutes)
-                            .keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing)
-                            .accessibilityIdentifier("stepMinutes")
+                    Picker("Minutes", selection: $step.minutes) {
+                        Text("no timer").tag(0)
+                        ForEach(1...Int(Routines.shared.MAX_MINUTES), id: \.self) { Text("\($0) min").tag($0) }
                     }
-                } footer: {
-                    Text("Leave minutes empty = step without a timer.").foregroundStyle(t.muted)
+                    .pickerStyle(.wheel)
+                    .frame(height: 140)
+                    .accessibilityIdentifier("stepMinutes")
                 }
                 .listRowBackground(t.panel)
                 Section {
@@ -208,12 +221,5 @@ private struct StepSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-    }
-
-    /// An empty field means no timer.
-    private var minutes: Binding<String> {
-        Binding { step.minutes == 0 ? "" : String(step.minutes) } set: {
-            step.minutes = min(max(Int($0.filter(\.isNumber)) ?? 0, 0), Int(Routines.shared.MAX_MINUTES))
-        }
     }
 }

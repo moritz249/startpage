@@ -26,8 +26,12 @@ struct BoardView: View {
 
     private var modelRows: [Row] {
         columns.flatMap { column -> [Row] in
-            if column == .someday && !settings.somedayOpen { return [.heading(column)] }
+            if column == .someday && !settings.somedayOpen && model.filter == .all { return [.heading(column)] }
             let tasks = model.state.column(c: column)
+            if model.filter != .all {
+                let shown = tasks.filter(model.isShown)
+                return shown.isEmpty ? [] : [.heading(column)] + shown.map { .task($0, column) }
+            }
             return [.heading(column)] + (tasks.isEmpty ? [.empty(column)] : tasks.map { .task($0, column) })
         }
     }
@@ -35,66 +39,70 @@ struct BoardView: View {
     var body: some View {
         NavigationStack {
             List {
+                FilterNote(isEmpty: rows.isEmpty)
                 ForEach(rows, id: \.self) { row in
                     switch row {
                     // iOS puts nothing in the place of a row that can't be moved. So only the first heading is fixed: every section
                     // can also be reached when it is empty, and at its end. A heading that was dragged goes back (see `drop`).
-                    case .heading(let column): heading(column).moveDisabled(column == .now)
-                    case .empty(let column): empty(column)
+                    case .heading(let column): heading(column).moveDisabled(column == .now || model.filter != .all)
+                    case .empty(let column): empty(column).listRowBackground(card(row, column))
                     case .task(let text, let column):
                         TaskRow(text: text, column: column, columns: [column], targets: columns.filter { $0 != column }) { editing = TaskRef(id: text) }
+                            .listRowBackground(card(row, column))
+                            .moveDisabled(model.filter != .all)
                     }
                 }
                 .onMove(perform: drop)
-                DoneLink().listRowBackground(t.page)
+                DoneLink()
             }
             .listStyle(.plain)
             .themedList(t)
+            .modifier(TabSwipe(from: .board))
+            .modifier(PlusButton(title: "New task", id: "newTaskBoard") { adding = true })
             .navigationTitle("Board")
             .toolbar {
-                Button { adding = true } label: { Label("New task", systemImage: t.shapes ? "triangle.fill" : "plus") }
-                    .accessibilityIdentifier("newTaskBoard")
+                OptionsMenu(id: "boardMenu") {
+                    // Now stays as it is: its first task is the one on Start
+                    SortAndFilter(columns: columns.filter { $0 != .now }, asOne: false)
+                    Menu("View", systemImage: "eye") { BoardOptions() }
+                    if model.state.backlog.count > 1 {
+                        Button("Clear Next", systemImage: "trash", role: .destructive) { model.clearNext() }
+                    }
+                }
             }
         }
         .onChange(of: model.state, initial: true) { rows = modelRows }
+        .onChange(of: model.filter) { rows = modelRows }
         .onChange(of: settings.somedayOpen) { rows = modelRows }
         .onChange(of: settings.somedayOn) { rows = modelRows }
         .sheet(isPresented: $adding) { AddTaskSheet() }
         .sheet(item: $editing) { TaskSheet(text: $0.id) }
     }
 
-    private func heading(_ column: Column) -> some View {
-        let count = model.state.column(c: column).count
-        return HStack(spacing: 8) {
-            Image(systemName: column.icon).foregroundStyle(t.muted).accessibilityHidden(true)
-            Text(column.title).font(.headline)
-            Text(verbatim: column == .now ? "\(count)/3" : "\(count)").font(.subheadline.monospacedDigit()).foregroundStyle(t.muted)
-            Spacer()
-            if column == .next && count > 1 {
-                Menu {
-                    Button("Clear Next", systemImage: "trash", role: .destructive) { model.clearNext() }
-                } label: {
-                    Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect)
-                }
-                .foregroundStyle(t.muted)
-                .accessibilityLabel("More")
-            }
-            if column == .someday {
-                Button { settings.somedayOpen.toggle() } label: {
-                    Image(systemName: settings.somedayOpen ? "chevron.down" : "chevron.right")
-                        .font(.footnote.weight(.semibold)).frame(width: 44, height: 44).contentShape(.rect)
+    @ViewBuilder private func heading(_ column: Column) -> some View {
+        let title = Text(column.title).font(.title3.weight(.semibold))
+        Group {
+            if column == .someday && model.filter == .all {
+                Button { if !TabSwipe.isMoving { settings.somedayOpen.toggle() } } label: {
+                    HStack(spacing: 8) {
+                        title
+                        Image(systemName: settings.somedayOpen ? "chevron.down" : "chevron.right").font(.footnote.weight(.semibold))
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(t.muted)
                 .accessibilityLabel(settings.somedayOpen ? "Hide the tasks in Someday" : "Show the tasks in Someday")
                 .accessibilityIdentifier("foldSomeday")
+            } else {
+                title.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
         }
-        .foregroundStyle(t.fg)
-        .frame(minHeight: 44)
-        .padding(.top, column == .now ? 0 : 16)
+        .foregroundStyle(column == .someday ? t.muted : t.fg)
+        .padding(.top, column == .now ? 0 : 12)
         .accessibilityAddTraits(.isHeader)
-        .listRowBackground(t.page)
+        .listRowInsets(EdgeInsets(top: 0, leading: Card.margin + 4, bottom: 0, trailing: Card.margin))
+        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
 
@@ -102,8 +110,20 @@ struct BoardView: View {
         Text(column == .now ? "Drag a task here to start with it." : column == .next ? "New tasks land here." : "For anything that can wait.")
             .font(.subheadline)
             .foregroundStyle(t.muted)
-            .listRowBackground(t.panel)
-            .listRowSeparatorTint(t.line)
+            .frame(minHeight: 44)
+            .listRowInsets(EdgeInsets(top: 4, leading: Card.margin + 16, bottom: 4, trailing: Card.margin + 16))
+            .listRowSeparator(.hidden)
+    }
+
+    /// The three sections differ in their surface: Now is tinted, Next is a plain card, Someday only an outline.
+    private func card(_ row: Row, _ column: Column) -> Card {
+        let at = rows.firstIndex(of: row) ?? 0
+        func isHeading(_ index: Int) -> Bool {
+            guard rows.indices.contains(index), case .heading = rows[index] else { return !rows.indices.contains(index) }
+            return true
+        }
+        let look: Card.Look = column == .now ? .tinted : column == .next ? .plain : .outline
+        return Card(look: look, isFirst: isHeading(at - 1), isLast: isHeading(at + 1))
     }
 
     /// Turns a position in the whole list into a section and a position within it.
@@ -133,6 +153,33 @@ struct BoardView: View {
     }
 }
 
+/// The part of a section's card that lies behind one row. The rows stay rows of one list, so that a task can be dragged anywhere.
+struct Card: View {
+    enum Look { case tinted, plain, outline }
+
+    static let margin = 20.0
+
+    let look: Look
+    let isFirst: Bool
+    let isLast: Bool
+    @Environment(\.theme) private var t
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 20)
+        ZStack {
+            if look != .outline { shape.fill(t.panel) }
+            if look == .tinted { shape.fill(t.step.opacity(0.14)) }
+            if look != .plain { shape.strokeBorder(look == .tinted ? t.step.opacity(0.55) : t.line, lineWidth: look == .tinted ? 1.5 : 1) }
+        }
+        // Where the section goes on, the rounded ends lie outside the row
+        .padding(.top, isFirst ? 0 : -30)
+        .padding(.bottom, isLast ? 0 : -30)
+        .clipped()
+        .overlay(alignment: .bottom) { if !isLast { t.line.frame(height: 0.5) } }
+        .padding(.horizontal, Self.margin)
+    }
+}
+
 /// One task on the board or in the simple list: complete, edit, and the rest behind ⋯ or by swiping.
 struct TaskRow: View {
     let text: String
@@ -155,7 +202,7 @@ struct TaskRow: View {
                 Image(systemName: "circle")
                     .font(.title2.weight(.light))
                     .foregroundStyle(model.state.colors[text]?.color ?? t.muted)
-                    .frame(width: 44, height: 44)
+                    .frame(minWidth: 44, minHeight: 44)   // with very large text the circle is wider
                     .contentShape(.rect)
             }
             .accessibilityLabel("Complete \(text)")
@@ -169,8 +216,8 @@ struct TaskRow: View {
                             .font(large ? .system(size: largeText) : t.textFont)
                             .fontWeight(column == .now && !settings.simple ? .semibold : .regular)
                             .foregroundStyle(column == .someday && !columns.contains(.now) ? t.muted : t.fg)
-                        if let due = model.due(text) { DueLabel(due: due).font(.footnote) }
-                        if let note = model.state.notes[text] {
+                        if settings.rowDue, let due = model.due(text) { DueLabel(due: due).font(.footnote) }
+                        if settings.rowNotes, let note = model.state.notes[text] {
                             Text(note).font(.footnote).foregroundStyle(t.muted).lineLimit(1)
                         }
                     }
@@ -188,25 +235,26 @@ struct TaskRow: View {
                         model.move(text, to: target)
                     }
                 }
-                if text != list.first { Button("Move up", systemImage: "arrow.up") { model.shift(text, by: -1, in: columns) } }
-                if text != list.last { Button("Move down", systemImage: "arrow.down") { model.shift(text, by: 1, in: columns) } }
+                if model.filter == .all && text != list.first { Button("Move up", systemImage: "arrow.up") { model.shift(text, by: -1, in: columns) } }
+                if model.filter == .all && text != list.last { Button("Move down", systemImage: "arrow.down") { model.shift(text, by: 1, in: columns) } }
                 Button("Delete task", systemImage: "trash", role: .destructive) { model.remove(text) }
             } label: {
-                Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect)
+                Image(systemName: "ellipsis").frame(minWidth: 44, minHeight: 44).contentShape(.rect)
             }
             .foregroundStyle(t.muted)
             .accessibilityLabel("More for \(text)")
         }
         .buttonStyle(.plain)
-        .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
-        .listRowBackground(t.panel)
-        .listRowSeparatorTint(t.line)
         .swipeActions(edge: .trailing) {
             Button("Delete", systemImage: "trash", role: .destructive) { model.remove(text) }.tint(.red)
         }
         .swipeActions(edge: .leading) {
             Button("Complete", systemImage: "checkmark", action: complete).tint(.green)
         }
+        .modifier(TabSwipe.Excluded())
+        // These two have to come last, or iOS ignores them. The card draws its own line
+        .listRowInsets(EdgeInsets(top: 4, leading: Card.margin + 4, bottom: 4, trailing: Card.margin + 4))
+        .listRowSeparator(.hidden)
     }
 
     private func complete() {
@@ -226,22 +274,16 @@ extension Column {
 
 /// The row that leads to the Done list.
 struct DoneLink: View {
-    @Environment(AppModel.self) private var model
     @Environment(\.theme) private var t
 
     var body: some View {
         NavigationLink { DoneListView() } label: {
-            HStack {
-                Label("Done", systemImage: "checkmark.circle")
-                Spacer()
-                Text("\(model.state.history.count)").foregroundStyle(t.muted)
-            }
-            .foregroundStyle(t.fg)
-            .frame(minHeight: 44)
+            Text("Done").foregroundStyle(t.muted).frame(minHeight: 44)
         }
         .accessibilityIdentifier("doneList")
+        .listRowInsets(EdgeInsets(top: 8, leading: Card.margin + 4, bottom: 0, trailing: Card.margin))
+        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .padding(.top, 16)
     }
 }
 

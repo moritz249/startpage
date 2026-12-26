@@ -75,6 +75,33 @@ struct FlowPicture: View {
     }
 }
 
+/// One task stands out, the others step back behind it.
+private struct OneTaskPicture: View {
+    @Environment(\.theme) private var t
+
+    var body: some View {
+        VStack(spacing: 12) {
+            waiting(140)
+            HStack(spacing: 14) {
+                Image(systemName: "circle").font(.title.weight(.light))
+                Capsule().frame(width: 130, height: 12)
+            }
+            .foregroundStyle(t.stepFg)
+            .padding(.horizontal, 24)
+            .frame(height: 84)
+            .background(t.step, in: .rect(cornerRadius: 22))
+            waiting(180)
+            waiting(120)
+        }
+        .padding(.vertical, 12)
+        .accessibilityHidden(true)
+    }
+
+    private func waiting(_ width: Double) -> some View {
+        Capsule().fill(t.line).frame(width: width, height: 10).frame(height: 28)
+    }
+}
+
 /// Shown once, when someone changes from the simple list to the full Mono.
 struct FocusIntro: View {
     @Environment(AppModel.self) private var model
@@ -84,10 +111,17 @@ struct FocusIntro: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    Text("One tap starts \(Int(model.state.focusMin)) minutes of focus, then a \(Int(model.state.breakMin)) minute break.").foregroundStyle(t.fg)
-                    FlowPicture()
+                VStack(spacing: 28) {
+                    OneTaskPicture()
+                    VStack(spacing: 8) {
+                        Text("One task at a time").font(.title2.weight(.semibold))
+                        Text("Start shows only this one. All others wait on the board.").foregroundStyle(t.muted)
+                    }
+                    Label("If you like, turn on a timer with ⋯.", systemImage: "timer").font(.subheadline).foregroundStyle(t.muted)
                 }
+                .foregroundStyle(t.fg)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
                 .padding(20)
             }
             .background(t.bg.ignoresSafeArea())

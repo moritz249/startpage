@@ -7,7 +7,6 @@ struct SettingsView: View {
     @Environment(\.theme) private var t
 
     var body: some View {
-        @Bindable var settings = settings
         NavigationStack {
             Form {
                 Section {
@@ -22,19 +21,23 @@ struct SettingsView: View {
                 .listRowBackground(Color.clear)
                 Section {
                     if settings.simple {
-                        NavigationLink { ListOptionsView() } label: { row("Your list", "list.bullet", 0xFF6B2C) }.accessibilityIdentifier("listOptions")
+                        NavigationLink { ListOptionsView() } label: { row("List", "list.bullet", 0xFF6B2C) }.accessibilityIdentifier("listOptions")
                     } else {
-                        NavigationLink { StartOptionsView() } label: { row("Timer & Start", "timer", 0xFF6B2C) }.accessibilityIdentifier("startOptions")
+                        NavigationLink { StartOptionsView() } label: { row("Focus", "scope", 0xFF6B2C) }.accessibilityIdentifier("startOptions")
+                        NavigationLink { BoardOptionsView() } label: { row("Board", "rectangle.split.3x1", 0xF5A623) }.accessibilityIdentifier("boardOptions")
                     }
+                    NavigationLink { RoutineOptionsView() } label: {
+                        LabeledContent { Text(settings.routinesOn ? "On" : "Off") } label: { row("Routines", "repeat", 0x5E5CE6) }
+                    }
+                    .accessibilityIdentifier("routineOptions")
+                }
+                .listRowBackground(t.panel)
+                Section {
                     NavigationLink { AppearanceView() } label: {
                         LabeledContent { Text(model.theme(settings.theme, settings).name) } label: { row("Appearance", "circle.lefthalf.filled", 0x0A84FF) }
                     }
                     .accessibilityIdentifier("appearance")
                     NavigationLink { NotificationsView() } label: { row("Notifications", "bell", 0xE5383B) }.accessibilityIdentifier("notifications")
-                }
-                .listRowBackground(t.panel)
-                Section {
-                    Toggle(isOn: $settings.routinesOn) { row("Routines", "repeat", 0x5E5CE6) }.tint(.green).accessibilityIdentifier("routinesOn")
                 }
                 .listRowBackground(t.panel)
                 #if FOCUS_LOCK
@@ -101,9 +104,14 @@ private struct StartOptionsView: View {
     var body: some View {
         @Bindable var settings = settings
         Form {
-            Section("Focus timer") {
-                Toggle("Timer on Start", isOn: $settings.timerOn).tint(.green)
-                if settings.timerOn {
+            Section {
+                FocusOptions()
+            } footer: {
+                Text("One task at a time. The timer is an extra: it counts while you work. A date shows when a task is due.").foregroundStyle(t.muted)
+            }
+            .listRowBackground(t.panel)
+            if settings.timerOn {
+                Section("Focus timer") {
                     Stepper(value: minutes(forBreak: false), in: 5...240, step: 5) {
                         LabeledContent("Focus", value: "\(model.state.focusMin) min")
                     }
@@ -111,9 +119,7 @@ private struct StartOptionsView: View {
                         LabeledContent("Break", value: "\(model.state.breakMin) min")
                     }
                 }
-            }
-            .listRowBackground(t.panel)
-            if settings.timerOn {
+                .listRowBackground(t.panel)
                 Section {
                     Toggle("Timer in the Dynamic Island", isOn: $settings.liveTimer).tint(.green).accessibilityIdentifier("liveTimer")
                     if settings.liveTimer {
@@ -124,18 +130,10 @@ private struct StartOptionsView: View {
                 }
                 .listRowBackground(t.panel)
             }
-            Section {
-                Toggle("Show the next task on Start", isOn: $settings.upNext).tint(.green)
-                Toggle("Show Someday", isOn: $settings.somedayOn).tint(.green).accessibilityIdentifier("somedayOn")
-                    .onChange(of: settings.somedayOn) { _, on in if !on { model.emptySomeday() } }
-            } footer: {
-                Text("Someday is for what can wait. Off: its tasks move to Next.").foregroundStyle(t.muted)
-            }
-            .listRowBackground(t.panel)
         }
         .foregroundStyle(t.fg)
         .themedList(t)
-        .navigationTitle("Timer & Start")
+        .navigationTitle("Focus")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -144,39 +142,53 @@ private struct StartOptionsView: View {
     }
 }
 
-/// The options of the simple list, in the settings and in the menu at the list itself.
-struct ListOptions: View {
-    @Environment(DeviceSettings.self) private var settings
+/// A page with the options that the screen itself also has in its menu.
+private struct OptionsPage<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: Content
+    @Environment(\.theme) private var t
 
     var body: some View {
-        @Bindable var settings = settings
-        Toggle("Show Someday", isOn: $settings.simpleLater).tint(.green).accessibilityIdentifier("simpleLater")
-        Toggle("Show completed tasks", isOn: $settings.simpleDone).tint(.green)
-        Picker("New tasks", selection: $settings.simpleOnTop) {
-            Text("Top").tag(true)
-            Text("Bottom").tag(false)
-        }
-        Picker("Size", selection: $settings.simpleLarge) {
-            Text("Normal").tag(false)
-            Text("Large").tag(true)
-        }
+        Form { content.listRowBackground(t.panel) }
+            .foregroundStyle(t.fg)
+            .themedList(t)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 private struct ListOptionsView: View {
+    var body: some View { OptionsPage(title: "List") { Section { ListOptions() } } }
+}
+
+private struct BoardOptionsView: View {
     @Environment(\.theme) private var t
 
     var body: some View {
-        Form {
+        OptionsPage(title: "Board") {
             Section {
-                ListOptions()
+                BoardOptions()
+            } footer: {
+                Text("Someday is for what can wait. Off: its tasks move to Next.").foregroundStyle(t.muted)
             }
-            .listRowBackground(t.panel)
         }
-        .foregroundStyle(t.fg)
-        .themedList(t)
-        .navigationTitle("Your list")
-        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct RoutineOptionsView: View {
+    @Environment(DeviceSettings.self) private var settings
+
+    var body: some View {
+        @Bindable var settings = settings
+        OptionsPage(title: "Routines") {
+            Section { Toggle("Show routines", isOn: $settings.routinesOn).tint(.green).accessibilityIdentifier("routinesOn") }
+            if settings.routinesOn {
+                Section("While one is running") {
+                    RunOptions()
+                    LabeledContent("Text size") { RunSize() }
+                }
+            }
+        }
     }
 }
 

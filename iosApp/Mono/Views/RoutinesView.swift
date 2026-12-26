@@ -10,7 +10,6 @@ struct RoutinesView: View {
     }
 
     @Environment(AppModel.self) private var model
-    @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @State private var path: [Page] = []
 
@@ -20,21 +19,16 @@ struct RoutinesView: View {
         let rest = all.filter { r in !today.contains { $0.id == r.id } }
         NavigationStack(path: $path) {
             List {
-                if !settings.routinesExplained { explanation }
-                if all.isEmpty {
-                    Text("No routines yet. Create the first one with +.")
-                        .foregroundStyle(t.muted)
-                        .listRowBackground(t.panel)
-                }
-                if !today.isEmpty { section("Today", today) }
-                if !rest.isEmpty { section(today.isEmpty ? "All" : "Other", rest) }
+                if !today.isEmpty { cards("Today", today) }
+                if !rest.isEmpty { cards(today.isEmpty ? "All" : "Other", rest) }
             }
+            .listSectionSpacing(12)
             .themedList(t)
+            .overlay { if all.isEmpty { first } }
+            .modifier(TabSwipe(from: .routines))
+            .modifier(PlusButton(title: "New routine", id: "newRoutine", isOn: !all.isEmpty) { path = [.new] })
             .navigationTitle("Routines")
-            .toolbar {
-                Button { path = [.new] } label: { Label("New routine", systemImage: "plus") }
-                    .accessibilityIdentifier("newRoutine")
-            }
+            .toolbar { OptionsMenu(id: "routineMenu") { RunOptions() } }
             .navigationDestination(for: Page.self) { page in
                 switch page {
                 case .new: NewRoutineView(path: $path)
@@ -45,78 +39,121 @@ struct RoutinesView: View {
         }
     }
 
-    private var explanation: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("How routines work").font(.headline)
-                Text("**Set it up once:** a fixed sequence, for example for the morning. Each step can have a duration.")
-                Text("**Start with ▶:** you only see one step, large and with its own timer. “Done” brings the next one.")
-                Text("**It stays:** unlike a task, a routine is still there afterwards. Start it again the next day.")
-                Button("Got it") { settings.routinesExplained = true }
-                    .font(.body.weight(.semibold))
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier("routinesExplained")
+    /// Before the first routine: what one is, as a picture.
+    private var first: some View {
+        VStack(spacing: 24) {
+            HStack(spacing: 14) {
+                tile("glass-water", .blue)
+                chevron
+                tile("shower-head", .yellow)
+                chevron
+                tile("notebook-pen", .green)
             }
-            .font(.subheadline)
-            .foregroundStyle(t.fg)
-            .padding(.vertical, 4)
+            .accessibilityHidden(true)
+            Text("Step by step").font(.title2.weight(.semibold)).foregroundStyle(t.fg)
+            Button("Create the first routine") { path = [.new] }
+                .buttonStyle(PrimaryButton())
+                .frame(maxWidth: 280)
+                .accessibilityIdentifier("newRoutine")
         }
-        .listRowBackground(t.panel)
+        .padding(20)
     }
 
-    private func section(_ title: LocalizedStringKey, _ routines: [Routine]) -> some View {
-        Section {
-            ForEach(routines, id: \.id) { routine in
-                HStack(spacing: 8) {
-                    Button { path = [.edit(RoutineDraft(routine), isNew: false)] } label: { row(routine) }
-                        .buttonStyle(.plain)
-                        .accessibilityHint("Edits the routine")
-                    if !routine.steps.isEmpty {
-                        StartRoutine(routine: routine) {
-                            Image(systemName: "play.fill")
-                                .frame(width: 44, height: 44)
-                                .foregroundStyle(t.fg)
-                                .background(t.button, in: .circle)
-                                .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Start \(routine.title)")
-                        .accessibilityIdentifier("startRoutine")
+    private var chevron: some View { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(t.muted) }
+
+    private func tile(_ icon: String, _ color: TaskColor) -> some View {
+        IconView(icon, size: 30).foregroundStyle(color.color).frame(width: 64, height: 64).background(color.color.opacity(0.16), in: .rect(cornerRadius: 16))
+    }
+
+    /// Every routine is a card of its own; the title stands above the first one.
+    private func cards(_ title: LocalizedStringKey, _ routines: [Routine]) -> some View {
+        ForEach(routines, id: \.id) { routine in
+            Section {
+                card(routine)
+                    .modifier(TabSwipe.Excluded())
+                    .listRowBackground(t.panel)
+                    .swipeActions(edge: .trailing) {
+                        Button("Delete", systemImage: "trash", role: .destructive) { model.delete(routine) }.tint(.red)
+                        Button("Duplicate", systemImage: "plus.square.on.square") { model.duplicate(routine) }.tint(.gray)
                     }
-                }
-                .listRowBackground(t.panel)
-                .listRowSeparatorTint(t.line)
-                .swipeActions(edge: .trailing) {
-                    Button("Delete", systemImage: "trash", role: .destructive) { model.delete(routine) }.tint(.red)
-                    Button("Duplicate", systemImage: "plus.square.on.square") { model.duplicate(routine) }.tint(.gray)
-                }
-                .contextMenu {
-                    Button("Duplicate", systemImage: "plus.square.on.square") { model.duplicate(routine) }
-                    if !routine.steps.isEmpty { Button("Copy start link", systemImage: "link") { model.copyStartLink(routine) } }
-                    Button("Delete", systemImage: "trash", role: .destructive) { model.delete(routine) }
-                }
+                    .contextMenu {
+                        Button("Duplicate", systemImage: "plus.square.on.square") { model.duplicate(routine) }
+                        if !routine.steps.isEmpty { Button("Copy start link", systemImage: "link") { model.copyStartLink(routine) } }
+                        Button("Delete", systemImage: "trash", role: .destructive) { model.delete(routine) }
+                    }
+            } header: {
+                if routine.id == routines.first?.id { Text(title).foregroundStyle(t.muted) }
             }
-        } header: {
-            Text(title).foregroundStyle(t.muted)
         }
     }
 
-    private func row(_ routine: Routine) -> some View {
-        HStack(spacing: 12) {
-            RoutineIcon(icon: routine.icon, color: routine.color)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(routine.title).fontWeight(.medium).foregroundStyle(t.fg)
-                if let schedule = routine.schedule { Text(schedule).font(.footnote).foregroundStyle(t.muted) }
-                Text(routine.steps.isEmpty ? String(localized: "no steps yet") : amount(routine.steps))
-                    .font(.footnote).foregroundStyle(t.muted)
-                if routine.doneToday {
-                    Label("done today", systemImage: "checkmark").labelStyle(.titleAndIcon).font(.footnote).foregroundStyle(t.muted)
+    private func card(_ routine: Routine) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Button { path = [.edit(RoutineDraft(routine), isNew: false)] } label: {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 14) {
+                        RoutineIcon(icon: routine.icon, color: routine.color, size: 56)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(routine.title).font(.title3.weight(.semibold)).foregroundStyle(t.fg)
+                            Text(detail(routine)).font(.subheadline).foregroundStyle(t.muted)
+                            if routine.doneToday {
+                                Label("done today", systemImage: "checkmark").labelStyle(.titleAndIcon).font(.footnote).foregroundStyle(t.muted)
+                            }
+                        }
+                    }
+                    .frame(minHeight: 56)
+                    if t.icons != .off && !routine.steps.isEmpty { StepChain(steps: routine.steps) }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
             }
-            Spacer(minLength: 0)
+            .buttonStyle(.plain)
+            .accessibilityHint("Edits the routine")
+            if !routine.steps.isEmpty {
+                StartRoutine(routine: routine) {
+                    Image(systemName: "play.fill")
+                        .font(.title3)
+                        .foregroundStyle(t.stepFg)
+                        .frame(width: 50, height: 50)
+                        .background(t.step, in: .circle)
+                        .contentShape(.circle)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 3)
+                .accessibilityLabel("Start \(routine.title)")
+                .accessibilityIdentifier("startRoutine")
+            }
         }
-        .frame(minHeight: 44)
-        .contentShape(.rect)
+        .padding(.vertical, 6)
+    }
+
+    /// “daily, 07:00 · 21 min”; without either, how many steps there are.
+    private func detail(_ routine: Routine) -> String {
+        guard !routine.steps.isEmpty else { return String(localized: "no steps yet") }
+        let parts = [routine.schedule ?? "", Day.duration(minutes: routine.steps.reduce(0) { $0 + Int($1.minutes) })].filter { !$0.isEmpty }
+        return parts.isEmpty ? amount(routine.steps) : parts.joined(separator: " · ")
+    }
+}
+
+/// The steps of a routine as a row of icons; a step without one is a dot.
+private struct StepChain: View {
+    let steps: [RoutineStep]
+    @Environment(\.theme) private var t
+
+    var body: some View {
+        let shown = steps.count > 6 ? 5 : steps.count
+        HStack(spacing: 7) {
+            ForEach(0..<shown, id: \.self) { index in
+                if index > 0 { Capsule().fill(t.line).frame(width: 12, height: 2) }
+                if let icon = steps[index].icon, IconSet.has(icon) { IconView(icon, size: 20) } else { Circle().frame(width: 7, height: 7) }
+            }
+            if steps.count > shown { Text(verbatim: "+\(steps.count - shown)").font(.subheadline.weight(.medium)) }
+        }
+        .foregroundStyle(t.muted)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .padding(.leading, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(amount(steps))
     }
 }
 
@@ -156,14 +193,15 @@ struct StartRoutine<Content: View>: View {
 struct RoutineIcon: View {
     let icon: String?
     let color: TaskColor?
+    var size = 40.0
     @Environment(\.theme) private var t
 
     var body: some View {
         if t.icons != .off {
-            IconView(IconSet.has(icon) ? icon! : "repeat", size: 22)
+            IconView(IconSet.has(icon) ? icon! : "repeat", size: size * 0.55)
                 .foregroundStyle(color?.color ?? t.fg)
-                .frame(width: 40, height: 40)
-                .background(color?.color.opacity(0.16) ?? t.button, in: .rect(cornerRadius: 10))
+                .frame(width: size, height: size)
+                .background(color?.color.opacity(0.16) ?? t.button, in: .rect(cornerRadius: size / 4))
         }
     }
 }

@@ -45,6 +45,14 @@ private struct Effects: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
     @State private var explaining = false
+    /// “New task” from outside the app: first only the field, then the full sheet with this text if wanted.
+    @State private var quickly = false
+    @State private var started: Started?
+
+    private struct Started: Identifiable {
+        let id = UUID()
+        let text: String
+    }
 
     private struct Notes: Equatable {
         let off: [String]
@@ -55,7 +63,7 @@ private struct Effects: ViewModifier {
         let theme = model.theme(settings.theme, settings)
         // A theme that is always light or always dark looks the same in the widget
         let light = theme.mode == .dark ? theme.dark : theme.light, dark = theme.mode == .light ? theme.light : theme.dark
-        return Glance.Options(simple: settings.simple, liveTimer: settings.liveTimer, taskWhenLocked: settings.taskWhenLocked, light: light.palette, dark: dark.palette)
+        return Glance.Options(simple: settings.simple, simpleLater: settings.simpleLater, liveTimer: settings.liveTimer, taskWhenLocked: settings.taskWhenLocked, light: light.palette, dark: dark.palette)
     }
 
     func body(content: Content) -> some View {
@@ -70,8 +78,10 @@ private struct Effects: ViewModifier {
             .onChange(of: settings.look) { model.shareLook(settings) }
             .onChange(of: settings.theme) { model.shareLook(settings) }
             .onChange(of: settings.sameLook) { _, on in if on { model.takeLook(settings) } }
+            .onChange(of: settings.runTimer) { model.planStepEnd() }
             // Wherever it was switched off: no timer goes on unseen
             .onChange(of: settings.timerOn) { _, on in if !on { model.resetTimer() } }
+            .onAppear { if !settings.timerOn && model.state.timer.running { model.resetTimer() } }
             .onChange(of: settings.simple) { _, simple in
                 if simple {
                     if model.state.timer.running { model.resetTimer() }
@@ -81,6 +91,23 @@ private struct Effects: ViewModifier {
                 }
             }
             .onOpenURL { model.open($0, settings) }
+            // “New task” on the Lock Screen or in Control Center
+            .onChange(of: OutsideRequest.shared.newTask, initial: true) { _, wanted in
+                guard wanted else { return }
+                OutsideRequest.shared.newTask = false
+                guard settings.welcomed, !model.isAddingTask else { return }
+                // Another sheet that is still open would lie on top. It closes as if it was pulled down
+                if let top = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow?.rootViewController }).first {
+                    top.dismiss(animated: false)
+                }
+                quickly = true
+            }
+            .overlay {
+                if quickly {
+                    QuickAdd(close: { quickly = false }, more: { started = Started(text: $0); quickly = false })
+                }
+            }
+            .sheet(item: $started) { AddTaskSheet(text: $0.text) }
             .sheet(isPresented: $explaining, onDismiss: { settings.focusExplained = true }) { FocusIntro() }
             .overlay { if !settings.welcomed { WelcomeView().transition(.opacity) } }
             .animation(.easeInOut(duration: 0.4), value: settings.welcomed)
@@ -100,34 +127,30 @@ private struct Themed: View {
             // The simple mode has no Start; only a running routine needs it
             if !settings.simple || model.run != nil {
                 Group {
-                    if let run = model.run { RunView(run: run) } else { FocusView(tab: $tab) }
+                    if let run = model.run { RunView(run: run, tab: $tab) } else { FocusView(tab: $tab) }
                 }
                 .modifier(NoticeOverlay())
-                .tabItem { Label("Start", systemImage: "house") }
+                .tabItem { icon("house", "Start") }
                 .tag(Tab.start)
             }
             Group { if settings.simple { SimpleListView() } else { BoardView() } }
                 .modifier(RunBar(tab: $tab))
                 .modifier(NoticeOverlay())
                 .tabItem {
-                    if settings.simple {
-                        Label("Tasks", systemImage: "checklist")
-                    } else {
-                        Label("Board", systemImage: t.shapes ? "square.fill" : "rectangle.split.3x1")
-                    }
+                    if settings.simple { icon("checklist", "Tasks") } else { icon(t.shapes ? "square.fill" : "rectangle.split.3x1", "Board") }
                 }
                 .tag(Tab.board)
             if settings.routinesOn {
                 RoutinesView()
                     .modifier(RunBar(tab: $tab))
                     .modifier(NoticeOverlay())
-                    .tabItem { Label("Routines", systemImage: "repeat") }
+                    .tabItem { icon("repeat", "Routines") }
                     .tag(Tab.routines)
             }
             SettingsView()
                 .modifier(RunBar(tab: $tab))
                 .modifier(NoticeOverlay())
-                .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tabItem { icon("gearshape", "Settings") }
                 .tag(Tab.settings)
         }
         .tint(t.fg)
@@ -136,6 +159,11 @@ private struct Themed: View {
         .environment(\.font, t.textFont)
         // An own background can be dark in light mode: the system's own controls then follow it
         .environment(\.colorScheme, t.dark ? .dark : .light)
+    }
+
+    /// The tab bar shows only icons; the names are there for VoiceOver.
+    private func icon(_ name: String, _ title: LocalizedStringKey) -> some View {
+        Image(systemName: name).accessibilityLabel(title)
     }
 }
 

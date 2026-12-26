@@ -7,6 +7,8 @@ final class Glance {
     /// Everything the settings decide about it.
     struct Options: Equatable {
         var simple = false
+        /// The simple list has its own section for Someday.
+        var simpleLater = false
         var liveTimer = true
         var taskWhenLocked = false
         var light, dark: GlanceData.Palette
@@ -26,10 +28,12 @@ final class Glance {
         let end = state.timer.running ? Date(ms: state.timer.endsAt) : Date.now.addingTimeInterval(left)
         let start = end.addingTimeInterval(-length)
 
-        let tasks = options.simple ? state.now + state.backlog : state.now
+        // In the simple mode what its list shows; Someday only counts there if it isn't a section of its own
+        let list = state.now + state.backlog + (options.simple && !options.simpleLater ? state.later : [])
+        let tasks = options.simple ? list : state.now
         let next = options.simple ? tasks.dropFirst() : (state.now.dropFirst() + state.backlog)
         save(GlanceData(
-            task: tasks.first, next: Array(next.prefix(3)), simple: options.simple,
+            task: tasks.first, next: Array(next.prefix(3)), open: list.count, simple: options.simple,
             phase: state.timer.running ? .init(isBreak: isBreak, start: start, end: end) : nil, light: options.light, dark: options.dark
         ))
 

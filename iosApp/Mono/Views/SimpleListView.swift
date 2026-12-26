@@ -21,45 +21,45 @@ struct SimpleListView: View {
     private var list: [Column] { model.simpleColumns(settings) }
 
     private var modelRows: [Row] {
-        func tasks(_ column: Column) -> [Row] { model.state.column(c: column).map { .task($0, column) } }
-        return list.flatMap(tasks) + (settings.simpleLater ? [.someday] + tasks(.someday) : [])
+        func tasks(_ column: Column) -> [Row] { model.state.column(c: column).filter(model.isShown).map { .task($0, column) } }
+        let later = settings.simpleLater ? tasks(.someday) : []
+        return list.flatMap(tasks) + (settings.simpleLater && (model.filter == .all || !later.isEmpty) ? [.someday] + later : [])
     }
 
     var body: some View {
         NavigationStack {
             List {
-                if list.allSatisfy({ model.state.column(c: $0).isEmpty }) {
-                    Text("No tasks yet.").foregroundStyle(t.muted).listRowBackground(Color.clear).listRowSeparator(.hidden)
+                FilterNote(isEmpty: rows.isEmpty)
+                if model.filter == .all && list.allSatisfy({ model.state.column(c: $0).isEmpty }) {
+                    Text("No tasks yet. Add the first one with +.").foregroundStyle(t.muted).listRowBackground(Color.clear).listRowSeparator(.hidden)
                 }
                 ForEach(rows, id: \.self) { row in
                     switch row {
-                    case .someday: heading   // can be moved, so that a task can take its place (see BoardView)
+                    case .someday: heading.moveDisabled(model.filter != .all)   // can be moved, so that a task can take its place (see BoardView)
                     case .task(let text, let column):
                         let isLater = settings.simpleLater && column == .someday
                         TaskRow(text: text, column: column, columns: isLater ? [.someday] : list, targets: targets(isLater)) { editing = TaskRef(id: text) }
+                            .listRowBackground(card(row, isLater))
+                            .moveDisabled(model.filter != .all)
                     }
                 }
                 .onMove(perform: drop)
-                if settings.simpleDone && !model.state.history.isEmpty { DoneLink().listRowBackground(Color.clear) }
+                if settings.simpleDone && !model.state.history.isEmpty { DoneLink() }
             }
             .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .background { Backdrop() }
+            .themedList(t)
+            .modifier(TabSwipe(from: .board))
+            .modifier(PlusButton(title: "New task", id: "newTask") { adding = true })
             .navigationTitle("Tasks")
             .toolbar {
-                Menu { ListOptions().pickerStyle(.menu) } label: { Image(systemName: "ellipsis") }
-                    .accessibilityLabel("List options")
-                    .accessibilityIdentifier("listMenu")
-            }
-            .safeAreaInset(edge: .bottom) {
-                Button { adding = true } label: { Label("New task", systemImage: t.shapes ? "triangle.fill" : "plus") }
-                    .buttonStyle(PrimaryButton())
-                    .accessibilityIdentifier("newTask")
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 12)
+                OptionsMenu(id: "listMenu") {
+                    SortAndFilter(columns: list, asOne: true)
+                    Menu("View", systemImage: "eye") { ListOptions().pickerStyle(.menu) }
+                }
             }
         }
         .onChange(of: model.state, initial: true) { rows = modelRows }
+        .onChange(of: model.filter) { rows = modelRows }
         .onChange(of: settings.simpleLater) { rows = modelRows }
         .onChange(of: model.wantsFirstTask, initial: true) { _, wanted in
             guard wanted else { return }
@@ -72,17 +72,21 @@ struct SimpleListView: View {
 
     private func targets(_ isLater: Bool) -> [Column] { !settings.simpleLater ? [] : isLater ? [.next] : [.someday] }
 
+    private func card(_ row: Row, _ isLater: Bool) -> Card {
+        let at = rows.firstIndex(of: row) ?? 0
+        return Card(look: isLater ? .outline : .plain, isFirst: at == 0 || rows[at - 1] == .someday, isLast: at == rows.count - 1 || rows[at + 1] == .someday)
+    }
+
     private var heading: some View {
-        HStack(spacing: 8) {
-            Image(systemName: Column.someday.icon).foregroundStyle(t.muted).accessibilityHidden(true)
-            Text(Column.someday.title).font(.headline).foregroundStyle(t.fg)
-            Spacer()
-        }
-        .frame(minHeight: 44)
-        .padding(.top, 16)
-        .accessibilityAddTraits(.isHeader)
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
+        Text(Column.someday.title)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(t.muted)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(.top, 12)
+            .accessibilityAddTraits(.isHeader)
+            .listRowInsets(EdgeInsets(top: 0, leading: Card.margin + 4, bottom: 0, trailing: Card.margin))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
     }
 
     private func drop(from: IndexSet, to: Int) {

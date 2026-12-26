@@ -1,16 +1,16 @@
 import MonoCore
 import SwiftUI
 
-/// The hints on Start after the first change to the full Mono: add a task, bring it to Now, start the timer, find the board.
+/// The hints on Start after the first change to the full Mono: add a task, bring it to Now, find the board.
 enum TourStep {
-    case add, pull, timer, board
+    case add, pull, board
 
     static let count = 3
 
     var number: Int {
         switch self {
         case .add: 1
-        case .pull, .timer: 2
+        case .pull: 2
         case .board: 3
         }
     }
@@ -22,7 +22,6 @@ struct TourBubble: View {
     let number: Int
     let go: () -> Void
     let skip: () -> Void
-    @Environment(AppModel.self) private var model
     @Environment(\.theme) private var t
 
     var body: some View {
@@ -70,8 +69,7 @@ struct TourBubble: View {
         switch step {
         case .add: Text("Add tasks here. They go to “Next”.")
         case .pull: Text("Your task is waiting in “Next”. Move it to “Now” here and get started.")
-        case .timer: Text("One tap gives you \(Int(model.state.focusMin)) min of focus, then \(Int(model.state.breakMin)) min of break. Tap the time to change it or to turn the timer off.")
-        case .board: Text("The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.")
+        case .board: Text("All other tasks wait on the board. Hold and drag to sort.")
         }
     }
 
@@ -79,7 +77,6 @@ struct TourBubble: View {
         switch step {
         case .add: "Add a task"
         case .pull: "Begin"
-        case .timer: "Got it"
         case .board: "Show board"
         }
     }

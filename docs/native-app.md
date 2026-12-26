@@ -40,7 +40,7 @@ the native apps through the existing Cloudflare Worker, so the native core must 
 | Notifications | UserNotifications | End of a focus or break phase or of a routine step, due tasks, planned routines |
 | QR code | VisionKit (scan), Core Image (display) | |
 | Quick capture | App Intents, Share Extension | Share the file through the App Group |
-| Widget | WidgetKit | Built; reads a small copy from the App Group, not the file itself |
+| Widget | WidgetKit | Built; reads a small copy from a shared keychain group, not the file itself |
 | Live Activity | ActivityKit | Running timer on the Lock Screen and in the Dynamic Island |
 | Focus lock | FamilyControls, ManagedSettings, DeviceActivity | Needs an entitlement approved by Apple |
 | Core tests | `kotlin.test` on the JVM | Runs on Windows, uses `sync-testdata.json` |
@@ -152,7 +152,7 @@ flowchart TB
 
 - **`shared`** contains everything that is synced, plus the rules for it. No UI and no platform APIs except file, HTTP and crypto.
 - **`iosApp`** renders state and forwards input to the `MonoController`. Appearance, notifications, Live Activity and focus lock are iOS-only.
-- **The widget** runs as a separate process and only reads a small copy (`glance.json`) that the app writes into the App Group container.
+- **The widget** runs as a separate process and only reads a small copy that the app writes into a shared keychain group.
 - **Shortcut and Share** (not built yet) run as separate processes. They use the same core and the same file in the App Group container;
   writes go through `NSFileCoordinator` so the app and its extensions never overwrite each other.
 

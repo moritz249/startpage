@@ -148,20 +148,20 @@ struct WallpaperView: View {
 
     private func waves(_ w: Double, _ h: Double) -> some View {
         ZStack(alignment: .topLeading) {
-            Moving(moves, 90, from: .init(x: -w), to: .init(), back: false) { wave(middle: 80, swing: 90, w, h).fill(tint(0.13)) }
-            Moving(moves, 90, to: .init(x: -w), back: false) { wave(middle: 220, swing: 70, w, h).fill(tint(0.15)) }
+            Moving(moves, 90, from: .init(x: -w), to: .init(), back: false) { wave(middle: 80, swing: 45, w, h).fill(tint(0.13)) }
+            Moving(moves, 90, to: .init(x: -w), back: false) { wave(middle: 220, swing: 35, w, h).fill(tint(0.15)) }
         }
     }
 
-    /// Heights on a field of 420.
+    /// Heights on a field of 420. The control points lie as for a sine, so that the crests are round and not pointed.
     private func wave(middle: Double, swing: Double, _ w: Double, _ h: Double) -> Path {
         let top = h * 0.53333, scale = h * 0.46667 / 420
         func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * w, y: top + y * scale) }
         var path = Path()
         path.move(to: point(0, middle))
         for tile in [0.0, 1.0] {
-            path.addCurve(to: point(tile + 0.5, middle), control1: point(tile + 0.25, middle - swing), control2: point(tile + 0.25, middle - swing))
-            path.addCurve(to: point(tile + 1, middle), control1: point(tile + 0.75, middle + swing), control2: point(tile + 0.75, middle + swing))
+            path.addCurve(to: point(tile + 0.5, middle), control1: point(tile + 0.182, middle - swing), control2: point(tile + 0.318, middle - swing))
+            path.addCurve(to: point(tile + 1, middle), control1: point(tile + 0.682, middle + swing), control2: point(tile + 0.818, middle + swing))
         }
         path.addLine(to: point(2, 420))
         path.addLine(to: point(0, 420))

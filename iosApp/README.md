@@ -18,7 +18,7 @@ Choose a simulator and press ▶. The first build takes a few minutes, because i
 iPhone, choose your team once under the targets *Mono* and *MonoWidget* → *Signing & Capabilities*.
 
 For another bundle id, change only `MONO_BUNDLE_ID` in the build settings of the project (not of a target). The ids of the app, the
-widget (`….widget`) and the app group (`group.…`) follow from it; iOS refuses the app if they don't match.
+widget (`….widget`) and the shared keychain group (`….shared`) follow from it; iOS refuses the app if they don't match.
 
 ## Layout
 
@@ -33,7 +33,7 @@ widget (`….widget`) and the app group (`group.…`) follow from it; iOS refuse
 | `Mono/Theme/` | Colours, own themes, look per theme (`Look.swift`), wallpapers, icons, fonts |
 | `Mono/Data/` | The web app's icons and routine templates, generated: `node tests/app-data.mjs` |
 | `Mono/Glance.swift` | Keeps the widget and the Live Activity up to date, see [below](#widget-and-live-activity) |
-| `MonoWidget/` | Widget extension: the current task (Home Screen, Lock Screen) and the focus timer (Lock Screen, Dynamic Island) |
+| `MonoWidget/` | Widget extension: the current task (Home Screen, Lock Screen), the number of open tasks, the button “New task” and the focus timer (Lock Screen, Dynamic Island) |
 | `MonoShared/` | What the app and the widget extension both need: the data they pass on |
 | `Mono/FocusLock.swift`, `MonoShield/` | Focus lock, switched off, see [below](#focus-lock) |
 | `Mono/Assets.xcassets/` | App icons in light, dark and tinted, drawn by `node iosApp/app-icons.mjs` (needs Playwright) |
@@ -54,14 +54,18 @@ as `ios-screenshots`.
 
 ## Widget and Live Activity
 
-- **The tasks stay in the app's own file.** `Glance` writes a small copy for display (`glance.json`: current task, the next three, running
-  phase, colours) into the app group. The widget only reads it, so it can't change or lose tasks. A widget that changes tasks would need the
+- **The tasks stay in the app's own file.** `Glance` writes a small copy for display (current task, the next three, running
+  phase, colours) into a shared keychain group. The widget only reads it, so it can't change or lose tasks. A widget that changes tasks would need the
   core and `mono.json` in the app group; that move isn't made yet.
 - **No server.** iOS counts down by itself. While Mono is closed, nothing changes the widget: tasks from other devices appear
   there after Mono was opened. At the end of a phase the Live Activity says that it is over and goes away when Mono is opened.
-- **Lock Screen.** The Live Activity shows the task there only if *Settings → Timer & Start → Task on the Lock Screen* is on (off at first). The widget shows it,
+- **Lock Screen.** The Live Activity shows the task there only if *Settings → Focus → Task on the Lock Screen* is on (off at first). The widget shows it,
   because whoever wants it there adds it; iOS can hide it while the iPhone is locked.
-- **Signing.** The Live Activity needs no capability. The widget needs the app group. Without one it only says “Open Mono once”; to install without it, build with
+- **Why the keychain?** The usual way is an app group, but a free Apple account can't sign one (tried on 25 Dec 2026). Any profile [allows](https://developer.apple.com/forums/thread/685723)
+  keychain groups that begin with the own team ID. iOS keeps the copy after Mono is deleted, until it is installed again. With a paid account an app group is the better place.
+- **New task.** The button for the Lock Screen and Control Center (from iOS 18) runs `NewTaskIntent` in the app, which opens only a field with the
+  keyboard (`QuickAdd`); Return adds the task. iOS asks to unlock first, because the app opens. It also shows up in Shortcuts and for the Action button. It needs neither the keychain group nor a paid account.
+- **Signing.** The Live Activity needs no capability. Without the keychain group the widget says that this installation can't show tasks; to install without it, build with
   `CODE_SIGN_ENTITLEMENTS=` (empty).
 
 ## Focus lock

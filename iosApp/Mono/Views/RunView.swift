@@ -1,15 +1,18 @@
 import MonoCore
 import SwiftUI
 
-/// A running routine on the Start tab: one step, large, with its own timer. Rare actions are behind ⋯.
+/// A running routine on the Start tab: one step, large, with its own timer, and below it back, done and skip. The tab bar is
+/// gone meanwhile; the arrow at the top leads out, the bar on the other tabs back in. Everything else is behind ⋯.
 struct RunView: View {
     let run: RoutineRun
+    @Binding var tab: Tab
     @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.accessibilityReduceMotion) private var calm
     @Environment(\.dynamicTypeSize) private var textSize
-    @ScaledMetric(relativeTo: .largeTitle) private var stepSize = 46.0
+    @ScaledMetric(relativeTo: .largeTitle) private var stepSize = 54.0
+    @State private var showsOptions = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,7 +28,7 @@ struct RunView: View {
             if textSize.isAccessibilitySize, !run.isFinished {
                 VStack(spacing: 4) {
                     if hasClock { StepClock(run: run) }
-                    nextStep.lineLimit(1)
+                    if settings.runNext { nextStep.lineLimit(1) }
                 }
                 .padding(.vertical, 8)
             }
@@ -34,10 +37,15 @@ struct RunView: View {
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
         .background { water }
-        .task(id: run.endsAt) { await timeIsUp() }
+        .toolbar(.hidden, for: .tabBar)
+        .task(id: settings.runTimer ? run.endsAt : 0) { await timeIsUp() }
+        .onChange(of: settings.readSteps) { _, on in
+            if on && !run.isFinished { model.sayStep() } else { model.stopSaying() }
+        }
+        .sheet(isPresented: $showsOptions) { RunSheet(run: run) }
     }
 
-    private var hasClock: Bool { !run.isFinished && run.stepMs > 0 }
+    private var hasClock: Bool { settings.runTimer && !run.isFinished && run.stepMs > 0 }
     private var color: TaskColor? { model.routine(run.routineId)?.color }
 
     /// Rises with every step.
@@ -58,52 +66,29 @@ struct RunView: View {
     // MARK: Top: where we are
 
     private var top: some View {
-        VStack(spacing: 8) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(model.routine(run.routineId)?.title ?? String(localized: "Routine")).font(.headline)
-                    if !run.isFinished {
-                        Text("Step \(Int(run.index) + 1) of \(run.steps.count)")
-                            .font(.subheadline).foregroundStyle(t.muted)
-                            .accessibilityIdentifier("runStep")
-                    }
-                }
-                Spacer(minLength: 8)
-                menu
-            }
+        HStack(spacing: 12) {
+            RoundButton(icon: "chevron.down", label: "Leave open and look at something else") { tab = settings.routinesOn ? .routines : .board }
+                .accessibilityIdentifier("leaveRun")
             HStack(spacing: 4) {
                 ForEach(0..<run.steps.count, id: \.self) { index in
                     Capsule().fill(index < run.marks.count ? (run.marks[index].done ? t.fg : t.muted) : t.line).frame(height: 4)
                 }
             }
-            .accessibilityHidden(true)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(place)
+            .accessibilityIdentifier("runStep")
+            if !run.isFinished {
+                RoundButton(icon: "ellipsis", label: "Options") { showsOptions = true }.accessibilityIdentifier("runMore")
+            }
         }
-        .foregroundStyle(t.fg)
         .padding(.top, 12)
     }
 
-    private var menu: some View {
-        @Bindable var settings = settings
-        return Menu {
-            if !run.isFinished && run.stepMs > 0 {
-                Button("One more minute", systemImage: "plus") { model.addMinuteToRun() }
-                Button("One minute less", systemImage: "minus") { model.removeMinuteFromRun() }
-            }
-            if run.isFinished || run.index > 0 {
-                Button("Previous step", systemImage: "backward.end") { model.backInRun() }
-            }
-            Toggle("Read steps aloud", systemImage: "speaker.wave.2", isOn: $settings.readSteps)
-            if !run.isFinished {
-                Button("End routine", systemImage: "xmark", role: .destructive) { model.closeRun() }
-            }
-        } label: {
-            Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44).contentShape(.rect)
-        }
-        .accessibilityLabel("More")
-        .accessibilityIdentifier("runMore")
-        .onChange(of: settings.readSteps) { _, on in
-            if on && !run.isFinished { model.sayStep() } else { model.stopSaying() }
-        }
+    /// Name and step are only read out: the dashes show them, too.
+    private var place: String {
+        let name = model.routine(run.routineId)?.title ?? String(localized: "Routine")
+        return run.isFinished ? name : name + ", " + String(localized: "Step \(Int(run.index) + 1) of \(run.steps.count)")
     }
 
     // MARK: Middle
@@ -111,11 +96,11 @@ struct RunView: View {
     private var step: some View {
         VStack(spacing: 20) {
             if t.icons != .off, let icon = run.step.icon, IconSet.has(icon) {
-                IconView(icon, size: 44, relativeTo: .largeTitle).foregroundStyle(color?.color ?? t.fg)
+                IconView(icon, size: 52, relativeTo: .largeTitle).foregroundStyle(color?.color ?? t.fg)
             }
             large(run.step.text).accessibilityIdentifier("runText")
             if hasClock && !textSize.isAccessibilitySize { StepClock(run: run) }
-            if !textSize.isAccessibilitySize { nextStep.multilineTextAlignment(.center) }
+            if settings.runNext && !textSize.isAccessibilitySize { nextStep.multilineTextAlignment(.center) }
         }
         .padding(.vertical, 16)
     }
@@ -127,7 +112,7 @@ struct RunView: View {
     }
 
     private func large(_ text: String) -> some View {
-        let size = stepSize * settings.taskScale
+        let size = stepSize * settings.runScale
         return Text(t.uppercase ? text.uppercased() : text)
             .font(t.display(size))
             .tracking(size * t.tracking)
@@ -189,21 +174,18 @@ struct RunView: View {
                 if run.skippedCount > 0 {
                     Button("Do \(Int(run.skippedCount)) skipped steps") { model.catchUpRun() }.buttonStyle(QuietButton())
                 }
+                Button("Previous step") { model.backInRun() }.buttonStyle(QuietButton())
             } else {
-                Button { advance(done: true) } label: { Label("Done", systemImage: "checkmark") }
-                    .buttonStyle(PrimaryButton())
-                    .accessibilityIdentifier("stepDone")
-                HStack(spacing: 10) {
-                    if run.stepMs > 0 {
-                        Button { model.toggleRun() } label: {
-                            Label(run.isPaused ? "Resume" : "Pause", systemImage: run.isPaused ? "play.fill" : "pause.fill")
-                        }
-                        .accessibilityIdentifier("pauseStep")
-                    }
-                    Button { advance(done: false) } label: { Label("Skip", systemImage: "forward.end.fill") }
-                        .accessibilityIdentifier("skipStep")
+                HStack(spacing: 14) {
+                    RoundButton(icon: "backward.end.fill", label: "Previous step", size: 60) { model.backInRun() }
+                        .disabled(run.index == 0)
+                        .opacity(run.index == 0 ? 0.35 : 1)
+                        .accessibilityIdentifier("stepBack")
+                    Button { advance(done: true) } label: { Label("Done", systemImage: "checkmark") }
+                        .buttonStyle(PrimaryButton())
+                        .accessibilityIdentifier("stepDone")
+                    RoundButton(icon: "forward.end.fill", label: "Skip", size: 60) { advance(done: false) }.accessibilityIdentifier("skipStep")
                 }
-                .buttonStyle(QuietButton())
             }
         }
     }
@@ -215,7 +197,7 @@ struct RunView: View {
     }
 
     private func timeIsUp() async {
-        guard !run.isFinished, run.endsAt > Date.now.ms else { return }
+        guard settings.runTimer, !run.isFinished, run.endsAt > Date.now.ms else { return }
         try? await Task.sleep(for: .milliseconds(run.endsAt - Date.now.ms))
         guard !Task.isCancelled else { return }
         UINotificationFeedbackGenerator().notificationOccurred(.warning)
@@ -223,18 +205,66 @@ struct RunView: View {
     }
 }
 
-/// The step's time, counting down and then on into overtime (+0:12).
+/// The step's time, counting down and then on into overtime (+0:12). A tap pauses it.
 private struct StepClock: View {
     let run: RoutineRun
-    @Environment(\.theme) private var t
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: run.isPaused ? 60 : 0.5)) { _ in
-            Text(run.clock(at: .now))
-                .font(.system(.largeTitle, weight: .light).monospacedDigit())
-                .foregroundStyle(run.isPaused || run.remaining(now: Date.now.ms) <= 0 ? t.muted : t.fg)
+            Button { model.toggleRun() } label: {
+                ClockCapsule(isRunning: !run.isPaused, time: run.clock(at: .now), isMuted: run.isPaused || run.remaining(now: Date.now.ms) <= 0)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(run.isPaused ? "Resume" : "Pause")
+            .accessibilityValue(run.clock(at: .now))
+            .accessibilityIdentifier("pauseStep")
         }
-        .accessibilityIdentifier("stepClock")
+    }
+}
+
+/// What a running routine shows, how large, and its end.
+private struct RunSheet: View {
+    let run: RoutineRun
+    @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
+    @Environment(\.theme) private var t
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    RunOptions()
+                    if settings.runTimer && !run.isFinished && run.stepMs > 0 {
+                        Stepper {
+                            LabeledContent("This step", value: Day.duration(minutes: Int((run.stepMs + 30_000) / 60_000)))
+                        } onIncrement: {
+                            model.addMinuteToRun()
+                        } onDecrement: {
+                            model.removeMinuteFromRun()
+                        }
+                    }
+                    LabeledContent("Text size") { RunSize() }
+                }
+                .listRowBackground(t.panel)
+                Section {
+                    Button("End routine", role: .destructive) {
+                        dismiss()
+                        model.closeRun()
+                    }
+                    .foregroundStyle(t.danger)
+                    .accessibilityIdentifier("endRun")
+                }
+                .listRowBackground(t.panel)
+            }
+            .foregroundStyle(t.fg)
+            .themedList(t)
+            .navigationTitle("View")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.accessibilityIdentifier("runSheetDone") } }
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 
@@ -249,6 +279,7 @@ extension RoutineRun {
 struct RunBar: ViewModifier {
     @Binding var tab: Tab
     @Environment(AppModel.self) private var model
+    @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
 
     func body(content: Content) -> some View {
@@ -259,7 +290,7 @@ struct RunBar: ViewModifier {
                         Image(systemName: "repeat").foregroundStyle(t.muted)
                         Text(run.isFinished ? String(localized: "All done") : run.step.text).lineLimit(1)
                         Spacer(minLength: 0)
-                        if !run.isFinished && run.stepMs > 0 {
+                        if settings.runTimer && !run.isFinished && run.stepMs > 0 {
                             TimelineView(.periodic(from: .now, by: run.isPaused ? 60 : 0.5)) { _ in
                                 Text(run.clock(at: .now)).monospacedDigit().foregroundStyle(t.muted)
                             }
