@@ -55,6 +55,9 @@ final class PhaseAlerts: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// Waits until iOS has got the end of the phase, see `Glance.finish`.
+    func finish() async { await planned?.value }
+
     /// The end of the running routine step; nil takes it back.
     func updateStep(_ text: String?, end: Date?) {
         plannedStep?.cancel()

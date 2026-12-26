@@ -31,6 +31,7 @@ struct AddTaskSheet: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
     @State private var text: String
+    @State private var note: String
     @State private var problem: String?
     @State private var icon: String?
     @State private var color: TaskColor?
@@ -38,7 +39,10 @@ struct AddTaskSheet: View {
     /// The date found in the text was taken away with a tap, so this task gets none from its text.
     @State private var skipFound = false
 
-    init(text: String = "") { _text = State(initialValue: text) }
+    init(text: String = "", note: String = "") {
+        _text = State(initialValue: text)
+        _note = State(initialValue: note)
+    }
 
     /// A date picked by hand wins over one in the text.
     private var found: FoundDate? { skipFound || due != nil ? nil : model.findDate(text) }
@@ -74,6 +78,7 @@ struct AddTaskSheet: View {
                         .accessibilityHint("Removes the date")
                         .accessibilityIdentifier("foundDate")
                     }
+                    TextField("Note", text: $note, axis: .vertical).lineLimit(1...6).accessibilityIdentifier("newTaskNote")
                 } footer: {
                     if let problem { Text(problem).foregroundStyle(t.danger) }
                 }
@@ -106,9 +111,9 @@ struct AddTaskSheet: View {
             .themedList(t)
             .navigationTitle("New task")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { CancelButton(question: "Discard this task?", asks: !empty) } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CancelButton(question: "Discard this task?", asks: hasText) } }
         }
-        .interactiveDismissDisabled(!empty)
+        .interactiveDismissDisabled(hasText)
         // Full height: a lower sheet would grow with the keyboard and move the buttons under the finger
         .onAppear {
             focused = true
@@ -118,14 +123,15 @@ struct AddTaskSheet: View {
     }
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var hasText: Bool { !empty || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private func add(asFocus: Bool = false) {
         guard !empty else { return }
         let found = self.found   // read again: midnight or the time may have passed while typing
         let new = found?.text ?? text, due = due ?? found?.due
         problem = settings.simple
-            ? model.addSimple(new, onTop: settings.simpleOnTop, icon: icon, due: due, color: color)
-            : model.add(new, asFocus: asFocus, icon: icon, due: due, color: color)
+            ? model.addSimple(new, onTop: settings.simpleOnTop, note: note, icon: icon, due: due, color: color)
+            : model.add(new, asFocus: asFocus, note: note, icon: icon, due: due, color: color)
         if problem == nil { dismiss() }
     }
 }

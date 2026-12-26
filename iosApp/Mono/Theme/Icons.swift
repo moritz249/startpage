@@ -46,28 +46,6 @@ enum IconSet {
     }
 }
 
-extension Path {
-    /// Reads `M x y`, `L x y`, `Q …`, `C …` and `Z`.
-    init(commands: String) {
-        self.init()
-        var rest = Substring(commands)
-        while let command = rest.popFirst() {
-            let end = rest.firstIndex { $0.isLetter } ?? rest.endIndex
-            let n = rest[..<end].split(separator: " ").compactMap { Double($0) }
-            rest = rest[end...]
-            func point(_ i: Int) -> CGPoint { CGPoint(x: n[i], y: n[i + 1]) }
-            switch (command, n.count) {
-            case ("M", 2): move(to: point(0))
-            case ("L", 2): addLine(to: point(0))
-            case ("Q", 4): addQuadCurve(to: point(2), control: point(0))
-            case ("C", 6): addCurve(to: point(4), control1: point(0), control2: point(2))
-            case ("Z", _): closeSubpath()
-            default: return
-            }
-        }
-    }
-}
-
 /// One icon, drawn as large as the text next to it. A name this version doesn't know shows nothing.
 struct IconView: View {
     let name: String

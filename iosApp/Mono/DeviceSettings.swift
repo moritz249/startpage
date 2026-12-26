@@ -79,6 +79,10 @@ final class DeviceSettings {
     /// Around the large task on Start.
     var startNote: Bool { didSet { store.set(startNote, forKey: "startNote") } }
     var startDue: Bool { didSet { store.set(startDue, forKey: "startDue") } }
+    /// The large button Done; without it, completing is in the menu ⋯.
+    var startDone: Bool { didSet { store.set(startDone, forKey: "startDone") } }
+    /// The way to the completed tasks at the end of the board; it is also in the menu ⋯.
+    var boardDone: Bool { didSet { store.set(boardDone, forKey: "boardDone") } }
     /// In a running routine: the time of a step, with its signal, and what comes next.
     var runTimer: Bool { didSet { store.set(runTimer, forKey: "runTimer") } }
     var runNext: Bool { didSet { store.set(runNext, forKey: "runNext") } }
@@ -103,7 +107,7 @@ final class DeviceSettings {
         "theme", "mode", "look", "sameLook", "wallpaperMoves", "wallpaperSpeed", "wallpaperStrength", "iconsOff", "emoji", "emojiAnks", "shapes", "alignLeft", "taskScale", "buttonScale",
         "timerScale", "simple", "simpleLater", "simpleDone", "simpleOnTop", "simpleLarge", "timerOn", "liveTimer", "taskWhenLocked", "stayAwake", "upNext", "noteFolded",
         "somedayOn", "somedayOpen", "routinesOn", "readSteps", "notesOff", "sound", "welcomed", "focusExplained", "tour",
-        "rowNotes", "rowDue", "startNote", "startDue", "runTimer", "runNext", "runScale",
+        "rowNotes", "rowDue", "startNote", "startDue", "startDone", "boardDone", "runTimer", "runNext", "runScale",
     ]
 
     /// `isFirstStart`: Mono was never used on this iPhone. It then begins like the web app: with the welcome and the simple list.
@@ -117,7 +121,7 @@ final class DeviceSettings {
             "theme": "papier", "mode": "auto", "sameLook": true, "wallpaperMoves": true, "wallpaperSpeed": 1.0, "wallpaperStrength": 1.0, "emojiAnks": true, "taskScale": 1.0, "buttonScale": 1.0,
             "timerScale": 1.0, "simpleDone": true, "liveTimer": true, "stayAwake": true, "upNext": true, "somedayOn": true, "somedayOpen": true,
             "routinesOn": true, "sound": true, "welcomed": true, "focusExplained": true, "tour": TourStep.count,
-            "rowNotes": true, "rowDue": true, "startNote": true, "startDue": true, "runTimer": true, "runScale": 1.0,
+            "rowNotes": true, "rowDue": true, "startNote": true, "startDue": true, "startDone": true, "boardDone": true, "runTimer": true, "runScale": 1.0,
         ])
         theme = store.string(forKey: "theme") ?? "papier"
         mode = Mode(rawValue: store.string(forKey: "mode") ?? "") ?? .auto
@@ -157,6 +161,8 @@ final class DeviceSettings {
         rowDue = store.bool(forKey: "rowDue")
         startNote = store.bool(forKey: "startNote")
         startDue = store.bool(forKey: "startDue")
+        startDone = store.bool(forKey: "startDone")
+        boardDone = store.bool(forKey: "boardDone")
         runTimer = store.bool(forKey: "runTimer")
         runNext = store.bool(forKey: "runNext")
         runScale = store.double(forKey: "runScale")
@@ -197,6 +203,6 @@ final class DeviceSettings {
         somedayOn = new.somedayOn; somedayOpen = new.somedayOpen; routinesOn = new.routinesOn; readSteps = new.readSteps
         notesOff = new.notesOff; sound = new.sound; welcomed = new.welcomed
         focusExplained = new.focusExplained; tour = new.tour
-        rowNotes = new.rowNotes; rowDue = new.rowDue; startNote = new.startNote; startDue = new.startDue; runTimer = new.runTimer; runNext = new.runNext; runScale = new.runScale
+        rowNotes = new.rowNotes; rowDue = new.rowDue; startNote = new.startNote; startDue = new.startDue; startDone = new.startDone; boardDone = new.boardDone; runTimer = new.runTimer; runNext = new.runNext; runScale = new.runScale
     }
 }

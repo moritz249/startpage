@@ -4849,6 +4849,39 @@
           }
         }
       }
+    },
+    "Show “Done”": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Erledigt“ anzeigen"
+          }
+        }
+      }
+    },
+    "Completed tasks": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigte Aufgaben"
+          }
+        }
+      }
+    },
+    "Pause or resume the timer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer anhalten oder fortsetzen"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

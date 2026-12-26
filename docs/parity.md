@@ -17,6 +17,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 |---|---|---|---|
 | Start with the task, up next, note; Done, pause, next task, undo | ✓ | ✓ | ✓ |
 | ⋯ on Start: timer, note, date and next task on and off | **open** (only in the settings) | ✓ | **open** |
+| “Done” on Start on and off; hidden, it is in ⋯. The same for the completed tasks at the end of the board | **open** | ✓ | **open** |
+| Note right away while adding a task | **open** | ✓ | **open** |
 | ⋯ on the board and the list: icons, note and date in the rows on and off, sort by date or name, only what is due today or this week | **open** | ✓ | **open** |
 | Board with three different surfaces instead of counters, + at the bottom right | **open** | ✓ | **open** |
 | Colour already while adding; one tap for today, tomorrow or in a week, a calendar for the rest | **open** | ✓ | **open** |
@@ -42,7 +44,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Notifications: end of a phase, sound, each kind on its own | ✓ | ✓ | ✓ end of a phase and sound; the rest comes with routines and due dates |
 | Keep the display on | ✓ | ✓ | ✓ |
 | Running timer outside the app | – | ✓ Dynamic Island and Lock Screen | **open** |
-| Widget with the current task | – | ✓ Home Screen and Lock Screen | **open** |
+| Pause and resume outside the app | – | ✓ Lock Screen, Dynamic Island, widget | **open** |
+| Widget with the current task | – | ✓ Home Screen (with the wallpaper) and Lock Screen | **open** |
 | Number of open tasks outside the app | – | ✓ Lock Screen | **open** |
 | New task without looking for the app | – | ✓ Lock Screen, Control Center, Action button, Shortcuts | **open** |
 | Focus lock for sites and apps | with the Windows and Android shells | – | ✓ (whole device: release build only) |
@@ -84,6 +87,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 - **Web, timer outside the app and widget:** a website can't offer either.
 - **App icon:** a web page can't change the icon of an installed app, so this is only for the phone apps.
 - **iPhone, focus lock:** written, but switched off. Apple only allows it with a paid account ([iosApp/README.md](../iosApp/README.md#focus-lock)).
+- **iPhone, locking Mono itself:** iOS does this for every app since iOS 18 (hold the icon, “Require Face ID”), so Mono has no lock of its own.
 - **iPhone, links:** links to the web app (sync, copied tasks) open the web app, not Mono. Opening them in the app needs a paid account.
   Until then: scan the QR code in the app or paste the link there. For the start link of a routine the app has its own address.
 - **iPhone, drawn extras:** at the edges of the screen they would collide with the status bar and the tab bar.

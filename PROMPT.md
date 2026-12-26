@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 26.12.2026 (iPhone-App, erstes Feedback vom Gerät)**:
+- „Erledigt“ auf Start und die erledigten Aufgaben am Ende des Boards lassen sich über ⋯ ausblenden; beides liegt dann in ⋯
+- Notiz gleich beim Anlegen, auch im schnellen Feld vom Sperrbildschirm
+- Timer anhalten und fortsetzen in der Live-Aktivität, in der Dynamic Island und im Widget. Das Widget zeigt den Hintergrund von Start
+- Mono selbst sperren: kann iOS ab Version 18, deshalb nicht eingebaut. Sperre anderer Apps: braucht weiter ein bezahltes Apple-Konto
+- Web und Android dafür: offen (docs/parity.md). Nicht geprüft: Widget und Live-Aktivität auf einem echten iPhone
+
 **Stand 26.12.2026 (Flachere Wellen, Version 158; iPhone-App nach dem ersten Test überarbeitet)**:
 - Wunsch Moritz nach dem Test auf dem iPhone. Web: Wellen halb so hoch und rund statt spitz (Kontrollpunkte wie bei einem Sinus)
 - iPhone-App: + unten rechts, ⋯ oben rechts mit den Einstellungen des Bildschirms, Sortieren und Filtern nach Datum, Wischen zwischen Start, Board und Routinen, Leiste unten nur mit Symbolen, Board mit drei Flächen statt Zählern, laufende Routine nur mit dem Schritt (Zurück, Erledigt, Überspringen), Einstellungen nach Bereichen benannt, Hintergrund nur auf Start und in der laufenden Routine

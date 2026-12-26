@@ -51,7 +51,7 @@ private struct Effects: ViewModifier {
 
     private struct Started: Identifiable {
         let id = UUID()
-        let text: String
+        let text, note: String
     }
 
     private struct Notes: Equatable {
@@ -59,12 +59,7 @@ private struct Effects: ViewModifier {
         let sound, routines: Bool
     }
 
-    private var glance: Glance.Options {
-        let theme = model.theme(settings.theme, settings)
-        // A theme that is always light or always dark looks the same in the widget
-        let light = theme.mode == .dark ? theme.dark : theme.light, dark = theme.mode == .light ? theme.light : theme.dark
-        return Glance.Options(simple: settings.simple, simpleLater: settings.simpleLater, liveTimer: settings.liveTimer, taskWhenLocked: settings.taskWhenLocked, light: light.palette, dark: dark.palette)
-    }
+    private var glance: Glance.Options { .init(model, settings) }
 
     func body(content: Content) -> some View {
         content
@@ -111,10 +106,10 @@ private struct Effects: ViewModifier {
             .modifier(UndoByShaking())
             .overlay {
                 if quickly {
-                    QuickAdd(close: { quickly = false }, more: { started = Started(text: $0); quickly = false })
+                    QuickAdd(close: { quickly = false }, more: { started = Started(text: $0, note: $1); quickly = false })
                 }
             }
-            .sheet(item: $started) { AddTaskSheet(text: $0.text) }
+            .sheet(item: $started) { AddTaskSheet(text: $0.text, note: $0.note) }
             .sheet(isPresented: $explaining, onDismiss: { settings.focusExplained = true }) { FocusIntro() }
             .overlay { if !settings.welcomed { WelcomeView().transition(.opacity) } }
             .animation(.easeInOut(duration: 0.4), value: settings.welcomed)

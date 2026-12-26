@@ -59,6 +59,9 @@ as `ios-screenshots`.
 - **The tasks stay in the app's own file.** `Glance` writes a small copy for display (current task, the next three, running
   phase, colours) into a shared keychain group. The widget only reads it, so it can't change or lose tasks. A widget that changes tasks would need the
   core and `mono.json` in the app group; that move isn't made yet.
+- **Pause.** The button in the Live Activity and in the widget runs `HoldTimerIntent`. As a `LiveActivityIntent` it runs in the app, which iOS starts in
+  the background, so the timer still has only one owner. While the iPhone is locked, iOS first wants Face ID or the code.
+- **Background.** The widget draws the wallpaper of Start with the same code (`MonoShared/WallpaperView.swift`), but standing still.
 - **No server.** iOS counts down by itself. While Mono is closed, nothing changes the widget: tasks from other devices appear
   there after Mono was opened. At the end of a phase the Live Activity says that it is over and goes away when Mono is opened.
 - **Lock Screen.** The Live Activity shows the task there only if *Settings → Focus → Task on the Lock Screen* is on (off at first). The widget shows it,
@@ -66,7 +69,7 @@ as `ios-screenshots`.
 - **Why the keychain?** The usual way is an app group, but a free Apple account can't sign one (tried on 25 Dec 2026). Any profile [allows](https://developer.apple.com/forums/thread/685723)
   keychain groups that begin with the own team ID. iOS keeps the copy after Mono is deleted, until it is installed again. With a paid account an app group is the better place.
 - **New task.** The button for the Lock Screen and Control Center (from iOS 18) runs `NewTaskIntent` in the app, which opens only a field with the
-  keyboard (`QuickAdd`); Return adds the task. iOS asks to unlock first, because the app opens. It also shows up in Shortcuts and for the Action button. It needs neither the keychain group nor a paid account.
+  keyboard and one for a note (`QuickAdd`); Return adds the task. iOS asks to unlock first, because the app opens. It also shows up in Shortcuts and for the Action button. It needs neither the keychain group nor a paid account.
 - **Signing.** The Live Activity needs no capability. Without the keychain group the widget says that this installation can't show tasks; to install without it, build with
   `CODE_SIGN_ENTITLEMENTS=` (empty).
 

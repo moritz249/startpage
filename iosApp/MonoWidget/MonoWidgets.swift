@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -22,6 +23,34 @@ extension Color {
 extension URL {
     /// Opens the app on Start, or on the list in the simple mode.
     static let start = URL(string: "mono-focus:start")!
+}
+
+/// Pauses or resumes the timer without opening Mono. iOS wants the iPhone to be unlocked for it.
+struct HoldButton: View {
+    let isPaused: Bool
+    var size = 44.0
+
+    var body: some View {
+        Button(intent: HoldTimerIntent(pause: !isPaused)) {
+            Image(systemName: isPaused ? "play.fill" : "pause.fill")
+                .font(.system(size: size * 0.4, weight: .semibold))
+                .frame(width: size, height: size)
+                .background(.quaternary, in: .circle)
+                .frame(width: max(44, size), height: max(44, size))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isPaused ? "Resume" : "Pause")
+    }
+}
+
+/// The remaining time of a paused timer.
+struct StandingTime: View {
+    let seconds: Int
+
+    var body: some View {
+        Text(verbatim: Duration.seconds(seconds).formatted(.time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond))).monospacedDigit()
+    }
 }
 
 /// Counts down by itself and stops at 0:00.

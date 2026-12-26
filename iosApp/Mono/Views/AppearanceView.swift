@@ -131,7 +131,7 @@ struct AppearanceView: View {
                 .background {
                     ZStack {
                         look.bg
-                        if let wallpaper = look.wallpaper { WallpaperView(wallpaper: wallpaper, t: look) }
+                        if let wallpaper = look.wallpaper { WallpaperView(wallpaper: wallpaper, t: look, settings: settings) }
                     }
                     .clipShape(.rect(cornerRadius: 10))
                 }
@@ -256,7 +256,7 @@ private struct WallpaperPage: View {
                 ZStack {
                     t.bg
                     if let wallpaper = t.wallpaper {
-                        WallpaperView(wallpaper: wallpaper, t: t, moves: moves).id("\(wallpaper.rawValue) \(moves) \(settings.wallpaperSpeed)")
+                        WallpaperView(wallpaper: wallpaper, t: t, settings: settings, moves: moves).id("\(wallpaper.rawValue) \(moves) \(settings.wallpaperSpeed)")
                     }
                     Text(model.state.focus ?? String(localized: "One task at a time")).font(t.display(28)).multilineTextAlignment(.center).lineLimit(3).padding(20)
                 }
@@ -306,7 +306,7 @@ private struct WallpaperPage: View {
             VStack(spacing: 6) {
                 ZStack {
                     t.bg
-                    if let wallpaper { WallpaperView(wallpaper: wallpaper, t: t) }
+                    if let wallpaper { WallpaperView(wallpaper: wallpaper, t: t, settings: settings) }
                 }
                 .frame(height: 120)
                 .clipShape(.rect(cornerRadius: 10))

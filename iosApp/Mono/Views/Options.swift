@@ -65,6 +65,7 @@ struct BoardOptions: View {
         })
         .tint(.green)
         .accessibilityIdentifier("somedayOn")
+        Toggle("Show completed tasks", isOn: Binding { settings.boardDone } set: { settings.boardDone = $0 }).tint(.green).accessibilityIdentifier("boardDone")
     }
 }
 
@@ -89,6 +90,7 @@ struct FocusOptions: View {
     var body: some View {
         @Bindable var settings = settings
         Toggle("Focus timer", isOn: $settings.timerOn).tint(.green).accessibilityIdentifier("timerOn")
+        Toggle("Show “Done”", isOn: $settings.startDone).tint(.green).accessibilityIdentifier("startDone")
         Toggle("Show note", isOn: $settings.startNote).tint(.green).accessibilityIdentifier("startNote")
         Toggle("Show date", isOn: $settings.startDue).tint(.green).accessibilityIdentifier("startDue")
         Toggle("Show the next task", isOn: $settings.upNext).tint(.green).accessibilityIdentifier("upNext")

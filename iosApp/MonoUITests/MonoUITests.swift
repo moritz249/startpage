@@ -10,7 +10,7 @@ final class MonoUITests: XCTestCase {
 
     private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, simple: Bool = false, welcomed: Bool = true, liveTimer: Bool = false, tour: Int = 3, timer: Bool = true, newTask: Bool = false, extra: [String] = []) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_US",
-                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", timer ? "YES" : "NO", "-liveTimer", liveTimer ? "YES" : "NO", "-taskScale", "1", "-routinesOn", "YES", "-runTimer", "YES", "-runNext", "NO", "-runScale", "1", "-rowNotes", "YES", "-rowDue", "YES", "-startNote", "YES", "-startDue", "YES",
+                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", timer ? "YES" : "NO", "-liveTimer", liveTimer ? "YES" : "NO", "-taskScale", "1", "-routinesOn", "YES", "-runTimer", "YES", "-runNext", "NO", "-runScale", "1", "-rowNotes", "YES", "-rowDue", "YES", "-startNote", "YES", "-startDue", "YES", "-startDone", "YES",
                                "-simple", simple ? "YES" : "NO", "-welcomed", welcomed ? "YES" : "NO", "-focusExplained", "NO", "-upNext", "YES",
                                "-somedayOn", "YES", "-somedayOpen", "YES", "-simpleLater", "NO", "-simpleDone", "YES", "-simpleOnTop", "NO",
                                "-emoji", "NO", "-iconsOff", "NO", "-shapes", "NO", "-noteFolded", "NO", "-wallpaperSpeed", "1", "-wallpaperStrength", "1", "-tour", "\(tour)"]
@@ -488,9 +488,69 @@ final class MonoUITests: XCTestCase {
         expectation(for: NSPredicate(format: "hasKeyboardFocus == YES"), evaluatedWith: field)
         waitForExpectations(timeout: 5)
         field.typeText("Call mum")
+        any("quickNote").tap()
+        any("quickNote").typeText("About Sunday")
         app.buttons["quickMore"].tap()
         XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
         XCTAssertEqual(any("newTaskText").value as? String, "Call mum")
+        XCTAssertEqual(any("newTaskNote").value as? String, "About Sunday")
+        shot("check-new-task-note")
+        app.buttons["addAsFocus"].tap()
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["About Sunday"].exists)
+    }
+
+    /// “New task” on the Lock Screen, with a note right away.
+    func testNoteFromOutside() {
+        launch(timer: false, newTask: true)
+        let field = app.textFields["quickText"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Buy milk")
+        any("quickNote").tap()
+        any("quickNote").typeText("Two bottles")
+        sleep(1)
+        shot("check-quick-note")
+        app.buttons["quickAdd"].tap()
+        XCTAssertTrue(app.buttons["pullNext"].waitForExistence(timeout: 5))
+        app.buttons["pullNext"].tap()
+        XCTAssertTrue(app.staticTexts["Two bottles"].waitForExistence(timeout: 5))
+    }
+
+    /// Done can be hidden on Start and at the end of the board; both are then in the menu.
+    func testHidingDone() {
+        launch(demo: true)
+        let task = app.buttons["focusTask"].label
+        app.buttons["startMenu"].tap()
+        XCTAssertTrue(any("Show “Done”").waitForExistence(timeout: 5))
+        any("Show “Done”").tap()
+        expectation(for: NSPredicate(format: "exists == NO"), evaluatedWith: app.buttons["done"])
+        waitForExpectations(timeout: 5)
+        XCTAssertTrue(app.buttons["newTask"].exists)
+        shot("check-start-without-done")
+        app.buttons["startMenu"].tap()
+        XCTAssertTrue(app.buttons["menuDone"].waitForExistence(timeout: 5))
+        app.buttons["menuDone"].tap()
+        expectation(for: NSPredicate(format: "exists == YES AND label != %@", task), evaluatedWith: app.buttons["focusTask"])
+        waitForExpectations(timeout: 10)
+
+        launch(demo: true, extra: ["-boardDone", "NO"])
+        tab(1)
+        XCTAssertTrue(app.buttons["boardMenu"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["doneList"].exists)
+        app.buttons["boardMenu"].tap()
+        XCTAssertTrue(app.buttons["openDone"].waitForExistence(timeout: 5))
+        app.buttons["openDone"].tap()
+        XCTAssertTrue(anyLabel(containing: "Answer emails").waitForExistence(timeout: 5))
+    }
+
+    /// The pause button in the widget and in the Live Activity runs in the app.
+    func testPauseFromOutside() {
+        launch(demo: true, timer: false, extra: ["-startFocus", "-pauseOutside"])
+        let timer = app.buttons["toggleTimer"]
+        XCTAssertTrue(timer.waitForExistence(timeout: 10))
+        expectation(for: NSPredicate(format: "label == 'Resume'"), evaluatedWith: timer)
+        waitForExpectations(timeout: 15)
     }
 
     func testCalmViewNoteAndMinutes() {

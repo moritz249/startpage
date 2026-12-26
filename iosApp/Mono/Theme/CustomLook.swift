@@ -107,7 +107,11 @@ extension ThemeTokens {
     }
 
     /// The colours the widget needs.
-    var palette: GlanceData.Palette { .init(bg: Hex(bg).rgba, fg: Hex(fg).rgba, muted: Hex(muted).rgba) }
+    var palette: GlanceData.Palette {
+        .init(
+            bg: Hex(bg).rgba, fg: Hex(fg).rgba, muted: Hex(muted).rgba, wallpaper: wallpaper?.rawValue, pattern: wallpaper == nil ? nil : Hex(pattern).rgba
+        )
+    }
 }
 
 extension Theme {
