@@ -29,8 +29,7 @@ struct FocusView: View {
                 ScrollView {
                     middle
                         .frame(maxWidth: .infinity, minHeight: area.size.height, alignment: settings.alignLeft ? .leading : .center)
-                        .contentShape(.rect)
-                        .onTapGesture(count: 2) { if state.focus != nil { quiet = true } }
+                        .background { Color.clear.contentShape(.rect).onTapGesture(count: 2, perform: fullScreen) }
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
@@ -65,6 +64,10 @@ struct FocusView: View {
     }
 
     // MARK: Calm view and size
+
+    /// Two taps on the task, the note or the free space around them. Not on the time: its button would wait for a second tap and
+    /// react late.
+    private func fullScreen() { if state.focus != nil { quiet = true } }
 
     private struct QuietWait: Equatable {
         let isFocusing: Bool
@@ -172,6 +175,7 @@ struct FocusView: View {
                     }
                 }
                 .buttonStyle(.plain)
+                .onTapGesture(count: 2, perform: fullScreen)
                 .accessibilityIdentifier("focusTask")
                 .accessibilityHint("Edits the task")
                 if timerReady && !textSize.isAccessibilitySize { TimerCapsule { choosing = true }.modifier(Hidden(when: quiet)) }
@@ -201,6 +205,7 @@ struct FocusView: View {
                 Text(note)
                     .font(t.textFont ?? .body).foregroundStyle(t.muted).lineLimit(6).padding(.vertical, 10)
                     .multilineTextAlignment(settings.alignLeft ? .leading : .center)
+                    .onTapGesture(count: 2, perform: fullScreen)
                 Button { settings.noteFolded = true } label: {
                     Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(t.muted).frame(width: 44, height: 44).contentShape(.rect)
                 }
