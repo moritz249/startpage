@@ -143,14 +143,21 @@ struct BoardView: View {
             case .empty: break
             }
         }
-        // First exactly the move the list has already shown, and the model only after this update. If both change at once,
-        // the list can draw the old rows in between and apply the move a second time.
+        // First exactly the move the list has already shown, and the model only when the list has settled. If it changes while the
+        // row still drops, the list can apply the move a second time: the tasks are right then, but shown in a wrong order.
         rows.move(fromOffsets: from, toOffset: to)
         Task {
+            await Drop.settled()
             model.move(text, to: column, index: index)
             rows = modelRows
         }
     }
+}
+
+enum Drop {
+    /// Until the list has finished showing a dropped row. Without the wait the order was wrong in 10 of 20 runs of
+    /// `testDraggingOnTheBoard` on GitHub, with 0.1 s in none.
+    static func settled() async { try? await Task.sleep(for: .seconds(0.3)) }
 }
 
 /// What an empty section is for.

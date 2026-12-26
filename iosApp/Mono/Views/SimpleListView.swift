@@ -102,6 +102,7 @@ struct SimpleListView: View {
         let new = rows.firstIndex(of: .task(text, column)) ?? 0
         let order = rows.prefix(border).compactMap { row -> String? in if case .task(let text, _) = row { text } else { nil } }
         Task {   // see BoardView.drop
+            await Drop.settled()
             let wasLater = settings.simpleLater && column == .someday
             if new > border {
                 model.move(text, to: .someday, index: new - border - 1)
