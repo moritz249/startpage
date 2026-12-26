@@ -22,7 +22,17 @@ final class AppModel {
 
     private(set) var state: MonoState
     private(set) var sync: SyncInfo
-    var notice: Notice?
+    var notice: Notice? {
+        didSet {
+            guard let notice, notice.undo else { return }
+            undoable = notice
+            undoableOn = board
+        }
+    }
+    /// The last change that can still be taken back, also when its notice is gone. Only until the tasks change again: taking it back
+    /// then would also lose what was added since.
+    private(set) var undoable: Notice?
+    @ObservationIgnored private var undoableOn: Board?
     /// The full sheet for a new task is open.
     @ObservationIgnored var isAddingTask = false
     /// Which tasks the lists show; only until Mono is closed, so that nothing seems lost.
@@ -90,6 +100,7 @@ final class AppModel {
         let old = state
         guard old != new else { return }
         state = new
+        if undoable != nil, board != undoableOn { undoable = nil }
         if old.timer != new.timer || old.focus != new.focus { alerts.update(state: new, isBreak: core.isBreak()) }
         if old.timer != new.timer { keepAwake() }
         glance.update(core, mayStart: old.timer != new.timer)
@@ -97,6 +108,26 @@ final class AppModel {
         if old.timer != new.timer { updateLock() }
         #endif
         planReminders()
+    }
+
+    /// Everything undo puts back.
+    private struct Board: Equatable {
+        let columns: [[String]]
+        let history: [Done]
+        let notes: [String: String]
+        let colors: [String: TaskColor]
+        let spent: [String: KotlinLong]
+        let details: [String]
+    }
+
+    private var board: Board {
+        Board(
+            columns: Column.all.map { state.column(c: $0) }, history: state.history, notes: state.notes, colors: state.colors, spent: state.spent,
+            details: state.open.map { text in
+                let due = core.due(text: text)
+                return [core.icon(text: text), due?.day, due?.time].map { $0 ?? "" }.joined(separator: " ")
+            }
+        )
     }
 
     /// Which notifications are wanted, and with or without sound. `routines` false: the Routines tab is off, so none of them reminds.
@@ -332,15 +363,13 @@ final class AppModel {
     }
 
     func undo() {
-        if let action = notice?.action {
-            notice = nil
-            action()
-            return
-        }
+        guard let last = notice?.undo == true ? notice : undoable else { return }
+        notice = nil
+        undoable = nil
+        if let action = last.action { return action() }
         pauseTask?.cancel()
         _ = core.undo()
         changed(core.state)
-        notice = nil
     }
 
     /// `index` nil: at the end.
@@ -461,6 +490,7 @@ final class AppModel {
         guard let new = core.startRun(routine: routine, short: short, now: Date.now.ms) else { return }
         alerts.askOnce()
         notice = nil
+        undoable = nil
         setRun(new)
         goTo = .start
         if aloud { sayStep() }
@@ -552,6 +582,22 @@ final class AppModel {
     func startTimer() {
         alerts.askOnce()
         dispatch(ActionStartTimer.shared)
+    }
+
+    /// “Start focus” from outside the app: with the task in focus, otherwise with the next one.
+    func startFocus(_ settings: DeviceSettings) {
+        goTo = .start
+        guard run == nil else { return }
+        guard !settings.simple else {
+            notice = Notice(text: String(localized: "The timer belongs to “With focus”. You can switch in the settings."))
+            return
+        }
+        endPause()
+        if state.focus == nil { pullNext() }
+        guard state.focus != nil else { return }
+        settings.timerOn = true
+        if core.isBreak() { skipPhase() }
+        if !state.timer.running { startTimer() }
     }
 
     func holdTimer() { dispatch(ActionHoldTimer.shared) }

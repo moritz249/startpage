@@ -1,6 +1,28 @@
 import MonoCore
 import SwiftUI
 
+/// Cancel in a sheet. If something would be lost, it asks first; the sheet then can't be pulled down either (`interactiveDismissDisabled`).
+struct CancelButton: View {
+    let question: LocalizedStringKey
+    let asks: Bool
+    var discard: () -> Void = {}
+    @Environment(\.dismiss) private var dismiss
+    @State private var isAsking = false
+
+    var body: some View {
+        Button("Cancel") { if asks { isAsking = true } else { close() } }
+            .confirmationDialog(question, isPresented: $isAsking, titleVisibility: .visible) {
+                Button("Discard", role: .destructive, action: close)
+                Button("Keep editing", role: .cancel) {}
+            }
+    }
+
+    private func close() {
+        discard()
+        dismiss()
+    }
+}
+
 /// New task: type, Return adds it. A date in the text (“tomorrow 3pm”) is recognised. Suggests tasks that were done before.
 struct AddTaskSheet: View {
     @Environment(AppModel.self) private var model
@@ -84,8 +106,9 @@ struct AddTaskSheet: View {
             .themedList(t)
             .navigationTitle("New task")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CancelButton(question: "Discard this task?", asks: !empty) } }
         }
+        .interactiveDismissDisabled(!empty)
         // Full height: a lower sheet would grow with the keyboard and move the buttons under the finger
         .onAppear {
             focused = true
@@ -107,7 +130,8 @@ struct AddTaskSheet: View {
     }
 }
 
-/// Everything about one task: name, note, due date, icon, colour, section, complete, delete. Save closes it, pulling it down saves too.
+/// Everything about one task: name, note, due date, icon, colour, section, complete, delete. Only what is saved changes the task:
+/// with Save or by pulling the sheet down. Cancel leaves everything as it was.
 struct TaskSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
@@ -115,9 +139,20 @@ struct TaskSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var key: String
     @State private var name: String
-    @State private var note = ""
+    @State private var new = Details()
+    /// As it was when the sheet opened; nil until then.
+    @State private var before: Details?
     @State private var problem: String?
-    @State private var gone = false
+    /// Saved, cancelled, or the task is gone: closing the sheet saves nothing more.
+    @State private var finished = false
+
+    private struct Details: Equatable {
+        var note = ""
+        var due: Due?
+        var icon: String?
+        var color: TaskColor?
+        var column = Column.next
+    }
 
     init(text: String) {
         _key = State(initialValue: text)
@@ -125,7 +160,6 @@ struct TaskSheet: View {
     }
 
     var body: some View {
-        let state = model.state
         NavigationStack {
             Form {
                 Section {
@@ -133,7 +167,7 @@ struct TaskSheet: View {
                         .font(.title3.weight(.semibold))
                         .onChange(of: name) { problem = nil }
                         .accessibilityIdentifier("taskName")
-                    TextField("Note", text: $note, axis: .vertical)
+                    TextField("Note", text: $new.note, axis: .vertical)
                         .lineLimit(3...10)
                         .accessibilityIdentifier("taskNote")
                 } footer: {
@@ -141,17 +175,17 @@ struct TaskSheet: View {
                 }
                 .listRowBackground(t.panel)
                 Section {
-                    DueRows(due: Binding { model.due(key) } set: { model.setDue(key, $0) })
+                    DueRows(due: $new.due)
                 }
                 .listRowBackground(t.panel)
                 Section("Icon and color") {
-                    IconRow(icon: Binding { model.icon(key) } set: { model.setIcon(key, $0) }, color: state.colors[key])
-                    ColorRow(selected: state.colors[key]) { model.setColor(key, $0) }
+                    IconRow(icon: $new.icon, color: new.color)
+                    ColorRow(selected: new.color) { new.color = $0 }
                 }
                 .listRowBackground(t.panel)
                 Section {
                     if !settings.simple {
-                        Picker("Section", selection: section) {
+                        Picker("Section", selection: $new.column) {
                             ForEach(sections, id: \.self) { Text($0.title).tag($0) }
                         }
                     }
@@ -169,46 +203,58 @@ struct TaskSheet: View {
             .navigationTitle("Edit task")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    CancelButton(question: "Discard the changes?", asks: isChanged) { finished = true }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { if save() { dismiss() } }.accessibilityIdentifier("saveTask")
                 }
             }
         }
-        .onAppear { note = model.state.notes[key] ?? "" }
-        .onDisappear { _ = save() }   // pulled down: keep what was typed
+        .onAppear {
+            guard before == nil else { return }
+            new = Details(
+                note: model.state.notes[key] ?? "", due: model.due(key), icon: model.icon(key), color: model.state.colors[key], column: model.state.columnOf(text: key) ?? .next
+            )
+            before = new
+        }
+        .onDisappear { _ = save(closing: true) }   // pulled down: keep what was changed
         .onChange(of: model.state) { _, new in   // completed, deleted or renamed on another device
             if new.columnOf(text: key) == nil {
-                gone = true
+                finished = true
                 dismiss()
             }
         }
     }
 
-    private var sections: [Column] { settings.somedayOn || model.state.columnOf(text: key) == .someday ? Column.all : [.now, .next] }
+    private var sections: [Column] { settings.somedayOn || before?.column == .someday ? Column.all : [.now, .next] }
 
-    private var section: Binding<Column> {
-        Binding { model.state.columnOf(text: key) ?? .next } set: { model.move(key, to: $0) }
-    }
+    private var cleanName: String { name.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+    private var isChanged: Bool { cleanName != key || (before != nil && new != before) }
 
-    /// Returns false if the new name was refused (another task already has it).
-    private func save() -> Bool {
-        guard !gone else { return true }
-        if note != model.state.notes[key] ?? "" { model.setNote(key, note) }
-        let new = name.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        guard !new.isEmpty, new != key else { return true }
-        let old = key
-        key = new
-        if let refused = model.rename(old, to: new) {
-            key = old
-            problem = refused
-            return false
+    /// Returns false if the new name was refused (another task already has it). If the sheet is `closing`, the rest is saved anyway.
+    private func save(closing: Bool = false) -> Bool {
+        guard !finished, let before else { return true }
+        let old = key, name = cleanName
+        if !name.isEmpty, name != old {
+            key = name
+            if let refused = model.rename(old, to: name) {
+                key = old
+                problem = refused
+                if !closing { return false }
+            }
         }
+        if new.note != before.note { model.setNote(key, new.note) }
+        if new.due != before.due { model.setDue(key, new.due) }
+        if new.icon != before.icon { model.setIcon(key, new.icon) }
+        if new.color != before.color { model.setColor(key, new.color) }
+        if new.column != before.column { model.move(key, to: new.column) }
+        finished = true
         return true
     }
 
     private func finish(_ action: (String) -> Void) {
-        _ = save()
-        gone = true
+        _ = save(closing: true)
         action(key)
         dismiss()
     }

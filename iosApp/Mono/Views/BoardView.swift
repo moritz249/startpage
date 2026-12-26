@@ -37,6 +37,7 @@ struct BoardView: View {
     }
 
     var body: some View {
+        let onTint = t.onTint
         NavigationStack {
             List {
                 FilterNote(isEmpty: rows.isEmpty)
@@ -45,9 +46,10 @@ struct BoardView: View {
                     // iOS puts nothing in the place of a row that can't be moved. So only the first heading is fixed: every section
                     // can also be reached when it is empty, and at its end. A heading that was dragged goes back (see `drop`).
                     case .heading(let column): heading(column).moveDisabled(column == .now || model.filter != .all)
-                    case .empty(let column): empty(column).listRowBackground(card(row, column))
+                    case .empty(let column): empty(column).environment(\.theme, column == .now ? onTint : t).listRowBackground(card(row, column))
                     case .task(let text, let column):
                         TaskRow(text: text, column: column, columns: [column], targets: columns.filter { $0 != column }) { editing = TaskRef(id: text) }
+                            .environment(\.theme, column == .now ? onTint : t)
                             .listRowBackground(card(row, column))
                             .moveDisabled(model.filter != .all)
                     }
@@ -68,6 +70,7 @@ struct BoardView: View {
                     if model.state.backlog.count > 1 {
                         Button("Clear Next", systemImage: "trash", role: .destructive) { model.clearNext() }
                     }
+                    UndoButton()
                 }
             }
         }
@@ -107,10 +110,7 @@ struct BoardView: View {
     }
 
     private func empty(_ column: Column) -> some View {
-        Text(column == .now ? "Drag a task here to start with it." : column == .next ? "New tasks land here." : "For anything that can wait.")
-            .font(.subheadline)
-            .foregroundStyle(t.muted)
-            .frame(minHeight: 44)
+        Hint(column == .now ? "Drag a task here to start with it." : column == .next ? "New tasks land here." : "For anything that can wait.")
             .listRowInsets(EdgeInsets(top: 4, leading: Card.margin + 16, bottom: 4, trailing: Card.margin + 16))
             .listRowSeparator(.hidden)
     }
@@ -153,11 +153,23 @@ struct BoardView: View {
     }
 }
 
+/// What an empty section is for.
+private struct Hint: View {
+    let text: LocalizedStringKey
+    @Environment(\.theme) private var t
+
+    init(_ text: LocalizedStringKey) { self.text = text }
+
+    var body: some View { Text(text).font(.subheadline).foregroundStyle(t.muted).frame(minHeight: 44) }
+}
+
 /// The part of a section's card that lies behind one row. The rows stay rows of one list, so that a task can be dragged anywhere.
 struct Card: View {
     enum Look { case tinted, plain, outline }
 
     static let margin = 20.0
+    /// How much of the accent colour is in the card of Now.
+    static let tint = 0.14
 
     let look: Look
     let isFirst: Bool
@@ -168,7 +180,7 @@ struct Card: View {
         let shape = RoundedRectangle(cornerRadius: 20)
         ZStack {
             if look != .outline { shape.fill(t.panel) }
-            if look == .tinted { shape.fill(t.step.opacity(0.14)) }
+            if look == .tinted { shape.fill(t.step.opacity(Self.tint)) }
             if look != .plain { shape.strokeBorder(look == .tinted ? t.step.opacity(0.55) : t.line, lineWidth: look == .tinted ? 1.5 : 1) }
         }
         // Where the section goes on, the rounded ends lie outside the row

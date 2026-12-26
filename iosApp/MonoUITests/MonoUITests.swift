@@ -8,7 +8,7 @@ final class MonoUITests: XCTestCase {
 
     override func setUp() { continueAfterFailure = false }
 
-    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, simple: Bool = false, welcomed: Bool = true, liveTimer: Bool = false, tour: Int = 3, timer: Bool = true, newTask: Bool = false) {
+    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, simple: Bool = false, welcomed: Bool = true, liveTimer: Bool = false, tour: Int = 3, timer: Bool = true, newTask: Bool = false, extra: [String] = []) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_US",
                                "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", timer ? "YES" : "NO", "-liveTimer", liveTimer ? "YES" : "NO", "-taskScale", "1", "-routinesOn", "YES", "-runTimer", "YES", "-runNext", "NO", "-runScale", "1", "-rowNotes", "YES", "-rowDue", "YES", "-startNote", "YES", "-startDue", "YES",
                                "-simple", simple ? "YES" : "NO", "-welcomed", welcomed ? "YES" : "NO", "-focusExplained", "NO", "-upNext", "YES",
@@ -16,6 +16,7 @@ final class MonoUITests: XCTestCase {
                                "-emoji", "NO", "-iconsOff", "NO", "-shapes", "NO", "-noteFolded", "NO", "-wallpaperSpeed", "1", "-wallpaperStrength", "1", "-tour", "\(tour)"]
         if demo { app.launchArguments.append("-demo") }
         if newTask { app.launchArguments.append("-newTask") }
+        app.launchArguments += extra
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launch()
     }
@@ -62,7 +63,7 @@ final class MonoUITests: XCTestCase {
         field.typeText("Write letter")
         app.buttons["addToNext"].tap()
         XCTAssertTrue(app.staticTexts["“Write letter” is already in Now."].waitForExistence(timeout: 3))
-        app.buttons["Cancel"].tap()
+        discard()
 
         // timer: start, pause
         app.buttons["startTimer"].tap()
@@ -82,6 +83,84 @@ final class MonoUITests: XCTestCase {
         tab(1)
         app.buttons["doneList"].tap()
         XCTAssertTrue(app.staticTexts["Write letter"].waitForExistence(timeout: 5))
+    }
+
+    /// Cancel asks first, because something was typed.
+    private func discard() {
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Discard"].waitForExistence(timeout: 5))
+        shot("check-discard")
+        app.buttons["Discard"].tap()
+        expectation(for: NSPredicate(format: "exists == NO"), evaluatedWith: app.buttons["Discard"])
+        waitForExpectations(timeout: 5)
+    }
+
+    /// Undo is still there when the notice is gone, but not once something else was changed.
+    func testUndoLater() {
+        launch(demo: true)
+        let task = app.buttons["focusTask"].label
+        app.buttons["done"].tap()
+        XCTAssertTrue(app.buttons["undo"].waitForExistence(timeout: 5))
+        expectation(for: NSPredicate(format: "exists == NO"), evaluatedWith: app.buttons["undo"])
+        waitForExpectations(timeout: 15)
+        app.buttons["startMenu"].tap()
+        XCTAssertTrue(app.buttons["undoLast"].waitForExistence(timeout: 5))
+        shot("check-undo-menu")
+        app.buttons["undoLast"].tap()
+        expectation(for: NSPredicate(format: "label == %@", task), evaluatedWith: app.buttons["focusTask"])
+        waitForExpectations(timeout: 5)
+        app.buttons["startMenu"].tap()
+        XCTAssertTrue(any("Focus timer").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["undoLast"].exists)
+    }
+
+    /// Cancel leaves the task as it was, also what isn't text. Pulled down, a new task with text stays open.
+    func testCancelWhileEditing() {
+        launch(demo: true)
+        let task = app.buttons["focusTask"].label
+        app.buttons["focusTask"].tap()
+        XCTAssertTrue(app.buttons["dueRemove"].waitForExistence(timeout: 5))
+        app.buttons["dueRemove"].tap()
+        discard()
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["focusTask"].label, task)
+
+        app.buttons["newTask"].tap()
+        XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
+        any("newTaskText").tap()
+        any("newTaskText").typeText("Half a thought")
+        app.navigationBars["New task"].swipeDown()
+        sleep(1)
+        XCTAssertTrue(any("newTaskText").exists)
+        discard()
+    }
+
+    /// As Siri or the app icon start it: the timer was off, now it runs.
+    func testStartFocusFromOutside() {
+        launch(demo: true, timer: false, extra: ["-startFocus"])
+        XCTAssertTrue(app.buttons["toggleTimer"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons["toggleTimer"].label, "Pause")
+        app.buttons["startMenu"].tap()
+        XCTAssertTrue(app.buttons["Skip to break"].waitForExistence(timeout: 5))
+        shot("check-start-menu-running")
+        app.buttons["Reset timer"].tap()
+        XCTAssertTrue(app.buttons["startTimer"].waitForExistence(timeout: 5))
+    }
+
+    /// The app icon held down offers the same two.
+    func testQuickActions() {
+        launch(demo: true, timer: false)
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 10))
+        XCUIDevice.shared.press(.home)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let icon = springboard.icons["Mono"].firstMatch
+        XCTAssertTrue(icon.waitForExistence(timeout: 10))
+        for _ in 1...4 where !icon.isHittable { springboard.swipeLeft() }
+        icon.press(forDuration: 1.5)
+        XCTAssertTrue(springboard.buttons["New task"].waitForExistence(timeout: 5))
+        shot("check-quick-actions")
+        springboard.buttons["Start focus"].tap()
+        XCTAssertTrue(app.buttons["toggleTimer"].waitForExistence(timeout: 10))
     }
 
     func testEditingATask() {
@@ -787,6 +866,10 @@ final class MonoUITests: XCTestCase {
         tab(1)
         sleep(1)
         shot("check-board-dark")
+        launch(demo: true, language: "de", extra: ["-contrast"])
+        tab(1)
+        sleep(1)
+        shot("check-board-contrast")
     }
 
     /// Apple's own check for contrast, touch targets, labels and text that is cut off.

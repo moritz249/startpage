@@ -81,6 +81,31 @@ nonisolated extension ThemeTokens {
 }
 
 extension ThemeTokens {
+    /// For the tinted card of Now: quiet and red text with a bit more of the text colour, until they have 4.5 : 1 there, too.
+    var onTint: ThemeTokens {
+        let ground = Hex(panel).mixed(Hex(step), Card.tint)
+        func readable(_ color: Color) -> Color {
+            let hex = Hex(color)
+            return hex.contrast(ground) < 4.5 ? Color(hex.mixed(Hex(fg), until: 4.5, from: ground)) : color
+        }
+        var t = self
+        t.muted = readable(muted)
+        t.danger = readable(danger)
+        return t
+    }
+
+    /// For “Increase Contrast”: no quiet text, clear lines and outlines, a stronger red.
+    var strengthened: ThemeTokens {
+        let text = Hex(fg), row = Hex(panel), next = Hex(step)
+        var t = self
+        t.muted = fg
+        t.line = Color(Hex(edge).mixed(text, until: 3, from: row))
+        t.edge = Color(Hex(edge).mixed(text, until: 4.5, from: row))
+        t.danger = Color(Hex(danger).mixed(text, until: 6, from: Hex(page)))
+        if Hex(stepFg).contrast(next) < 4.5 { t.stepFg = Color(next.readable) }
+        return t
+    }
+
     /// The colours the widget needs.
     var palette: GlanceData.Palette { .init(bg: Hex(bg).rgba, fg: Hex(fg).rgba, muted: Hex(muted).rgba) }
 }

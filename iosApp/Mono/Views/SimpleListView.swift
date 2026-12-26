@@ -55,6 +55,7 @@ struct SimpleListView: View {
                 OptionsMenu(id: "listMenu") {
                     SortAndFilter(columns: list, asOne: true)
                     Menu("View", systemImage: "eye") { ListOptions().pickerStyle(.menu) }
+                    UndoButton()
                 }
             }
         }
