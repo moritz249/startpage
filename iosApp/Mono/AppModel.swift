@@ -23,6 +23,8 @@ final class AppModel {
     private(set) var state: MonoState
     private(set) var sync: SyncInfo
     var notice: Notice?
+    /// The full sheet for a new task is open.
+    @ObservationIgnored var isAddingTask = false
     /// Which tasks the lists show; only until Mono is closed, so that nothing seems lost.
     var filter = Filter.all
     /// The routine running on this iPhone. It is kept, so that it goes on after iOS closed the app.

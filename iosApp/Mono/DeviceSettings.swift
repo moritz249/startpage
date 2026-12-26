@@ -115,7 +115,7 @@ final class DeviceSettings {
         }
         store.register(defaults: [
             "theme": "papier", "mode": "auto", "sameLook": true, "wallpaperMoves": true, "wallpaperSpeed": 1.0, "wallpaperStrength": 1.0, "emojiAnks": true, "taskScale": 1.0, "buttonScale": 1.0,
-            "timerScale": 1.0, "simpleDone": true, "timerOn": true, "liveTimer": true, "stayAwake": true, "upNext": true, "somedayOn": true, "somedayOpen": true,
+            "timerScale": 1.0, "simpleDone": true, "liveTimer": true, "stayAwake": true, "upNext": true, "somedayOn": true, "somedayOpen": true,
             "routinesOn": true, "sound": true, "welcomed": true, "focusExplained": true, "tour": TourStep.count,
             "rowNotes": true, "rowDue": true, "startNote": true, "startDue": true, "runTimer": true, "runScale": 1.0,
         ])

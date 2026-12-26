@@ -3,12 +3,13 @@ import Foundation
 import MonoCore
 
 /// Launch arguments for UI tests and screenshots; not part of the app that goes to the App Store.
-/// `-uitest`: start with an empty board that is thrown away. `-demo`: with sample tasks.
+/// `-uitest`: start with an empty board that is thrown away. `-demo`: with sample tasks. `-newTask`: as if “New task” on the Lock Screen was tapped.
 enum Demo {
     private static let arguments = ProcessInfo.processInfo.arguments
     static let isTest = arguments.contains("-uitest")
 
     static func fillIfAsked(_ core: CoreBridge) {
+        if isTest && arguments.contains("-newTask") { OutsideRequest.shared.newTask = true }
         guard isTest, arguments.contains("-demo") else { return }
         let german = Locale.current.language.languageCode?.identifier == "de"
         let t = german

@@ -67,7 +67,7 @@ struct RunView: View {
 
     private var top: some View {
         HStack(spacing: 12) {
-            round("chevron.down", "Leave open and look at something else") { tab = settings.routinesOn ? .routines : .board }
+            RoundButton(icon: "chevron.down", label: "Leave open and look at something else") { tab = settings.routinesOn ? .routines : .board }
                 .accessibilityIdentifier("leaveRun")
             HStack(spacing: 4) {
                 ForEach(0..<run.steps.count, id: \.self) { index in
@@ -79,7 +79,7 @@ struct RunView: View {
             .accessibilityLabel(place)
             .accessibilityIdentifier("runStep")
             if !run.isFinished {
-                round("ellipsis", "Options") { showsOptions = true }.accessibilityIdentifier("runMore")
+                RoundButton(icon: "ellipsis", label: "Options") { showsOptions = true }.accessibilityIdentifier("runMore")
             }
         }
         .padding(.top, 12)
@@ -89,20 +89,6 @@ struct RunView: View {
     private var place: String {
         let name = model.routine(run.routineId)?.title ?? String(localized: "Routine")
         return run.isFinished ? name : name + ", " + String(localized: "Step \(Int(run.index) + 1) of \(run.steps.count)")
-    }
-
-    private func round(_ icon: String, _ label: LocalizedStringKey, size: Double = 44, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(size > 44 ? .title3 : .body)
-                .foregroundStyle(t.fg)
-                .frame(width: size, height: size)
-                .background(t.button, in: .circle)
-                .overlay(Circle().strokeBorder(t.edge))
-                .contentShape(.circle)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 
     // MARK: Middle
@@ -191,14 +177,14 @@ struct RunView: View {
                 Button("Previous step") { model.backInRun() }.buttonStyle(QuietButton())
             } else {
                 HStack(spacing: 14) {
-                    round("backward.end.fill", "Previous step", size: 60) { model.backInRun() }
+                    RoundButton(icon: "backward.end.fill", label: "Previous step", size: 60) { model.backInRun() }
                         .disabled(run.index == 0)
                         .opacity(run.index == 0 ? 0.35 : 1)
                         .accessibilityIdentifier("stepBack")
                     Button { advance(done: true) } label: { Label("Done", systemImage: "checkmark") }
                         .buttonStyle(PrimaryButton())
                         .accessibilityIdentifier("stepDone")
-                    round("forward.end.fill", "Skip", size: 60) { advance(done: false) }.accessibilityIdentifier("skipStep")
+                    RoundButton(icon: "forward.end.fill", label: "Skip", size: 60) { advance(done: false) }.accessibilityIdentifier("skipStep")
                 }
             }
         }
@@ -223,21 +209,11 @@ struct RunView: View {
 private struct StepClock: View {
     let run: RoutineRun
     @Environment(AppModel.self) private var model
-    @Environment(\.theme) private var t
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: run.isPaused ? 60 : 0.5)) { _ in
             Button { model.toggleRun() } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: run.isPaused ? "play.fill" : "pause.fill").font(.body)
-                    Text(run.clock(at: .now)).font(.system(.title, weight: .medium).monospacedDigit())
-                }
-                .foregroundStyle(run.isPaused || run.remaining(now: Date.now.ms) <= 0 ? t.muted : t.fg)
-                .padding(.horizontal, 20)
-                .frame(minHeight: 52)
-                .background(t.button, in: Capsule())
-                .overlay(Capsule().strokeBorder(t.edge))
-                .contentShape(Capsule())
+                ClockCapsule(isRunning: !run.isPaused, time: run.clock(at: .now), isMuted: run.isPaused || run.remaining(now: Date.now.ms) <= 0)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(run.isPaused ? "Resume" : "Pause")

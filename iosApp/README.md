@@ -63,8 +63,8 @@ as `ios-screenshots`.
   because whoever wants it there adds it; iOS can hide it while the iPhone is locked.
 - **Why the keychain?** The usual way is an app group, but a free Apple account can't sign one (tried on 25 Dec 2026). Any profile [allows](https://developer.apple.com/forums/thread/685723)
   keychain groups that begin with the own team ID. iOS keeps the copy after Mono is deleted, until it is installed again. With a paid account an app group is the better place.
-- **New task.** The button for the Lock Screen and Control Center (from iOS 18) runs `NewTaskIntent` in the app, which opens the field for a new
-  task. It also shows up in Shortcuts and for the Action button. It needs neither the keychain group nor a paid account.
+- **New task.** The button for the Lock Screen and Control Center (from iOS 18) runs `NewTaskIntent` in the app, which opens only a field with the
+  keyboard (`QuickAdd`); Return adds the task. iOS asks to unlock first, because the app opens. It also shows up in Shortcuts and for the Action button. It needs neither the keychain group nor a paid account.
 - **Signing.** The Live Activity needs no capability. Without the keychain group the widget says that this installation can't show tasks; to install without it, build with
   `CODE_SIGN_ENTITLEMENTS=` (empty).
 

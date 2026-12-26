@@ -45,7 +45,14 @@ private struct Effects: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
     @State private var explaining = false
-    @State private var adding = false
+    /// “New task” from outside the app: first only the field, then the full sheet with this text if wanted.
+    @State private var quickly = false
+    @State private var started: Started?
+
+    private struct Started: Identifiable {
+        let id = UUID()
+        let text: String
+    }
 
     private struct Notes: Equatable {
         let off: [String]
@@ -74,6 +81,7 @@ private struct Effects: ViewModifier {
             .onChange(of: settings.runTimer) { model.planStepEnd() }
             // Wherever it was switched off: no timer goes on unseen
             .onChange(of: settings.timerOn) { _, on in if !on { model.resetTimer() } }
+            .onAppear { if !settings.timerOn && model.state.timer.running { model.resetTimer() } }
             .onChange(of: settings.simple) { _, simple in
                 if simple {
                     if model.state.timer.running { model.resetTimer() }
@@ -87,9 +95,19 @@ private struct Effects: ViewModifier {
             .onChange(of: OutsideRequest.shared.newTask, initial: true) { _, wanted in
                 guard wanted else { return }
                 OutsideRequest.shared.newTask = false
-                adding = settings.welcomed
+                guard settings.welcomed, !model.isAddingTask else { return }
+                // Another sheet that is still open would lie on top. It closes as if it was pulled down
+                if let top = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow?.rootViewController }).first {
+                    top.dismiss(animated: false)
+                }
+                quickly = true
             }
-            .sheet(isPresented: $adding) { AddTaskSheet() }
+            .overlay {
+                if quickly {
+                    QuickAdd(close: { quickly = false }, more: { started = Started(text: $0); quickly = false })
+                }
+            }
+            .sheet(item: $started) { AddTaskSheet(text: $0.text) }
             .sheet(isPresented: $explaining, onDismiss: { settings.focusExplained = true }) { FocusIntro() }
             .overlay { if !settings.welcomed { WelcomeView().transition(.opacity) } }
             .animation(.easeInOut(duration: 0.4), value: settings.welcomed)

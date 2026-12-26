@@ -8,13 +8,15 @@ struct AddTaskSheet: View {
     @Environment(\.theme) private var t
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
-    @State private var text = ""
+    @State private var text: String
     @State private var problem: String?
     @State private var icon: String?
     @State private var color: TaskColor?
     @State private var due: Due?
     /// The date found in the text was taken away with a tap, so this task gets none from its text.
     @State private var skipFound = false
+
+    init(text: String = "") { _text = State(initialValue: text) }
 
     /// A date picked by hand wins over one in the text.
     private var found: FoundDate? { skipFound || due != nil ? nil : model.findDate(text) }
@@ -84,7 +86,12 @@ struct AddTaskSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
-        .onAppear { focused = true }   // full height: a lower sheet would grow with the keyboard and move the buttons under the finger
+        // Full height: a lower sheet would grow with the keyboard and move the buttons under the finger
+        .onAppear {
+            focused = true
+            model.isAddingTask = true
+        }
+        .onDisappear { model.isAddingTask = false }
     }
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }

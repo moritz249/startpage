@@ -8,13 +8,14 @@ final class MonoUITests: XCTestCase {
 
     override func setUp() { continueAfterFailure = false }
 
-    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, simple: Bool = false, welcomed: Bool = true, liveTimer: Bool = false, tour: Int = 3) {
+    private func launch(demo: Bool = false, language: String = "en", dark: Bool = false, theme: String = "papier", textSize: String? = nil, simple: Bool = false, welcomed: Bool = true, liveTimer: Bool = false, tour: Int = 3, timer: Bool = true, newTask: Bool = false) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(\(language))", "-AppleLocale", language == "de" ? "de_DE" : "en_US",
-                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", "YES", "-liveTimer", liveTimer ? "YES" : "NO", "-taskScale", "1", "-routinesOn", "YES", "-runTimer", "YES", "-runNext", "NO", "-runScale", "1", "-rowNotes", "YES", "-rowDue", "YES", "-startNote", "YES", "-startDue", "YES",
+                               "-theme", theme, "-mode", dark ? "dark" : "light", "-timerOn", timer ? "YES" : "NO", "-liveTimer", liveTimer ? "YES" : "NO", "-taskScale", "1", "-routinesOn", "YES", "-runTimer", "YES", "-runNext", "NO", "-runScale", "1", "-rowNotes", "YES", "-rowDue", "YES", "-startNote", "YES", "-startDue", "YES",
                                "-simple", simple ? "YES" : "NO", "-welcomed", welcomed ? "YES" : "NO", "-focusExplained", "NO", "-upNext", "YES",
                                "-somedayOn", "YES", "-somedayOpen", "YES", "-simpleLater", "NO", "-simpleDone", "YES", "-simpleOnTop", "NO",
                                "-emoji", "NO", "-iconsOff", "NO", "-shapes", "NO", "-noteFolded", "NO", "-wallpaperSpeed", "1", "-wallpaperStrength", "1", "-tour", "\(tour)"]
         if demo { app.launchArguments.append("-demo") }
+        if newTask { app.launchArguments.append("-newTask") }
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launch()
     }
@@ -299,7 +300,7 @@ final class MonoUITests: XCTestCase {
 
     /// Changing the mode: the explanation comes once, then Start and the board are there.
     func testFromSimpleToFocus() {
-        launch(demo: true, simple: true, tour: 0)
+        launch(demo: true, simple: true, tour: 0, timer: false)
         app.buttons["listMenu"].tap()
         XCTAssertTrue(app.buttons["By date"].waitForExistence(timeout: 5))
         shot("check-list-menu")
@@ -317,9 +318,10 @@ final class MonoUITests: XCTestCase {
         shot("check-intro")
         app.buttons["introGo"].tap()
         XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
-        // There are tasks already, so the tour begins at the timer
-        XCTAssertTrue(anyLabel(containing: "25 min of focus").waitForExistence(timeout: 5))
-        shot("check-tour-timer")
+        // There are tasks already, so only the board is left to show
+        XCTAssertTrue(anyLabel(containing: "All other tasks wait on the board").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["startTimer"].exists, "The timer is off until it is wanted")
+        shot("check-tour-first")
         app.buttons["tourSkip"].tap()
         expectation(for: NSPredicate(format: "exists == NO"), evaluatedWith: app.buttons["tourGo"])
         waitForExpectations(timeout: 5)
@@ -327,7 +329,7 @@ final class MonoUITests: XCTestCase {
 
     /// The tour with an empty board, every hint followed.
     func testTour() {
-        launch(tour: 0)
+        launch(tour: 0, timer: false)
         let go = app.buttons["tourGo"]
         XCTAssertTrue(go.waitForExistence(timeout: 5))
         shot("check-tour-add")
@@ -341,8 +343,6 @@ final class MonoUITests: XCTestCase {
         shot("check-tour-pull")
         go.tap()
         XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
-        XCTAssertTrue(anyLabel(containing: "This is your one task now").waitForExistence(timeout: 5))
-        go.tap()
         XCTAssertTrue(anyLabel(containing: "All other tasks wait on the board").waitForExistence(timeout: 5))
         shot("check-tour-board")
         go.tap()
@@ -352,12 +352,19 @@ final class MonoUITests: XCTestCase {
         XCTAssertFalse(go.exists)
     }
 
-    /// The timer is switched off where its time is, even while it runs, and turned on again with ⋯.
+    /// ⋯ has the minutes and the switch of the timer; held down, the time offers the rest.
     func testSwitchingTheTimerOff() {
         launch(demo: true)
         app.buttons["startTimer"].tap()
-        XCTAssertTrue(app.buttons["chooseMinutes"].waitForExistence(timeout: 5))
-        app.buttons["chooseMinutes"].tap()
+        XCTAssertTrue(app.buttons["toggleTimer"].waitForExistence(timeout: 5))
+        shot("check-focus-running")
+        app.buttons["toggleTimer"].press(forDuration: 1.5)
+        XCTAssertTrue(app.buttons["Reset timer"].waitForExistence(timeout: 5))
+        shot("check-timer-menu")
+        app.buttons["Reset timer"].tap()
+        XCTAssertTrue(app.buttons["startTimer"].waitForExistence(timeout: 5))
+        app.buttons["startTimer"].tap()
+        openMinutes()
         XCTAssertTrue(app.switches["timerSwitch"].waitForExistence(timeout: 5))
         flip("timerSwitch")
         shot("check-timer-switch")
@@ -372,6 +379,41 @@ final class MonoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["startTimer"].waitForExistence(timeout: 5), "It starts from the beginning again")
     }
 
+    private func openMinutes() {
+        app.buttons["startMenu"].tap()
+        let minutes = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Duration: '")).firstMatch
+        XCTAssertTrue(minutes.waitForExistence(timeout: 5))
+        minutes.tap()
+    }
+
+    /// “New task” on the Lock Screen: only a field, and the keyboard is there without a tap.
+    func testNewTaskFromOutside() {
+        launch(timer: false, newTask: true)
+        let field = app.textFields["quickText"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        expectation(for: NSPredicate(format: "hasKeyboardFocus == YES"), evaluatedWith: field)
+        waitForExpectations(timeout: 5)
+        field.typeText("Buy milk tomorrow")
+        sleep(1)
+        shot("check-quick-add")
+        field.typeText("\n")
+        XCTAssertTrue(app.buttons["pullNext"].waitForExistence(timeout: 5))
+        XCTAssertFalse(field.exists)
+        tab(1)
+        XCTAssertTrue(anyLabel(containing: "Buy milk").waitForExistence(timeout: 5))
+        XCTAssertTrue(anyLabel(containing: "Due: Tomorrow").exists)
+
+        // the way to everything else keeps the text
+        launch(timer: false, newTask: true)
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        expectation(for: NSPredicate(format: "hasKeyboardFocus == YES"), evaluatedWith: field)
+        waitForExpectations(timeout: 5)
+        field.typeText("Call mum")
+        app.buttons["quickMore"].tap()
+        XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
+        XCTAssertEqual(any("newTaskText").value as? String, "Call mum")
+    }
+
     func testCalmViewNoteAndMinutes() {
         launch(demo: true)
         XCTAssertTrue(app.buttons["hideNote"].waitForExistence(timeout: 5))
@@ -379,8 +421,8 @@ final class MonoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["showNote"].waitForExistence(timeout: 3))
         app.buttons["showNote"].tap()
         app.buttons["startTimer"].tap()
-        XCTAssertTrue(app.buttons["chooseMinutes"].waitForExistence(timeout: 3))
-        app.buttons["chooseMinutes"].tap()
+        XCTAssertTrue(app.buttons["toggleTimer"].waitForExistence(timeout: 3))
+        openMinutes()
         XCTAssertTrue(app.buttons["minutesDone"].waitForExistence(timeout: 5))
         shot("check-minutes")
         app.buttons["minutesDone"].tap()

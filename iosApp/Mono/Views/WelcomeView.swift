@@ -117,7 +117,7 @@ struct FocusIntro: View {
                         Text("One task at a time").font(.title2.weight(.semibold))
                         Text("Start shows only this one. All others wait on the board.").foregroundStyle(t.muted)
                     }
-                    Label("If you like, a timer helps you stay with it.", systemImage: "timer").font(.subheadline).foregroundStyle(t.muted)
+                    Label("If you like, turn on a timer with ⋯.", systemImage: "timer").font(.subheadline).foregroundStyle(t.muted)
                 }
                 .foregroundStyle(t.fg)
                 .multilineTextAlignment(.center)

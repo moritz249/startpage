@@ -1651,17 +1651,6 @@
         }
       }
     },
-    "Got it": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verstanden"
-          }
-        }
-      }
-    },
     "Icon": {
       "extractionState": "manual",
       "localizations": {
@@ -3429,17 +3418,6 @@
         }
       }
     },
-    "Changes the minutes": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ändert die Minuten"
-          }
-        }
-      }
-    },
     "Tasks": {
       "extractionState": "manual",
       "localizations": {
@@ -4256,17 +4234,6 @@
         }
       }
     },
-    "New": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neu"
-          }
-        }
-      }
-    },
     "Start focus": {
       "extractionState": "manual",
       "localizations": {
@@ -4472,17 +4439,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alles wird automatisch gespeichert."
-          }
-        }
-      }
-    },
-    "If you like, a timer helps you stay with it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wenn du magst, hilft dir ein Timer dranzubleiben."
           }
         }
       }
@@ -4718,17 +4674,6 @@
         }
       }
     },
-    "This is your one task now. If you like, the timer helps: %lld min of focus, then %lld min of break.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das ist jetzt deine eine Aufgabe. Wenn du magst, hilft der Timer: %1$lld Min. Fokus, dann %2$lld Min. Pause."
-          }
-        }
-      }
-    },
     "View": {
       "extractionState": "manual",
       "localizations": {
@@ -4769,6 +4714,61 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mit ⋯ kannst du ihn wieder einschalten."
+          }
+        }
+      }
+    },
+    "If you like, turn on a timer with ⋯.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du magst, schaltest du mit ⋯ einen Timer ein."
+          }
+        }
+      }
+    },
+    "Duration: %lld min": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dauer: %lld Min."
+          }
+        }
+      }
+    },
+    "Change the minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuten ändern"
+          }
+        }
+      }
+    },
+    "More options": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr Optionen"
+          }
+        }
+      }
+    },
+    "“%@” added": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ hinzugefügt"
           }
         }
       }

@@ -88,9 +88,9 @@ struct TaskWidgetView: View {
 
     private var lockScreen: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if let phase = entry.phase { PhaseLine(phase: phase).font(.caption) }
+            if let phase = entry.phase { PhaseLine(phase: phase, size: 26).font(.subheadline) }
             // iOS hides it while the iPhone is locked, if that is what its settings say
-            Text(shortTitle).font(.headline).lineLimit(entry.phase == nil ? 3 : 2).privacySensitive()
+            Text(shortTitle).font(.headline).lineLimit(entry.phase == nil ? 3 : 1).privacySensitive()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -98,14 +98,17 @@ struct TaskWidgetView: View {
     private var homeScreen: some View {
         HStack(alignment: .top, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
-                Group {
-                    if let phase = entry.phase { PhaseLine(phase: phase) } else { Text(entry.data?.simple == true ? "Next up" : "Now") }
+                if let phase = entry.phase {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(phase.isBreak ? "Break" : "Focus").font(.caption).foregroundStyle(Color(rgba: palette.muted))
+                        BigCountdown(phase: phase, size: 42).foregroundStyle(Color(rgba: palette.fg))
+                    }
+                } else {
+                    Text(entry.data?.simple == true ? "Next up" : "Now").font(.caption).foregroundStyle(Color(rgba: palette.muted))
                 }
-                .font(.caption)
-                .foregroundStyle(Color(rgba: palette.muted))
                 Text(title)
-                    .font(.title3.weight(.semibold))
-                    .lineLimit(4)
+                    .font(entry.phase == nil ? .title3.weight(.semibold) : .headline)
+                    .lineLimit(entry.phase == nil ? 4 : 2)
                     .minimumScaleFactor(0.7)
                     .foregroundStyle(Color(rgba: palette.fg))
                     .privacySensitive()
@@ -125,14 +128,30 @@ struct TaskWidgetView: View {
     }
 }
 
+/// The remaining time as the largest thing there; an hour or more gets smaller instead of being cut off.
+private struct BigCountdown: View {
+    let phase: GlanceData.Phase
+    let size: Double
+
+    var body: some View {
+        Countdown(start: phase.start, end: phase.end)
+            .font(.system(size: size, weight: .semibold))
+            .multilineTextAlignment(.leading)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// “Focus 24:10”
 private struct PhaseLine: View {
     let phase: GlanceData.Phase
+    let size: Double
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(phase.isBreak ? "Break" : "Focus")
-            Countdown(start: phase.start, end: phase.end)
+            BigCountdown(phase: phase, size: size)
         }
     }
 }
