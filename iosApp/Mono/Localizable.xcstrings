@@ -4618,6 +4618,17 @@
           }
         }
       }
+    },
+    "Opens Mono with the field for a new task.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet Mono mit dem Feld für eine neue Aufgabe."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

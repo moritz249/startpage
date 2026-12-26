@@ -35,6 +35,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Keep the display on | ✓ | ✓ | ✓ |
 | Running timer outside the app | – | ✓ Dynamic Island and Lock Screen | **open** |
 | Widget with the current task | – | ✓ Home Screen and Lock Screen | **open** |
+| Number of open tasks outside the app | – | ✓ Lock Screen | **open** |
+| New task without looking for the app | – | ✓ Lock Screen, Control Center, Action button, Shortcuts | **open** |
 | Focus lock for sites and apps | with the Windows and Android shells | – | ✓ (whole device: release build only) |
 
 ## Appearance

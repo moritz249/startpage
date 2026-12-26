@@ -177,13 +177,98 @@
         }
       }
     },
-    "If this stays, Mono was installed without access for widgets.": {
+    "New task": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bleibt das so, wurde Mono ohne Zugriff für Widgets installiert."
+            "value": "Neue Aufgabe"
+          }
+        }
+      }
+    },
+    "Opens Mono with the field for a new task.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet Mono mit dem Feld für eine neue Aufgabe."
+          }
+        }
+      }
+    },
+    "Open tasks": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offene Aufgaben"
+          }
+        }
+      }
+    },
+    "How many tasks are open.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viele Aufgaben offen sind."
+          }
+        }
+      }
+    },
+    "%lld open tasks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld open task"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld open tasks"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld offene Aufgabe"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld offene Aufgaben"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "This installation of Mono can’t show tasks here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Installation von Mono kann hier keine Aufgaben zeigen."
           }
         }
       }

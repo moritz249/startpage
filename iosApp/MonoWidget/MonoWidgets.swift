@@ -5,7 +5,9 @@ import WidgetKit
 struct MonoWidgets: WidgetBundle {
     var body: some Widget {
         TaskWidget()
+        CountWidget()
         FocusTimerActivity()
+        if #available(iOS 18.0, *) { NewTaskControl() }
     }
 }
 

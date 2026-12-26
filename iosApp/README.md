@@ -33,7 +33,7 @@ widget (`….widget`) and the shared keychain group (`….shared`) follow from i
 | `Mono/Theme/` | Colours, own themes, look per theme (`Look.swift`), wallpapers, icons, fonts |
 | `Mono/Data/` | The web app's icons and routine templates, generated: `node tests/app-data.mjs` |
 | `Mono/Glance.swift` | Keeps the widget and the Live Activity up to date, see [below](#widget-and-live-activity) |
-| `MonoWidget/` | Widget extension: the current task (Home Screen, Lock Screen) and the focus timer (Lock Screen, Dynamic Island) |
+| `MonoWidget/` | Widget extension: the current task (Home Screen, Lock Screen), the number of open tasks, the button “New task” and the focus timer (Lock Screen, Dynamic Island) |
 | `MonoShared/` | What the app and the widget extension both need: the data they pass on |
 | `Mono/FocusLock.swift`, `MonoShield/` | Focus lock, switched off, see [below](#focus-lock) |
 | `Mono/Assets.xcassets/` | App icons in light, dark and tinted, drawn by `node iosApp/app-icons.mjs` (needs Playwright) |
@@ -63,7 +63,9 @@ as `ios-screenshots`.
   because whoever wants it there adds it; iOS can hide it while the iPhone is locked.
 - **Why the keychain?** The usual way is an app group, but a free Apple account can't sign one (tried on 25 Dec 2026). Any profile [allows](https://developer.apple.com/forums/thread/685723)
   keychain groups that begin with the own team ID. iOS keeps the copy after Mono is deleted, until it is installed again. With a paid account an app group is the better place.
-- **Signing.** The Live Activity needs no capability. Without the keychain group the widget only says “Open Mono once”; to install without it, build with
+- **New task.** The button for the Lock Screen and Control Center (from iOS 18) runs `NewTaskIntent` in the app, which opens the field for a new
+  task. It also shows up in Shortcuts and for the Action button. It needs neither the keychain group nor a paid account.
+- **Signing.** The Live Activity needs no capability. Without the keychain group the widget says that this installation can't show tasks; to install without it, build with
   `CODE_SIGN_ENTITLEMENTS=` (empty).
 
 ## Focus lock

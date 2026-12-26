@@ -17,6 +17,8 @@ nonisolated struct GlanceData: Codable, Equatable, Sendable {
     /// The large task; in the simple mode the first one in the list.
     var task: String?
     var next: [String]
+    /// Number of open tasks, without those for someday.
+    var open: Int
     var simple: Bool
     /// The running phase, nil while the timer is paused or off.
     var phase: Phase?
@@ -39,6 +41,15 @@ nonisolated struct GlanceData: Codable, Equatable, Sendable {
         var found: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &found) == errSecSuccess, let data = found as? Data else { return nil }
         return try? JSONDecoder().decode(GlanceData.self, from: data)
+    }
+
+    /// False if Mono was signed without the keychain group: then opening it doesn't help. Reading can't tell, iOS only finds nothing there.
+    static var isAllowed: Bool {
+        guard var probe = item else { return false }
+        probe[kSecAttrAccount] = "probe"
+        probe[kSecValueData] = Data()
+        probe[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        return SecItemAdd(probe as CFDictionary, nil) != errSecMissingEntitlement
     }
 
     /// False if the app was signed without the keychain group.

@@ -45,6 +45,7 @@ private struct Effects: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
     @State private var explaining = false
+    @State private var adding = false
 
     private struct Notes: Equatable {
         let off: [String]
@@ -55,7 +56,7 @@ private struct Effects: ViewModifier {
         let theme = model.theme(settings.theme, settings)
         // A theme that is always light or always dark looks the same in the widget
         let light = theme.mode == .dark ? theme.dark : theme.light, dark = theme.mode == .light ? theme.light : theme.dark
-        return Glance.Options(simple: settings.simple, liveTimer: settings.liveTimer, taskWhenLocked: settings.taskWhenLocked, light: light.palette, dark: dark.palette)
+        return Glance.Options(simple: settings.simple, simpleLater: settings.simpleLater, liveTimer: settings.liveTimer, taskWhenLocked: settings.taskWhenLocked, light: light.palette, dark: dark.palette)
     }
 
     func body(content: Content) -> some View {
@@ -81,6 +82,13 @@ private struct Effects: ViewModifier {
                 }
             }
             .onOpenURL { model.open($0, settings) }
+            // “New task” on the Lock Screen or in Control Center
+            .onChange(of: OutsideRequest.shared.newTask, initial: true) { _, wanted in
+                guard wanted else { return }
+                OutsideRequest.shared.newTask = false
+                adding = settings.welcomed
+            }
+            .sheet(isPresented: $adding) { AddTaskSheet() }
             .sheet(isPresented: $explaining, onDismiss: { settings.focusExplained = true }) { FocusIntro() }
             .overlay { if !settings.welcomed { WelcomeView().transition(.opacity) } }
             .animation(.easeInOut(duration: 0.4), value: settings.welcomed)
