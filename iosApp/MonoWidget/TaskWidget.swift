@@ -22,8 +22,8 @@ struct TaskEntry: TimelineEntry {
         return TaskEntry(date: .now, data: data, isAllowed: data != nil || GlanceData.isAllowed)
     }
 
-    /// The phase that still runs at this entry's time.
-    var phase: GlanceData.Phase? { data?.phase.flatMap { $0.end > date ? $0 : nil } }
+    /// The phase that is paused, or still runs at this entry's time.
+    var phase: GlanceData.Phase? { data?.phase.flatMap { $0.pausedLeft != nil || $0.end > date ? $0 : nil } }
 }
 
 struct TaskProvider: TimelineProvider {
@@ -36,7 +36,7 @@ struct TaskProvider: TimelineProvider {
     /// The app asks for a new timeline after every change; by itself only the end of the phase changes something.
     func getTimeline(in context: Context, completion: @escaping (Timeline<TaskEntry>) -> Void) {
         let now = TaskEntry.current()
-        let end = now.phase.map { TaskEntry(date: $0.end, data: now.data) }
+        let end = now.phase.flatMap { $0.pausedLeft == nil ? TaskEntry(date: $0.end, data: now.data) : nil }
         completion(Timeline(entries: [now] + (end.map { [$0] } ?? []), policy: .never))
     }
 }
@@ -72,8 +72,18 @@ struct TaskWidgetView: View {
             default: homeScreen
             }
         }
-        .containerBackground(for: .widget) { Color(rgba: palette.bg) }
+        .containerBackground(for: .widget) { background }
         .widgetURL(.start)
+    }
+
+    /// As on Start: the theme's colour with its pattern, which stands still here.
+    private var background: some View {
+        ZStack {
+            Color(rgba: palette.bg)
+            if let wallpaper = palette.wallpaper.flatMap({ Wallpaper(rawValue: $0) }), let pattern = palette.pattern {
+                WallpaperView(wallpaper: wallpaper, pattern: Color(rgba: pattern), text: Color(rgba: palette.fg), strength: entry.data?.strength ?? 1)
+            }
+        }
     }
 
     private var title: String {
@@ -103,8 +113,13 @@ struct TaskWidgetView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let phase = entry.phase {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(phase.isBreak ? "Break" : "Focus").font(.caption).foregroundStyle(Color(rgba: palette.muted))
-                        BigCountdown(phase: phase, size: 42).foregroundStyle(Color(rgba: palette.fg))
+                        HStack(spacing: 4) {
+                            Text(phase.name).font(.caption).foregroundStyle(Color(rgba: palette.muted))
+                            Spacer(minLength: 0)
+                            // Its area to tap is larger than the circle and may reach into the margin
+                            HoldButton(isPaused: phase.pausedLeft != nil, size: 32).foregroundStyle(Color(rgba: palette.fg)).padding(-6)
+                        }
+                        BigCountdown(phase: phase, size: 38).foregroundStyle(Color(rgba: palette.fg))
                     }
                 } else {
                     Text(entry.data?.simple == true ? "Next up" : "Now").font(.caption).foregroundStyle(Color(rgba: palette.muted))
@@ -137,13 +152,21 @@ private struct BigCountdown: View {
     let size: Double
 
     var body: some View {
-        Countdown(start: phase.start, end: phase.end)
+        time
             .font(.system(size: size, weight: .semibold))
             .multilineTextAlignment(.leading)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    @ViewBuilder private var time: some View {
+        if let left = phase.pausedLeft { StandingTime(seconds: left) } else { Countdown(start: phase.start, end: phase.end) }
+    }
+}
+
+extension GlanceData.Phase {
+    var name: LocalizedStringKey { pausedLeft != nil ? "Paused" : isBreak ? "Break" : "Focus" }
 }
 
 /// “Focus 24:10”
@@ -153,7 +176,7 @@ private struct PhaseLine: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(phase.isBreak ? "Break" : "Focus")
+            Text(phase.name)
             BigCountdown(phase: phase, size: size)
         }
     }

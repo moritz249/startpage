@@ -4849,6 +4849,50 @@
           }
         }
       }
+    },
+    "Show “Done”": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Erledigt“ anzeigen"
+          }
+        }
+      }
+    },
+    "Completed tasks": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigte Aufgaben"
+          }
+        }
+      }
+    },
+    "Pause the timer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer anhalten"
+          }
+        }
+      }
+    },
+    "Resume the timer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer fortsetzen"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

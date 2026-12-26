@@ -18,6 +18,7 @@ struct BoardView: View {
 
     /// Kept in the view's own state, so that a dropped row can move here first and in the model afterwards (see `drop`).
     @State private var rows: [Row] = []
+    @State private var showsDone = false
 
     /// Someday can be switched off. It still shows if another device put something in.
     private var columns: [Column] {
@@ -55,18 +56,20 @@ struct BoardView: View {
                     }
                 }
                 .onMove(perform: drop)
-                DoneLink()
+                if settings.boardDone { DoneLink() }
             }
             .listStyle(.plain)
             .themedList(t)
             .modifier(TabSwipe(from: .board))
             .modifier(PlusButton(title: "New task", id: "newTaskBoard") { adding = true })
             .navigationTitle("Board")
+            .navigationDestination(isPresented: $showsDone) { DoneListView() }
             .toolbar {
                 OptionsMenu(id: "boardMenu") {
                     // Now stays as it is: its first task is the one on Start
                     SortAndFilter(columns: columns.filter { $0 != .now }, asOne: false)
                     Menu("View", systemImage: "eye") { BoardOptions() }
+                    Button("Completed tasks", systemImage: "checkmark.circle") { showsDone = true }.accessibilityIdentifier("openDone")
                     if model.state.backlog.count > 1 {
                         Button("Clear Next", systemImage: "trash", role: .destructive) { model.clearNext() }
                     }

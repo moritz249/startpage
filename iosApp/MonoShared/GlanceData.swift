@@ -7,11 +7,16 @@ nonisolated struct GlanceData: Codable, Equatable, Sendable {
     /// Colours as 0xRRGGBBAA.
     struct Palette: Codable, Equatable, Sendable {
         var bg, fg, muted: UInt32
+        /// The background pattern of Start and its colour, nil without one.
+        var wallpaper: String?
+        var pattern: UInt32?
     }
 
     struct Phase: Codable, Equatable, Sendable {
         var isBreak: Bool
         var start, end: Date
+        /// Remaining seconds while the timer is paused; beginning and end then say nothing.
+        var pausedLeft: Int?
     }
 
     /// The large task; in the simple mode the first one in the list.
@@ -20,9 +25,11 @@ nonisolated struct GlanceData: Codable, Equatable, Sendable {
     /// Number of open tasks, without those for someday.
     var open: Int
     var simple: Bool
-    /// The running phase, nil while the timer is paused or off.
+    /// The running or paused phase, nil while the timer is off.
     var phase: Phase?
     var light, dark: Palette
+    /// How strong the pattern is.
+    var strength: Double?
 
     // MARK: Item in a shared keychain group, the only place both can read with a free Apple account
     // (it can't sign an app group, the usual shared folder)

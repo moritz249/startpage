@@ -109,6 +109,10 @@ struct FocusView: View {
         HStack(spacing: 8) {
             if settings.upNext, let next = upNext { upNextRow(next) } else { Spacer(minLength: 0) }
             Menu {
+                if !settings.startDone, state.focus != nil, state.doneText == nil {
+                    Button("Done", systemImage: "checkmark") { model.completeFocus() }.accessibilityIdentifier("menuDone")
+                    Divider()
+                }
                 if settings.timerOn {
                     Button("Duration: \(Int(model.state.focusMin)) min", systemImage: "timer") { choosing = true }
                     TimerActions()
@@ -255,9 +259,13 @@ struct FocusView: View {
                 }
             } else {
                 HStack(spacing: 12) {
-                    Button { model.completeFocus() } label: { Label("Done", systemImage: t.shapes ? "circle.fill" : "checkmark") }
-                        .buttonStyle(PrimaryButton())
-                        .accessibilityIdentifier("done")
+                    if settings.startDone {
+                        Button { model.completeFocus() } label: { Label("Done", systemImage: t.shapes ? "circle.fill" : "checkmark") }
+                            .buttonStyle(PrimaryButton())
+                            .accessibilityIdentifier("done")
+                    } else {
+                        Spacer(minLength: 0)
+                    }
                     plus
                 }
             }

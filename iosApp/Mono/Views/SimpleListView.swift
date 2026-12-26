@@ -17,6 +17,7 @@ struct SimpleListView: View {
 
     /// As on the board: a dropped row moves here first and in the model afterwards.
     @State private var rows: [Row] = []
+    @State private var showsDone = false
 
     private var list: [Column] { model.simpleColumns(settings) }
 
@@ -51,10 +52,12 @@ struct SimpleListView: View {
             .modifier(TabSwipe(from: .board))
             .modifier(PlusButton(title: "New task", id: "newTask") { adding = true })
             .navigationTitle("Tasks")
+            .navigationDestination(isPresented: $showsDone) { DoneListView() }
             .toolbar {
                 OptionsMenu(id: "listMenu") {
                     SortAndFilter(columns: list, asOne: true)
                     Menu("View", systemImage: "eye") { ListOptions().pickerStyle(.menu) }
+                    Button("Completed tasks", systemImage: "checkmark.circle") { showsDone = true }.accessibilityIdentifier("openDone")
                     UndoButton()
                 }
             }

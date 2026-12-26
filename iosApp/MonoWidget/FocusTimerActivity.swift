@@ -10,8 +10,9 @@ struct FocusTimerActivity: Widget {
                 PhaseText(state: context.state, isOver: context.isStale, showsTask: context.state.taskWhenLocked)
                 Spacer(minLength: 0)
                 TimeLeft(state: context.state, isOver: context.isStale)
-                    .font(.system(size: 40, weight: .semibold))
-                    .frame(maxWidth: 150, alignment: .trailing)
+                    .font(.system(size: 36, weight: .semibold))
+                    .frame(maxWidth: 130, alignment: .trailing)
+                if !context.isStale { HoldButton(isPaused: context.state.pausedLeft != nil) }
             }
             .padding(16)
             .widgetURL(.start)
@@ -28,9 +29,12 @@ struct FocusTimerActivity: Widget {
                         .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    PhaseText(state: context.state, isOver: context.isStale, showsTask: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 4)
+                    HStack(spacing: 12) {
+                        PhaseText(state: context.state, isOver: context.isStale, showsTask: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if !context.isStale { HoldButton(isPaused: context.state.pausedLeft != nil) }
+                    }
+                    .padding(.horizontal, 4)
                 }
             } compactLeading: {
                 PhaseSymbol(state: context.state, isOver: context.isStale)
@@ -63,7 +67,7 @@ private struct TimeLeft: View {
     var body: some View {
         Group {
             if let left = state.pausedLeft {
-                Text(verbatim: Duration.seconds(left).formatted(.time(pattern: left >= 3600 ? .hourMinuteSecond : .minuteSecond))).monospacedDigit()
+                StandingTime(seconds: left)
             } else if isOver {
                 Text(verbatim: "0:00").monospacedDigit()
             } else {

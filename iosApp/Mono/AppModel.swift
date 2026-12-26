@@ -208,10 +208,14 @@ final class AppModel {
         }
     }
 
-    /// Asks iOS for a few more seconds, so that a change made just before leaving still reaches the server.
     func wentToBackground() {
         pollTask?.cancel()
         endPause()
+        syncBeforeSleep()
+    }
+
+    /// Asks iOS for a few more seconds, so that a change made just before leaving still reaches the server.
+    private func syncBeforeSleep() {
         guard sync.phase != "off" else { return }
         let app = UIApplication.shared
         var id = UIBackgroundTaskIdentifier.invalid
@@ -231,10 +235,12 @@ final class AppModel {
     // MARK: Tasks
 
     /// New tasks go to Next, as in the web app; `asFocus` makes it the large task. Returns a message if it was refused.
-    func add(_ text: String, asFocus: Bool = false, icon: String? = nil, due: Due? = nil, color: TaskColor? = nil) -> String? {
+    func add(_ text: String, asFocus: Bool = false, note: String = "", icon: String? = nil, due: Due? = nil, color: TaskColor? = nil) -> String? {
         let result = dispatch(ActionAdd(text: text, column: asFocus ? .now : .next))
         guard result.ok else { return refusal(result, text) }
         let key = core.cleanText(text: text)
+        let note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !note.isEmpty { setNote(key, note) }
         if let icon { setIcon(key, icon) }
         if let due { setDue(key, due) }
         if let color { setColor(key, color) }
@@ -277,8 +283,8 @@ final class AppModel {
     func simpleColumns(_ settings: DeviceSettings) -> [Column] { settings.simpleLater ? [.now, .next] : Column.all }
 
     /// To the end of the list, or to its top. The list starts with Now, so there a task goes in front; a fourth one moves on to Next.
-    func addSimple(_ text: String, onTop: Bool, icon: String?, due: Due?, color: TaskColor?) -> String? {
-        if let refused = add(text, icon: icon, due: due, color: color) { return refused }
+    func addSimple(_ text: String, onTop: Bool, note: String = "", icon: String?, due: Due?, color: TaskColor?) -> String? {
+        if let refused = add(text, note: note, icon: icon, due: due, color: color) { return refused }
         if onTop { move(core.cleanText(text: text), to: state.now.isEmpty ? .next : .now, index: 0) }
         return nil
     }
@@ -601,6 +607,22 @@ final class AppModel {
         settings.timerOn = true
         if core.isBreak() { skipPhase() }
         if !state.timer.running { startTimer() }
+    }
+
+    /// The button in the Live Activity and in the widget. Mono may have been started only for this, without a view that passes on the settings.
+    func holdTimerFromOutside(_ pause: Bool, _ settings: DeviceSettings) async {
+        setNotes(off: settings.notesOff, sound: settings.sound, routines: settings.routinesOn)
+        setGlance(.init(self, settings))
+        core.tick()   // the phase may have ended in the meantime
+        changed(core.state)
+        if pause, state.timer.running {
+            holdTimer()
+        } else if !pause, !state.timer.running, !core.isFresh(state: state) {
+            dispatch(ActionStartTimer.shared)
+        }
+        syncBeforeSleep()
+        await alerts.finish()
+        await glance.finish()
     }
 
     func holdTimer() { dispatch(ActionHoldTimer.shared) }

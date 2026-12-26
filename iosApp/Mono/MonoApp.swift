@@ -8,8 +8,13 @@ struct MonoApp: App {
     @Environment(\.scenePhase) private var phase
 
     init() {
-        _settings = State(initialValue: DeviceSettings(isFirstStart: AppModel.isFirstStart))
-        _model = State(initialValue: AppModel())
+        let settings = DeviceSettings(isFirstStart: AppModel.isFirstStart), model = AppModel()
+        _settings = State(initialValue: settings)
+        _model = State(initialValue: model)
+        OutsideRequest.shared.holdTimer = { await model.holdTimerFromOutside($0, settings) }
+        #if DEBUG
+        Demo.pauseIfAsked()
+        #endif
     }
 
     var body: some Scene {

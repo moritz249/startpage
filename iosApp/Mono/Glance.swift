@@ -12,6 +12,7 @@ final class Glance {
         var liveTimer = true
         var taskWhenLocked = false
         var light, dark: GlanceData.Palette
+        var strength = 1.0
     }
 
     private var options: Options?
@@ -32,9 +33,16 @@ final class Glance {
         let list = state.now + state.backlog + (options.simple && !options.simpleLater ? state.later : [])
         let tasks = options.simple ? list : state.now
         let next = options.simple ? tasks.dropFirst() : (state.now.dropFirst() + state.backlog)
+        var phase: GlanceData.Phase?
+        if state.timer.running {
+            phase = .init(isBreak: isBreak, start: start, end: end)
+        } else if !core.isFresh(state: state) {
+            // Fixed times: with moving ones the widget would be drawn again after every change of a task
+            phase = .init(isBreak: isBreak, start: .distantPast, end: .distantPast, pausedLeft: Int(left.rounded(.up)))
+        }
         save(GlanceData(
             task: tasks.first, next: Array(next.prefix(3)), open: list.count, simple: options.simple,
-            phase: state.timer.running ? .init(isBreak: isBreak, start: start, end: end) : nil, light: options.light, dark: options.dark
+            phase: phase, light: options.light, dark: options.dark, strength: options.strength
         ))
 
         var content: FocusActivity.ContentState?
@@ -58,6 +66,9 @@ final class Glance {
         options = new
         update(core, mayStart: switchedOn)
     }
+
+    /// Waits until iOS has got everything. Started by a button outside the app, Mono is stopped again right afterwards.
+    func finish() async { await running?.value }
 
     private func save(_ new: GlanceData) {
         guard new != saved else { return }
@@ -86,5 +97,17 @@ final class Glance {
         guard !isThere, mayStart, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         // Refused e.g. in the background, when the timer was started on another device: then there is none
         _ = try? Activity.request(attributes: FocusActivity(), content: content, pushType: nil)
+    }
+}
+
+extension Glance.Options {
+    init(_ model: AppModel, _ settings: DeviceSettings) {
+        let theme = model.theme(settings.theme, settings)
+        // A theme that is always light or always dark looks the same in the widget
+        let light = theme.mode == .dark ? theme.dark : theme.light, dark = theme.mode == .light ? theme.light : theme.dark
+        self.init(
+            simple: settings.simple, simpleLater: settings.simpleLater, liveTimer: settings.liveTimer, taskWhenLocked: settings.taskWhenLocked,
+            light: light.palette, dark: dark.palette, strength: settings.wallpaperStrength
+        )
     }
 }
