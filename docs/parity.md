@@ -25,7 +25,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Swiping sideways between Start, board and routines | – | ✓ | **open** |
 | Tapping the task on Start opens “Edit task” | ✓ | ✓ | **open** (only renames) |
 | One large button at the bottom of Start: start focus, then Done; below it the running time at the left, “New” at the right | ✓ | ✓ | **open** |
-| Switch the timer off at its time, and on again below the task | ✓ | ✓ | **open** |
+| Switch the timer off at its time, and on again | ✓ below the task | ✓ with ⋯ | **open** |
 | Focus timer with start, pause, skip, reset; minutes at the timer | ✓ | ✓ | ✓ |
 | Board with Now / Next / Someday, drag & drop, task menu, colours, notes | ✓ | ✓ | ✓ |
 | Icons for tasks | ✓ | ✓ | **open** |

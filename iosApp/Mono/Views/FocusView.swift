@@ -168,7 +168,6 @@ struct FocusView: View {
                 .accessibilityIdentifier("focusTask")
                 .accessibilityHint("Edits the task")
                 if timerReady && !model.core.isBreak() && !model.core.isFresh(state: state) { ProgressLine() }
-                if !settings.timerOn { timerChip.modifier(Hidden(when: quiet)) }
                 if settings.startNote, let note = state.notes[focus] { noteText(note).modifier(Hidden(when: quiet)) }
             }
             .padding(.vertical, 16)
@@ -177,24 +176,6 @@ struct FocusView: View {
                 .font(.title3)
                 .foregroundStyle(t.muted)
         }
-    }
-
-    /// While the timer is switched off, it can be turned on again where one looks for it.
-    private var timerChip: some View {
-        Button { settings.timerOn = true } label: {
-            Label("Timer", systemImage: "timer")
-                .font(.subheadline)
-                .foregroundStyle(t.fg)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 36)
-                .background(t.button, in: Capsule())
-                .overlay(Capsule().strokeBorder(t.edge))
-                .frame(minHeight: 44)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Turn timer on")
-        .accessibilityIdentifier("timerChip")
     }
 
     private var side: HorizontalAlignment { settings.alignLeft ? .leading : .center }
@@ -438,7 +419,7 @@ struct MinutesSheet: View {
             VStack(spacing: 12) {
                 Toggle(isOn: $settings.timerOn) {
                     Text("Timer").font(.headline)
-                    if !settings.timerOn { Text("Below the task you can turn it on again.").font(.footnote).foregroundStyle(t.muted) }
+                    if !settings.timerOn { Text("With ⋯ you can turn it on again.").font(.footnote).foregroundStyle(t.muted) }
                 }
                 .tint(.green)
                 .padding(.horizontal, 8)

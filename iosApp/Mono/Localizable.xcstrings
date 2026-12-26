@@ -4289,17 +4289,6 @@
         }
       }
     },
-    "Below the task you can turn it on again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unter der Aufgabe schaltest du ihn wieder ein."
-          }
-        }
-      }
-    },
     "Don’t show here": {
       "extractionState": "manual",
       "localizations": {
@@ -4307,17 +4296,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hier nicht anzeigen"
-          }
-        }
-      }
-    },
-    "Turn timer on": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Timer einschalten"
           }
         }
       }
@@ -4780,6 +4758,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mit ⋯ kannst du sie wieder einschalten."
+          }
+        }
+      }
+    },
+    "With ⋯ you can turn it on again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit ⋯ kannst du ihn wieder einschalten."
           }
         }
       }

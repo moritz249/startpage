@@ -352,7 +352,7 @@ final class MonoUITests: XCTestCase {
         XCTAssertFalse(go.exists)
     }
 
-    /// The timer is switched off where its time is, even while it runs, and turned on again below the task.
+    /// The timer is switched off where its time is, even while it runs, and turned on again with ⋯.
     func testSwitchingTheTimerOff() {
         launch(demo: true)
         app.buttons["startTimer"].tap()
@@ -362,11 +362,13 @@ final class MonoUITests: XCTestCase {
         flip("timerSwitch")
         shot("check-timer-switch")
         app.buttons["minutesDone"].tap()
-        XCTAssertTrue(app.buttons["timerChip"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["toggleTimer"].exists)
+        expectation(for: NSPredicate(format: "exists == NO"), evaluatedWith: app.buttons["toggleTimer"])
+        waitForExpectations(timeout: 5)
         XCTAssertTrue(app.buttons["done"].exists)
         shot("check-timer-off")
-        app.buttons["timerChip"].tap()
+        app.buttons["startMenu"].tap()
+        XCTAssertTrue(any("Focus timer").waitForExistence(timeout: 5))
+        any("Focus timer").tap()
         XCTAssertTrue(app.buttons["startTimer"].waitForExistence(timeout: 5), "It starts from the beginning again")
     }
 
@@ -572,7 +574,7 @@ final class MonoUITests: XCTestCase {
         }
         XCTAssertFalse(app.buttons["hideNote"].exists)
         XCTAssertFalse(app.buttons["startTimer"].exists)
-        XCTAssertTrue(app.buttons["timerChip"].exists)
+        XCTAssertTrue(app.buttons["done"].exists)
         shot("check-start-plain")
     }
 
