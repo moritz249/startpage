@@ -125,6 +125,8 @@ struct FocusView: View {
             }
             .accessibilityLabel("Options")
             .accessibilityIdentifier("startMenu")
+            // Otherwise ⋯ reports the width of the whole row to VoiceOver once “Up next” was gone for a moment
+            .accessibilityElement(children: .contain)
         }
         .padding(.top, 12)
     }

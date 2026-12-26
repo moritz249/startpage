@@ -21,14 +21,14 @@ struct UndoButton: View {
 
     var body: some View {
         if let last = model.undoable {
-            Section {
-                Button { model.undo() } label: {
-                    Text(last.actionTitle ?? String(localized: "Undo"))
-                    Text(last.text)
-                    Image(systemName: "arrow.uturn.backward")
-                }
-                .accessibilityIdentifier("undoLast")
+            // Not a section: iOS leaves out the identifier of a button that is alone in one
+            Divider()
+            Button { model.undo() } label: {
+                Text(last.actionTitle ?? String(localized: "Undo"))
+                Text(last.text)
+                Image(systemName: "arrow.uturn.backward")
             }
+            .accessibilityIdentifier("undoLast")
         }
     }
 }

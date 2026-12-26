@@ -110,7 +110,8 @@ final class AppModel {
         planReminders()
     }
 
-    /// Everything undo puts back.
+    /// Everything undo puts back. Notes, colours and times only of open tasks: those of a completed one are cleared away when its
+    /// pause ends, and that is no new change.
     private struct Board: Equatable {
         let columns: [[String]]
         let history: [Done]
@@ -121,8 +122,10 @@ final class AppModel {
     }
 
     private var board: Board {
-        Board(
-            columns: Column.all.map { state.column(c: $0) }, history: state.history, notes: state.notes, colors: state.colors, spent: state.spent,
+        let open = Set(state.open)
+        return Board(
+            columns: Column.all.map { state.column(c: $0) }, history: state.history, notes: state.notes.filter { open.contains($0.key) },
+            colors: state.colors.filter { open.contains($0.key) }, spent: state.spent.filter { open.contains($0.key) },
             details: state.open.map { text in
                 let due = core.due(text: text)
                 return [core.icon(text: text), due?.day, due?.time].map { $0 ?? "" }.joined(separator: " ")
