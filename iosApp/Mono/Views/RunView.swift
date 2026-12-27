@@ -96,7 +96,7 @@ struct RunView: View {
     private var step: some View {
         VStack(spacing: 20) {
             if t.icons != .off, let icon = run.step.icon, IconSet.has(icon) {
-                IconView(icon, size: 52, relativeTo: .largeTitle).foregroundStyle(color?.color ?? t.fg)
+                IconView(icon, size: 52 * settings.runScale, relativeTo: .largeTitle).foregroundStyle(color?.color ?? t.fg)
             }
             large(run.step.text).accessibilityIdentifier("runText")
             if hasClock && !textSize.isAccessibilitySize { StepClock(run: run) }

@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 27.12.2026 (iPhone-App, Feedback Teil 2)**:
+- Notizen mit Aufzählung, fett, unterstrichen, durchgestrichen: Leiste über der Tastatur, gespeichert als einfacher Text (docs/sync-format.md). Web und Android zeigen die Zeichen noch roh
+- „Jetzt“ ist leer ohne Text. Kreis zum Abhaken lässt sich ausblenden. Symbol einer Aufgabe: Tipp darauf oder ⋯. Auf Start wächst es mit dem Text
+- Symbol der Aufgabe auch im Widget, auf dem Sperrbildschirm und in der Dynamic Island (Mos Stichpunkt „Symbol iPhone lockscreen“ so gelesen)
+
 **Stand 26.12.2026 (iPhone-App, erstes Feedback vom Gerät)**:
 - „Erledigt“ auf Start und die erledigten Aufgaben am Ende des Boards lassen sich über ⋯ ausblenden; beides liegt dann in ⋯
 - Notiz gleich beim Anlegen, auch im schnellen Feld vom Sperrbildschirm

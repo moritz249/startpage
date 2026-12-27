@@ -399,7 +399,11 @@ final class AppModel {
     }
 
     func setColor(_ text: String, _ color: TaskColor?) { dispatch(ActionSetColor(text: text, color: color)) }
-    func setNote(_ text: String, _ note: String) { dispatch(ActionSetNote(text: text, note: note)) }
+    /// A note with nothing but the beginning of a list is none.
+    func setNote(_ text: String, _ note: String) {
+        let isEmpty = NoteFormat.lines(note).allSatisfy { $0.text.allSatisfy(\.isWhitespace) }
+        dispatch(ActionSetNote(text: text, note: isEmpty ? "" : note))
+    }
 
     func share(_ look: SharedLook) { dispatch(ActionSetLook(look: look)) }
 

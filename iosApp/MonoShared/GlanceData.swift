@@ -21,6 +21,8 @@ nonisolated struct GlanceData: Codable, Equatable, Sendable {
 
     /// The large task; in the simple mode the first one in the list.
     var task: String?
+    /// Its icon, unless icons are switched off.
+    var icon: GlanceIcon?
     var next: [String]
     /// Number of open tasks, without those for someday.
     var open: Int

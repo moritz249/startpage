@@ -20,7 +20,7 @@ struct FocusTimerActivity: Widget {
             // The island can only be opened while the iPhone is unlocked, so the task is always there
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    PhaseSymbol(state: context.state, isOver: context.isStale).font(.title2).padding(.leading, 4)
+                    PhaseSymbol(state: context.state, isOver: context.isStale, side: 26).font(.title2).padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     TimeLeft(state: context.state, isOver: context.isStale)
@@ -53,10 +53,18 @@ struct FocusTimerActivity: Widget {
 private struct PhaseSymbol: View {
     let state: FocusActivity.ContentState
     let isOver: Bool
+    var side = 18.0
 
     var body: some View {
-        Image(systemName: isOver ? "checkmark" : state.pausedLeft != nil ? "pause.fill" : state.isBreak ? "cup.and.saucer.fill" : "circle.fill")
-            .accessibilityLabel(phaseName(state, isOver: isOver))
+        Group {
+            // While focusing the task's own icon, so that a glance says what it is about
+            if !isOver, state.pausedLeft == nil, !state.isBreak, let icon = state.icon {
+                TaskIcon(icon: icon, side: side).accessibilityElement()
+            } else {
+                Image(systemName: isOver ? "checkmark" : state.pausedLeft != nil ? "pause.fill" : state.isBreak ? "cup.and.saucer.fill" : "circle.fill")
+            }
+        }
+        .accessibilityLabel(phaseName(state, isOver: isOver))
     }
 }
 
@@ -90,7 +98,10 @@ private struct PhaseText: View {
         VStack(alignment: .leading, spacing: 4) {
             if showsTask, let task = state.task {
                 Text(phaseName(state, isOver: isOver)).font(.subheadline).foregroundStyle(.secondary)
-                Text(task).font(.headline).lineLimit(2)
+                HStack(alignment: .center, spacing: 8) {
+                    if let icon = state.icon { TaskIcon(icon: icon) }
+                    Text(task).font(.headline).lineLimit(2)
+                }
             } else {
                 Text(phaseName(state, isOver: isOver)).font(.headline)
             }

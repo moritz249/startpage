@@ -62,6 +62,23 @@ nonisolated struct ThemeTokens {
         return .custom(file == "OpenDyslexic-Bold" ? "OpenDyslexic-Regular" : file, size: 17, relativeTo: .body)
     }
 
+    /// The text of notes, also in bold, for UIKit's text view.
+    func noteFont(bold: Bool) -> UIFont {
+        if easyFont, let font, let file = Self.files[font] {
+            let metrics = UIFontMetrics(forTextStyle: .body)
+            if Self.variable.contains(font) {
+                let attributes: [UIFontDescriptor.AttributeName: Any] = [
+                    .name: file, UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [0x7767_6874: bold ? 700.0 : 400.0],
+                ]
+                return metrics.scaledFont(for: UIFont(descriptor: UIFontDescriptor(fontAttributes: attributes), size: 17))
+            }
+            if let own = UIFont(name: bold ? "OpenDyslexic-Bold" : "OpenDyslexic-Regular", size: 17) { return metrics.scaledFont(for: own) }
+        }
+        let normal = UIFont.preferredFont(forTextStyle: .body)
+        guard bold, let strong = normal.fontDescriptor.withSymbolicTraits(.traitBold) else { return normal }
+        return UIFont(descriptor: strong, size: normal.pointSize)
+    }
+
     private static let files = [
         "SpaceGrotesk": "SpaceGrotesk-Light", "InstrumentSerif": "InstrumentSerif-Regular", "Syne": "Syne-Regular", "Fraunces": "Fraunces-Regular",
         "Atkinson": "AtkinsonHyperlegibleNext-Regular", "Lexend": "Lexend-Regular", "Palatino": "Palatino-Bold",

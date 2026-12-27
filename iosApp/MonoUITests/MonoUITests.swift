@@ -517,6 +517,52 @@ final class MonoUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Two bottles"].waitForExistence(timeout: 5))
     }
 
+    /// A list, and bold text with the button above the keyboard. Return goes on with the list, on an empty point it ends it.
+    func testFormattedNote() {
+        launch(timer: false, newTask: true)
+        let field = app.textFields["quickText"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Go shopping")
+        let note = any("quickNote")
+        note.tap()
+        note.typeText("- Milk\nBread\n\n")
+        XCTAssertTrue(app.buttons["noteBold"].waitForExistence(timeout: 5))
+        app.buttons["noteBold"].tap()
+        note.typeText("Today")
+        XCTAssertEqual(note.value as? String, "• Milk\n• Bread\nToday")
+        shot("check-note-format")
+        app.buttons["quickAdd"].tap()
+        XCTAssertTrue(app.buttons["pullNext"].waitForExistence(timeout: 5))
+        app.buttons["pullNext"].tap()
+        XCTAssertTrue(app.staticTexts["Bread"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Today"].exists, "The marks of bold text are not shown")
+        shot("check-note-start")
+        // It is read again as it was written
+        app.buttons["focusTask"].tap()
+        XCTAssertTrue(any("taskNote").waitForExistence(timeout: 5))
+        XCTAssertEqual(any("taskNote").value as? String, "• Milk\n• Bread\nToday")
+    }
+
+    /// Without the circle a task is completed in its menu; a tap on the icon changes it.
+    func testRowWithoutCircle() {
+        launch(demo: true, extra: ["-rowCircle", "NO"])
+        tab(1)
+        XCTAssertTrue(app.buttons["More for Prepare taxes"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Complete Prepare taxes"].exists)
+        shot("check-board-without-circle")
+        app.buttons["Change the icon of Prepare taxes"].tap()
+        XCTAssertTrue(app.buttons["icon-house"].waitForExistence(timeout: 5))
+        app.buttons["icon-house"].tap()
+        expectation(for: NSPredicate(format: "exists == NO"), evaluatedWith: app.buttons["icon-house"])
+        waitForExpectations(timeout: 5)
+        app.buttons["More for Prepare taxes"].tap()
+        XCTAssertTrue(app.buttons["Complete"].waitForExistence(timeout: 5))
+        app.buttons["Complete"].tap()
+        expectation(for: NSPredicate(format: "exists == NO"), evaluatedWith: app.buttons["More for Prepare taxes"])
+        waitForExpectations(timeout: 5)
+    }
+
     /// Done can be hidden on Start and at the end of the board; both are then in the menu.
     func testHidingDone() {
         launch(demo: true)
