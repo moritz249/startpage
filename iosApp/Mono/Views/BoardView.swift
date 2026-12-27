@@ -113,7 +113,7 @@ struct BoardView: View {
     }
 
     private func empty(_ column: Column) -> some View {
-        Hint(column == .now ? "Drag a task here to start with it." : column == .next ? "New tasks land here." : "For anything that can wait.")
+        Hint(column == .now ? "Drag a task here to start with it." : column == .next ? "New tasks land here." : "For anything that can wait.", isShown: column != .now)
             .listRowInsets(EdgeInsets(top: 4, leading: Card.margin + 16, bottom: 4, trailing: Card.margin + 16))
             .listRowSeparator(.hidden)
     }
@@ -163,14 +163,25 @@ enum Drop {
     static func settled() async { try? await Task.sleep(for: .seconds(0.3)) }
 }
 
-/// What an empty section is for.
+/// What an empty section is for. Now stays empty; there only VoiceOver reads it.
 private struct Hint: View {
     let text: LocalizedStringKey
+    let isShown: Bool
     @Environment(\.theme) private var t
 
-    init(_ text: LocalizedStringKey) { self.text = text }
+    init(_ text: LocalizedStringKey, isShown: Bool) {
+        self.text = text
+        self.isShown = isShown
+    }
 
-    var body: some View { Text(text).font(.subheadline).foregroundStyle(t.muted).frame(minHeight: 44) }
+    var body: some View {
+        if isShown {
+            Text(text).font(.subheadline).foregroundStyle(t.muted).frame(minHeight: 44)
+        } else {
+            Color.clear.frame(maxWidth: .infinity, minHeight: 44)
+                .accessibilityElement().accessibilityLabel(text).accessibilityAddTraits(.isStaticText)
+        }
+    }
 }
 
 /// The part of a section's card that lies behind one row. The rows stay rows of one list, so that a task can be dragged anywhere.
@@ -215,23 +226,34 @@ struct TaskRow: View {
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @ScaledMetric private var largeText = 20.0
+    @State private var picking = false
 
     var body: some View {
         let large = settings.simple && settings.simpleLarge
         let list = columns.flatMap { model.state.column(c: $0) }
         HStack(spacing: 4) {
-            Button(action: complete) {
-                Image(systemName: "circle")
-                    .font(.title2.weight(.light))
-                    .foregroundStyle(model.state.colors[text]?.color ?? t.muted)
-                    .frame(minWidth: 44, minHeight: 44)   // with very large text the circle is wider
-                    .contentShape(.rect)
+            if settings.rowCircle {
+                Button(action: complete) {
+                    Image(systemName: "circle")
+                        .font(.title2.weight(.light))
+                        .foregroundStyle(color)
+                        .frame(minWidth: 44, minHeight: 44)   // with very large text the circle is wider
+                        .contentShape(.rect)
+                }
+                .accessibilityLabel("Complete \(text)")
             }
-            .accessibilityLabel("Complete \(text)")
+            if let icon {
+                Button { picking = true } label: {
+                    IconView(icon, size: large ? 24 : 20).foregroundStyle(color).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+                        .padding(.horizontal, -6)
+                }
+                .accessibilityLabel("Change the icon of \(text)")
+            }
             Button(action: edit) {
                 HStack(spacing: 10) {
-                    if t.icons != .off, let icon = model.icon(text) {
-                        IconView(icon, size: large ? 24 : 20).foregroundStyle(model.state.colors[text]?.color ?? t.muted)
+                    // Without circle and icon the colour of the task has no other place
+                    if !settings.rowCircle, icon == nil, let color = model.state.colors[text] {
+                        Circle().fill(color.color).frame(width: 9, height: 9).accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(text)
@@ -240,15 +262,18 @@ struct TaskRow: View {
                             .foregroundStyle(column == .someday && !columns.contains(.now) ? t.muted : t.fg)
                         if settings.rowDue, let due = model.due(text) { DueLabel(due: due).font(.footnote) }
                         if settings.rowNotes, let note = model.state.notes[text] {
-                            Text(note).font(.footnote).foregroundStyle(t.muted).lineLimit(1)
+                            Text(NoteFormat.plain(note)).font(.footnote).foregroundStyle(t.muted).lineLimit(1)
                         }
                     }
                 }
+                .padding(.leading, settings.rowCircle || icon != nil ? 0 : 12)
                 .frame(maxWidth: .infinity, minHeight: large ? 58 : 44, alignment: .leading)
                 .contentShape(.rect)
             }
             .accessibilityHint("Edits the task")
             Menu {
+                if !settings.rowCircle { Button("Complete", systemImage: "checkmark", action: complete) }
+                if t.icons != .off { Button(icon == nil ? "Add an icon" : "Change icon", systemImage: "face.smiling") { picking = true } }
                 if !settings.simple && text != model.state.focus {
                     Button("Make it my focus", systemImage: "scope") { model.move(text, to: .now, index: 0) }
                 }
@@ -267,6 +292,7 @@ struct TaskRow: View {
             .accessibilityLabel("More for \(text)")
         }
         .buttonStyle(.plain)
+        .sheet(isPresented: $picking) { IconPicker(current: icon, color: model.state.colors[text]) { model.setIcon(text, $0) } }
         .swipeActions(edge: .trailing) {
             Button("Delete", systemImage: "trash", role: .destructive) { model.remove(text) }.tint(.red)
         }
@@ -278,6 +304,9 @@ struct TaskRow: View {
         .listRowInsets(EdgeInsets(top: 4, leading: Card.margin + 4, bottom: 4, trailing: Card.margin + 4))
         .listRowSeparator(.hidden)
     }
+
+    private var icon: String? { t.icons == .off ? nil : model.icon(text) }
+    private var color: Color { model.state.colors[text]?.color ?? t.muted }
 
     private func complete() {
         if settings.simple { model.completeSimple(text) } else { model.complete(text) }

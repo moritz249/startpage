@@ -29,6 +29,7 @@ widget (`….widget`) and the shared keychain group (`….shared`) follow from i
 | `Mono/PhaseAlerts.swift`, `ReminderPlan.swift` | Notifications for the end of a phase or a routine step, due tasks and routines, planned on the iPhone (no push server) |
 | `Mono/DeviceSettings.swift` | Everything set on this iPhone: look, sizes, simple mode, timer, routines, notifications; only the look is synced, if wanted |
 | `Mono/Day.swift`, `RoutineDraft.swift` | Calendar days for display; a routine while it is being edited |
+| `Mono/NoteFormat.swift`, `Views/NoteViews.swift` | Lists and bold, underlined or struck through text in notes: reading and writing the plain text, showing it, editing it |
 | `Mono/Views/` | Welcome, tour, Start, board, simple list, sheets for tasks, routines (list, templates, editor, run), settings, appearance, theme editor, sync, copying tasks once, QR scanner |
 | `Mono/Theme/` | Colours, own themes, look per theme (`Look.swift`), wallpapers, icons, fonts |
 | `Mono/Data/` | The web app's icons and routine templates, generated: `node tests/app-data.mjs` |

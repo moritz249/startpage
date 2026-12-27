@@ -103,7 +103,11 @@ struct TaskWidgetView: View {
         VStack(alignment: .leading, spacing: 2) {
             if let phase = entry.phase { PhaseLine(phase: phase, size: 26).font(.subheadline) }
             // iOS hides it while the iPhone is locked, if that is what its settings say
-            Text(shortTitle).font(.headline).lineLimit(entry.phase == nil ? 3 : 1).privacySensitive()
+            HStack(spacing: 6) {
+                if let icon = entry.data?.icon { TaskIcon(icon: icon, side: 18) }
+                Text(shortTitle).font(.headline).lineLimit(entry.phase == nil ? 3 : 1)
+            }
+            .privacySensitive()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -122,7 +126,11 @@ struct TaskWidgetView: View {
                         BigCountdown(phase: phase, size: 38).foregroundStyle(Color(rgba: palette.fg))
                     }
                 } else {
-                    Text(entry.data?.simple == true ? "Next up" : "Now").font(.caption).foregroundStyle(Color(rgba: palette.muted))
+                    HStack {
+                        Text(entry.data?.simple == true ? "Next up" : "Now").font(.caption).foregroundStyle(Color(rgba: palette.muted))
+                        Spacer(minLength: 0)
+                        if let icon = entry.data?.icon { TaskIcon(icon: icon, side: 24).foregroundStyle(Color(rgba: palette.fg)).privacySensitive() }
+                    }
                 }
                 Text(title)
                     .font(entry.phase == nil ? .title3.weight(.semibold) : .headline)

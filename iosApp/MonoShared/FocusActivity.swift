@@ -10,6 +10,7 @@ nonisolated struct FocusActivity: ActivityAttributes {
         /// Remaining seconds while the timer is paused, nil while it runs.
         var pausedLeft: Int?
         var task: String?
+        var icon: GlanceIcon?
         /// Whether the task may also be read on the locked iPhone.
         var taskWhenLocked: Bool
     }

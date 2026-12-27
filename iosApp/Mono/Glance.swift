@@ -11,6 +11,7 @@ final class Glance {
         var simpleLater = false
         var liveTimer = true
         var taskWhenLocked = false
+        var icons = IconMode.line
         var light, dark: GlanceData.Palette
         var strength = 1.0
     }
@@ -29,6 +30,7 @@ final class Glance {
         let end = state.timer.running ? Date(ms: state.timer.endsAt) : Date.now.addingTimeInterval(left)
         let start = end.addingTimeInterval(-length)
 
+        func icon(_ task: String) -> GlanceIcon? { core.icon(text: task).flatMap { IconSet.glance($0, options.icons) } }
         // In the simple mode what its list shows; Someday only counts there if it isn't a section of its own
         let list = state.now + state.backlog + (options.simple && !options.simpleLater ? state.later : [])
         let tasks = options.simple ? list : state.now
@@ -41,7 +43,7 @@ final class Glance {
             phase = .init(isBreak: isBreak, start: .distantPast, end: .distantPast, pausedLeft: Int(left.rounded(.up)))
         }
         save(GlanceData(
-            task: tasks.first, next: Array(next.prefix(3)), open: list.count, simple: options.simple,
+            task: tasks.first, icon: tasks.first.flatMap(icon), next: Array(next.prefix(3)), open: list.count, simple: options.simple,
             phase: phase, light: options.light, dark: options.dark, strength: options.strength
         ))
 
@@ -49,7 +51,7 @@ final class Glance {
         if options.liveTimer, state.timer.running || !core.isFresh(state: state) {
             content = .init(
                 isBreak: isBreak, start: start, end: end, pausedLeft: state.timer.running ? nil : Int(left.rounded(.up)),
-                task: state.focus.map { String($0.prefix(200)) },   // iOS allows 4 KB in all
+                task: state.focus.map { String($0.prefix(200)) }, icon: state.focus.flatMap(icon),   // iOS allows 4 KB in all
                 taskWhenLocked: options.taskWhenLocked
             )
         }
@@ -107,7 +109,7 @@ extension Glance.Options {
         let light = theme.mode == .dark ? theme.dark : theme.light, dark = theme.mode == .light ? theme.light : theme.dark
         self.init(
             simple: settings.simple, simpleLater: settings.simpleLater, liveTimer: settings.liveTimer, taskWhenLocked: settings.taskWhenLocked,
-            light: light.palette, dark: dark.palette, strength: settings.wallpaperStrength
+            icons: theme.light.icons, light: light.palette, dark: dark.palette, strength: settings.wallpaperStrength
         )
     }
 }

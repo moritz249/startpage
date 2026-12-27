@@ -78,7 +78,7 @@ struct AddTaskSheet: View {
                         .accessibilityHint("Removes the date")
                         .accessibilityIdentifier("foundDate")
                     }
-                    TextField("Note", text: $note, axis: .vertical).lineLimit(1...6).accessibilityIdentifier("newTaskNote")
+                    NoteField(note: $note, id: "newTaskNote")
                 } footer: {
                     if let problem { Text(problem).foregroundStyle(t.danger) }
                 }
@@ -173,9 +173,7 @@ struct TaskSheet: View {
                         .font(.title3.weight(.semibold))
                         .onChange(of: name) { problem = nil }
                         .accessibilityIdentifier("taskName")
-                    TextField("Note", text: $new.note, axis: .vertical)
-                        .lineLimit(3...10)
-                        .accessibilityIdentifier("taskNote")
+                    NoteField(note: $new.note, id: "taskNote", minHeight: 66)
                 } footer: {
                     if let problem { Text(problem).foregroundStyle(t.danger) }
                 }

@@ -22,6 +22,13 @@ enum IconSet {
 
     static func has(_ name: String?) -> Bool { name.map { byName[$0] != nil } ?? false }
     static func emoji(_ name: String) -> String? { byName[name]?.emoji }
+    /// For the widget and the Live Activity.
+    static func glance(_ name: String, _ mode: IconMode) -> GlanceIcon? {
+        guard mode != .off, let icon = byName[name] else { return nil }
+        if mode == .emoji, let emoji = icon.emoji { return GlanceIcon(emoji: emoji) }
+        return GlanceIcon(line: icon.line, fill: icon.fill ?? "")
+    }
+
     static func label(_ name: String) -> String { byName[name]?.label ?? name }
 
     /// Every word typed must begin a word of the icon, so that “sport” doesn't find “transport”.

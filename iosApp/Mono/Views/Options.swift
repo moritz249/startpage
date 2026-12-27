@@ -77,6 +77,7 @@ private struct RowOptions: View {
     var body: some View {
         @Bindable var settings = settings
         let isOff = model.icons(settings).isOff
+        Toggle("Show circle to complete", isOn: $settings.rowCircle).tint(.green).accessibilityIdentifier("rowCircle")
         Toggle("Show icons", isOn: Binding { !isOff } set: { model.setIcons(settings, off: !$0) }).tint(.green)
         Toggle("Show note", isOn: $settings.rowNotes).tint(.green).accessibilityIdentifier("rowNotes")
         Toggle("Show date", isOn: $settings.rowDue).tint(.green).accessibilityIdentifier("rowDue")

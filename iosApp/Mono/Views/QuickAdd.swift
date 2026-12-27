@@ -10,8 +10,9 @@ struct QuickAdd: View {
     @Environment(DeviceSettings.self) private var settings
     @Environment(\.theme) private var t
     @Environment(\.scenePhase) private var phase
-    private enum Field { case text, note }
-    @FocusState private var focused: Field?
+    @FocusState private var focused: Bool
+    /// Writing the note: the keyboard then stays there.
+    @State private var isInNote = false
     @State private var text = ""
     @State private var note = ""
     @State private var problem: String?
@@ -31,9 +32,10 @@ struct QuickAdd: View {
             HStack(spacing: 12) {
                 TextField("New task", text: $text)
                     .font(.title2.weight(.semibold))
-                    .focused($focused, equals: .text)
+                    .focused($focused)
                     .submitLabel(.done)
                     .onSubmit(add)
+                    .onChange(of: focused) { _, now in if now { isInNote = false } }
                     .onChange(of: text) { problem = nil }
                     .accessibilityIdentifier("quickText")
                 Button(action: add) {
@@ -50,11 +52,7 @@ struct QuickAdd: View {
                 DueLabel(due: found.due).font(.subheadline)
             }
             // Return makes a new line here; the button above adds the task
-            TextField("Note", text: $note, axis: .vertical)
-                .lineLimit(1...6)
-                .focused($focused, equals: .note)
-                .frame(minHeight: 44)
-                .accessibilityIdentifier("quickNote")
+            NoteField(note: $note, id: "quickNote", minHeight: 44) { isInNote = true }
             Spacer(minLength: 0)
         }
         .buttonStyle(.plain)
@@ -70,8 +68,8 @@ struct QuickAdd: View {
     /// iOS ignores the wish for the keyboard while Mono is still starting or the iPhone is being unlocked, so it is asked again.
     private func openKeyboard() async {
         guard phase == .active else { return }
-        for _ in 1...20 where focused == nil {
-            focused = .text
+        for _ in 1...20 where !focused && !isInNote {
+            focused = true
             try? await Task.sleep(for: .milliseconds(100))
             if Task.isCancelled { return }
         }
@@ -87,7 +85,7 @@ struct QuickAdd: View {
             model.notice = .init(text: String(localized: "“\(new)” added"))
             close()
         } else {
-            focused = .text
+            focused = true
         }
     }
 }

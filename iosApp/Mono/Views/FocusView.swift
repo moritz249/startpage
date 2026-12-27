@@ -173,7 +173,7 @@ struct FocusView: View {
                 Button { if !TabSwipe.isMoving { editing = TaskRef(id: focus) } } label: {
                     VStack(alignment: side, spacing: 14) {
                         if t.icons != .off, let icon = model.icon(focus) {
-                            IconView(icon, size: 40, relativeTo: .largeTitle).foregroundStyle(state.colors[focus]?.color ?? t.fg)
+                            IconView(icon, size: 40 * settings.taskScale, relativeTo: .largeTitle).foregroundStyle(state.colors[focus]?.color ?? t.fg)
                         } else if let color = state.colors[focus] {
                             Capsule().fill(color.color).frame(width: 44, height: 6).accessibilityHidden(true)
                         }
@@ -210,9 +210,8 @@ struct FocusView: View {
             .accessibilityIdentifier("showNote")
         } else {
             HStack(alignment: .top, spacing: 4) {
-                Text(note)
-                    .font(t.textFont ?? .body).foregroundStyle(t.muted).lineLimit(6).padding(.vertical, 10)
-                    .multilineTextAlignment(settings.alignLeft ? .leading : .center)
+                NoteText(note: note, alignment: settings.alignLeft ? .leading : .center)
+                    .font(t.textFont ?? .body).foregroundStyle(t.muted).padding(.vertical, 10)
                     .onTapGesture(count: 2, perform: fullScreen)
                 Button { settings.noteFolded = true } label: {
                     Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(t.muted).frame(width: 44, height: 44).contentShape(.rect)
