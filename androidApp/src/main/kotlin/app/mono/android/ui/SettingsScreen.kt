@@ -196,7 +196,7 @@ fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState
                 Screen.OWN_THEME -> OwnThemePage(model, onBack)
                 Screen.NOTIFICATIONS -> NotificationOptions(model, host, prefs)
                 Screen.LOCK -> LockOptions(model, prefs)
-                else -> General(model, host, prefs)
+                else -> General(model, host, prefs) { onOpen(Screen.FOCUS) }
             }
         }
     }
@@ -221,6 +221,16 @@ private fun NotificationOptions(model: MonoModel, host: AppHost, prefs: Prefs) {
             kind(R.string.note_routine, Note.ROUTINE)
         }
         kind(R.string.note_due, Note.DUE)
+    }
+    if (!prefs.simple && prefs.timerOn) {
+        MonoCard(Modifier.padding(top = 16.dp)) {
+            SwitchRow(stringResource(R.string.live_timer), prefs.liveTimer) { on -> model.settings.update { it.copy(liveTimer = on) } }
+            if (prefs.liveTimer) {
+                CardDivider()
+                SwitchRow(stringResource(R.string.task_locked), prefs.taskWhenLocked) { on -> model.settings.update { it.copy(taskWhenLocked = on) } }
+            }
+        }
+        Hint(R.string.live_timer_hint)
     }
     Column(Modifier.padding(top = 16.dp)) {
         MonoCard {
@@ -266,7 +276,7 @@ private fun LockOptions(model: MonoModel, prefs: Prefs) {
 }
 
 @Composable
-private fun General(model: MonoModel, host: AppHost, prefs: Prefs) {
+private fun General(model: MonoModel, host: AppHost, prefs: Prefs, onStart: () -> Unit) {
     val c = LocalMono.current
     val ctx = LocalContext.current
     val notify = LocalNotify.current
@@ -292,6 +302,10 @@ private fun General(model: MonoModel, host: AppHost, prefs: Prefs) {
         MonoCard {
             if (!prefs.simple || prefs.routinesOn) {
                 SwitchRow(stringResource(R.string.awake), prefs.awake) { on -> model.settings.update { it.copy(awake = on) } }
+                CardDivider()
+            }
+            if (!prefs.simple) {
+                ActionRow(stringResource(R.string.tour_again)) { model.settings.update { it.copy(tour = 0) }; onStart() }
                 CardDivider()
             }
             ActionRow(stringResource(R.string.share_app)) { host.share(ctx.getString(R.string.share_text) + " " + TaskLink.APP_URL) }

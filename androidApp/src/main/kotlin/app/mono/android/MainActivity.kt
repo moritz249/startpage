@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity(), AppHost {
 
     private var onScan: ((String) -> Unit)? = null
     private val scanner = registerForActivityResult(ScanContract()) { r -> r.contents?.let { onScan?.invoke(it) } }
-    private val notifyPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private val notifyPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) app.showTimer() }
     private val vpnConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == RESULT_OK) FocusLock.quiet { startService(Intent(this, BlockVpn::class.java)) }
         reportBlock()
@@ -109,7 +109,7 @@ class MainActivity : ComponentActivity(), AppHost {
     /** Shared text → a task in Next; a sync link (…#sync=code) → join; a task link (…#take=…) → take the tasks over. */
     private fun handle(i: Intent?) {
         i ?: return
-        i.getStringExtra(Notifications.GO)?.let { _goTo.tryEmit(it) }
+        i.getStringExtra(Notifications.GO)?.let { _goTo.tryEmit(it); i.removeExtra(Notifications.GO) }
         when (i.action) {
             Intent.ACTION_SEND -> {
                 val text = i.getStringExtra(Intent.EXTRA_TEXT)?.lines()?.firstOrNull { it.isNotBlank() } ?: return

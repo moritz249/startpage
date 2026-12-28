@@ -25,9 +25,11 @@ object Notifications {
     const val TIMER = "timer"
     private const val STEP = "step"
     private const val DUE = "due"
+    private const val RUNNING = "running"
     private const val ROUTINE = "routine"
     const val PHASE_ID = 1
     const val STEP_ID = 2
+    private const val RUNNING_ID = 5
 
     /** Extra of the activity's intent: which tab to open. */
     const val GO = "go"
@@ -44,6 +46,7 @@ object Notifications {
         manager(c).createNotificationChannels(listOf(
             channel(TIMER, R.string.channel_timer, true), channel(STEP, R.string.channel_step, true),
             channel(DUE, R.string.channel_due, false), channel(ROUTINE, R.string.channel_routine, false),
+            NotificationChannel(RUNNING, c.getString(R.string.channel_running), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
         ))
     }
 
@@ -90,6 +93,49 @@ object Notifications {
                 if (one != null) app.getString(R.string.notif_due_body) else r.titles.joinToString(", "), "board", silent,
             )
         }
+    }
+
+    private var shownTimer: Any? = null
+
+    /**
+     * The running or paused timer, with a button to pause or resume; Android counts down by itself. From Android 16 on it is also at the top
+     * of the screen. Null ends it. Whoever swiped it away gets it back only with the next change of the timer.
+     */
+    fun timer(c: Context, g: Glance?, taskWhenLocked: Boolean) {
+        val phase = g?.phase
+        val now = Triple(phase, g?.task, taskWhenLocked)
+        if (now == shownTimer) return
+        val rest = (phase?.endsAt ?: 0) - System.currentTimeMillis()
+        if (g == null || phase == null || phase.left == null && rest <= 0) {
+            shownTimer = now
+            return clear(c, RUNNING_ID)
+        }
+        if (!allowed(c)) return   // tried again when that was granted
+        shownTimer = now
+        val name = phaseName(c, phase) + phase.left?.let { " · " + Day.countdown((it + 999) / 1000) }.orEmpty()
+        fun build(task: String?): NotificationCompat.Builder = NotificationCompat.Builder(c, RUNNING)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(task ?: name)
+            .setContentText(if (task != null) name else null)
+            .setContentIntent(open(c, "start"))
+            .setOngoing(true).setOnlyAlertOnce(true).setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setRequestPromotedOngoing(true)
+            .addAction(
+                if (phase.left == null) R.drawable.ic_pause else R.drawable.ic_play,
+                c.getString(if (phase.left == null) R.string.hold else R.string.resume), ActionReceiver.toggle(c),
+            )
+            .apply {
+                // If Mono is stopped meanwhile, no old time stays
+                if (phase.left == null) setShowWhen(true).setWhen(phase.endsAt).setUsesChronometer(true).setChronometerCountDown(true).setTimeoutAfter(rest + 2000)
+                else setShowWhen(false)
+            }
+        val task = g.task.takeIf { !phase.isBreak }
+        manager(c).notify(
+            RUNNING_ID,
+            build(task).setVisibility(if (taskWhenLocked || task == null) NotificationCompat.VISIBILITY_PUBLIC else NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(build(null).build()).build(),
+        )
     }
 
     fun clear(c: Context, id: Int) = manager(c).cancel(id)

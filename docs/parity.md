@@ -45,11 +45,11 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Calm view | ✓ | ✓ | ✓ |
 | Notifications: end of a phase, sound, each kind on its own | ✓ | ✓ | ✓ |
 | Keep the display on | ✓ | ✓ | ✓ |
-| Running timer outside the app | – | ✓ Dynamic Island and Lock Screen | **open** |
-| Pause and resume outside the app | – | ✓ Lock Screen, Dynamic Island, widget | **open** |
-| Widget with the current task and its icon | – | ✓ Home Screen (with the wallpaper) and Lock Screen | **open** |
-| Number of open tasks outside the app | – | ✓ Lock Screen | **open** |
-| New task without looking for the app | – | ✓ Lock Screen, Control Center, Action button, Shortcuts | **open** |
+| Running timer outside the app | – | ✓ Dynamic Island and Lock Screen | ✓ notification, from Android 16 also at the top of the screen |
+| Pause and resume outside the app | – | ✓ Lock Screen, Dynamic Island, widget | ✓ notification, widget |
+| Widget with the current task and its icon | – | ✓ Home Screen (with the wallpaper) and Lock Screen | ✓ home screen (with the wallpaper) |
+| Number of open tasks outside the app | – | ✓ Lock Screen | ✓ in the widget |
+| New task without looking for the app | – | ✓ Lock Screen, Control Center, Action button, Shortcuts | ✓ widget, quick settings, holding the app icon |
 | Focus lock for sites and apps | with the Windows and Android shells | – | ✓ (whole device: release build only) |
 
 ## Appearance
@@ -62,7 +62,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Easy-to-read fonts: Atkinson, Lexend, OpenDyslexic | ✓ | ✓ | ✓ |
 | Own themes: build, change, delete, sync | ✓ | ✓ | ✓ |
 | Same look on all devices | ✓ | ✓ | ✓ |
-| App icon: dark and tinted form, choice of colours | – | ✓ | **open** |
+| App icon: dark and tinted form, choice of colours | – | ✓ | tinted ✓ (Android 13), choice of colours **open** |
 | Size of the task | ✓ | ✓ | ✓ |
 | Size of buttons and timer; align left; shapes; emoji; no icons | ✓ | ✓ | ✓ |
 | Drawn extras: grain on Papier, viewfinder corners on Taktik, Bauhaus bars | ✓ | – | **open** |
@@ -73,10 +73,10 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 |---|---|---|---|
 | Sync with code, QR and link; device list | ✓ | ✓ | ✓ |
 | Copy the tasks once by link or QR, without sync | ✓ | ✓ | ✓ |
-| Welcome on the very first start, focus explained once | ✓ | ✓ | **open** |
+| Welcome on the very first start, focus explained once | ✓ | ✓ | ✓ |
 | Begins as a simple list; focus, board and routines are added in the settings when wanted | ✓ | ✓ | ✓ |
-| Short tour on Start: add, start, board | ✓ | ✓ can be shown again under Help & feedback | **open** |
-| Help with a picture of the workflow | ✓ | ✓ | **open** (list only) |
+| Short tour on Start: add, start, board | ✓ | ✓ can be shown again under Help & feedback | ✓ can be shown again under General |
+| Help with a picture of the workflow | ✓ | ✓ | ✓ |
 | German and English, switch | ✓ | ✓ in the iOS settings, linked from Mono | ✓ |
 | Reset everything with undo, recommend the app | ✓ | ✓ | ✓ |
 | Send feedback | ✓ | ✓ | ✓ |
@@ -106,8 +106,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 
 ## Order for Android
 
-Everyday and the appearance are done (28 Dec 2026). Next is what belongs to Android itself: welcome, tour, the workflow picture,
-widget, running timer as a notification.
+Everyday, the appearance and what belongs to Android itself are done (28 Dec 2026). Still open, both small: a choice of colours for
+the app icon, and the drawn extras of Papier, Taktik and Bauhaus.
 
 Each step is one or more PRs; the info page and the README follow the next alpha automatically
 ([release-links.mjs](../tests/release-links.mjs)).

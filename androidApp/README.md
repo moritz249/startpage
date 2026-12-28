@@ -14,6 +14,8 @@ the WebView shell in [`android/`](../android): same package `app.mono.android`, 
 | Start | One task, below it the timer (tap: start and pause, hold: minutes), at the bottom Done and +; what else is shown is in ⋯; calm view by double tap or after 30 s of focus; task size with two fingers | web app |
 | Routines | Templates, editor, days and time with a reminder, full and short version, one step at a time with its own timer, reading aloud, start link `mono-focus:routine=<id>` | web app |
 | Appearance | Themes with style, light or dark, accent colour, moving wallpapers, fonts (also three that are easy to read), emoji, shapes, sizes, alignment; own themes | web app |
+| Outside the app | Widget with the current task, the timer and what is next; the running timer as a notification with pause; “New task” in the widget, in the quick settings and when holding the app icon | – |
+| First start | Welcome, begins as a simple list; focus is explained once, then a short tour | web app |
 | Settings | A page for each part; language, each kind of notification on its own, reset everything (undo), notice of a newer alpha | web app |
 | Continue on another device | Tasks as a `#take=` link and QR code, as in the web app; such a link opening in the app takes the tasks over (undo) | web app |
 | Board | Now / Next / Someday; press and hold a task, then drag it to another place or section (the list scrolls at the edges); tap a task to edit it, ⋯ for the rest; clear Next (with undo) | web app |

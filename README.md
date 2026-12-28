@@ -38,7 +38,7 @@ Free, no account, works offline. In English and German.
 | Browser | [moritz249.github.io/startpage](https://moritz249.github.io/startpage/) | runs everywhere, installable as a PWA |
 | iPhone / iPad | open in Safari → Share → “Add to Home Screen” | [steps in the app](https://moritz249.github.io/startpage/#install) |
 | Android | [Mono.apk](https://moritz249.github.io/startpage/download/Mono.apk) | version 1.5, with focus lock · [setup](android/SETUP.md) |
-| Android, native (alpha) | [Mono-Preview-alpha7.apk](https://github.com/moritz249/startpage/releases/download/android-preview-7/Mono-Preview-alpha7.apk) | alpha 7, installs next to the app above · [what's new and what to test](https://github.com/moritz249/startpage/releases/tag/android-preview-7) · [all alphas](https://github.com/moritz249/startpage/releases) |
+| Android, native (alpha) | [Mono-Preview-alpha8.apk](https://github.com/moritz249/startpage/releases/download/android-preview-8/Mono-Preview-alpha8.apk) | alpha 8, installs next to the app above · [what's new and what to test](https://github.com/moritz249/startpage/releases/tag/android-preview-8) · [all alphas](https://github.com/moritz249/startpage/releases) |
 | Windows 11 | [Mono-Windows.zip](https://moritz249.github.io/startpage/download/Mono-Windows.zip) | with focus lock · [setup](windows/SETUP.md) |
 | Chrome & Edge | [Mono-Chrome.zip](https://moritz249.github.io/startpage/download/Mono-Chrome.zip) | version 2.2, popup and new tab · [setup](chrome/SETUP.md) |
 <!-- /downloads -->

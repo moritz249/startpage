@@ -34,6 +34,7 @@ fun HelpScreen(prefs: Prefs, onBack: () -> Unit) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            if (!prefs.simple) FlowPicture()
             HelpRow(MonoIcons.Plus, R.string.help_add_t, stringResource(if (prefs.simple) R.string.help_add_simple else R.string.help_add))
             HelpRow(MonoIcons.Calendar, R.string.help_dates_t, stringResource(R.string.help_dates))
             HelpRow(MonoIcons.Note, R.string.help_edit_t, stringResource(R.string.help_edit))
