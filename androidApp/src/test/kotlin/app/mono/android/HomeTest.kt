@@ -90,7 +90,7 @@ class HomeTest {
         compose.onNodeWithContentDescription(str(R.string.focus_minutes)).performTextReplacement("500")
         compose.onNodeWithContentDescription(str(R.string.focus_minutes)).performImeAction()
         assertEquals(240, model.state.value.focusMin, "capped like the web app")
-        compose.onNodeWithText("240:00").assertIsDisplayed()
+        compose.onNodeWithText("4:00:00").assertIsDisplayed()
         shot("17-timer-durations")
     }
 
