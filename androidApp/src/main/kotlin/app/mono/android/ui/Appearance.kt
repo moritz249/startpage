@@ -22,14 +22,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -324,35 +322,28 @@ fun ColorDialog(title: String, initial: Hex, onDismiss: () -> Unit, onPick: (Hex
     var typed by remember { mutableStateOf(initial.text) }
     fun hsv(s: Float = saturation, v: Float = brightness) = Color.hsv(hue.coerceIn(0f, 360f), s, v)
     val color = Hex.of(typed)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                val shown = color ?: hsv().hex()
-                Box(Modifier.fillMaxWidth().height(64.dp).clip(c.buttonShape).background(shown.color()).border(1.dp, c.line, c.buttonShape), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.next_step), color = shown.readable.color(), fontWeight = FontWeight.SemiBold)
-                }
-                ColorSlider(stringResource(R.string.hue), hue / 360, HUES) { hue = it * 360; typed = hsv().hex().text }
-                ColorSlider(stringResource(R.string.saturation), saturation, listOf(hsv(s = 0f), hsv(s = 1f))) { saturation = it; typed = hsv().hex().text }
-                ColorSlider(stringResource(R.string.brightness), brightness, listOf(Color.Black, hsv(v = 1f))) { brightness = it; typed = hsv().hex().text }
-                OutlinedTextField(
-                    typed, { new ->
-                        typed = new.trim().take(7)
-                        Hex.of(typed)?.let { h ->
-                            val v = FloatArray(3)
-                            android.graphics.Color.colorToHSV(h.argb, v)
-                            hue = v[0]; saturation = v[1]; brightness = v[2]
-                        }
-                    },
-                    singleLine = true, isError = color == null, shape = c.buttonShape, colors = monoFieldColors(), label = { Text("#rrggbb") }, modifier = Modifier.fillMaxWidth().testTag("hex"),
-                )
+    FormSheet(title, onDismiss, onCancel = onDismiss, action = stringResource(R.string.ok), enabled = color != null, onAction = { color?.let(onPick) }) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val shown = color ?: hsv().hex()
+            Box(Modifier.fillMaxWidth().height(64.dp).clip(c.buttonShape).background(shown.color()).border(1.dp, c.line, c.buttonShape), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.next_step), color = shown.readable.color(), fontWeight = FontWeight.SemiBold)
             }
-        },
-        confirmButton = { MonoButton(stringResource(R.string.ok), { color?.let(onPick) }, Kind.STEP, enabled = color != null) },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = c.fg) } },
-        containerColor = c.panel, shape = c.cardShape,
-    )
+            ColorSlider(stringResource(R.string.hue), hue / 360, HUES) { hue = it * 360; typed = hsv().hex().text }
+            ColorSlider(stringResource(R.string.saturation), saturation, listOf(hsv(s = 0f), hsv(s = 1f))) { saturation = it; typed = hsv().hex().text }
+            ColorSlider(stringResource(R.string.brightness), brightness, listOf(Color.Black, hsv(v = 1f))) { brightness = it; typed = hsv().hex().text }
+            OutlinedTextField(
+                typed, { new ->
+                    typed = new.trim().take(7)
+                    Hex.of(typed)?.let { h ->
+                        val v = FloatArray(3)
+                        android.graphics.Color.colorToHSV(h.argb, v)
+                        hue = v[0]; saturation = v[1]; brightness = v[2]
+                    }
+                },
+                singleLine = true, isError = color == null, shape = c.buttonShape, colors = monoFieldColors(), label = { Text("#rrggbb") }, modifier = Modifier.fillMaxWidth().testTag("hex"),
+            )
+        }
+    }
 }
 
 /** A bar in the [colors] from 0 to 1 with a round handle; tap or drag. */
