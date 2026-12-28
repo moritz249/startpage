@@ -236,6 +236,7 @@ class UiTest {
 
     @Test
     fun settingsScreen() {
+        settings.update { it.copy(timerOn = true) }   // the lock belongs to the timer
         show(Screen.SETTINGS)
         shot("09-settings")
         for ((i, page) in listOf(R.string.focus, R.string.board, R.string.routines, R.string.appearance, R.string.notifications, R.string.lock, R.string.general).withIndex()) {

@@ -42,7 +42,7 @@ class LogicTest {
         val lines = NoteFormat.lines("Buy\n- **milk**\n- ~~eggs~~")
         assertEquals(listOf(false, true, true), lines.map { it.isPoint })
         assertEquals("Buy milk eggs", NoteFormat.plain("Buy\n- **milk**\n- ~~eggs~~").replace(Regex("[^A-Za-z]+"), " ").trim())
-        assertTrue(NoteFormat.isEmpty(" - "))
+        assertTrue(NoteFormat.isEmpty("- \n "))
     }
 
     @Test
