@@ -3,6 +3,7 @@ package app.mono.android
 import app.mono.android.ui.IconMode
 import app.mono.android.ui.Look
 import app.mono.android.ui.THEMES
+import app.mono.android.ui.TourStep
 import app.mono.android.ui.Wallpaper
 import app.mono.android.ui.changed
 import app.mono.android.ui.hex
@@ -248,5 +249,31 @@ class LogicTest {
         assertTrue(easy.light.easyFont && easy.dark.easyFont)
         assertEquals(IconMode.OFF, easy.light.icons)
         assertEquals("papier", Look.of(Prefs(tile = "gone"), emptyList()).id)
+    }
+
+    @Test
+    fun whatIsSeenOutsideTheApp() {
+        val s = mono.model.MonoState(now = listOf("A", "B"), backlog = listOf("C", "D", "E"), later = listOf("Z"))
+        val g = Glance.of(s, Prefs())
+        assertEquals("A", g.task)
+        assertEquals(listOf("B", "C", "D"), g.next)
+        assertEquals(5, g.open)
+        assertNull(g.phase)
+        assertEquals(6, Glance.of(s, Prefs(simple = true)).open)
+        val paused = s.copy(timer = s.timer.copy(left = 60_000))
+        assertEquals(Glance.Phase(false, 0, 60_000), Glance.of(paused, Prefs()).phase)
+        assertNull(Glance.of(paused, Prefs(timerOn = false)).phase)
+        assertEquals("papierDunkel", Glance.of(s, Prefs(theme = ThemeChoice.DARK)).light.id)
+    }
+
+    @Test
+    fun theTourFollowsTheTasks() {
+        val p = Prefs.NEW_USER.copy(simple = false)
+        val empty = mono.model.MonoState()
+        assertEquals(TourStep.ADD, TourStep.of(p, empty))
+        assertEquals(TourStep.PULL, TourStep.of(p, empty.copy(backlog = listOf("A"))))
+        assertEquals(TourStep.BOARD, TourStep.of(p, empty.copy(now = listOf("A"))))
+        assertNull(TourStep.of(p.copy(simple = true), empty))
+        assertNull(TourStep.of(Prefs(), empty))
     }
 }

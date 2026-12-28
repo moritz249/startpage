@@ -47,6 +47,7 @@ class MonoApp : Application() {
         FocusLock.refreshState(this)
         Notifications.createChannels(this)
         IconSet.assets = assets
+        offerShortcut(this)
         if (!needsImport) controller   // the alarms also need it when only a receiver or the widget woke the app
     }
 
@@ -83,6 +84,13 @@ class MonoApp : Application() {
             combine(c.state.map { Triple(it.now + it.backlog + it.later, it.extras, it.doneText) }, settings.prefs.map { it.notesOff to it.routinesOn }) { a, b -> a to b }
                 .distinctUntilChanged().collect { Reminders.check(this@MonoApp) }
         }
+        // What is seen outside the app
+        scope.launch {
+            combine(c.state, settings.prefs) { s, p -> Triple(Glance.of(s, p), p.liveTimer, p.taskWhenLocked) }.distinctUntilChanged().collect { (g, live, open) ->
+                TaskWidget.update(this@MonoApp, g)
+                Notifications.timer(this@MonoApp, g.takeIf { live }, taskWhenLocked = open)
+            }
+        }
         return c
     }
 
@@ -108,6 +116,12 @@ class MonoApp : Application() {
         if (!lockEnds && p.sound) FocusLock.signal(this)
         val s = controller.state.value
         if (mode == TimerMode.FOCUS) Notifications.focusOver(this, s.breakMin) else Notifications.breakOver(this, s.focus)
+    }
+
+    /** Notifications were just allowed, maybe with the timer already running. */
+    fun showTimer() {
+        val p = settings.prefs.value
+        if (p.liveTimer) Notifications.timer(this, Glance.of(controller.state.value, p), p.taskWhenLocked)
     }
 
     fun clearPhaseNotification() {

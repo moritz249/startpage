@@ -1,5 +1,6 @@
 package app.mono.android.ui
 
+import android.graphics.Bitmap
 import android.provider.Settings
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -19,23 +20,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import app.mono.android.Prefs
 import app.mono.android.R
 import kotlin.math.hypot
@@ -294,3 +306,54 @@ private val RIDGES = listOf(
     "M0 235L112 188Q130 180 141 184L199 202Q210 205 231 194L339 136Q360 125 375 136L455 190Q470 200 483 196L547 178Q560 175 580 186L680 240Q700 250 722 238L838 177Q860 165 871 168L929 186Q940 190 961 183L1069 147Q1090 140 1105 150L1185 204Q1200 215 1213 212L1277 198Q1290 195 1311 201L1440 235L1440 420L0 420Z",
     "M0 320L138 277Q160 270 174 273L246 287Q260 290 284 282L406 238Q430 230 448 240L542 290Q560 300 577 297L663 283Q680 280 702 288L818 327Q840 335 864 324L986 266Q1010 255 1024 259L1096 281Q1110 285 1127 280L1213 255Q1230 250 1247 258L1333 302Q1350 310 1363 311L1440 320L1440 420L0 420Z",
 )
+
+/** The background of the widget: the theme's colour with its pattern, which stands still, in rounded corners. Sizes in dp. */
+fun wallpaperBitmap(c: MonoTokens, strength: Int, width: Int, height: Int, density: Float): Bitmap {
+    val image = ImageBitmap((width * density).toInt().coerceAtLeast(1), (height * density).toInt().coerceAtLeast(1))
+    val canvas = Canvas(image)
+    val w = width.toFloat()
+    val h = height.toFloat()
+    val all = Rect(0f, 0f, w, h)
+    canvas.scale(density, density)
+    canvas.clipPath(Path().apply { addRoundRect(RoundRect(all, CornerRadius(22f))) })
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, Size(w, h)) {
+        drawRect(c.bg)
+        val wallpaper = c.wallpaper ?: return@draw
+        canvas.saveLayer(all, Paint())
+        Patterns(c.pattern, c.fg, strength / 100f).layers(wallpaper).forEach { layer ->
+            val pose = layer.from(w, h)
+            canvas.saveLayer(all, Paint().apply { alpha = pose.alpha })
+            withTransform({
+                translate(pose.x, pose.y)
+                scale(pose.scale, pose.scale * pose.scaleY, Offset(layer.origin.pivotFractionX * w, layer.origin.pivotFractionY * h))
+            }) { layer.draw(w, h)() }
+            canvas.restore()
+        }
+        if (wallpaper == Wallpaper.HALBTON) drawRect(Brush.linearGradient(listOf(Color.Black, Color.Transparent), Offset.Zero, Offset(w * .65f, h * .65f)), blendMode = BlendMode.DstIn)
+        canvas.restore()
+    }
+    return image.asAndroidBitmap()
+}
+
+/** An icon of a task as a picture, for the widget. */
+fun iconBitmap(name: String, c: MonoTokens, px: Int): Bitmap {
+    val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+    val info = IconSet.find(name) ?: return bitmap
+    val canvas = android.graphics.Canvas(bitmap)
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = c.fg.toArgb() }
+    if (c.icons == IconMode.EMOJI && info.emoji != null) {
+        paint.textSize = px * .8f
+        paint.textAlign = android.graphics.Paint.Align.CENTER
+        canvas.drawText(info.emoji, px / 2f, px / 2f - (paint.ascent() + paint.descent()) / 2, paint)
+        return bitmap
+    }
+    canvas.scale(px / 24f, px / 24f)
+    fun path(text: String) = PathParser().parsePathString(text).toPath().asAndroidPath()
+    info.fill?.let { canvas.drawPath(path(it), paint) }
+    paint.style = android.graphics.Paint.Style.STROKE
+    paint.strokeWidth = 2f
+    paint.strokeCap = android.graphics.Paint.Cap.ROUND
+    paint.strokeJoin = android.graphics.Paint.Join.ROUND
+    canvas.drawPath(path(info.line), paint)
+    return bitmap
+}

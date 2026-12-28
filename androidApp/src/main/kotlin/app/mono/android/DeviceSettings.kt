@@ -99,6 +99,13 @@ data class Prefs(
     val runScale: Int = 100,
     val readSteps: Boolean = false,
     val iconsOff: Boolean = false,
+    /** The running timer as a notification that stays, and whether it may name the task on the locked phone. */
+    val liveTimer: Boolean = true,
+    val taskWhenLocked: Boolean = false,
+    /** What was already shown: the welcome, “How focus works” and how much of the tour on Start was confirmed. */
+    val welcomed: Boolean = true,
+    val focusExplained: Boolean = true,
+    val tour: Int = TOUR_OVER,
 ) {
     val lockMode: LockMode get() = if (lockArm) LockMode.DEVICE else if (siteBlock) LockMode.SITES else LockMode.OFF
 
@@ -133,6 +140,7 @@ data class Prefs(
         put("notesOff", JsonArray(notesOff.map(::JsonPrimitive)))
         if (lang.isNotEmpty()) put("lang", lang)
         put("runScale", runScale)
+        put("tour", tour)
         SWITCHES.forEach { (name, get) -> put(name, get(this@Prefs)) }
     }.toString()
 
@@ -141,6 +149,7 @@ data class Prefs(
     companion object {
         /** Task size in percent, as the web app (60–250, steps of 5). */
         const val SCALE_MIN = 60
+        const val TOUR_OVER = 3
         const val SCALE_MAX = 250
         /** Buttons and timer. */
         const val OTHER_MAX = 160
@@ -151,7 +160,7 @@ data class Prefs(
         val LANGS = listOf("de", "en")
 
         /** How Mono begins for new people: as a simple list; the rest is added in the settings when wanted. */
-        val NEW_USER get() = Prefs(looks = Looks.NEW, accents = Looks.NEW_ACCENTS, simple = true, routinesOn = false, upNext = false, timerOn = false)
+        val NEW_USER get() = Prefs(looks = Looks.NEW, accents = Looks.NEW_ACCENTS, simple = true, routinesOn = false, upNext = false, timerOn = false, welcomed = false, focusExplained = false, tour = 0)
 
         /** The plain switches, all kept the same way. */
         private val SWITCHES: List<Pair<String, (Prefs) -> Boolean>> = listOf(
@@ -161,7 +170,8 @@ data class Prefs(
             "startDone" to Prefs::startDone, "startNote" to Prefs::startNote, "startDue" to Prefs::startDue, "upNext" to Prefs::upNext,
             "noteFolded" to Prefs::noteFolded, "routinesOn" to Prefs::routinesOn, "runTimer" to Prefs::runTimer, "runNext" to Prefs::runNext,
             "readSteps" to Prefs::readSteps, "iconsOff" to Prefs::iconsOff, "sameLook" to Prefs::sameLook, "wallpaperMoves" to Prefs::wallpaperMoves,
-            "alignLeft" to Prefs::alignLeft, "emoji" to Prefs::emoji, "emojiAnks" to Prefs::emojiAnks, "shapes" to Prefs::shapes,
+            "alignLeft" to Prefs::alignLeft, "emoji" to Prefs::emoji, "emojiAnks" to Prefs::emojiAnks, "shapes" to Prefs::shapes, "liveTimer" to Prefs::liveTimer,
+            "taskWhenLocked" to Prefs::taskWhenLocked, "welcomed" to Prefs::welcomed, "focusExplained" to Prefs::focusExplained,
         )
 
         /** Whoever used the app before a setting existed keeps what they know: a missing value is the default of [Prefs]. */
@@ -226,6 +236,11 @@ data class Prefs(
                 emoji = flag("emoji"),
                 emojiAnks = flag("emojiAnks"),
                 shapes = flag("shapes"),
+                liveTimer = flag("liveTimer"),
+                taskWhenLocked = flag("taskWhenLocked"),
+                welcomed = flag("welcomed"),
+                focusExplained = flag("focusExplained"),
+                tour = ((o["tour"] as? JsonPrimitive)?.intOrNull ?: TOUR_OVER).coerceIn(0, TOUR_OVER),
             )
         }
 
@@ -274,7 +289,7 @@ class DeviceSettings(context: Context) {
     /** Back to the defaults (“Reset everything”); the import from the shell stays done. */
     fun reset(): Prefs {
         val before = _prefs.value
-        update { Prefs.NEW_USER.copy(lastDay = it.lastDay, lang = it.lang) }
+        update { Prefs.NEW_USER.copy(lastDay = it.lastDay, lang = it.lang, welcomed = true) }
         return before
     }
 

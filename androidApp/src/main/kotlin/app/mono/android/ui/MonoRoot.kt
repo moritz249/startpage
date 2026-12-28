@@ -55,7 +55,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.LocalContentColor
 import app.mono.android.MonoModel
+import app.mono.android.NEW
+import app.mono.android.Prefs
 import app.mono.android.R
 import java.time.Instant
 import java.time.ZoneId
@@ -152,6 +155,8 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen? = null) {
     fun tab(t: Tab) {
         boardHint = null
         routinePage = null
+        // Seeing the board ends the tour
+        if (t == Tab.BOARD && TourStep.of(model.prefs.value, model.state.value) == TourStep.BOARD) model.settings.update { it.copy(tour = Prefs.TOUR_OVER) }
         stack.clear()
         stack.add(base())
         val s = when (t) {
@@ -184,7 +189,7 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen? = null) {
     }
     LaunchedEffect(host) { host.messages.collect { notify.show(it, null) } }
     LaunchedEffect(host) { host.undoables.collect { notify.show(it.message, it.undo) } }
-    LaunchedEffect(host) { host.goTo.collect { name -> Tab.entries.firstOrNull { it.name.equals(name, ignoreCase = true) }?.let(::tab) } }
+    LaunchedEffect(host) { host.goTo.collect { name -> if (name == NEW) adding = model.prefs.value.welcomed else Tab.entries.firstOrNull { it.name.equals(name, ignoreCase = true) }?.let(::tab) } }
     var linkAsk by remember { mutableStateOf<LinkAsk?>(null) }
     LaunchedEffect(host) { host.linkAsks.collect { linkAsk = it } }
     linkAsk?.let { a -> LinkAskDialog(a, onDismiss = { linkAsk = null }, onGo = { linkAsk = null; a.onGo() }) }
@@ -237,6 +242,13 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen? = null) {
         if ((prefs.simple || !prefs.timerOn) && model.state.value.timer.running && model.lock.lockedUntil.value <= model.clock.now()) model.reset()
         if (prefs.simple) model.endPause()
     }
+    // “How focus works”, when changing to the full mode for the first time
+    var explaining by remember { mutableStateOf(false) }
+    var wasSimple by remember { mutableStateOf(prefs.simple) }
+    LaunchedEffect(prefs.simple) {
+        if (wasSimple && !prefs.simple && !prefs.focusExplained) explaining = true
+        wasSimple = prefs.simple
+    }
     // After completing the large task there is a short pause, then the next one moves up
     LaunchedEffect(state.doneText) {
         if (state.doneText == null) return@LaunchedEffect
@@ -259,6 +271,10 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen? = null) {
     CompositionLocalProvider(LocalNotify provides notify) {
         MonoTheme(look, prefs, forceDark = locked) {
             val c = LocalMono.current
+            if (!prefs.welcomed && !locked) {
+                CompositionLocalProvider(LocalContentColor provides c.fg) { WelcomeScreen(model, host, prefs, onStart = { adding = prefs.simple }) }
+                return@MonoTheme
+            }
             val running = run
             val inRun = running != null && screen == Screen.FOCUS && !locked
             Scaffold(
@@ -307,6 +323,10 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen? = null) {
                         }
                     }
                 }
+            }
+            if (explaining) {
+                fun explained() { explaining = false; model.settings.update { it.copy(focusExplained = true) } }
+                FocusIntro(onDismiss = ::explained, onTry = { explained(); tab(Tab.START) })
             }
             if (adding) AddSheet(model, draft, { draft = it }) { adding = false }
             editing?.let { t -> key(t) { TaskSheet(model, t, ::complete) { editing = null } } }

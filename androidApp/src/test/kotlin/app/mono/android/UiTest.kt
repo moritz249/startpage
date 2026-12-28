@@ -121,7 +121,7 @@ class UiTest {
 
     @Test
     fun theSimpleList() {
-        settings.update { Prefs.NEW_USER.copy(theme = ThemeChoice.LIGHT, simpleLater = true) }
+        settings.update { Prefs.NEW_USER.copy(welcomed = true, theme = ThemeChoice.LIGHT, simpleLater = true) }
         seed()
         model.setDue("Answer Lena's email", mono.board.Due(Day.of(clock.now()), "15:00"))
         model.dispatch(Action.SetIcon("Book train tickets", "train-front"))
@@ -389,5 +389,59 @@ class UiTest {
         show()
         compose.onNodeWithText("Write the project proposal").assertIsDisplayed()
         shot("46-start-left")
+    }
+
+    @Test
+    fun theWayOfANewPerson() {
+        settings.update { Prefs.NEW_USER.copy(theme = ThemeChoice.LIGHT) }
+        show()
+        shot("50-welcome")
+        compose.onNodeWithTag("welcomeGo").performClick()
+        compose.waitForIdle()
+        assertTrue(model.prefs.value.welcomed)
+        compose.onNodeWithTag("newTaskText").performTextInput("Water the plants")
+        compose.onNodeWithText(str(R.string.add)).performClick()
+        compose.waitForIdle()
+        // Changing to the full mode explains it once
+        compose.onNodeWithTag("tab-settings").performClick()
+        compose.onNodeWithText(str(R.string.mode_focus)).performClick()
+        compose.waitForIdle()
+        full("51-focus-intro")
+        compose.onNodeWithTag("introGo").performClick()
+        compose.waitForIdle()
+        assertTrue(model.prefs.value.focusExplained)
+        shot("52-tour")
+        compose.onNodeWithTag("tourGo").performClick()
+        compose.waitForIdle()
+        assertEquals("Water the plants", model.state.value.focus)
+        compose.onNodeWithText(str(R.string.tour_board)).assertIsDisplayed()
+        compose.onNodeWithTag("tourGo").performClick()
+        compose.waitForIdle()
+        assertEquals(Prefs.TOUR_OVER, model.prefs.value.tour)
+    }
+
+    @Test
+    fun theWidget() {
+        seed()
+        model.dispatch(Action.SetIcon("Write the project proposal", "house"))
+        settings.update { it.copy(timerOn = true) }
+        fun draw(name: String, width: Int, glance: Glance): android.view.View {
+            val size = android.os.Bundle().apply {
+                putInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
+                putInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 160)
+            }
+            val v = TaskWidget.views(ctx, glance, size).apply(ctx, android.widget.FrameLayout(ctx))
+            v.captureRoboImage("build/screenshots/$name.png")
+            return v
+        }
+        fun android.view.View.text(id: Int) = findViewById<android.widget.TextView>(id).text.toString()
+        val calm = Glance.of(model.state.value, model.prefs.value)
+        val v = draw("53-widget", 340, calm)
+        assertEquals("Write the project proposal", v.text(R.id.widget_text))
+        assertEquals("Answer Lena's email", v.text(R.id.widget_next1))
+        assertEquals(android.view.View.GONE, v.findViewById<android.view.View>(R.id.widget_timer).visibility)
+        // Every wallpaper can be drawn there, also with a paused timer
+        for (w in Wallpaper.entries) draw("54-widget-" + w.key, 170, calm.copy(light = calm.light.copy(wallpaper = w), phase = Glance.Phase(false, 0, 750_000)))
+            .let { assertEquals("12:30", it.text(R.id.widget_paused)) }
     }
 }

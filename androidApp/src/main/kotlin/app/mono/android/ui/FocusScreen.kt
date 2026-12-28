@@ -143,6 +143,13 @@ fun FocusScreen(
                 }
             }
         }
+        TourStep.of(prefs, state)?.let { step ->
+            Box(Modifier.alpha(chrome)) {
+                TourBubble(step, onGo = {
+                    when (step) { TourStep.ADD -> onAdd(); TourStep.PULL -> { model.pullNext() }; TourStep.BOARD -> onBoard() }
+                }, onSkip = { model.settings.update { it.copy(tour = Prefs.TOUR_OVER) } })
+            }
+        }
         // Always one row, with the next step as the large button and + next to it
         Row(Modifier.fillMaxWidth().alpha(chrome), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             val next = state.backlog.firstOrNull() ?: state.later.firstOrNull()

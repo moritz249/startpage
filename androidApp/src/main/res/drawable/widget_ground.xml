@@ -1,0 +1,2 @@
+<!-- Until the app has drawn the real background -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#FAFAF9" /><corners android:radius="22dp" /></shape>
