@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -38,7 +39,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -181,11 +181,11 @@ fun SmallCaps(text: String, color: Color, size: Int = 11, modifier: Modifier = M
     )
 }
 
-enum class Tab { START, BOARD, SETTINGS }
+enum class Tab { START, BOARD, ROUTINES, SETTINGS }
 
-/** The three tabs at the bottom, like the web app on a phone (#tabbar). */
+/** The tabs at the bottom, only as icons; their names are there for screen readers. */
 @Composable
-fun TabBar(current: Tab?, onSelect: (Tab) -> Unit) {
+fun TabBar(tabs: List<Tab>, current: Tab, simple: Boolean, onSelect: (Tab) -> Unit) {
     val c = LocalMono.current
     Column(Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding()) {
         HorizontalDivider(color = c.line)
@@ -193,27 +193,22 @@ fun TabBar(current: Tab?, onSelect: (Tab) -> Unit) {
             Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
-            listOf(
-                Triple(Tab.START, MonoIcons.Home, R.string.tab_start),
-                Triple(Tab.BOARD, MonoIcons.Columns, R.string.board),
-                Triple(Tab.SETTINGS, MonoIcons.Gear, R.string.settings),
-            ).forEach { (tab, icon, label) ->
-                val on = tab == current
-                Column(
-                    Modifier.weight(1f).widthIn(max = 150.dp).heightIn(min = 50.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (on) c.selected else Color.Transparent)
-                        .clickable(role = Role.Tab) { onSelect(tab) }
-                        .semantics { selected = on }
-                        .padding(vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(icon, null, tint = if (on) c.fg else c.muted, modifier = Modifier.size(24.dp))
-                    Text(
-                        stringResource(label), fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1,
-                        color = if (on) c.fg else c.muted, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                    )
+            tabs.forEach { tab ->
+                val (icon, name) = when (tab) {
+                    Tab.START -> MonoIcons.Home to R.string.tab_start
+                    Tab.BOARD -> if (simple) MonoIcons.ListIcon to R.string.tasks else MonoIcons.Columns to R.string.board
+                    Tab.ROUTINES -> MonoIcons.Repeat to R.string.routines
+                    Tab.SETTINGS -> MonoIcons.Gear to R.string.settings
                 }
+                val on = tab == current
+                val label = stringResource(name)
+                Box(
+                    Modifier.weight(1f).widthIn(max = 150.dp).heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp))
+                        .clickable(role = Role.Tab) { onSelect(tab) }
+                        .semantics { selected = on; contentDescription = label }
+                        .testTag("tab-" + tab.name.lowercase()),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(icon, null, tint = if (on) c.fg else c.muted.copy(alpha = .7f), modifier = Modifier.size(26.dp)) }
             }
         }
     }

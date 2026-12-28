@@ -10,6 +10,7 @@ import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -55,6 +56,15 @@ class MainActivity : ComponentActivity(), AppHost {
     override val versionName: String
         get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull().orEmpty()
 
+    private val _goTo = MutableSharedFlow<String>(replay = 1, extraBufferCapacity = 2)
+    override val goTo: SharedFlow<String> = _goTo
+    private var model: MonoModel? = null
+    private val speaker by lazy { Speaker(this) }
+
+    /** Seen by the user right now: then a routine step that is over needs no notification. */
+    var inFront = false
+        private set
+
     private var onScan: ((String) -> Unit)? = null
     private val scanner = registerForActivityResult(ScanContract()) { r -> r.contents?.let { onScan?.invoke(it) } }
     private val notifyPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -86,7 +96,7 @@ class MainActivity : ComponentActivity(), AppHost {
     }
 
     private fun start() {
-        val model = MonoModel(app.controller, app.settings, lock, app.clock, beforeStart = ::askNotify)
+        val model = MonoModel(app.controller, app.settings, lock, app.clock, askNotify = ::askNotify, voice = speaker).also { this.model = it }
         setContent { MonoRoot(model, this) }
         handle(intent)
     }
@@ -99,16 +109,18 @@ class MainActivity : ComponentActivity(), AppHost {
     /** Shared text → a task in Next; a sync link (…#sync=code) → join; a task link (…#take=…) → take the tasks over. */
     private fun handle(i: Intent?) {
         i ?: return
+        i.getStringExtra(Notifications.GO)?.let { _goTo.tryEmit(it) }
         when (i.action) {
             Intent.ACTION_SEND -> {
                 val text = i.getStringExtra(Intent.EXTRA_TEXT)?.lines()?.firstOrNull { it.isNotBlank() } ?: return
                 if (app.controller.dispatch(mono.Action.Add(text, mono.model.Column.NEXT)) == ActionResult.Ok) {
-                    _messages.tryEmit(getString(R.string.shared_added, mono.board.Board.cleanText(text)))
+                    _messages.tryEmit(getString(if (app.settings.prefs.value.simple) R.string.shared_added_list else R.string.shared_added, mono.board.Board.cleanText(text)))
                 }
                 setIntent(Intent())
             }
             Intent.ACTION_VIEW -> {
                 val data = i.dataString ?: return
+                if (i.scheme == "mono-focus") openOwn(data)
                 // Never join or take over silently: any app or message can hand us such a link
                 if ("#sync=" in data) SyncCode.parse(data)?.takeIf { it != app.controller.syncCode }?.let {
                     _linkAsks.tryEmit(LinkAsk(
@@ -121,6 +133,17 @@ class MainActivity : ComponentActivity(), AppHost {
                 setIntent(Intent())
             }
         }
+    }
+
+    /** `mono-focus:start` opens Start, `mono-focus:routine=<id>` starts a routine, e.g. from the calendar. */
+    private fun openOwn(link: String) {
+        if (link == "mono-focus:start") { _goTo.tryEmit("start"); return }
+        val id = Regex("mono-focus:routine=([a-z0-9]+)").matchEntire(link)?.groupValues?.get(1) ?: return
+        val m = model ?: return
+        val routine = m.routine(id)?.takeIf { it.steps.isNotEmpty() } ?: return
+        if (m.run.value != null) return
+        app.settings.update { it.copy(routinesOn = true) }
+        if (m.startRun(routine)) _goTo.tryEmit("start")
     }
 
     /** As `takeFromHash()` in the web app: the link's tasks replace the open ones, with undo. */
@@ -140,12 +163,19 @@ class MainActivity : ComponentActivity(), AppHost {
         super.onResume()
         Updates.check(app.scope, versionName)
         current = this
+        inFront = true
         app.clearPhaseNotification()
         app.controller.tick()
         checkLock()
     }
 
+    override fun onPause() {
+        inFront = false
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        speaker.close()
         if (current == this) current = null
         super.onDestroy()
     }
@@ -171,6 +201,10 @@ class MainActivity : ComponentActivity(), AppHost {
 
     override fun open(url: String) {
         FocusLock.quiet { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
+
+    override fun openNotificationSettings() {
+        FocusLock.quiet { startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) }
     }
 
     override fun restart() = recreate()

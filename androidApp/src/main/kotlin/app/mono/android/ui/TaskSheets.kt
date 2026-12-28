@@ -100,7 +100,7 @@ fun DueLabel(due: Due, now: Long, size: Int = 14) {
 /** The bottom sheet of a form: Cancel on the left, title, one action on the right. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FormSheet(title: String, onDismiss: () -> Unit, onCancel: () -> Unit, action: String, enabled: Boolean, onAction: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun FormSheet(title: String, onDismiss: () -> Unit, onCancel: (() -> Unit)?, action: String, enabled: Boolean, onAction: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val c = LocalMono.current
     @Suppress("DEPRECATION") val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -109,7 +109,7 @@ fun FormSheet(title: String, onDismiss: () -> Unit, onCancel: () -> Unit, action
     ) {
         Column(Modifier.fillMaxWidth().imePadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onCancel) { Text(stringResource(R.string.cancel), color = c.muted) }
+                if (onCancel == null) androidx.compose.foundation.layout.Spacer(Modifier.size(64.dp)) else TextButton(onCancel) { Text(stringResource(R.string.cancel), color = c.muted) }
                 Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f).semantics { heading() })
                 TextButton(onAction, enabled = enabled) { Text(action, color = if (enabled) c.fg else c.muted, fontWeight = FontWeight.SemiBold) }
             }

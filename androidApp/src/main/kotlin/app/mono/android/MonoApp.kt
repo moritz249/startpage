@@ -103,6 +103,7 @@ class MonoApp : Application() {
         val lockEnd = FocusLock.until(this)
         val lockEnds = kotlin.math.abs(lockEnd - endsAt) <= 2000   // a device lock ending now rings by itself
         val p = settings.prefs.value
+        if (p.simple || !p.timerOn) return   // another device's timer: here is none
         if ((if (mode == TimerMode.FOCUS) Note.FOCUS else Note.BREAK) in p.notesOff) return
         if (!lockEnds && p.sound) FocusLock.signal(this)
         val s = controller.state.value

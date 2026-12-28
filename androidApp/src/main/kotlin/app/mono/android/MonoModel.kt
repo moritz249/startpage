@@ -33,6 +33,8 @@ interface LockPort {
 /** Reads the steps of a routine aloud. */
 interface Voice {
     fun say(text: String)
+    /** The step with its minutes, or that all of them are done. */
+    fun say(run: RoutineRun)
     fun stop()
 }
 
@@ -205,16 +207,32 @@ class MonoModel(
     fun duplicate(r: Routine, name: String) =
         controller.dispatch(Action.SaveRoutine(r.copy(id = Routine.newId(clock.now()), name = name, days = emptyList(), time = null, last = 0)))
 
-    fun deleteRoutine(r: Routine) {
-        if (run.value?.routineId == r.id) settings.setRun(null)
+    /** Returns how to take it back. */
+    fun deleteRoutine(r: Routine): () -> Unit {
+        val saved = routine(r.id) ?: r
+        if (run.value?.routineId == r.id) closeRun()
         controller.dispatch(Action.DeleteRoutine(r.id))
+        return { controller.dispatch(Action.RestoreRoutine(saved)) }
     }
 
     fun startRun(r: Routine, short: Boolean = false): Boolean {
         val new = RoutineRun.start(r, short, clock.now()) ?: return false
         askNotify()
         settings.setRun(new)
+        sayStep()
         return true
+    }
+
+    /** The end of a routine, also before its last step. */
+    fun closeRun() {
+        settings.setRun(null)
+        voice?.stop()
+    }
+
+    /** Reads the current step aloud if that is switched on. */
+    fun sayStep() {
+        val r = run.value
+        if (prefs.value.readSteps && r != null) voice?.say(r) else voice?.stop()
     }
 
     /** Step done or skipped. After the last one the routine notes when it was completed and how long the steps took. */
@@ -224,6 +242,7 @@ class MonoModel(
         val new = r.advance(done, clock.now())
         settings.setRun(new)
         if (new.isFinished) controller.dispatch(Action.LogRun(new))
+        sayStep()
     }
 
     /** The previous step again; after the end, the last one. */
@@ -231,6 +250,7 @@ class MonoModel(
         val r = run.value ?: return
         if (r.isFinished) controller.dispatch(Action.UnlogRun(r))
         settings.setRun(r.back(clock.now()))
+        sayStep()
     }
 
     fun catchUpRun() {
@@ -238,6 +258,7 @@ class MonoModel(
         if (!r.isFinished) return
         controller.dispatch(Action.UnlogRun(r))
         settings.setRun(r.catchUp(clock.now()))
+        sayStep()
     }
 
     fun changeRun(f: RoutineRun.(Long) -> RoutineRun) { run.value?.let { settings.setRun(it.f(clock.now())) } }

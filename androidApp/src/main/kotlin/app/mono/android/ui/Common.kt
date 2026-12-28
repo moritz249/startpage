@@ -236,11 +236,11 @@ typealias OptionRow = @Composable (title: String, on: Boolean, change: Prefs.(Bo
 
 /** A chip that is filled when it is on: days, filters. */
 @Composable
-fun Chip(text: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun Chip(text: String, on: Boolean, modifier: Modifier = Modifier, pad: Int = 8, onClick: () -> Unit) {
     val c = LocalMono.current
     Box(
         modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(if (on) c.fg else c.button)
-            .clickable(role = Role.Button, onClick = onClick).semantics { selected = on }.padding(horizontal = 8.dp),
+            .clickable(role = Role.Button, onClick = onClick).semantics { selected = on }.padding(horizontal = pad.dp),
         contentAlignment = Alignment.Center,
     ) { Text(text, color = if (on) c.bg else c.fg, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }

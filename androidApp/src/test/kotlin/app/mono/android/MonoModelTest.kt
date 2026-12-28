@@ -7,8 +7,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import mono.ActionResult
+import mono.board.Due
 import mono.model.Column
+import mono.model.TaskColor
 import mono.model.TimerMode
+import mono.routine.Routine
+import mono.routine.RoutineStep
+import mono.routine.Routines
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,25 +35,76 @@ class MonoModelTest {
     @After fun done() = scope.cancel()
 
     @Test
-    fun theFirstTaskBecomesTheFocusAndStartsTheTimer() {
+    fun newTasksGoToNextUnlessTheyAreMeantAsFocus() {
         assertEquals(ActionResult.Ok, model.add("Write proposal"))
-        assertEquals("Write proposal", model.state.value.focus)
-        assertTrue(model.state.value.timer.running)
-        model.add("Taxes")
-        assertEquals(listOf("Taxes"), model.state.value.backlog)
-        assertEquals(ActionResult.Duplicate(Column.NEXT), model.add("Taxes"))
+        assertEquals(listOf("Write proposal"), model.state.value.backlog)
+        assertEquals(ActionResult.Duplicate(Column.NEXT), model.add("Write proposal"))
+        model.add("Taxes", Column.NOW, note = "- ", icon = "house", due = Due("2025-12-11", "15:00"), color = TaskColor.RED)
+        assertEquals("Taxes", model.state.value.focus)
+        assertFalse(model.state.value.timer.running)
+        assertEquals("house", model.icon("Taxes"))
+        assertEquals(Due("2025-12-11", "15:00"), model.due("Taxes"))
+        assertNull(model.state.value.notes["Taxes"], "only the beginning of a list")
     }
 
     @Test
-    fun withTheTimerOffNothingStarts() {
-        settings.update { it.copy(timerOn = false) }
-        model.add("A")
-        assertFalse(model.state.value.timer.running)
+    fun theSimpleListShowsNowAndNextAsOne() {
+        settings.update { it.copy(simple = true, simpleLater = true, simpleOnTop = true) }
+        listOf("A", "B", "C", "D").forEach { model.addSimple(it) }
+        fun list() = model.simpleColumns().flatMap { model.state.value.column(it) }
+        assertEquals(listOf("D", "C", "B", "A"), list())
+        model.shift("A", -1, model.simpleColumns())
+        assertEquals(listOf("D", "C", "A", "B"), list())
+        model.complete("D")
+        assertNull(model.state.value.doneText, "no pause in the simple list")
+        assertTrue(model.restore("D"))
+        assertTrue("D" in model.state.value.backlog)
+    }
+
+    @Test
+    fun sortingAndFilteringByDate() {
+        val today = Day.of(clock.now())
+        model.add("Zebra", due = Due(Day.plus(clock.now(), 3)))
+        model.add("apple")
+        model.add("Bear", due = Due(today, "09:00"))
+        val undo = model.sort(listOf(Column.NEXT, Column.SOMEDAY), Order.DUE, asOne = false)
+        assertEquals(listOf("Bear", "Zebra", "apple"), model.state.value.backlog)
+        undo!!()
+        assertEquals(listOf("Zebra", "apple", "Bear"), model.state.value.backlog)
+        model.sort(listOf(Column.NEXT), Order.NAME, asOne = false)
+        assertEquals(listOf("apple", "Bear", "Zebra"), model.state.value.backlog)
+        assertNull(model.sort(listOf(Column.NEXT), Order.NAME, asOne = false), "nothing to change")
+        assertEquals(listOf("Bear"), model.state.value.backlog.filter { model.isShown(it, Filter.TODAY, today) })
+    }
+
+    @Test
+    fun aRoutineRunsStepByStepAndCanBeCaughtUp() {
+        val r = Routine("r1", "Morning", steps = listOf(RoutineStep("Water", 1), RoutineStep("Shower", 5), RoutineStep("Read", 10, isOptional = true)))
+        model.save(r)
+        assertTrue(model.startRun(r))
+        clock.t += 30_000
+        assertEquals("0:30", model.run.value!!.clock(clock.t))
+        clock.t += 42_000
+        assertEquals("+0:12", model.run.value!!.clock(clock.t))
+        model.advanceRun(done = true)
+        model.advanceRun(done = false)
+        assertEquals("Read", model.run.value!!.step.text)
+        assertEquals(model.run.value, DeviceSettings(ApplicationProvider.getApplicationContext()).run.value, "goes on after Android closed the app")
+        model.advanceRun(done = true)
+        assertTrue(model.run.value!!.isFinished)
+        assertEquals(clock.t, model.routine("r1")!!.last)
+        model.catchUpRun()
+        assertEquals("Shower", model.run.value!!.step.text)
+        val undo = model.deleteRoutine(r)
+        assertNull(model.run.value)
+        assertNull(model.routine("r1"))
+        undo()
+        assertEquals(listOf("Morning"), Routines.list(model.state.value).map { it.name })
     }
 
     @Test
     fun completingShowsThePauseThenTheNextOneMovesUp() {
-        model.add("A"); model.add("B", Column.NOW); model.add("C")
+        model.add("A", Column.NOW); model.add("B", Column.NOW); model.add("C")
         assertEquals(listOf("B", "A"), model.state.value.now)
         assertEquals("B", model.completeFocus())
         assertEquals("B", model.state.value.doneText)
@@ -58,21 +114,22 @@ class MonoModelTest {
     }
 
     @Test
-    fun nextTaskPullsFromNext() {
+    fun continuingPullsFromNextThenFromSomeday() {
         settings.update { it.copy(timerOn = false) }
         model.add("X", Column.SOMEDAY)
         model.add("Y", Column.NEXT)
-        model.nextTask()
+        model.pullNext()
         assertEquals(listOf("Y"), model.state.value.now)
         model.completeFocus(); model.endPause()
-        model.nextTask()
+        model.pullNext()
         assertEquals(listOf("X"), model.state.value.now)
     }
 
     @Test
     fun siteBlockFollowsEveryFocusStart() {
         settings.update { it.withLockMode(LockMode.SITES).copy(blockOff = setOf("yt")) }
-        model.add("A")
+        model.add("A", Column.NOW)
+        model.start()
         val (end, sites) = lock.blocked.single()
         assertEquals(model.state.value.timer.endsAt, end)
         assertFalse("yt" in sites.split(","))
@@ -83,8 +140,7 @@ class MonoModelTest {
     @Test
     fun deviceLockNeedsConfirmationAndAppliesOneRound() {
         settings.update { it.withLockMode(LockMode.DEVICE) }
-        model.add("A")
-        assertFalse(model.state.value.timer.running)   // no auto-start while the lock waits for its confirmation
+        model.add("A", Column.NOW)
         assertTrue(model.startNeedsConfirm())
         model.start(lockDevice = true)
         assertEquals(model.state.value.timer.endsAt, lock.lockedUntil.value)

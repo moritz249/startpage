@@ -3,6 +3,8 @@ package app.mono.android
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -51,7 +53,7 @@ class BoardDragTest {
     @After fun done() = scope.cancel()
 
     private fun seed() {
-        model.add("Write the proposal")
+        model.add("Write the proposal", Column.NOW)
         model.add("Answer Lena")
         model.add("Book tickets")
         model.dispatch(Action.Add("Learn Italian", Column.SOMEDAY))
@@ -105,10 +107,13 @@ class BoardDragTest {
     }
 
     @Test
-    fun aShortTapStillOpensTheMenuAndAShortSwipeDoesNotMove() {
+    fun aShortTapOpensTheTaskAndAShortSwipeDoesNotMove() {
         seed()
         compose.onNodeWithText("Answer Lena").performClick()
-        compose.onNodeWithText(ctx.getString(R.string.make_focus)).assertIsDisplayed()
+        compose.onNodeWithTag("taskName").assertIsDisplayed()
+        compose.onNodeWithText(ctx.getString(R.string.cancel)).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription(ctx.getString(R.string.more_for, "Answer Lena")).performClick()
         compose.onNodeWithText(ctx.getString(R.string.make_focus)).performClick()
         compose.waitForIdle()
         assertEquals("Answer Lena", model.state.value.focus)
@@ -140,7 +145,7 @@ class BoardDragTest {
 
     @Test
     fun holdingATaskAtTheBottomEdgeScrollsTheListAlong() {
-        model.add("Focus task")
+        model.add("Focus task", Column.NOW)
         repeat(25) { model.dispatch(Action.Add("Someday $it", Column.SOMEDAY)) }
         compose.setContent { MonoRoot(model, host, Screen.BOARD) }
         compose.waitForIdle()
@@ -162,6 +167,7 @@ class BoardDragTest {
     @Test
     fun clearNextEmptiesItAndUndoBringsItBack() {
         seed()
+        compose.onNodeWithContentDescription(ctx.getString(R.string.options)).performClick()
         compose.onNodeWithText(ctx.getString(R.string.clear_next)).performClick()
         compose.waitForIdle()
         assertEquals(emptyList(), model.state.value.backlog)

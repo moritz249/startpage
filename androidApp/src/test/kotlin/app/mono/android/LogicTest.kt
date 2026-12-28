@@ -2,6 +2,7 @@ package app.mono.android
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.mono.android.ui.IconSet
 import mono.model.Column
 import mono.model.TaskColor
 import org.junit.Test
@@ -19,11 +20,61 @@ class LogicTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
 
     @Test
-    fun languageAndNotifySurviveSaving() {
-        val p = Prefs(lang = "en", notify = false)
-        assertEquals(p, Prefs.fromJson(p.toJson()))
+    fun settingsSurviveSavingAndOldOnesKeepTheirMeaning() {
+        for (p in listOf(Prefs.NEW_USER, Prefs(lang = "en", notesOff = setOf(Note.DUE), sound = false, iconsOff = true, runScale = 150, noteFolded = true))) assertEquals(p, Prefs.fromJson(p.toJson()))
         assertEquals("", Prefs.fromJson("""{"lang":"fr"}""").lang)   // unknown language → follow the phone
-        assertTrue(Prefs.fromJson("{}").notify)
+        // From Alpha 7: board and focus stay, and the one switch for notifications becomes two
+        val old = Prefs.fromJson("""{"notify":false,"timerOn":true}""")
+        assertFalse(old.simple)
+        assertTrue(old.routinesOn)
+        assertEquals(setOf(Note.FOCUS, Note.BREAK), old.notesOff)
+        assertEquals(emptySet(), Prefs.fromJson("{}").notesOff)
+    }
+
+    @Test
+    fun whoeverIsNewBeginsWithTheSimpleList() {
+        assertEquals(Prefs.NEW_USER, DeviceSettings(ctx).prefs.value)
+        assertTrue(Prefs.NEW_USER.simple)
+    }
+
+    @Test
+    fun notesHaveListsAndFormats() {
+        val lines = NoteFormat.lines("Buy\n- **milk**\n- ~~eggs~~")
+        assertEquals(listOf(false, true, true), lines.map { it.isPoint })
+        assertEquals("Buy milk eggs", NoteFormat.plain("Buy\n- **milk**\n- ~~eggs~~").replace(Regex("[^A-Za-z]+"), " ").trim())
+        assertTrue(NoteFormat.isEmpty(" - "))
+    }
+
+    @Test
+    fun theIconsAndTemplatesOfTheWebAppAreThere() {
+        assertTrue(IconSet.all.size > 100)
+        assertNotNull(IconSet.vector("house"))
+        assertTrue(IconSet.search("kaffee").isNotEmpty())
+        val all = RoutineTemplate.all(ctx)
+        assertTrue(all.any { it.famous } && all.any { !it.famous })
+        for (t in all) {
+            assertTrue(t.steps.isNotEmpty(), t.name)
+            for (i in t.steps.mapNotNull { it.icon } + t.icon) assertTrue(IconSet.has(i), i)
+        }
+        assertEquals("18:00", RoutineTemplate.timeIn("ab 18 Uhr"))
+        assertEquals("18:30", RoutineTemplate.timeIn("at 6:30 p.m."))
+        assertNull(RoutineTemplate.timeIn("after getting up"))
+    }
+
+    @Test
+    fun remindersComeForTasksAndPlannedRoutines() {
+        val noon = Day.at(java.time.LocalDate.of(2026, 3, 2), "12:00")!!   // a Monday
+        var s = mono.model.MonoState(backlog = listOf("Dentist", "Call", "Later"))
+        s = mono.board.TaskDetails.setDue(s, "Dentist", mono.board.Due("2026-03-02", "15:00"))
+        s = mono.board.TaskDetails.setDue(s, "Call", mono.board.Due("2026-03-02", "15:00"))
+        s = mono.board.TaskDetails.setDue(s, "Later", mono.board.Due("2026-03-03"))   // no time: no reminder
+        s = mono.routine.Routines.save(s, mono.routine.Routine("r1", "Morning", steps = listOf(mono.routine.RoutineStep("Water")), days = listOf(2), time = "07:00"), noon)
+        val items = ReminderPlan.items(s, Prefs(), noon)
+        assertEquals(listOf("Dentist", "Call"), items.first().titles)
+        assertEquals("r1", items[1].routineId)
+        assertEquals(Day.at(java.time.LocalDate.of(2026, 3, 3), "07:00"), items[1].at)
+        assertEquals(1, ReminderPlan.items(s, Prefs(routinesOn = false), noon).size)
+        assertTrue(ReminderPlan.items(s, Prefs(notesOff = setOf(Note.DUE, Note.ROUTINE)), noon).isEmpty())
     }
 
     @Test
