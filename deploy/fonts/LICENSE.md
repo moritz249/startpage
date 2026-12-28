@@ -16,3 +16,7 @@ Sie dürfen frei genutzt, eingebettet und weitergegeben werden, aber nicht einze
 | opendyslexic.woff2, opendyslexic-bold.woff2 | OpenDyslexic (Reserved Font Name) | Abbie Gonzalez (abbiecod.es) | npm `@fontsource/opendyslexic` 5.3.1, unverändert |
 
 Die Google-Fonts-Dateien sind die lateinischen Teilmengen (inklusive Umlaute), so wie Google Fonts sie ausliefert.
+
+Die Android-App liest kein woff2. Sie nutzt von Basteleur die unveränderte TTF-Datei aus demselben Projekt (`fonts/ttf/Basteleur-Bold.ttf`, OFL) und von
+OpenDyslexic die ältere Version 2.020 als unveränderte OTF-Dateien (npm `open-dyslexic` 1.0.3). Diese Version steht unter der Lizenz von Bitstream Vera,
+die Änderungen von Abelardo Gonzalez unter CC BY 3.0, siehe [licenses](../licenses/index.html).

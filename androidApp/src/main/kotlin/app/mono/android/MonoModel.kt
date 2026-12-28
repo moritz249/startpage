@@ -59,6 +59,7 @@ class MonoModel(
 ) {
     val state: StateFlow<MonoState> get() = controller.state
     val prefs: StateFlow<Prefs> get() = settings.prefs
+    val looks = Looks(this)
 
     fun dispatch(a: Action): ActionResult = controller.dispatch(a)
 

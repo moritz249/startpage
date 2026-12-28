@@ -31,6 +31,10 @@ object MonoIcons {
     val Reset = stroke("M4 12a8 8 0 1 0 2.4-5.7", "M4 4v4h4")
     val Plus = stroke("M12 5v14", "M5 12h14")
     val Check = stroke("M20 6 9 17l-5-5")
+    /** The shapes for Done, New task and Board. */
+    val ShapeDone = fill("M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0z")
+    val ShapeNew = fill("M12 4 21 20H3z")
+    val ShapeBoard = fill("M5 5h14v14H5z")
     val More = stroke("M5 12h.01", "M12 12h.01", "M19 12h.01", width = 3f)
     val Close = stroke("M18 6 6 18", "M6 6l12 12")
     val Back = stroke("M15 18l-6-6 6-6")

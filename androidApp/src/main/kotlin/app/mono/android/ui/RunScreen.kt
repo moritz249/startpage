@@ -102,7 +102,7 @@ fun RunScreen(model: MonoModel, run: RoutineRun, prefs: Prefs, now: Long, onLeav
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
                 ) {
                     if (run.isFinished) Summary(run, prefs, color ?: c.fg) else {
-                        if (!prefs.iconsOff && IconSet.has(run.step.icon)) TaskIcon(run.step.icon!!, color ?: c.fg, (52 * prefs.runScale / 100).dp)
+                        if (c.icons != IconMode.OFF && IconSet.has(run.step.icon)) TaskIcon(run.step.icon!!, color ?: c.fg, (52 * prefs.runScale / 100).dp)
                         TaskText(run.step.text, prefs.runScale, Modifier.testTag("runText"))
                         if (prefs.runTimer && run.stepMs > 0) {
                             val time = run.clock(now)

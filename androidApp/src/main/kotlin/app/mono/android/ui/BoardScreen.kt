@@ -236,7 +236,7 @@ fun PlusButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit
         modifier.padding(20.dp).size(58.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(c.step)
             .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
-    ) { Icon(MonoIcons.Plus, null, tint = c.stepFg, modifier = Modifier.size(26.dp)) }
+    ) { Icon(if (c.shapes) MonoIcons.ShapeNew else MonoIcons.Plus, null, tint = c.stepFg, modifier = Modifier.size(26.dp)) }
 }
 
 /** The sections differ in their surface: Now is tinted, Next is a plain card, Someday only an outline. */
@@ -308,7 +308,7 @@ private fun ListMenu(model: MonoModel, state: MonoState, prefs: Prefs, filter: F
     MoreMenu(stringResource(R.string.options)) { close ->
         if (view) {
             val row: OptionRow = { title, on, change -> MenuCheck(title, on) { v -> model.settings.update { it.change(v) } } }
-            if (prefs.simple) ListOptions(prefs, row) else BoardOptions(model, prefs, row)
+            if (prefs.simple) ListOptions(model, prefs, row) else BoardOptions(model, prefs, row)
             HorizontalDivider(color = c.line)
             MenuItem(stringResource(R.string.back), MonoIcons.Back) { view = false }
             return@MoreMenu
@@ -331,16 +331,20 @@ private fun ListMenu(model: MonoModel, state: MonoState, prefs: Prefs, filter: F
 
 /** What stands in the row of a task. */
 @Composable
-private fun RowOptions(prefs: Prefs, row: OptionRow) {
+private fun RowOptions(model: MonoModel, prefs: Prefs, row: OptionRow) {
     row(stringResource(R.string.opt_circle), prefs.rowCircle) { copy(rowCircle = it) }
-    row(stringResource(R.string.opt_icons), !prefs.iconsOff) { copy(iconsOff = !it) }
+    row(stringResource(R.string.opt_icons), LocalMono.current.icons != IconMode.OFF) { on ->
+        // A theme of one's own can have its own choice
+        val own = model.looks.own()?.icons
+        if (own == null) copy(iconsOff = !on) else apply { model.looks.setIcons(off = !on) }
+    }
     row(stringResource(R.string.opt_note), prefs.rowNotes) { copy(rowNotes = it) }
     row(stringResource(R.string.opt_due), prefs.rowDue) { copy(rowDue = it) }
 }
 
 @Composable
-fun ListOptions(prefs: Prefs, row: OptionRow) {
-    RowOptions(prefs, row)
+fun ListOptions(model: MonoModel, prefs: Prefs, row: OptionRow) {
+    RowOptions(model, prefs, row)
     row(stringResource(R.string.opt_someday), prefs.simpleLater) { copy(simpleLater = it) }
     row(stringResource(R.string.opt_done_tasks), prefs.simpleDone) { copy(simpleDone = it) }
     row(stringResource(R.string.opt_on_top), prefs.simpleOnTop) { copy(simpleOnTop = it) }
@@ -351,7 +355,7 @@ fun ListOptions(prefs: Prefs, row: OptionRow) {
 fun BoardOptions(model: MonoModel, prefs: Prefs, row: OptionRow) {
     val ctx = LocalContext.current
     val notify = LocalNotify.current
-    RowOptions(prefs, row)
+    RowOptions(model, prefs, row)
     row(stringResource(R.string.opt_someday), prefs.somedayOn) { on ->
         val n = model.state.value.later.size
         if (!on && n > 0) {   // its tasks go to Next
@@ -405,7 +409,7 @@ private fun TaskRow(
     val isLater = group.key == BoardColumn.SOMEDAY
     val color = state.colors[text]
     val tint = color?.color() ?: c.muted
-    val icon = model.icon(text)?.takeIf { !prefs.iconsOff && IconSet.has(it) }
+    val icon = model.icon(text)?.takeIf { c.icons != IconMode.OFF && IconSet.has(it) }
     DisposableEffect(text) { onDispose { drag.rowGone(text) } }
     Row(
         Modifier.fillMaxWidth().onGloballyPositioned { drag.rowPlaced(text, group.key, it) }.alpha(if (dragged) .3f else 1f).padding(horizontal = 4.dp),
@@ -445,7 +449,7 @@ private fun TaskRow(
         }
         MoreMenu(stringResource(R.string.more_for, text)) { close ->
             if (!prefs.rowCircle) MenuItem(stringResource(R.string.complete), MonoIcons.Check) { close(); onComplete(text) }
-            if (!prefs.iconsOff) MenuItem(stringResource(if (icon == null) R.string.icon_add else R.string.icon_change), MonoIcons.Look) { close(); picking = true }
+            if (c.icons != IconMode.OFF) MenuItem(stringResource(if (icon == null) R.string.icon_add else R.string.icon_change), MonoIcons.Look) { close(); picking = true }
             if (!prefs.simple && text != state.focus) MenuItem(stringResource(R.string.make_focus), MonoIcons.Target) { close(); model.dispatch(Action.Move(text, BoardColumn.NOW, 0)) }
             others.forEach { to ->
                 val title = if (prefs.simple && to != BoardColumn.SOMEDAY) stringResource(R.string.move_to_list) else stringResource(R.string.move_to, columnName(to))

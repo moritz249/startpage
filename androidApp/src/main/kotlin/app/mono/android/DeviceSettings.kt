@@ -33,10 +33,29 @@ const val SITE_MAX = 30
  * [lockArm] locks the whole device for the next focus only (after that, [siteBlock] applies again).
  */
 data class Prefs(
+    /** Light or dark for themes without a choice of their own in [looks]. */
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
-    /** Theme tile as in the web app (papier, kiosk, taktik, …), [style] only for Bauhaus (raster, quadrat, stijl). */
+    /** Theme tile as in the web app (papier, kiosk, taktik, …) or the id of a theme of one's own. */
     val tile: String = "papier",
-    val style: String? = null,
+    /** The style of a theme that has several (Bauhaus: raster, quadrat, stijl). */
+    val variants: Map<String, String> = emptyMap(),
+    /** Light or dark, wallpaper and font per theme, and the accent colour per concrete theme (light and dark are two). See [Looks]. */
+    val looks: Map<String, LookChoice> = emptyMap(),
+    val accents: Map<String, String> = emptyMap(),
+    val sameLook: Boolean = true,
+    val wallpaperMoves: Boolean = true,
+    /** In percent: how much faster than usual, and how much stronger the pattern is. */
+    val wallpaperSpeed: Int = 100,
+    val wallpaperStrength: Int = 100,
+    val buttonScale: Int = 100,
+    val timerScale: Int = 100,
+    /** Start aligned to the left instead of centred. */
+    val alignLeft: Boolean = false,
+    /** Emoji instead of icons; anksbanks shows them unless they are switched off there. */
+    val emoji: Boolean = false,
+    val emojiAnks: Boolean = true,
+    /** ● ▲ ■ on the buttons for Done, New task and Board. */
+    val shapes: Boolean = false,
     val taskScale: Int = 100,
     val timerOn: Boolean = true,
     val siteBlock: Boolean = false,
@@ -95,7 +114,13 @@ data class Prefs(
     fun toJson(): String = buildJsonObject {
         put("theme", theme.name)
         put("tile", tile)
-        style?.let { put("style", it) }
+        put("variants", texts(variants))
+        put("accents", texts(accents))
+        put("looks", JsonObject(looks.mapValues { (_, l) -> texts(listOfNotNull(l.mode?.let { "mode" to it.key }, l.wallpaper?.let { "wallpaper" to it }, l.font?.let { "font" to it }).toMap()) }))
+        put("wallpaperSpeed", wallpaperSpeed)
+        put("wallpaperStrength", wallpaperStrength)
+        put("buttonScale", buttonScale)
+        put("timerScale", timerScale)
         put("taskScale", taskScale)
         put("timerOn", timerOn)
         put("siteBlock", siteBlock)
@@ -111,16 +136,22 @@ data class Prefs(
         SWITCHES.forEach { (name, get) -> put(name, get(this@Prefs)) }
     }.toString()
 
+    private fun texts(m: Map<String, String>) = JsonObject(m.mapValues { JsonPrimitive(it.value) })
+
     companion object {
         /** Task size in percent, as the web app (60–250, steps of 5). */
         const val SCALE_MIN = 60
         const val SCALE_MAX = 250
+        /** Buttons and timer. */
+        const val OTHER_MAX = 160
+        val WALLPAPER_SPEEDS = listOf(100, 200, 350)
+        val WALLPAPER_STRENGTHS = listOf(60, 100, 140)
 
         /** Languages the app has texts for. */
         val LANGS = listOf("de", "en")
 
         /** How Mono begins for new people: as a simple list; the rest is added in the settings when wanted. */
-        val NEW_USER get() = Prefs(simple = true, routinesOn = false, upNext = false, timerOn = false)
+        val NEW_USER get() = Prefs(looks = Looks.NEW, accents = Looks.NEW_ACCENTS, simple = true, routinesOn = false, upNext = false, timerOn = false)
 
         /** The plain switches, all kept the same way. */
         private val SWITCHES: List<Pair<String, (Prefs) -> Boolean>> = listOf(
@@ -129,7 +160,8 @@ data class Prefs(
             "rowDue" to Prefs::rowDue, "somedayOn" to Prefs::somedayOn, "somedayOpen" to Prefs::somedayOpen, "boardDone" to Prefs::boardDone,
             "startDone" to Prefs::startDone, "startNote" to Prefs::startNote, "startDue" to Prefs::startDue, "upNext" to Prefs::upNext,
             "noteFolded" to Prefs::noteFolded, "routinesOn" to Prefs::routinesOn, "runTimer" to Prefs::runTimer, "runNext" to Prefs::runNext,
-            "readSteps" to Prefs::readSteps, "iconsOff" to Prefs::iconsOff,
+            "readSteps" to Prefs::readSteps, "iconsOff" to Prefs::iconsOff, "sameLook" to Prefs::sameLook, "wallpaperMoves" to Prefs::wallpaperMoves,
+            "alignLeft" to Prefs::alignLeft, "emoji" to Prefs::emoji, "emojiAnks" to Prefs::emojiAnks, "shapes" to Prefs::shapes,
         )
 
         /** Whoever used the app before a setting existed keeps what they know: a missing value is the default of [Prefs]. */
@@ -139,11 +171,21 @@ data class Prefs(
             val std = Prefs()
             fun flag(k: String) = bool(k, SWITCHES.first { it.first == k }.second(std))
             fun strings(k: String) = (o[k] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+            fun number(k: String, range: IntRange) = ((o[k] as? JsonPrimitive)?.intOrNull ?: 100).coerceIn(range)
+            fun texts(e: Any?) = (e as? JsonObject).orEmpty().mapNotNull { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.let { k to it } }.toMap()
+            val tile = (o["tile"] as? JsonPrimitive)?.contentOrNull ?: "papier"
             return Prefs(
                 theme = (o["theme"] as? JsonPrimitive)?.content?.let { n -> ThemeChoice.entries.firstOrNull { it.name == n } } ?: ThemeChoice.SYSTEM,
-                tile = (o["tile"] as? JsonPrimitive)?.contentOrNull ?: "papier",
-                style = (o["style"] as? JsonPrimitive)?.contentOrNull,
-                taskScale = ((o["taskScale"] as? JsonPrimitive)?.intOrNull ?: 100).coerceIn(SCALE_MIN, SCALE_MAX),
+                tile = tile,
+                // Only the one of the chosen theme until Alpha 7
+                variants = listOfNotNull((o["style"] as? JsonPrimitive)?.contentOrNull?.let { tile to it }).toMap() + texts(o["variants"]),
+                looks = (o["looks"] as? JsonObject).orEmpty().mapValues { (_, v) -> texts(v).let { LookChoice(themeChoice(it["mode"]), it["wallpaper"], it["font"]) } },
+                accents = texts(o["accents"]),
+                wallpaperSpeed = number("wallpaperSpeed", 10..500),
+                wallpaperStrength = number("wallpaperStrength", 10..200),
+                buttonScale = number("buttonScale", SCALE_MIN..OTHER_MAX),
+                timerScale = number("timerScale", SCALE_MIN..OTHER_MAX),
+                taskScale = number("taskScale", SCALE_MIN..SCALE_MAX),
                 timerOn = bool("timerOn", true),
                 siteBlock = bool("siteBlock", false),
                 lockArm = bool("lockArm", false),
@@ -155,7 +197,7 @@ data class Prefs(
                 // One switch for the timer's notifications until Alpha 7
                 notesOff = strings("notesOff").toSet() + if (bool("notify", true)) emptySet() else setOf(Note.FOCUS, Note.BREAK),
                 lang = (o["lang"] as? JsonPrimitive)?.contentOrNull?.takeIf { it in LANGS } ?: "",
-                runScale = ((o["runScale"] as? JsonPrimitive)?.intOrNull ?: 100).coerceIn(SCALE_MIN, SCALE_MAX),
+                runScale = number("runScale", SCALE_MIN..SCALE_MAX),
                 sound = flag("sound"),
                 simple = flag("simple"),
                 simpleLater = flag("simpleLater"),
@@ -178,6 +220,12 @@ data class Prefs(
                 runNext = flag("runNext"),
                 readSteps = flag("readSteps"),
                 iconsOff = flag("iconsOff"),
+                sameLook = flag("sameLook"),
+                wallpaperMoves = flag("wallpaperMoves"),
+                alignLeft = flag("alignLeft"),
+                emoji = flag("emoji"),
+                emojiAnks = flag("emojiAnks"),
+                shapes = flag("shapes"),
             )
         }
 

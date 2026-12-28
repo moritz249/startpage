@@ -56,6 +56,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.net.Uri
+import android.os.Build
+import app.mono.android.Day
 import app.mono.android.LockMode
 import app.mono.android.MonoModel
 import app.mono.android.Note
@@ -63,7 +66,6 @@ import app.mono.android.Prefs
 import app.mono.android.R
 import app.mono.android.SITES
 import app.mono.android.SITE_MAX
-import app.mono.android.ThemeChoice
 import app.mono.android.Updates
 import kotlinx.coroutines.delay
 import mono.Action
@@ -102,7 +104,7 @@ fun SettingsScreen(model: MonoModel, prefs: Prefs, onOpen: (Screen) -> Unit) {
                 NavRow(MonoIcons.Repeat, 0xFF5E5CE6, R.string.routines, if (prefs.routinesOn) on else off) { onOpen(Screen.ROUTINE_OPTIONS) }
             }
             MonoCard {
-                NavRow(MonoIcons.Look, 0xFF0A84FF, R.string.appearance, tileName(prefs.tile)) { onOpen(Screen.APPEARANCE) }
+                NavRow(MonoIcons.Look, 0xFF0A84FF, R.string.appearance, model.looks.own()?.name ?: tileName(prefs.tile)) { onOpen(Screen.APPEARANCE) }
                 CardDivider(60)
                 NavRow(MonoIcons.Bell, 0xFFE5383B, R.string.notifications) { onOpen(Screen.NOTIFICATIONS) }
                 if (!prefs.simple && prefs.timerOn) {
@@ -140,7 +142,7 @@ private fun ModeCard(icon: ImageVector, title: Int, sub: Int, on: Boolean, modif
 
 /** A page of the settings with its rows in cards. */
 @Composable
-fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState, prefs: Prefs, onBack: () -> Unit) {
+fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState, prefs: Prefs, onBack: () -> Unit, onOpen: (Screen) -> Unit) {
     val row: OptionRow = { title, on, change -> SwitchRow(title, on) { v -> model.settings.update { it.change(v) } } }
     val title = when (page) {
         Screen.LIST_OPTIONS -> R.string.list
@@ -148,6 +150,10 @@ fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState
         Screen.BOARD_OPTIONS -> R.string.board
         Screen.ROUTINE_OPTIONS -> R.string.routines
         Screen.APPEARANCE -> R.string.appearance
+        Screen.WALLPAPER -> R.string.wallpaper
+        Screen.FONT -> R.string.font
+        Screen.ICONS -> R.string.icons
+        Screen.OWN_THEME -> R.string.own_theme
         Screen.NOTIFICATIONS -> R.string.notifications
         Screen.LOCK -> R.string.lock
         else -> R.string.general
@@ -156,7 +162,7 @@ fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState
         ScreenHeader(stringResource(title), onBack)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 32.dp)) {
             when (page) {
-                Screen.LIST_OPTIONS -> MonoCard { ListOptions(prefs, row) }
+                Screen.LIST_OPTIONS -> MonoCard { ListOptions(model, prefs, row) }
                 Screen.FOCUS_OPTIONS -> {
                     MonoCard { FocusOptions(prefs, row) }
                     Hint(R.string.focus_hint)
@@ -183,7 +189,11 @@ fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState
                         }
                     }
                 }
-                Screen.APPEARANCE -> Looks(model, prefs)
+                Screen.APPEARANCE -> AppearancePage(model, prefs, onOpen)
+                Screen.WALLPAPER -> WallpaperPage(model, state, prefs)
+                Screen.FONT -> FontPage(model)
+                Screen.ICONS -> IconsPage(model)
+                Screen.OWN_THEME -> OwnThemePage(model, onBack)
                 Screen.NOTIFICATIONS -> NotificationOptions(model, host, prefs)
                 Screen.LOCK -> LockOptions(model, prefs)
                 else -> General(model, host, prefs)
@@ -193,40 +203,8 @@ fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState
 }
 
 @Composable
-private fun Hint(text: Int) =
+fun Hint(text: Int) =
     Text(stringResource(text), color = LocalMono.current.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 16.dp))
-
-@Composable
-private fun Looks(model: MonoModel, prefs: Prefs) {
-    val c = LocalMono.current
-    ThemePicker(prefs) { f -> model.settings.update(f) }
-    Text(stringResource(R.string.look_mode), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        val themes = listOf(ThemeChoice.LIGHT to R.string.theme_light, ThemeChoice.DARK to R.string.theme_dark, ThemeChoice.SYSTEM to R.string.theme_system)
-        themes.forEachIndexed { i, (t, label) ->
-            SegmentedButton(
-                selected = prefs.theme == t, onClick = { model.settings.update { it.copy(theme = t) } },
-                shape = SegmentedButtonDefaults.itemShape(i, themes.size), colors = monoSegColors(),
-            ) { Text(stringResource(label)) }
-        }
-    }
-    TILES[prefs.tile]?.takeIf { it.size > 1 }?.let { styles ->
-        Text(stringResource(R.string.bauhaus_style), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            val keys = styles.keys.toList()
-            val cur = prefs.style?.takeIf { it in styles } ?: keys.first()
-            keys.forEachIndexed { i, k ->
-                SegmentedButton(
-                    selected = cur == k, onClick = { model.settings.update { it.copy(style = k) } },
-                    shape = SegmentedButtonDefaults.itemShape(i, keys.size), colors = monoSegColors(),
-                ) { Text(styleName(k)) }
-            }
-        }
-    }
-    Stepper(stringResource(R.string.task_size), prefs.taskScale, Prefs.SCALE_MIN, Prefs.SCALE_MAX, step = 10, suffix = "%") { v ->
-        model.settings.update { it.copy(taskScale = v) }
-    }
-}
 
 /** Which notifications Mono sends, and whether they make a sound. Only on this phone. */
 @Composable
@@ -317,6 +295,18 @@ private fun General(model: MonoModel, host: AppHost, prefs: Prefs) {
                 CardDivider()
             }
             ActionRow(stringResource(R.string.share_app)) { host.share(ctx.getString(R.string.share_text) + " " + TaskLink.APP_URL) }
+            CardDivider()
+            // Opens the mail app; only the version and the system come along, no tasks
+            ActionRow(stringResource(R.string.feedback)) {
+                host.open(
+                    "mailto:info249@proton.me?subject=" + Uri.encode(ctx.getString(R.string.feedback_subject)) +
+                        "&body=" + Uri.encode("\n\n---\nMono ${host.versionName}, Android ${Build.VERSION.RELEASE}"),
+                )
+            }
+            listOf(R.string.support to "support", R.string.privacy to "privacy", R.string.licenses to "licenses").forEach { (title, page) ->
+                CardDivider()
+                ActionRow(stringResource(title)) { host.open(TaskLink.APP_URL + page + "/#" + if (Day.locale(ctx).language == "de") "de" else "en") }
+            }
             CardDivider()
             Column(Modifier.padding(horizontal = 16.dp)) {
                 ResetRow(onReset = {
@@ -428,44 +418,6 @@ private fun SiteChoice(model: MonoModel, prefs: Prefs) {
     }
 }
 
-/** One tile per theme (as #themes in the web app): a swatch of its background, surface and accent, plus the name. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ThemePicker(prefs: Prefs, update: ((Prefs) -> Prefs) -> Unit) {
-    val c = LocalMono.current
-    val dark = c.dark
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TILES.forEach { (tile, styles) ->
-            val pair = styles[if (tile == prefs.tile) prefs.style ?: "" else ""] ?: styles.values.first()
-            val t = THEMES.getValue(if (dark) pair.second else pair.first)
-            val on = tile == prefs.tile
-            val name = tileName(tile)
-            Column(
-                Modifier.width(96.dp).clip(RoundedCornerShape(10.dp))
-                    .clickable(role = Role.RadioButton) { update { it.copy(tile = tile, style = if (tile == it.tile) it.style else null) } }
-                    .semantics { selected = on; contentDescription = name }
-                    .padding(4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(8.dp)).background(t.bg)
-                        .border(if (on) 2.5.dp else 1.dp, if (on) c.fg else c.line, RoundedCornerShape(8.dp)),
-                ) {
-                    Text(
-                        "Aa", color = t.fg, fontFamily = t.displayFont, fontWeight = t.displayWeight, fontSize = 18.sp,
-                        modifier = Modifier.align(Alignment.TopStart).padding(start = 9.dp, top = 6.dp),
-                    )
-                    Row(Modifier.align(Alignment.BottomStart).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(Modifier.size(width = 22.dp, height = 10.dp).clip(RoundedCornerShape(t.rSmall.coerceAtMost(5).dp)).background(t.step))
-                        Box(Modifier.size(width = 14.dp, height = 10.dp).clip(RoundedCornerShape(t.rSmall.coerceAtMost(5).dp)).background(t.button))
-                    }
-                }
-                Text(name, fontSize = 13.sp, maxLines = 1, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.padding(top = 4.dp))
-            }
-        }
-    }
-}
-
 @Composable
 fun tileName(tile: String): String = when (tile) {
     "papier" -> stringResource(R.string.tile_papier)
@@ -489,7 +441,7 @@ fun tileName(tile: String): String = when (tile) {
 }
 
 @Composable
-private fun styleName(style: String): String = when (style) {
+fun styleName(style: String): String = when (style) {
     "raster" -> stringResource(R.string.style_raster)
     "quadrat" -> stringResource(R.string.style_quadrat)
     "stijl" -> stringResource(R.string.style_stijl)
@@ -498,7 +450,7 @@ private fun styleName(style: String): String = when (style) {
 
 /** Segmented buttons stay neutral: the chosen one gets a light fill (.seg button.active). */
 @Composable
-private fun monoSegColors() = LocalMono.current.let { c ->
+fun monoSegColors() = LocalMono.current.let { c ->
     SegmentedButtonDefaults.colors(
         activeContainerColor = c.selected, activeContentColor = c.fg, activeBorderColor = c.line,
         inactiveContainerColor = Color.Transparent, inactiveContentColor = c.muted, inactiveBorderColor = c.line,

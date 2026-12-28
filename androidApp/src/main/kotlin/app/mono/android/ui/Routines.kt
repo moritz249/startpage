@@ -137,7 +137,7 @@ private fun RoutineCard(model: MonoModel, host: AppHost, prefs: Prefs, r: Routin
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!prefs.iconsOff) Box(Modifier.padding(end = 14.dp)) { RoutineIcon(r.icon, r.color, 52.dp) }
+                    if (LocalMono.current.icons != IconMode.OFF) Box(Modifier.padding(end = 14.dp)) { RoutineIcon(r.icon, r.color, 52.dp) }
                     Column {
                         Text(name, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                         // “daily, 07:00 · 21 min”; without either, how many steps there are
@@ -152,7 +152,7 @@ private fun RoutineCard(model: MonoModel, host: AppHost, prefs: Prefs, r: Routin
                         }
                     }
                 }
-                if (!prefs.iconsOff && r.steps.isNotEmpty()) StepChain(r.steps)
+                if (LocalMono.current.icons != IconMode.OFF && r.steps.isNotEmpty()) StepChain(r.steps)
             }
             Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 MoreMenu(stringResource(R.string.more_for, name)) { close ->
@@ -325,7 +325,7 @@ fun SourceRow(host: AppHost, source: RoutineSource) {
 fun StepLine(s: RoutineStep, prefs: Prefs, modifier: Modifier = Modifier) {
     val c = LocalMono.current
     Row(modifier.heightIn(min = 52.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (!prefs.iconsOff && IconSet.has(s.icon)) { TaskIcon(s.icon!!, c.muted); Spacer(Modifier.size(12.dp)) }
+        if (LocalMono.current.icons != IconMode.OFF && IconSet.has(s.icon)) { TaskIcon(s.icon!!, c.muted); Spacer(Modifier.size(12.dp)) }
         Column(Modifier.weight(1f)) {
             Text(s.text, fontSize = 16.sp)
             if (s.isOptional) Text(stringResource(R.string.optional), color = c.muted, fontSize = 13.sp)
