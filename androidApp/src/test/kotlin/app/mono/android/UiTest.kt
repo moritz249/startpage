@@ -290,7 +290,7 @@ class UiTest {
             Triple("anksbanks", null, ThemeChoice.LIGHT), Triple("dracula", null, ThemeChoice.DARK),
             Triple("bauhaus", "stijl", ThemeChoice.LIGHT),
         )) {
-            settings.update { it.copy(tile = tile, style = style, theme = mode) }
+            settings.update { it.copy(tile = tile, variants = if (style == null) emptyMap() else mapOf(tile to style), theme = mode) }
             compose.onNodeWithTag("tab-start").performClick()
             compose.waitForIdle()
             compose.onNodeWithText(str(R.string.done_btn), ignoreCase = true).assertIsDisplayed()
