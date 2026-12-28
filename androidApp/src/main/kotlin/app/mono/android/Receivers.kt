@@ -36,3 +36,18 @@ class PhaseReceiver : BroadcastReceiver() {
         (c.applicationContext as MonoApp).onPhaseAlarm(mode, endsAt)
     }
 }
+
+/** End of a routine step: the same, but the step goes on into overtime. */
+class StepReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) = (c.applicationContext as MonoApp).onStepAlarm(i.getLongExtra("endsAt", 0))
+}
+
+/** A reminder is due, or the alarms have to be set again: after a restart, an update, or a change of the clock. */
+class ReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        val app = c.applicationContext as MonoApp
+        if (app.needsImport) return   // the old app's data comes first, with the first start of this one
+        app.controller   // sets the alarms of the timer again
+        Reminders.check(app)
+    }
+}

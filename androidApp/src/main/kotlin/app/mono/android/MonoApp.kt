@@ -1,16 +1,10 @@
 package app.mono.android
 
-import android.Manifest
 import android.app.Application
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import kotlinx.coroutines.MainScope
+import app.mono.android.ui.IconSet
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -24,7 +18,7 @@ import java.io.File
 
 /**
  * The Android `Application`, created once per process before any activity. Owns the single [MonoController] the
- * whole app shares, the device settings and the notification channel, and schedules the alarm for the end of a phase.
+ * whole app shares, the device settings and the notification channels, and sets the alarms (end of a phase or step, reminders).
  */
 class MonoApp : Application() {
     val scope = MainScope()
@@ -51,13 +45,9 @@ class MonoApp : Application() {
         super.onCreate()
         settings = DeviceSettings(this)
         FocusLock.refreshState(this)
-        val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.channel_timer), NotificationManager.IMPORTANCE_HIGH).apply {
-                setSound(null, null)   // the app rings itself, at alarm volume
-                enableVibration(false)
-            },
-        )
+        Notifications.createChannels(this)
+        IconSet.assets = assets
+        if (!needsImport) controller   // the alarms also need it when only a receiver or the widget woke the app
     }
 
     /** Before the first start of this app over the WebView shell: take over the shell's data once. */
@@ -67,7 +57,8 @@ class MonoApp : Application() {
         WebImport.read(this) { state, sync ->
             val result = WebImport.parse(state, sync)
             result.data?.let { FileStateStore(storeFile.path).save(it) }
-            settings.update(result.prefs)
+            // Whoever used the old app keeps what they know; everybody else begins as a new user
+            if (result.data != null) settings.update { result.prefs(Prefs()) }
             settings.imported = true
             done()
         }
@@ -84,7 +75,24 @@ class MonoApp : Application() {
                 else PhaseAlarm.cancel(this@MonoApp)
             }
         }
+        scope.launch {
+            combine(settings.run, settings.prefs) { r, p -> if (r == null || r.isFinished || !p.runTimer || Note.STEP in p.notesOff) 0 else r.endsAt }
+                .distinctUntilChanged().collect { StepAlarm.update(this@MonoApp, it) }
+        }
+        scope.launch {
+            combine(c.state.map { Triple(it.now + it.backlog + it.later, it.extras, it.doneText) }, settings.prefs.map { it.notesOff to it.routinesOn }) { a, b -> a to b }
+                .distinctUntilChanged().collect { Reminders.check(this@MonoApp) }
+        }
         return c
+    }
+
+    /** The routine step's time is over; the step itself goes on until it is marked as done. */
+    fun onStepAlarm(endsAt: Long) {
+        val run = settings.run.value ?: return
+        val p = settings.prefs.value
+        if (run.isFinished || run.endsAt != endsAt || !p.runTimer || Note.STEP in p.notesOff) return
+        if (p.sound) FocusLock.signal(this)
+        if (MainActivity.current?.inFront != true) Notifications.stepOver(this, run.step.text)
     }
 
     /** The phase alarm went off: bring the state up to date, then notify. */
@@ -94,39 +102,15 @@ class MonoApp : Application() {
         controller.tick()
         val lockEnd = FocusLock.until(this)
         val lockEnds = kotlin.math.abs(lockEnd - endsAt) <= 2000   // a device lock ending now rings by itself
-        if (!settings.prefs.value.notify) return   // switched off in the settings
-        if (!lockEnds) FocusLock.signal(this)
-        notifyPhaseEnd(mode)
-    }
-
-    private fun notifyPhaseEnd(ended: TimerMode) {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val p = settings.prefs.value
+        if ((if (mode == TimerMode.FOCUS) Note.FOCUS else Note.BREAK) in p.notesOff) return
+        if (!lockEnds && p.sound) FocusLock.signal(this)
         val s = controller.state.value
-        val focus = s.focus.orEmpty()
-        val (title, text) = if (ended == TimerMode.FOCUS) {
-            getString(R.string.notif_focus_title) to getString(R.string.notif_focus_body, s.breakMin)
-        } else {
-            getString(R.string.notif_break_title) to (if (focus.isEmpty()) "" else getString(R.string.notif_break_body, focus))
-        }
-        val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
-        val n = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setContentIntent(open)
-            .setAutoCancel(true)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .build()
-        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, n)
+        if (mode == TimerMode.FOCUS) Notifications.focusOver(this, s.breakMin) else Notifications.breakOver(this, s.focus)
     }
 
-    fun clearPhaseNotification() = getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
-
-    companion object {
-        const val CHANNEL = "timer"
-        const val NOTIFICATION_ID = 1
+    fun clearPhaseNotification() {
+        Notifications.clear(this, Notifications.PHASE_ID)
+        Notifications.clear(this, Notifications.STEP_ID)
     }
 }

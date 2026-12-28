@@ -36,6 +36,9 @@ class BoardDrag {
     private val rows = HashMap<String, Pair<BoardColumn, Rect>>()
     private val areas = HashMap<BoardColumn, Rect>()
     private var board: LayoutCoordinates? = null
+    /** Off while the list is filtered. */
+    var enabled = true
+
     /** Order of the tasks per section, to place a task between rows that are scrolled out of view. */
     var order: Map<BoardColumn, List<String>> = emptyMap()
 
@@ -100,7 +103,7 @@ class BoardDrag {
     fun Modifier.boardGesture(onStart: () -> Unit, onDrop: (Dragging) -> Unit): Modifier = pointerInput(Unit) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            val hit = rowAt(down.position) ?: return@awaitEachGesture
+            val hit = rowAt(down.position)?.takeIf { enabled } ?: return@awaitEachGesture
             val early = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { endsEarly(down) }
             if (early != null) return@awaitEachGesture   // lifted, moved or taken by the list before the long press
             val (text, place) = hit
