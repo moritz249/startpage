@@ -9,12 +9,14 @@ the WebView shell in [`android/`](../android): same package `app.mono.android`, 
 
 | Area | Native app | Shell (`android/`) |
 |---|---|---|
-| Focus screen | Task, timer (play/pause, skip, reset; tap the time to change the durations), progress, note, Done → short pause → next task; calm view (four-corners button, or by itself after 30 s of focus without a touch); task size with Aa or two fingers (60–250 %); keeps the screen on while the timer runs | web app |
-| Help, new day | “How it works” in Settings; on a new day with tasks in Next the board opens for tidying up | web app |
-| App settings | Language (phone / Deutsch / English), share the app, reset everything (undo), notice of a newer alpha | web app |
+| Two modes | Simple: one list of tasks (how it begins for new users). With focus: Start with one large task, timer and board | web app |
+| Tasks | Name, note with lists and formats, icon, colour, due date with reminder; a date in the text (“tomorrow 3pm”) is recognised; sort, filter by what is due | web app |
+| Start | One task, below it the timer (tap: start and pause, hold: minutes), at the bottom Done and +; what else is shown is in ⋯; calm view by double tap or after 30 s of focus; task size with two fingers | web app |
+| Routines | Templates, editor, days and time with a reminder, full and short version, one step at a time with its own timer, reading aloud, start link `mono-focus:routine=<id>` | web app |
+| Settings | A page for each part; language, each kind of notification on its own, reset everything (undo), notice of a newer alpha | web app |
 | Continue on another device | Tasks as a `#take=` link and QR code, as in the web app; such a link opening in the app takes the tasks over (undo) | web app |
-| Board | Now / Next / Someday; press and hold a task, then drag it to another place or section (the list scrolls at the edges); tap a task for focus, move, colour, rename, note, complete, delete (with undo); clear Next (with undo) | web app |
-| Done list | Completed tasks with day, restore | web app |
+| Board | Now / Next / Someday; press and hold a task, then drag it to another place or section (the list scrolls at the edges); tap a task to edit it, ⋯ for the rest; clear Next (with undo) | web app |
+| Done list | Completed tasks with day, restore, clear | web app |
 | Sync | Same code, QR, link and server as the web app (end-to-end encrypted); scan a QR code with the camera; list of connected devices (rename this one, remove others) | web app |
 | Lock during focus | Off / sites / whole device, identical behaviour (code taken over from the shell) | ✓ |
 | End of a phase | Exact alarm → sound, vibration, notification, also with the app closed | only while the WebView runs |
@@ -65,13 +67,15 @@ Needs JDK 17+ and the Android SDK (platform 37.2, build-tools 37). Point Gradle 
 src/main/kotlin/app/mono/android/
   MonoApp.kt          Application: controller (core), settings, notification channel, phase alarms
   MainActivity.kt     Compose host, share/link intents, lock check, VPN consent, QR scan
-  MonoModel.kt        behaviour around the core as in the web app: auto-start, lock on start, next task
+  MonoModel.kt        behaviour around the core as in the iPhone app: simple list, sorting, running routine, lock on start
   DeviceSettings.kt   per-device settings (theme, task size, timer on/off, lock mode, sites)
   FocusLock.kt        device lock, site block, alarms; AdminReceiver
   PhaseAlarm.kt, Receivers.kt   end of a phase / lock with the app closed
+  Notifications.kt, Reminders.kt   what is shown when; one alarm for the next reminder
   WebImport.kt        one-time import from the shell's WebView storage
-  ui/                 screens: Focus, Board, Done, Settings, Sync, lock view; theme, icons
+  ui/                 screens: Focus, Board and simple list, Routines, Run, Done, Settings, Sync, lock view; theme, icons
 src/main/java/app/mono/android/BlockVpn.java   site block (taken over from the shell)
+(assets)              icons and routine templates come from ../iosApp/Mono/Data, written by tests/app-data.mjs
 src/test/kotlin/      LogicTest, MonoModelTest, HomeTest, BoardDragTest, UiTest (Roborazzi screenshots)
 ```
 

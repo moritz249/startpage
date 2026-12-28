@@ -120,7 +120,7 @@ data class Prefs(
         val LANGS = listOf("de", "en")
 
         /** How Mono begins for new people: as a simple list; the rest is added in the settings when wanted. */
-        val NEW_USER get() = Prefs(simple = true, routinesOn = false, upNext = false)
+        val NEW_USER get() = Prefs(simple = true, routinesOn = false, upNext = false, timerOn = false)
 
         /** The plain switches, all kept the same way. */
         private val SWITCHES: List<Pair<String, (Prefs) -> Boolean>> = listOf(
