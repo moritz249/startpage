@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -263,8 +264,10 @@ private fun Colors(model: MonoModel, title: Int, own: CustomTheme, concrete: Str
 private fun ColorPickRow(title: String, color: Hex, tag: String, onPick: (Hex) -> Unit) {
     val c = LocalMono.current
     var picking by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 54.dp).clickable(role = Role.Button) { picking = true }.testTag(tag).padding(horizontal = 16.dp),
+        // The keyboard of the name must not stay open below the dialog
+        Modifier.fillMaxWidth().heightIn(min = 54.dp).clickable(role = Role.Button) { focus.clearFocus(); picking = true }.testTag(tag).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, fontSize = 16.sp, modifier = Modifier.weight(1f))

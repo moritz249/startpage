@@ -20,7 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.mono.android.R
 import androidx.activity.compose.LocalActivity
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
@@ -142,7 +142,7 @@ fun MonoTheme(look: Look, prefs: Prefs, forceDark: Boolean = false, content: @Co
     val view = LocalView.current
     val window = LocalActivity.current?.window
     // The clock and the symbols of Android's bars follow the theme, not the phone
-    if (window != null) SideEffect {
+    if (window != null) LaunchedEffect(window, c.dark) {
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = !c.dark
             isAppearanceLightNavigationBars = !c.dark

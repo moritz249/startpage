@@ -370,6 +370,18 @@ class UiTest {
     }
 
     @Test
+    fun anyAccentColour() {
+        show(Screen.APPEARANCE)
+        compose.onNodeWithContentDescription(str(R.string.other_color)).performScrollTo().performClick()
+        compose.onNodeWithTag("hex").performTextReplacement("#2F8f46")
+        compose.onNodeWithText(str(R.string.ok)).performClick()
+        compose.waitForIdle()
+        assertEquals("#2f8f46", model.prefs.value.accents["papier"])
+        compose.onNodeWithContentDescription(str(R.string.from_theme)).performScrollTo().performClick()
+        assertTrue(model.prefs.value.accents.isEmpty())
+    }
+
+    @Test
     fun startToTheLeftWithShapes() {
         seed()
         settings.update { it.copy(alignLeft = true, shapes = true, emoji = true, buttonScale = 160, timerOn = true, timerScale = 140, looks = mapOf("papier" to LookChoice(wallpaper = "berge"))) }
