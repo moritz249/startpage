@@ -179,7 +179,8 @@ class HomeTest {
     fun howItWorks() {
         seed(Screen.SETTINGS)
         compose.onNodeWithText(str(R.string.help)).performScrollTo().performClick()
-        compose.onNodeWithText(str(R.string.help_timer)).assertIsDisplayed()
+        compose.onNodeWithText(str(R.string.flow_pick)).assertIsDisplayed()   // the way through Mono as a picture
+        compose.onNodeWithText(str(R.string.help_timer)).performScrollTo().assertIsDisplayed()
         shot("21-help")
     }
 }

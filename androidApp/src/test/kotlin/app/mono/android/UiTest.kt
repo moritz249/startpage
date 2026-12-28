@@ -431,7 +431,13 @@ class UiTest {
                 putInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 160)
             }
             val v = TaskWidget.views(ctx, glance, size).apply(ctx, android.widget.FrameLayout(ctx))
-            v.captureRoboImage("build/screenshots/$name.png")
+            fun px(dp: Int) = android.view.View.MeasureSpec.makeMeasureSpec((dp * ctx.resources.displayMetrics.density).toInt(), android.view.View.MeasureSpec.EXACTLY)
+            v.measure(px(width), px(160))
+            v.layout(0, 0, v.measuredWidth, v.measuredHeight)
+            // Drawn by hand, as a launcher does; the view is in no window
+            val picture = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
+            v.draw(android.graphics.Canvas(picture))
+            picture.captureRoboImage("build/screenshots/$name.png")
             return v
         }
         fun android.view.View.text(id: Int) = findViewById<android.widget.TextView>(id).text.toString()
