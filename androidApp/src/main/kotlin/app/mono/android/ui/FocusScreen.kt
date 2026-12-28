@@ -86,6 +86,7 @@ fun FocusScreen(
     val focus = state.focus
     val done = state.doneText
     val timerReady = prefs.timerOn && focus != null && done == null
+    val side = if (prefs.alignLeft) Alignment.Start else Alignment.CenterHorizontally
     fun quiet() { if (focus != null && done == null) calm.turnOn() }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(bottom = 12.dp)) {
@@ -106,28 +107,28 @@ fun FocusScreen(
                     }
                     .pointerInput(focus, done) { detectTapGestures(onDoubleTap = { quiet() }) }
                     .verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                horizontalAlignment = side, verticalArrangement = Arrangement.Center,
             ) {
                 when {
                     done != null -> {   // just completed: a short pause, then the next one moves up
                         val label = stringResource(R.string.done_pause, done)
-                        Column(Modifier.semantics(mergeDescendants = true) { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(Modifier.semantics(mergeDescendants = true) { contentDescription = label }, horizontalAlignment = side) {
                             Box(Modifier.size(44.dp).background(c.muted, CircleShape), contentAlignment = Alignment.Center) { Icon(MonoIcons.Check, null, tint = c.bg, modifier = Modifier.size(26.dp)) }
-                            TaskText(done, prefs.taskScale, Modifier.padding(top = 16.dp), done = true)
+                            TaskText(done, prefs.taskScale, Modifier.padding(top = 16.dp), done = true, left = prefs.alignLeft)
                         }
                     }
-                    focus == null -> Text(stringResource(R.string.nothing_now), fontSize = 20.sp, color = c.muted, textAlign = TextAlign.Center)
+                    focus == null -> Text(stringResource(R.string.nothing_now), fontSize = 20.sp, color = c.muted, textAlign = if (prefs.alignLeft) TextAlign.Start else TextAlign.Center)
                     else -> {
                         Column(
                             Modifier.onGloballyPositioned(calm::taskPlaced).clip(RoundedCornerShape(16.dp)).testTag("focusTask")
                                 .combinedClickable(role = Role.Button, onClickLabel = stringResource(R.string.edit_task), onDoubleClick = ::quiet) { onEdit(focus) },
-                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
+                            horizontalAlignment = side, verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
                             val color = state.colors[focus]?.color()
-                            val icon = model.icon(focus)?.takeIf { !prefs.iconsOff && IconSet.has(it) }
+                            val icon = model.icon(focus)?.takeIf { c.icons != IconMode.OFF && IconSet.has(it) }
                             if (icon != null) TaskIcon(icon, color ?: c.fg, (40 * prefs.taskScale / 100).dp)
                             else if (color != null) Box(Modifier.size(44.dp, 6.dp).background(color, CircleShape))
-                            TaskText(focus, prefs.taskScale)
+                            TaskText(focus, prefs.taskScale, left = prefs.alignLeft)
                             val due = model.due(focus)
                             if (prefs.startDue && due != null) Box(Modifier.alpha(chrome)) { DueLabel(due, now, 15) }
                         }
@@ -136,7 +137,7 @@ fun FocusScreen(
                         }
                         val note = state.notes[focus]
                         if (prefs.startNote && note != null) Box(Modifier.padding(top = 12.dp).alpha(chrome)) {
-                            StartNote(note, prefs.noteFolded) { v -> model.settings.update { it.copy(noteFolded = v) } }
+                            StartNote(note, prefs.noteFolded, centered = !prefs.alignLeft) { v -> model.settings.update { it.copy(noteFolded = v) } }
                         }
                     }
                 }
@@ -147,12 +148,12 @@ fun FocusScreen(
             val next = state.backlog.firstOrNull() ?: state.later.firstOrNull()
             when {
                 done != null -> MonoButton(stringResource(R.string.pause_continue), onEndPause, Kind.STEP, Modifier.weight(1f), big = true)
-                focus == null && next == null -> MonoButton(stringResource(R.string.new_task), onAdd, Kind.STEP, Modifier.weight(1f), icon = MonoIcons.Plus, emoji = "➕", big = true)
+                focus == null && next == null -> MonoButton(stringResource(R.string.new_task), onAdd, Kind.STEP, Modifier.weight(1f), icon = if (c.shapes) MonoIcons.ShapeNew else MonoIcons.Plus, emoji = "➕", big = true)
                 else -> {
                     if (focus == null) MonoButton(stringResource(R.string.continue_with, next.orEmpty()), { model.pullNext() }, Kind.STEP, Modifier.weight(1f), big = true)
-                    else if (prefs.startDone) MonoButton(stringResource(R.string.done_btn), onComplete, Kind.STEP, Modifier.weight(1f), icon = MonoIcons.Check, emoji = "✅", big = true)
+                    else if (prefs.startDone) MonoButton(stringResource(R.string.done_btn), onComplete, Kind.STEP, Modifier.weight(1f), icon = if (c.shapes) MonoIcons.ShapeDone else MonoIcons.Check, emoji = "✅", big = true)
                     else Spacer(Modifier.weight(1f))
-                    RoundButton(MonoIcons.Plus, stringResource(R.string.new_task), onAdd, size = 56)
+                    RoundButton(if (c.shapes) MonoIcons.ShapeNew else MonoIcons.Plus, stringResource(R.string.new_task), onAdd, size = (56 * prefs.buttonScale / 100).coerceAtLeast(48))
                 }
             }
         }
@@ -225,7 +226,7 @@ private fun isFresh(s: MonoState): Boolean = !s.timer.running && (s.timer.left =
 
 /** The note can be folded away; it then stays folded for every task. */
 @Composable
-private fun StartNote(note: String, folded: Boolean, onFold: (Boolean) -> Unit) {
+private fun StartNote(note: String, folded: Boolean, centered: Boolean, onFold: (Boolean) -> Unit) {
     val c = LocalMono.current
     if (folded) Row(
         Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.note_show)) { onFold(false) }.padding(horizontal = 14.dp),
@@ -234,21 +235,21 @@ private fun StartNote(note: String, folded: Boolean, onFold: (Boolean) -> Unit) 
         Icon(MonoIcons.Note, null, tint = c.muted, modifier = Modifier.padding(end = 8.dp).size(16.dp))
         Text(stringResource(R.string.note), color = c.muted, fontSize = 14.sp)
     } else Row(verticalAlignment = Alignment.Top) {
-        NoteText(note, Modifier.weight(1f, fill = false).padding(vertical = 12.dp), centered = true)
+        NoteText(note, Modifier.weight(1f, fill = false).padding(vertical = 12.dp), centered = centered)
         MonoIconButton(MonoIcons.Close, stringResource(R.string.note_hide), { onFold(true) }, tint = c.muted, size = 16)
     }
 }
 
 /** The task in the theme's display font: large, centred, balanced like #task. */
 @Composable
-fun TaskText(text: String, scale: Int, modifier: Modifier = Modifier, done: Boolean = false) {
+fun TaskText(text: String, scale: Int, modifier: Modifier = Modifier, done: Boolean = false, left: Boolean = false) {
     val c = LocalMono.current
     val size = (if (c.display == "InstrumentSerif") 50 else 44) * scale / 100f
     Text(
         if (c.taskUpper) text.uppercase() else text,
         fontFamily = c.displayFont, fontWeight = c.displayWeight,
         fontSize = size.sp, lineHeight = (size * 1.1f).sp, letterSpacing = c.taskSpacing.em,
-        textAlign = TextAlign.Center, style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading),
+        textAlign = if (left) TextAlign.Start else TextAlign.Center, style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading),
         color = if (done) c.muted else c.fg, textDecoration = if (done) TextDecoration.LineThrough else null,
         modifier = modifier.semantics { heading() },
     )
@@ -283,16 +284,16 @@ private fun TimerCapsule(model: MonoModel, state: MonoState, now: Long, choosing
 
 /** A time with ▶ or ⏸ in front of it: on Start and in a running routine. */
 @Composable
-fun ClockCapsule(running: Boolean, time: String, modifier: Modifier = Modifier, title: String? = null, muted: Boolean = false) {
+fun ClockCapsule(running: Boolean, time: String, modifier: Modifier = Modifier, title: String? = null, muted: Boolean = false, scale: Int = LocalPrefs.current.timerScale) {
     val c = LocalMono.current
     val fg = if (muted) c.muted else c.fg
     Row(
-        Modifier.heightIn(min = 52.dp).clip(CircleShape).background(c.button).border(1.dp, c.line, CircleShape).then(modifier).padding(horizontal = 20.dp),
+        Modifier.heightIn(min = (52 * scale / 100).dp.coerceAtLeast(48.dp)).clip(CircleShape).background(c.button).border(1.dp, c.line, CircleShape).then(modifier).padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(if (running) MonoIcons.Pause else MonoIcons.Play, null, tint = fg, modifier = Modifier.size(20.dp))
-        if (title != null) Text(title, color = fg, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp))
-        Text(time, color = fg, fontSize = 26.sp, fontWeight = FontWeight.Medium, fontFamily = c.timeFont, maxLines = 1, style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"), modifier = Modifier.padding(start = 10.dp))
+        Icon(if (running) MonoIcons.Pause else MonoIcons.Play, null, tint = fg, modifier = Modifier.size((20 * scale / 100).dp))
+        if (title != null) Text(title, color = fg, fontSize = (17 * scale / 100f).sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp))
+        Text(time, color = fg, fontSize = (26 * scale / 100f).sp, fontWeight = FontWeight.Medium, fontFamily = c.timeFont, maxLines = 1, style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"), modifier = Modifier.padding(start = 10.dp))
     }
 }
 

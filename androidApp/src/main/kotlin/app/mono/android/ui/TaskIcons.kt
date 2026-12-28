@@ -46,6 +46,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
 import app.mono.android.Day
 import app.mono.android.R
 import app.mono.android.str
@@ -99,7 +102,12 @@ object IconSet {
 /** One icon of a task or routine. A name this version doesn't know shows nothing. */
 @Composable
 fun TaskIcon(name: String, tint: Color, size: Dp = 20.dp, modifier: Modifier = Modifier) {
-    IconSet.vector(name)?.let { Icon(it, null, tint = tint, modifier = modifier.size(size)) }
+    val emoji = if (LocalMono.current.icons == IconMode.EMOJI) IconSet.find(name)?.emoji else null
+    // As large as the drawing, whatever font size the phone is set to
+    if (emoji != null) Box(modifier.size(size).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+        val letters = with(LocalDensity.current) { (size * .8f).toSp() }
+        Text(emoji, fontSize = letters, lineHeight = letters, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
+    } else IconSet.vector(name)?.let { Icon(it, null, tint = tint, modifier = modifier.size(size)) }
 }
 
 @Composable

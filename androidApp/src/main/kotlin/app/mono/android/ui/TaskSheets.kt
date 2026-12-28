@@ -191,7 +191,7 @@ fun AddSheet(model: MonoModel, draft: Draft, onDraft: (Draft) -> Unit, onDismiss
         if (!prefs.simple) MonoButton(stringResource(R.string.make_focus), { add(true) }, Kind.NEUTRAL, Modifier.fillMaxWidth(), enabled = draft.text.isNotBlank())
         if (found == null) MonoCard { DueRows(draft.due, model.clock.now()) { onDraft(draft.copy(due = it)) } }
         MonoCard {
-            if (!prefs.iconsOff) { IconRow(draft.icon, draft.color) { onDraft(draft.copy(icon = it)) }; CardDivider() }
+            if (LocalMono.current.icons != IconMode.OFF) { IconRow(draft.icon, draft.color) { onDraft(draft.copy(icon = it)) }; CardDivider() }
             ColorRow(draft.color) { onDraft(draft.copy(color = it)) }
         }
         val known = Board.suggestions(state, draft.text)
@@ -266,7 +266,7 @@ fun TaskSheet(model: MonoModel, text: String, onComplete: (String) -> Unit, onDi
         problem?.let { Text(it, color = c.danger, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 4.dp)) }
         MonoCard { DueRows(new.due, model.clock.now()) { new = new.copy(due = it) } }
         MonoCard {
-            if (!prefs.iconsOff) { IconRow(new.icon, new.color) { new = new.copy(icon = it) }; CardDivider() }
+            if (LocalMono.current.icons != IconMode.OFF) { IconRow(new.icon, new.color) { new = new.copy(icon = it) }; CardDivider() }
             ColorRow(new.color) { new = new.copy(color = it) }
         }
         val minutes = (FocusTimer.spentNow(state, text, model.clock.now()) / 60_000).toInt()

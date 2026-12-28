@@ -52,8 +52,9 @@ object WebImport {
         return Result(Persisted(state, sync)) { p ->
             p.copy(
                 tile = look?.tile ?: p.tile,
-                style = if (look != null) look.style else p.style,
-                theme = look?.mode ?: p.theme,
+                variants = look?.style?.let { p.variants + (look.tile to it) } ?: p.variants,
+                looks = look?.let { p.looks + (it.tile to it.choice) } ?: p.looks,
+                accents = p.accents + look?.accents.orEmpty(),
                 timerOn = bool("timerOn") ?: p.timerOn,
                 siteBlock = bool("siteBlock") ?: p.siteBlock,
                 lockArm = bool("lockArm") ?: p.lockArm,
@@ -66,10 +67,10 @@ object WebImport {
         }
     }
 
-    data class Look(val tile: String, val style: String?, val mode: ThemeChoice?)
+    data class Look(val tile: String, val style: String?, val choice: LookChoice, val accents: Map<String, String>)
 
     /**
-     * The web app's chosen look: tile (or a custom theme's base), Bauhaus style and light/dark/auto, as in
+     * The web app's chosen look: tile (or a custom theme's base), Bauhaus style, light/dark/auto, wallpaper, font and accent colours, as in
      * lookOf()/styleOf() in deploy/index.html. Null for a tile the app doesn't know.
      */
     fun look(o: JsonObject): Look? {
@@ -80,12 +81,13 @@ object WebImport {
         val tile = custom?.str("base") ?: chosen
         val styles = app.mono.android.ui.TILES[tile] ?: return null
         val variant = custom?.str("variant") ?: obj(o["variants"])?.str(chosen)
-        val mode = (obj(custom?.get("look")) ?: obj(obj(o["looks"])?.get(chosen)))?.str("mode") ?: obj(o["lookBase"])?.str("mode")
-        return Look(
-            tile = tile,
-            style = variant?.takeIf { it in styles },
-            mode = when (mode) { "light" -> ThemeChoice.LIGHT; "dark" -> ThemeChoice.DARK; "auto" -> ThemeChoice.SYSTEM; else -> null },
-        )
+        val own = obj(custom?.get("look")) ?: obj(obj(o["looks"])?.get(chosen))
+        val base = obj(o["lookBase"])
+        // A key that is there counts, even if it says “none”
+        fun choice(k: String) = if (own != null && k in own) own.str(k) else base?.str(k)
+        val accents = obj(if (custom != null) custom["accents"] else o["accents"]).orEmpty()
+            .mapNotNull { (k, v) -> Hex.of((v as? JsonPrimitive)?.contentOrNull)?.let { k to it.text } }.toMap()
+        return Look(tile, variant?.takeIf { it in styles }, LookChoice(themeChoice(choice("mode")), choice("wallpaper"), choice("font")), accents)
     }
 
     /** Reads the shell's localStorage; calls [done] on the main thread with both values (null if absent), at most once. */

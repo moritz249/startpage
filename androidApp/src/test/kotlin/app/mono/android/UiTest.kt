@@ -14,6 +14,9 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.mono.android.ui.AppHost
+import app.mono.android.ui.EASY_FONTS
+import app.mono.android.ui.FONT_CHOICES
+import app.mono.android.ui.Wallpaper
 import app.mono.android.ui.MonoRoot
 import app.mono.android.ui.Screen
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -312,5 +315,67 @@ class UiTest {
         }
         compose.onNodeWithText(de.getString(R.string.done_btn)).assertIsDisplayed()
         shot("13-focus-de")
+    }
+
+    @Test
+    fun theLookOfATheme() {
+        seed()
+        show()
+        compose.onNodeWithTag("tab-settings").performClick()
+        compose.onNodeWithText(str(R.string.appearance)).performScrollTo().performClick()
+        shot("40-appearance")
+        compose.onNodeWithTag("wallpaper").performScrollTo().performClick()
+        for (w in Wallpaper.entries) {
+            compose.onNodeWithTag("wallpaper-" + w.key).performScrollTo().performClick()
+            assertEquals(w.key, model.looks.wallpaper())
+        }
+        compose.onNodeWithText(str(R.string.strong)).performScrollTo().performClick()
+        assertEquals(140, model.prefs.value.wallpaperStrength)
+        shot("41-wallpapers")
+        compose.onNodeWithContentDescription(str(R.string.back)).performClick()
+        compose.onNodeWithTag("font").performScrollTo().performClick()
+        for (f in FONT_CHOICES + EASY_FONTS) {
+            compose.onNodeWithTag("font-$f").performScrollTo().performClick()
+            assertEquals(f, model.looks.font())
+        }
+        shot("42-fonts")
+        compose.onNodeWithTag("tab-start").performClick()
+        compose.waitForIdle()
+        shot("43-start-wallpaper-opendyslexic")
+    }
+
+    @Test
+    fun aThemeOfOnesOwn() {
+        show(Screen.APPEARANCE)
+        compose.onNodeWithTag("newTheme").performScrollTo().performClick()
+        val id = model.prefs.value.tile
+        assertEquals(id, model.looks.own()?.id)
+        compose.onNodeWithTag("editTheme").performScrollTo().performClick()
+        compose.onNodeWithTag("themeName").performTextReplacement("Sea")
+        compose.onNodeWithTag("background-papier").performScrollTo().performClick()
+        compose.onNodeWithTag("hex").performTextReplacement("#123456")
+        full("44-color")
+        compose.onNodeWithText(str(R.string.ok)).performClick()
+        compose.waitForIdle()
+        assertEquals("Sea", model.looks.own()?.name)
+        assertEquals(mapOf("papier" to "#123456"), model.looks.own()?.backgrounds)
+        shot("45-own-theme")
+        compose.onNodeWithText(str(R.string.theme_delete)).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals("papier", model.prefs.value.tile)
+        assertTrue(model.looks.themes.isEmpty())
+        compose.onNodeWithText(str(R.string.undo)).performClick()
+        compose.waitForIdle()
+        assertEquals("Sea", model.looks.own()?.name)
+    }
+
+    @Test
+    fun startToTheLeftWithShapes() {
+        seed()
+        settings.update { it.copy(alignLeft = true, shapes = true, emoji = true, buttonScale = 160, timerOn = true, timerScale = 140, looks = mapOf("papier" to LookChoice(wallpaper = "berge"))) }
+        model.dispatch(Action.SetIcon("Write the project proposal", "house"))
+        show()
+        compose.onNodeWithText("Write the project proposal").assertIsDisplayed()
+        shot("46-start-left")
     }
 }

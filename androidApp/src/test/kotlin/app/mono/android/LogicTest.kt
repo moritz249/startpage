@@ -1,5 +1,12 @@
 package app.mono.android
 
+import app.mono.android.ui.IconMode
+import app.mono.android.ui.Look
+import app.mono.android.ui.THEMES
+import app.mono.android.ui.Wallpaper
+import app.mono.android.ui.changed
+import app.mono.android.ui.hex
+import app.mono.android.ui.pattern
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.mono.android.ui.IconSet
@@ -21,7 +28,7 @@ class LogicTest {
 
     @Test
     fun settingsSurviveSavingAndOldOnesKeepTheirMeaning() {
-        for (p in listOf(Prefs.NEW_USER, Prefs(lang = "en", notesOff = setOf(Note.DUE), sound = false, iconsOff = true, runScale = 150, noteFolded = true))) assertEquals(p, Prefs.fromJson(p.toJson()))
+        for (p in listOf(Prefs.NEW_USER, Prefs(lang = "en", notesOff = setOf(Note.DUE), sound = false, iconsOff = true, runScale = 150, noteFolded = true, tile = "bauhaus", variants = mapOf("bauhaus" to "stijl"), looks = mapOf("nord" to LookChoice(ThemeChoice.DARK, "berge", "Lexend"), "kiosk" to LookChoice()), accents = mapOf("nord" to "#ff6b57"), sameLook = false, wallpaperSpeed = 350, buttonScale = 140, alignLeft = true, emoji = true))) assertEquals(p, Prefs.fromJson(p.toJson()))
         assertEquals("", Prefs.fromJson("""{"lang":"fr"}""").lang)   // unknown language → follow the phone
         // From Alpha 7: board and focus stay, and the one switch for notifications becomes two
         val old = Prefs.fromJson("""{"notify":false,"timerOn":true}""")
@@ -189,15 +196,14 @@ class LogicTest {
         // Bauhaus in the Stijl style, always dark
         look("""{"theme":"bauhaus","variants":{"bauhaus":"stijl"},"looks":{"bauhaus":{"mode":"dark"}},"lookBase":{"mode":"auto"}}""").let {
             assertEquals("bauhaus", it.tile)
-            assertEquals("stijl", it.style)
-            assertEquals(ThemeChoice.DARK, it.theme)
-            assertEquals("stijlDunkel", app.mono.android.ui.resolveTheme(it.tile, it.style, dark = true).id)
+            assertEquals(mapOf("bauhaus" to "stijl"), it.variants)
+            assertEquals("stijlDunkel", Look.of(it, emptyList()).run { tokens(mode == ThemeChoice.DARK) }.id)
         }
         // A custom theme counts as its base; no own choice → the shared default (lookBase)
-        look("""{"theme":"c1","custom":[{"id":"c1","base":"taktik","look":{}}],"lookBase":{"mode":"light"}}""").let {
+        look("""{"theme":"c1","custom":[{"id":"c1","base":"taktik","look":{},"accents":{"taktikHell":"#2457E6"}}],"lookBase":{"mode":"light","font":"Syne"}}""").let {
             assertEquals("taktik", it.tile)
-            assertEquals(ThemeChoice.LIGHT, it.theme)
-            assertEquals("taktikHell", app.mono.android.ui.resolveTheme(it.tile, it.style, dark = false).id)
+            assertEquals(LookChoice(ThemeChoice.LIGHT, null, "Syne"), it.looks["taktik"])
+            assertEquals(mapOf("taktikHell" to "#2457e6"), it.accents)
         }
         // Unknown tile: keep what the app has
         assertEquals("papier", look("""{"theme":"glut"}""").tile)
@@ -208,5 +214,39 @@ class LogicTest {
         assertNull(WebImport.parse(null, null).data)
         assertNull(WebImport.parse("not json", null).data)
         assertNull(WebImport.parse("{}", """{"code":"bad"}""").data?.sync)
+    }
+
+    @Test
+    fun theStyleOfAlpha7IsKept() {
+        val p = Prefs.fromJson("""{"theme":"DARK","tile":"bauhaus","style":"quadrat"}""")
+        assertEquals(mapOf("bauhaus" to "quadrat"), p.variants)
+        assertEquals("quadratDunkel", Look.of(p, emptyList()).dark.id)
+        assertEquals(ThemeChoice.DARK, Look.of(p, emptyList()).mode)
+    }
+
+    @Test
+    fun ownColoursStayReadable() {
+        for (bg in listOf("#ffffff", "#101820", "#2f5fd0", "#e6c229", "#777777")) for (id in listOf("papier", "nord", "taktik")) {
+            val h = Hex.of(bg)!!
+            val t = THEMES.getValue(id).changed(Hex.of("#d63a83"), h)
+            assertTrue(t.fg.hex().contrast(h) >= 4.4, "$id on $bg")
+            assertTrue(t.muted.hex().contrast(h) >= 4.4, "$id, quiet on $bg")
+            assertTrue(t.stepFg.hex().contrast(t.step.hex()) >= 4.4)
+            assertEquals(h, t.bg.hex())
+        }
+        assertEquals("#0a0b0c", Hex(10, 11, 12).text)
+        assertNull(Hex.of("#12345"))
+    }
+
+    @Test
+    fun aThemeKnowsWhatWasChosenForIt() {
+        val t = Look.of(Prefs.NEW_USER, emptyList()).light
+        assertEquals(Wallpaper.WELLEN, t.wallpaper)
+        assertEquals("#2f5fd0", t.step.hex().text)
+        assertEquals(t.step, t.pattern)
+        val easy = Look.of(Prefs(tile = "nord", looks = mapOf("nord" to LookChoice(font = "Atkinson")), iconsOff = true), emptyList())
+        assertTrue(easy.light.easyFont && easy.dark.easyFont)
+        assertEquals(IconMode.OFF, easy.light.icons)
+        assertEquals("papier", Look.of(Prefs(tile = "gone"), emptyList()).id)
     }
 }

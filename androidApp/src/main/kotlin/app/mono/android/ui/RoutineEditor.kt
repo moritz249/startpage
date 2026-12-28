@@ -118,7 +118,7 @@ fun RoutineEditor(model: MonoModel, host: AppHost, prefs: Prefs, routine: Routin
 
             SectionTitle(stringResource(R.string.icon_color), Modifier.padding(horizontal = 4.dp))
             MonoCard {
-                if (!prefs.iconsOff) { IconRow(draft.icon, draft.color) { draft = draft.copy(icon = it) }; CardDivider() }
+                if (LocalMono.current.icons != IconMode.OFF) { IconRow(draft.icon, draft.color) { draft = draft.copy(icon = it) }; CardDivider() }
                 ColorRow(draft.color) { draft = draft.copy(color = it) }
             }
             draft.source?.let { Column(Modifier.padding(top = 20.dp)) { MonoCard { SourceRow(host, it) } } }
@@ -210,7 +210,7 @@ private fun StepSheet(before: RoutineStep, prefs: Prefs, onDismiss: () -> Unit, 
             }
         }
         MonoCard {
-            if (!prefs.iconsOff) { IconRow(step.icon, null) { step = step.copy(icon = it) }; CardDivider() }
+            if (LocalMono.current.icons != IconMode.OFF) { IconRow(step.icon, null) { step = step.copy(icon = it) }; CardDivider() }
             SwitchRow(stringResource(R.string.optional), step.isOptional) { step = step.copy(isOptional = it) }
         }
         Foot(R.string.optional_hint)

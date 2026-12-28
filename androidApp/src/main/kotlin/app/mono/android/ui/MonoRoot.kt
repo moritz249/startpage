@@ -63,8 +63,12 @@ import kotlin.math.abs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import mono.MonoEvent
+import mono.look.SharedLooks
 import mono.model.Column as BoardColumn
 import mono.model.TimerMode
 import mono.timer.FocusTimer
@@ -72,7 +76,7 @@ import mono.timer.FocusTimer
 enum class Screen {
     FOCUS, BOARD, ROUTINES, DONE, SETTINGS, SYNC, HELP, MOVE,
     /** Pages of the settings. */
-    LIST_OPTIONS, FOCUS_OPTIONS, BOARD_OPTIONS, ROUTINE_OPTIONS, APPEARANCE, NOTIFICATIONS, LOCK, GENERAL;
+    LIST_OPTIONS, FOCUS_OPTIONS, BOARD_OPTIONS, ROUTINE_OPTIONS, APPEARANCE, WALLPAPER, FONT, ICONS, OWN_THEME, NOTIFICATIONS, LOCK, GENERAL;
 
     val tab: Tab get() = when (this) {
         FOCUS -> Tab.START
@@ -244,8 +248,16 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen? = null) {
         notify.show(ctx.getString(R.string.completed, text)) { model.controller.undo() }
     }
 
+    val look = remember(prefs, state.extras) { Look.of(prefs, model.looks.themes) }
+    // The same look on all devices: what another one chose last comes here, what is chosen here goes there
+    val shared = remember(state.extras) { SharedLooks.read(state) }
+    LaunchedEffect(shared) { model.looks.take() }
+    LaunchedEffect(model) {
+        model.prefs.map { listOf(it.tile, it.looks, it.accents, it.variants) }.distinctUntilChanged().drop(1).collect { model.looks.share() }
+    }
+
     CompositionLocalProvider(LocalNotify provides notify) {
-        MonoTheme(prefs.theme, prefs.tile, prefs.style, forceDark = locked) {
+        MonoTheme(look, prefs, forceDark = locked) {
             val c = LocalMono.current
             val running = run
             val inRun = running != null && screen == Screen.FOCUS && !locked
@@ -256,14 +268,15 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen? = null) {
                     val chrome by animateFloatAsState(if (calm.on) 0f else 1f, tween(if (calm.on) 1600 else 900), label = "calmTabs")
                     if (!locked && !inRun) Column(Modifier.alpha(chrome)) {
                         if (running != null) RunBar(running, prefs, now) { tab(Tab.START) }
-                        TabBar(tabs(), screen.tab, prefs.simple, ::tab)
+                        TabBar(tabs(), screen.tab, prefs.simple, clear = screen == Screen.FOCUS && running == null && c.wallpaper != null, onSelect = ::tab)
                     }
                 },
                 containerColor = c.bg,
                 contentColor = c.fg,
             ) { pad ->
                 val isTab = !locked && !inRun && screen in listOf(Screen.FOCUS, Screen.BOARD, Screen.ROUTINES, Screen.SETTINGS) && routinePage == null
-                Box(Modifier.fillMaxSize().background(c.bg).padding(pad).tabSwipe(isTab) { by -> tabs().let { all -> all.getOrNull(all.indexOf(screen.tab) + by)?.let(::tab) } }) {
+                if (!locked && screen == Screen.FOCUS) Backdrop(prefs)
+                Box(Modifier.fillMaxSize().padding(pad).tabSwipe(isTab) { by -> tabs().let { all -> all.getOrNull(all.indexOf(screen.tab) + by)?.let(::tab) } }) {
                     if (locked) {
                         BackHandler(true) {}
                         LockView(model, now, lockedUntil, onAdd = { adding = true })
@@ -290,7 +303,7 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen? = null) {
                             Screen.SYNC -> SyncScreen(model, host, onBack = ::back)
                             Screen.HELP -> HelpScreen(prefs, onBack = ::back)
                             Screen.MOVE -> MoveScreen(model, host, onBack = ::back, onSync = { back(); go(Screen.SYNC) })
-                            else -> SettingsPage(screen, model, host, state, prefs, onBack = ::back)
+                            else -> SettingsPage(screen, model, host, state, prefs, onBack = ::back, onOpen = ::go)
                         }
                     }
                 }

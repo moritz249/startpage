@@ -82,9 +82,10 @@ fun MonoButton(
         else -> null
     }
     val shape = c.buttonShape
+    val scale = if (big) LocalPrefs.current.buttonScale / 100f else 1f
     Row(
         modifier
-            .heightIn(min = if (big) 52.dp else 48.dp)
+            .heightIn(min = if (big) (52 * scale).dp.coerceAtLeast(48.dp) else 48.dp)
             .keyShadow(c, c.rButton)
             .clip(shape)
             .background(bg, shape)
@@ -94,21 +95,21 @@ fun MonoButton(
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
         // Kiosk shows emojis instead of line icons
-        val kiosk = c.style == "kiosk" && emoji != null
+        val kiosk = c.style == "kiosk" && emoji != null && !c.shapes
         if (kiosk) Text(emoji, fontSize = 15.sp, modifier = Modifier.padding(end = 8.dp))
-        else if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.padding(end = 8.dp).size(if (big) 18.dp else 16.dp))
-        ButtonLabel(if (kiosk) text.removePrefix("+ ") else text, fg, big, kind == Kind.STEP)
+        else if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.padding(end = 8.dp).size(if (big) (18 * scale).dp else 16.dp))
+        ButtonLabel(if (kiosk) text.removePrefix("+ ") else text, fg, big, kind == Kind.STEP, scale)
     }
 }
 
 @Composable
-fun ButtonLabel(text: String, color: Color, big: Boolean = false, strong: Boolean = false) {
+fun ButtonLabel(text: String, color: Color, big: Boolean = false, strong: Boolean = false, scale: Float = 1f) {
     val c = LocalMono.current
     val upper = c.label != null
     Text(
         if (upper) text.uppercase() else text, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
         fontFamily = c.labelFont, letterSpacing = if (upper) .08.em else TextUnit.Unspecified,
-        fontSize = if (upper) 13.sp else if (big) 16.sp else 15.sp,
+        fontSize = (if (upper) 13.sp else if (big) 16.sp else 15.sp) * scale,
         fontWeight = if (strong) FontWeight.SemiBold else FontWeight.Medium,
     )
 }
@@ -185,9 +186,10 @@ enum class Tab { START, BOARD, ROUTINES, SETTINGS }
 
 /** The tabs at the bottom, only as icons; their names are there for screen readers. */
 @Composable
-fun TabBar(tabs: List<Tab>, current: Tab, simple: Boolean, onSelect: (Tab) -> Unit) {
+fun TabBar(tabs: List<Tab>, current: Tab, simple: Boolean, clear: Boolean = false, onSelect: (Tab) -> Unit) {
     val c = LocalMono.current
-    Column(Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding()) {
+    // Over a wallpaper the bar has no ground of its own
+    Column(Modifier.fillMaxWidth().background(if (clear) Color.Transparent else c.bg).navigationBarsPadding()) {
         HorizontalDivider(color = c.line)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
@@ -196,7 +198,7 @@ fun TabBar(tabs: List<Tab>, current: Tab, simple: Boolean, onSelect: (Tab) -> Un
             tabs.forEach { tab ->
                 val (icon, name) = when (tab) {
                     Tab.START -> MonoIcons.Home to R.string.tab_start
-                    Tab.BOARD -> if (simple) MonoIcons.ListIcon to R.string.tasks else MonoIcons.Columns to R.string.board
+                    Tab.BOARD -> if (simple) MonoIcons.ListIcon to R.string.tasks else (if (c.shapes) MonoIcons.ShapeBoard else MonoIcons.Columns) to R.string.board
                     Tab.ROUTINES -> MonoIcons.Repeat to R.string.routines
                     Tab.SETTINGS -> MonoIcons.Gear to R.string.settings
                 }

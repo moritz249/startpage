@@ -147,4 +147,27 @@ class MonoModelTest {
         assertEquals(LockMode.OFF, settings.prefs.value.lockMode)   // back to what it was before
         assertEquals(TimerMode.FOCUS, model.state.value.timer.mode)
     }
+
+    @Test
+    fun theLookGoesToTheOtherDevicesAndBack() {
+        model.looks.setWallpaper("sterne")
+        model.looks.setMode(ThemeChoice.DARK)
+        model.looks.share()
+        val first = mono.look.SharedLooks.read(model.state.value)!!
+        assertEquals(listOf("papier", "sterne", "dark"), listOf(first.theme, first.wallpaper, first.mode))
+        // Another device chooses Bauhaus in the style Stijl
+        model.dispatch(Action.SetLook(mono.look.SharedLook(0, "bauhaus", "stijl", "light", null, "Serif", mapOf("stijl" to "#2457e6"))))
+        model.looks.take()
+        val p = model.prefs.value
+        assertEquals("bauhaus", p.tile)
+        assertEquals("stijl", p.variants["bauhaus"])
+        assertEquals(LookChoice(ThemeChoice.LIGHT, null, "Serif"), p.looks["bauhaus"])
+        assertEquals("#2457e6", p.accents["stijl"])
+        // Switched off, this phone goes its own way
+        model.settings.update { it.copy(sameLook = false, tile = "nord") }
+        model.looks.share()
+        assertEquals("bauhaus", mono.look.SharedLooks.read(model.state.value)?.theme)
+        model.looks.take()
+        assertEquals("nord", model.prefs.value.tile)
+    }
 }
