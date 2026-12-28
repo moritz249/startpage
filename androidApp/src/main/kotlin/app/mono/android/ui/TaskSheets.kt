@@ -313,7 +313,7 @@ fun DueRows(due: Due?, now: Long, onChange: (Due?) -> Unit) {
         Text(stringResource(R.string.due_date), fontSize = 16.sp)
         (usual.map { (day, title) -> Triple(stringResource(title), due?.day == day) { onChange(Due(day, due?.time)) } } +
             Triple(other?.let { Day.title(ctx, it, now) } ?: stringResource(R.string.due_pick), other != null) { picking = true }).chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { (title, on, act) -> Chip(title, on, Modifier.weight(1f), act) } }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { (title, on, act) -> Chip(title, on, Modifier.weight(1f), onClick = act) } }
         }
     }
     if (due != null) {
