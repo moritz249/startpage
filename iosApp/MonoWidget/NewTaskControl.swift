@@ -6,7 +6,7 @@ import WidgetKit
 struct NewTaskControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "newTask") {
-            ControlWidgetButton(action: NewTaskIntent()) { Label("New task", systemImage: "plus") }
+            ControlWidgetButton(action: NewTaskIntent()) { Label("New task", systemImage: "rectangle.stack.badge.plus") }
         }
         .displayName("New task")
         .description("Opens Mono with the field for a new task.")
