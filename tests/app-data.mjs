@@ -1,4 +1,4 @@
-// Mono – icons and routine templates for the iPhone app, taken from deploy/index.html
+// Mono – icons and routine templates for the iPhone and the Android app, taken from deploy/index.html
 // The icons (Lucide) become plain path commands (M, L, C, Z), so the app needs no SVG parser. Their names, labels and search
 // words are the web app's; the names are what is synced.
 //

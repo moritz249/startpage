@@ -17,11 +17,7 @@ object PhaseAlarm {
     fun schedule(c: Context, endsAt: Long, mode: TimerMode, @Suppress("UNUSED_PARAMETER") task: String?) {
         val pi = PendingIntent.getBroadcast(c, CODE, intent(c, endsAt, mode), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val am = c.getSystemService(AlarmManager::class.java)
-        try {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt, pi)
-        } catch (_: SecurityException) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt, pi)
-        }
+        exact(am, endsAt, pi)
     }
 
     fun cancel(c: Context) {
@@ -31,4 +27,17 @@ object PhaseAlarm {
 
     fun read(i: Intent): Pair<TimerMode, Long> =
         (TimerMode.fromKey(i.getStringExtra("mode") ?: "") ?: TimerMode.FOCUS) to i.getLongExtra("endsAt", 0)
+}
+
+/** Exact alarm at the end of the running routine step (see [StepReceiver]). */
+object StepAlarm {
+    private const val CODE = 4
+
+    fun update(c: Context, endsAt: Long) {
+        val pi = PendingIntent.getBroadcast(
+            c, CODE, Intent(c, StepReceiver::class.java).putExtra("endsAt", endsAt), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val am = c.getSystemService(AlarmManager::class.java)
+        if (endsAt > System.currentTimeMillis()) exact(am, endsAt, pi) else am.cancel(pi)
+    }
 }

@@ -1,6 +1,29 @@
 package app.mono.android.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Color
+import app.mono.android.Prefs
+import androidx.compose.material3.Switch
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -77,9 +100,9 @@ fun columnName(c: BoardColumn): String = stringResource(
 
 /** An icon button with a label for screen readers, at least 48 dp. */
 @Composable
-fun MonoIconButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun MonoIconButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, tint: Color = LocalContentColor.current, size: Int = 22) {
     IconButton(onClick = onClick, modifier = modifier.size(48.dp), enabled = enabled) {
-        Icon(icon, contentDescription = label, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = label, tint = if (enabled) tint else tint.copy(alpha = .35f), modifier = Modifier.size(size.dp))
     }
 }
 
@@ -135,4 +158,89 @@ fun TextDialog(
         containerColor = LocalMono.current.panel,
         shape = LocalMono.current.cardShape,
     )
+}
+
+/** A page of its own over everything: pickers that need the whole screen. */
+@Composable
+fun FullDialog(title: String, onDismiss: () -> Unit, action: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    val c = LocalMono.current
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Surface(Modifier.fillMaxSize(), color = c.bg, contentColor = c.fg) {
+            Column(Modifier.safeDrawingPadding()) {
+                ScreenHeader(title, onDismiss, action)
+                content()
+            }
+        }
+    }
+}
+
+/** Closing something would lose what was typed. */
+@Composable
+fun DiscardDialog(question: Int, onKeep: () -> Unit, onDiscard: () -> Unit) = AlertDialog(
+    onDismissRequest = onKeep,
+    title = { Text(stringResource(question)) },
+    confirmButton = { TextButton(onClick = onDiscard) { Text(stringResource(R.string.discard), color = LocalMono.current.danger) } },
+    dismissButton = { TextButton(onClick = onKeep) { Text(stringResource(R.string.keep_editing), color = LocalMono.current.fg) } },
+    containerColor = LocalMono.current.panel,
+)
+
+/** A switch with its name; the whole row can be tapped. */
+@Composable
+fun SwitchRow(title: String, checked: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) = Row(
+    modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange).padding(horizontal = 16.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Text(title, fontSize = 16.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
+    Switch(checked = checked, onCheckedChange = null, colors = monoSwitchColors())
+}
+
+/** A row that opens something or does something. */
+@Composable
+fun ActionRow(title: String, danger: Boolean = false, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) { Text(title, fontSize = 16.sp, color = if (danger) LocalMono.current.danger else LocalMono.current.fg) }
+
+/** The menu ⋯ of a screen. [content] gets a function that closes it. */
+@Composable
+fun MoreMenu(label: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.(() -> Unit) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box(modifier) {
+        MonoIconButton(MonoIcons.More, label, { open = true })
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = LocalMono.current.panel) { content { open = false } }
+    }
+}
+
+@Composable
+fun MenuItem(text: String, icon: ImageVector? = null, danger: Boolean = false, onClick: () -> Unit) {
+    val c = LocalMono.current
+    DropdownMenuItem(
+        text = { Text(text, color = if (danger) c.danger else c.fg, fontSize = 15.sp) }, onClick = onClick,
+        leadingIcon = icon?.let { i -> { Icon(i, null, tint = if (danger) c.danger else c.muted, modifier = Modifier.size(18.dp)) } },
+    )
+}
+
+/** An option in a menu; the check mark says that it is on. The menu stays open. */
+@Composable
+fun MenuCheck(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val c = LocalMono.current
+    DropdownMenuItem(
+        text = { Text(text, color = c.fg, fontSize = 15.sp) }, onClick = { onChange(!checked) },
+        leadingIcon = { if (checked) Icon(MonoIcons.Check, null, tint = c.fg, modifier = Modifier.size(18.dp)) },
+        modifier = Modifier.semantics { toggleableState = ToggleableState(checked) },
+    )
+}
+
+/** How an option is drawn: as a line in a menu or as a row in the settings. The last parameter changes the settings. */
+typealias OptionRow = @Composable (title: String, on: Boolean, change: Prefs.(Boolean) -> Prefs) -> Unit
+
+/** A chip that is filled when it is on: days, filters. */
+@Composable
+fun Chip(text: String, on: Boolean, modifier: Modifier = Modifier, pad: Int = 8, onClick: () -> Unit) {
+    val c = LocalMono.current
+    Box(
+        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(if (on) c.fg else c.button)
+            .clickable(role = Role.Button, onClick = onClick).semantics { selected = on }.padding(horizontal = pad.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, color = if (on) c.bg else c.fg, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }

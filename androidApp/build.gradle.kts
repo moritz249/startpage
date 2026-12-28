@@ -70,6 +70,9 @@ android {
         }
     }
 
+    // Icons and routine templates, generated from the web app by tests/app-data.mjs: both phone apps use the same files
+    sourceSets.getByName("main").assets.srcDir("../iosApp/Mono/Data")
+
     buildFeatures {
         compose = true
         resValues = true

@@ -1,13 +1,16 @@
 package app.mono.android
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.mono.android.ui.AppHost
@@ -23,6 +26,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import mono.Action
 import mono.model.Column
 import mono.model.TaskColor
+import mono.routine.Routines
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -60,7 +64,7 @@ class UiTest {
     private fun str(id: Int, vararg a: Any) = ctx.getString(id, *a)
 
     private fun seed() {
-        model.add("Write the project proposal")
+        model.add("Write the project proposal", Column.NOW)
         model.add("Answer Lena's email")
         model.add("Book train tickets")
         model.dispatch(Action.Add("Learn Italian", Column.SOMEDAY))
@@ -72,6 +76,10 @@ class UiTest {
 
     private fun shot(name: String) = compose.onRoot().captureRoboImage("build/screenshots/$name.png")
 
+    /** With the sheets and menus, which are windows of their own. */
+    @OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)
+    private fun full(name: String) = captureScreenRoboImage("build/screenshots/$name.png")
+
     @Test
     fun emptyFocus() {
         show()
@@ -80,16 +88,87 @@ class UiTest {
     }
 
     @Test
-    fun addingTheFirstTaskMakesItTheFocus() {
+    fun aNewTaskWithADateInItsText() {
         show()
-        compose.onAllNodesWithText("+ " + str(R.string.new_task))[0].performClick()
-        compose.onNode(hasSetTextAction()).performTextInput("Call the dentist")
+        compose.onNodeWithText(str(R.string.new_task)).performClick()
+        compose.onNodeWithTag("newTaskText").performTextInput("Call the dentist tomorrow 3pm")
         compose.waitForIdle()
-        shot("02-add-sheet")
-        compose.onNodeWithText(str(R.string.add)).performClick()
+        full("02-add-sheet")
+        compose.onNodeWithText(str(R.string.make_focus)).performClick()
         compose.waitForIdle()
         assertEquals("Call the dentist", model.state.value.focus)
+        assertEquals("15:00", model.due("Call the dentist")?.time)
         compose.onNodeWithText("Call the dentist").assertIsDisplayed()
+    }
+
+    @Test
+    fun aTapOpensEverythingAboutTheTask() {
+        seed()
+        show()
+        compose.onNodeWithTag("focusTask").performClick()
+        compose.mainClock.advanceTimeBy(500)   // it could still have become a double tap
+        compose.waitForIdle()
+        full("22-task-sheet")
+        compose.onNodeWithTag("taskName").performTextReplacement("Write the offer")
+        compose.onNodeWithText(str(R.string.save)).performClick()
+        compose.waitForIdle()
+        assertEquals("Write the offer", model.state.value.focus)
+        assertEquals("Budget section first", model.state.value.notes["Write the offer"])
+    }
+
+    @Test
+    fun theSimpleList() {
+        settings.update { Prefs.NEW_USER.copy(theme = ThemeChoice.LIGHT, simpleLater = true) }
+        seed()
+        model.setDue("Answer Lena's email", mono.board.Due(Day.of(clock.now()), "15:00"))
+        model.dispatch(Action.SetIcon("Book train tickets", "train-front"))
+        show()
+        compose.onNodeWithText("Learn Italian").assertIsDisplayed()
+        assertTrue(compose.onAllNodesWithText(str(R.string.now)).fetchSemanticsNodes().isEmpty())
+        shot("23-simple-list")
+        compose.onNodeWithContentDescription(str(R.string.complete) + ": Write the project proposal").performClick()
+        compose.waitForIdle()
+        assertEquals(null, model.state.value.columnOf("Write the project proposal"))
+        compose.onNodeWithText(str(R.string.undo)).performClick()
+        compose.waitForIdle()
+        assertEquals(Column.NOW, model.state.value.columnOf("Write the project proposal"))
+    }
+
+    @Test
+    fun aRoutineFromATemplateToItsEnd() {
+        show()
+        compose.onNodeWithTag("tab-routines").performClick()
+        shot("24-routines-empty")
+        compose.onNodeWithText(str(R.string.routine_create)).performClick()
+        compose.waitForIdle()
+        shot("25-routine-new")
+        val t = RoutineTemplate.all(ctx).first { !it.famous }
+        compose.onNodeWithText(t.name).performClick()
+        shot("26-routine-template")
+        compose.onNodeWithTag("useTemplate").performClick()
+        compose.waitForIdle()
+        shot("27-routine-editor")
+        compose.onNodeWithContentDescription(str(R.string.back)).performClick()
+        compose.waitForIdle()
+        shot("28-routines")
+        val r = Routines.list(model.state.value).single()
+        assertEquals(t.steps, r.steps)
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { model.startRun(r) }
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithTag("runBar").performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText(t.steps[0].text).assertIsDisplayed()
+        shot("29-routine-running")
+        clock.t += 90_000
+        compose.onNodeWithTag("stepDone").performClick()
+        compose.onNodeWithTag("stepDone").performClick()   // a double tap takes only one step
+        assertEquals(1, model.run.value!!.index)
+        compose.runOnUiThread { while (!model.run.value!!.isFinished) { clock.t += 60_000; model.advanceRun(done = model.run.value!!.index != 1) } }
+        compose.mainClock.advanceTimeBy(2_000)
+        shot("30-routine-done")
+        compose.onNodeWithTag("closeRun").performClick()
+        assertEquals(null, model.run.value)
     }
 
     @Test
@@ -105,7 +184,7 @@ class UiTest {
     fun runningTimerDark() {
         settings.update { it.copy(theme = ThemeChoice.DARK, timerOn = true) }
         seed()
-        assertTrue(model.state.value.timer.running)
+        model.start()
         clock.t += 7 * 60_000 + 12_000
         compose.mainClock.autoAdvance = false
         show()
@@ -120,8 +199,10 @@ class UiTest {
         show()
         compose.onNodeWithText(str(R.string.done_btn)).performClick()
         compose.waitForIdle()
-        assertEquals("Write the project proposal", model.state.value.doneText)
-        shot("05-done-pause")
+        assertEquals("Write the project proposal", model.state.value.history.first().t)
+        compose.onNodeWithText(str(R.string.undo)).performClick()
+        compose.waitForIdle()
+        assertEquals("Write the project proposal", model.state.value.focus)
     }
 
     @Test
@@ -133,13 +214,12 @@ class UiTest {
     }
 
     @Test
-    @OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)
     fun boardMenuMovesATask() {
         seed()
         show(Screen.BOARD)
-        compose.onNodeWithText("Book train tickets").performClick()
+        compose.onNodeWithContentDescription(str(R.string.more_for, "Book train tickets")).performClick()
         compose.onNodeWithText(str(R.string.make_focus)).assertIsDisplayed()
-        captureScreenRoboImage("build/screenshots/07-board-menu.png")   // the menu is its own window
+        full("07-board-menu")
         compose.onNodeWithText(str(R.string.make_focus)).performClick()
         compose.waitForIdle()
         assertEquals("Book train tickets", model.state.value.focus)
@@ -148,7 +228,7 @@ class UiTest {
     @Test
     fun doneList() {
         seed()
-        repeat(2) { model.completeFocus(); model.endPause(); model.nextTask() }
+        repeat(2) { model.completeFocus(); model.endPause(); model.pullNext() }
         show(Screen.DONE)
         compose.onNodeWithText("Answer Lena's email").assertIsDisplayed()
         shot("08-done-list")
@@ -156,8 +236,20 @@ class UiTest {
 
     @Test
     fun settingsScreen() {
+        settings.update { it.copy(timerOn = true) }   // the lock belongs to the timer
         show(Screen.SETTINGS)
         shot("09-settings")
+        for ((i, page) in listOf(R.string.focus, R.string.board, R.string.routines, R.string.appearance, R.string.notifications, R.string.lock, R.string.general).withIndex()) {
+            compose.onNodeWithText(str(page)).performScrollTo().performClick()
+            compose.waitForIdle()
+            shot("31-settings-$i")
+            compose.onNodeWithContentDescription(str(R.string.back)).performClick()
+            compose.waitForIdle()
+        }
+        compose.onNodeWithText(str(R.string.mode_simple)).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertTrue(settings.prefs.value.simple)
+        compose.onNodeWithText(str(R.string.list)).assertIsDisplayed()
     }
 
     @Test
@@ -196,11 +288,11 @@ class UiTest {
             Triple("bauhaus", "stijl", ThemeChoice.LIGHT),
         )) {
             settings.update { it.copy(tile = tile, style = style, theme = mode) }
-            compose.onNodeWithText(str(R.string.tab_start)).performClick()
+            compose.onNodeWithTag("tab-start").performClick()
             compose.waitForIdle()
             compose.onNodeWithText(str(R.string.done_btn), ignoreCase = true).assertIsDisplayed()
             shot("14-focus-$tile")
-            compose.onNodeWithText(str(R.string.board)).performClick()
+            compose.onNodeWithTag("tab-board").performClick()
             compose.waitForIdle()
             shot("15-board-$tile")
         }

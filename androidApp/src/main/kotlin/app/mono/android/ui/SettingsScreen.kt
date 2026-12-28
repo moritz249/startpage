@@ -3,27 +3,28 @@ package app.mono.android.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.OutlinedButton
@@ -31,7 +32,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,180 +58,294 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.mono.android.LockMode
 import app.mono.android.MonoModel
+import app.mono.android.Note
 import app.mono.android.Prefs
 import app.mono.android.R
 import app.mono.android.SITES
 import app.mono.android.SITE_MAX
 import app.mono.android.ThemeChoice
 import app.mono.android.Updates
+import kotlinx.coroutines.delay
 import mono.Action
 import mono.SyncStatus
+import mono.board.TaskLink
+import mono.model.MonoState
 import mono.model.TimerMode
 import mono.timer.FocusTimer
-import mono.board.TaskLink
-import kotlinx.coroutines.delay
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/** The settings: simple or with focus on top, then a page for each part. The options of a screen are also in its own menu ⋯. */
 @Composable
-fun SettingsScreen(model: MonoModel, host: AppHost, prefs: Prefs, onSync: () -> Unit, onHelp: () -> Unit = {}, onMove: () -> Unit = {}) {
+fun SettingsScreen(model: MonoModel, prefs: Prefs, onOpen: (Screen) -> Unit) {
     val c = LocalMono.current
-    val ctx = LocalContext.current
-    val notify = LocalNotify.current
-    val state by model.state.collectAsStateWithLifecycle()
     val sync by model.controller.syncStatus.collectAsStateWithLifecycle()
-    val lockedUntil by model.lock.lockedUntil.collectAsStateWithLifecycle()
+    val update by Updates.available.collectAsStateWithLifecycle()
+    val on = stringResource(R.string.on)
+    val off = stringResource(R.string.lock_off)
     Column(Modifier.fillMaxSize()) {
         TitleRow(stringResource(R.string.settings))
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
-            // Appearance first, like the web app (this device only)
-            SectionTitle(stringResource(R.string.appearance))
-            ThemePicker(prefs) { f -> model.settings.update(f) }
-            Text(stringResource(R.string.look_mode), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                val themes = listOf(ThemeChoice.LIGHT to R.string.theme_light, ThemeChoice.DARK to R.string.theme_dark, ThemeChoice.SYSTEM to R.string.theme_system)
-                themes.forEachIndexed { i, (t, label) ->
-                    SegmentedButton(
-                        selected = prefs.theme == t, onClick = { model.settings.update { it.copy(theme = t) } },
-                        shape = SegmentedButtonDefaults.itemShape(i, themes.size), colors = monoSegColors(),
-                    ) { Text(stringResource(label)) }
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ModeCard(MonoIcons.ListIcon, R.string.mode_simple, R.string.mode_simple_sub, prefs.simple, Modifier.weight(1f)) { model.settings.update { it.copy(simple = true) } }
+                ModeCard(MonoIcons.Target, R.string.mode_focus, R.string.mode_focus_sub, !prefs.simple, Modifier.weight(1f)) { model.settings.update { it.copy(simple = false) } }
+            }
+            MonoCard {
+                if (prefs.simple) NavRow(MonoIcons.ListIcon, 0xFFFF6B2C, R.string.list) { onOpen(Screen.LIST_OPTIONS) }
+                else {
+                    NavRow(MonoIcons.Target, 0xFFFF6B2C, R.string.focus) { onOpen(Screen.FOCUS_OPTIONS) }
+                    CardDivider(60)
+                    NavRow(MonoIcons.Columns, 0xFFF5A623, R.string.board) { onOpen(Screen.BOARD_OPTIONS) }
+                }
+                CardDivider(60)
+                NavRow(MonoIcons.Repeat, 0xFF5E5CE6, R.string.routines, if (prefs.routinesOn) on else off) { onOpen(Screen.ROUTINE_OPTIONS) }
+            }
+            MonoCard {
+                NavRow(MonoIcons.Look, 0xFF0A84FF, R.string.appearance, tileName(prefs.tile)) { onOpen(Screen.APPEARANCE) }
+                CardDivider(60)
+                NavRow(MonoIcons.Bell, 0xFFE5383B, R.string.notifications) { onOpen(Screen.NOTIFICATIONS) }
+                if (!prefs.simple && prefs.timerOn) {
+                    CardDivider(60)
+                    NavRow(MonoIcons.Lock, 0xFF3A6B7E, R.string.lock, stringResource(when (prefs.lockMode) { LockMode.OFF -> R.string.lock_off; LockMode.SITES -> R.string.lock_sites; LockMode.DEVICE -> R.string.lock_device })) { onOpen(Screen.LOCK) }
                 }
             }
-            TILES[prefs.tile]?.takeIf { it.size > 1 }?.let { styles ->
-                Text(stringResource(R.string.bauhaus_style), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    val keys = styles.keys.toList()
-                    val cur = prefs.style?.takeIf { it in styles } ?: keys.first()
-                    keys.forEachIndexed { i, k ->
-                        SegmentedButton(
-                            selected = cur == k, onClick = { model.settings.update { it.copy(style = k) } },
-                            shape = SegmentedButtonDefaults.itemShape(i, keys.size), colors = monoSegColors(),
-                        ) { Text(styleName(k)) }
-                    }
-                }
+            MonoCard {
+                NavRow(MonoIcons.Sync, 0xFF30B158, R.string.sync, if (sync is SyncStatus.Off) off else on) { onOpen(Screen.SYNC) }
+                CardDivider(60)
+                NavRow(MonoIcons.Next, 0xFF00A5A5, R.string.move_sec) { onOpen(Screen.MOVE) }
+                CardDivider(60)
+                NavRow(MonoIcons.Gear, 0xFF8E8E93, R.string.general, update?.let { stringResource(R.string.upd_avail, it.alpha) }) { onOpen(Screen.GENERAL) }
+                CardDivider(60)
+                NavRow(MonoIcons.Help, 0xFFAF52DE, R.string.help) { onOpen(Screen.HELP) }
             }
-            Stepper(stringResource(R.string.task_size), prefs.taskScale, Prefs.SCALE_MIN, Prefs.SCALE_MAX, step = 10, suffix = "%") { v ->
-                model.settings.update { it.copy(taskScale = v) }
-            }
-
-            // Sync
-            SectionTitle(stringResource(R.string.sync))
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onSync),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.sync_sub), fontSize = 16.sp)
-                    Text(syncLine(sync, model.clock.now()), color = c.muted, fontSize = 14.sp)
-                }
-                Icon(MonoIcons.Chevron, null, tint = c.muted)
-            }
-            HorizontalDivider(color = c.line)
-            NavRow(stringResource(R.string.move_sec), stringResource(R.string.move_sub), onMove)
-            HorizontalDivider(color = c.line)
-
-            // Timer
-            SectionTitle(stringResource(R.string.timer))
-            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.timer_on), fontSize = 16.sp, modifier = Modifier.weight(1f))
-                Switch(colors = monoSwitchColors(), checked = prefs.timerOn, onCheckedChange = { on ->
-                    model.settings.update { it.copy(timerOn = on) }
-                    if (!on) model.reset()
-                })
-            }
-            if (prefs.timerOn) {
-                Stepper(stringResource(R.string.focus_len), state.focusMin, 1, FocusTimer.FOCUS_MAX_MIN) {
-                    model.dispatch(Action.SetDuration(TimerMode.FOCUS, it))
-                }
-                Stepper(stringResource(R.string.break_len), state.breakMin, 1, FocusTimer.BREAK_MAX_MIN) {
-                    model.dispatch(Action.SetDuration(TimerMode.BREAK, it))
-                }
-                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.awake), fontSize = 16.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
-                    Switch(colors = monoSwitchColors(), checked = prefs.awake, onCheckedChange = { on -> model.settings.update { it.copy(awake = on) } })
-                }
-                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.notify), fontSize = 16.sp, modifier = Modifier.weight(1f).padding(end = 12.dp))
-                    Switch(colors = monoSwitchColors(), checked = prefs.notify, onCheckedChange = { on -> model.settings.update { it.copy(notify = on) } })
-                }
-            }
-
-            // Lock during focus
-            SectionTitle(stringResource(R.string.lock))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                val modes = listOf(LockMode.OFF to R.string.lock_off, LockMode.SITES to R.string.lock_sites, LockMode.DEVICE to R.string.lock_device)
-                modes.forEachIndexed { i, (m, label) ->
-                    SegmentedButton(
-                        selected = prefs.lockMode == m,
-                        onClick = { model.settings.update { it.withLockMode(m) } },
-                        shape = SegmentedButtonDefaults.itemShape(i, modes.size), colors = monoSegColors(),
-                    ) { Text(stringResource(label)) }
-                }
-            }
-            val owner = model.lock.isOwner()
-            when (prefs.lockMode) {
-                LockMode.SITES -> SiteChoice(model, prefs)
-                LockMode.DEVICE -> Text(
-                    stringResource(if (owner) R.string.lock_device_hint_owner else R.string.lock_device_hint_pinning),
-                    color = c.muted, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp),
-                )
-                LockMode.OFF -> Unit
-            }
-            if (prefs.lockMode == LockMode.DEVICE && prefs.siteBlock) SiteChoice(model, prefs)
-            if (owner && lockedUntil == 0L) {
-                OutlinedButton(onClick = {
-                    if (model.lock.releaseOwner()) notify.show(ctx.getString(R.string.lock_released), null)
-                }, modifier = Modifier.padding(top = 12.dp)) { Text(stringResource(R.string.lock_release)) }
-            }
-
-            SectionTitle(stringResource(R.string.about))
-            Text(stringResource(R.string.language), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(bottom = 6.dp))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                val langs = listOf("" to stringResource(R.string.lang_system), "de" to "Deutsch", "en" to "English")
-                langs.forEachIndexed { i, (l, label) ->
-                    SegmentedButton(
-                        selected = prefs.lang == l,
-                        onClick = { if (prefs.lang != l) { model.settings.update { it.copy(lang = l) }; host.restart() } },
-                        shape = SegmentedButtonDefaults.itemShape(i, langs.size), colors = monoSegColors(),
-                    ) { Text(label) }
-                }
-            }
-            val update by Updates.available.collectAsStateWithLifecycle()
-            update?.let { u ->
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.upd_avail, u.alpha), fontSize = 16.sp, color = c.step, modifier = Modifier.weight(1f))
-                    OutlinedButton(onClick = { host.open(u.apk) }) { Text(stringResource(R.string.upd_get)) }
-                }
-            }
-            NavRow(stringResource(R.string.help), null, onHelp)
-            NavRow(stringResource(R.string.share_app), null) {
-                host.share(ctx.getString(R.string.share_text) + " " + TaskLink.APP_URL)
-            }
-            ResetRow(onReset = {
-                val before = model.controller.resetAll()
-                val prefsBefore = model.settings.reset()
-                notify.show(ctx.getString(R.string.reset_done)) {
-                    model.controller.restoreAll(before)
-                    model.settings.update { prefsBefore }
-                }
-            })
-            Text("Mono · " + stringResource(R.string.version, host.versionName), color = c.muted, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }
 
-/** A row that opens something, with an optional second line. */
 @Composable
-private fun NavRow(title: String, sub: String?, onClick: () -> Unit) {
+private fun ModeCard(icon: ImageVector, title: Int, sub: Int, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalMono.current
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        modifier.fillMaxHeight().clip(shape).background(c.group).border(if (on) 2.5.dp else 1.dp, if (on) c.fg else c.line, shape)
+            .selectable(on, role = Role.RadioButton, onClick = onClick).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(icon, null, modifier = Modifier.size(22.dp))
+        Text(stringResource(title), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(sub), color = c.muted, fontSize = 13.sp)
+    }
+}
+
+/** A page of the settings with its rows in cards. */
+@Composable
+fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState, prefs: Prefs, onBack: () -> Unit) {
+    val row: OptionRow = { title, on, change -> SwitchRow(title, on) { v -> model.settings.update { it.change(v) } } }
+    val title = when (page) {
+        Screen.LIST_OPTIONS -> R.string.list
+        Screen.FOCUS_OPTIONS -> R.string.focus
+        Screen.BOARD_OPTIONS -> R.string.board
+        Screen.ROUTINE_OPTIONS -> R.string.routines
+        Screen.APPEARANCE -> R.string.appearance
+        Screen.NOTIFICATIONS -> R.string.notifications
+        Screen.LOCK -> R.string.lock
+        else -> R.string.general
+    }
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader(stringResource(title), onBack)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 32.dp)) {
+            when (page) {
+                Screen.LIST_OPTIONS -> MonoCard { ListOptions(prefs, row) }
+                Screen.FOCUS_OPTIONS -> {
+                    MonoCard { FocusOptions(prefs, row) }
+                    Hint(R.string.focus_hint)
+                    if (prefs.timerOn) MonoCard {
+                        Column(Modifier.padding(start = 16.dp)) {
+                            Stepper(stringResource(R.string.focus_len), state.focusMin, 1, FocusTimer.FOCUS_MAX_MIN) { model.dispatch(Action.SetDuration(TimerMode.FOCUS, it)) }
+                            Stepper(stringResource(R.string.break_len), state.breakMin, 1, FocusTimer.BREAK_MAX_MIN) { model.dispatch(Action.SetDuration(TimerMode.BREAK, it)) }
+                        }
+                    }
+                }
+                Screen.BOARD_OPTIONS -> {
+                    MonoCard { BoardOptions(model, prefs, row) }
+                    Hint(R.string.someday_hint)
+                }
+                Screen.ROUTINE_OPTIONS -> {
+                    MonoCard { row(stringResource(R.string.routines_on), prefs.routinesOn) { copy(routinesOn = it) } }
+                    if (prefs.routinesOn) {
+                        SectionTitle(stringResource(R.string.while_running), Modifier.padding(horizontal = 4.dp))
+                        MonoCard {
+                            RunOptions(prefs, row)
+                            Column(Modifier.padding(start = 16.dp)) {
+                                Stepper(stringResource(R.string.text_size), prefs.runScale, Prefs.SCALE_MIN, Prefs.SCALE_MAX, step = 10, suffix = " %") { v -> model.settings.update { it.copy(runScale = v) } }
+                            }
+                        }
+                    }
+                }
+                Screen.APPEARANCE -> Looks(model, prefs)
+                Screen.NOTIFICATIONS -> NotificationOptions(model, host, prefs)
+                Screen.LOCK -> LockOptions(model, prefs)
+                else -> General(model, host, prefs)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Hint(text: Int) =
+    Text(stringResource(text), color = LocalMono.current.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 16.dp))
+
+@Composable
+private fun Looks(model: MonoModel, prefs: Prefs) {
+    val c = LocalMono.current
+    ThemePicker(prefs) { f -> model.settings.update(f) }
+    Text(stringResource(R.string.look_mode), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        val themes = listOf(ThemeChoice.LIGHT to R.string.theme_light, ThemeChoice.DARK to R.string.theme_dark, ThemeChoice.SYSTEM to R.string.theme_system)
+        themes.forEachIndexed { i, (t, label) ->
+            SegmentedButton(
+                selected = prefs.theme == t, onClick = { model.settings.update { it.copy(theme = t) } },
+                shape = SegmentedButtonDefaults.itemShape(i, themes.size), colors = monoSegColors(),
+            ) { Text(stringResource(label)) }
+        }
+    }
+    TILES[prefs.tile]?.takeIf { it.size > 1 }?.let { styles ->
+        Text(stringResource(R.string.bauhaus_style), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            val keys = styles.keys.toList()
+            val cur = prefs.style?.takeIf { it in styles } ?: keys.first()
+            keys.forEachIndexed { i, k ->
+                SegmentedButton(
+                    selected = cur == k, onClick = { model.settings.update { it.copy(style = k) } },
+                    shape = SegmentedButtonDefaults.itemShape(i, keys.size), colors = monoSegColors(),
+                ) { Text(styleName(k)) }
+            }
+        }
+    }
+    Stepper(stringResource(R.string.task_size), prefs.taskScale, Prefs.SCALE_MIN, Prefs.SCALE_MAX, step = 10, suffix = "%") { v ->
+        model.settings.update { it.copy(taskScale = v) }
+    }
+}
+
+/** Which notifications Mono sends, and whether they make a sound. Only on this phone. */
+@Composable
+private fun NotificationOptions(model: MonoModel, host: AppHost, prefs: Prefs) {
+    @Composable
+    fun kind(title: Int, note: String) = SwitchRow(stringResource(title), note !in prefs.notesOff) { on -> model.settings.update { it.copy(notesOff = if (on) it.notesOff - note else it.notesOff + note) } }
+    MonoCard {
+        if (!prefs.simple) {
+            kind(R.string.note_focus, Note.FOCUS)
+            kind(R.string.note_break, Note.BREAK)
+        }
+        if (prefs.routinesOn) {
+            kind(R.string.note_step, Note.STEP)
+            kind(R.string.note_routine, Note.ROUTINE)
+        }
+        kind(R.string.note_due, Note.DUE)
+    }
+    Column(Modifier.padding(top = 16.dp)) {
+        MonoCard {
+            SwitchRow(stringResource(R.string.sound), prefs.sound) { on -> model.settings.update { it.copy(sound = on) } }
+            CardDivider()
+            ActionRow(stringResource(R.string.note_android)) { host.openNotificationSettings() }
+        }
+    }
+    Hint(R.string.note_android_hint)
+}
+
+@Composable
+private fun LockOptions(model: MonoModel, prefs: Prefs) {
+    val c = LocalMono.current
+    val ctx = LocalContext.current
+    val notify = LocalNotify.current
+    val lockedUntil by model.lock.lockedUntil.collectAsStateWithLifecycle()
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        val modes = listOf(LockMode.OFF to R.string.lock_off, LockMode.SITES to R.string.lock_sites, LockMode.DEVICE to R.string.lock_device)
+        modes.forEachIndexed { i, (m, label) ->
+            SegmentedButton(
+                selected = prefs.lockMode == m,
+                onClick = { model.settings.update { it.withLockMode(m) } },
+                shape = SegmentedButtonDefaults.itemShape(i, modes.size), colors = monoSegColors(),
+            ) { Text(stringResource(label)) }
+        }
+    }
+    val owner = model.lock.isOwner()
+    when (prefs.lockMode) {
+        LockMode.SITES -> SiteChoice(model, prefs)
+        LockMode.DEVICE -> Text(
+            stringResource(if (owner) R.string.lock_device_hint_owner else R.string.lock_device_hint_pinning),
+            color = c.muted, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp),
+        )
+        LockMode.OFF -> Unit
+    }
+    if (prefs.lockMode == LockMode.DEVICE && prefs.siteBlock) SiteChoice(model, prefs)
+    if (owner && lockedUntil == 0L) {
+        OutlinedButton(onClick = {
+            if (model.lock.releaseOwner()) notify.show(ctx.getString(R.string.lock_released), null)
+        }, modifier = Modifier.padding(top = 12.dp)) { Text(stringResource(R.string.lock_release)) }
+    }
+}
+
+@Composable
+private fun General(model: MonoModel, host: AppHost, prefs: Prefs) {
+    val c = LocalMono.current
+    val ctx = LocalContext.current
+    val notify = LocalNotify.current
+    val update by Updates.available.collectAsStateWithLifecycle()
+    update?.let { u ->
+        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.upd_avail, u.alpha), fontSize = 16.sp, modifier = Modifier.weight(1f))
+            MonoButton(stringResource(R.string.upd_get), { host.open(u.apk) }, Kind.STEP)
+        }
+    }
+    Text(stringResource(R.string.language), fontSize = 14.sp, color = c.muted, modifier = Modifier.padding(bottom = 6.dp))
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        val langs = listOf("" to stringResource(R.string.lang_system), "de" to "Deutsch", "en" to "English")
+        langs.forEachIndexed { i, (l, label) ->
+            SegmentedButton(
+                selected = prefs.lang == l,
+                onClick = { if (prefs.lang != l) { model.settings.update { it.copy(lang = l) }; host.restart() } },
+                shape = SegmentedButtonDefaults.itemShape(i, langs.size), colors = monoSegColors(),
+            ) { Text(label) }
+        }
+    }
+    Column(Modifier.padding(top = 20.dp)) {
+        MonoCard {
+            if (!prefs.simple || prefs.routinesOn) {
+                SwitchRow(stringResource(R.string.awake), prefs.awake) { on -> model.settings.update { it.copy(awake = on) } }
+                CardDivider()
+            }
+            ActionRow(stringResource(R.string.share_app)) { host.share(ctx.getString(R.string.share_text) + " " + TaskLink.APP_URL) }
+            CardDivider()
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                ResetRow(onReset = {
+                    val before = model.controller.resetAll()
+                    val prefsBefore = model.settings.reset()
+                    model.closeRun()
+                    notify.show(ctx.getString(R.string.reset_done)) {
+                        model.controller.restoreAll(before)
+                        model.settings.update { prefsBefore }
+                    }
+                })
+            }
+        }
+    }
+    Text("Mono · " + stringResource(R.string.version, host.versionName), color = c.muted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 4.dp, vertical = 16.dp))
+}
+
+/** A row that opens a page: a white icon on its own colour, the name, and what is set. */
+@Composable
+private fun NavRow(icon: ImageVector, color: Long, title: Int, value: String? = null, onClick: () -> Unit) {
     val c = LocalMono.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 16.sp)
-            if (sub != null) Text(sub, color = c.muted, fontSize = 14.sp)
-        }
-        Icon(MonoIcons.Chevron, null, tint = c.muted)
+        Box(Modifier.size(30.dp).background(Color(color), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(17.dp)) }
+        Text(stringResource(title), fontSize = 16.sp, modifier = Modifier.weight(1f).padding(horizontal = 14.dp))
+        if (value != null) Text(value, color = c.muted, fontSize = 15.sp, maxLines = 1, modifier = Modifier.padding(end = 8.dp))
+        Icon(MonoIcons.Chevron, null, tint = c.muted, modifier = Modifier.size(16.dp))
     }
 }
 

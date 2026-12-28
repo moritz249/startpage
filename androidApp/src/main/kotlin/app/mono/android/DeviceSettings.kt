@@ -14,6 +14,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
+import mono.routine.RoutineRun
 import java.net.IDN
 
 enum class ThemeChoice { SYSTEM, LIGHT, DARK }
@@ -47,10 +48,38 @@ data class Prefs(
     val awake: Boolean = true,
     /** Last day the app was opened (yyyy-mm-dd, local); a new one opens the board for tidying up. */
     val lastDay: String? = null,
-    /** Notification, sound and vibration at the end of a phase (state.notify in the web app). */
-    val notify: Boolean = true,
+    /** Kinds of notifications that were switched off, see [Note]. */
+    val notesOff: Set<String> = emptySet(),
+    val sound: Boolean = true,
     /** App language: "" follows the phone, otherwise "de" or "en" (state.lang in the web app). */
     val lang: String = "",
+    /** Only one list of tasks; no focus, no timer. The simple… settings belong to it. */
+    val simple: Boolean = false,
+    val simpleLater: Boolean = false,
+    val simpleDone: Boolean = true,
+    val simpleOnTop: Boolean = false,
+    val simpleLarge: Boolean = false,
+    /** In the rows of the lists. Without the circle, completing is in the menu ⋯. */
+    val rowCircle: Boolean = true,
+    val rowNotes: Boolean = true,
+    val rowDue: Boolean = true,
+    val somedayOn: Boolean = true,
+    val somedayOpen: Boolean = true,
+    /** The way to the completed tasks at the end of the board. */
+    val boardDone: Boolean = true,
+    /** Around the large task on Start. */
+    val startDone: Boolean = true,
+    val startNote: Boolean = true,
+    val startDue: Boolean = true,
+    val upNext: Boolean = true,
+    val noteFolded: Boolean = false,
+    /** The Routines tab; off, no routine reminds either. The run… settings are for a running one. */
+    val routinesOn: Boolean = true,
+    val runTimer: Boolean = true,
+    val runNext: Boolean = false,
+    val runScale: Int = 100,
+    val readSteps: Boolean = false,
+    val iconsOff: Boolean = false,
 ) {
     val lockMode: LockMode get() = if (lockArm) LockMode.DEVICE else if (siteBlock) LockMode.SITES else LockMode.OFF
 
@@ -76,8 +105,10 @@ data class Prefs(
         put("boardTip", boardTip)
         put("awake", awake)
         lastDay?.let { put("lastDay", it) }
-        put("notify", notify)
+        put("notesOff", JsonArray(notesOff.map(::JsonPrimitive)))
         if (lang.isNotEmpty()) put("lang", lang)
+        put("runScale", runScale)
+        SWITCHES.forEach { (name, get) -> put(name, get(this@Prefs)) }
     }.toString()
 
     companion object {
@@ -88,9 +119,25 @@ data class Prefs(
         /** Languages the app has texts for. */
         val LANGS = listOf("de", "en")
 
+        /** How Mono begins for new people: as a simple list; the rest is added in the settings when wanted. */
+        val NEW_USER get() = Prefs(simple = true, routinesOn = false, upNext = false, timerOn = false)
+
+        /** The plain switches, all kept the same way. */
+        private val SWITCHES: List<Pair<String, (Prefs) -> Boolean>> = listOf(
+            "sound" to Prefs::sound, "simple" to Prefs::simple, "simpleLater" to Prefs::simpleLater, "simpleDone" to Prefs::simpleDone,
+            "simpleOnTop" to Prefs::simpleOnTop, "simpleLarge" to Prefs::simpleLarge, "rowCircle" to Prefs::rowCircle, "rowNotes" to Prefs::rowNotes,
+            "rowDue" to Prefs::rowDue, "somedayOn" to Prefs::somedayOn, "somedayOpen" to Prefs::somedayOpen, "boardDone" to Prefs::boardDone,
+            "startDone" to Prefs::startDone, "startNote" to Prefs::startNote, "startDue" to Prefs::startDue, "upNext" to Prefs::upNext,
+            "noteFolded" to Prefs::noteFolded, "routinesOn" to Prefs::routinesOn, "runTimer" to Prefs::runTimer, "runNext" to Prefs::runNext,
+            "readSteps" to Prefs::readSteps, "iconsOff" to Prefs::iconsOff,
+        )
+
+        /** Whoever used the app before a setting existed keeps what they know: a missing value is the default of [Prefs]. */
         fun fromJson(text: String?): Prefs {
             val o = text?.let { runCatching { Json.parseToJsonElement(it) as JsonObject }.getOrNull() } ?: return Prefs()
             fun bool(k: String, d: Boolean) = (o[k] as? JsonPrimitive)?.booleanOrNull ?: d
+            val std = Prefs()
+            fun flag(k: String) = bool(k, SWITCHES.first { it.first == k }.second(std))
             fun strings(k: String) = (o[k] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
             return Prefs(
                 theme = (o["theme"] as? JsonPrimitive)?.content?.let { n -> ThemeChoice.entries.firstOrNull { it.name == n } } ?: ThemeChoice.SYSTEM,
@@ -105,8 +152,32 @@ data class Prefs(
                 boardTip = bool("boardTip", false),
                 awake = bool("awake", true),
                 lastDay = (o["lastDay"] as? JsonPrimitive)?.contentOrNull,
-                notify = bool("notify", true),
+                // One switch for the timer's notifications until Alpha 7
+                notesOff = strings("notesOff").toSet() + if (bool("notify", true)) emptySet() else setOf(Note.FOCUS, Note.BREAK),
                 lang = (o["lang"] as? JsonPrimitive)?.contentOrNull?.takeIf { it in LANGS } ?: "",
+                runScale = ((o["runScale"] as? JsonPrimitive)?.intOrNull ?: 100).coerceIn(SCALE_MIN, SCALE_MAX),
+                sound = flag("sound"),
+                simple = flag("simple"),
+                simpleLater = flag("simpleLater"),
+                simpleDone = flag("simpleDone"),
+                simpleOnTop = flag("simpleOnTop"),
+                simpleLarge = flag("simpleLarge"),
+                rowCircle = flag("rowCircle"),
+                rowNotes = flag("rowNotes"),
+                rowDue = flag("rowDue"),
+                somedayOn = flag("somedayOn"),
+                somedayOpen = flag("somedayOpen"),
+                boardDone = flag("boardDone"),
+                startDone = flag("startDone"),
+                startNote = flag("startNote"),
+                startDue = flag("startDue"),
+                upNext = flag("upNext"),
+                noteFolded = flag("noteFolded"),
+                routinesOn = flag("routinesOn"),
+                runTimer = flag("runTimer"),
+                runNext = flag("runNext"),
+                readSteps = flag("readSteps"),
+                iconsOff = flag("iconsOff"),
             )
         }
 
@@ -127,8 +198,17 @@ data class Prefs(
 
 class DeviceSettings(context: Context) {
     private val sp = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-    private val _prefs = MutableStateFlow(Prefs.fromJson(sp.getString(KEY, null)))
+    private val _prefs = MutableStateFlow(sp.getString(KEY, null)?.let(Prefs::fromJson) ?: Prefs.NEW_USER)
     val prefs: StateFlow<Prefs> = _prefs.asStateFlow()
+
+    private val _run = MutableStateFlow(sp.getString(RUN, null)?.let(RoutineRun::decode))
+    /** The routine running on this phone. It is kept, so that it goes on after Android closed the app. */
+    val run: StateFlow<RoutineRun?> = _run.asStateFlow()
+
+    fun setRun(r: RoutineRun?) {
+        _run.value = r
+        sp.edit().putString(RUN, r?.encode()).apply()
+    }
 
     fun update(f: (Prefs) -> Prefs) {
         _prefs.update(f)
@@ -146,12 +226,13 @@ class DeviceSettings(context: Context) {
     /** Back to the defaults (“Reset everything”); the import from the shell stays done. */
     fun reset(): Prefs {
         val before = _prefs.value
-        update { Prefs(lastDay = it.lastDay) }
+        update { Prefs.NEW_USER.copy(lastDay = it.lastDay, lang = it.lang) }
         return before
     }
 
     companion object {
         const val FILE = "settings"
         const val KEY = "v"
+        private const val RUN = "run"
     }
 }

@@ -2,7 +2,7 @@
 
 [← Documentation](README.md) · [Native app](native-app.md) · [iPhone app](../iosApp/README.md) · [Android app](../androidApp/README.md)
 
-As of 25 Dec 2026. The goal is the same scope everywhere. The web app ([`deploy/index.html`](../deploy/index.html)) is the reference.
+As of 28 Dec 2026. The goal is the same scope everywhere. The web app ([`deploy/index.html`](../deploy/index.html)) is the reference.
 
 **Rule:** a pull request that adds or changes a feature updates this table. If one of the apps doesn't get it in the same PR, its
 column says **open** and the row is the to-do list. Board, timer, routines and sync rules belong in the core ([`shared/`](../shared)), so
@@ -16,34 +16,34 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Feature | Web | iPhone | Android |
 |---|---|---|---|
 | Start with the task, up next, note; Done, pause, next task, undo | ✓ | ✓ | ✓ |
-| ⋯ on Start: timer, note, date and next task on and off | **open** (only in the settings) | ✓ | **open** |
-| “Done” on Start on and off; hidden, it is in ⋯. The same for the completed tasks at the end of the board | **open** | ✓ | **open** |
-| Note right away while adding a task | **open** | ✓ | **open** |
-| Lists, bold, underlined and struck through text in notes | **open** (shows the marks) | ✓ | **open** (shows the marks) |
-| Circle to complete a task in the lists on and off; changing its icon there | **open** | ✓ | **open** |
-| ⋯ on the board and the list: icons, note and date in the rows on and off, sort by date or name, only what is due today or this week | **open** | ✓ | **open** |
-| Board with three different surfaces instead of counters, + at the bottom right | **open** | ✓ | **open** |
-| Colour already while adding; one tap for today, tomorrow or in a week, a calendar for the rest | **open** | ✓ | **open** |
-| Running routine: only the step, back / done / skip below it, own text size, timer and next step on and off | **open** | ✓ | **open** |
-| Tab bar with icons only | **open** | ✓ | **open** |
-| Swiping sideways between Start, board and routines | – | ✓ | **open** |
-| Tapping the task on Start opens “Edit task” | ✓ | ✓ | **open** (only renames) |
-| One large button at the bottom of Start: start focus, then Done; below it the running time at the left, “New” at the right | ✓ | changed: see the next line | **open** |
-| Timer off at first; when on, its time as a small button below the task; at the bottom always Done and + in one row | **open** | ✓ | **open** |
-| Switch the timer off at its time, and on again | ✓ below the task | ✓ with ⋯ | **open** |
+| ⋯ on Start: timer, note, date and next task on and off | **open** (only in the settings) | ✓ | ✓ |
+| “Done” on Start on and off; hidden, it is in ⋯. The same for the completed tasks at the end of the board | **open** | ✓ | ✓ |
+| Note right away while adding a task | **open** | ✓ | ✓ |
+| Lists, bold, underlined and struck through text in notes | **open** (shows the marks) | ✓ | ✓ |
+| Circle to complete a task in the lists on and off; changing its icon there | **open** | ✓ | ✓ |
+| ⋯ on the board and the list: icons, note and date in the rows on and off, sort by date or name, only what is due today or this week | **open** | ✓ | ✓ |
+| Board with three different surfaces instead of counters, + at the bottom right | **open** | ✓ | ✓ |
+| Colour already while adding; one tap for today, tomorrow or in a week, a calendar for the rest | **open** | ✓ | ✓ |
+| Running routine: only the step, back / done / skip below it, own text size, timer and next step on and off | **open** | ✓ | ✓ |
+| Tab bar with icons only | **open** | ✓ | ✓ |
+| Swiping sideways between Start, board and routines | – | ✓ | ✓ |
+| Tapping the task on Start opens “Edit task” | ✓ | ✓ | ✓ |
+| One large button at the bottom of Start: start focus, then Done; below it the running time at the left, “New” at the right | ✓ | changed: see the next line | changed: see the next line |
+| Timer off at first; when on, its time as a small button below the task; at the bottom always Done and + in one row | **open** | ✓ | ✓ |
+| Switch the timer off at its time, and on again | ✓ below the task | ✓ with ⋯ | ✓ |
 | Focus timer with start, pause, skip, reset; minutes at the timer | ✓ | ✓ | ✓ |
 | Board with Now / Next / Someday, drag & drop, task menu, colours, notes | ✓ | ✓ | ✓ |
-| Icons for tasks | ✓ | ✓ | **open** |
-| Due dates, also typed in the text (“tomorrow 3 pm”), with a reminder | ✓ | ✓ | **open** |
-| New and restored tasks go to Next, also when Now is empty | ✓ | ✓ | **open** |
+| Icons for tasks | ✓ | ✓ | ✓ |
+| Due dates, also typed in the text (“tomorrow 3 pm”), with a reminder | ✓ | ✓ | ✓ |
+| New and restored tasks go to Next, also when Now is empty | ✓ | ✓ | ✓ |
 | Done list with restore, suggestions while adding | ✓ | ✓ | ✓ |
-| Clear the Done list | ✓ | ✓ | **open** (only takes it over from another device) |
-| Routines: templates, editor, run, short version, days, reminder, reading aloud | ✓ | ✓ | **open** |
-| Start link of a routine | ✓ | ✓ own address `mono-focus:` | **open** |
-| Simple mode: one list, without focus, and its options | ✓ | ✓ | **open** |
-| Switches for routines, Someday and “Up next”; folding Someday and the note | ✓ | ✓ | **open** |
-| Calm view | ✓ | ✓ | ✓ (**open**: by double tap) |
-| Notifications: end of a phase, sound, each kind on its own | ✓ | ✓ | ✓ end of a phase and sound; the rest comes with routines and due dates |
+| Clear the Done list | ✓ | ✓ | ✓ |
+| Routines: templates, editor, run, short version, days, reminder, reading aloud | ✓ | ✓ | ✓ |
+| Start link of a routine | ✓ | ✓ own address `mono-focus:` | ✓ |
+| Simple mode: one list, without focus, and its options | ✓ | ✓ | ✓ |
+| Switches for routines, Someday and “Up next”; folding Someday and the note | ✓ | ✓ | ✓ |
+| Calm view | ✓ | ✓ | ✓ |
+| Notifications: end of a phase, sound, each kind on its own | ✓ | ✓ | ✓ |
 | Keep the display on | ✓ | ✓ | ✓ |
 | Running timer outside the app | – | ✓ Dynamic Island and Lock Screen | **open** |
 | Pause and resume outside the app | – | ✓ Lock Screen, Dynamic Island, widget | **open** |
@@ -74,7 +74,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Sync with code, QR and link; device list | ✓ | ✓ | ✓ |
 | Copy the tasks once by link or QR, without sync | ✓ | ✓ | ✓ |
 | Welcome on the very first start, focus explained once | ✓ | ✓ | **open** |
-| Begins as a simple list; focus, board and routines are added in the settings when wanted | ✓ | ✓ | **open** |
+| Begins as a simple list; focus, board and routines are added in the settings when wanted | ✓ | ✓ | ✓ |
 | Short tour on Start: add, start, board | ✓ | ✓ can be shown again under Help & feedback | **open** |
 | Help with a picture of the workflow | ✓ | ✓ | **open** (list only) |
 | German and English, switch | ✓ | ✓ in the iOS settings, linked from Mono | ✓ |
@@ -99,13 +99,14 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 - **iPhone, Basteleur and OpenDyslexic:** their licence reserves the font name, so the unchanged web files are used. If an iOS version
   can't read them, Kiosk shows Fraunces and OpenDyslexic is missing from the list.
 - **iPhone, “Same look on all devices” off:** own themes are still synced, only the choice stays on the device.
+- **Android, sorting the steps of a routine:** with “Move up” and “Move down” in the menu ⋯ of a step, on the iPhone by dragging.
 
 ## Order for Android
 
-1. **Everyday:** new tasks to Next, “Edit task”, one large button, clear Done, icons, due dates, then routines and simple mode.
-   The core has all of this already.
-2. **Appearance:** the look per theme first ([`SharedLook.kt`](../shared/src/commonMain/kotlin/mono/look/SharedLook.kt)), the rest builds on it.
-3. **First start:** welcome, tour, the workflow picture, folding Someday.
+Everyday is done (28 Dec 2026). Next:
 
-Each step is one or more PRs and a new alpha; the info page and the README follow automatically
+1. **Appearance:** the look per theme first ([`SharedLook.kt`](../shared/src/commonMain/kotlin/mono/look/SharedLook.kt)), the rest builds on it.
+2. **Android itself:** welcome, tour, the workflow picture, widget, running timer as a notification.
+
+Each step is one or more PRs; the info page and the README follow the next alpha automatically
 ([release-links.mjs](../tests/release-links.mjs)).
