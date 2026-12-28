@@ -13,6 +13,7 @@ the WebView shell in [`android/`](../android): same package `app.mono.android`, 
 | Tasks | Name, note with lists and formats, icon, colour, due date with reminder; a date in the text (“tomorrow 3pm”) is recognised; sort, filter by what is due | web app |
 | Start | One task, below it the timer (tap: start and pause, hold: minutes), at the bottom Done and +; what else is shown is in ⋯; calm view by double tap or after 30 s of focus; task size with two fingers | web app |
 | Routines | Templates, editor, days and time with a reminder, full and short version, one step at a time with its own timer, reading aloud, start link `mono-focus:routine=<id>` | web app |
+| Appearance | Themes with style, light or dark, accent colour, moving wallpapers, fonts (also three that are easy to read), emoji, shapes, sizes, alignment; own themes | web app |
 | Settings | A page for each part; language, each kind of notification on its own, reset everything (undo), notice of a newer alpha | web app |
 | Continue on another device | Tasks as a `#take=` link and QR code, as in the web app; such a link opening in the app takes the tasks over (undo) | web app |
 | Board | Now / Next / Someday; press and hold a task, then drag it to another place or section (the list scrolls at the edges); tap a task to edit it, ⋯ for the rest; clear Next (with undo) | web app |
@@ -26,9 +27,9 @@ the WebView shell in [`android/`](../android): same package `app.mono.android`, 
 On first start the app reads the shell's data from its WebView storage (`localStorage` of moritz249.github.io/startpage),
 including the sync code and the lock settings, so updating over the shell keeps tasks, sync and device owner.
 
-The app has the web app's 22 themes (colours and fonts generated from [design-tokens.json](../docs/design-tokens.json)), each in
-light and dark. Not taken over (deliberately, for now): custom themes (synced ones are kept, not shown), accent colour, font,
-wallpaper and layout options, the onboarding tour, keyboard shortcuts. What is still missing and when it comes: [parity.md](../docs/parity.md).
+The app has the web app's themes (colours and fonts generated from [design-tokens.json](../docs/design-tokens.json)), each in light
+and dark, with accent colour, wallpaper and font per theme, themes of one's own, and the same look on all devices. What is still
+missing and when it comes: [parity.md](../docs/parity.md).
 
 ## Build
 

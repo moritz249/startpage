@@ -470,4 +470,9 @@
     <string name="saturation">Saturation</string>
     <string name="brightness">Brightness</string>
     <string name="theme_based_on">Based on %s</string>
+    <string name="feedback">Send feedback</string>
+    <string name="feedback_subject">Feedback on Mono</string>
+    <string name="support">Help &amp; contact</string>
+    <string name="privacy">Privacy</string>
+    <string name="licenses">Licenses</string>
 </resources>

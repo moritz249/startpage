@@ -470,4 +470,9 @@
     <string name="saturation">Sättigung</string>
     <string name="brightness">Helligkeit</string>
     <string name="theme_based_on">Grundlage: %s</string>
+    <string name="feedback">Feedback geben</string>
+    <string name="feedback_subject">Feedback zu Mono</string>
+    <string name="support">Hilfe &amp; Kontakt</string>
+    <string name="privacy">Datenschutz</string>
+    <string name="licenses">Lizenzen</string>
 </resources>

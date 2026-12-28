@@ -15,7 +15,7 @@ deploy/index.html ──► tests/design-tokens.mjs ──► docs/design-tokens
 - Colours, tiles and task font weights come straight from the web app's code. Corners, neutral buttons, the timer's
   background and fonts per style are what the CSS does; they sit in `STYLES` and `EXTRA` in the script, measured from
   the web app at phone width. When a theme's CSS changes, update them there.
-- Fonts: the web app's `deploy/fonts/*.woff2` as TTF in `androidApp/src/main/res/font/` (same OFL licence, see `deploy/fonts/LICENSE.md`).
+- Fonts: the web app's `deploy/fonts/*.woff2` as TTF in `androidApp/src/main/res/font/` (same OFL licence; Basteleur and OpenDyslexic from their makers, see `deploy/fonts/LICENSE.md`).
   Basteleur has a Reserved Font Name and is not converted; Revue uses Fraunces in the apps.
 
 ## One theme

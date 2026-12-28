@@ -1,8 +1,12 @@
 package app.mono.android.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,30 +28,35 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -299,6 +308,8 @@ private fun Dot(color: Color, on: Boolean, label: String, plus: Boolean = false,
     }
 }
 
+private val HUES = (0..6).map { Color.hsv(it * 60f, 1f, 1f) }
+
 /** Any colour: by hue, saturation and brightness, or typed as `#rrggbb`. */
 @Composable
 fun ColorDialog(title: String, initial: Hex, onDismiss: () -> Unit, onPick: (Hex) -> Unit) {
@@ -308,20 +319,20 @@ fun ColorDialog(title: String, initial: Hex, onDismiss: () -> Unit, onPick: (Hex
     var saturation by remember { mutableFloatStateOf(start[1]) }
     var brightness by remember { mutableFloatStateOf(start[2]) }
     var typed by remember { mutableStateOf(initial.text) }
-    fun hsv() = Hex.of(android.graphics.Color.HSVToColor(floatArrayOf(hue, saturation, brightness)))
+    fun hsv(s: Float = saturation, v: Float = brightness) = Color.hsv(hue.coerceIn(0f, 360f), s, v)
     val color = Hex.of(typed)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                val shown = color ?: hsv()
+                val shown = color ?: hsv().hex()
                 Box(Modifier.fillMaxWidth().height(64.dp).clip(c.buttonShape).background(shown.color()).border(1.dp, c.line, c.buttonShape), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.next_step), color = shown.readable.color(), fontWeight = FontWeight.SemiBold)
                 }
-                ColorSlider(stringResource(R.string.hue), hue, 360f) { hue = it; typed = hsv().text }
-                ColorSlider(stringResource(R.string.saturation), saturation, 1f) { saturation = it; typed = hsv().text }
-                ColorSlider(stringResource(R.string.brightness), brightness, 1f) { brightness = it; typed = hsv().text }
+                ColorSlider(stringResource(R.string.hue), hue / 360, HUES) { hue = it * 360; typed = hsv().hex().text }
+                ColorSlider(stringResource(R.string.saturation), saturation, listOf(hsv(s = 0f), hsv(s = 1f))) { saturation = it; typed = hsv().hex().text }
+                ColorSlider(stringResource(R.string.brightness), brightness, listOf(Color.Black, hsv(v = 1f))) { brightness = it; typed = hsv().hex().text }
                 OutlinedTextField(
                     typed, { new ->
                         typed = new.trim().take(7)
@@ -341,18 +352,40 @@ fun ColorDialog(title: String, initial: Hex, onDismiss: () -> Unit, onPick: (Hex
     )
 }
 
+/** A bar in the [colors] from 0 to 1 with a round handle; tap or drag. */
 @Composable
-private fun ColorSlider(label: String, value: Float, max: Float, onChange: (Float) -> Unit) {
+private fun ColorSlider(label: String, value: Float, colors: List<Color>, onChange: (Float) -> Unit) {
     val c = LocalMono.current
-    val state = rememberSliderState(value, 0, 0f..max)
-    SideEffect { if (state.value != value) state.value = value }
+    val change by rememberUpdatedState(onChange)
     Column {
         Text(label, fontSize = 13.sp, color = c.muted)
-        Slider(
-            state, onValueChange = { state.value = it; onChange(it) },
-            colors = SliderDefaults.colors(thumbColor = c.fg, activeTrackColor = c.fg, inactiveTrackColor = c.line),
-            modifier = Modifier.semantics { contentDescription = label },
-        )
+        Canvas(
+            Modifier.fillMaxWidth().height(48.dp)
+                .semantics {
+                    contentDescription = label
+                    progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f)
+                    setProgress { change(it.coerceIn(0f, 1f)); true }
+                }
+                .pointerInput(Unit) {
+                    val edge = 14.dp.toPx()
+                    fun pick(x: Float) = change(((x - edge) / (size.width - 2 * edge)).coerceIn(0f, 1f))
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        down.consume()
+                        pick(down.position.x)
+                        drag(down.id) { it.consume(); pick(it.position.x) }
+                    }
+                },
+        ) {
+            val edge = 14.dp.toPx()
+            val thick = 16.dp.toPx()
+            drawRoundRect(
+                Brush.horizontalGradient(colors, edge, size.width - edge), Offset(0f, center.y - thick / 2), Size(size.width, thick), CornerRadius(thick / 2),
+            )
+            val handle = Offset(edge + value * (size.width - 2 * edge), center.y)
+            drawCircle(c.fg, edge, handle)
+            drawCircle(c.panel, edge - 3.dp.toPx(), handle)
+        }
     }
 }
 

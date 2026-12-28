@@ -57,14 +57,14 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Feature | Web | iPhone | Android |
 |---|---|---|---|
 | All built-in themes, light and dark | ✓ | ✓ | ✓ |
-| Light / dark, style, accent colour, wallpaper and font per theme | ✓ | ✓ | **open** |
-| Strength and speed of the wallpaper | ✓ | ✓ | **open** |
-| Easy-to-read fonts: Atkinson, Lexend, OpenDyslexic | ✓ | ✓ | **open** |
-| Own themes: build, change, delete, sync | ✓ | ✓ | **open** (kept, not shown) |
-| Same look on all devices | ✓ | ✓ | **open** |
+| Light / dark, style, accent colour, wallpaper and font per theme | ✓ | ✓ | ✓ |
+| Strength and speed of the wallpaper | ✓ | ✓ | ✓ |
+| Easy-to-read fonts: Atkinson, Lexend, OpenDyslexic | ✓ | ✓ | ✓ |
+| Own themes: build, change, delete, sync | ✓ | ✓ | ✓ |
+| Same look on all devices | ✓ | ✓ | ✓ |
 | App icon: dark and tinted form, choice of colours | – | ✓ | **open** |
 | Size of the task | ✓ | ✓ | ✓ |
-| Size of buttons and timer; align left; shapes; emoji; no icons | ✓ | ✓ | **open** |
+| Size of buttons and timer; align left; shapes; emoji; no icons | ✓ | ✓ | ✓ |
 | Drawn extras: grain on Papier, viewfinder corners on Taktik, Bauhaus bars | ✓ | – | **open** |
 
 ## Devices, first start, the rest
@@ -79,7 +79,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Help with a picture of the workflow | ✓ | ✓ | **open** (list only) |
 | German and English, switch | ✓ | ✓ in the iOS settings, linked from Mono | ✓ |
 | Reset everything with undo, recommend the app | ✓ | ✓ | ✓ |
-| Send feedback | ✓ | ✓ | **open** |
+| Send feedback | ✓ | ✓ | ✓ |
 | Board greeting on a new day | – | – | ✓ |
 
 ## Deliberate differences
@@ -101,12 +101,13 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 - **iPhone, “Same look on all devices” off:** own themes are still synced, only the choice stays on the device.
 - **Android, sorting the steps of a routine:** with “Move up” and “Move down” in the menu ⋯ of a step, on the iPhone by dragging.
 
+- **Android, fonts:** Basteleur and OpenDyslexic are the makers' own TTF and OTF files, because Android can't read the web's format
+  ([sources](../deploy/fonts/LICENSE.md)). Android has no font like Palatino, so “Elegant” is a lighter form of the serif font.
+
 ## Order for Android
 
-Everyday is done (28 Dec 2026). Next:
-
-1. **Appearance:** the look per theme first ([`SharedLook.kt`](../shared/src/commonMain/kotlin/mono/look/SharedLook.kt)), the rest builds on it.
-2. **Android itself:** welcome, tour, the workflow picture, widget, running timer as a notification.
+Everyday and the appearance are done (28 Dec 2026). Next is what belongs to Android itself: welcome, tour, the workflow picture,
+widget, running timer as a notification.
 
 Each step is one or more PRs; the info page and the README follow the next alpha automatically
 ([release-links.mjs](../tests/release-links.mjs)).

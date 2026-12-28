@@ -56,6 +56,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.net.Uri
+import android.os.Build
+import app.mono.android.Day
 import app.mono.android.LockMode
 import app.mono.android.MonoModel
 import app.mono.android.Note
@@ -292,6 +295,18 @@ private fun General(model: MonoModel, host: AppHost, prefs: Prefs) {
                 CardDivider()
             }
             ActionRow(stringResource(R.string.share_app)) { host.share(ctx.getString(R.string.share_text) + " " + TaskLink.APP_URL) }
+            CardDivider()
+            // Opens the mail app; only the version and the system come along, no tasks
+            ActionRow(stringResource(R.string.feedback)) {
+                host.open(
+                    "mailto:info249@proton.me?subject=" + Uri.encode(ctx.getString(R.string.feedback_subject)) +
+                        "&body=" + Uri.encode("\n\n---\nMono ${host.versionName}, Android ${Build.VERSION.RELEASE}"),
+                )
+            }
+            listOf(R.string.support to "support", R.string.privacy to "privacy", R.string.licenses to "licenses").forEach { (title, page) ->
+                CardDivider()
+                ActionRow(stringResource(title)) { host.open(TaskLink.APP_URL + page + "/#" + if (Day.locale(ctx).language == "de") "de" else "en") }
+            }
             CardDivider()
             Column(Modifier.padding(horizontal = 16.dp)) {
                 ResetRow(onReset = {
