@@ -61,7 +61,9 @@
   .btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--shadow); }
   .btn:hover::after { transform: translateX(4px); }
   .btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--shadow); }
-  .link { font: 13px "Space Mono", monospace; }
+  .btn.alt { background: var(--card); color: var(--fg); }
+  .btn.alt::after { content: "↓"; }
+  .btn.alt:hover::after { transform: translateY(3px); }
 
   .win { border: 1.5px solid var(--edge); border-radius: 4px; overflow: hidden; box-shadow: 6px 6px 0 var(--shadow); background: var(--card); margin: 0 6px 12vh 0; }
   .win .bar { height: 30px; border-bottom: 1.5px solid var(--edge); background: var(--bg); display: flex; align-items: center; padding: 0 10px; gap: 6px; }
@@ -199,17 +201,28 @@
   .more summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
   .more img { display: block; width: min(560px, 100%); height: auto; margin-top: 20px; }
 
-  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-right: 6px; }
-  .cards > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* odd number of cards: the last one spans the row */
-  .card { display: block; text-decoration: none; background: var(--card); border: 1.5px solid var(--edge); border-radius: 4px; padding: 18px 20px 20px; box-shadow: 6px 6px 0 var(--shadow); transition: transform .12s; }
-  .card:hover { transform: translate(-2px, -2px); }
-  .card .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 26px; }
-  .card h3 { font: 400 34px/1 "Instrument Serif", serif; margin: 0 0 6px; }
-  .card p { margin: 0; color: var(--muted); font-size: 15px; }
-  .card .ver { display: block; margin-top: 14px; }
+  /* Downloads: one row per device, name on the left, what the tap does on the right. The row for the visitor's own device moves into .dlMine */
+  .dlG { font: 12px/1.4 "Space Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; padding: 34px 0 10px; }
+  .dlMine[hidden] + div > .dlG:first-child { padding-top: 0; }
+  .dlG:not(:has(+ .dl)) { display: none; }   /* its only row moved up */
+  .dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; align-items: center; padding: 18px 0 8px; border-top: 1px solid var(--line); }
+  .dl h3 { font: 400 32px/1.05 "Instrument Serif", serif; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .dl p { grid-column: 1 / -1; margin: 6px 0 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+  .get { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap;
+    background: var(--card); border: 1.5px solid var(--edge); border-radius: 6px; }
+  .get:hover, .dlMine .get { background: var(--acc); color: var(--acc-fg); }
+  .dl details { grid-column: 1 / -1; font-size: 15px; }
+  .dl summary { width: fit-content; padding: 10px 0; cursor: pointer; font: 13px "Space Mono", monospace; color: var(--muted); }
+  .dl summary:hover { color: var(--fg); }
+  .dl summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  .dl ol { margin: 2px 0 12px; padding-left: 22px; }
+  .dl li { padding: 3px 0; }
+  .dl .meta { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+  .dlMine { margin: 0 6px 6px 0; padding: 18px 20px 6px; background: var(--card); border: 1.5px solid var(--edge); border-radius: 4px; box-shadow: 6px 6px 0 var(--shadow); }
+  .dlMine .dlG { padding: 0; }
+  .dlMine .dl { border-top: 0; padding-top: 10px; }
   .stamp { font: 11px/1.4 "Space Mono", monospace; letter-spacing: .08em; text-transform: uppercase; background: var(--hi); color: var(--hi-fg); padding: 3px 7px; border-radius: 4px; }
-  .help { margin: 26px 0 0; }
-  .help a:hover, .tag a:hover { color: var(--fg); }
+  .tag a:hover { color: var(--fg); }
 
   footer { border-top: 1px solid var(--line); padding: 22px 0 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
   footer a { text-decoration: none; }
@@ -217,11 +230,11 @@
   @media (max-width: 700px) {
     .hero { padding: 9vh 0 7vh; }
     section { grid-template-columns: 1fr; gap: 12px; padding: 36px 0 56px; }
-    .cards, dl { grid-template-columns: 1fr; }
+    dl { grid-template-columns: 1fr; }
     dd { border-top: 0; padding-top: 0; }
     dt { padding-bottom: 2px; }
   }
-  @media (prefers-reduced-motion: reduce) { .btn, .btn::after, .card { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .btn, .btn::after { transition: none; } }
 </style>
 </head>
 <body>
@@ -232,7 +245,7 @@
     <span class="tag">Aufgaben-App · kostenlos · offline</span>
     <h1>Eine Aufgabe <i>nach der anderen.</i></h1>
     <p>Mono zeigt nur, woran du gerade arbeitest. Der Rest wartet, bis er dran ist.</p>
-    <div class="act"><a class="btn" href="../">Im Browser öffnen</a><a class="link" href="#download">Downloads ↓</a></div>
+    <div class="act"><a class="btn" href="../">Im Browser öffnen</a><a class="btn alt" href="#download">Herunterladen</a></div>
   </header>
 
   <div class="win"><div class="bar"><span></span><span></span><span></span><small class="tag">Demo</small></div>
@@ -297,16 +310,35 @@
       <span class="tag">III · Download</span>
       <div>
         <h2>Überall <i>dieselbe App.</i></h2>
-        <div class="cards">
+        <div class="dlMine" id="dlMine" hidden><p class="dlG">Für dein Gerät</p></div>
+        <div>
           <!-- downloads: generated by tests/release-links.mjs, do not edit by hand -->
-          <a class="card" href="../#install"><div class="top"><span class="tag">Web</span><span class="tag">→</span></div><h3>Browser</h3><p>Läuft überall. Auf Android auch als App installierbar.</p></a>
-          <a class="card" href="../#install"><div class="top"><span class="tag">iOS</span><span class="tag">→</span></div><h3>iPhone</h3><p>Safari → Teilen → Zum Home-Bildschirm.</p></a>
-          <a class="card" id="alpha" data-alpha="8" href="https://github.com/moritz249/startpage/releases/download/android-preview-8/Mono-Preview-alpha8.apk"><div class="top"><span class="stamp">Alpha</span><span class="tag" id="alphaSize">APK</span></div><h3>Android</h3><p>Native App zum Testen. Sperrt ablenkende Seiten, noch nicht das ganze Gerät.</p><span class="tag ver" id="alphaVer">Alpha 8</span></a>
-          <a class="card" href="../download/Mono-Windows.zip" download><div class="top"><span class="stamp">Fokus-Sperre</span><span class="tag">ZIP · 274 KB</span></div><h3>Windows</h3><p>Entpacken, MonoLock.exe starten.</p><span class="tag ver">Stand 10.12.2026</span></a>
-          <a class="card" href="../download/Mono-Chrome.zip" download><div class="top"><span class="tag">Erweiterung</span><span class="tag">ZIP · 31 KB</span></div><h3>Chrome &amp; Edge</h3><p>Popup mit Timer, Mono im neuen Tab. Entpacken, im Entwicklermodus laden.</p><span class="tag ver">Version 2.2 · 20.12.2026</span></a>
+          <p class="dlG">Handy</p>
+          <div class="dl" id="dl-iphone"><h3>iPhone</h3><a class="get" id="iosGo" href="../#install">Einrichten →</a><p>Mono kommt aus Safari auf den Home-Bildschirm, auch auf dem iPad.</p>
+            <details><summary>So geht’s</summary><ol><li><a href="../">Mono</a> auf dem iPhone in Safari öffnen</li><li>„Teilen“ antippen, eventuell zuerst •••</li><li>„Zum Home-Bildschirm“ wählen, dann „Hinzufügen“</li></ol></details></div>
+          <div class="dl" id="dl-android"><h3>Android <span class="stamp">Alpha</span></h3><a class="get" id="alpha" data-alpha="8" href="https://github.com/moritz249/startpage/releases/download/android-preview-8/Mono-Preview-alpha8.apk" aria-label="Android-App laden">Laden ↓</a><p>App zum Testen. Sperrt ablenkende Seiten, noch nicht das ganze Gerät.</p>
+            <details><summary>So geht’s</summary><ol><li>„Laden“ antippen und die Datei öffnen</li><li>„Aus dieser Quelle zulassen“ bestätigen</li><li>„Installieren“ antippen</li></ol><p class="meta"><span id="alphaVer">Alpha 8</span> · <span id="alphaSize">APK</span> · ab Android 9 · <a id="alphaNotes" href="https://github.com/moritz249/startpage/releases/tag/android-preview-8">Neues und was zu testen ist</a></p></details></div>
+          <p class="dlG">Computer</p>
+          <div class="dl" id="dl-windows"><h3>Windows</h3><a class="get" href="../download/Mono-Windows.zip" download aria-label="Windows-App laden">Laden ↓</a><p>App mit Fokus-Sperre für Seiten oder das ganze Gerät.</p>
+            <details><summary>So geht’s</summary><ol><li>ZIP entpacken, den Ordner an einen festen Platz legen</li><li>MonoLock.exe starten</li><li>Warnt Windows: „Weitere Informationen“, dann „Trotzdem ausführen“</li></ol><p class="meta">Stand 10.12.2026 · ZIP · 274 KB · Windows 11 · <a href="https://github.com/moritz249/startpage/blob/main/windows/SETUP.md">Anleitung (Englisch)</a></p></details></div>
+          <div class="dl" id="dl-chrome"><h3>Chrome &amp; Edge</h3><a class="get" href="../download/Mono-Chrome.zip" download aria-label="Erweiterung für Chrome und Edge laden">Laden ↓</a><p>Erweiterung: Timer im Popup, Mono in jedem neuen Tab.</p>
+            <details><summary>So geht’s</summary><ol><li>ZIP entpacken, die Ordner an einen festen Platz legen</li><li>chrome://extensions oder edge://extensions öffnen, Entwicklermodus einschalten</li><li>„Entpackte Erweiterung laden“: Ordner „Mono“, für neue Tabs auch „Mono-Tab“</li></ol><p class="meta">Version 2.2 · 20.12.2026 · ZIP · 31 KB · <a href="https://github.com/moritz249/startpage/blob/main/chrome/SETUP.md">Anleitung (Englisch)</a></p></details></div>
+          <p class="dlG">Ohne Installation</p>
+          <div class="dl" id="dl-browser"><h3>Browser</h3><a class="get" href="../" aria-label="Mono im Browser öffnen">Öffnen →</a><p>Läuft überall, auch auf Mac und Linux.</p></div>
           <!-- /downloads -->
         </div>
-        <p class="help tag">Anleitung (Englisch): <!-- guides: generated --><a href="https://github.com/moritz249/startpage/blob/main/windows/SETUP.md">Windows</a> · <a href="https://github.com/moritz249/startpage/blob/main/chrome/SETUP.md">Chrome &amp; Edge</a> · <a id="alphaNotes" href="https://github.com/moritz249/startpage/releases/tag/android-preview-8">Android Alpha: was testen</a><!-- /guides --></p>
+        <script>
+        /* The visitor's own device comes first, with its steps open. Without a match (Mac, Linux) that is the browser.
+           Right behind the rows, so nothing jumps while the page loads */
+        (() => {
+          const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          const row = document.getElementById(ios ? 'dl-iphone' : /Android/.test(ua) ? 'dl-android' : /Windows NT/.test(ua) ? 'dl-windows' : 'dl-browser');
+          const mine = document.getElementById('dlMine');
+          if (!ios) document.getElementById('iosGo').remove();   // the steps only open on the iPhone itself
+          mine.append(row); mine.hidden = false;
+          const d = row.querySelector('details'); if (d) d.open = true;
+        })();
+        </script>
       </div>
     </section>
 
@@ -543,7 +575,7 @@
 </script>
 <script>
 /* Android alpha: link, date and size of the newest android-preview release from the GitHub API.
-   The static card (tests/release-links.mjs) stays as it is if the API can't be reached or the rate limit is used up. */
+   The static row (tests/release-links.mjs) stays as it is if the API can't be reached or the rate limit is used up. */
 (() => {
   const card = document.getElementById('alpha');
   if (!card || !window.fetch) return;
