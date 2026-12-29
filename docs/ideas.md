@@ -2,7 +2,7 @@
 
 [← Documentation](README.md)
 
-As of 23 Dec 2026. Ideas that are recorded but not scheduled. Routines, the optional “when” and the “I'll continue here” note are built.
+As of 29 Dec 2026. Ideas that are recorded but not scheduled. Routines, the optional “when” and the “I'll continue here” note are built.
 Planning for the native app is in [native-app.md](native-app.md).
 
 ## 1. Routines
@@ -43,3 +43,15 @@ Decided 24 Dec 2026: routines are part of the first iPhone version ([parity.md](
 
 The research behind Mono's features now has its own page: [Forschung hinter Mono](forschung.md) (German). For each feature it
 lists the finding, how certain it is, its limits, what follows for the app, and the source.
+
+## 4. Android as a packaged web app (Capacitor test)
+
+Noted 29 Dec 2026, not scheduled. Mo's idea: only Apple native, everything else through the web app. That would leave two
+interfaces to maintain instead of three.
+
+- **The test:** package the web app as an Android app with [Capacitor](https://capacitorjs.com) and compare it with the
+  native Android app (Alpha 8) on the Galaxy S10e.
+- **Still needs its own Android code:** widget, timer notification and blocking. The packaged web app does not bring these along.
+- **Windows, Mac, Linux:** the installed web app is enough, no framework needed.
+- **iPhone:** stays native.
+- **Open decision:** whether Android stays native. To be decided after the test; until then nothing changes.
