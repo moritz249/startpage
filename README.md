@@ -22,7 +22,7 @@ Free, no account, works offline. In English and German.
 - **One task, large.** The home screen shows what you are working on now, in wide windows with all your tasks beside it. Mark it done and the next one moves up.
 - **Four tabs, like an app.** Start · Board · Routines · Options at the bottom, on the phone and on the desktop.
 - **Focus timer (optional).** Focus, then a break, with adjustable lengths. Each phase ends with a short sound (plus a notification if Mono is in the background), and you start the next one yourself. Switch the timer off right at the timer or in the settings.
-- **Calm view.** Hide everything except the task (button at the top right, or F). During focus time this happens by itself after 30 seconds without input.
+- **Calm view.** Hide everything except the task (⋯ at the top right, or F). During focus time this happens by itself after 30 seconds without input.
 - **Board.** Now · Next · Someday. Drag to sort, give tasks a color and an icon, see the focus time per task. Fully usable with the keyboard.
 - **Routines.** Recurring sequences such as a morning routine: steps one after another, large in the middle, each with its own timer. They stay after you finish them, no streaks.
 - **Starts simple.** At first Mono is just one list of tasks; a Someday section can be switched on. Focus, timer, board and routines are one tap away in the options, if you want them.
