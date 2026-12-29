@@ -50,8 +50,19 @@
         const r = contrast(el, base);
         check(`TC1 Kontrast ${sel} – ${key}`, r >= 4.5, r.toFixed(1));
       }
-      const wa = getComputedStyle($('add')).fontWeight, wb = getComputedStyle($('boardBtn')).fontWeight;
-      check(`TC2 Neue Aufgabe und Board gleich stark – ${key}`, $('add').classList.contains('isStep') || wa === wb, `${wa} / ${wb}`);
+      // TC2 Wider windows, built like the iPhone app: Done is the coloured button, + stands beside it in one row, the time is below the task
+      if (!barMQ.matches) {
+        const box = id => $(id).getBoundingClientRect(), d = box('done'), a = box('add'), tm = box('timer');
+        check(`TC2 Erledigt und + in einer Reihe, Zeit unter der Aufgabe – ${key}`, $('done').classList.contains('isStep') && Math.abs(d.top - a.top) < 2 && a.left > d.right && d.width > 3 * a.width && (!state.timerOn || (tm.top > box('task').bottom - 2 && tm.bottom < d.top)),
+          `${Math.round(d.width)} / ${Math.round(a.width)}, ${Math.round(tm.top)} / ${Math.round(box('task').bottom)}`);
+        for (const id of ['tTime', 'add', 'startMenu']) { const r = contrast($(id), base); check(`TC2 Kontrast ${id} – ${key}`, r >= 4.5, r.toFixed(1)); }
+        openBoard(); state.notes['Angebot für Kunde schreiben'] = 'x'; renderBoard(); await tick();
+        for (const sel of ['.col[data-col=now] .t', '.col[data-col=now] .noteL', '.col[data-col=backlog] .t', '.col[data-col=later] .statLabel span', '#histBtn span']) {
+          const el = document.querySelector('#boardOv ' + sel); if (!el?.getClientRects().length) continue;
+          const r = contrast(el, base); check(`TC2 Kontrast Board ${sel} – ${key}`, r >= 4.5, r.toFixed(1));
+        }
+        delete state.notes['Angebot für Kunde schreiben']; close('boardOv', true); render(); updateStep(); await tick();
+      }
       check(`TC3 genau ein nächster Schritt – ${key}`, document.querySelectorAll('#stage .isStep').length === 1, String(document.querySelectorAll('#stage .isStep').length));
       // TC20 Narrow (iPhone): bottom tabs and Aa button easy to read
       for (const sel of ['#tabStart', '#tabBoard', '#tabOpt', '#sizeBtn']) {
@@ -93,6 +104,18 @@
     finishTask(); const paused = pausing && !$('pauseSkip').hidden; $('pauseSkip').click(); hideToast();
     check('TC17 Pause überspringbar, nächste rückt nach', paused && !pausing && state.now[0] === 'A1' && !state.doneText, state.now.join());
     state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.backlog = ['Steuer vorbereiten']; state.history = state.history.filter(h => h.t !== 'B1'); render();
+
+    // TC75 ⋯ on Start and on the board (wider windows): switches work, sorting keeps every task and leaves Now alone
+    if (!barMQ.matches) {
+      const pick = (btn, key) => { $(btn).click(); const b = [...document.querySelectorAll('#rowMenu .mi')].find(x => x.firstChild.textContent === tr(key)); b?.click(); return !!b; }, keep = JSON.stringify(state);
+      state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick();
+      const off = pick('startMenu', 'dotsNote') && !$('notes').getClientRects().length, on = pick('startMenu', 'dotsNote') && !!$('notes').getClientRects().length;
+      state.backlog = ['C', 'A', 'B']; state.due = { B: { d: dayPlus(1) } }; openBoard(); render(); await tick();
+      const now = state.now.join(), name = pick('boardMenu', 'dotsByName') && state.backlog.join() === 'A,B,C', due = pick('boardMenu', 'dotsByDue') && state.backlog.join() === 'B,A,C';
+      const circle = pick('boardMenu', 'dotsCircle') && !document.querySelector('#boardOv .chk').getClientRects().length; pick('boardMenu', 'dotsCircle');
+      check('TC75 ⋯-Menüs: ein- und ausblenden, sortieren', off && on && name && due && circle && state.now.join() === now && !menuFor, [off, on, name, due, circle].join());
+      close('boardOv', true); Object.assign(state, JSON.parse(keep)); applyShows(); render(); hideToast(); await tick();
+    }
 
     // TC4 “Up next” shows the second task from Now
     state.upNext = false; updateStep(); const upOff = $('upNext').hidden; state.upNext = true; updateStep();
