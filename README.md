@@ -28,7 +28,7 @@ Free, no account, works offline. In English and German.
 - **Starts simple.** At first Mono is just one list of tasks; a Someday section can be switched on. Focus, timer, board and routines are one tap away in the options, if you want them.
 - **Your look.** Themes in light and dark, accent color, font, wallpaper, task size, and your own saved themes.
 - **Sync (optional).** End-to-end encrypted across your devices, no account. Or a one-time copy to another device via QR code or link.
-- **Focus lock** in the Android and Windows apps: lock the device until the focus time is over, or just block distracting sites.
+- **Focus lock** in the Windows app: lock the device until the focus time is over, or just block distracting sites. The Android alpha blocks sites only.
 
 ## Download
 
@@ -37,8 +37,7 @@ Free, no account, works offline. In English and German.
 |---|---|---|
 | Browser | [moritz249.github.io/startpage](https://moritz249.github.io/startpage/) | runs everywhere, installable as a PWA |
 | iPhone / iPad | open in Safari → Share → “Add to Home Screen” | [steps in the app](https://moritz249.github.io/startpage/#install) |
-| Android | [Mono.apk](https://moritz249.github.io/startpage/download/Mono.apk) | version 1.5, with focus lock · [setup](android/SETUP.md) |
-| Android, native (alpha) | [Mono-Preview-alpha8.apk](https://github.com/moritz249/startpage/releases/download/android-preview-8/Mono-Preview-alpha8.apk) | alpha 8, installs next to the app above · [what's new and what to test](https://github.com/moritz249/startpage/releases/tag/android-preview-8) · [all alphas](https://github.com/moritz249/startpage/releases) |
+| Android (alpha) | [Mono-Preview-alpha8.apk](https://github.com/moritz249/startpage/releases/download/android-preview-8/Mono-Preview-alpha8.apk) | alpha 8, native app, blocks distracting sites · [what's new and what to test](https://github.com/moritz249/startpage/releases/tag/android-preview-8) |
 | Windows 11 | [Mono-Windows.zip](https://moritz249.github.io/startpage/download/Mono-Windows.zip) | with focus lock · [setup](windows/SETUP.md) |
 | Chrome & Edge | [Mono-Chrome.zip](https://moritz249.github.io/startpage/download/Mono-Chrome.zip) | version 2.2, popup and new tab · [setup](chrome/SETUP.md) |
 <!-- /downloads -->
