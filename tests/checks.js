@@ -336,6 +336,7 @@
     check('TC33 Uhrzeit nicht doppelt', !rMeta({ steps: [{ t: 'a', min: 1 }], time: '18:00', when: '18 Uhr' }).includes('18 Uhr') && rMeta({ steps: [], when: 'Nach dem Essen' }).includes('Nach dem Essen'));
 
     // TC36 Privacy, help and licenses are linked in the settings; sync data can be deleted, after a question
+    check('TC36 Downloads in den Optionen verlinkt', $('lnkGet').href === APP_URL + 'info/#download' && !!$('lnkGet').closest('[data-page=main]'), $('lnkGet').href);
     check('TC36 Datenschutz, Hilfe, Lizenzen verlinkt', ['lnkPriv', 'lnkSupp', 'lnkLic'].every(id => $(id).href.startsWith(APP_URL)), $('lnkPriv').href);
     const hadSync = !!sync; $('syncDel').click(); await tick();
     check('TC36 Sync-Daten löschen fragt vorher nach', $('linkAsk').classList.contains('open') && !!sync === hadSync, $('linkAskT').textContent);

@@ -84,7 +84,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 
 ## Deliberate differences
 
-- **Only in the web app:** keyboard shortcuts, the compact view `?mini`, several windows, installing from the browser and the side list
+- **Only in the web app:** keyboard shortcuts, the compact view `?mini`, several windows, installing from the browser, the link to the downloads in the settings and the side list
   on wide screens. A phone has no use for them.
 - **Web, timer outside the app and widget:** a website can't offer either.
 - **App icon:** a web page can't change the icon of an installed app, so this is only for the phone apps.
