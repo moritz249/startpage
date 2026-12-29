@@ -336,7 +336,7 @@
     <string name="routine_start">Routine starten</string>
     <string name="minutes_title">Minuten</string>
     <string name="no_timer">kein Timer</string>
-    <string name="run_leave">Offen lassen und etwas anderes ansehen</string>
+    <string name="run_leave">Zu den Aufgaben, die Routine läuft weiter</string>
     <string name="step_of">Schritt %1$d von %2$d</string>
     <string name="time_up">Zeit um.</string>
     <string name="then">Danach: %1$s</string>

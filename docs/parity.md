@@ -26,6 +26,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Colour already while adding; one tap for today, tomorrow or in a week, a calendar for the rest | **open** | ✓ | ✓ |
 | Running routine: only the step, back / done / skip below it, own text size, timer and next step on and off | **open** | ✓ | ✓ |
 | Tab bar with icons only | ✓ in windows from 601 px, on phones **open** | ✓ | ✓ |
+| Running routine: pulling it down leads to the board, the routine keeps running and the bar leads back | ✓ | ✓ also with the arrow at the top | ✓ also with the arrow at the top |
 | Swiping sideways between Start, board and routines | – | ✓ | ✓ |
 | Tapping the task on Start opens “Edit task” | ✓ | ✓ | ✓ |
 | One large button at the bottom of Start: start focus, then Done; below it the running time at the left, “New” at the right | ✓ on phones; in windows from 601 px as in the next line | changed: see the next line | changed: see the next line |

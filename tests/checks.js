@@ -267,6 +267,18 @@
       if (touch && $('rrMini').getBoundingClientRect().height < 43.5) tiny.push('rrMini');
       $('rrMini').click(); await tick();
       check('TC24 Routine läuft weiter beim Tabwechsel, Mini-Leiste führt zurück', miniOn && curView() === 'start' && $('rrMini').hidden && state.rrun?.i === 1, `mini ${miniOn}, view ${curView()}`);
+      // TC76 Pulling the running step down leads to the board, a task can be added there and the run keeps going; a short pull springs back
+      if (touch && window.Touch) {
+        const rp = $('routRun').querySelector('.panel'), pullBy = async by => {
+          const at = y => [new Touch({ identifier: 1, target: $('rrStep'), clientX: 100, clientY: y })], fire = (t, y) => $('rrStep').dispatchEvent(new TouchEvent(t, { bubbles: true, cancelable: true, touches: y == null ? [] : at(y) }));
+          fire('touchstart', 200); for (let k = 1; k <= 6; k++) { fire('touchmove', 200 + by * k / 6); await new Promise(r => setTimeout(r, 20)); } fire('touchend'); await new Promise(r => setTimeout(r, 300)); };
+        await pullBy(45); const stays = curView() === 'start';
+        await pullBy(rp.offsetHeight / 2); const there = curView() === 'board' && !$('rrMini').hidden && state.rrun?.i === 1 && !rp.style.transform;
+        open('addOv'); $('addInput').value = 'Aus der Routine'; $('addForm').requestSubmit(); await tick(); hideToast();
+        const added = [...state.now, ...state.backlog].includes('Aus der Routine') && state.rrun?.i === 1; state.backlog = state.backlog.filter(x => x !== 'Aus der Routine'); state.now = state.now.filter(x => x !== 'Aus der Routine');
+        $('rrMini').click(); await tick();
+        check('TC76 Laufende Routine nach unten wischen führt zum Board', stays && there && added && curView() === 'start', [stays, there, added, curView()].join());
+      }
       state.rrun = null; close('routRun'); close('routOv');
       check('TC21 Tippflächen ≥ 44 pt (Touch)', tiny.length === 0, [...new Set(tiny)].join(', '));
     }

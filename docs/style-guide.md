@@ -53,7 +53,9 @@ When this guide and [Design](design.md) disagree, Design wins (one coloured next
   with an `aria-label` that names the object ("New task", "New routine"). It is coloured only when it is the next step.
 - **Something that runs belongs to Start, not to a modal.** A running routine is the content of the Start tab: the tab
   bar stays, other tabs stay usable, and while you are on another tab a mini bar above the tab bar shows the step and
-  time (like the mini player in iOS Music, or a Live Activity). Tapping it returns to Start. Ending is an explicit ✕.
+  time (like the mini player in iOS Music, or a Live Activity). Tapping it returns to Start. Pulling the step
+  down leads to the board (as does the arrow at the top in the phone apps, which hide the tab bar meanwhile): a step can be
+  “write the to-do list”. Ending is explicit, behind ⋯.
 
 ## 3. Lists
 

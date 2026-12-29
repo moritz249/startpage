@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 29.12.2026 (Board während einer laufenden Routine, Version 161)**:
+- Wunsch Moritz: Ein Schritt kann „To-do-Liste schreiben“ heißen, dafür muss man ans Board kommen. Idee: nach unten wischen
+- Laufenden Schritt nach unten wischen: Board (bzw. Liste) geht auf, die Routine läuft weiter, die Leiste unten führt zurück. Web, iPhone und Android
+- iPhone und Android: Der Pfeil oben links führt jetzt direkt zum Board statt zu den Routinen. Die Tab-Leiste bleibt dort während des Ablaufs ausgeblendet
+- checks.js: TC76 neu (nur Touch). iPhone 13 1015/1015, Desktop 1255/1257 (TC2 bei taktik, ohne die Änderung genauso). Native Apps: Tests in der CI. Nicht geprüft: echte Geräte
+
 **Stand 29.12.2026 (Downloads in den Optionen, Version 160)**:
 - Moritz musste den Android-Download auf dem iPhone suchen: Optionen → „Downloads“ öffnet jetzt die Info-Seite beim Download (`lnkGet`). Die Info-Seite gibt es nur auf Deutsch
 - Nur in der Web-App, die nativen Apps bekommen die Zeile nicht (docs/parity.md)
