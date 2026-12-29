@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 29.12.2026 (Info-Seite: Downloads übersichtlicher)**:
+- Wunsch Moritz: „bessere Übersicht über die Downloads? Intuitiver?“
+- Statt fünf großer Karten eine Zeile je Gerät, geordnet nach Handy, Computer, ohne Installation. Rechts ein Knopf, der sagt, was passiert (Einrichten, Laden, Öffnen)
+- Das eigene Gerät steht oben als „Für dein Gerät“, die Schritte sind dort aufgeklappt. Mac und Linux: Browser
+- „So geht’s“ je Zeile auf Deutsch, darin auch Version, Größe und Link zur Anleitung. Oben auf der Seite ist „Herunterladen“ jetzt ein Knopf
+- Geprüft in Chromium mit den Kennungen von iPhone, Android, Windows und Mac. Nicht geprüft: echte Geräte
+
 **Stand 27.12.2026 (iPhone-App, Feedback Teil 2)**:
 - Notizen mit Aufzählung, fett, unterstrichen, durchgestrichen: Leiste über der Tastatur, gespeichert als einfacher Text (docs/sync-format.md). Web und Android zeigen die Zeichen noch roh
 - „Jetzt“ ist leer ohne Text. Kreis zum Abhaken lässt sich ausblenden. Symbol einer Aufgabe: Tipp darauf oder ⋯. Auf Start wächst es mit dem Text
