@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 29.12.2026 (Downloads in den Optionen, Version 160)**:
+- Moritz musste den Android-Download auf dem iPhone suchen: Optionen → „Downloads“ öffnet jetzt die Info-Seite beim Download (`lnkGet`). Die Info-Seite gibt es nur auf Deutsch
+- Nur in der Web-App, die nativen Apps bekommen die Zeile nicht (docs/parity.md)
+- checks.js: TC36 ergänzt. iPhone 13 1014/1014, Desktop 1257/1257. Nicht geprüft: echtes iPhone
+
 **Stand 29.12.2026 (Info-Seite: Downloads übersichtlicher)**:
 - Wunsch Moritz: „bessere Übersicht über die Downloads? Intuitiver?“
 - Statt fünf großer Karten eine Zeile je Gerät, geordnet nach Handy, Computer, ohne Installation. Rechts ein Knopf, der sagt, was passiert (Einrichten, Laden, Öffnen)
