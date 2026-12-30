@@ -117,6 +117,8 @@ fun SettingsScreen(model: MonoModel, prefs: Prefs, onOpen: (Screen) -> Unit) {
                 CardDivider(60)
                 NavRow(MonoIcons.Next, 0xFF00A5A5, R.string.move_sec) { onOpen(Screen.MOVE) }
                 CardDivider(60)
+                NavRow(MonoIcons.Share, 0xFFE0457B, R.string.share_app) { onOpen(Screen.SHARE) }
+                CardDivider(60)
                 NavRow(MonoIcons.Gear, 0xFF8E8E93, R.string.general, update?.let { stringResource(R.string.upd_avail, it.alpha) }) { onOpen(Screen.GENERAL) }
                 CardDivider(60)
                 NavRow(MonoIcons.Help, 0xFFAF52DE, R.string.help) { onOpen(Screen.HELP) }
@@ -156,6 +158,7 @@ fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState
         Screen.OWN_THEME -> R.string.own_theme
         Screen.NOTIFICATIONS -> R.string.notifications
         Screen.LOCK -> R.string.lock
+        Screen.SHARE -> R.string.share_app
         else -> R.string.general
     }
     Column(Modifier.fillMaxSize()) {
@@ -196,6 +199,7 @@ fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState
                 Screen.OWN_THEME -> OwnThemePage(model, onBack)
                 Screen.NOTIFICATIONS -> NotificationOptions(model, host, prefs)
                 Screen.LOCK -> LockOptions(model, prefs)
+                Screen.SHARE -> ShareOptions(host)
                 else -> General(model, host, prefs) { onOpen(Screen.FOCUS) }
             }
         }
@@ -308,8 +312,6 @@ private fun General(model: MonoModel, host: AppHost, prefs: Prefs, onStart: () -
                 ActionRow(stringResource(R.string.tour_again)) { model.settings.update { it.copy(tour = 0) }; onStart() }
                 CardDivider()
             }
-            ActionRow(stringResource(R.string.share_app)) { host.share(ctx.getString(R.string.share_text) + " " + TaskLink.APP_URL) }
-            CardDivider()
             // Opens the mail app; only the version and the system come along, no tasks
             ActionRow(stringResource(R.string.feedback)) {
                 host.open(
@@ -336,6 +338,30 @@ private fun General(model: MonoModel, host: AppHost, prefs: Prefs, onStart: () -
         }
     }
     Text("Mono · " + stringResource(R.string.version, host.versionName), color = c.muted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 4.dp, vertical = 16.dp))
+}
+
+/** The app itself or the page that explains it. de/ has the German link preview and passes on to the app, as in the web app. */
+@Composable
+private fun ShareOptions(host: AppHost) {
+    val c = LocalMono.current
+    val ctx = LocalContext.current
+    val app = if (Day.locale(ctx).language == "de") "de/" else ""
+    MonoCard {
+        listOf(Triple(R.string.share_app_t, R.string.share_app_sub, app), Triple(R.string.share_info_t, R.string.share_info_sub, "info/")).forEachIndexed { i, (title, sub, path) ->
+            if (i > 0) CardDivider()
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button) { host.share(ctx.getString(R.string.share_text) + " " + TaskLink.APP_URL + path) }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 14.dp)) {
+                    Text(stringResource(title), fontSize = 16.sp)
+                    Text(stringResource(sub), color = c.muted, fontSize = 13.sp)
+                }
+                Icon(MonoIcons.Share, null, tint = c.muted, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
 }
 
 /** A row that opens a page: a white icon on its own colour, the name, and what is set. */

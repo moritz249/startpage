@@ -48,6 +48,7 @@ struct SettingsView: View {
                         LabeledContent { Text(model.sync.phase == "off" ? "Off" : "On") } label: { row("Devices & sync", "arrow.triangle.2.circlepath", 0x30B158) }
                     }
                     .accessibilityIdentifier("sync")
+                    NavigationLink { ShareView() } label: { row("Share Mono", "square.and.arrow.up", 0xE0457B) }.accessibilityIdentifier("share")
                     NavigationLink { GeneralView() } label: { row("General", "gearshape", 0x8E8E93) }.accessibilityIdentifier("general")
                     NavigationLink { AboutView() } label: { row("Help & feedback", "questionmark.circle", 0xAF52DE) }.accessibilityIdentifier("help")
                 }
@@ -232,6 +233,43 @@ private struct GeneralView: View {
     }
 }
 
+/// The app itself or the page that explains it.
+private struct ShareView: View {
+    @Environment(\.theme) private var t
+
+    private static let site = "https://moritz249.github.io/startpage/"
+    /// de/ has the German link preview and passes on to the app, as in the web app.
+    private var app: String { String(localized: "en", comment: "Language code: en or de") == "de" ? "de/" : "" }
+
+    var body: some View {
+        Form {
+            Section {
+                link("The app", "Opens Mono right in the browser", app).accessibilityIdentifier("shareApp")
+                link("The info page", "Explains Mono, with demo and downloads (in German)", "info/").accessibilityIdentifier("shareInfo")
+            }
+            .listRowBackground(t.panel)
+        }
+        .foregroundStyle(t.fg)
+        .themedList(t)
+        .navigationTitle("Share Mono")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func link(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, _ path: String) -> some View {
+        ShareLink(item: URL(string: Self.site + path)!, message: Text("One task at a time:")) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                    Text(detail).font(.footnote).foregroundStyle(t.muted)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "square.and.arrow.up").foregroundStyle(t.muted).accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+    }
+}
+
 private struct AboutView: View {
     @Environment(AppModel.self) private var model
     @Environment(DeviceSettings.self) private var settings
@@ -258,7 +296,6 @@ private struct AboutView: View {
             }
             .listRowBackground(t.panel)
             Section {
-                ShareLink(item: URL(string: Self.site)!, message: Text("One task at a time:")) { Text("Recommend Mono") }
                 Link("Privacy", destination: page("privacy"))
                 Link("Licenses", destination: page("licenses"))
             } footer: {

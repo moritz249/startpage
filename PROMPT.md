@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 30.12.2026 (Mono teilen: leichter zu erreichen, Version 170)**:
+- Wunsch Moritz: Teilen soll einfacher zu erreichen sein, auch die Info-Seite. „Mono teilen“ steht jetzt direkt in den Optionen statt unter „Allgemein“ (iPhone: vorher „Hilfe & Feedback“)
+- Zwei Zeilen: die App (deutsch mit `de/`, für die deutsche Vorschau, jetzt auch in den nativen Apps) oder die Info-Seite. Ein Tipp öffnet das Teilen-Menü des Systems; wo es keins gibt, klappt in der Web-App das eigene Menü auf (Link kopieren, WhatsApp, Telegram, E-Mail)
+- checks.js: TC36 ergänzt. iPhone 13 1289/1289, Desktop 1267/1267. iPhone- und Android-App: Tests in der CI. Nicht geprüft: echte Geräte
+
 **Stand 30.12.2026 (Info-Seite neu: blaue Bänder, viel weniger Text)**:
 - Wunsch Moritz: Die Seite soll besser aussehen, weniger Text, andere Farben, Bereiche klarer trennen. Gewählt aus drei Entwürfen: „A: Blaue Bänder“
 - Jeder Bereich ist ein Farbband über die ganze Breite. Weg sind „Idee“ und die ausführliche Ablauf-Grafik (`workflow-*.webp`)

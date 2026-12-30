@@ -242,7 +242,7 @@ class UiTest {
         settings.update { it.copy(timerOn = true) }   // the lock belongs to the timer
         show(Screen.SETTINGS)
         shot("09-settings")
-        for ((i, page) in listOf(R.string.focus, R.string.board, R.string.routines, R.string.appearance, R.string.notifications, R.string.lock, R.string.general).withIndex()) {
+        for ((i, page) in listOf(R.string.focus, R.string.board, R.string.routines, R.string.appearance, R.string.notifications, R.string.lock, R.string.share_app, R.string.general).withIndex()) {
             compose.onNodeWithText(str(page)).performScrollTo().performClick()
             compose.waitForIdle()
             shot("31-settings-$i")

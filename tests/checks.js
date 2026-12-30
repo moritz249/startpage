@@ -340,7 +340,10 @@
 
     // TC36 Privacy, help and licenses are linked in the settings; sync data can be deleted, after a question
     check('TC36 Downloads in den Optionen verlinkt', $('lnkGet').href === APP_URL + 'info/#download' && !!$('lnkGet').closest('[data-page=main]'), $('lnkGet').href);
-    check('TC36 Teilen: Link mit Vorschau in der eigenen Sprache', shareData().url === APP_URL + (lang === 'de' ? 'de/' : '') && decodeURIComponent($('shareWa').href).endsWith(shareData().url), shareData().url);
+    check('TC36 Teilen: Link mit Vorschau in der eigenen Sprache', shareData('app').url === APP_URL + (lang === 'de' ? 'de/' : ''), shareData('app').url);
+    const shareRows = [...document.querySelectorAll('[data-page=share] [data-share]')].map(b => { shareMenu(b.dataset.share); return !$('shareMenu').hidden && b.nextElementSibling === $('shareMenu') && decodeURIComponent($('shareWa').href).endsWith(' ' + shareData(b.dataset.share).url); });
+    check('TC36 Teilen: App oder Info-Seite, von der Übersicht aus', shareRows.length === 2 && shareRows.every(Boolean) && shareData('info').url === APP_URL + 'info/' && !!document.querySelector('[data-page=main] [data-go=share]'), shareRows.join());
+    shareMenu(null);
     check('TC36 Datenschutz, Hilfe, Lizenzen verlinkt', ['lnkPriv', 'lnkSupp', 'lnkLic'].every(id => $(id).href.startsWith(APP_URL)), $('lnkPriv').href);
     const hadSync = !!sync; $('syncDel').click(); await tick();
     check('TC36 Sync-Daten löschen fragt vorher nach', $('linkAsk').classList.contains('open') && !!sync === hadSync, $('linkAskT').textContent);
