@@ -45,13 +45,13 @@
       // actually displayed background
       const shown = [document.body, document.documentElement].map(e => rgb(getComputedStyle(e).backgroundColor)).find(c => c[3] === 255);
       const base = (shown || rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).slice(0, 3);
-      for (const sel of ['#done', '#add', '#addTop', '#tOn', '#noteShow', '#boardBtn', '#upNext small', '#upNextT', '#side .sHead span', '#side .sRow .t', '#side .sRow.later .t']) {
+      for (const sel of ['#done', '#add', '#noteShow', '#boardBtn', '#upNext small', '#upNextT', '#side .sHead span', '#side .sRow .t', '#side .sRow.later .t']) {
         const el = document.querySelector(sel); if (!el?.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue;   // fixed elements (+ at the top) have no offsetParent
         const r = contrast(el, base);
         check(`TC1 Kontrast ${sel} – ${key}`, r >= 4.5, r.toFixed(1));
       }
-      // TC2 Wider windows, built like the iPhone app: Done is the coloured button, + stands beside it in one row, the time is below the task
-      if (!barMQ.matches) {
+      // TC2 Every width, built like the iPhone app: Done is the coloured button, + stands beside it in one row, the time is below the task
+      {
         const box = id => $(id).getBoundingClientRect(), d = box('done'), a = box('add'), tm = box('timer');
         check(`TC2 Erledigt und + in einer Reihe, Zeit unter der Aufgabe – ${key}`, $('done').classList.contains('isStep') && Math.abs(d.top - a.top) < 2 && a.left > d.right && d.width > 3 * a.width && (!state.timerOn || (tm.top > box('task').bottom - 2 && tm.bottom < d.top)),
           `${Math.round(d.width)} / ${Math.round(a.width)}, ${Math.round(tm.top)} / ${Math.round(box('task').bottom)}`);
@@ -105,8 +105,8 @@
     check('TC17 Pause überspringbar, nächste rückt nach', paused && !pausing && state.now[0] === 'A1' && !state.doneText, state.now.join());
     state.now = ['Angebot für Kunde schreiben', 'Rechnung prüfen']; state.backlog = ['Steuer vorbereiten']; state.history = state.history.filter(h => h.t !== 'B1'); render();
 
-    // TC75 ⋯ on Start and on the board (wider windows): switches work, sorting keeps every task and leaves Now alone
-    if (!barMQ.matches) {
+    // TC75 ⋯ on Start and on the board (every width): switches work, sorting keeps every task and leaves Now alone
+    {
       const pick = (btn, key) => { $(btn).click(); const b = [...document.querySelectorAll('#rowMenu .mi')].find(x => x.firstChild.textContent === tr(key)); b?.click(); return !!b; }, keep = JSON.stringify(state);
       state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick();
       const off = pick('startMenu', 'dotsNote') && !$('notes').getClientRects().length, on = pick('startMenu', 'dotsNote') && !!$('notes').getClientRects().length;
@@ -824,27 +824,27 @@
     check('TC58 Schließen führt zurück nach Start, neuer Name steht da', !$('taskOv').classList.contains('open') && onStart() && $('task').textContent === 'Neu' && !document.activeElement.closest('.overlay'), $('task').textContent);
     state.now = []; render(); $('task').click(); check('TC58 Ohne Aufgabe öffnet sich nichts', !$('taskOv').classList.contains('open')); close('taskOv', true);
 
-    // TC59 iPhone: one large button (start / resume / break, while the focus runs Done), the other two in one row below it; nothing overlaps or is cut off, at every size; the Undo toast sits above the large one
-    if (innerWidth <= 600) {
+    // TC59 Done and + in one row above the tabs, the time between the task and them; nothing overlaps or is cut off, at every size; the Undo toast sits above Done
+    {
       const box = id => $(id).getBoundingClientRect(), bad = [];
       try {
         for (const font of ['Theme', 'OpenDyslexic']) for (const [bs, ts] of [[100, 100], [60, 60], [160, 160]]) for (const mode of ['focus', 'break']) for (const run of [false, true]) {
           Object.assign(state, { now: ['Eins', 'Zwei'], backlog: ['Drei'], later: [], doneText: null, timerOn: true, btnScale: bs, timerScale: ts }); setL('font', font); await document.fonts.ready;
           for (const [k, v] of [['--bs', bs], ['--tms', ts]]) document.documentElement.style.setProperty(k, v / 100);
           resetTimer(); state.timer.mode = mode; if (run) startTimer(); showView('start'); render(); renderTimer(); await tick();
-          const t = box('timer'), d = box('done'), a = box('addTop'), at = `${font} ${bs}/${ts} ${mode}${run ? ' läuft' : ''}`;
-          const done = mode === 'focus' && run, big = done ? d : t, small = done ? t : d, seen = ['tHint', 'tTime', 'tSkip', 'tReset'].filter(id => $(id).getClientRects().length).map(box);
-          if (big.width < innerWidth - 42 || big.height < 38 || big.top < innerHeight / 2) bad.push(at + ': großer Knopf fehlt');
-          if ([small, a].some(b => b.top < big.bottom - 1 || b.height < 44 || b.bottom > box('tabbar').top || b.left < 0 || b.right > innerWidth)) bad.push(at + ': Zeile darunter passt nicht');
-          if (small.right > a.left + 1) bad.push(at + `: Knöpfe überlappen (${Math.round(small.right)} / ${Math.round(a.left)})`);
-          if ($('addTop').scrollWidth > $('addTop').clientWidth || seen.some((b, k) => b.right > t.right + 1 || b.left < t.left - 1 || (k && seen[k - 1].right > b.left + 1))) bad.push(at + ': Timer abgeschnitten');
-          undoable('x'); await tick(); if (box('toast').bottom > big.top) bad.push(at + ': Rückgängig verdeckt den Knopf'); hideToast();
+          const t = box('timer'), d = box('done'), a = box('add'), at = `${font} ${bs}/${ts} ${mode}${run ? ' läuft' : ''}`;
+          const seen = ['tStart', 'tMode', 'tTime'].filter(id => $(id).getClientRects().length).map(box);
+          if (d.width < 2 * a.width || d.height < 34 || d.top < innerHeight / 2 || Math.abs(d.top - a.top) > 2) bad.push(at + ': Erledigt und + nicht in einer Reihe');
+          if (d.right > a.left - 4 || d.left < 0 || a.right > innerWidth || d.bottom > box('tabbar').top || a.bottom > box('tabbar').top) bad.push(at + ': Reihe passt nicht');
+          if (t.top < box('task').bottom - 1 || t.bottom > d.top || t.left < 0 || t.right > innerWidth) bad.push(at + `: Zeit nicht zwischen Aufgabe und Erledigt (${Math.round(t.top)}–${Math.round(t.bottom)} / ${Math.round(box('task').bottom)}–${Math.round(d.top)})`);
+          if (seen.some((b, k) => b.right > t.right + 1 || b.left < t.left - 1 || (k && seen[k - 1].right > b.left + 1))) bad.push(at + ': Timer abgeschnitten');
+          undoable('x'); await tick(); if (box('toast').bottom > d.top) bad.push(at + ': Rückgängig verdeckt den Knopf'); hideToast();
         }
       } finally {
         setL('font', 'Theme'); const b = JSON.parse(backup); for (const [k, v] of [['--bs', b.btnScale], ['--tms', b.timerScale]]) document.documentElement.style.setProperty(k, (v || 100) / 100);
         resetTimer(); renderTimer();
       }
-      check('TC59 Ein großer Knopf, zwei kleine darunter', !bad.length, bad.join('; '));
+      check('TC59 Erledigt und + unten, Zeit unter der Aufgabe, in jeder Größe', !bad.length, bad.join('; '));
     }
 
     // TC57 Easy-to-read fonts: load, reach every text (also where a theme sets its own font), and the task loses capitals; another font undoes it
@@ -868,7 +868,7 @@
         // a long task scrolls instead of running under the fixed Done button or, on phones, the timer bar
         state.now = ['Illustration für den neuen Kunden in Mailand prüfen und danach verschicken']; render(); await tick(); fitTask(); await tick();
         $('stage').scrollTop = 1e6; await tick();
-        const nb = $('notes').getBoundingClientRect().bottom, dt = Math.min(...['done', 'timer'].map(id => $(id)).filter(e => e.getClientRects().length && (innerWidth <= 600 || e.id === 'done')).map(e => e.getBoundingClientRect().top));
+        const nb = $('notes').getBoundingClientRect().bottom, dt = Math.min(...['done', 'timer'].map(id => $(id)).filter(e => e.getClientRects().length && e.id === 'done').map(e => e.getBoundingClientRect().top));
         check('TC57 Lange Aufgabe nicht unter Erledigt oder Timer', nb <= dt + 1, `${Math.round(nb)} / ${Math.round(dt)}`); $('stage').scrollTop = 0;
         setL('font', 'Theme'); check('TC57 Zurück zum Theme', !document.body.classList.contains('easyRead') && ff($('done')).includes('Space Mono') && getComputedStyle($('task')).textTransform === 'uppercase');
       } finally { delete state.looks[state.theme].font; state.theme = own; applyTheme(); }
@@ -889,7 +889,7 @@
       check('TC60 Drehen beendet den laufenden Timer nicht', T().running && T().mode === 'focus'); close('durOv');
       check('TC60 Laufender Timer übernimmt die neue Dauer', T().running && Math.abs(remaining() - 25 * 60000) < 3000, String(Math.round(remaining() / 1000)));
       $('tTime').click(); f.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); await tick(); check('TC60 Tasten und Obergrenze', f.getAttribute('aria-valuenow') === '240', f.getAttribute('aria-valuenow'));
-      await at(f, 45); $('durOn').click(); close('durOv'); check('TC60 Schalter blendet den Timer aus', !state.timerOn && $('timer').hidden && !$('tOn').hidden);
+      await at(f, 45); $('durOn').click(); close('durOv'); check('TC60 Schalter blendet den Timer aus', !state.timerOn && $('timer').hidden);
       resetTimer(); state.timerOn = true; applyTimerSettings(); renderTimer();
     }
 
@@ -926,12 +926,12 @@
 
     // TC75 A running routine is built like Start: exactly one large coloured button, the rare actions behind ⋯, a double tap counts once
     { const keep = JSON.stringify(state); state.routOn = true; state.routines = [{ id: 'zzrun', name: 'Lauf', at: 1, steps: [{ t: 'Eins', min: 5 }, { t: 'Zwei', min: 0 }, { t: 'Drei', min: 1, opt: 1 }] }]; state.rrHint = 1; state.rrun = null;
-      Object.assign(state, { simple: false, timerOn: false, now: ['Eins'] }); applySimple(); showView('start'); render(); await tick(); const onStart = $('done').getBoundingClientRect();
+      Object.assign(state, { simple: false, timerOn: false, now: ['Eins'] }); applySimple(); showView('start'); render(); await tick();
       startRoutine('zzrun'); await tick();
       const seen = e => e.getClientRects().length > 0, big = () => [...$('routRun').querySelectorAll('.rGo')].filter(seen).map(e => e.id).join();
       const b1 = big(), btns = [...$('routRun').querySelectorAll('button')].filter(seen).map(e => e.id).join();
       check('TC75 Ablauf: ein großer Knopf, sonst nur ⋯, Pause, Überspringen', b1 === 'rrDone' && btns === 'rrMore,rrDone,rrPlay,rrSkip', btns);
-      if (barMQ.matches) { const d = $('rrDone').getBoundingClientRect(), t = onStart; check('TC75 Erledigt liegt wie auf Start', ['left', 'right', 'top', 'bottom'].every(k => Math.abs(t[k] - d[k]) < 1.5), `${Math.round(d.top)}–${Math.round(d.bottom)} / ${Math.round(t.top)}–${Math.round(t.bottom)}`); }
+      { const d = $('rrDone').getBoundingClientRect(), k = $('rrSkip').getBoundingClientRect(); check('TC75 Ablauf: Erledigt und Überspringen über der Tab-Leiste', d.left >= 0 && d.right <= innerWidth && d.bottom <= k.top + 1 && k.bottom <= $('tabbar').getBoundingClientRect().top, `${Math.round(d.top)}–${Math.round(k.bottom)}`); }
       $('rrMore').click(); await tick(); const m1 = [...$('rowMenu').querySelectorAll('.mi')].map(e => e.textContent); $('rowMenu').querySelector('.mi').click();
       check('TC75 ⋯: eine Minute mehr, Routine beenden', m1[0] === tr('routPlusTitle') && m1.at(-1) === tr('routStop') && !m1.includes(tr('routBackTitle')) && rrLeft() > 5.5 * 60000, m1.join(' | '));
       $('rrDone').click(); check('TC75 Zweiter Tipp direkt danach zählt nicht', rrTwice({ isTrusted: true }) && state.rrun.i === 1, String(state.rrun.i));
