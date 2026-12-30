@@ -711,6 +711,17 @@ final class MonoUITests: XCTestCase {
         shot("check-send")
     }
 
+    /// Sharing Mono is one tap away from the settings: the app or its info page.
+    func testShareMono() {
+        launch(demo: true)
+        tab(3)
+        scroll(to: app.buttons["share"])
+        app.buttons["share"].tap()
+        XCTAssertTrue(any("shareApp").waitForExistence(timeout: 5))
+        XCTAssertTrue(any("shareInfo").exists)
+        shot("check-share")
+    }
+
     func testSomedayCanBeFoldedAndSwitchedOff() {
         launch(demo: true)
         tab(1)
