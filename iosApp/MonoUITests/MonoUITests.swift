@@ -291,12 +291,20 @@ final class MonoUITests: XCTestCase {
         shot("check-run")
         clock.tap()
         XCTAssertEqual(clock.label, "Resume")
+        // the arrow and pulling down both lead to the board, where a task can be added; the routine stays as it is
         app.buttons["leaveRun"].tap()
         XCTAssertTrue(app.buttons["runBar"].waitForExistence(timeout: 5))
-        tab(1)
+        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 1).isSelected)
+        app.buttons["runBar"].tap()
+        XCTAssertTrue(clock.waitForExistence(timeout: 5))
+        app.swipeDown()
         XCTAssertTrue(app.buttons["runBar"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 1).isSelected)
+        XCTAssertTrue(app.buttons["newTaskBoard"].isHittable)
         shot("check-run-bar")
         app.buttons["runBar"].tap()
+        XCTAssertTrue(clock.waitForExistence(timeout: 5))
+        XCTAssertEqual(clock.label, "Resume", "Pulling down doesn't touch the timer")
 
         // the timer and what comes next can be chosen right here
         XCTAssertTrue(app.buttons["runMore"].waitForExistence(timeout: 5))

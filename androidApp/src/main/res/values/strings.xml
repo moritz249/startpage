@@ -353,7 +353,7 @@
     <string name="routine_start">Start routine</string>
     <string name="minutes_title">Minutes</string>
     <string name="no_timer">no timer</string>
-    <string name="run_leave">Leave it open and look at something else</string>
+    <string name="run_leave">To the tasks, the routine keeps running</string>
     <string name="step_of">Step %1$d of %2$d</string>
     <string name="time_up">Time is up.</string>
     <string name="then">Then: %1$s</string>

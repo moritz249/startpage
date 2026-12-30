@@ -1,6 +1,7 @@
 package app.mono.android
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +12,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.mono.android.ui.AppHost
@@ -163,6 +166,19 @@ class UiTest {
         compose.mainClock.advanceTimeBy(1_000)
         compose.onNodeWithText(t.steps[0].text).assertIsDisplayed()
         shot("29-routine-running")
+        // Pulling the step down leads to the board, the routine keeps running and the bar leads back
+        compose.onRoot().performTouchInput { swipeDown(startY = height * .3f, endY = height * .7f) }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithTag("tab-board").assertIsSelected()
+        assertEquals(0, model.run.value!!.index)
+        shot("29b-routine-board")
+        compose.onNodeWithTag("runBar").performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithContentDescription(str(R.string.run_leave)).performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithTag("tab-board").assertIsSelected()
+        compose.onNodeWithTag("runBar").performClick()
+        compose.mainClock.advanceTimeBy(1_000)
         clock.t += 90_000
         compose.onNodeWithTag("stepDone").performClick()
         compose.onNodeWithTag("stepDone").performClick()   // a double tap takes only one step

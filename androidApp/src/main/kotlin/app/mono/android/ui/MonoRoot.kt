@@ -300,7 +300,7 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen? = null) {
                         BackHandler(stack.size > 1) { back() }
                         when (screen) {
                             Screen.FOCUS -> if (running != null) {
-                                fun leave() = tab(if (prefs.routinesOn) Tab.ROUTINES else Tab.BOARD)
+                                fun leave() = tab(Tab.BOARD)   // a step can be “write the to-do list”; the bar leads back
                                 BackHandler { leave() }
                                 RunScreen(model, running, prefs, now, ::leave)
                             } else FocusScreen(

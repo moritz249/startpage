@@ -1,10 +1,14 @@
 package app.mono.android.ui
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,10 +33,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -54,13 +63,15 @@ import app.mono.android.R
 import app.mono.android.clock
 import app.mono.android.title
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import mono.routine.RoutineRun
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
  * A running routine on Start: one step, large, with its own timer, and below it back, done and skip. The tab bar is gone
- * meanwhile; the arrow at the top leads out, the bar on the other tabs back in. Everything else is behind ⋯.
+ * meanwhile; the arrow at the top or pulling the step down leads to the board, the bar on the other tabs back in. Everything
+ * else is behind ⋯.
  */
 @Composable
 fun RunScreen(model: MonoModel, run: RoutineRun, prefs: Prefs, now: Long, onLeave: () -> Unit) {
@@ -78,11 +89,19 @@ fun RunScreen(model: MonoModel, run: RoutineRun, prefs: Prefs, now: Long, onLeav
     /** A double tap must not take the next step along, too. */
     fun advance(done: Boolean) { if (model.clock.now() - run.stepAt > 600) model.advanceRun(done) }
 
+    val scroll = rememberScrollState()
+    val pull = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val leave by rememberUpdatedState(onLeave)
+
     // Rises with every step. While it runs, a routine has the accent colour chosen in Appearance, not its own
     val level by animateFloatAsState(if (run.isFinished) 1f else run.index / run.steps.size.toFloat(), tween(800), label = "water")
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(level).background(c.step.copy(alpha = .12f)))
-        Column(Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
+        Column(
+            Modifier.fillMaxSize().pullDown(scroll, onPull = { scope.launch { pull.snapTo(it) } }, onBack = { scope.launch { pull.animateTo(0f) } }, onLeave = { leave() })
+                .graphicsLayer { translationY = pull.value }.padding(horizontal = 20.dp).padding(bottom = 16.dp),
+        ) {
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 RoundButton(MonoIcons.Down, stringResource(R.string.run_leave), onLeave)
                 // The name and the step are only read out: the dashes show them, too
@@ -97,7 +116,7 @@ fun RunScreen(model: MonoModel, run: RoutineRun, prefs: Prefs, now: Long, onLeav
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 Column(
-                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(vertical = 16.dp),
+                    Modifier.fillMaxWidth().verticalScroll(scroll).heightIn(min = maxHeight).padding(vertical = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
                 ) {
                     if (run.isFinished) Summary(run, prefs) else {
@@ -128,6 +147,38 @@ fun RunScreen(model: MonoModel, run: RoutineRun, prefs: Prefs, now: Long, onLeav
         }
     }
     if (options) RunSheet(model, run, prefs, name) { options = false }
+}
+
+/**
+ * Pulling the step down leaves it, with nothing left to scroll back to. It only watches the finger: buttons and scrolling below it
+ * stay as they are, and a button lets go by itself once the finger has left it.
+ */
+private fun Modifier.pullDown(scroll: ScrollState, onPull: (Float) -> Unit, onBack: () -> Unit, onLeave: () -> Unit): Modifier = pointerInput(scroll) {
+    val far = 110.dp.toPx()
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        if (scroll.value > 0) return@awaitEachGesture
+        var pulling = false
+        var dy = 0f
+        try {
+            while (true) {
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes.singleOrNull() ?: break
+                val d = change.position - down.position
+                if (!pulling && d.getDistance() > viewConfiguration.touchSlop) {
+                    if (d.y <= abs(d.x)) return@awaitEachGesture
+                    pulling = true
+                }
+                dy = d.y.coerceAtLeast(0f)
+                if (!change.pressed) {
+                    if (pulling && dy > far) return@awaitEachGesture onLeave()
+                    break
+                }
+                if (pulling) onPull(dy)
+            }
+        } finally {
+            if (pulling) onBack()   // also when Android takes the gesture away
+        }
+    }
 }
 
 @Composable

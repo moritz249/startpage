@@ -51,9 +51,10 @@ When this guide and [Design](design.md) disagree, Design wins (one coloured next
 - Titles are short (HIG: under 15 characters), never the app name.
 - **Adding is the same everywhere:** a round 44 pt **+** on the trailing side of the top bar (Start, Board, Routines),
   with an `aria-label` that names the object ("New task", "New routine"). It is coloured only when it is the next step.
-- **Something that runs belongs to Start, not to a modal.** A running routine is the content of the Start tab: the tab
-  bar stays, other tabs stay usable, and while you are on another tab a mini bar above the tab bar shows the step and
-  time (like the mini player in iOS Music, or a Live Activity). Tapping it returns to Start. Ending is an explicit ✕.
+- **Something that runs belongs to Start, not to a modal.** A running routine is the content of the Start tab. The arrow
+  at the top or pulling the step down leads to the board while it keeps running: a step can be “write the to-do list”. While
+  you are on another tab, a mini bar above the tab bar shows the step and time (like the mini player in iOS Music, or a Live
+  Activity). Tapping it returns to Start. Ending is explicit, behind ⋯.
 
 ## 3. Lists
 
