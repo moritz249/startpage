@@ -267,6 +267,29 @@ class UiTest {
         show(Screen.SYNC)
         compose.waitForIdle()
         shot("11-sync-on")
+        compose.onNodeWithText(str(R.string.copy_code)).performScrollTo().performClick()
+        assertEquals(mono.sync.SyncCode.format(model.controller.syncCode!!), host.copied.last())
+    }
+
+    @Test
+    fun newCodeAndDeletingAskFirst() {
+        model.controller.newSyncCode()
+        val old = model.controller.syncCode
+        show(Screen.SYNC)
+        compose.onNodeWithText(str(R.string.sync_new)).performScrollTo().performClick()
+        compose.onNodeWithText(str(R.string.sync_new_title)).assertIsDisplayed()
+        compose.onNodeWithText(str(R.string.cancel)).performClick()
+        compose.waitForIdle()
+        assertEquals(old, model.controller.syncCode)
+        compose.onNodeWithText(str(R.string.sync_new)).performScrollTo().performClick()
+        compose.onAllNodesWithText(str(R.string.sync_new)).let { it[it.fetchSemanticsNodes().size - 1] }.performClick()   // the one in the dialog
+        compose.waitForIdle()
+        assertTrue(model.controller.syncCode != null && model.controller.syncCode != old)
+        compose.onNodeWithText(str(R.string.sync_del)).performScrollTo().performClick()
+        compose.onNodeWithText(str(R.string.sync_del_title)).assertIsDisplayed()
+        compose.onNodeWithText(str(R.string.delete)).performClick()
+        compose.waitForIdle()
+        assertEquals(null, model.controller.syncCode)
     }
 
     @Test

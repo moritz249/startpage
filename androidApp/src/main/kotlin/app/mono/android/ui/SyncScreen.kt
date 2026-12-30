@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,10 +49,11 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import kotlinx.coroutines.launch
 import mono.SyncStatus
 import mono.sync.SyncCode
 
-/** Sync: turn on (code + QR for the other device), join with a code, link or QR scan, new code, turn off. */
+/** Sync: turn on (code + QR for the other device), join with a code, link or QR scan, copy the code, new code, turn off, delete the data on the server. */
 @Composable
 fun SyncScreen(model: MonoModel, host: AppHost, onBack: () -> Unit) {
     val c = LocalMono.current
@@ -61,6 +63,9 @@ fun SyncScreen(model: MonoModel, host: AppHost, onBack: () -> Unit) {
     val code = model.controller.syncCode
     var input by remember { mutableStateOf("") }
     var bad by remember { mutableStateOf(false) }
+    var ask by remember { mutableStateOf<LinkAsk?>(null) }
+    var deleting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     fun join(v: String) {
         if (model.controller.startSync(v)) { input = ""; bad = false } else bad = true
     }
@@ -102,21 +107,40 @@ fun SyncScreen(model: MonoModel, host: AppHost, onBack: () -> Unit) {
                 )
                 Text(syncLine(status, model.clock.now()), color = if (status is SyncStatus.Failed) c.danger else c.muted, fontSize = 14.sp)
                 Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(onClick = { host.copy(SyncCode.format(code)); notify.show(ctx.getString(R.string.copied), null) }, modifier = Modifier.weight(1f).height(48.dp)) {
+                        Text(stringResource(R.string.copy_code))
+                    }
                     OutlinedButton(onClick = { host.copy(SyncCode.link(code)); notify.show(ctx.getString(R.string.copied), null) }, modifier = Modifier.weight(1f).height(48.dp)) {
                         Text(stringResource(R.string.copy_link))
                     }
-                    OutlinedButton(onClick = { model.controller.newSyncCode() }, modifier = Modifier.weight(1f).height(48.dp)) {
-                        Text(stringResource(R.string.sync_new))
-                    }
                 }
-                Text(stringResource(R.string.sync_new_hint), color = c.muted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
                 DeviceList(model, host)
-                TextButton(onClick = { model.controller.stopSync() }, modifier = Modifier.padding(top = 16.dp)) {
-                    Text(stringResource(R.string.sync_stop), color = c.danger)
-                }
+                TextButton(
+                    onClick = {
+                        ask = LinkAsk(ctx.getString(R.string.sync_new_title), ctx.getString(R.string.sync_new_body), ctx.getString(R.string.sync_new)) {
+                            if (model.controller.syncCode != null) model.controller.newSyncCode()   // may have ended while the question was open
+                        }
+                    },
+                    modifier = Modifier.padding(top = 16.dp),
+                ) { Text(stringResource(R.string.sync_new)) }
+                TextButton(onClick = { model.controller.stopSync() }) { Text(stringResource(R.string.sync_stop)) }
+                TextButton(
+                    enabled = !deleting,
+                    onClick = {
+                        ask = LinkAsk(ctx.getString(R.string.sync_del_title), ctx.getString(R.string.sync_del_body), ctx.getString(R.string.delete)) {
+                            deleting = true
+                            scope.launch {
+                                val ok = model.controller.deleteSyncData()
+                                deleting = false
+                                notify.show(ctx.getString(if (ok) R.string.sync_del_done else R.string.sync_del_fail), null)
+                            }
+                        }
+                    },
+                ) { Text(stringResource(R.string.sync_del), color = c.danger) }
             }
         }
     }
+    ask?.let { a -> LinkAskDialog(a, onDismiss = { ask = null }, onGo = { ask = null; a.onGo() }) }
 }
 
 /** Connected devices (the web app's #devSec): this device first with Rename, the others with Remove (undo). */

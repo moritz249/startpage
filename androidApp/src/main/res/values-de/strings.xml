@@ -98,7 +98,14 @@
     <string name="copied">Kopiert</string>
     <string name="sync_new">Neuer Code</string>
     <string name="sync_stop">Sync ausschalten</string>
-    <string name="sync_new_hint">Der alte Code gilt dann nicht mehr; seine Daten auf dem Server werden gelöscht.</string>
+    <string name="sync_new_title">Neuen Code erstellen?</string>
+    <string name="sync_new_body">Der alte Code gilt dann nicht mehr, seine Daten auf dem Server werden gelöscht. Deine anderen Geräte musst du neu verbinden.</string>
+    <string name="copy_code">Code kopieren</string>
+    <string name="sync_del">Daten vom Server löschen</string>
+    <string name="sync_del_title">Sync-Daten vom Server löschen?</string>
+    <string name="sync_del_body">Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.</string>
+    <string name="sync_del_done">Vom Server gelöscht. Sync ist aus.</string>
+    <string name="sync_del_fail">Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.</string>
     <string name="sync_connecting">Verbinde …</string>
     <string name="sync_ok_now">Gerade synchronisiert</string>
     <string name="sync_ok_ago">Vor %1$d min synchronisiert</string>

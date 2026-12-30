@@ -342,6 +342,9 @@
     const hadSync = !!sync; $('syncDel').click(); await tick();
     check('TC36 Sync-Daten löschen fragt vorher nach', $('linkAsk').classList.contains('open') && !!sync === hadSync, $('linkAskT').textContent);
     close('linkAsk', true); await tick();
+    const codeWas = sync?.code; $('syncNew').click(); await tick();
+    check('TC36 Neuer Sync-Code fragt vorher nach', $('linkAsk').classList.contains('open') && $('linkAskT').textContent === tr('syncNewT') && sync?.code === codeWas, $('linkAskT').textContent);
+    close('linkAsk', true); await tick();
 
     // TC34 Edit a task on the board: icon, colour, note, time and the running timer move along; an existing name is refused
     Object.assign(state, { now: ['Alt'], backlog: ['Zwei'], later: [], doneText: null });

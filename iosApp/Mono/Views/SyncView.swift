@@ -18,6 +18,8 @@ struct SyncView: View {
     @State private var deleting = false
     @State private var renaming = false
     @State private var deviceName = ""
+    /// The code that was just copied; the button says so for a moment.
+    @State private var copied: String?
 
     private enum Question: Identifiable {
         case newCode, delete
@@ -127,6 +129,8 @@ struct SyncView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
+            Button(copied == code ? LocalizedStringKey("Copied") : LocalizedStringKey("Copy code"), systemImage: copied == code ? "checkmark" : "doc.on.doc") { copy(code) }
+                .accessibilityIdentifier("copySyncCode")
             ShareLink("Send link to my other device", item: link)
         } footer: {
             Text("Scan the code with your other device. Whoever has it can read your tasks.").foregroundStyle(t.muted)
@@ -151,6 +155,16 @@ struct SyncView: View {
             if let problem { Text(problem).foregroundStyle(t.danger) }
         }
         .listRowBackground(t.panel)
+    }
+
+    private func copy(_ code: String) {
+        UIPasteboard.general.string = model.core.formatCode(code: code)
+        copied = code
+        AccessibilityNotification.Announcement(String(localized: "Copied")).post()
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            copied = nil
+        }
     }
 
     private var status: String {

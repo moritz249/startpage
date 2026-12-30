@@ -1138,6 +1138,7 @@
   body[data-style=signal] { background-image: linear-gradient(var(--orn), var(--orn)), linear-gradient(var(--orn), var(--orn)); background-size: 100% 8px, 100% 1.5px; background-position: 0 var(--oy), 0 calc(var(--oy) + 12px); }
   body[data-style=revue] { background-image: linear-gradient(var(--orn), var(--orn)), radial-gradient(circle at 50% 0, var(--orn) 13.5px, transparent 14px); background-size: 100% calc(var(--oy) + 6px), 28px 14px; background-position: 0 0, 50% calc(var(--oy) + 6px); background-repeat: no-repeat, repeat-x; }
   /* Sync */
+  @media (pointer: coarse) { #syncCode { min-height: 44px; } }
   #syncCode:hover { background: color-mix(in srgb, var(--fg) 10%, transparent); }
   .syncJoin { display: flex; gap: 8px; padding: 2px 0 14px; }
   .syncJoin input[type=text] { flex: 1; min-width: 0; font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
@@ -2654,7 +2655,7 @@
           </div>
           <div id="syncOn" hidden>
             <div class="syncBox"><div id="syncQr"></div><div><div class="flsub" data-t="syncScan">Mit dem anderen Gerät scannen</div><button type="button" id="syncCode" data-t-title="copyCode"></button><div id="syncState" class="flsub" role="status"></div></div></div>
-            <div class="syncBtns"><button type="button" class="pill" id="syncCopy" data-t="copyLink">Link kopieren</button><button type="button" class="pill" id="syncNew" data-t="syncNew">Neuer Code</button><button type="button" class="pill" id="syncStop" data-t="syncStop">Ausschalten</button></div>
+            <div class="syncBtns"><button type="button" class="pill" id="syncCopyCode" data-t="copyCode">Code kopieren</button><button type="button" class="pill" id="syncCopy" data-t="copyLink">Link kopieren</button><button type="button" class="pill" id="syncNew" data-t="syncNew">Neuer Code</button><button type="button" class="pill" id="syncStop" data-t="syncStop">Ausschalten</button></div>
             <div class="line"><span><span data-t="syncDelLbl">Daten vom Server löschen</span><span class="flsub moveSub" data-t="syncDelSub"></span></span><button type="button" class="pill" id="syncDel" data-t="syncDel">Löschen</button></div>
           </div>
         </div>
@@ -3619,7 +3620,7 @@ const I18N = {
       helpRow('edit', 'Ändern', (m ? 'Aufgabe oder ihr Symbol antippen. Im Board: Aufgabe antippen.' : 'Aufgabe oder ihr Symbol anklicken. Im Board: Doppelklick.') + ' Dort stehen auch Datum und Erinnerung. ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
       (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>Enter</kbd> (neue Aufgabe)</td><td>Hinzufügen, Feld bleibt offen; leer: schließen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Doppelklick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
     syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncPhS: 'Code eingeben', durMax: n => `Höchstens ${n} Minuten`, syncJoin: 'Verbinden',
-    syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
+    syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncNewT: 'Neuen Code erstellen?', syncNewB: 'Der alte Code gilt dann nicht mehr, seine Daten auf dem Server werden gelöscht. Deine anderen Geräte musst du neu verbinden.', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
     syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
     devSec: 'Verbundene Geräte', devThis: 'Dieses Gerät', devRemove: 'Entfernen', devRename: 'Umbenennen', devSave: 'OK', devNamePh: 'Name dieses Geräts', devExt: 'Erweiterung',
     devToday: 'heute aktiv', devAgo: n => n === 1 ? 'gestern aktiv' : `vor ${n} Tagen aktiv`, devNone: 'Noch kein anderes Gerät – QR-Code oben scannen.',
@@ -3747,7 +3748,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('edit', 'Edit', (m ? 'Tap the task or its icon. On the board: tap the task.' : 'Click the task or its icon. On the board: double-click.') + ' Date and reminder are there too. ⋯ on the board: move, color, delete.') + '</ul>' +
       (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>Enter</kbd> (new task)</td><td>Add, keep field open; empty: close</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Double-click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
     syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncPhS: 'Enter code', durMax: n => `At most ${n} minutes`, syncJoin: 'Connect',
-    syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
+    syncScan: 'Scan with your other device', syncNew: 'New code', syncNewT: 'Create a new code?', syncNewB: 'The old code stops working and its data on the server is deleted. You have to connect your other devices again.', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
     syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
     devSec: 'Connected devices', devThis: 'This device', devRemove: 'Remove', devRename: 'Rename', devSave: 'OK', devNamePh: 'Name of this device', devExt: 'Extension',
     devToday: 'active today', devAgo: n => n === 1 ? 'active yesterday' : `active ${n} days ago`, devNone: 'No other device yet – scan the QR code above.',
@@ -8812,15 +8813,19 @@ if (SYNC_URL) {
     try { await navigator.clipboard.writeText(syncLink(sync.code)); } catch {}
     $('syncCopy').textContent = tr('copied'); setTimeout(() => { $('syncCopy').textContent = tr('copyLink'); }, 2000);
   };
-  $('syncCode').onclick = async () => {   // tap the code = copy (for pasting on the other device)
+  $('syncCopyCode').onclick = async () => {   // for pasting on the other device
+    try { await navigator.clipboard.writeText(fmtCode(sync.code)); } catch { return; }
+    $('syncCopyCode').textContent = tr('copied'); setTimeout(() => { $('syncCopyCode').textContent = tr('copyCode'); }, 2000);
+  };
+  $('syncCode').onclick = async () => {   // tapping the code itself copies it too
     try { await navigator.clipboard.writeText(fmtCode(sync.code)); } catch {}
     $('syncCode').textContent = tr('copied'); setTimeout(() => { $('syncCode').textContent = fmtCode(sync.code); }, 1500);
   };
-  $('syncNew').onclick = async () => {   // the old code becomes invalid: delete the data there, create a new code
-    const old = sync.code;
+  $('syncNew').onclick = () => askLink(tr('syncNewT'), tr('syncNewB'), tr('syncNew'), async () => {   // the old code becomes invalid: delete the data there, create a new code
+    const old = sync?.code; if (!old) return;   // signed out by another device while the question was open
     startSync(newSyncCode());
     try { const { id } = await syncKeys(old); fetch(SYNC_URL.replace(/\/$/, '') + '/v1/' + id, { method: 'DELETE' }); } catch {}
-  };
+  });
   $('syncDel').onclick = () => askLink(tr('syncDelT'), tr('syncDelB'), tr('syncDel'), deleteSync);
   $('syncStop').onclick = async () => {   // take this device off the list of the others first (best effort)
     const e = sync?.devices?.[myDevId()];

@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 30.12.2026 (Sync: Code kopieren, Nachfragen, Version 162)**:
+- Wunsch Moritz: Der Code muss kopierbar sein. Knopf „Code kopieren“ in Web, iPhone und Android
+- „Neuer Code“ trennt alle anderen Geräte und fragt deshalb jetzt auch in Web und Android vorher nach. Android kann die Daten vom Server löschen, wie Web und iPhone
+- checks.js: TC36 ergänzt. Nicht geprüft: echte Geräte
+
 **Stand 30.12.2026 (Neue Link-Vorschau in zwei Sprachen, Version 161)**:
 - Wunsch Moritz: Vorschaukarte beim Teilen (WhatsApp usw.) überarbeiten; gewählt: Handy mit der App, Logo mit Haken als letztes o, Satz in Instrument Serif. Das alte Bild zeigte noch die alte Oberfläche. Farbe Blassblau, Beispielaufgabe „Konzept schreiben“ / „Write the draft“
 - Zwei Karten: `/startpage/` englisch (`og.png`), `/startpage/de/` deutsch (`og-de.png`). Eine Vorschau kennt die Sprache des Empfängers nicht, deshalb braucht jede Sprache eine eigene Adresse. `de/` leitet nur zur App weiter
