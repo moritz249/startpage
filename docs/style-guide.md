@@ -168,6 +168,9 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
   less, the previous step, reading aloud and ending are behind ⋯. The end screen folds the times away. A routine's page has Start
   as the large button with “+ Step” below it; moving, duplicating and removing a step are behind ⋯. A list row says when and how
   long, nothing else. Optional steps say “optional” instead of being set in italics. The same on every screen size.
+- **Running routine as in the iPhone app (30.12.2026):** at the top an arrow, a dash per step and ⋯; the time as a small button below the
+  step; at the bottom back, Done and skip in one row. The tab bar is gone meanwhile: the arrow leads to the board, the bar there leads
+  back. Timer, next step, reading aloud and text size are in ⋯. This replaces the quiet row below Done.
 - **iPhone after the HIG check (26.12.2026):** Undo stays in ⋯ and on shaking the iPhone until the tasks change again; with VoiceOver
   its notice has no time limit. The task sheet has Cancel next to Save: only what is saved changes the task, pulling it down still
   saves. A sheet for something new asks before typed text is thrown away and can't be pulled down then. Quiet and red text on the

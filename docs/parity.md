@@ -24,7 +24,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | ⋯ on the board and the list: icons, note and date in the rows on and off, sort by date or name, only what is due today or this week | ✓ but without the filter by due date (**open**) | ✓ | ✓ |
 | Board with three different surfaces instead of counters, + at the bottom right | ✓ | ✓ | ✓ |
 | Colour already while adding; one tap for today, tomorrow or in a week, a calendar for the rest | **open** | ✓ | ✓ |
-| Running routine: only the step, back / done / skip below it, own text size, timer and next step on and off | **open** | ✓ | ✓ |
+| Running routine: only the step, back / done / skip below it, own text size, timer and next step on and off | ✓ | ✓ | ✓ |
 | Tab bar with icons only | ✓ | ✓ | ✓ |
 | Swiping sideways between Start, board and routines | – | ✓ | ✓ |
 | Tapping the task on Start opens “Edit task” | ✓ | ✓ | ✓ |

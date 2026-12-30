@@ -933,13 +933,20 @@
       startRoutine('zzrun'); await tick();
       const seen = e => e.getClientRects().length > 0, big = () => [...$('routRun').querySelectorAll('.rGo')].filter(seen).map(e => e.id).join();
       const b1 = big(), btns = [...$('routRun').querySelectorAll('button')].filter(seen).map(e => e.id).join();
-      check('TC75 Ablauf: ein großer Knopf, sonst nur ⋯, Pause, Überspringen', b1 === 'rrDone' && btns === 'rrMore,rrDone,rrPlay,rrSkip', btns);
-      { const d = $('rrDone').getBoundingClientRect(), k = $('rrSkip').getBoundingClientRect(); check('TC75 Ablauf: Erledigt und Überspringen über der Tab-Leiste', d.left >= 0 && d.right <= innerWidth && d.bottom <= k.top + 1 && k.bottom <= $('tabbar').getBoundingClientRect().top, `${Math.round(d.top)}–${Math.round(k.bottom)}`); }
+      check('TC75 Ablauf: ein großer Knopf, sonst Pfeil, ⋯, Pause, zurück, überspringen', b1 === 'rrDone' && btns === 'rrLeave,rrMore,rrPlay,rrBack,rrDone,rrSkip' && $('rrBack').disabled, btns);
+      { const box = id => $(id).getBoundingClientRect(), b = box('rrBack'), d = box('rrDone'), k = box('rrSkip'), t = box('rrTimer'), n = box('rrNext'), st = box('rrStep');
+        check('TC75 Ablauf wie in der iPhone-App: Zeit unter dem Schritt, unten zurück, Erledigt, überspringen in einer Reihe, keine Tab-Leiste', getComputedStyle($('tabbar')).visibility === 'hidden' && t.top >= st.bottom - 1 && n.top >= t.bottom - 1 && n.bottom <= d.top && Math.abs(b.top - d.top) < 2 && Math.abs(k.top - d.top) < 2 && b.right < d.left && d.right < k.left && b.left >= 0 && k.right <= innerWidth && d.bottom <= innerHeight, [t.top, n.top, d.top, b.left, k.right].map(Math.round).join());
+        $('rrLeave').click(); await tick(); const there = curView() === 'board' && !$('rrMini').hidden && getComputedStyle($('tabbar')).visibility === 'visible' && !!state.rrun; $('rrMini').click(); await tick();
+        check('TC75 Pfeil führt zum Board, die Leiste dort zurück', there && curView() === 'start', curView());
+        const opt = key => { $('rrMore').click(); [...$('rowMenu').querySelectorAll('.mi')].find(e => e.textContent.endsWith(tr(key))).click(); };
+        opt('timerSwitch'); opt('routShowNext'); await tick(); const off = !seen($('rrTimer')) && !seen($('rrNext')); opt('timerSwitch'); opt('routShowNext'); await tick();
+        const fs = parseFloat(getComputedStyle($('rrStep')).fontSize); opt('routLarger'); const big1 = parseFloat(getComputedStyle($('rrStep')).fontSize); opt('routSmaller');
+        check('TC75 ⋯: Zeit und nächster Schritt aus und an, Schriftgröße', off && seen($('rrTimer')) && seen($('rrNext')) && big1 > fs, [off, fs, big1].join()); }
       $('rrMore').click(); await tick(); const m1 = [...$('rowMenu').querySelectorAll('.mi')].map(e => e.textContent); $('rowMenu').querySelector('.mi').click();
       check('TC75 ⋯: eine Minute mehr, Routine beenden', m1[0] === tr('routPlusTitle') && m1.at(-1) === tr('routStop') && !m1.includes(tr('routBackTitle')) && rrLeft() > 5.5 * 60000, m1.join(' | '));
       $('rrDone').click(); check('TC75 Zweiter Tipp direkt danach zählt nicht', rrTwice({ isTrusted: true }) && state.rrun.i === 1, String(state.rrun.i));
       await tick(); check('TC75 Schritt ohne Minuten: keine Zeit', !seen($('rrTimer')) && seen($('rrSkip')));
-      $('rrMore').click(); await tick(); [...$('rowMenu').querySelectorAll('.mi')].find(e => e.textContent === tr('routBackTitle')).click(); check('TC75 ⋯: vorheriger Schritt', state.rrun.i === 0, String(state.rrun.i));
+      $('rrBack').click(); check('TC75 Zurück: vorheriger Schritt', state.rrun.i === 0, String(state.rrun.i));
       rrAdvance('d'); rrAdvance('s'); rrAdvance('d'); await tick();
       check('TC75 Abschluss: ein großer Knopf, Zeiten zugeklappt, Schritt nachholen', big() === 'rrClose' && !$('rrTimes').open && seen($('rrRedo')) && !seen($('rrMore')), big());
       $('rrClose').click(); await tick();
