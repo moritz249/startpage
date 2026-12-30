@@ -11,7 +11,7 @@ Free, no account, works offline. In English and German.
 
 [**Open the app**](https://moritz249.github.io/startpage/) · [Info & downloads](https://moritz249.github.io/startpage/info/)
 
-<img src="deploy/og.png" width="720" alt="Mono: One task at a time. Next to it a phone showing the task “Write the draft”">
+<img src="deploy/share-en.png" width="720" alt="Mono: One task at a time. Next to it a phone showing the task “Write the draft”">
 
 </div>
 
