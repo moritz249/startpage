@@ -51,11 +51,10 @@ When this guide and [Design](design.md) disagree, Design wins (one coloured next
 - Titles are short (HIG: under 15 characters), never the app name.
 - **Adding is the same everywhere:** a round 44 pt **+** on the trailing side of the top bar (Start, Board, Routines),
   with an `aria-label` that names the object ("New task", "New routine"). It is coloured only when it is the next step.
-- **Something that runs belongs to Start, not to a modal.** A running routine is the content of the Start tab: the tab
-  bar stays, other tabs stay usable, and while you are on another tab a mini bar above the tab bar shows the step and
-  time (like the mini player in iOS Music, or a Live Activity). Tapping it returns to Start. Pulling the step
-  down leads to the board (as does the arrow at the top in the phone apps, which hide the tab bar meanwhile): a step can be
-  “write the to-do list”. Ending is explicit, behind ⋯.
+- **Something that runs belongs to Start, not to a modal.** A running routine is the content of the Start tab. The arrow
+  at the top or pulling the step down leads to the board while it keeps running: a step can be “write the to-do list”. While
+  you are on another tab, a mini bar above the tab bar shows the step and time (like the mini player in iOS Music, or a Live
+  Activity). Tapping it returns to Start. Ending is explicit, behind ⋯.
 
 ## 3. Lists
 
@@ -118,7 +117,7 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
 ## 6. Spacing and grid
 
 - Spacing scale: **4 · 8 · 12 · 16 · 24 · 28** px. Inside a group 8–12, between groups 24.
-- Page padding: 16 px on phones, 28 px from 601 px width. Views and pages are one 760 px column on wide screens.
+- Page padding: 20 px on phones, 28 px from 601 px width. Views and pages are one 760 px column on wide screens.
 - Corners follow the theme (`--br`, `--brs`); a group uses `--br` + 2 px so rows look concentric.
 
 ## 7. Colour
@@ -161,11 +160,17 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
   (just under 20 px above the tab bar), as there is no Done below it. It stays in the
   accent colour, solid, because the list scrolls underneath; the end of the list scrolls clear of it, and the Undo toast
   sits above it. Since 29.12.2026 wider windows have it there too.
+- **One layout at every width (30.12.2026):** Start, Board and tabs look like the iPhone app in narrow windows and in the browser on a
+  phone too: Done and + in one row, the time as a small button below the task, ⋯ at the top right, the floating tab bar. This
+  replaces the timer bar and the round + above Done of 21. and 23.12.; the sheet with the wheels stays.
 - **Routines like the focus screen (25.12.2026):** a running routine shows the step, the progress line and what comes next;
-  below it one large button (Done) in the same place as on Start, and one quiet row (pause with the time, Skip). A minute more or
+  below it one large button (Done) at the bottom, and one quiet row (pause with the time, Skip). A minute more or
   less, the previous step, reading aloud and ending are behind ⋯. The end screen folds the times away. A routine's page has Start
   as the large button with “+ Step” below it; moving, duplicating and removing a step are behind ⋯. A list row says when and how
   long, nothing else. Optional steps say “optional” instead of being set in italics. The same on every screen size.
+- **Running routine as in the iPhone app (30.12.2026):** at the top an arrow, a dash per step and ⋯; the time as a small button below the
+  step; at the bottom back, Done and skip in one row. The tab bar is gone meanwhile: the arrow leads to the board, the bar there leads
+  back. Timer, next step, reading aloud and text size are in ⋯. This replaces the quiet row below Done.
 - **iPhone after the HIG check (26.12.2026):** Undo stays in ⋯ and on shaking the iPhone until the tasks change again; with VoiceOver
   its notice has no time limit. The task sheet has Cancel next to Save: only what is saved changes the task, pulling it down still
   saves. A sheet for something new asks before typed text is thrown away and can't be pulled down then. Quiet and red text on the

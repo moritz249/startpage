@@ -4,15 +4,21 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 30.12.2026 (Board während einer laufenden Routine, Version 162)**:
+**Stand 30.12.2026 (Board während einer laufenden Routine, Version 165)**:
 - Wunsch Moritz: Ein Schritt kann „To-do-Liste schreiben“ heißen, dafür muss man ans Board kommen. Idee: nach unten wischen
 - Laufenden Schritt nach unten wischen: Board (bzw. Liste) geht auf, die Routine läuft weiter, die Leiste unten führt zurück. Web, iPhone und Android
 - iPhone und Android: Der Pfeil oben links führt jetzt direkt zum Board statt zu den Routinen. Die Tab-Leiste bleibt dort während des Ablaufs ausgeblendet
-- checks.js: TC76 neu (nur Touch). iPhone 13 1016/1016, Desktop 1256/1258 (TC2 bei taktik, ohne die Änderung genauso). Native Apps: Tests in der CI. Nicht geprüft: echte Geräte
+- checks.js: TC76 neu (nur Touch). iPhone 13 1285/1285, Desktop 1260/1262 (TC2 bei taktik, ohne die Änderung genauso). Native Apps: Tests in der CI. Nicht geprüft: echte Geräte
+
+**Stand 30.12.2026 (Link-Vorschau: wieder große Karte in WhatsApp?, Version 163)**:
+- Vom Windows-Rechner geschickt, zeigte WhatsApp die neue Karte klein und quadratisch statt groß. Maße, Dateigröße und Adresse erfüllen die Vorgaben von Meta (unter 600 KB, ab 300 px Breite)
+- Ursache nicht belegt, vermutlich das Absendegerät. Die Unterschiede zum alten Bild sind trotzdem weg: RGB statt Farbpalette, kein `?v=2`, neue Dateinamen `share-en.png` und `share-de.png` gegen gespeicherte Bilder (vorher `og.png`, `og-de.png`)
+- Bild umgebaut (Wahl Moritz: „Mittig, passt immer“): Logo und Satz oben, Handy darunter, alles in den mittleren 630 px. So schneidet auch die quadratische Karte nichts ab
+- Nicht geprüft: echte Karte in WhatsApp
 
 **Stand 30.12.2026 (Neue Link-Vorschau in zwei Sprachen, Version 161)**:
 - Wunsch Moritz: Vorschaukarte beim Teilen (WhatsApp usw.) überarbeiten; gewählt: Handy mit der App, Logo mit Haken als letztes o, Satz in Instrument Serif. Das alte Bild zeigte noch die alte Oberfläche. Farbe Blassblau, Beispielaufgabe „Konzept schreiben“ / „Write the draft“
-- Zwei Karten: `/startpage/` englisch (`og.png`), `/startpage/de/` deutsch (`og-de.png`). Eine Vorschau kennt die Sprache des Empfängers nicht, deshalb braucht jede Sprache eine eigene Adresse. `de/` leitet nur zur App weiter
+- Zwei Karten: `/startpage/` englisch (`share-en.png`), `/startpage/de/` deutsch (`share-de.png`). Eine Vorschau kennt die Sprache des Empfängers nicht, deshalb braucht jede Sprache eine eigene Adresse. `de/` leitet nur zur App weiter
 - „App teilen“ nimmt den Link passend zur App-Sprache (`SHARE_URL`). Von Hand kopiert: englische Karte. Info-Seite: deutsche Karte. Die nativen Apps teilen weiter den normalen Link
 - checks.js: TC36 ergänzt. iPhone-Breite deutsch 1012/1012, englisch 1011/1012 (TC21 layout/list), Desktop 1256/1258 (TC2 taktik); diese Fehler gab es vorher schon. Nicht geprüft: echte Karte in WhatsApp
 

@@ -28,10 +28,10 @@
 <meta property="og:url" content="https://moritz249.github.io/startpage/">
 <meta property="og:title" content="Mono – a simple to-do app">
 <meta property="og:description" content="Shows only what you’re working on now. Free, no account, works offline.">
-<meta property="og:image" content="https://moritz249.github.io/startpage/og.png?v=2">
+<meta property="og:image" content="https://moritz249.github.io/startpage/share-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mono: One task at a time. Next to it a phone showing the task “Write the draft”.">
+<meta property="og:image:alt" content="Mono: One task at a time. Below it a phone showing the task “Write the draft”.">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -199,7 +199,6 @@
   .teChips button[aria-pressed=true] { background: var(--fg); color: var(--bg); font-weight: 600; }   /* neutral: colour is reserved for the next step */
   #tEdit .num input { width: 66px; padding-left: 10px; padding-right: 4px; }
   body:is([data-style=raster], .grid) #tEdit { left: 0; transform: none; }   /* left-aligned: field below the timer, not in the middle */
-  #tHint { display: none; }
   @media (max-width: 420px) { #tEdit { padding: 8px 10px; } .teRow { gap: 6px; } .teL { width: 38px; } .teChips { min-width: 148px; } .teChips button { min-width: 34px; padding: 0 6px; } #tEdit .num input { width: 60px; } }
   #timer { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: calc(var(--br) + 2px); background: var(--tint, var(--card)); }
   #tMode { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
@@ -211,10 +210,6 @@
   .tround.ghost { background: none; color: var(--muted); }
   #timer[hidden] { display: none; }
   /* Timer off: only a quiet button in its place, turns it back on */
-  #tOn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: var(--brs); color: color-mix(in srgb, var(--muted) 70%, var(--fg)); font-size: 13px; }
-  #tOn[hidden] { display: none; }
-  #tOn svg { width: 15px; height: 15px; pointer-events: none; }
-  #tOn:hover, #tOn:focus-visible { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
   .teSw { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--line); justify-content: space-between; cursor: pointer; }
   #tInfo { font-size: 13px; color: var(--fg); font-weight: 600; margin-top: 10px; }
   /* Top right: Aa = task size (like text size in Safari) */
@@ -969,7 +964,7 @@
     .more { width: 44px; height: 44px; }
     .rowi::before { display: none; }
     /* Apple HIG: at least 44pt touch target – enlarged invisibly so nothing looks bigger */
-    :is(#setBack, .xbtn, #tStart, #tSkip, #tReset, #tTime, #tOn, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteShow, .bhr button):not(#noteHide) { position: relative; }
+    :is(#setBack, .xbtn, #tStart, #tSkip, #tReset, #tTime, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteShow, .bhr button):not(#noteHide) { position: relative; }
     :is(#noteHide, #tStart, #tSkip, #tReset, #tTime, .hls > *, .fold, .szStep, #undoBtn, #pauseSkip, #noteShow, .bhr button, #sizeBtn, #zenBtn)::after,
     :is(#setBack, .xbtn)::before { content: ""; position: absolute; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); }
     .info::before { inset: min(-4px, calc((100% - 44px) / 2)); }
@@ -1079,9 +1074,12 @@
   /* ===== Formen (inspired by the Bauhaus): ● Done, ▲ New task, ■ Board – the shape is learned faster than the word ===== */
   html body.shapes #add svg { display: none; }
   html body.shapes :is(#done, #add, #boardBtn)::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; font-weight: 400; line-height: 1; font-family: Arial, sans-serif; }
-  html body.shapes #done::before { content: "●"; font-size: 1.15em; }
-  html body.shapes #add::before { content: "▲"; font-size: .95em; }
+  html body.shapes #done::before { content: "●"; font-size: 1.5em; }
+  html body.shapes #add::before { content: "▲"; font-size: 1.2em; }
   html body.shapes #boardBtn::before { content: "■"; font-size: 1.1em; }
+  body.shapes:not(.simple) #tabBoard .icoBoard { width: 18px; height: 18px; margin: 3px; border-radius: 3px; background: currentColor; } body.shapes:not(.simple) #tabBoard .icoBoard > * { display: none; }
+  html body.shapes :is(#boardAdd, #routNew) svg { display: none; }
+  html body.shapes :is(#boardAdd, #routNew)::before { content: "▲"; font: 400 20px/1 Arial, sans-serif; }
 
   /* ===== Stijl (inspired by De Stijl): black bars, red, yellow, blue – the buttons are large colour fields ===== */
   body[data-style=stijl] { --br: 0px; --brs: 0px; --sy: #f3c51c; --sb: #1f4fa8; --sr: #d62f22; --sk: #111; --sl: 88px; --sw: 8px; }
@@ -1338,27 +1336,25 @@
   .bhr .round { width: 40px; height: 40px; }
   .bhr .round svg { width: 18px; height: 18px; }
   #toast { bottom: calc(var(--tabH) + 20px); }
-  /* Wider windows: the bar floats as a capsule, the views are a calm column in the middle */
-  @media (min-width: 601px) {
-    body { --tabH: calc(88px + var(--miniH, 0px)); }
-    #tabbar { left: 50%; right: auto; bottom: 14px; width: min(460px, calc(100vw - 32px)); box-sizing: border-box; transform: translateX(-50%); padding: 5px; gap: 4px;
-      border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 34px rgba(0,0,0,.14); }
-    #tabbar .tab { max-width: none; height: 54px; font-size: 12px; }
-    #tabbar .tab:not(.on):hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 5%, transparent); }
-    :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) { bottom: 0; }
-    html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { max-width: 760px !important; margin: 0 auto; padding: 44px 28px var(--tabH) !important; border-left: 1px solid var(--line) !important; border-right: 1px solid var(--line) !important; }
-    @media (max-width: 820px) { html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { border-left: 0 !important; border-right: 0 !important; } }
-    html body #setOv > .panel { padding: 0 28px var(--tabH) !important; }
-    html body :is(#routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { padding: 0 28px var(--tabH) !important; }
-    html body :is(#routEdOv, #routTplOv, #taskOv) > .panel { padding-bottom: 0 !important; }
-    .rNav { margin: 0 -28px 8px !important; padding: 28px 28px 10px; }
-    html body #setOv .phead { margin: 0 -28px; padding: 44px 28px 12px; }
-    #stage { padding-bottom: calc(var(--tabH) + 24px); }
-    #upNext:not([hidden]) { right: calc(24px + env(safe-area-inset-right)); bottom: calc(var(--tabH) + 10px); }
-  }
+  /* The bar floats as a capsule, the views are a calm column in the middle */
+  body { --tabB: max(14px, calc(env(safe-area-inset-bottom) - 8px)); --tabH: calc(74px + var(--tabB) + var(--miniH, 0px)); }
+  #tabbar { left: 50%; right: auto; bottom: var(--tabB); width: min(460px, calc(100vw - 32px)); box-sizing: border-box; transform: translateX(-50%); padding: 5px; gap: 4px;
+    border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 34px rgba(0,0,0,.14); }
+  #tabbar .tab { max-width: none; height: 54px; font-size: 12px; }
+  #tabbar .tab:not(.on):hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 5%, transparent); }
+  :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) { bottom: 0; }
+  html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { max-width: 760px !important; margin: 0 auto; padding: 44px 28px var(--tabH) !important; border-left: 1px solid var(--line) !important; border-right: 1px solid var(--line) !important; }
+  @media (max-width: 820px) { html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { border-left: 0 !important; border-right: 0 !important; } }
+  html body #setOv > .panel { padding: 0 28px var(--tabH) !important; }
+  html body :is(#routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { padding: 0 28px var(--tabH) !important; }
+  html body :is(#routEdOv, #routTplOv, #taskOv) > .panel { padding-bottom: 0 !important; }
+  .rNav { margin: 0 -28px 8px !important; padding: 28px 28px 10px; }
+  html body #setOv .phead { margin: 0 -28px; padding: 44px 28px 12px; }
+  #stage { padding-bottom: calc(var(--tabH) + 24px); }
+  #upNext:not([hidden]) { right: calc(24px + env(safe-area-inset-right)); bottom: calc(var(--tabH) + 10px); }
 
   /* ===== Simple mode (Options): one list of tasks and the options, nothing else. The three sections stay in the data and are drawn as one card (.flat); Someday can stand below it on its own (Options) ===== */
-  body.simple :is(#stage, #side, #upNext, #addTop, #sizeBtn, #zenBtn, #listBtn) { visibility: hidden; }
+  body.simple :is(#stage, #side, #upNext, #sizeBtn, #zenBtn, #listBtn) { visibility: hidden; }
   body.simple :is(#tabStart, .startOnly) { display: none !important; }
   body:not(.routOn) :is(#tabRout, .routOnly) { display: none !important; }   /* Routines are switched on in Options, in both modes */
   .icoList { display: none; }
@@ -1466,19 +1462,6 @@
 
   /* ===== iPhone / narrow: Done right at the task ===== */
   @media (max-width: 600px) {
-    /* Buttons in the middle below the task: Done large, New task below */
-    #actionsHome { margin-top: 28px; }
-    html body #current #actions { flex-direction: column; flex-wrap: nowrap; gap: 10px; align-items: center; }
-    html body:is([data-style=raster], .grid) #current #actions { align-items: flex-start; }
-    html body #current #actions .brk { display: none !important; }
-    html body #current #actions :is(#done, #next) { min-width: 220px; max-width: 100%; justify-content: center; padding: 15px 30px; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
-    html body #current #actions #add { padding: 11px 20px 11px 16px; }
-    #stage, .ios #stage { padding-bottom: calc(var(--tabH) + 64px); }
-    /* Up next: centred above the tabs */
-    #upNext:not([hidden]), body[data-style=stijl] #upNext:not([hidden]) { left: 20px; right: 20px; bottom: calc(var(--tabH) + 12px); max-width: none; text-align: center; }
-    body:is([data-style=raster], .grid) #upNext:not([hidden]) { text-align: left; left: 28px; right: 20px; }
-    #toast, .ios #toast { bottom: calc(var(--tabH) + 64px); }
-    body:is(.tourLow, :has(#next.tourOn)) #toast { bottom: auto !important; top: calc(env(safe-area-inset-top) + 12px); }
     /* New task: field at the bottom right above the keyboard (height from visualViewport) */
     :is(#addOv, #noteOv) { top: var(--vvTop, 0px); bottom: auto; height: var(--vvH, 100%); align-items: flex-end; padding: 0 8px 8px; z-index: 12; }
     #noteOv .panel { border-radius: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
@@ -1496,111 +1479,12 @@
     html body :is(#addOv, #noteOv).kbWait > .panel { opacity: 0; animation: none; margin-top: calc(8px + env(safe-area-inset-top)); }
     :is(#addOv, #noteOv).open:not(.kbWait) > .panel { animation: kbIn .24s cubic-bezier(.2, .8, .2, 1); }
     /* If iOS does push it anyway: compensate, so everything behind stays in place */
-    body:has(:is(#addOv, #noteOv).open) :is(#stage, #upNext, #sizeBtn, #zenBtn, #tabbar, #boardOv, #setOv) { transform: translateY(var(--vvTop, 0px)); }
+    body:has(:is(#addOv, #noteOv).open) :is(#upNext, #boardOv, #setOv) { transform: translateY(var(--vvTop, 0px)); }
+    body:has(:is(#addOv, #noteOv).open) :is(#stage, #actionsHome, #tabbar) { margin-top: var(--vvTop, 0px); margin-bottom: calc(-1 * var(--vvTop, 0px)); }   /* no transform: the tab bar has its own, and Done must stay fixed to the window */
     #addOv .panel > .phead { order: -2; }
     /* Note on the iPhone: its own field right above the keyboard; the note below the task is display only */
     #noteE { max-height: calc(var(--vvH, 100dvh) - 150px); }
     #histOv, #helpOv { z-index: 12; }
-  }
-  /* ===== iPhone / narrow: thumb layout – Up next at the top, Done at the bottom above the tabs,
-     the timer as a bar above it, New task as round + at the right above the timer (while there is a task), the task centred in the space left,
-     Timer (while switched off) and Note as chips below the task ===== */
-  #addTop { display: none; }
-  @media (max-width: 600px) {
-    html body #stage, html.ios body #stage { justify-content: safe center; padding-top: calc(110px + env(safe-area-inset-top)); padding-bottom: calc(var(--tabH) + 96px); }   /* centred between Up next at the top and the buttons at the bottom */
-    html body:has(#upNext[hidden]) #stage, html.ios body:has(#upNext[hidden]) #stage { padding-top: calc(32px + env(safe-area-inset-top)); }
-    html body:has(#done:not([hidden])) #stage, html.ios body:has(#done:not([hidden])) #stage { padding-bottom: calc(var(--homeH) + var(--rowH, 0px) + 24px); }
-    /* One large button, the next step: start the focus (body.timerBig, also resume and the break), then Done. The other two stand below it as quiet
-       buttons in one row: Done or the running time at the left, New task at the right. Without a timer Done is the large one.
-       --bigH: height of the large one, grows with “Buttons” or “Timer” · --rowS: the row below · --homeH: upper edge of both, from the screen edge */
-    body { --barH: 64px; --rowS: 48px; --doneH: calc(var(--barH) * var(--bs, 1)); --tz: min(var(--tms, 1), 1.3); --bigH: var(--doneH); --bigB: calc(var(--tabH) + 12px + var(--rowS)); --homeH: calc(var(--bigB) + var(--bigH)); }
-    body.timerBig { --bigH: calc(var(--barH) * var(--tz)); }
-    #timerWrap, #actionsHome { position: fixed; z-index: 5; left: 20px; right: 20px; bottom: var(--bigB); margin: 0; }
-    body.timerBig #actionsHome, body:not(.timerBig) #timerWrap { left: 8px; right: auto; bottom: calc(var(--tabH) + 6px); }
-    html body #current #timer:not([hidden]) { position: relative; display: flex; align-items: center; gap: 0; box-sizing: border-box; width: 100%; padding: 0 12px; overflow: hidden; background: none; box-shadow: none; border: 0; }
-    #timer #tMode { display: none; }
-    #timer :is(#tTime, #tSkip, #tReset) { position: relative; z-index: 1; color: inherit; background: none; box-shadow: none; }
-    #timer :is(#tSkip, #tReset) { width: 44px; height: 44px; }
-    #timer :is(#tSkip, #tReset) svg { width: 18px; height: 18px; }
-    /* Large: all of it starts or pauses, the time (opens the durations) and the small button lie on top. It fills up as the time passes (--p) */
-    html body.timerBig #current #timer:not([hidden]) { justify-content: center; height: var(--barH); border-radius: 20px; color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, var(--bg)); zoom: var(--tz); }   /* --tz: larger would not fit beside each other */
-    html body.timerBig #current #timer:has(#tStart.isStep) { color: var(--step-fg); background: var(--step); }
-    html body.timerBig #current #timer #tStart { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0 !important; border-radius: inherit; background: none !important; color: inherit !important; box-shadow: none; transform: none; }
-    html body #current #timer #tStart:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
-    body.timerBig #timer #tStart svg { display: none; }   /* the sign stands in front of the text instead */
-    body.timerBig #timer #tStart::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, currentColor 16%, transparent); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 1s linear; }
-    body.timerBig #timer #tStart.isStep::before { background: color-mix(in srgb, currentColor 10%, transparent); }
-    body.timerBig #timer #tHint { display: flex; align-items: center; gap: 11px; position: relative; z-index: 1; min-width: 0; line-height: 1.2; font-size: 18px; font-weight: 500; color: inherit; pointer-events: none; }
-    body.timerBig #timer #tHint::before { content: ""; flex: none; width: 13px; height: 16px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-    body.timerBig #timer.running #tHint::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0); }
-    html body.timerBig #timer #tTime { flex: none; min-width: 0; min-height: 44px; margin: 0 0 0 2px; padding: 0 8px; font-size: 18px; color: inherit; }
-    /* Small, while the focus runs: pause and the time, quiet */
-    html body:not(.timerBig) #current #timer:not([hidden]) { height: var(--rowS); padding: 0; zoom: 1; color: var(--fg); }
-    html body:not(.timerBig) #current #timer #tStart { width: 44px; height: 44px; border: 0 !important; background: none !important; color: inherit !important; box-shadow: none; transform: none; }
-    body:not(.timerBig) #timer #tStart svg { width: 20px; height: 20px; }
-    html body:not(.timerBig) #timer #tTime { min-width: 0; min-height: 44px; margin: 0; padding: 0 6px 0 0; font-size: 18px; color: inherit; }
-    body:not(.timerBig) #timer :is(#tHint, #tReset) { display: none; }   /* resetting is offered once it is paused */
-    #timer #tTime { order: 1; } #timer :is(#tSkip, #tReset) { order: 2; }
-    /* How far the focus is: the line below the task, also in the calm view */
-    div:has(> #tBar) { position: relative; }
-    #tBar { position: absolute; left: 50%; margin-left: -80px; }
-    body:is([data-style=raster], .grid) #tBar { left: 0; margin-left: 0; }
-    body:has(#tBar:not([hidden])) #notes { margin-top: 48px; }
-    #tInfo { position: absolute; bottom: calc(100% + 12px); left: 0; right: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; margin: 0; text-align: center; }
-    body:not(.timerBig) #tInfo { left: 12px; right: auto; width: calc(100vw - 40px); bottom: calc(100% + 18px + var(--bigH)); }
-    #tInfo[hidden] { display: none; }
-    body:has(#tInfo:not([hidden])) { --rowH: 56px; }
-    @media (max-width: 374px) { body { --tz: min(var(--tms, 1), 1); } }
-    @media (max-height: 620px) { body { --barH: 52px; } }   /* short screens: more room for the task */
-    html body #current #actions { align-items: stretch; width: 100%; }
-    html body #current #actions :is(#done, #next, #add) { width: 100%; min-width: 0; justify-content: center; padding: 17px 20px; font-size: 17px; border-radius: 16px; }
-    html body #current #actions #done { box-sizing: border-box; height: var(--barH); padding-block: 0; border-radius: 20px; font-size: 18px; }
-    html body #current #actions:has(#done:not([hidden])) #add { display: none; }
-    body:not(:has(#done:not([hidden]))) #actionsHome { bottom: calc(var(--tabH) + 14px); }   /* Continue with … / New task */
-    body.timerBig #actions { zoom: 1; }
-    html body.timerBig #current #actions #done, html body.timerBig #current #actions #done:hover { width: auto; height: var(--rowS); padding: 0 12px; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--fg) !important; font-size: 16px; font-weight: 500; transform: none; }
-    body:has(#done:not([hidden])) #addTop { display: flex; position: fixed; z-index: 5; bottom: calc(var(--tabH) + 6px); right: 8px; height: var(--rowS); min-width: 48px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
-      border: 0; border-radius: var(--brs); color: var(--fg); background: none; font-size: 16px; font-weight: 500; }
-    #addTop svg { width: 20px; height: 20px; }
-    #addTop .s, body:not(.timerBig):has(#timerWrap:not([hidden]) > #timer:not([hidden])) #addTop .l { display: none; }
-    body:not(.timerBig):has(#timerWrap:not([hidden]) > #timer:not([hidden])) #addTop .s { display: inline; }   /* beside the running time there is only room for “New” */
-    @media (max-width: 374px) { #addTop .l { display: none; } #addTop .s { display: inline; } }
-    :is(#addTop, body.timerBig #done):active { opacity: .6; }
-    html body.zen #addTop { opacity: 0 !important; pointer-events: none !important; transition: opacity var(--zenT) ease !important; }
-    /* Less around the task: no place for a missing icon (tap the task to pick one), no buttons at the top (double tap = calm view, two fingers = size) */
-    :is(#zenBtn, #sizeBtn), #taskIcon.none, #taskLabel:has(> #taskIcon.none:only-child) { display: none !important; }
-    /* Up next: a tappable card at the top, below the row of buttons */
-    #upNext:not([hidden]), html body[data-style] #upNext:not([hidden]) { position: fixed; display: flex; align-items: center; gap: 12px; left: 20px; right: 20px; top: calc(16px + env(safe-area-inset-top)); bottom: auto;
-      box-sizing: border-box; max-width: none; padding: 12px 16px; text-align: left; border-radius: 14px; color: var(--fg); background: color-mix(in srgb, var(--bg) 60%, transparent);
-      border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-    .ios #upNext:not([hidden]), html.ios body[data-style] #upNext:not([hidden]) { top: calc(24px + env(safe-area-inset-top)); }
-    #upNext small { flex: none; font-size: 14px; letter-spacing: 0; text-transform: none; }
-    #upNext span { flex: 1; font-size: 17px; font-weight: 500; text-transform: none; letter-spacing: 0; }
-    #upNext::after { content: "›"; flex: none; font: 400 26px/1 system-ui, -apple-system, sans-serif; color: var(--muted); margin-top: -3px; }
-    #upNext:hover span { text-decoration: none; }
-    /* Icon above the task: larger, in the task colour or the accent colour */
-    #taskLabel svg { width: 40px; height: 40px; vertical-align: 0; color: var(--step); }
-    /* Timer (while switched off) and a folded note as two chips in one row below the task */
-    #notes:has(> #tOn) { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-    body:is([data-style=raster], .grid) #notes:has(> #tOn) { justify-content: flex-start; }   /* task on the left: the chips too */
-    #notes[hidden] { display: none !important; }
-    #notes > #noteT { flex: 1 1 100%; }
-    #notes:has(> #tOn:not([hidden])) > #noteHide { top: 52px; }   /* stays in the corner of the note, below the chip row */
-    #notes > :is(#tOn, #noteShow):not([hidden]) { display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px;
-      color: color-mix(in srgb, var(--muted) 55%, var(--fg)); background: color-mix(in srgb, var(--fg) 8%, transparent); }
-    #toast, .ios #toast { bottom: calc(var(--tabH) + 90px); }
-    body:has(#done:not([hidden])) #toast { bottom: calc(var(--homeH) + 12px); }   /* above the large button */
-    body:has(#next:not([hidden])) #toast { bottom: calc(var(--tabH) + 148px); }   /* above “Continue with …”, the next step after adding */
-    /* The + and Done only exist on Start: on the other tabs right above the tab bar, on a routine above its Start button */
-    html body:has(:is(#boardOv, #routOv, #setOv).open) #toast { bottom: calc(var(--tabH) + 12px); }
-    html body:has(#routEdOv.open) #toast { bottom: calc(var(--tabH) + var(--doneH) + 72px); }
-    /* Board and Routines: the + at the bottom right as on Start, but lower, as there is no Done below it: 20px from the right edge and
-       from the tab bar (where the view ends). Solid, because the list scrolls underneath; the end of the list scrolls clear of it, the toast sits above it */
-    #boardOv .bhead, #routOv .phead { position: static; min-height: 44px; }
-    html body :is(#boardAdd, #routNew) { position: absolute !important; z-index: 3; right: calc(20px + env(safe-area-inset-right)); bottom: 20px; }
-    #boardAdd svg { width: 22px; height: 22px; }
-    #boardOv .board, #routOv #routList { padding-bottom: 64px; scroll-padding-bottom: 64px; }
-    html body:has(:is(#boardOv, #routOv).open):not(:has(#routEdOv.open)) #toast { bottom: calc(var(--tabH) + 76px); }
   }
   @keyframes viewIn { from { opacity: 0; } }
   @keyframes pushIn { from { transform: translateX(100%); } }
@@ -1791,13 +1675,12 @@
   #reHint { font-size: 14px; color: var(--muted); margin: 18px 2px 0; text-align: center; }
   #reHint[hidden] { display: none; }
   .reBar { position: sticky; bottom: 0; z-index: 2; margin: 24px -16px 0; padding: 20px 20px 0; background: linear-gradient(transparent, var(--pbg, var(--panel, var(--bg))) 28%); }
-  @media (max-width: 600px) { html body #routEdOv > .panel { padding-bottom: 6px !important; } }
-  @media (min-width: 601px) { html body .reBar { padding: 28px 28px calc(var(--tabH) + 8px); margin-inline: -28px; } #routEdOv .rrRow { margin-inline: 0 -12px; } #reEnds { padding-left: 0 !important; } }   /* clear of the floating tab bar */
+  html body .reBar { padding: 28px 28px calc(var(--tabH) + 8px); margin-inline: -28px; } #routEdOv .rrRow { margin-inline: 0 -12px; } #reEnds { padding-left: 0 !important; }   /* clear of the floating tab bar */
   #routEdOv .reBar { margin-top: auto; padding-top: 28px; }   /* few steps: Start stays at the bottom, as on Start */
   #reEnds { padding-left: 12px; font-size: 15px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-variant-numeric: tabular-nums; }
   /* nothing to start yet: adding a step is the large next one */
   html body #reStart[hidden] + .rrRow { margin: 0; }
-  html body #reStart[hidden] + .rrRow #reAdd { flex: 1; height: var(--doneH, 60px); justify-content: center; border-radius: 20px; font-size: 18px; font-weight: 600; background: var(--step); color: var(--step-fg); }
+  html body #reStart[hidden] + .rrRow #reAdd { flex: 1; height: 60px; justify-content: center; border-radius: 20px; font-size: 18px; font-weight: 600; background: var(--step); color: var(--step-fg); }
   #reStart[hidden] + .rrRow #reEnds { display: none; }
   /* Template page */
   #tpNavT { opacity: 0; transition: opacity .2s; }
@@ -1866,7 +1749,6 @@
     #taskOv .swatches { width: 100%; justify-content: space-between; padding: 6px 9px 8px; gap: 0; }
     #taskOv .swatches button { position: relative; }
     #taskOv .swatches button::after { content: ""; position: absolute; inset: -9px; }
-    #taskOv .reBar { bottom: -12px; padding-bottom: 16px; }   /* nothing shows through below Save */
   }
   .teVal { display: flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 400; }
   .teVal svg { width: 18px; height: 18px; }
@@ -1893,7 +1775,7 @@
     #taskOv .panel { scroll-padding: 72px 0 16px; }
     #taskOv:has(textarea:focus) .reBar { position: static; }
   }
-  @media (pointer: coarse) and (min-width: 601px) { #taskOv { padding-bottom: var(--kb, 0px); } }
+  @media (pointer: coarse) { #taskOv { padding-bottom: var(--kb, 0px); } }
   #stMin::-webkit-inner-spin-button, #stMin::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   /* step names wrap onto more lines instead of being cut off (textarea that grows with its text) */
   html body .rGo { background: var(--step) !important; color: var(--step-fg) !important; border-color: var(--step) !important; font-weight: 600; }
@@ -1914,7 +1796,7 @@
   #rrMini .rmT small { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #rrMiniTime { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; }
   #rrMiniTime.over { color: var(--danger); }
-  @media (min-width: 601px) { #rrMini { left: 50%; right: auto; width: min(460px, calc(100vw - 32px)); transform: translateX(-50%); } }
+  #rrMini { left: 50%; right: auto; width: min(460px, calc(100vw - 40px)); transform: translateX(-50%); }
   html body #routRun > .panel { position: relative; z-index: 1; }
   /* Water in the accent colour, the same tone as the waves wallpaper (--wpc): sets a routine apart from a task at a glance and rises with the progress
      (low at step 1, full at the end). Three layers, each a seamless wave crest over a solid block. */
@@ -1973,18 +1855,28 @@
   @keyframes rdTap { 0%, 80%, 100% { transform: translateX(-50%) scale(1); } 88% { transform: translateX(-50%) scale(.92); } }
   @keyframes rdRise { 0% { height: 10px; } 33% { height: 18px; } 66% { height: 26px; } 95% { height: 34px; } 100% { height: 10px; } }
   html body #routRun > .panel { max-width: none !important; max-height: none !important; height: 100%; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
-    padding: calc(18px + env(safe-area-inset-top)) 20px calc(var(--tabH) + 6px) !important; overflow-y: auto; text-align: center; }
-  #routRun .phead { margin: 0; }
-  #routRun .phead h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); font-family: inherit; }
-  /* Built like Start on the phone: the step in the middle, below it one large next step and one quiet row. Everything rare is behind ⋯ */
-  .rrBody, .rrEnd { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
+    padding: calc(12px + env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)) !important; overflow-y: auto; text-align: center; }
+  /* Built like the iPhone app (RunView): at the top the arrow out, a dash per step and ⋯; in the middle the step with its time; at the bottom back, Done and
+     skip in one row. The tab bar is gone meanwhile: the arrow leads to the board, the bar there back in. The routine's name is only read out */
+  body:has(#routRun.open):not(:has(:is(#boardOv, #routOv, #setOv, #routNewOv, #routTplOv, #routEdOv, #taskOv).open)) #tabbar { visibility: hidden; }
+  .rrTop { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; }
+  #routRun #rrName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rrTop .rrDots { flex: 1; width: auto; min-width: 0; }
+  .rrRound { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 50%; color: var(--fg); background: var(--row); }
+  .rrRound:hover { background: color-mix(in srgb, var(--fg) 8%, var(--row)); }
+  .rrRound:active { opacity: .6; } .rrRound:disabled { opacity: .35; pointer-events: none; }
+  .rrRound svg { width: 20px; height: 20px; }
+  .rrThree { display: flex; align-items: center; gap: 14px; }
+  .rrThree .rrRound { width: calc(58px * var(--bs, 1)); height: calc(58px * var(--bs, 1)); min-width: 44px; min-height: 44px; }
+  html body .rrThree .rrBig { flex: 1; width: auto; min-width: 0; padding: 0 10px; }
+  body.no-runNext #rrNext { display: none; }
+  /* The step in the middle, below it one large next step and one quiet row. Everything rare is behind ⋯ */
+  .rrBody, .rrEnd { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .rrBody[hidden], .rrEnd[hidden] { display: none; }
-  .rrMid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; width: 100%; padding: 16px 0; }
-  .rrFoot { position: sticky; bottom: 0; z-index: 1; width: min(360px, 100%); }   /* short screen, long step: Done stays reachable */
-  html body .rrBig { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: var(--doneH, calc(60px * var(--bs, 1))); padding: 0 20px; border-radius: 20px !important; font-size: 18px; }
+  .rrMid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; width: 100%; padding: 16px 0; }
+  .rrFoot { position: sticky; bottom: 0; z-index: 1; width: min(460px, 100%); }   /* short screen, long step: Done stays reachable */
+  html body .rrBig { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: calc(58px * var(--bs, 1)); min-height: 44px; padding: 0 20px; border-radius: 20px !important; font-size: 18px; }
   html body .rrBig[hidden] { display: none; }
-  html body #rrMore { width: 44px; height: 44px; margin: -6px -12px -6px auto; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--fg); }
-  #rrMore svg { width: 22px; height: 22px; }
   .rrBig svg { width: 20px; height: 20px; flex: none; }
   .rrRow { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin: 6px -12px 0; }
   .rrQuiet { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; min-width: 48px; margin-left: auto; padding: 0 12px; border: 0; border-radius: var(--brs); background: none; color: var(--fg); font: inherit; font-size: 16px; font-weight: 500; }
@@ -1992,23 +1884,18 @@
   .rrQuiet svg { width: 20px; height: 20px; }
   @media (hover: hover) { .rrQuiet:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); } }
   .rrQuiet:active { opacity: .6; }
-  @media (max-width: 600px) {
-    .rrBody, .rrEnd { gap: 0; }
-    .rrMid { flex: 1; }
-    .rrFoot { width: 100%; }
-  }
-  #rrStep { font-family: var(--tf, inherit); font-weight: var(--tw, 600); font-size: clamp(40px, 7.5vw, 104px); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: balance; max-width: min(1100px, 100%); }
+  #rrStep { font-family: var(--tf, inherit); font-weight: var(--tw, 600); font-size: calc(clamp(40px, 7.5vw, 104px) * var(--rs, 1)); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: balance; max-width: min(1100px, 100%); }
   #rrUndo { margin-left: 0; }
   #rrUndo::before { content: "‹"; }
-  /* Pause and the time, quiet: the whole of it pauses */
-  .rrTimer { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding-right: 12px; border-radius: var(--brs); color: var(--fg); }
+  /* The time as a small button below the step, as on Start: the whole of it pauses */
+  .rrTimer { position: relative; display: inline-flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 0 20px 0 8px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 26px; color: var(--fg); background: var(--row); }
   .rrTimer[hidden] { display: none; }
-  @media (max-height: 520px) { .rrBody, .rrEnd { gap: 8px; } .rrMid { gap: 12px; padding: 4px 0; } #rrIco { display: none; } html body :is(#rrStep, #rrEndT) { font-size: clamp(24px, 8vh, 40px); } html body #routRun > .panel { padding-top: calc(10px + env(safe-area-inset-top)) !important; } }   /* phone on its side */
+  @media (max-height: 520px) { .rrMid { gap: 12px; padding: 4px 0; } #rrIco { display: none; } html body :is(#rrStep, #rrEndT) { font-size: clamp(24px, 8vh, 40px); } html body #routRun > .panel { padding-top: calc(10px + env(safe-area-inset-top)) !important; } }   /* phone on its side */
   #rrPlay { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; }
   #rrPlay svg { width: 20px; height: 20px; }
   #rrPlay::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   #rrPlay:active { opacity: .6; }
-  #rrTime { font-size: 18px; font-variant-numeric: tabular-nums; }
+  #rrTime { font-size: 26px; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
   #rrTime.over { font-weight: 600; }
   #rrTimes { width: min(420px, 100%); }
   #rrTimes summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 15px; color: var(--fg); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--fg) 35%, transparent); cursor: pointer; list-style: none; }
@@ -2039,8 +1926,8 @@
   #actions .pill#routBtn { display: inline-flex; align-items: center; gap: 7px; }
   #actions .pill#routBtn[hidden] { display: none; }
   @media (max-width: 600px) {
-    #rrStep { font-size: clamp(34px, 12.5vw, 60px); }
-    #rrStep.long { font-size: clamp(28px, 9vw, 44px); }
+    #rrStep { font-size: calc(clamp(34px, 12.5vw, 60px) * var(--rs, 1)); }
+    #rrStep.long { font-size: calc(clamp(28px, 9vw, 44px) * var(--rs, 1)); }
   }
   /* Apple HIG: at least 44 pt to tap, enlarged invisibly like the rest of the app */
   @media (pointer: coarse) {
@@ -2049,98 +1936,116 @@
     .reDays { gap: 3px; }
   }
   .dots, .rowi .noteL { display: none; }
-  /* ===== Windows from 601 px: built like the iPhone app (iosApp/Mono/Views) =====
+  /* ===== Built like the iPhone app (iosApp/Mono/Views) =====
      Start: the time below the task, Done and + in one row above the tabs, everything else behind ⋯. Board: three surfaces instead of counters, + at the
      bottom right. Tabs with icons only. What only a desktop has stays: the list beside the task, keyboard, right-click, dragging with the mouse. */
-  @media (min-width: 601px) {
-    body { --page: color-mix(in srgb, var(--fg) 4%, var(--bg)); --row: color-mix(in srgb, #fff 62%, var(--bg)); --homeW: 460px; --homeH: calc(58px * var(--bs, 1)); }
-    body.darkNow { --page: var(--bg); --row: color-mix(in srgb, var(--fg) 9%, var(--bg)); }
-    .dots { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: var(--fg); background: var(--row); box-shadow: inset 0 0 0 1px var(--line); }
-    .dots:hover, .dots[aria-expanded=true] { background: color-mix(in srgb, var(--fg) 8%, var(--row)); }
-    .dots svg { width: 20px; height: 20px; }
-    #startMenu { position: fixed; z-index: 5; top: calc(18px + env(safe-area-inset-top)); right: calc(24px + env(safe-area-inset-right)); transition: opacity .4s; }
-    body.simple #startMenu { visibility: hidden; }
-    body.focusing #startMenu:not(:hover, :focus-visible, [aria-expanded=true]) { opacity: .28; }
-    html body.zen #startMenu { opacity: 0 !important; pointer-events: none !important; }
-    #rowMenu .mi[role=menuitemcheckbox] svg { width: 18px; height: 18px; flex: none; margin-left: auto; }
-    /* Start */
-    :is(#sizeBtn, #zenBtn, #listBtn, #tOn), #taskIcon.none, #taskLabel:has(> #taskIcon.none:only-child) { display: none !important; }
-    #taskLabel svg { width: 40px; height: 40px; vertical-align: 0; }
-    #stage { padding-top: 76px; padding-bottom: 20px; bottom: calc(var(--tabH) + 12px + var(--homeH) + 8px); }
-    #timerWrap { margin: 24px 0 0; }
-    html body #timer:not([hidden]) { display: inline-flex; align-items: center; gap: 0; min-height: 52px; box-sizing: border-box; padding: 0 12px 0 6px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 26px; background: var(--row); box-shadow: none; }
-    #timer #tStart { order: 0; } #timer #tMode { order: 1; } #timer #tTime { order: 2; }
-    html body #timer #tStart, html body #timer #tStart:hover { width: 42px; height: 42px; border: 0 !important; border-radius: 50%; background: none !important; color: var(--fg) !important; box-shadow: none; transform: none; }
-    html body #timer #tStart:hover { background: color-mix(in srgb, var(--fg) 9%, transparent) !important; }
-    #timer #tStart svg { width: 20px; height: 20px; }
-    html body #timer #tMode { display: none; margin: 0 6px 0 2px; font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); }
-    html body #timer.isBreak #tMode { display: inline; }
-    html body #timer #tTime { min-width: 0; margin: 0; padding: 4px 8px; border-radius: 12px; font-size: 26px; font-weight: 500; line-height: 1.2; color: var(--fg); }
-    #timer :is(#tSkip, #tReset) { display: none; }   /* in ⋯ */
-    #tEdit { top: auto; bottom: calc(100% + 10px); }   /* upwards: below, the buttons would cover it */
-    #noteT { text-align: center; padding-inline: 40px; background: none; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); }
-    #noteT:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
-    body:is([data-style=raster], .grid) #noteT { text-align: left; padding-left: 0; }
-    body.no-startNote #notes, body.no-startDue #taskLabel .due { display: none; }
-    /* In the middle of the room the task has: beside the list that is not the middle of the window */
-    #actionsHome { position: fixed; z-index: 5; left: 0; right: 0; bottom: calc(var(--tabH) + 12px); width: min(var(--homeW), calc(100vw - 48px)); margin: 0 auto; }
-    html body #actions { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 12px; width: 100%; max-width: none; }
-    html body #actions .brk { display: none !important; }
-    html body #actions > :is(#done, #next):not([hidden]), html body #actions > #add { flex: 1 1 0; min-width: 0; height: 58px; min-height: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 20px !important; border-radius: min(calc(var(--br) + 6px), 29px); font-size: 17px !important; box-shadow: none !important; }
-    html body #actions > .isStep { color: var(--step-ink) !important; }
-    html body #actions > #next { display: block; overflow: hidden; text-overflow: ellipsis; }
-    html body #actions > #next[hidden], html body #actions > #done[hidden], body.no-startDone #actions > #done { display: none !important; }
-    html body #actions:has(> :is(#done, #next):not([hidden])) > #add, #current:has(#pause:not([hidden])) #actions > #add { flex: none; width: 58px; padding: 0 !important; border-radius: 50%; color: var(--fg) !important; background: var(--row) !important; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent) !important; }
-    html body #actions:has(> :is(#done, #next):not([hidden])) > #add:hover { background: color-mix(in srgb, var(--fg) 8%, var(--row)) !important; }
-    html body #actions:has(> :is(#done, #next):not([hidden])) > #add span, #current:has(#pause:not([hidden])) #actions > #add span { display: none; }
-    html body #actions > #add svg { width: 20px !important; height: 20px !important; }
-    #upNext:not([hidden]), html body[data-style] #upNext:not([hidden]) { display: flex; align-items: center; gap: 10px; left: 0; right: 0; top: calc(18px + env(safe-area-inset-top)); bottom: auto; width: min(var(--homeW), calc(100vw - 160px)); max-width: none; height: 44px; margin: 0 auto; box-sizing: border-box; padding: 0 16px; text-align: left; font-size: 15px; border-radius: 14px; background: var(--row); box-shadow: inset 0 0 0 1px var(--line); }
-    #upNext small { flex: none; font-size: 15px; letter-spacing: 0; text-transform: none; }
-    #upNext span { flex: 1; min-width: 0; } #upNext:hover span { text-decoration: none; }
-    #upNext::after { content: "›"; flex: none; font: 400 22px/1 system-ui, sans-serif; color: var(--muted); }
-    body:has(#done:not([hidden])) #toast, body:has(#next:not([hidden])) #toast, body:has(#pause:not([hidden])) #toast { bottom: calc(var(--tabH) + var(--homeH) + 24px); }
-    html body:has(:is(#boardOv, #routOv, #setOv, #taskOv).open) #toast { bottom: calc(var(--tabH) + 12px); }
-    /* Tabs */
-    html body #tabbar { width: max-content; padding: 5px; border-radius: 32px; }
-    html body #tabbar .tab { flex: none; width: 78px; height: 50px; border-radius: 26px; }
-    #tabbar .tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    /* Pages: one ground from edge to edge, the cards lie on it */
-    html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv), html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { background: var(--page) !important; }
-    html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { border-left: 0 !important; border-right: 0 !important; }
-    #setOv .card, :is(#routNewOv, #routTplOv, #routEdOv, #taskOv) .rGrp { background: var(--row); }
-    /* Board and routines */
-    #boardHelp, #keysInfo { display: none !important; }
-    #boardOv > .panel, #routOv > .panel { position: relative; }
-    #boardOv .bhead, #routOv .phead { position: static; min-height: 44px; }
-    html body :is(#boardAdd, #routNew) { position: absolute !important; z-index: 3; right: 28px; bottom: calc(var(--tabH) + 4px); width: 58px !important; height: 58px !important; box-shadow: 0 3px 10px rgba(0,0,0,.2) !important; }
-    html body :is(#boardAdd, #routNew) svg { width: 24px; height: 24px; }
-    #boardOv .board, #routOv #routList { padding-bottom: 76px; scroll-padding-bottom: 76px; }
-    #boardOv .bfoot { position: absolute; left: 28px; right: 100px; bottom: calc(var(--tabH) + 14px); margin: 0; padding: 0; min-height: 0; pointer-events: none; }
-    #selKeys:not(:empty) { flex: 0 1 auto; padding: 9px 14px; border-radius: 18px; background: var(--row); box-shadow: inset 0 0 0 1px var(--line); }
-    html body :is(.col, .rCol) .statLabel { font-size: 20px; }
-    html body .col[data-col=later] .statLabel { opacity: 1; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
-    :is(.col, .rCol) .statNum, html body :is(.col, .rCol) .statLabel > span:first-child::before { display: none !important; }
-    .col .fold { margin-left: 0; } .stat { gap: 4px; }
-    .group { border-radius: min(calc(var(--br) + 12px), 20px); }
-    html body :is(.col[data-col=backlog], .rCol) .group:not(.isEmpty), html body.simple #boardOv .col.flat .group:not(.isEmpty) { background: var(--row); }
-    html body .col[data-col=now] .group:not(.isEmpty) { background: color-mix(in srgb, var(--step) 14%, var(--row)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--step) 55%, transparent); }
-    html body.simple #boardOv .col.flat[data-col=now] .group:not(.isEmpty) { box-shadow: none; }
-    .rowi { flex-wrap: wrap; row-gap: 0; }
-    .rowi .noteI { display: none; }
-    .rowi.flash { border-radius: 12px; }
-    .rowi .noteL { display: block; order: 9; flex: 0 0 100%; box-sizing: border-box; padding: 0 44px 6px 34px; margin-top: -5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); }
-    .rowi:has(> .ic) .noteL { padding-left: 62px; }
-    .col[data-col=now] .rowi .noteL { color: color-mix(in srgb, var(--muted) 40%, var(--fg)); }
-    #side .sRow.cur { background: color-mix(in srgb, var(--step) 15%, transparent); }
-    body.no-rowCircle .rowi .chk, body.no-rowNote .rowi .noteL, body.no-rowDue .rowi .due { display: none; }
-    body.no-rowCircle .rowi .noteL { padding-left: 0; } body.no-rowCircle .rowi:has(> .ic) .noteL { padding-left: 28px; }
-    body.no-boardDone:not(.simple) #histBtn { display: none; }
-    html body #histBtn { align-self: flex-start; gap: 6px; min-height: 44px; margin: -8px 0 0; padding: 0 8px 0 2px; background: none; border: 0 !important; box-shadow: none; font-size: 16px; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
-    #histBtn > svg:first-child, #histBtn b { display: none; }
-    /* The list beside the task: the same headings and rows as on the board */
-    #side { background: var(--row) !important; }
-    #side .sHead { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--fg); } #side .sHead b { display: none; }
-    #side .sSec[data-col=later] .sHead { color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
+  body { --page: color-mix(in srgb, var(--fg) 4%, var(--bg)); --row: color-mix(in srgb, #fff 62%, var(--bg)); --homeW: 460px; --homeH: calc(58px * var(--bs, 1)); }
+  body.darkNow { --page: var(--bg); --row: color-mix(in srgb, var(--fg) 9%, var(--bg)); }
+  .dots { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: var(--fg); background: var(--row); box-shadow: inset 0 0 0 1px var(--line); }
+  .dots:hover, .dots[aria-expanded=true] { background: color-mix(in srgb, var(--fg) 8%, var(--row)); }
+  .dots svg { width: 20px; height: 20px; }
+  #startMenu { position: fixed; z-index: 5; top: calc(18px + env(safe-area-inset-top)); right: calc(24px + env(safe-area-inset-right)); transition: opacity .4s; }
+  body.simple #startMenu { visibility: hidden; }
+  body.focusing #startMenu:not(:hover, :focus-visible, [aria-expanded=true]) { opacity: .28; }
+  html body.zen #startMenu { opacity: 0 !important; pointer-events: none !important; }
+  #rowMenu .mi[role=menuitemcheckbox] svg { width: 18px; height: 18px; flex: none; margin-left: auto; }
+  /* Start */
+  :is(#sizeBtn, #zenBtn, #listBtn), #taskIcon.none, #taskLabel:has(> #taskIcon.none:only-child) { display: none !important; }
+  #taskLabel svg { width: 40px; height: 40px; vertical-align: 0; }
+  #stage { padding-top: 76px; padding-bottom: 20px; bottom: calc(var(--tabH) + 12px + var(--homeH) + 8px); }
+  #timerWrap { margin: 24px 0 0; }
+  html body #timer:not([hidden]) { display: inline-flex; align-items: center; gap: 0; min-height: 52px; box-sizing: border-box; padding: 0 12px 0 6px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 26px; background: var(--row); box-shadow: none; }
+  #timer #tStart { order: 0; } #timer #tMode { order: 1; } #timer #tTime { order: 2; }
+  html body #timer #tStart, html body #timer #tStart:hover { width: 42px; height: 42px; border: 0 !important; border-radius: 50%; background: none !important; color: var(--fg) !important; box-shadow: none; transform: none; }
+  html body #timer #tStart:hover { background: color-mix(in srgb, var(--fg) 9%, transparent) !important; }
+  #timer #tStart svg { width: 20px; height: 20px; }
+  html body #timer #tMode { display: none; margin: 0 6px 0 2px; font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); }
+  html body #timer.isBreak #tMode { display: inline; }
+  html body #timer #tTime { min-width: 0; margin: 0; padding: 4px 8px; border-radius: 12px; font-size: 26px; font-weight: 500; line-height: 1.2; color: var(--fg); }
+  #timer :is(#tSkip, #tReset) { display: none; }   /* in ⋯ */
+  #tEdit { top: auto; bottom: calc(100% + 10px); }   /* upwards: below, the buttons would cover it */
+  #noteT { text-align: center; padding-inline: 40px; background: none; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); }
+  #noteT:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
+  body:is([data-style=raster], .grid) #noteT { text-align: left; padding-left: 0; }
+  body.no-startNote #notes, body.no-startDue #taskLabel .due { display: none; }
+  /* In the middle of the room the task has: beside the list that is not the middle of the window */
+  #actionsHome { position: fixed; z-index: 5; left: 0; right: 0; bottom: calc(var(--tabH) + 12px); width: min(var(--homeW), calc(100vw - 48px)); margin: 0 auto; }
+  html body #actions { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 12px; width: 100%; max-width: none; }
+  html body #actions .brk { display: none !important; }
+  html body #actions > :is(#done, #next):not([hidden]), html body #actions > #add { flex: 1 1 0; min-width: 0; height: 58px; min-height: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 20px !important; border-radius: min(calc(var(--br) + 6px), 29px); font-size: 17px !important; box-shadow: none !important; }
+  html body #actions > .isStep { color: var(--step-ink) !important; }
+  html body #actions > #next:not([hidden]) { display: block; overflow: hidden; text-overflow: ellipsis; }
+  html body #actions > #next[hidden], html body #actions > #done[hidden], body.no-startDone #actions > #done { display: none !important; }
+  html body #actions:has(> :is(#done, #next):not([hidden])) > #add, #current:has(#pause:not([hidden])) #actions > #add { flex: none; width: 58px; padding: 0 !important; border-radius: 50%; color: var(--fg) !important; background: var(--row) !important; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent) !important; }
+  html body #actions:has(> :is(#done, #next):not([hidden])) > #add:hover { background: color-mix(in srgb, var(--fg) 8%, var(--row)) !important; }
+  html body #actions:has(> :is(#done, #next):not([hidden])) > #add span, #current:has(#pause:not([hidden])) #actions > #add span { display: none; }
+  html body #actions > #add svg { width: 20px !important; height: 20px !important; }
+  #upNext:not([hidden]), html body[data-style] #upNext:not([hidden]) { display: flex; align-items: center; gap: 10px; left: 0; right: 0; top: calc(18px + env(safe-area-inset-top)); bottom: auto; width: min(var(--homeW), calc(100vw - 160px)); max-width: none; height: 44px; margin: 0 auto; box-sizing: border-box; padding: 0 16px; text-align: left; font-size: 15px; border-radius: 14px; background: var(--row); box-shadow: inset 0 0 0 1px var(--line); }
+  #upNext small { flex: none; font-size: 15px; letter-spacing: 0; text-transform: none; }
+  #upNext span { flex: 1; min-width: 0; } #upNext:hover span { text-decoration: none; }
+  #upNext::after { content: "›"; flex: none; font: 400 22px/1 system-ui, sans-serif; color: var(--muted); }
+  body:has(#done:not([hidden])) #toast, body:has(#next:not([hidden])) #toast, body:has(#pause:not([hidden])) #toast { bottom: calc(var(--tabH) + var(--homeH) + 24px); }
+  html body:has(:is(#boardOv, #routOv, #setOv, #taskOv).open) #toast { bottom: calc(var(--tabH) + 12px); }
+  /* Tabs */
+  html body #tabbar { width: max-content; padding: 5px; border-radius: 32px; }
+  html body #tabbar .tab { flex: none; width: 78px; height: 50px; border-radius: 26px; }
+  #tabbar .tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Pages: one ground from edge to edge, the cards lie on it */
+  html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv), html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { background: var(--page) !important; }
+  html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { border-left: 0 !important; border-right: 0 !important; }
+  #setOv .card, :is(#routNewOv, #routTplOv, #routEdOv, #taskOv) .rGrp { background: var(--row); }
+  /* Board and routines */
+  #boardHelp, #keysInfo { display: none !important; }
+  #boardOv > .panel, #routOv > .panel { position: relative; }
+  #boardOv .bhead, #routOv .phead { position: static; min-height: 44px; }
+  html body :is(#boardAdd, #routNew) { position: absolute !important; z-index: 3; right: 28px; bottom: calc(var(--tabH) + 4px); width: 58px !important; height: 58px !important; box-shadow: 0 3px 10px rgba(0,0,0,.2) !important; }
+  html body :is(#boardAdd, #routNew) svg { width: 24px; height: 24px; }
+  #boardOv .board, #routOv #routList { padding-bottom: 76px; scroll-padding-bottom: 76px; }
+  #boardOv .bfoot { position: absolute; left: 28px; right: 100px; bottom: calc(var(--tabH) + 14px); margin: 0; padding: 0; min-height: 0; pointer-events: none; }
+  #selKeys:not(:empty) { flex: 0 1 auto; padding: 9px 14px; border-radius: 18px; background: var(--row); box-shadow: inset 0 0 0 1px var(--line); }
+  html body :is(.col, .rCol) .statLabel { font-size: 20px; }
+  html body .col[data-col=later] .statLabel { opacity: 1; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
+  :is(.col, .rCol) .statNum, html body :is(.col, .rCol) .statLabel > span:first-child::before { display: none !important; }
+  .col .fold { margin-left: 0; } .stat { gap: 4px; }
+  .group { border-radius: min(calc(var(--br) + 12px), 20px); }
+  html body :is(.col[data-col=backlog], .rCol) .group:not(.isEmpty), html body.simple #boardOv .col.flat .group:not(.isEmpty) { background: var(--row); }
+  html body .col[data-col=now] .group:not(.isEmpty) { background: color-mix(in srgb, var(--step) 14%, var(--row)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--step) 55%, transparent); }
+  html body.simple #boardOv .col.flat[data-col=now] .group:not(.isEmpty) { box-shadow: none; }
+  .rowi { flex-wrap: wrap; row-gap: 0; }
+  .rowi .noteI { display: none; }
+  .rowi.flash { border-radius: 12px; }
+  .rowi .noteL { display: block; order: 9; flex: 0 0 100%; box-sizing: border-box; padding: 0 44px 6px 34px; margin-top: -5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); }
+  .rowi:has(> .ic) .noteL { padding-left: 62px; }
+  .col[data-col=now] .rowi .noteL { color: color-mix(in srgb, var(--muted) 40%, var(--fg)); }
+  #side .sRow.cur { background: color-mix(in srgb, var(--step) 15%, transparent); }
+  body.no-rowCircle .rowi .chk, body.no-rowNote .rowi .noteL, body.no-rowDue .rowi .due { display: none; }
+  body.no-rowCircle .rowi .noteL { padding-left: 0; } body.no-rowCircle .rowi:has(> .ic) .noteL { padding-left: 28px; }
+  body.no-boardDone:not(.simple) #histBtn { display: none; }
+  html body #histBtn { align-self: flex-start; gap: 6px; min-height: 44px; margin: -8px 0 0; padding: 0 8px 0 2px; background: none; border: 0 !important; box-shadow: none; font-size: 16px; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
+  #histBtn > svg:first-child, #histBtn b { display: none; }
+  /* The list beside the task: the same headings and rows as on the board */
+  #side { background: var(--row) !important; }
+  #side .sHead { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--fg); } #side .sHead b { display: none; }
+  #side .sSec[data-col=later] .sHead { color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
+  /* Narrow windows and phones: the same, only the edges and the tab bar follow the width */
+  @media (max-width: 600px) {
+    #startMenu { top: calc(12px + env(safe-area-inset-top)); right: 20px; }
+    #upNext:not([hidden]), html body[data-style] #upNext:not([hidden]) { left: 20px; right: 76px; top: calc(12px + env(safe-area-inset-top)); width: auto; margin: 0; }
+    #stage { padding-top: calc(68px + env(safe-area-inset-top)); }
+    #noteT { padding-inline: 32px; }
+    html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { padding-left: 20px !important; padding-right: 20px !important; }
+    html body :is(#boardOv, #routOv) > .panel { padding-top: calc(12px + env(safe-area-inset-top)) !important; }
+    html body #setOv .phead { margin: 0 -20px; padding: calc(14px + env(safe-area-inset-top)) 20px 10px; }
+    .rNav { margin: 0 -20px 8px !important; padding: calc(8px + env(safe-area-inset-top)) 20px 8px; }
+    html body .reBar { margin-inline: -20px; padding: 20px 20px calc(var(--tabH) + 4px); }
+    #actionsHome { width: calc(100vw - 40px); }
+    html body:not(.simple) #tabbar { width: calc(100vw - 40px); }
+    html body:not(.simple) #tabbar .tab { flex: 1 1 0; width: auto; }
+    html body :is(#boardAdd, #routNew) { right: 20px; }
+    #boardOv .bfoot { left: 20px; right: 92px; }
+    /* The Undo notice is as wide as the window here: above the + and above Start of a routine */
+    html body:has(:is(#boardOv, #routOv).open):not(:has(#routEdOv.open)) #toast { bottom: calc(var(--tabH) + 76px); }
+    html body:has(#routEdOv.open) #toast { bottom: calc(var(--tabH) + 132px); }
   }
   @media (min-width: 1000px) {
     body.withSide:not(.sideBottom) #actionsHome { right: var(--sdRoom); left: clamp(0px, 100vw - 752px - var(--sdRoom), var(--sdRoom)); width: auto; max-width: var(--homeW); padding-inline: 0; }
@@ -2162,12 +2067,11 @@
   <!-- Task size right on the home screen: Aa top right (like in Safari) -->
   <button type="button" id="sizeBtn" hidden aria-haspopup="true" aria-expanded="false" aria-controls="sizePop" data-t-title="sizeTitle" data-t-aria="sizeTitle"><span class="aS" aria-hidden="true">A</span><span class="aL" aria-hidden="true">A</span></button>
   <!-- next to it: calm view (only the task) -->
-  <button type="button" id="addTop" data-t-title="newTaskTitle" data-t-aria="newTask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="l" data-t="newTask">Neue Aufgabe</span><span class="s" data-t="newShort">Neu</span></button>
   <button type="button" id="listBtn" hidden aria-pressed="true" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/><path d="M17 8.5h1M17 11.5h1M17 14.5h1"/></svg></button>
   <button type="button" id="zenBtn" hidden data-t-title="zenTitle" data-t-aria="zenTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div id="sizePop" role="group" data-t-aria="sizeTitle" hidden><button type="button" id="szDown" class="szStep" data-t-aria="smaller" data-t-title="smaller"><span aria-hidden="true">A</span></button><input type="range" id="szRange" min="60" max="250" step="5" data-t-aria="sizeTitle"><button type="button" id="szUp" class="szStep big" data-t-aria="larger" data-t-title="larger"><span aria-hidden="true">A</span></button><output id="szOut" for="szRange"></output></div>
 
-  <!-- Windows from 601 px: everything about Start behind one ⋯, like in the iPhone app -->
+  <!-- Everything about Start behind one ⋯, like in the iPhone app -->
   <button type="button" id="startMenu" class="dots" aria-haspopup="menu" aria-expanded="false" data-t-title="dotsT" data-t-aria="dotsT"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
 
   <!-- Settings: bottom right (phone: in the toolbar) -->
@@ -2209,7 +2113,6 @@
         <span id="tMode" data-t="focus">Fokus</span>
         <button type="button" id="tTime" aria-haspopup="true" aria-expanded="false" aria-controls="tEdit" data-t-title="tEditTitle">25:00</button>
         <button type="button" class="tround" id="tStart"></button>
-        <span id="tHint" aria-hidden="true"></span>
         <button type="button" class="tround ghost" id="tSkip" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l8 6-8 6z"/><path d="M18 6v12"/></svg>
         </button>
@@ -2222,7 +2125,6 @@
         <div class="teRow"><span class="teL" data-t="breakLbl">Pause</span><span class="teChips" data-kind="breakMin"><button type="button">5</button><button type="button">10</button><button type="button">15</button></span><span class="num"><input type="number" id="teBreak" min="1" max="60" inputmode="numeric" data-t-aria="breakLen"> <span data-t="minShort">Min.</span></span></div>
         <label class="teRow teSw"><span data-t="timerSwitch">Timer</span><input type="checkbox" class="switch" id="teOn" checked></label>
       </div>
-      <button type="button" id="tOn" hidden data-t-aria="timerTurnOn" data-t-title="timerTurnOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M10 3h4"/></svg><span data-t="timerSwitch">Timer</span></button>
       <div id="tInfo" role="status" hidden></div>
     </div>
     <div class="label" id="taskLabel" data-t="now">Jetzt</div>
@@ -2426,18 +2328,19 @@
   <div class="overlay" id="routRun">
     <div class="rrWave" id="rrWave" aria-hidden="true"><div class="rwL l1"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 Q180 8 360 40 T720 40 T1080 40 T1440 40 V80 H0 Z"/></svg></div><div class="rwL l2"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 Q180 8 360 40 T720 40 T1080 40 T1440 40 V80 H0 Z"/></svg></div><div class="rwL l3"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 Q180 8 360 40 T720 40 T1080 40 T1440 40 V80 H0 Z"/></svg></div></div>
     <div class="panel">
-      <div class="phead"><h2 id="rrName"></h2><button type="button" class="xbtn" id="rrMore" aria-haspopup="true" data-t-title="routMenu" data-t-aria="routMenu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+      <div class="rrTop"><h2 id="rrName"></h2><button type="button" class="rrRound" id="rrLeave" data-t-title="routLeave" data-t-aria="routLeave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><div class="rrDots" id="rrDots" role="img"></div><button type="button" class="rrRound" id="rrMore" aria-haspopup="true" data-t-title="routMenu" data-t-aria="routMenu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
       <div class="rrBody" id="rrBody">
         <div class="rrMid">
           <div id="rrIco" aria-hidden="true"></div>
           <div id="rrStep" role="status" aria-live="polite"></div>
-          <div class="rrDots" id="rrDots" role="img"></div>
+          <div class="rrTimer" id="rrTimer"><button type="button" id="rrPlay"></button><span id="rrTime">0:00</span></div>
           <div class="rrNext" id="rrNext"></div>
           <p class="rrHint" id="rrHint" hidden></p>
         </div>
-        <div class="rrFoot">
+        <div class="rrFoot rrThree">
+          <button type="button" class="rrRound" id="rrBack" data-t-title="routBackTitle" data-t-aria="routBackTitle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6v12l-10-6z"/><rect x="5" y="6" width="2.6" height="12" rx="1"/></svg></button>
           <button type="button" class="pill rGo rrBig" id="rrDone" data-t-title="routStepDoneTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-t="routStepDone">Erledigt</span></button>
-          <div class="rrRow"><div class="rrTimer" id="rrTimer"><button type="button" id="rrPlay"></button><span id="rrTime">0:00</span></div><button type="button" class="rrQuiet" id="rrSkip" data-t="routSkip" data-t-title="routSkipTitle">Überspringen</button></div>
+          <button type="button" class="rrRound" id="rrSkip" data-t-title="routSkipTitle" data-t-aria="routSkip"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 6v12l10-6z"/><rect x="16.4" y="6" width="2.6" height="12" rx="1"/></svg></button>
         </div>
       </div>
       <div class="rrEnd" id="rrEnd" hidden>
@@ -3530,7 +3433,7 @@ const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoj
   ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ startDone: true, startNote: true, startDue: true, rowCircle: true, rowNote: true, rowDue: true, boardDone: true, colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, routOn: false, introSeen: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ startDone: true, startNote: true, startDue: true, rowCircle: true, rowNote: true, rowDue: true, boardDone: true, runTimer: true, runNext: true, runSize: 100, colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, routOn: false, introSeen: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 // Tables with the task's text as the key: without a prototype, otherwise a task called “constructor” finds something that isn't there
 for (const k of ['colors', 'icons', 'spent', 'notes', 'due', 'dueRang']) {
   let v; const plain = x => x && typeof x === 'object' ? Object.assign(Object.create(null), x) : x, first = plain(state[k]);
@@ -3680,7 +3583,7 @@ const I18N = {
     duePast: 'Dieser Zeitpunkt ist schon vorbei, es kommt keine Erinnerung.', dueOff: 'Benachrichtigungen sind aus. Einschalten unter Optionen → Benachrichtigungen.', dueOpenOnly: 'Kommt, solange Mono auf diesem Gerät geöffnet ist.',
     notifyBlockedIos: 'Blockiert – in den Einstellungen des Geräts unter Mitteilungen → Mono erlauben.', notifyHome: 'Dafür Mono zuerst auf den Home-Bildschirm legen: Teilen → Zum Home-Bildschirm.', notifyOld: 'Dafür braucht es iOS 16.4 oder neuer.', notifyNone: 'Hier nicht verfügbar.',
     noteHint: 'Mono meldet sich nur, solange es geöffnet ist. Ist es gerade im Blick, reicht der Ton.', noteHintIos: 'Auf iPhone und iPad ruht Mono im Hintergrund und bei gesperrtem Display. Meldungen kommen deshalb nur, solange die App offen ist.', noteHintPush: 'Meldungen kommen auch bei gesperrtem Display. Dafür merkt sich der Server Push-Adresse und Uhrzeit, der Text ist verschlüsselt.',
-    breakTitle: 'Pause', breakMode: 'Pause', hold: 'Anhalten', resume: 'Weiter', startFocus: 'Fokuszeit starten', hintFocus: 'Fokus starten', startBreak: 'Pause starten',
+    breakTitle: 'Pause', breakMode: 'Pause', hold: 'Anhalten', resume: 'Weiter', startFocus: 'Fokuszeit starten', startBreak: 'Pause starten',
     skipFocus: 'Fokuszeit überspringen – zur Pause', skipBreak: 'Pause überspringen – weiter mit Fokus',
 emptyNow: 'Leer. Zieh eine Aufgabe aus „Als Nächstes“ hierher.',
 emptyBacklog: 'Leer. Neue Aufgaben legst du mit + an.',
@@ -3808,7 +3711,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     duePast: 'This time is already over, there will be no reminder.', dueOff: 'Notifications are off. Turn them on under Settings → Notifications.', dueOpenOnly: 'Arrives while Mono is open on this device.',
     notifyBlockedIos: 'Blocked – allow it in the device’s settings under Notifications → Mono.', notifyHome: 'Add Mono to the Home Screen first: Share → Add to Home Screen.', notifyOld: 'This needs iOS 16.4 or newer.', notifyNone: 'Not available here.',
     noteHint: 'Mono only notifies you while it is open. While you are looking at it, the sound is enough.', noteHintIos: 'On iPhone and iPad, Mono sleeps in the background and while the screen is locked. Notifications therefore only arrive while the app is open.', noteHintPush: 'Notifications also arrive while the screen is locked. For this, the server keeps the push address and the time; the text is encrypted.',
-    breakTitle: 'Break', breakMode: 'Break', hold: 'Pause', resume: 'Resume', startFocus: 'Start focus', hintFocus: 'Start focus', startBreak: 'Start break',
+    breakTitle: 'Break', breakMode: 'Break', hold: 'Pause', resume: 'Resume', startFocus: 'Start focus', startBreak: 'Start break',
     skipFocus: 'Skip focus – go to break', skipBreak: 'Skip break – back to focus',
 emptyNow: 'Empty. Drag a task here from “Next”.',
 emptyBacklog: 'Empty. Add new tasks with +.',
@@ -3832,7 +3735,7 @@ Object.assign(I18N.de, {
   routTip: 'Eine Routine ist ein fester Ablauf aus Schritten, zum Beispiel morgens nach dem Aufstehen. Jeder Schritt kann eine eigene Dauer haben. Beim Starten läuft sie Schritt für Schritt groß in der Mitte. Anders als Aufgaben bleibt eine Routine nach dem Abschluss erhalten.',
   routEmpty: 'Noch keine Routinen. Mit + legst du die erste an.',
   routName: 'Name', routNamePh: 'z. B. Morgens', routWhen: 'Wann?', routWhenPh: 'z. B. nach dem Aufstehen', routSteps: 'Schritte', routAddStepA: 'Schritt hinzufügen',
-  routStepPh: 'Schritt', routTakeAll: 'Alle übernehmen', routTakeN: n => n === 1 ? '1 Schritt übernehmen' : `${n} Schritte übernehmen`, routPickStep: x => `${q(x)} auswählen`, routNoTimer: 'kein Timer', routMenu: 'Mehr zur Routine', routNoSched: 'Ohne Zeitplan', routEnds: t => `endet um ${t}`, routDur: 'Dauer', routOptShort: 'Optional', routOptSub: 'Fehlt in der Kurzversion', routTimes: 'Zeiten ansehen', routMinAria: 'Minuten', routUp: 'Nach oben', routDown: 'Nach unten', routStepDel: 'Entfernen',
+  routStepPh: 'Schritt', routTakeAll: 'Alle übernehmen', routTakeN: n => n === 1 ? '1 Schritt übernehmen' : `${n} Schritte übernehmen`, routPickStep: x => `${q(x)} auswählen`, routNoTimer: 'kein Timer', routLeave: 'Zu den Aufgaben, die Routine läuft weiter', routShowNext: 'Nächsten Schritt zeigen', routLarger: 'Schrift größer', routSmaller: 'Schrift kleiner', routMenu: 'Mehr zur Routine', routNoSched: 'Ohne Zeitplan', routEnds: t => `endet um ${t}`, routDur: 'Dauer', routOptShort: 'Optional', routOptSub: 'Fehlt in der Kurzversion', routTimes: 'Zeiten ansehen', routMinAria: 'Minuten', routUp: 'Nach oben', routDown: 'Nach unten', routStepDel: 'Entfernen',
   routMinHint: 'Minuten leer lassen = Schritt ohne Timer.', routDel: 'Routine löschen', routBack: 'Zurück zu Routinen', routBlank: 'Leere Routine', routBlankSub: 'Eigene Schritte, ohne Vorlage', routStart: 'Starten', routSave: 'Fertig',
   routGone: x => `${q(x)} gelöscht`, routUnnamed: 'Routine', routStartAria: x => `${q(x)} starten`, routEditAria: x => `${q(x)} bearbeiten`,
   routStepsN: n => n === 1 ? '1 Schritt' : `${n} Schritte`, routLast: d => `zuletzt ${d}`, routNoSteps: 'noch keine Schritte',
@@ -3889,7 +3792,7 @@ Object.assign(I18N.en, {
   routTip: 'A routine is a fixed sequence of steps, for example in the morning after getting up. Each step can have its own duration. When started, it runs step by step, large in the middle. Unlike tasks, a routine stays after you finish it.',
   routEmpty: 'No routines yet. Create the first one with +.',
   routName: 'Name', routNamePh: 'e.g. Morning', routWhen: 'When?', routWhenPh: 'e.g. after getting up', routSteps: 'Steps', routAddStepA: 'Add step',
-  routStepPh: 'Step', routTakeAll: 'Use all', routTakeN: n => n === 1 ? 'Use 1 step' : `Use ${n} steps`, routPickStep: x => `Pick ${q(x)}`, routNoTimer: 'no timer', routMenu: 'More for this routine', routNoSched: 'No schedule', routEnds: t => `ends at ${t}`, routDur: 'Duration', routOptShort: 'Optional', routOptSub: 'Left out in the short version', routTimes: 'Show times', routMinAria: 'Minutes', routUp: 'Move up', routDown: 'Move down', routStepDel: 'Remove',
+  routStepPh: 'Step', routTakeAll: 'Use all', routTakeN: n => n === 1 ? 'Use 1 step' : `Use ${n} steps`, routPickStep: x => `Pick ${q(x)}`, routNoTimer: 'no timer', routLeave: 'To the tasks, the routine keeps running', routShowNext: 'Show the next step', routLarger: 'Larger text', routSmaller: 'Smaller text', routMenu: 'More for this routine', routNoSched: 'No schedule', routEnds: t => `ends at ${t}`, routDur: 'Duration', routOptShort: 'Optional', routOptSub: 'Left out in the short version', routTimes: 'Show times', routMinAria: 'Minutes', routUp: 'Move up', routDown: 'Move down', routStepDel: 'Remove',
   routMinHint: 'Leave minutes empty = step without a timer.', routDel: 'Delete routine', routBack: 'Back to routines', routBlank: 'Empty routine', routBlankSub: 'Your own steps, no template', routStart: 'Start', routSave: 'Done',
   routGone: x => `${q(x)} deleted`, routUnnamed: 'Routine', routStartAria: x => `Start ${q(x)}`, routEditAria: x => `Edit ${q(x)}`,
   routStepsN: n => n === 1 ? '1 step' : `${n} steps`, routLast: d => `last ${d}`, routNoSteps: 'no steps yet',
@@ -5130,9 +5033,6 @@ function fitTask() {
 addEventListener('resize', () => fitTask());
 document.fonts?.ready.then(() => fitTask());
 document.fonts?.addEventListener?.('loadingdone', () => fitTask());   // another theme or font: its file arrives after the first measurement
-let bigAt = 0;
-// Phones: Done takes the place of “Start focus”. A second tap that comes right after the first must not complete the task
-$('done').addEventListener('click', e => { if (e.isTrusted && barMQ.matches && Date.now() - bigAt < 600) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 function updateStep() {
   fitTask();
   // Up next: what comes after the focus task (second in Now, otherwise top of Next)
@@ -5141,10 +5041,7 @@ function updateStep() {
   let el = null;
   if (state.doneText) el = $('next').hidden ? null : $('next');                       // just completed → Next task
   else if (!state.now.length) el = $('next').hidden ? $('add') : $('next');           // nothing in focus → Continue with … / New task
-  else if (barMQ.matches && timerVisible()) el = T().running ? (T().mode === 'focus' ? $('done') : null) : $('tStart');   // start the timer, then complete. In wider windows it is always Done, as in the iPhone app
   else el = $('done');
-  const big = taskShown() && timerVisible() && el !== $('done');
-  if (big !== document.body.classList.contains('timerBig')) { document.body.classList.toggle('timerBig', big); bigAt = Date.now(); }   // phones: the large button is the timer, otherwise Done
   document.querySelectorAll('.isStep').forEach(x => { if (x !== el) x.classList.remove('isStep'); });
   el?.classList.add('isStep');
 }
@@ -5173,7 +5070,7 @@ function renderTimer() {
   const show = timerVisible();
   // the place stays while there is a focus task: timer on → timer, off → a quiet button to turn it back on
   $('timerWrap').hidden = !(state.now.length && !state.doneText && !pausing);
-  $('timer').hidden = !state.timerOn; $('tOn').hidden = state.timerOn;
+  $('timer').hidden = !state.timerOn;
   if (!state.timerOn && !$('tEdit').hidden) openTEdit(false);
   // progress line below the task: only during focus time, once it has started
   const full = T().left === null || T().left > phaseMs() - 1000;   // the clock still shows the full time: nothing to reset or resume
@@ -5201,8 +5098,6 @@ function renderTimer() {
   $('tStart').title = label; $('tStart').setAttribute('aria-label', label);
   $('tStart').innerHTML = T().running ? ICON_PAUSE : ICON_PLAY;
   // phones: the bar fills up and says what a tap does; while a break runs it says so
-  $('timer').style.setProperty('--p', fresh ? 0 : Math.min(1, 1 - remaining() / phaseMs()));
-  $('tHint').textContent = T().running ? (focus ? '' : tr('breakMode')) : fresh && focus ? tr('hintFocus') : label;
   $('tReset').hidden = fresh && focus;
   $('tSkip').hidden = !T().running;          // only while it runs: skip phase
   const skip = focus ? tr('skipFocus') : tr('skipBreak');
@@ -5512,8 +5407,7 @@ function applyTimerSettings() {
 function setTimerOn(on) { state.timerOn = on; if (!on) resetTimer(); save(); renderTimer(); applyTimerSettings(); }
 $('timerOn').onchange = e => setTimerOn(e.target.checked);
 // right at the timer: switch in the duration field turns it off, the quiet button in its place turns it back on
-$('teOn').onchange = e => { if (e.target.checked) return; setTimerOn(false); ($('tOn').getClientRects().length ? $('tOn') : $('startMenu')).focus(); };
-$('tOn').onclick = () => { setTimerOn(true); $('tStart').focus(); };
+$('teOn').onchange = e => { if (e.target.checked) return; setTimerOn(false); $('startMenu').focus(); };
 [['focusMin', 1, 240], ['breakMin', 1, 60]].forEach(([id, min, max]) => {
   $(id).onchange = e => { setDuration(id, e.target.value); e.target.value = state[id]; };   // same logic as at the timer
 });
@@ -6091,8 +5985,8 @@ function placeMenu(anchor, x, y) {
   m.style.top = top + 'px';
   if (!m.querySelector('.icons')) m.querySelector('button').focus({ preventScroll: true });   // the icon grid focuses itself
 }
-/* ---------- ⋯ at the top right of Start and of the board: the options of the screen itself, as in the iPhone app (from 601 px) ---------- */
-const SHOWS = ['startDone', 'startNote', 'startDue', 'rowCircle', 'rowNote', 'rowDue', 'boardDone'];   // this device only; off = body.no-…
+/* ---------- ⋯ at the top right of Start and of the board: the options of the screen itself, as in the iPhone app ---------- */
+const SHOWS = ['startDone', 'startNote', 'startDue', 'rowCircle', 'rowNote', 'rowDue', 'boardDone', 'runTimer', 'runNext'];   // this device only; off = body.no-…
 function applyShows() { SHOWS.forEach(k => document.body.classList.toggle('no-' + k, state[k] === false)); }
 applyShows();
 function dotsMenu(btn, build) {
@@ -6132,7 +6026,7 @@ dotsMenu($('startMenu'), ({ item, show, line }) => {
   line();
   if (on) { item(tr('sizeTitle'), () => openSize(true), { away: true }); item(tr('dotsZen'), () => { if (canZen()) { document.activeElement?.blur(); zenOn(); } }, { key: 'F', away: true }); }
   item(tr('appearance'), goLook, { away: true });
-  item(tr('dotsHelp'), showHelp, { away: true });
+  item(tr(touch ? 'helpNav' : 'dotsHelp'), showHelp, { away: true });
 });
 // Sorts each section on its own, the simple list as the one list it is. Now stays: its first task is the one on Start
 function sortTasks(by) {
@@ -6156,7 +6050,7 @@ dotsMenu($('boardMenu'), ({ item, show, line, title }) => {
   if (!state.simple && state.backlog.length > 1) item(tr('dotsClear'), () => { undoable(tr('dotsCleared')); state.backlog = []; sel = null; save(); render(); }, { danger: true });
   line();
   item(tr('appearance'), goLook, { away: true });
-  item(tr('dotsHelp'), showHelp, { away: true });
+  item(tr(touch ? 'helpNav' : 'dotsHelp'), showHelp, { away: true });
 });
 function closeMenu() {
   if (!menuFor) return;
@@ -6965,14 +6859,7 @@ function openAdd(first) {
   inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length);
 }
 $('add').onclick = () => openAdd();
-$('addTop').onclick = () => openAdd();
-// Narrow screens (thumb layout): the Timer button moves next to + Note
-function placeHome() {
-  const narrow = barMQ.matches;
-  if (narrow) $('notes').prepend($('tOn')); else $('timer').after($('tOn'));
-  if (narrow) $('current').prepend($('timerWrap')); else $('notes').before($('timerWrap'));   // wider: the time stands below the task
-}
-placeHome(); barMQ.addEventListener('change', placeHome);
+$('notes').before($('timerWrap'));   // the time stands below the task
 // “Add”: add and close. more (Enter): add, the window stays open for the next one
 function submitAdd(v, more) {
   // don't add the same task twice
@@ -7228,7 +7115,7 @@ function placeTour() {
   if (tourBox.hidden || state.tour >= TOUR.length) return;
   const id = tourNow()[0], el = tourEl(id); if (!tourVisible(el)) { showTour(); return; }
   const r = el.getBoundingClientRect(), b = tourBox.getBoundingClientRect(), gap = 14;
-  const fitsAbove = r.top - gap - b.height > 8, below = r.bottom + gap + b.height < innerHeight - 8 && !(id === 'timer' && fitsAbove && barMQ.matches);   // phones: the timer preferably above, otherwise the bubble covers the task; in wider windows the task stands above it
+  const below = r.bottom + gap + b.height < innerHeight - 8;
   const left = Math.min(innerWidth - b.width - 12, Math.max(12, r.left + r.width / 2 - b.width / 2));
   tourBox.style.left = left + 'px';
   tourBox.style.top = (below ? r.bottom + gap : r.top - gap - b.height) + 'px';
@@ -7761,6 +7648,7 @@ const RR = () => state.rrun;
 let rrStepAt = 0;   // when the current step (or the end) came up, see rrTwice
 const rrSteps = run => { const all = rSteps(rFind(run?.id)); return Array.isArray(run?.idx) ? run.idx.map(k => all[k]).filter(Boolean) : all; };
 function rrStepMs() { const s = rrSteps(RR())[RR()?.i]; return s?.min ? s.min * 60000 : 0; }
+const rrClock = () => state.runTimer !== false && rrStepMs() > 0;   // the step has a time and it is shown (⋯)
 function rrLeft() { const run = RR(); if (!run || !rrStepMs()) return 0; return run.endsAt ? run.endsAt - Date.now() : run.left; }
 function rrBeginStep(i) {
   const run = RR(); run.i = i; run.rang = false; rrStepAt = Date.now(); run.s0 = Date.now(); run.pz = 0; run.pAt = 0;
@@ -7799,7 +7687,7 @@ function renderRun() {
   // first run ever: one line on what to do, gone after the first step
   const hint = !state.rrHint && run.i === 0 && !run.marks.length;
   $('rrHint').hidden = !hint; if (hint) $('rrHint').innerHTML = tr(touch ? 'routHintTouch' : 'routHintKeys');
-  $('rrMore').hidden = false;
+  $('rrMore').hidden = false; $('rrBack').disabled = !run.i; $('rrStep').style.setProperty('--rs', (state.runSize || 100) / 100);
   if ($('rrStep').textContent !== s.t) $('rrStep').textContent = s.t;
   $('rrStep').classList.toggle('long', s.t.length > 32);
   $('rrIco').innerHTML = s.icon ? iconSvg(s.icon) : ''; $('rrIco').hidden = !s.icon;
@@ -7826,14 +7714,14 @@ function renderRrMini() {
   if ($('rrMiniName').textContent !== name) $('rrMiniName').textContent = name;
   const st = (s?.t || '') + ' · ' + tr('routStepOf', run.i + 1, rrSteps(run).length);
   if ($('rrMiniStep').textContent !== st) $('rrMiniStep').textContent = st;
-  $('rrMiniTime').textContent = ms ? $('rrTime').textContent : ''; $('rrMiniTime').classList.toggle('over', ms > 0 && rrLeft() <= 0);
+  $('rrMiniTime').textContent = rrClock() ? $('rrTime').textContent : ''; $('rrMiniTime').classList.toggle('over', ms > 0 && rrLeft() <= 0);
   $('rrMini').setAttribute('aria-label', tr('routMiniAria', name, s?.t || ''));
 }
 $('rrMini').onclick = () => showView('start');
 function renderRunTimer() {
   const run = RR(); if (!run || $('rrBody').hidden) { $('routRun').classList.remove('rrMoving'); return renderRrMini(); }
   const ms = rrStepMs(), box = $('rrTimer'), n = rrSteps(run).length || 1;
-  box.hidden = !ms;
+  box.hidden = !rrClock();
   $('rrWave').style.setProperty('--rp', ((run.i + (ms ? Math.min(1, Math.max(0, 1 - rrLeft() / ms)) : 0)) / n).toFixed(3));
   const bar = $('rrDots').children[run.i]?.firstChild;
   if (!ms) { $('routRun').classList.remove('rrMoving'); if (bar) bar.style.transform = 'scaleX(0)'; return renderRrMini(); }
@@ -7858,7 +7746,7 @@ function routTick() {
   clearTimeout(rrEndT);
   if (run.endsAt && rrStepMs()) {
     const left = run.endsAt - Date.now();
-    if (left <= 0 && !run.rang) {
+    if (left <= 0 && !run.rang && rrClock()) {
       run.rang = true; save();
       const s = rrSteps(run)[run.i];
       if (noteWanted('step') && state.sound) try { navigator.vibrate?.([200, 100, 200]); } catch {}
@@ -7913,6 +7801,7 @@ function rrAdvance(mark) {
   }
   state.rrun = null; save(); syncWake(timerVisible() && T().running);
   $('rrBody').hidden = true; $('rrEnd').hidden = false; $('rrMore').hidden = true; $('rrTimes').open = false; rrStepAt = Date.now();
+  [...$('rrDots').children].forEach((d, k) => { d.className = run.marks[k] === 's' ? 'skip' : 'done'; d.innerHTML = ''; });
   $('rrEndSub').textContent = tr('routDoneSub', tr('routStepsN', n), durText(took));
   renderEndSummary(run, st);
   // skipped steps: one tap to do them now (once per run)
@@ -7956,6 +7845,8 @@ $('rrRedo').onclick = () => {   // undo the finish and append the skipped steps 
 // The next step (or Close) comes up under the finger: a second tap right after the first doesn't count
 const rrTwice = e => e.isTrusted && Date.now() - rrStepAt < 600;
 $('rrDone').onclick = e => { if (!rrTwice(e)) rrAdvance('d'); };
+$('rrBack').onclick = e => { if (!rrTwice(e)) rrBackStep(); };
+$('rrLeave').onclick = () => showView('board');   // it keeps running, the bar on the board leads back
 $('rrSkip').onclick = e => { if (!rrTwice(e)) rrAdvance('s'); };
 $('rrPlay').onclick = () => {
   const run = RR(); if (!run) return;
@@ -7973,13 +7864,16 @@ function rrMinusMin() {   // a minute less, at most down to now (then the step's
   if (run.endsAt) run.endsAt = Math.max(Date.now(), run.endsAt - 60000); else run.left = Math.max(0, run.left - 60000);
   save(); routTick(); renderRunTimer();
 }
+function rrShow(k) { state[k] = state[k] === false; save(); applyShows(); renderRun(); routTick(); }
+function rrSize(by) { state.runSize = Math.min(250, Math.max(60, (state.runSize || 100) + by)); save(); renderRun(); }
 // Everything rare while it runs
 $('rrMore').onclick = () => {
   const run = RR(); if (!run) return;
   rMenu($('rrMore'), [
-    ...(rrStepMs() ? [[tr('routPlusTitle'), rrPlusMin], [tr('routMinusTitle'), rrMinusMin]] : []),
-    ...(run.i ? [[tr('routBackTitle'), rrBackStep]] : []),
+    ...(rrClock() ? [[tr('routPlusTitle'), rrPlusMin], [tr('routMinusTitle'), rrMinusMin], null] : []),
+    [tr('timerSwitch'), () => rrShow('runTimer'), state.runTimer !== false], [tr('routShowNext'), () => rrShow('runNext'), state.runNext !== false],
     ...('speechSynthesis' in window ? [[tr('routVoice'), rrVoiceToggle, !!state.rvoice]] : []),
+    null, [tr('routLarger'), () => rrSize(10)], [tr('routSmaller'), () => rrSize(-10)],
     null, [tr('routStop'), () => close('routRun'), null, true]]);
 };
 $('rrClose').onclick = e => { if (rrTwice(e)) return; rrFinished = null; close('routRun'); };
@@ -8013,7 +7907,7 @@ function routKey(e) {
   if (!$('rrEnd').hidden) { if (e.key === 'ArrowLeft') { $('rrUndo').click(); return true; } return false; }
   if (e.target.closest?.('button') && (e.key === 'Enter' || e.key === ' ')) return false;   // a focused button does its own thing
   if (e.key === 'Enter') { rrAdvance('d'); return true; }
-  if (e.key === ' ' && rrStepMs()) { $('rrPlay').click(); return true; }
+  if (e.key === ' ' && rrClock()) { $('rrPlay').click(); return true; }
   if (e.key === 'ArrowRight') { rrAdvance('s'); return true; }
   if (e.key === 'ArrowLeft') { rrBackStep(); return true; }
   return false;
