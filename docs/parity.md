@@ -16,21 +16,20 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Feature | Web | iPhone | Android |
 |---|---|---|---|
 | Start with the task, up next, note; Done, pause, next task, undo | ✓ | ✓ | ✓ |
-| ⋯ on Start: timer, note, date and next task on and off | ✓ in windows from 601 px, on phones **open** | ✓ | ✓ |
-| “Done” on Start on and off; hidden, it is in ⋯. The same for the completed tasks at the end of the board | ✓ in windows from 601 px, on phones **open** | ✓ | ✓ |
+| ⋯ on Start: timer, note, date and next task on and off | ✓ | ✓ | ✓ |
+| “Done” on Start on and off; hidden, it is in ⋯. The same for the completed tasks at the end of the board | ✓ | ✓ | ✓ |
 | Note right away while adding a task | **open** | ✓ | ✓ |
 | Lists, bold, underlined and struck through text in notes | **open** (shows the marks) | ✓ | ✓ |
-| Circle to complete a task in the lists on and off; changing its icon there | circle ✓ in windows from 601 px, on phones **open**; changing the icon there: in ⋯ of the task | ✓ | ✓ |
-| ⋯ on the board and the list: icons, note and date in the rows on and off, sort by date or name, only what is due today or this week | ✓ in windows from 601 px, but without the filter by due date (**open**); on phones **open** | ✓ | ✓ |
-| Board with three different surfaces instead of counters, + at the bottom right | ✓ in windows from 601 px, on phones **open** | ✓ | ✓ |
+| Circle to complete a task in the lists on and off; changing its icon there | circle ✓; changing the icon there: in ⋯ of the task | ✓ | ✓ |
+| ⋯ on the board and the list: icons, note and date in the rows on and off, sort by date or name, only what is due today or this week | ✓ but without the filter by due date (**open**) | ✓ | ✓ |
+| Board with three different surfaces instead of counters, + at the bottom right | ✓ | ✓ | ✓ |
 | Colour already while adding; one tap for today, tomorrow or in a week, a calendar for the rest | **open** | ✓ | ✓ |
 | Running routine: only the step, back / done / skip below it, own text size, timer and next step on and off | **open** | ✓ | ✓ |
-| Tab bar with icons only | ✓ in windows from 601 px, on phones **open** | ✓ | ✓ |
+| Tab bar with icons only | ✓ | ✓ | ✓ |
 | Swiping sideways between Start, board and routines | – | ✓ | ✓ |
 | Tapping the task on Start opens “Edit task” | ✓ | ✓ | ✓ |
-| One large button at the bottom of Start: start focus, then Done; below it the running time at the left, “New” at the right | ✓ on phones; in windows from 601 px as in the next line | changed: see the next line | changed: see the next line |
-| Timer off at first; when on, its time as a small button below the task; at the bottom always Done and + in one row | in windows from 601 px ✓, but on at first; on phones **open** | ✓ | ✓ |
-| Switch the timer off at its time, and on again | ✓ with ⋯, on phones below the task | ✓ with ⋯ | ✓ |
+| Timer off at first; when on, its time as a small button below the task; at the bottom always Done and + in one row | ✓ but on at first | ✓ | ✓ |
+| Switch the timer off at its time, and on again | ✓ with ⋯ | ✓ with ⋯ | ✓ |
 | Focus timer with start, pause, skip, reset; minutes at the timer | ✓ | ✓ | ✓ |
 | Board with Now / Next / Someday, drag & drop, task menu, colours, notes | ✓ | ✓ | ✓ |
 | Icons for tasks | ✓ | ✓ | ✓ |
