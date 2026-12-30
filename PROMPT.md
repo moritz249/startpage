@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 30.12.2026 (Board während einer laufenden Routine, Version 170)**:
+- Wunsch Moritz: Ein Schritt kann „To-do-Liste schreiben“ heißen, dafür muss man ans Board kommen. Idee: nach unten wischen
+- Laufenden Schritt nach unten wischen: Board (bzw. Liste) geht auf, die Routine läuft weiter, die Leiste unten führt zurück. Web, iPhone und Android
+- iPhone und Android: Der Pfeil oben links führt jetzt direkt zum Board statt zu den Routinen. Die Tab-Leiste bleibt dort während des Ablaufs ausgeblendet
+- checks.js: TC76 neu (nur Touch). iPhone 13 1289/1289, Desktop 1266/1266. Native Apps: Tests in der CI. Nicht geprüft: echte Geräte
+
 **Stand 30.12.2026 (Info-Seite neu: blaue Bänder, viel weniger Text)**:
 - Wunsch Moritz: Die Seite soll besser aussehen, weniger Text, andere Farben, Bereiche klarer trennen. Gewählt aus drei Entwürfen: „A: Blaue Bänder“
 - Jeder Bereich ist ein Farbband über die ganze Breite. Weg sind „Idee“ und die ausführliche Ablauf-Grafik (`workflow-*.webp`)

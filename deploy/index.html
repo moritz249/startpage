@@ -7081,6 +7081,8 @@ function sheetDrag(panel, scroller, active, done) {
 }
 sheetDrag($('durOv').querySelector('.panel'), () => $('durOv').querySelector('.panel'), () => true, () => close('durOv'));
 sheetDrag($('stepOv').querySelector('.panel'), () => $('stepOv').querySelector('.panel'), () => innerWidth <= 600, () => close('stepOv'));
+// A running routine isn't a dead end: pulling it down leaves it running and shows the board (a step can be “write the to-do list”)
+sheetDrag($('routRun').querySelector('.panel'), () => $('routRun').querySelector('.panel'), () => !$('rrBody').hidden && curView() === 'start', () => showView('board'));
 sheetDrag($('rowMenu'), () => $('rowMenu').querySelector('.icons') || $('rowMenu'), () => !!menuFor?.sheet, () => { $('rowMenu').hidden = true; $('menuScrim').onclick(); });
 $('helpOpen').onclick = showHelp;
 $('done').onclick = finishTask;   // then the next one in Current moves into focus

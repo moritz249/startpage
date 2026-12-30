@@ -2,7 +2,8 @@ import MonoCore
 import SwiftUI
 
 /// A running routine on the Start tab: one step, large, with its own timer, and below it back, done and skip. The tab bar is
-/// gone meanwhile; the arrow at the top leads out, the bar on the other tabs back in. Everything else is behind ⋯.
+/// gone meanwhile; the arrow at the top or pulling the step down leads to the board (a step can be “write the to-do list”), the
+/// bar on the other tabs back in. Everything else is behind ⋯.
 struct RunView: View {
     let run: RoutineRun
     @Binding var tab: Tab
@@ -13,6 +14,12 @@ struct RunView: View {
     @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .largeTitle) private var stepSize = 54.0
     @State private var showsOptions = false
+    /// How far the step is pulled down. iOS resets it by itself, also when it cancels the gesture.
+    @GestureState private var pull = 0.0
+    /// Where the current pull began and whether it counts: downwards, and with nothing left to scroll back to.
+    @State private var begun: (at: CGPoint, counts: Bool)?
+    @State private var pulledAt = Date.distantPast
+    @State private var isAtTop = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -21,13 +28,20 @@ struct RunView: View {
                 ScrollView {
                     Group { if run.isFinished { summary } else { step } }
                         .frame(maxWidth: .infinity, minHeight: area.size.height)
+                        .background {
+                            GeometryReader { content in
+                                let top = content.frame(in: .named("run")).minY >= -1
+                                Color.clear.onChange(of: top, initial: true) { isAtTop = top }
+                            }
+                        }
                 }
+                .coordinateSpace(.named("run"))
                 .scrollBounceBehavior(.basedOnSize)
             }
             // With very large text the step scrolls; its time and what comes next then stand below, where they are always whole
             if textSize.isAccessibilitySize, !run.isFinished {
                 VStack(spacing: 4) {
-                    if hasClock { StepClock(run: run) }
+                    if hasClock { StepClock(run: run, toggle: toggle) }
                     if settings.runNext { nextStep.lineLimit(1) }
                 }
                 .padding(.vertical, 8)
@@ -36,6 +50,11 @@ struct RunView: View {
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
+        .contentShape(.rect)
+        .offset(y: pull)
+        .animation(pull == 0 && !calm ? .snappy : nil, value: pull)
+        .simultaneousGesture(pullDown)
+        .accessibilityAction(.escape, leave)
         .background { water }
         .toolbar(.hidden, for: .tabBar)
         .task(id: settings.runTimer ? run.endsAt : 0) { await timeIsUp() }
@@ -43,6 +62,34 @@ struct RunView: View {
             if on && !run.isFinished { model.sayStep() } else { model.stopSaying() }
         }
         .sheet(isPresented: $showsOptions) { RunSheet(run: run) }
+    }
+
+    /// The routine keeps running; the bar above the tabs leads back.
+    private func leave() { tab = .board }
+
+    private var pullDown: some Gesture {
+        DragGesture(minimumDistance: 16, coordinateSpace: .global)
+            .updating($pull) { value, pull, _ in
+                if let begun, begun.at == value.startLocation, begun.counts { pull = max(0, value.translation.height) }
+            }
+            .onChanged { value in
+                if begun?.at != value.startLocation {
+                    begun = (value.startLocation, isAtTop && value.translation.height > abs(value.translation.width))
+                }
+                if begun?.counts == true { pulledAt = .now }
+            }
+            .onEnded { value in
+                let counts = begun?.at == value.startLocation && begun?.counts == true
+                begun = nil
+                let far = value.translation.height
+                if counts, far > 110 || (far > 40 && value.predictedEndTranslation.height > 260) { leave() }
+            }
+    }
+
+    /// The time under the finger must not pause at the end of a pull.
+    private func toggle() {
+        guard Date.now.timeIntervalSince(pulledAt) > 0.3 else { return }
+        model.toggleRun()
     }
 
     private var hasClock: Bool { settings.runTimer && !run.isFinished && run.stepMs > 0 }
@@ -66,7 +113,7 @@ struct RunView: View {
 
     private var top: some View {
         HStack(spacing: 12) {
-            RoundButton(icon: "chevron.down", label: "Leave open and look at something else") { tab = settings.routinesOn ? .routines : .board }
+            RoundButton(icon: "chevron.down", label: "To the tasks, the routine keeps running", action: leave)
                 .accessibilityIdentifier("leaveRun")
             HStack(spacing: 4) {
                 ForEach(0..<run.steps.count, id: \.self) { index in
@@ -98,7 +145,7 @@ struct RunView: View {
                 IconView(icon, size: 52 * settings.runScale, relativeTo: .largeTitle).foregroundStyle(t.step)
             }
             large(run.step.text).accessibilityIdentifier("runText")
-            if hasClock && !textSize.isAccessibilitySize { StepClock(run: run) }
+            if hasClock && !textSize.isAccessibilitySize { StepClock(run: run, toggle: toggle) }
             if settings.runNext && !textSize.isAccessibilitySize { nextStep.multilineTextAlignment(.center) }
         }
         .padding(.vertical, 16)
@@ -207,11 +254,11 @@ struct RunView: View {
 /// The step's time, counting down and then on into overtime (+0:12). A tap pauses it.
 private struct StepClock: View {
     let run: RoutineRun
-    @Environment(AppModel.self) private var model
+    let toggle: () -> Void
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: run.isPaused ? 60 : 0.5)) { _ in
-            Button { model.toggleRun() } label: {
+            Button(action: toggle) {
                 ClockCapsule(isRunning: !run.isPaused, time: run.clock(at: .now), isMuted: run.isPaused || run.remaining(now: Date.now.ms) <= 0)
             }
             .buttonStyle(.plain)
