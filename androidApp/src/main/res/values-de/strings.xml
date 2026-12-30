@@ -196,7 +196,11 @@
     <string name="sync_ask_body">Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.</string>
     <string name="sync_ask_switch">Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.</string>
     <string name="sync_ask_go">Verbinden</string>
-    <string name="share_app">App teilen</string>
+    <string name="share_app">Mono teilen</string>
+    <string name="share_app_t">Die App</string>
+    <string name="share_app_sub">Öffnet Mono direkt im Browser</string>
+    <string name="share_info_t">Die Info-Seite</string>
+    <string name="share_info_sub">Erklärt Mono, mit Demo und Downloads</string>
     <string name="share_text">Eine Aufgabe nach der anderen:</string>
     <string name="reset_all">Alles zurücksetzen</string>
     <string name="reset_btn">Zurücksetzen</string>

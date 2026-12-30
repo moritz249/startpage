@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 30.12.2026 (Mono teilen: leichter zu erreichen, Version 171)**:
+- Wunsch Moritz: Teilen soll einfacher zu erreichen sein, auch die Info-Seite. „Mono teilen“ steht jetzt direkt in den Optionen statt unter „Allgemein“. Web und Android; die iPhone-App folgt in einem eigenen PR
+- Zwei Zeilen: die App (deutsch mit `de/`, für die deutsche Vorschau, jetzt auch in der Android-App) oder die Info-Seite. Ein Tipp öffnet das Teilen-Menü des Systems; wo es keins gibt, klappt in der Web-App das eigene Menü auf (Link kopieren, WhatsApp, Telegram, E-Mail)
+- checks.js: TC36 ergänzt. iPhone 13 1290/1290, Desktop 1267/1267. Android-App: Tests in der CI. Nicht geprüft: echte Geräte
+
 **Stand 30.12.2026 (Board während einer laufenden Routine, Version 170)**:
 - Wunsch Moritz: Ein Schritt kann „To-do-Liste schreiben“ heißen, dafür muss man ans Board kommen. Idee: nach unten wischen
 - Laufenden Schritt nach unten wischen: Board (bzw. Liste) geht auf, die Routine läuft weiter, die Leiste unten führt zurück. Web, iPhone und Android

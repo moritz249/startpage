@@ -1029,9 +1029,8 @@
   html body .switch:checked { background: var(--fg) !important; }
   html body .switch:checked::after { background: var(--bg) !important; }
   html body input[type=range] { accent-color: var(--fg); }
-  #shareBtn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; font-size: 13px; }
-  #shareIco svg { width: 15px; height: 15px; display: block; }
-  .shareMenu { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 0 0 12px; }
+  .shIco { flex: none; color: var(--muted); } .shIco svg { width: 20px; height: 20px; display: block; }
+  .shareMenu { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 14px 14px 0; }
   .shareMenu[hidden] { display: none; }
 
   /* ===== Raster (inspired by the New Typography of the 1920s): asymmetric, left-aligned on a grid, lots of white space, one red bar ===== */
@@ -1163,7 +1162,7 @@
   #devOv .flsub { text-align: center; }
   #devOv .devNew { margin: 6px 0; font-weight: 600; } #devOv .devNew:empty { display: none; }
   .devRen { padding: 8px 0; }
-  .shareMenu .pill { padding: 7px 14px; font-size: 13px; color: var(--fg); text-decoration: none; }
+  .shareMenu .pill { display: inline-flex; align-items: center; padding: 7px 14px; font-size: 13px; color: var(--fg); text-decoration: none; }
 
   /* ===== Board: the three sections clearly separated (no rank numbers in “Now”: the order and the bold first task say it) ===== */
   .board { gap: 14px; }
@@ -2454,6 +2453,7 @@
         <div class="card nav">
           <button type="button" class="nrow" data-go="sync" id="navSync"><i class="nic" style="--c:#30b158" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></svg></i><span class="nl" data-t="devNav">Geräte &amp; Sync</span><span class="nval" id="nvSync"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <a class="nrow" id="lnkGet" target="_blank" rel="noopener"><i class="nic" style="--c:#2f5fd0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 17H3.5V5.5h16V8M8 20.5h3.5"/><rect x="14.5" y="11" width="6" height="9.5" rx="1.2"/></svg></i><span class="nl"><span data-t="getNav">Downloads</span><small class="nsub" data-t="getSub">Mono für Handy und Computer</small></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+          <button type="button" class="nrow" data-go="share"><i class="nic shIcoNav" style="--c:#e0457b" aria-hidden="true"></i><span class="nl" data-t="shareApp">Mono teilen</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow" data-go="general"><i class="nic" style="--c:#8e8e93" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></i><span class="nl" data-t="general">Allgemein</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="nrow" data-go="help"><i class="nic" style="--c:#af52de" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></i><span class="nl" data-t="helpNav">Hilfe &amp; Feedback</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
@@ -2611,20 +2611,24 @@
           <button type="button" id="fbCopy" data-t="fbCopy">Kein Mailprogramm? Adresse kopieren</button>
         </section>
       </div>
-      <div class="sPage" data-page="general" hidden>
-        <section class="sec"><div class="card"><div class="field"><div class="fl" data-t="language">Sprache</div><div class="seg" id="langs"></div></div></div></section>
-        <section class="sec"><div class="card">
-          <div class="line"><span data-t="version">Version</span><span class="flsub" id="appVer">–</span></div>
-          <div id="updRow"><button type="button" class="pill" id="updBtn" data-t="checkUpdate">Nach Update suchen</button><span id="updMsg" role="status"></span></div>
-        </div></section>
-        <section class="sec"><div class="card">
-          <div class="line"><span data-t="shareApp">App teilen</span><button type="button" class="pill" id="shareBtn" aria-haspopup="true" aria-expanded="false"><span id="shareIco" aria-hidden="true"></span><span data-t="share">Teilen</span></button></div>
+      <!-- Share: the app itself or the page that explains it. The menu only shows where the browser has no share menu of its own -->
+      <div class="sPage" data-page="share" hidden>
+        <section class="sec"><div class="card nav aboutNav">
+          <button type="button" class="nrow" data-share="app"><span class="nl"><span data-t="shareAppT">Die App</span><small class="nsub" data-t="shareAppSub">Öffnet Mono direkt im Browser</small></span><span class="shIco" aria-hidden="true"></span></button>
+          <button type="button" class="nrow" data-share="info"><span class="nl"><span data-t="shareInfoT">Die Info-Seite</span><small class="nsub" data-t="shareInfoSub">Erklärt Mono, mit Demo und Downloads</small></span><span class="shIco" aria-hidden="true"></span></button>
           <div class="shareMenu" id="shareMenu" hidden>
             <button type="button" class="pill" id="shareCopy" data-t="copyLink">Link kopieren</button>
             <a class="pill" id="shareWa" target="_blank" rel="noopener">WhatsApp</a>
             <a class="pill" id="shareTg" target="_blank" rel="noopener">Telegram</a>
             <a class="pill" id="shareMail" data-t="email">E-Mail</a>
           </div>
+        </div></section>
+      </div>
+      <div class="sPage" data-page="general" hidden>
+        <section class="sec"><div class="card"><div class="field"><div class="fl" data-t="language">Sprache</div><div class="seg" id="langs"></div></div></div></section>
+        <section class="sec"><div class="card">
+          <div class="line"><span data-t="version">Version</span><span class="flsub" id="appVer">–</span></div>
+          <div id="updRow"><button type="button" class="pill" id="updBtn" data-t="checkUpdate">Nach Update suchen</button><span id="updMsg" role="status"></span></div>
         </div></section>
         <section class="sec"><div class="card nav aboutNav">
           <a class="nrow" id="lnkPriv" target="_blank" rel="noopener"><span class="nl" data-t="privacy">Datenschutz</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
@@ -3572,7 +3576,7 @@ const I18N = {
     conSteps: [['Öffne Mono am anderen Gerät', 'Tippe dort auf Optionen → Geräte & Sync → „Gerät hinzufügen“. Sonst zuerst „Einschalten“.'], ['Scanne ihn mit der Kamera', 'Safari öffnet sich. Tippe dort auf „Code kopieren“.'], ['Komm hierher zurück', 'Tippe unten auf „Code einfügen“.']],
     iconAskT: 'Deine Aufgaben laden?', iconAskB: 'Mono verbindet diese App mit deinem anderen Gerät und hält beide gleich. Nur laden, wenn du den Code von deinem eigenen Gerät hast.', iconAskGo: 'Aufgaben laden',
     fbNav: 'Feedback geben', fbPh: 'Was gefällt dir, was stört dich, was fehlt?', fbMail: 'E-Mail öffnen', fbInfo: x => `Geht mit: ${x}. Keine Aufgaben.`, fbFull: 'Danke für dein Feedback! Morgen kannst du wieder schreiben.', fbCopy: 'Kein Mailprogramm? Adresse kopieren', fbSubject: 'Feedback zu Mono', fbOwn: 'Eigenes Theme', fbDark: 'dunkel', fbLight: 'hell',
-    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
+    app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'Mono teilen', shareAppT: 'Die App', shareAppSub: 'Öffnet Mono direkt im Browser', shareInfoT: 'Die Info-Seite', shareInfoSub: 'Erklärt Mono, mit Demo und Downloads', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
     takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `Der Link enthält ${n} Aufgaben. Sie ersetzen deine offenen Aufgaben (Rückgängig ist danach möglich). Nur übernehmen, wenn du den Link selbst erstellt hast oder dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskSwitch: 'Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
@@ -3699,7 +3703,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     conSteps: [['Open Mono on your other device', 'Go to Settings → Devices & sync → “Add device”. If it is missing, tap “Turn on” first.'], ['Scan it with the camera', 'Safari opens. Tap “Copy code” there.'], ['Come back here', 'Tap “Paste code” below.']],
     iconAskT: 'Load your tasks?', iconAskB: 'Mono connects this app with your other device and keeps both the same. Only load if the code comes from your own device.', iconAskGo: 'Load tasks',
     fbNav: 'Give feedback', fbPh: 'What do you like, what bothers you, what is missing?', fbMail: 'Open email', fbInfo: x => `Included: ${x}. No tasks.`, fbFull: 'Thank you for your feedback! You can write again tomorrow.', fbCopy: 'No mail app? Copy the address', fbSubject: 'Feedback on Mono', fbOwn: 'Own theme', fbDark: 'dark', fbLight: 'light',
-    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
+    app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share Mono', shareAppT: 'The app', shareAppSub: 'Opens Mono right in the browser', shareInfoT: 'The info page', shareInfoSub: 'Explains Mono, with demo and downloads (in German)', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
     takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `The link contains ${n} tasks. They replace your open tasks (you can undo it afterwards). Only take them over if you made the link yourself or trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.', syncAskSwitch: 'This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, noteLbl: 'Note', noteHas: 'Has a note', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
@@ -6945,7 +6949,7 @@ $('upNext').onclick = () => openBoard();
 const showHelp = () => { $('helpBody').innerHTML = state.simple ? tr('simpleHelp', touch) : tr('helpHtml', touch, state.focusMin, state.breakMin); open('helpOv'); };
 $('helpBtn').onclick = $('boardHelp').onclick = showHelp;
 /* ---------- Settings: overview → sub-page (like on the iPhone) ---------- */
-const SET_T = { main: 'settings', look: 'appearance', themes: 'allThemes', accent: 'colorsNav', wall: 'wallpaper', font: 'font', icons: 'iconsNav', layout: 'layoutNav', list: 'simpleOptsT', timer: 'navTimer', notes: 'noteNav', sync: 'devNav', help: 'helpNav', feedback: 'fbNav', general: 'general' };
+const SET_T = { main: 'settings', look: 'appearance', themes: 'allThemes', accent: 'colorsNav', wall: 'wallpaper', font: 'font', icons: 'iconsNav', layout: 'layoutNav', list: 'simpleOptsT', timer: 'navTimer', notes: 'noteNav', sync: 'devNav', help: 'helpNav', feedback: 'fbNav', share: 'shareApp', general: 'general' };
 const SET_UP = { feedback: 'help', themes: 'look', accent: 'look', wall: 'look', font: 'look', icons: 'look', layout: 'timer' };   // pages two levels deep: where back leads, all others go to the overview
 let setPage = 'main';
 function setGo(pg, anim = true) {
@@ -6958,6 +6962,7 @@ function setGo(pg, anim = true) {
   if (pg === 'feedback') renderFeedback();
   if (pg === 'look') renderLookNav();
   if (pg === 'notes') applyNotifySetting();
+  if (pg === 'share') shareMenu(null);
   if (main) renderSetNav();
   if (anim && (main || SET_UP[from] === pg)) cur.querySelector(`[data-go="${from}"]`)?.focus({ preventScroll: true });
   else if (anim) $('setBack').focus({ preventScroll: true });
@@ -8081,23 +8086,19 @@ document.addEventListener('touchend', e => {
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
 const isApp = () => !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;   // opened from the home screen, not in the browser
 
-/* ---------- Share the app: WhatsApp directly, otherwise the system share menu ---------- */
+/* ---------- Share the app or its info page: the system share menu, otherwise a small menu of our own ---------- */
 const APP_URL = 'https://moritz249.github.io/startpage/';
 $('lnkGet').href = APP_URL + 'info/#download';   // that page puts the visitor's own device first
 // Privacy, help and licenses: own pages, absolute so that they also open from the browser extension
 for (const [id, path] of [['lnkPriv', 'privacy/'], ['lnkSupp', 'support/'], ['lnkLic', 'licenses/']]) $(id).href = APP_URL + path + (path === 'licenses/' ? '' : '#' + lang);
-const SHARE_URL = APP_URL + (lang === 'de' ? 'de/' : '');   // de/ has the German link preview and passes on to the app
-const shareData = () => ({ title: 'Mono', text: tr('shareText'), url: SHARE_URL });
+const SHARE_URL = { app: APP_URL + (lang === 'de' ? 'de/' : ''), info: APP_URL + 'info/' };   // de/ has the German link preview and passes on to the app
+const shareData = what => ({ title: 'Mono', text: tr('shareText'), url: SHARE_URL[what] });
 // icon as usual on the device: Apple box with arrow, otherwise the three connected dots
 const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
-$('shareIco').innerHTML = apple
+const shareIcon = apple
   ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>'
   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
-// fallback menu: copy link, WhatsApp, Telegram, email
-const msg = () => tr('shareText') + ' ' + SHARE_URL;
-$('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg());
-$('shareTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(SHARE_URL) + '&text=' + encodeURIComponent(tr('shareText'));
-$('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Mono') + '&body=' + encodeURIComponent(msg());
+document.querySelectorAll('.shIco, .shIcoNav').forEach(i => { i.innerHTML = shareIcon; });
 /* ---------- Install from the browser (phones and tablets) ----------
    Android: Chromium browsers hand over their install dialog (beforeinstallprompt), all others get the steps for their menu.
    iPhone and iPad have no such dialog: always the steps. Not in the installed app, the app shells or the extension. */
@@ -8283,16 +8284,28 @@ async function takeFromHash() {
 }
 takeFromHash();
 addEventListener('hashchange', takeFromHash);
-function shareMenu(show) { $('shareMenu').hidden = !show; $('shareBtn').setAttribute('aria-expanded', show); }
-$('shareBtn').onclick = () => {
-  const d = shareData();
+// Our own menu (copy link, WhatsApp, Telegram, email) opens below the tapped row; null closes it
+function shareMenu(what) {
+  const m = $('shareMenu');
+  m.hidden = !what;
+  document.querySelectorAll('[data-share]').forEach(b => { if (navigator.share) b.removeAttribute('aria-expanded'); else b.setAttribute('aria-expanded', b.dataset.share === what); });
+  if (!what) return;
+  document.querySelector(`[data-share="${what}"]`).after(m);
+  const { text, url } = shareData(what), msg = encodeURIComponent(text + ' ' + url);
+  m.dataset.for = what;
+  $('shareCopy').textContent = tr('copyLink');
+  $('shareWa').href = 'https://wa.me/?text=' + msg;
+  $('shareTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
+  $('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Mono') + '&body=' + msg;
+}
+document.querySelectorAll('[data-share]').forEach(b => b.onclick = () => {
+  const what = b.dataset.share, d = shareData(what);
   if (navigator.share && (!navigator.canShare || navigator.canShare(d))) {
-    navigator.share(d).catch(e => { if (e.name !== 'AbortError') shareMenu(true); });   // cancelled = do nothing
-  } else shareMenu($('shareMenu').hidden);
-};
+    navigator.share(d).catch(e => { if (e.name !== 'AbortError') shareMenu(what); });   // cancelled = do nothing
+  } else shareMenu($('shareMenu').hidden || $('shareMenu').dataset.for !== what ? what : null);
+});
 $('shareCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText(SHARE_URL); }
-  catch { const t = document.createElement('textarea'); t.value = SHARE_URL; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  await copyText(SHARE_URL[$('shareMenu').dataset.for]);
   $('shareCopy').textContent = tr('copied');
   setTimeout(() => { $('shareCopy').textContent = tr('copyLink'); }, 2000);
 };

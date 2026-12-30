@@ -196,7 +196,11 @@
     <string name="sync_ask_body">Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.</string>
     <string name="sync_ask_switch">This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.</string>
     <string name="sync_ask_go">Connect</string>
-    <string name="share_app">Share the app</string>
+    <string name="share_app">Share Mono</string>
+    <string name="share_app_t">The app</string>
+    <string name="share_app_sub">Opens Mono right in the browser</string>
+    <string name="share_info_t">The info page</string>
+    <string name="share_info_sub">Explains Mono, with demo and downloads (in German)</string>
     <string name="share_text">One task at a time:</string>
     <string name="reset_all">Reset everything</string>
     <string name="reset_btn">Reset</string>
