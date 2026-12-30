@@ -124,6 +124,7 @@ The theme decides the font (see [THEMES.md](../THEMES.md)); sizes and weights st
 
 - Exactly one coloured action per screen: the next step (see [Design](design.md#rules)).
 - Icon tiles may carry a routine's or task's colour, tinted at 16 % behind the symbol. That is content, not an action.
+  A running routine is the exception (30.12.2026): water, icons and mini bar have the accent colour chosen in Appearance.
 - Red only for destructive actions and errors.
 - Contrast at least 4.5 : 1 in every theme, light and dark, for normal, muted and red text, on the background and on
   windows (checked by `tests/checks.js`, TC1, TC20, TC23). Symbols and control edges at least 3 : 1 (WCAG 1.4.11).

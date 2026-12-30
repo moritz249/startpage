@@ -93,14 +93,13 @@ struct RunView: View {
     }
 
     private var hasClock: Bool { settings.runTimer && !run.isFinished && run.stepMs > 0 }
-    private var color: TaskColor? { model.routine(run.routineId)?.color }
 
-    /// Rises with every step.
+    /// Rises with every step. While it runs, a routine has the accent colour chosen in Appearance, not its own.
     private var water: some View {
         GeometryReader { area in
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
-                (color?.color ?? t.step).opacity(0.12)
+                t.step.opacity(0.12)
                     .frame(height: area.size.height * (run.isFinished ? 1 : Double(run.index) / Double(run.steps.count)))
             }
         }
@@ -143,7 +142,7 @@ struct RunView: View {
     private var step: some View {
         VStack(spacing: 20) {
             if t.icons != .off, let icon = run.step.icon, IconSet.has(icon) {
-                IconView(icon, size: 52 * settings.runScale, relativeTo: .largeTitle).foregroundStyle(color?.color ?? t.fg)
+                IconView(icon, size: 52 * settings.runScale, relativeTo: .largeTitle).foregroundStyle(t.step)
             }
             large(run.step.text).accessibilityIdentifier("runText")
             if hasClock && !textSize.isAccessibilitySize { StepClock(run: run, toggle: toggle) }
@@ -171,7 +170,7 @@ struct RunView: View {
 
     private var summary: some View {
         VStack(spacing: 20) {
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 44)).foregroundStyle(color?.color ?? t.fg).accessibilityHidden(true)
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 44)).foregroundStyle(t.step).accessibilityHidden(true)
             large(String(localized: "All done")).accessibilityIdentifier("runDone")
             VStack(spacing: 4) {
                 Text(took).foregroundStyle(t.fg)
