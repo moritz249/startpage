@@ -23,15 +23,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mono">
 <title>Mono</title>
-<!-- Preview when sharing (WhatsApp, iMessage, Telegram …): title, text and banner 1200×630 -->
+<!-- Preview when sharing (WhatsApp, iMessage, Telegram …): title, text and banner 1200×630. In English; the German preview has its own address, de/ -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://moritz249.github.io/startpage/">
-<meta property="og:title" content="Mono – eine Aufgabe nach der anderen">
-<meta property="og:description" content="Minimale Aufgaben-App mit Fokus-Timer und Board. Kostenlos, ohne Konto, funktioniert offline.">
-<meta property="og:image" content="https://moritz249.github.io/startpage/og.png">
+<meta property="og:title" content="Mono – a simple to-do app">
+<meta property="og:description" content="Shows only what you’re working on now. Free, no account, works offline.">
+<meta property="og:image" content="https://moritz249.github.io/startpage/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="de_DE">
+<meta property="og:image:alt" content="Mono: One task at a time. Next to it a phone showing the task “Water the plants”.">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   /* Own fonts (SIL Open Font License, see fonts/LICENSE.md) – shipped with the app, load offline, nothing from Google */
@@ -8158,16 +8159,17 @@ const APP_URL = 'https://moritz249.github.io/startpage/';
 $('lnkGet').href = APP_URL + 'info/#download';   // that page puts the visitor's own device first
 // Privacy, help and licenses: own pages, absolute so that they also open from the browser extension
 for (const [id, path] of [['lnkPriv', 'privacy/'], ['lnkSupp', 'support/'], ['lnkLic', 'licenses/']]) $(id).href = APP_URL + path + (path === 'licenses/' ? '' : '#' + lang);
-const shareData = () => ({ title: 'Mono', text: tr('shareText'), url: APP_URL });
+const SHARE_URL = APP_URL + (lang === 'de' ? 'de/' : '');   // de/ has the German link preview and passes on to the app
+const shareData = () => ({ title: 'Mono', text: tr('shareText'), url: SHARE_URL });
 // icon as usual on the device: Apple box with arrow, otherwise the three connected dots
 const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 $('shareIco').innerHTML = apple
   ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>'
   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
 // fallback menu: copy link, WhatsApp, Telegram, email
-const msg = () => tr('shareText') + ' ' + APP_URL;
+const msg = () => tr('shareText') + ' ' + SHARE_URL;
 $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg());
-$('shareTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(APP_URL) + '&text=' + encodeURIComponent(tr('shareText'));
+$('shareTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(SHARE_URL) + '&text=' + encodeURIComponent(tr('shareText'));
 $('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Mono') + '&body=' + encodeURIComponent(msg());
 /* ---------- Install from the browser (phones and tablets) ----------
    Android: Chromium browsers hand over their install dialog (beforeinstallprompt), all others get the steps for their menu.
@@ -8362,8 +8364,8 @@ $('shareBtn').onclick = () => {
   } else shareMenu($('shareMenu').hidden);
 };
 $('shareCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText(APP_URL); }
-  catch { const t = document.createElement('textarea'); t.value = APP_URL; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  try { await navigator.clipboard.writeText(SHARE_URL); }
+  catch { const t = document.createElement('textarea'); t.value = SHARE_URL; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
   $('shareCopy').textContent = tr('copied');
   setTimeout(() => { $('shareCopy').textContent = tr('copyLink'); }, 2000);
 };
