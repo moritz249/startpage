@@ -1594,9 +1594,9 @@
   .reNote { font-size: 12.5px; color: var(--muted); margin: 6px 2px 0; line-height: 1.45; }
   /* running */
   #rrName { display: flex; align-items: center; gap: 8px; }
-  #rrName svg { width: 20px; height: 20px; flex: none; }
+  #rrName svg { width: 20px; height: 20px; flex: none; color: var(--step); }
   #routRun .phead h2 { flex: 1; min-width: 0; overflow: hidden; }
-  #rrIco svg { width: 44px; height: 44px; color: var(--muted); }
+  #rrIco svg { width: 44px; height: 44px; color: var(--step); }
   #rrIco { display: flex; justify-content: center; margin-bottom: 6px; }
   #rrIco[hidden] { display: none; }
   #reSrc { font-size: 13px; color: var(--muted); margin: 0 2px 4px; }
@@ -1789,7 +1789,7 @@
   #rrMini { position: fixed; z-index: 9; left: 10px; right: 10px; bottom: calc(var(--tabH) - var(--miniH) + 4px); height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 12px;
     padding: 0 16px 0 12px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 7%, var(--bg)); color: var(--fg); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
   #rrMini[hidden] { display: none; }
-  #rrMini .rmIco { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--rmc, var(--fg)) 16%, transparent); }
+  #rrMini .rmIco { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; color: var(--step); background: color-mix(in srgb, var(--step) 16%, transparent); }
   #rrMini .rmIco svg { width: 20px; height: 20px; }
   #rrMini .rmT { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
   #rrMini .rmT b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1798,9 +1798,9 @@
   #rrMiniTime.over { color: var(--danger); }
   #rrMini { left: 50%; right: auto; width: min(460px, calc(100vw - 40px)); transform: translateX(-50%); }
   html body #routRun > .panel { position: relative; z-index: 1; }
-  /* Water in the accent colour, the same tone as the waves wallpaper (--wpc): sets a routine apart from a task at a glance and rises with the progress
+  /* Water in the accent colour chosen in Appearance (--step), never the routine's own, as strong as the waves wallpaper: sets a routine apart from a task at a glance and rises with the progress
      (low at step 1, full at the end). Three layers, each a seamless wave crest over a solid block. */
-  .rrWave { --rwc: var(--accent2); position: absolute; left: 0; right: 0; bottom: 0; height: calc(12vh + var(--rp, 0) * 62vh); pointer-events: none; transition: height 1.1s cubic-bezier(.3,.7,.3,1); }
+  .rrWave { --rwc: var(--step); position: absolute; left: 0; right: 0; bottom: 0; height: calc(12vh + var(--rp, 0) * 62vh); pointer-events: none; transition: height 1.1s cubic-bezier(.3,.7,.3,1); }
   .rwL { position: absolute; left: 0; right: 0; bottom: 0; }
   .rwL svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 28px; display: block; animation: rwDrift 14s linear infinite paused; }
   /* The water drifts only while a step's timer runs, so Pause stops all motion (WCAG 2.2.2); off with “Move the background” or reduced motion */
@@ -1824,7 +1824,7 @@
   .rIntro li::before { content: counter(ri); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--fg); color: var(--bg); }
   .rIntro li b { font-weight: 600; }
   .rIntroBtns { display: flex; justify-content: flex-end; margin-top: 14px; }
-  .rDemo { position: relative; height: 150px; margin: 0 0 16px; border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); text-align: center; --rwc: var(--accent2); }
+  .rDemo { position: relative; height: 150px; margin: 0 0 16px; border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); text-align: center; --rwc: var(--step); }
   .rdCount { position: absolute; top: 14px; left: 0; right: 0; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .rdCount span { position: absolute; left: 0; right: 0; opacity: 0; }
   .rdCount span:first-child { opacity: 1; }
@@ -7680,7 +7680,7 @@ function renderRun() {
   const st = rrSteps(run);
   if (run.i >= st.length) run.i = Math.max(0, st.length - 1);   // steps removed meanwhile (other device)
   const s = st[run.i];
-  $('rrName').innerHTML = iconsOn() && rIcon(r.icon) ? iconSvg(r.icon, rColor(r.color) && TASK_COLORS[r.color].c) : ''; $('rrName').append(rName(r) + (run.short ? ' · ' + tr('routShortTag') : ''));
+  $('rrName').innerHTML = iconsOn() && rIcon(r.icon) ? iconSvg(r.icon) : ''; $('rrName').append(rName(r) + (run.short ? ' · ' + tr('routShortTag') : ''));
   if (!s) return;
   // first run ever: one line on what to do, gone after the first step
   const hint = !state.rrHint && run.i === 0 && !run.marks.length;
@@ -7708,7 +7708,6 @@ function renderRrMini() {
   if (!on) return;
   const s = rrSteps(run)[run.i], ms = rrStepMs(), name = rName(r);
   $('rrMiniIco').innerHTML = iconsOn() && rIcon(r.icon) ? iconSvg(r.icon) : ICON_PLAY;
-  if (rColor(r.color)) $('rrMini').style.setProperty('--rmc', TASK_COLORS[r.color].c); else $('rrMini').style.removeProperty('--rmc');
   if ($('rrMiniName').textContent !== name) $('rrMiniName').textContent = name;
   const st = (s?.t || '') + ' · ' + tr('routStepOf', run.i + 1, rrSteps(run).length);
   if ($('rrMiniStep').textContent !== st) $('rrMiniStep').textContent = st;
