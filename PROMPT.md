@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 30.12.2026 (Info-Seite neu: blaue Bänder, viel weniger Text)**:
+- Wunsch Moritz: Die Seite soll besser aussehen, weniger Text, andere Farben, Bereiche klarer trennen. Gewählt aus drei Entwürfen: „A: Blaue Bänder“
+- Jeder Bereich ist ein Farbband über die ganze Breite. Weg sind „Idee“ und die ausführliche Ablauf-Grafik (`workflow-*.webp`)
+- Downloads: eine Zeile je Gerät, das eigene oben. Antippen klappt die Schritte auf, „Laden“ auch. „Teilen“ steht groß neben „Mono öffnen“ (sonst Link kopieren)
+- Geprüft in Chromium mit den Kennungen von iPhone, Android, Windows und Mac, hell und dunkel, 320 bis 1800 px. Nicht geprüft: echte Geräte, echtes Teilen-Menü
+
 **Stand 30.12.2026 (Sync-Seite „Geräte zuerst“, Version 167)**:
 - Moritz wählte aus drei Entwürfen C: Die Seite zeigt Stand und Geräte. QR-Code, Code und Link stehen nur noch unter „Gerät hinzufügen“ (Web `devOv`, iPhone `AddDevice`, Android `AddDevice`)
 - „Einschalten“ und „Neuer Code“ führen direkt dorthin. Web: meldet, wenn das neue Gerät verbunden ist; Link über das Teilen-Menü, sonst kopieren
