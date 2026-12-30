@@ -5024,9 +5024,19 @@ function fitTask() {
   const sideW0 = sideSize('sideW') + 24, sideW = shown && !below ? sideW0 + Math.min(sideW0, Math.max(0, innerWidth - 752 - sideW0)) : 0;   // the list on the right plus the same room on the left (see #stage)
   const cs = getComputedStyle(t), base = (below ? Math.min(144, Math.max(44, Math.min(innerWidth * .1, innerHeight * .1))) : Math.min(144, Math.max(58, (innerWidth - (shown ? sideW0 : 0)) * .1))) * state.taskScale / 100;   // like #task: clamp(58px, 10vw, 144px) * --ts
   fitCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${base}px ${cs.fontFamily}`;
-  const longest = Math.max(0, ...(cs.textTransform === 'uppercase' ? t.textContent.toUpperCase() : t.textContent).split(/\s+/).map(w => fitCtx.measureText(w).width));
+  const gapL = (parseFloat(cs.letterSpacing) || 0) / parseFloat(cs.fontSize) * base;   // letter spacing counts too (Taktik)
+  const widths = (cs.textTransform === 'uppercase' ? t.textContent.toUpperCase() : t.textContent).split(/\s+/).map(w => fitCtx.measureText(w).width + w.length * gapL), longest = Math.max(0, ...widths);
   const st = getComputedStyle($('stage')), inner = $('stage').clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) - 8;   // the real column (8px spare for rounding), otherwise a long word just under the limit still broke
-  const avail = Math.min(innerWidth - 40 - sideW, inner, 1300), fit = longest > avail ? (Math.floor(avail / longest * 1000) / 1000).toFixed(3) : '';
+  const avail = Math.min(innerWidth - 40 - sideW, inner, 1300);
+  let k = longest > avail ? avail / longest : 1;
+  // Low windows: smaller until the time below the task is visible too, at most by half like in the iPhone app. Whoever chose a larger size gets it and scrolls
+  if (state.taskScale <= 100) {
+    const h = e => { if (!e.offsetHeight) return 0; const c = getComputedStyle(e); return e.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); };
+    const room = $('stage').clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom) - h($('taskLabel')) - h($('timerWrap')), lh = parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) || 1.2, space = fitCtx.measureText(' ').width + gapL;
+    const lines = z => { let n = 1, x = 0; widths.forEach(w => { if (x && (x + space + w) * z > avail) { n++; x = w; } else x += (x ? space : 0) + w; }); return n; };
+    while (k > .5 && lines(k) * lh * base * k > room) k -= .02;
+  }
+  const fit = k < 1 ? (Math.floor(k * 1000) / 1000).toFixed(3) : '';
   if (t.style.getPropertyValue('--fit') === fit) return;          // unchanged → don't touch anything
   if (fit) t.style.setProperty('--fit', fit); else t.style.removeProperty('--fit');
 }
