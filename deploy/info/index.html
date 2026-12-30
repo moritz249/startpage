@@ -10,6 +10,7 @@
 <link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://moritz249.github.io/startpage/info/">
 <meta property="og:title" content="Mono – Aufgaben-App">
 <meta property="og:description" content="Zeigt dir nur, was gerade dran ist. Kostenlos, ohne Konto, auch offline.">
 <meta property="og:image" content="https://moritz249.github.io/startpage/share-de.png">
@@ -315,10 +316,10 @@
 
 <footer class="w"><span>mono</span><a href="../privacy/">Datenschutz</a><a href="../support/">Kontakt</a><a href="https://github.com/moritz249/startpage">GitHub</a></footer>
 <script>
-/* Share: the device's own menu, otherwise copy the link. Same address as in the German app, it has the German link preview */
+/* Share: the device's own menu, otherwise copy the link. Shares this page, not the app; without #download and the like */
 (() => {
   const btn = document.getElementById('share'), label = btn.querySelector('span');
-  const d = { title: 'Mono', text: 'Eine Aufgabe nach der anderen:', url: new URL('../de/', location.href).href };
+  const d = { title: 'Mono', text: 'Eine Aufgabe nach der anderen:', url: new URL('./', location.href).href };
   async function copy() {
     try { await navigator.clipboard.writeText(d.url); }
     catch { const t = document.createElement('textarea'); t.value = d.url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
