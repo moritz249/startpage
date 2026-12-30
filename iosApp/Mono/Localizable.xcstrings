@@ -3605,13 +3605,57 @@
         }
       }
     },
-    "Recommend Mono": {
+    "Share Mono": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mono weiterempfehlen"
+            "value": "Mono teilen"
+          }
+        }
+      }
+    },
+    "The app": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App"
+          }
+        }
+      }
+    },
+    "Opens Mono right in the browser": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet Mono direkt im Browser"
+          }
+        }
+      }
+    },
+    "The info page": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Info-Seite"
+          }
+        }
+      }
+    },
+    "Explains Mono, with demo and downloads (in German)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erklärt Mono, mit Demo und Downloads"
           }
         }
       }

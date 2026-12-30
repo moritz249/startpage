@@ -80,7 +80,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Help with a picture of the workflow | ✓ | ✓ | ✓ |
 | German and English, switch | ✓ | ✓ in the iOS settings, linked from Mono | ✓ |
 | Reset everything with undo | ✓ | ✓ | ✓ |
-| Share Mono from the settings: the app or its info page | ✓ | **open**, so far only the app, under Help & feedback | ✓ |
+| Share Mono from the settings: the app or its info page | ✓ | ✓ | ✓ |
 | Send feedback | ✓ | ✓ | ✓ |
 | Board greeting on a new day | – | – | ✓ |
 
