@@ -71,6 +71,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Feature | Web | iPhone | Android |
 |---|---|---|---|
 | Sync with code, QR and link; device list | ✓ | ✓ | ✓ |
+| Sync page: devices first, the code only under “Add device”; copy the code; “New code” and deleting the data on the server, both after a question | ✓ | ✓ | ✓ |
 | Copy the tasks once by link or QR, without sync | ✓ | ✓ | ✓ |
 | Welcome on the very first start, focus explained once | ✓ | ✓ | ✓ |
 | Begins as a simple list; focus, board and routines are added in the settings when wanted | ✓ | ✓ | ✓ |

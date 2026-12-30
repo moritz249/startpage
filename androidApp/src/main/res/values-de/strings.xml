@@ -98,7 +98,14 @@
     <string name="copied">Kopiert</string>
     <string name="sync_new">Neuer Code</string>
     <string name="sync_stop">Sync ausschalten</string>
-    <string name="sync_new_hint">Der alte Code gilt dann nicht mehr; seine Daten auf dem Server werden gelöscht.</string>
+    <string name="sync_new_title">Neuen Code erstellen?</string>
+    <string name="sync_new_body">Der alte Code gilt dann nicht mehr, seine Daten auf dem Server werden gelöscht. Deine anderen Geräte musst du neu verbinden.</string>
+    <string name="copy_code">Code kopieren</string>
+    <string name="sync_del">Daten vom Server löschen</string>
+    <string name="sync_del_title">Sync-Daten vom Server löschen?</string>
+    <string name="sync_del_body">Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.</string>
+    <string name="sync_del_done">Vom Server gelöscht. Sync ist aus.</string>
+    <string name="sync_del_fail">Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.</string>
     <string name="sync_connecting">Verbinde …</string>
     <string name="sync_ok_now">Gerade synchronisiert</string>
     <string name="sync_ok_ago">Vor %1$d min synchronisiert</string>
@@ -198,7 +205,13 @@
     <string name="upd_avail">Neue Alpha %1$d verfügbar</string>
     <string name="upd_get">Herunterladen</string>
     <!-- Connected devices (sync) -->
-    <string name="dev_sec">Verbundene Geräte</string>
+    <string name="sync_safe">Verschlüsselt. Nur deine Geräte können es lesen.</string>
+    <string name="sync_lost">Gerät verloren? Neuer Code</string>
+    <string name="dev_add">Gerät hinzufügen</string>
+    <string name="dev_scan">Mit dem anderen Gerät scannen</string>
+    <string name="dev_send_link">Link senden</string>
+    <string name="dev_add_hint">Wer den Code hat, sieht deine Aufgaben. Gib ihn nur an deine eigenen Geräte.</string>
+    <string name="dev_sec">Deine Geräte</string>
     <string name="dev_this">Dieses Gerät</string>
     <string name="dev_remove">Entfernen</string>
     <string name="dev_rename">Umbenennen</string>
@@ -206,8 +219,8 @@
     <string name="dev_today">heute aktiv</string>
     <string name="dev_yesterday">gestern aktiv</string>
     <string name="dev_ago">vor %1$d Tagen aktiv</string>
-    <string name="dev_none">Noch kein anderes Gerät – QR-Code oben scannen.</string>
-    <string name="dev_hint">„Entfernen“ meldet ein Gerät beim nächsten Sync ab, die Aufgaben dort bleiben erhalten. Gerät verloren? „Neuer Code“ sperrt alle anderen aus.</string>
+    <string name="dev_none">Noch kein anderes Gerät.</string>
+    <string name="dev_hint">„Entfernen“ meldet ein Gerät beim nächsten Sync ab, die Aufgaben dort bleiben erhalten.</string>
     <string name="dev_removed">„%1$s“ wird abgemeldet</string>
     <string name="dev_out">Dieses Gerät wurde vom Sync abgemeldet. Deine Aufgaben bleiben hier.</string>
     <string name="sync_gone">Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.</string>

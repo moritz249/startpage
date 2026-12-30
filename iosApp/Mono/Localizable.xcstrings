@@ -287,6 +287,83 @@
         }
       }
     },
+    "Copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiert"
+          }
+        }
+      }
+    },
+    "Copy code": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code kopieren"
+          }
+        }
+      }
+    },
+    "Add device": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät hinzufügen"
+          }
+        }
+      }
+    },
+    "Encrypted. Only your devices can read it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschlüsselt. Nur deine Geräte können es lesen."
+          }
+        }
+      }
+    },
+    "Lost a device? New code": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät verloren? Neuer Code"
+          }
+        }
+      }
+    },
+    "Scan with your other device": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem anderen Gerät scannen"
+          }
+        }
+      }
+    },
+    "Anyone who has the code can see your tasks. Only give it to your own devices.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer den Code hat, sieht deine Aufgaben. Gib ihn nur an deine eigenen Geräte."
+          }
+        }
+      }
+    },
     "Create a new code?": {
       "extractionState": "manual",
       "localizations": {
@@ -976,17 +1053,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "QR-Code scannen"
-          }
-        }
-      }
-    },
-    "Scan the code with your other device. Whoever has it can read your tasks.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scanne den Code mit deinem anderen Gerät. Wer ihn hat, kann deine Aufgaben lesen."
           }
         }
       }
