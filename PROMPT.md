@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 30.12.2026 (Neue Link-Vorschau in zwei Sprachen, Version 161)**:
+- Wunsch Moritz: Vorschaukarte beim Teilen (WhatsApp usw.) überarbeiten; gewählt: Handy mit der App, Logo mit Haken als letztes o, Satz in Instrument Serif. Das alte Bild zeigte noch die alte Oberfläche. Farbe Blassblau, Beispielaufgabe „Konzept schreiben“ / „Write the draft“
+- Zwei Karten: `/startpage/` englisch (`og.png`), `/startpage/de/` deutsch (`og-de.png`). Eine Vorschau kennt die Sprache des Empfängers nicht, deshalb braucht jede Sprache eine eigene Adresse. `de/` leitet nur zur App weiter
+- „App teilen“ nimmt den Link passend zur App-Sprache (`SHARE_URL`). Von Hand kopiert: englische Karte. Info-Seite: deutsche Karte. Die nativen Apps teilen weiter den normalen Link
+- checks.js: TC36 ergänzt. iPhone-Breite deutsch 1012/1012, englisch 1011/1012 (TC21 layout/list), Desktop 1256/1258 (TC2 taktik); diese Fehler gab es vorher schon. Nicht geprüft: echte Karte in WhatsApp
+
 **Stand 29.12.2026 (Downloads in den Optionen, Version 160)**:
 - Moritz musste den Android-Download auf dem iPhone suchen: Optionen → „Downloads“ öffnet jetzt die Info-Seite beim Download (`lnkGet`). Die Info-Seite gibt es nur auf Deutsch
 - Nur in der Web-App, die nativen Apps bekommen die Zeile nicht (docs/parity.md)
