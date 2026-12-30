@@ -4,11 +4,17 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 29.12.2026 (Board während einer laufenden Routine, Version 161)**:
+**Stand 30.12.2026 (Board während einer laufenden Routine, Version 162)**:
 - Wunsch Moritz: Ein Schritt kann „To-do-Liste schreiben“ heißen, dafür muss man ans Board kommen. Idee: nach unten wischen
 - Laufenden Schritt nach unten wischen: Board (bzw. Liste) geht auf, die Routine läuft weiter, die Leiste unten führt zurück. Web, iPhone und Android
 - iPhone und Android: Der Pfeil oben links führt jetzt direkt zum Board statt zu den Routinen. Die Tab-Leiste bleibt dort während des Ablaufs ausgeblendet
-- checks.js: TC76 neu (nur Touch). iPhone 13 1015/1015, Desktop 1255/1257 (TC2 bei taktik, ohne die Änderung genauso). Native Apps: Tests in der CI. Nicht geprüft: echte Geräte
+- checks.js: TC76 neu (nur Touch). iPhone 13 1016/1016, Desktop 1256/1258 (TC2 bei taktik, ohne die Änderung genauso). Native Apps: Tests in der CI. Nicht geprüft: echte Geräte
+
+**Stand 30.12.2026 (Neue Link-Vorschau in zwei Sprachen, Version 161)**:
+- Wunsch Moritz: Vorschaukarte beim Teilen (WhatsApp usw.) überarbeiten; gewählt: Handy mit der App, Logo mit Haken als letztes o, Satz in Instrument Serif. Das alte Bild zeigte noch die alte Oberfläche. Farbe Blassblau, Beispielaufgabe „Konzept schreiben“ / „Write the draft“
+- Zwei Karten: `/startpage/` englisch (`og.png`), `/startpage/de/` deutsch (`og-de.png`). Eine Vorschau kennt die Sprache des Empfängers nicht, deshalb braucht jede Sprache eine eigene Adresse. `de/` leitet nur zur App weiter
+- „App teilen“ nimmt den Link passend zur App-Sprache (`SHARE_URL`). Von Hand kopiert: englische Karte. Info-Seite: deutsche Karte. Die nativen Apps teilen weiter den normalen Link
+- checks.js: TC36 ergänzt. iPhone-Breite deutsch 1012/1012, englisch 1011/1012 (TC21 layout/list), Desktop 1256/1258 (TC2 taktik); diese Fehler gab es vorher schon. Nicht geprüft: echte Karte in WhatsApp
 
 **Stand 29.12.2026 (Downloads in den Optionen, Version 160)**:
 - Moritz musste den Android-Download auf dem iPhone suchen: Optionen → „Downloads“ öffnet jetzt die Info-Seite beim Download (`lnkGet`). Die Info-Seite gibt es nur auf Deutsch

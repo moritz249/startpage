@@ -349,6 +349,7 @@
 
     // TC36 Privacy, help and licenses are linked in the settings; sync data can be deleted, after a question
     check('TC36 Downloads in den Optionen verlinkt', $('lnkGet').href === APP_URL + 'info/#download' && !!$('lnkGet').closest('[data-page=main]'), $('lnkGet').href);
+    check('TC36 Teilen: Link mit Vorschau in der eigenen Sprache', shareData().url === APP_URL + (lang === 'de' ? 'de/' : '') && decodeURIComponent($('shareWa').href).endsWith(shareData().url), shareData().url);
     check('TC36 Datenschutz, Hilfe, Lizenzen verlinkt', ['lnkPriv', 'lnkSupp', 'lnkLic'].every(id => $(id).href.startsWith(APP_URL)), $('lnkPriv').href);
     const hadSync = !!sync; $('syncDel').click(); await tick();
     check('TC36 Sync-Daten löschen fragt vorher nach', $('linkAsk').classList.contains('open') && !!sync === hadSync, $('linkAskT').textContent);
