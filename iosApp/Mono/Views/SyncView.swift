@@ -18,8 +18,7 @@ struct SyncView: View {
     @State private var deleting = false
     @State private var renaming = false
     @State private var deviceName = ""
-    /// The code that was just copied; the button says so for a moment.
-    @State private var copied: String?
+    @State private var adding = false
 
     private enum Question: Identifiable {
         case newCode, delete
@@ -28,13 +27,14 @@ struct SyncView: View {
 
     var body: some View {
         Form {
-            if let code = model.sync.code { on(code) } else { off }
+            if model.sync.code != nil { on } else { off }
             CopyOnce()
         }
         .foregroundStyle(t.fg)
         .themedList(t)
         .navigationTitle("Devices & sync")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $adding) { AddDevice() }
         .sheet(isPresented: $scanning) {
             ScannerSheet { text in
                 guard model.core.isSyncCode(input: text) else { return false }
@@ -58,7 +58,7 @@ struct SyncView: View {
                 Alert(
                     title: Text("Create a new code?"),
                     message: Text("The old code stops working and its data on the server is deleted. Your other devices have to connect again."),
-                    primaryButton: .default(Text("New code")) { _ = model.core.createSyncCode() }, secondaryButton: .cancel()
+                    primaryButton: .default(Text("New code")) { newCode() }, secondaryButton: .cancel()
                 )
             case .delete:
                 Alert(
@@ -72,11 +72,17 @@ struct SyncView: View {
 
     private var isJoining: Binding<Bool> { Binding { joining != nil } set: { if !$0 { joining = nil } } }
 
+    /// Sync needs a second device, so it goes straight on to adding one.
+    private func newCode() {
+        _ = model.core.createSyncCode()
+        adding = true
+    }
+
     // MARK: Off
 
     @ViewBuilder private var off: some View {
         Section {
-            Button("Turn on sync") { _ = model.core.createSyncCode() }.accessibilityIdentifier("syncOn")
+            Button("Turn on sync", action: newCode).accessibilityIdentifier("syncOn")
         } footer: {
             Text("The same tasks on all your devices. No account, end-to-end encrypted.").foregroundStyle(t.muted)
         }
@@ -104,40 +110,21 @@ struct SyncView: View {
 
     // MARK: On
 
-    @ViewBuilder private func on(_ code: String) -> some View {
-        let link = model.core.syncLink(code: code)
+    @ViewBuilder private var on: some View {
         Section {
-            VStack(spacing: 14) {
-                if let qr = QRCode.image(link) {
-                    Image(uiImage: qr)
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 200, height: 200)
-                        .padding(12)
-                        .background(.white, in: .rect(cornerRadius: 12))
-                        .accessibilityLabel("QR code with the sync code")
-                }
-                Text(model.core.formatCode(code: code))
-                    .font(.callout.monospaced())
-                    .multilineTextAlignment(.center)
-                    .textSelection(.enabled)
-                    .accessibilityIdentifier("syncCodeText")
-                TimelineView(.periodic(from: .now, by: 10)) { _ in
-                    Text(status).font(.footnote).foregroundStyle(model.sync.phase == "failed" ? t.danger : t.muted)
-                }
+            TimelineView(.periodic(from: .now, by: 10)) { _ in
+                Label(status, systemImage: model.sync.phase == "synced" ? "checkmark" : "arrow.triangle.2.circlepath")
+                    .foregroundStyle(model.sync.phase == "failed" ? t.danger : t.fg)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            Button(copied == code ? LocalizedStringKey("Copied") : LocalizedStringKey("Copy code"), systemImage: copied == code ? "checkmark" : "doc.on.doc") { copy(code) }
-                .accessibilityIdentifier("copySyncCode")
-            ShareLink("Send link to my other device", item: link)
         } footer: {
-            Text("Scan the code with your other device. Whoever has it can read your tasks.").foregroundStyle(t.muted)
+            Text("Encrypted. Only your devices can read it.").foregroundStyle(t.muted)
         }
         .listRowBackground(t.panel)
         Section("Connected devices") {
             ForEach(model.core.devices(), id: \.id) { device($0) }
+            Button("Add device", systemImage: "plus") { adding = true }
+                .fontWeight(.semibold)
+                .accessibilityIdentifier("addDevice")
         }
         .alert("Name of this device", isPresented: $renaming) {
             TextField("iPhone", text: $deviceName)
@@ -146,7 +133,7 @@ struct SyncView: View {
         }
         .listRowBackground(t.panel)
         Section {
-            Button("New code") { asking = .newCode }
+            Button("Lost a device? New code") { asking = .newCode }
             Button("Turn off sync on this device") { model.core.stopSync() }
             Button("Delete data from the server", role: .destructive) { asking = .delete }
                 .foregroundStyle(t.danger)
@@ -155,16 +142,6 @@ struct SyncView: View {
             if let problem { Text(problem).foregroundStyle(t.danger) }
         }
         .listRowBackground(t.panel)
-    }
-
-    private func copy(_ code: String) {
-        UIPasteboard.general.string = model.core.formatCode(code: code)
-        copied = code
-        AccessibilityNotification.Announcement(String(localized: "Copied")).post()
-        Task {
-            try? await Task.sleep(for: .seconds(2))
-            copied = nil
-        }
     }
 
     private var status: String {
@@ -207,6 +184,72 @@ struct SyncView: View {
             } else {
                 problem = String(localized: "Not deleted: no connection to the server. Please try again later.")
             }
+        }
+    }
+}
+
+/// The only place that shows the code: QR code to scan, or the code and the link to send.
+private struct AddDevice: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.theme) private var t
+    @Environment(\.dismiss) private var dismiss
+    /// The code that was just copied; the button says so for a moment.
+    @State private var copied: String?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                if let code = model.sync.code { content(code).padding(20) }
+            }
+            .background(t.bg.ignoresSafeArea())
+            .foregroundStyle(t.fg)
+            .navigationTitle("Add device")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .onChange(of: model.sync.code == nil) { _, isOff in if isOff { dismiss() } }
+    }
+
+    private func content(_ code: String) -> some View {
+        let link = model.core.syncLink(code: code)
+        return VStack(spacing: 16) {
+            if let qr = QRCode.image(link) {
+                Image(uiImage: qr)
+                    .interpolation(.none)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 220)
+                    .padding(12)
+                    .background(.white, in: .rect(cornerRadius: 12))
+                    .accessibilityLabel("QR code with the sync code")
+            }
+            Text("Scan with your other device").fontWeight(.semibold)
+            Text(model.core.formatCode(code: code))
+                .font(.callout.monospaced())
+                .multilineTextAlignment(.center)
+                .textSelection(.enabled)
+                .accessibilityIdentifier("syncCodeText")
+            Button { copy(code) } label: {
+                Label(copied == code ? LocalizedStringKey("Copied") : LocalizedStringKey("Copy code"), systemImage: copied == code ? "checkmark" : "doc.on.doc")
+            }
+            .buttonStyle(PrimaryButton())
+            .accessibilityIdentifier("copySyncCode")
+            ShareLink(item: link) { Label("Send link to my other device", systemImage: "square.and.arrow.up").frame(minHeight: 44) }
+            Text("Anyone who has the code can see your tasks. Only give it to your own devices.")
+                .font(.footnote)
+                .foregroundStyle(t.muted)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func copy(_ code: String) {
+        UIPasteboard.general.string = model.core.formatCode(code: code)
+        copied = code
+        AccessibilityNotification.Announcement(String(localized: "Copied")).post()
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            copied = nil
         }
     }
 }

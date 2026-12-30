@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 30.12.2026 (Sync-Seite „Geräte zuerst“, Version 163)**:
+- Moritz wählte aus drei Entwürfen C: Die Seite zeigt Stand und Geräte. QR-Code, Code und Link stehen nur noch unter „Gerät hinzufügen“ (Web `devOv`, iPhone `AddDevice`, Android `AddDevice`)
+- „Einschalten“ und „Neuer Code“ führen direkt dorthin. Web: meldet, wenn das neue Gerät verbunden ist; Link über das Teilen-Menü, sonst kopieren
+- checks.js mit eingeschaltetem Sync: Desktop 1262/1262, iPhone 13 1019/1019. Verbinden zweier Browser gegen einen nachgebauten Server geprüft. Nicht geprüft: echte Geräte
+
 **Stand 30.12.2026 (Sync: Code kopieren, Nachfragen, Version 162)**:
 - Wunsch Moritz: Der Code muss kopierbar sein. Knopf „Code kopieren“ in Web, iPhone und Android
 - „Neuer Code“ trennt alle anderen Geräte und fragt deshalb jetzt auch in Web und Android vorher nach. Android kann die Daten vom Server löschen, wie Web und iPhone
