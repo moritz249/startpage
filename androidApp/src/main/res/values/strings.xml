@@ -98,7 +98,14 @@
     <string name="copied">Copied</string>
     <string name="sync_new">New code</string>
     <string name="sync_stop">Turn off sync</string>
-    <string name="sync_new_hint">The old code stops working; its data on the server is deleted.</string>
+    <string name="sync_new_title">Create a new code?</string>
+    <string name="sync_new_body">The old code stops working and its data on the server is deleted. You have to connect your other devices again.</string>
+    <string name="copy_code">Copy code</string>
+    <string name="sync_del">Delete data from the server</string>
+    <string name="sync_del_title">Delete sync data from the server?</string>
+    <string name="sync_del_body">The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.</string>
+    <string name="sync_del_done">Deleted from the server. Sync is off.</string>
+    <string name="sync_del_fail">Not deleted: no connection to the server. Please try again later.</string>
     <string name="sync_connecting">Connecting…</string>
     <string name="sync_ok_now">Synced just now</string>
     <string name="sync_ok_ago">Synced %1$d min ago</string>
@@ -198,7 +205,13 @@
     <string name="upd_avail">New alpha %1$d available</string>
     <string name="upd_get">Download</string>
     <!-- Connected devices (sync) -->
-    <string name="dev_sec">Connected devices</string>
+    <string name="sync_safe">Encrypted. Only your devices can read it.</string>
+    <string name="sync_lost">Lost a device? New code</string>
+    <string name="dev_add">Add device</string>
+    <string name="dev_scan">Scan with your other device</string>
+    <string name="dev_send_link">Send link</string>
+    <string name="dev_add_hint">Anyone who has the code can see your tasks. Only give it to your own devices.</string>
+    <string name="dev_sec">Your devices</string>
     <string name="dev_this">This device</string>
     <string name="dev_remove">Remove</string>
     <string name="dev_rename">Rename</string>
@@ -206,8 +219,8 @@
     <string name="dev_today">active today</string>
     <string name="dev_yesterday">active yesterday</string>
     <string name="dev_ago">active %1$d days ago</string>
-    <string name="dev_none">No other device yet – scan the QR code above.</string>
-    <string name="dev_hint">“Remove” signs a device out at its next sync; its tasks stay there. Lost a device? “New code” locks out all others.</string>
+    <string name="dev_none">No other device yet.</string>
+    <string name="dev_hint">“Remove” signs a device out at its next sync; its tasks stay there.</string>
     <string name="dev_removed">“%1$s” will be signed out</string>
     <string name="dev_out">This device was signed out of sync. Your tasks stay here.</string>
     <string name="sync_gone">The sync data was deleted from the server. Sync is now off here, your tasks stay.</string>

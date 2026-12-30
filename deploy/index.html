@@ -1145,16 +1145,23 @@
   #moveQr:empty { display: none; }
   .moveRow { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 0 12px; }
   #syncQr svg { width: 136px; height: 136px; display: block; border-radius: 6px; flex: none; }
-  #syncCode { display: block; margin: 6px -4px; padding: 2px 4px; border-radius: 6px; text-align: left; cursor: copy; background: none; border: 0; font: 600 14px ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; color: var(--fg); overflow-wrap: anywhere; }
+  #syncCode { display: block; min-height: 44px; margin: 6px -4px; padding: 2px 4px; border-radius: 6px; text-align: left; cursor: copy; background: none; border: 0; font: 600 14px ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; color: var(--fg); overflow-wrap: anywhere; }
   .syncBox .flsub { text-align: left; }
   #syncState.bad { color: #e0705c; }
-  .syncBtns { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px; }
-  .syncBtns .pill { padding: 7px 14px; font-size: 13px; }
   #devList .line { cursor: default; }
   #devList .line + .line { border-top: 1px solid var(--line); }
   #devList .pill { padding: 7px 14px; font-size: 13px; flex: none; }
   .devName { overflow-wrap: anywhere; }
   .devHint { text-align: left; padding: 4px 0 14px; }
+  #devAdd { width: 100%; min-height: 48px; margin: 6px 0 14px; }
+  #devOv .panel { text-align: center; } #devOv .phead { text-align: left; }
+  #devOv #syncQr { display: flex; justify-content: center; padding: 8px 0 10px; } #devOv #syncQr svg { width: 188px; height: 188px; }
+  #devOv .devScan { margin: 0 0 14px; font-weight: 600; }
+  #devOv #syncCode { width: 100%; margin: 0 0 10px; padding: 6px 0; text-align: center; letter-spacing: 0; }
+  #devOv .pill { width: 100%; min-height: 48px; margin: 0 0 8px; }
+  #devAdd, #devOv #syncCopyCode { background: var(--fg) !important; color: var(--bg) !important; border: 1px solid var(--fg) !important; font-weight: 600; }   /* readable in every theme, like #linkGo */
+  #devOv .flsub { text-align: center; }
+  #devOv .devNew { margin: 6px 0; font-weight: 600; } #devOv .devNew:empty { display: none; }
   .devRen { padding: 8px 0; }
   .shareMenu .pill { padding: 7px 14px; font-size: 13px; color: var(--fg); text-decoration: none; }
 
@@ -1187,7 +1194,7 @@
   :is(#welcomeInst, #welcomeCon) { min-height: 48px; margin-top: 12px; padding: 0 16px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
   /* Install from the browser: numbered steps */
   #setOv #instCard:not([hidden]) + .modePick { margin-top: 22px; }
-  #instOv, #conOv, #linkAsk { z-index: 12; }
+  #instOv, #conOv, #linkAsk, #devOv { z-index: 12; }
   :is(#instOv, #conOv) .panel { overflow-y: auto; } :is(#instOv, #conOv) .panel > * { flex: none; }
   #instLead { margin: 0 0 14px; line-height: 1.45; }
   .stepList { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: inst; }
@@ -2374,6 +2381,19 @@
       <div class="lockBtns"><button type="button" class="pill" data-close data-t="lockNo">Abbrechen</button><button type="button" class="pill" id="linkGo"></button></div>
     </div>
   </div>
+  <!-- Add a device to sync: the only place that shows the code -->
+  <div class="overlay" id="devOv" role="dialog" aria-modal="true" aria-labelledby="devOvT">
+    <div class="panel">
+      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="devOvT" data-t="devAddT">Gerät hinzufügen</h2></div>
+      <div id="syncQr"></div>
+      <p class="devScan" data-t="syncScan">Mit dem anderen Gerät scannen</p>
+      <button type="button" id="syncCode" data-t-title="copyCode"></button>
+      <button type="button" class="pill" id="syncCopyCode" data-t="copyCode">Code kopieren</button>
+      <button type="button" class="pill" id="syncCopy"></button>
+      <p class="devNew" id="devNew" role="status"></p>
+      <p class="flsub" data-t="devAddHint"></p>
+    </div>
+  </div>
   <!-- Install from the browser: steps for this device, or the browser's own install button (Android) -->
   <div class="overlay" id="instOv" role="dialog" aria-modal="true" aria-labelledby="instT">
     <div class="panel">
@@ -2556,15 +2576,20 @@
             <button type="button" class="toSync" id="conOpen" hidden><span data-t="conOpen">Code scannen statt eintippen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
           <div id="syncOn" hidden>
-            <div class="syncBox"><div id="syncQr"></div><div><div class="flsub" data-t="syncScan">Mit dem anderen Gerät scannen</div><button type="button" id="syncCode" data-t-title="copyCode"></button><div id="syncState" class="flsub" role="status"></div></div></div>
-            <div class="syncBtns"><button type="button" class="pill" id="syncCopy" data-t="copyLink">Link kopieren</button><button type="button" class="pill" id="syncNew" data-t="syncNew">Neuer Code</button><button type="button" class="pill" id="syncStop" data-t="syncStop">Ausschalten</button></div>
-            <div class="line"><span><span data-t="syncDelLbl">Daten vom Server löschen</span><span class="flsub moveSub" data-t="syncDelSub"></span></span><button type="button" class="pill" id="syncDel" data-t="syncDel">Löschen</button></div>
+            <div class="line"><span><span id="syncState" role="status"></span><span class="flsub moveSub" data-t="syncSafe"></span></span></div>
           </div>
         </div>
       </section>
       <section class="sec" id="devSec" hidden>
-        <div class="secT" data-t="devSec">Verbundene Geräte</div>
-        <div class="card"><div id="devList"></div><div class="flsub devHint" data-t="devHint"></div></div>
+        <div class="secT" data-t="devSec">Deine Geräte</div>
+        <div class="card"><div id="devList"></div><button type="button" class="pill" id="devAdd" data-t="devAdd">+ Gerät hinzufügen</button></div>
+      </section>
+      <section class="sec" id="syncMore" hidden>
+        <div class="card">
+          <div class="line"><span><span data-t="syncLost">Gerät verloren?</span><span class="flsub moveSub" data-t="syncLostSub"></span></span><button type="button" class="pill" id="syncNew" data-t="syncNew">Neuer Code</button></div>
+          <div class="line"><span><span data-t="syncStopLbl">Sync ausschalten</span><span class="flsub moveSub" data-t="syncDelSub"></span></span><button type="button" class="pill" id="syncStop" data-t="syncStop">Ausschalten</button></div>
+          <div class="line"><span><span data-t="syncDelLbl">Daten vom Server löschen</span><span class="flsub moveSub" data-t="syncDelSubAll"></span></span><button type="button" class="pill" id="syncDel" data-t="syncDel">Löschen</button></div>
+        </div>
       </section>
       <section class="sec">
         <div class="secT"><span data-t="moveOnce">Einmal kopieren</span><button type="button" class="info" data-t-aria="info" data-t-tip="moveTip">i</button></div>
@@ -3522,11 +3547,10 @@ const I18N = {
       helpRow('edit', 'Ändern', (m ? 'Aufgabe oder ihr Symbol antippen. Im Board: Aufgabe antippen.' : 'Aufgabe oder ihr Symbol anklicken. Im Board: Doppelklick.') + ' Dort stehen auch Datum und Erinnerung. ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
       (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>Enter</kbd> (neue Aufgabe)</td><td>Hinzufügen, Feld bleibt offen; leer: schließen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Doppelklick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
     syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncPhS: 'Code eingeben', durMax: n => `Höchstens ${n} Minuten`, syncJoin: 'Verbinden',
-    syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
-    syncOkNow: 'Synchronisiert', syncOkAgo: m => `Synchronisiert · vor ${m} Min.`,
-    devSec: 'Verbundene Geräte', devThis: 'Dieses Gerät', devRemove: 'Entfernen', devRename: 'Umbenennen', devSave: 'OK', devNamePh: 'Name dieses Geräts', devExt: 'Erweiterung',
-    devToday: 'heute aktiv', devAgo: n => n === 1 ? 'gestern aktiv' : `vor ${n} Tagen aktiv`, devNone: 'Noch kein anderes Gerät – QR-Code oben scannen.',
-    devHint: '„Entfernen“ meldet ein Gerät beim nächsten Sync ab, die Aufgaben dort bleiben erhalten. Gerät verloren? „Neuer Code“ sperrt alle anderen aus.',
+    syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncNewT: 'Neuen Code erstellen?', syncNewB: 'Der alte Code gilt dann nicht mehr, seine Daten auf dem Server werden gelöscht. Deine anderen Geräte musst du neu verbinden.', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
+    syncOkNow: '✓ Alles synchronisiert', syncOkAgo: m => `✓ Synchronisiert · vor ${m} Min.`,
+    devSec: 'Deine Geräte', devAdd: '+ Gerät hinzufügen', devAddT: 'Gerät hinzufügen', devAddHint: 'Wer den Code hat, sieht deine Aufgaben. Gib ihn nur an deine eigenen Geräte.', devJoined: n => `✓ ${q(n)} ist verbunden`, sendLink: 'Link senden', syncSafe: 'Verschlüsselt. Nur deine Geräte können es lesen.', syncLost: 'Gerät verloren?', syncLostSub: 'Ein neuer Code sperrt alle anderen aus.', syncStopLbl: 'Sync ausschalten', syncDelSubAll: 'Beendet den Sync auf allen Geräten.', devThis: 'Dieses Gerät', devRemove: 'Entfernen', devRename: 'Umbenennen', devSave: 'OK', devNamePh: 'Name dieses Geräts', devExt: 'Erweiterung',
+    devToday: 'heute aktiv', devAgo: n => n === 1 ? 'gestern aktiv' : `vor ${n} Tagen aktiv`, devNone: 'Noch kein anderes Gerät.',
     devRemoved: n => `${q(n)} wird abgemeldet`, devOut: 'Dieses Gerät wurde vom Sync abgemeldet. Deine Aufgaben bleiben hier.',
     syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nDer Timer läuft auf allen Geräten gemeinsam. Das Theme ist überall gleich, unter Aussehen kannst du das für ein Gerät ausschalten. Größen bleiben pro Gerät.',
     fontsEasy: 'Besonders gut lesbar', fontsEasyAria: 'Info zu gut lesbaren Schriften', fontsEasyTip: 'Atkinson: Ähnliche Zeichen wie I, l und 1 sind klar verschieden. Gemacht für Menschen mit Sehschwäche.\nLexend: breite, ruhige Buchstaben mit mehr Abstand.\nOpenDyslexic: unten schwerere Buchstaben. Manche mit Legasthenie mögen sie, in Studien liest man damit im Schnitt nicht besser.\nNimm, was sich für dich am leichtesten liest. Gilt für alle Texte in diesem Theme.',
@@ -3546,7 +3570,7 @@ const I18N = {
     instData: 'Browser und App speichern getrennt. Damit deine Aufgaben mitkommen, schaltet Mono Sync ein: verschlüsselt und ohne Konto.', instTake: 'Aufgaben mitnehmen',
     instLeadSync: 'Dein Sync-Code kommt mit in die App. Tippe dort auf „Aufgaben laden“. Bleibt die App leer, hilft „Code kopieren“.', instStay: 'Lieber im Browser nutzen', instPlain: 'Ohne Aufgaben installieren',
     conNav: 'Aufgaben holen', conWelcome: 'Aufgaben von anderem Gerät holen', conOpen: 'Code scannen statt eintippen', conPaste: 'Code einfügen', conBad: 'Da war kein Sync-Code dabei. Kopiere ihn noch einmal oder gib ihn hier ein.',
-    conSteps: [['Öffne Mono am anderen Gerät', 'Unter Optionen → Sync steht ein QR-Code. Sonst dort zuerst „Einschalten“.'], ['Scanne ihn mit der Kamera', 'Safari öffnet sich. Tippe dort auf „Code kopieren“.'], ['Komm hierher zurück', 'Tippe unten auf „Code einfügen“.']],
+    conSteps: [['Öffne Mono am anderen Gerät', 'Tippe dort auf Optionen → Geräte & Sync → „Gerät hinzufügen“. Sonst zuerst „Einschalten“.'], ['Scanne ihn mit der Kamera', 'Safari öffnet sich. Tippe dort auf „Code kopieren“.'], ['Komm hierher zurück', 'Tippe unten auf „Code einfügen“.']],
     iconAskT: 'Deine Aufgaben laden?', iconAskB: 'Mono verbindet diese App mit deinem anderen Gerät und hält beide gleich. Nur laden, wenn du den Code von deinem eigenen Gerät hast.', iconAskGo: 'Aufgaben laden',
     fbNav: 'Feedback geben', fbPh: 'Was gefällt dir, was stört dich, was fehlt?', fbMail: 'E-Mail öffnen', fbInfo: x => `Geht mit: ${x}. Keine Aufgaben.`, fbFull: 'Danke für dein Feedback! Morgen kannst du wieder schreiben.', fbCopy: 'Kein Mailprogramm? Adresse kopieren', fbSubject: 'Feedback zu Mono', fbOwn: 'Eigenes Theme', fbDark: 'dunkel', fbLight: 'hell',
     app: 'App', language: 'Sprache', version: 'Version', checkUpdate: 'Nach Update suchen', shareApp: 'App teilen', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
@@ -3650,11 +3674,10 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('edit', 'Edit', (m ? 'Tap the task or its icon. On the board: tap the task.' : 'Click the task or its icon. On the board: double-click.') + ' Date and reminder are there too. ⋯ on the board: move, color, delete.') + '</ul>' +
       (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>Enter</kbd> (new task)</td><td>Add, keep field open; empty: close</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Double-click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
     syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncPhS: 'Enter code', durMax: n => `At most ${n} minutes`, syncJoin: 'Connect',
-    syncScan: 'Scan with your other device', syncNew: 'New code', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
-    syncOkNow: 'Synced', syncOkAgo: m => `Synced · ${m} min ago`,
-    devSec: 'Connected devices', devThis: 'This device', devRemove: 'Remove', devRename: 'Rename', devSave: 'OK', devNamePh: 'Name of this device', devExt: 'Extension',
-    devToday: 'active today', devAgo: n => n === 1 ? 'active yesterday' : `active ${n} days ago`, devNone: 'No other device yet – scan the QR code above.',
-    devHint: '“Remove” signs a device out at its next sync; its tasks stay there. Lost a device? “New code” locks out all others.',
+    syncScan: 'Scan with your other device', syncNew: 'New code', syncNewT: 'Create a new code?', syncNewB: 'The old code stops working and its data on the server is deleted. You have to connect your other devices again.', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
+    syncOkNow: '✓ Everything synced', syncOkAgo: m => `✓ Synced · ${m} min ago`,
+    devSec: 'Your devices', devAdd: '+ Add device', devAddT: 'Add device', devAddHint: 'Anyone who has the code can see your tasks. Only give it to your own devices.', devJoined: n => `✓ ${q(n)} is connected`, sendLink: 'Send link', syncSafe: 'Encrypted. Only your devices can read it.', syncLost: 'Lost a device?', syncLostSub: 'A new code locks out all others.', syncStopLbl: 'Turn off sync', syncDelSubAll: 'Ends sync on all devices.', devThis: 'This device', devRemove: 'Remove', devRename: 'Rename', devSave: 'OK', devNamePh: 'Name of this device', devExt: 'Extension',
+    devToday: 'active today', devAgo: n => n === 1 ? 'active yesterday' : `active ${n} days ago`, devNone: 'No other device yet.',
     devRemoved: n => `${q(n)} will be signed out`, devOut: 'This device was signed out of sync. Your tasks stay here.',
     syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nThe timer runs on all devices together. The theme is the same everywhere; you can turn that off for a device under Appearance. Sizes stay per device.',
     fontsEasy: 'Extra easy to read', fontsEasyAria: 'About easy-to-read fonts', fontsEasyTip: 'Atkinson: similar characters such as I, l and 1 look clearly different. Made for people with low vision.\nLexend: wide, calm letters with more space.\nOpenDyslexic: letters with a heavier bottom. Some people with dyslexia like it; in studies it does not improve reading on average.\nPick what feels easiest to read. Applies to all text in this theme.',
@@ -3674,7 +3697,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     instData: 'The browser and the app store tasks separately. To bring your tasks along, Mono turns on sync: encrypted and without an account.', instTake: 'Bring my tasks along',
     instLeadSync: 'Your sync code comes along into the app. Tap “Load tasks” there. If the app stays empty, use “Copy code”.', instStay: 'Use it in the browser instead', instPlain: 'Install without tasks',
     conNav: 'Get your tasks', conWelcome: 'Get tasks from another device', conOpen: 'Scan the code instead of typing', conPaste: 'Paste code', conBad: 'That was not a sync code. Copy it again or enter it here.',
-    conSteps: [['Open Mono on your other device', 'Settings → Sync shows a QR code. If not, tap “Turn on” there first.'], ['Scan it with the camera', 'Safari opens. Tap “Copy code” there.'], ['Come back here', 'Tap “Paste code” below.']],
+    conSteps: [['Open Mono on your other device', 'Go to Settings → Devices & sync → “Add device”. If it is missing, tap “Turn on” first.'], ['Scan it with the camera', 'Safari opens. Tap “Copy code” there.'], ['Come back here', 'Tap “Paste code” below.']],
     iconAskT: 'Load your tasks?', iconAskB: 'Mono connects this app with your other device and keeps both the same. Only load if the code comes from your own device.', iconAskGo: 'Load tasks',
     fbNav: 'Give feedback', fbPh: 'What do you like, what bothers you, what is missing?', fbMail: 'Open email', fbInfo: x => `Included: ${x}. No tasks.`, fbFull: 'Thank you for your feedback! You can write again tomorrow.', fbCopy: 'No mail app? Copy the address', fbSubject: 'Feedback on Mono', fbOwn: 'Own theme', fbDark: 'dark', fbLight: 'light',
     app: 'App', language: 'Language', version: 'Version', checkUpdate: 'Check for updates', shareApp: 'Share app', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
@@ -5024,9 +5047,19 @@ function fitTask() {
   const sideW0 = sideSize('sideW') + 24, sideW = shown && !below ? sideW0 + Math.min(sideW0, Math.max(0, innerWidth - 752 - sideW0)) : 0;   // the list on the right plus the same room on the left (see #stage)
   const cs = getComputedStyle(t), base = (below ? Math.min(144, Math.max(44, Math.min(innerWidth * .1, innerHeight * .1))) : Math.min(144, Math.max(58, (innerWidth - (shown ? sideW0 : 0)) * .1))) * state.taskScale / 100;   // like #task: clamp(58px, 10vw, 144px) * --ts
   fitCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${base}px ${cs.fontFamily}`;
-  const longest = Math.max(0, ...(cs.textTransform === 'uppercase' ? t.textContent.toUpperCase() : t.textContent).split(/\s+/).map(w => fitCtx.measureText(w).width));
+  const gapL = (parseFloat(cs.letterSpacing) || 0) / parseFloat(cs.fontSize) * base;   // letter spacing counts too (Taktik)
+  const widths = (cs.textTransform === 'uppercase' ? t.textContent.toUpperCase() : t.textContent).split(/\s+/).map(w => fitCtx.measureText(w).width + w.length * gapL), longest = Math.max(0, ...widths);
   const st = getComputedStyle($('stage')), inner = $('stage').clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) - 8;   // the real column (8px spare for rounding), otherwise a long word just under the limit still broke
-  const avail = Math.min(innerWidth - 40 - sideW, inner, 1300), fit = longest > avail ? (Math.floor(avail / longest * 1000) / 1000).toFixed(3) : '';
+  const avail = Math.min(innerWidth - 40 - sideW, inner, 1300);
+  let k = longest > avail ? avail / longest : 1;
+  // Low windows: smaller until the time below the task is visible too, at most by half like in the iPhone app. Whoever chose a larger size gets it and scrolls
+  if (state.taskScale <= 100) {
+    const h = e => { if (!e.offsetHeight) return 0; const c = getComputedStyle(e); return e.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); };
+    const room = $('stage').clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom) - h($('taskLabel')) - h($('timerWrap')), lh = parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) || 1.2, space = fitCtx.measureText(' ').width + gapL;
+    const lines = z => { let n = 1, x = 0; widths.forEach(w => { if (x && (x + space + w) * z > avail) { n++; x = w; } else x += (x ? space : 0) + w; }); return n; };
+    while (k > .5 && lines(k) * lh * base * k > room) k -= .02;
+  }
+  const fit = k < 1 ? (Math.floor(k * 1000) / 1000).toFixed(3) : '';
   if (t.style.getPropertyValue('--fit') === fit) return;          // unchanged → don't touch anything
   if (fit) t.style.setProperty('--fit', fit); else t.style.removeProperty('--fit');
 }
@@ -8616,16 +8649,24 @@ function renderSync() {
   $('resetSync').hidden = !sync; $('lookSyncRow').hidden = !sync;
   $('syncSec').hidden = false;
   $('syncOff').hidden = !!sync; $('syncOn').hidden = !sync;
-  if (!sync) return;
+  $('syncMore').hidden = !sync;
+  if (!sync) { if ($('devOv').classList.contains('open')) close('devOv'); renderDevices(); return; }   // the code on show is no longer valid
   if ($('syncQr').dataset.code !== sync.code) { $('syncQr').innerHTML = qrSvg(syncLink(sync.code)); $('syncQr').dataset.code = sync.code; }
   $('syncCode').textContent = fmtCode(sync.code);
   const min = sync.at ? Math.floor((Date.now() - sync.at) / 60000) : -1;
   $('syncState').textContent = sync.newer ? tr('syncNewer') : syncErr ? tr('syncOffline') : !sync.at ? tr('syncConnecting') : min < 1 ? tr('syncOkNow') : tr('syncOkAgo', min);
+  $('syncCopy').textContent = tr(navigator.share ? 'sendLink' : 'copyLink');
   $('syncState').classList.toggle('bad', syncErr || !!sync.newer);
   renderDevices();
 }
 function devSignedOut() {   // another device removed this one: disconnect, keep the tasks, use a new device id from now on
   sync = null; myDev = { name: myDev.name }; saveMyDev(); infoToast(tr('devOut'));
+}
+let devSeen = null;   // devices known when “Add device” was opened
+function openAddDevice() {
+  if (!sync) return;
+  devSeen = new Set([myDevId(), ...Object.entries(sync.devices || {}).filter(([, e]) => e && !e.out).map(([k]) => k)]);
+  $('devNew').textContent = ''; open('devOv');
 }
 function renderDevices() {
   const list = $('devList'), id = myDevId();
@@ -8635,6 +8676,7 @@ function renderDevices() {
   const all = Object.entries(sync.devices || {}).filter(([k, e]) => e && typeof e === 'object' && (!e.out || k === id && sync.leaving));
   if (!all.some(([k]) => k === id)) all.push([id, { name: myDev.name || devAutoName(), seen: now }]);
   all.sort(([a, x], [b, y]) => (b === id) - (a === id) || (+y.seen || 0) - (+x.seen || 0));   // own device first, then most recently active
+  if (devSeen) for (const [k, e] of all) if (!devSeen.has(k)) { devSeen.add(k); $('devNew').textContent = tr('devJoined', String(e.name || '?')); }   // arrived while “Add device” is open
   list.replaceChildren(...all.map(([k, e]) => {
     const row = document.createElement('div'), mine = k === id;
     row.className = 'line';
@@ -8695,7 +8737,8 @@ if (SYNC_URL) {
     askLink(tr('iconAskT'), tr('iconAskB'), tr('iconAskGo'), () => appSync(code));
   };
   addEventListener('hashchange', fromHash);
-  $('syncStart').onclick = () => startSync(newSyncCode());
+  $('syncStart').onclick = () => { startSync(newSyncCode()); openAddDevice(); };   // sync needs a second device: straight on to it
+  $('devAdd').onclick = openAddDevice;
   $('syncJoin').onsubmit = e => {
     e.preventDefault();
     const v = $('syncInput').value, code = codeFrom(v);
@@ -8704,18 +8747,23 @@ if (SYNC_URL) {
   };
   $('syncInput').oninput = () => $('syncInput').removeAttribute('aria-invalid');
   $('syncCopy').onclick = async () => {
+    if (navigator.share) { navigator.share({ url: syncLink(sync.code) }).catch(() => {}); return; }   // AirDrop, messengers
     try { await navigator.clipboard.writeText(syncLink(sync.code)); } catch {}
     $('syncCopy').textContent = tr('copied'); setTimeout(() => { $('syncCopy').textContent = tr('copyLink'); }, 2000);
   };
-  $('syncCode').onclick = async () => {   // tap the code = copy (for pasting on the other device)
+  $('syncCopyCode').onclick = async () => {   // for pasting on the other device
+    try { await navigator.clipboard.writeText(fmtCode(sync.code)); } catch { return; }
+    $('syncCopyCode').textContent = tr('copied'); setTimeout(() => { $('syncCopyCode').textContent = tr('copyCode'); }, 2000);
+  };
+  $('syncCode').onclick = async () => {   // tapping the code itself copies it too
     try { await navigator.clipboard.writeText(fmtCode(sync.code)); } catch {}
     $('syncCode').textContent = tr('copied'); setTimeout(() => { $('syncCode').textContent = fmtCode(sync.code); }, 1500);
   };
-  $('syncNew').onclick = async () => {   // the old code becomes invalid: delete the data there, create a new code
-    const old = sync.code;
-    startSync(newSyncCode());
+  $('syncNew').onclick = () => askLink(tr('syncNewT'), tr('syncNewB'), tr('syncNew'), async () => {   // the old code becomes invalid: delete the data there, create a new code
+    const old = sync?.code; if (!old) return;   // signed out by another device while the question was open
+    startSync(newSyncCode()); openAddDevice();
     try { const { id } = await syncKeys(old); fetch(SYNC_URL.replace(/\/$/, '') + '/v1/' + id, { method: 'DELETE' }); } catch {}
-  };
+  });
   $('syncDel').onclick = () => askLink(tr('syncDelT'), tr('syncDelB'), tr('syncDel'), deleteSync);
   $('syncStop').onclick = async () => {   // take this device off the list of the others first (best effort)
     const e = sync?.devices?.[myDevId()];

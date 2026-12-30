@@ -1,5 +1,6 @@
 package app.mono.android.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,11 +22,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,10 +49,11 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import kotlinx.coroutines.launch
 import mono.SyncStatus
 import mono.sync.SyncCode
 
-/** Sync: turn on (code + QR for the other device), join with a code, link or QR scan, new code, turn off. */
+/** Sync: turn on (code + QR for the other device), join with a code, link or QR scan, copy the code, new code, turn off, delete the data on the server. */
 @Composable
 fun SyncScreen(model: MonoModel, host: AppHost, onBack: () -> Unit) {
     val c = LocalMono.current
@@ -61,8 +63,17 @@ fun SyncScreen(model: MonoModel, host: AppHost, onBack: () -> Unit) {
     val code = model.controller.syncCode
     var input by remember { mutableStateOf("") }
     var bad by remember { mutableStateOf(false) }
+    var ask by remember { mutableStateOf<LinkAsk?>(null) }
+    var adding by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     fun join(v: String) {
         if (model.controller.startSync(v)) { input = ""; bad = false } else bad = true
+    }
+    if (adding && code != null) {
+        BackHandler { adding = false }
+        AddDevice(code, host) { adding = false }
+        return
     }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.sync), onBack)
@@ -70,9 +81,9 @@ fun SyncScreen(model: MonoModel, host: AppHost, onBack: () -> Unit) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(stringResource(R.string.sync_how), color = c.muted, fontSize = 15.sp, modifier = Modifier.padding(vertical = 8.dp))
             if (code == null || status == SyncStatus.Off) {
-                Button(onClick = { model.controller.newSyncCode() }, modifier = Modifier.fillMaxWidth().height(52.dp).padding(top = 4.dp)) {
+                Text(stringResource(R.string.sync_how), color = c.muted, fontSize = 15.sp, modifier = Modifier.padding(vertical = 8.dp))
+                Button(onClick = { model.controller.newSyncCode(); adding = true }, modifier = Modifier.fillMaxWidth().height(52.dp).padding(top = 4.dp)) {
                     Text(stringResource(R.string.sync_start))
                 }
                 SectionTitle(stringResource(R.string.sync_join_title), Modifier.fillMaxWidth())
@@ -89,32 +100,71 @@ fun SyncScreen(model: MonoModel, host: AppHost, onBack: () -> Unit) {
                     Button(onClick = { join(input) }, modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(R.string.sync_join)) }
                 }
             } else {
-                val qr = remember(code) { qrBitmap(SyncCode.link(code)) }
-                Image(
-                    qr, contentDescription = SyncCode.link(code), filterQuality = FilterQuality.None,
-                    modifier = Modifier.padding(top = 12.dp).size(220.dp).background(Color.White, RoundedCornerShape(8.dp)).padding(10.dp),
-                )
-                Text(
-                    SyncCode.format(code), fontFamily = FontFamily.Monospace, fontSize = 16.sp, maxLines = 1, softWrap = false,
-                    modifier = Modifier.padding(top = 16.dp).clickable(role = Role.Button) {
-                        host.copy(SyncCode.format(code)); notify.show(ctx.getString(R.string.copied), null)
-                    }.padding(8.dp),
-                )
-                Text(syncLine(status, model.clock.now()), color = if (status is SyncStatus.Failed) c.danger else c.muted, fontSize = 14.sp)
-                Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(onClick = { host.copy(SyncCode.link(code)); notify.show(ctx.getString(R.string.copied), null) }, modifier = Modifier.weight(1f).height(48.dp)) {
-                        Text(stringResource(R.string.copy_link))
-                    }
-                    OutlinedButton(onClick = { model.controller.newSyncCode() }, modifier = Modifier.weight(1f).height(48.dp)) {
-                        Text(stringResource(R.string.sync_new))
+                MonoCard {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(syncLine(status, model.clock.now()), color = if (status is SyncStatus.Failed) c.danger else c.fg, fontSize = 16.sp)
+                        Text(stringResource(R.string.sync_safe), color = c.muted, fontSize = 14.sp)
                     }
                 }
-                Text(stringResource(R.string.sync_new_hint), color = c.muted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
                 DeviceList(model, host)
-                TextButton(onClick = { model.controller.stopSync() }, modifier = Modifier.padding(top = 16.dp)) {
-                    Text(stringResource(R.string.sync_stop), color = c.danger)
+                Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(52.dp)) { Text("+ " + stringResource(R.string.dev_add)) }
+                MonoCard(Modifier.padding(top = 24.dp)) {
+                    ActionRow(stringResource(R.string.sync_lost)) {
+                        ask = LinkAsk(ctx.getString(R.string.sync_new_title), ctx.getString(R.string.sync_new_body), ctx.getString(R.string.sync_new)) {
+                            // may have ended while the question was open
+                            if (model.controller.syncCode != null) { model.controller.newSyncCode(); adding = true }
+                        }
+                    }
+                    CardDivider()
+                    ActionRow(stringResource(R.string.sync_stop)) { model.controller.stopSync() }
+                    CardDivider()
+                    ActionRow(stringResource(R.string.sync_del), danger = true) {
+                        if (!deleting) ask = LinkAsk(ctx.getString(R.string.sync_del_title), ctx.getString(R.string.sync_del_body), ctx.getString(R.string.delete)) {
+                            deleting = true
+                            scope.launch {
+                                val ok = model.controller.deleteSyncData()
+                                deleting = false
+                                notify.show(ctx.getString(if (ok) R.string.sync_del_done else R.string.sync_del_fail), null)
+                            }
+                        }
+                    }
                 }
             }
+        }
+    }
+    ask?.let { a -> LinkAskDialog(a, onDismiss = { ask = null }, onGo = { ask = null; a.onGo() }) }
+}
+
+/** The only place that shows the code: QR code to scan, or the code and the link to send. */
+@Composable
+private fun AddDevice(code: String, host: AppHost, onBack: () -> Unit) {
+    val c = LocalMono.current
+    val ctx = LocalContext.current
+    val notify = LocalNotify.current
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader(stringResource(R.string.dev_add), onBack)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val qr = remember(code) { qrBitmap(SyncCode.link(code)) }
+            Image(
+                qr, contentDescription = SyncCode.link(code), filterQuality = FilterQuality.None,
+                modifier = Modifier.padding(top = 12.dp).size(220.dp).background(Color.White, RoundedCornerShape(8.dp)).padding(10.dp),
+            )
+            Text(stringResource(R.string.dev_scan), fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp))
+            Text(
+                SyncCode.format(code), fontFamily = FontFamily.Monospace, fontSize = 16.sp, maxLines = 1, softWrap = false,
+                modifier = Modifier.padding(top = 20.dp, bottom = 12.dp),
+            )
+            Button(
+                onClick = { host.copy(SyncCode.format(code)); notify.show(ctx.getString(R.string.copied), null) },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text(stringResource(R.string.copy_code)) }
+            OutlinedButton(onClick = { host.share(SyncCode.link(code)) }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(52.dp)) {
+                Text(stringResource(R.string.dev_send_link))
+            }
+            Text(stringResource(R.string.dev_add_hint), color = c.muted, fontSize = 14.sp, modifier = Modifier.padding(top = 16.dp))
         }
     }
 }

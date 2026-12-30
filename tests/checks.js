@@ -357,6 +357,16 @@
     const hadSync = !!sync; $('syncDel').click(); await tick();
     check('TC36 Sync-Daten löschen fragt vorher nach', $('linkAsk').classList.contains('open') && !!sync === hadSync, $('linkAskT').textContent);
     close('linkAsk', true); await tick();
+    const syncWas = sync; sync ||= { code: '0123456789abcdefghjkmnpqrs', rev: 0, last: null, at: 0 }; renderSync();
+    openAddDevice(); await tick();
+    check('TC36 Gerät hinzufügen zeigt QR-Code und Code', $('devOv').classList.contains('open') && !!$('syncQr').querySelector('svg') && $('syncCode').textContent === fmtCode(sync.code), $('syncCode').textContent);
+    { const small = [...$('devOv').querySelectorAll('button')].filter(b => b.offsetHeight && b.getBoundingClientRect().height < 44 && !b.matches('.xbtn')).map(b => b.id); check('TC36 Gerät hinzufügen: Knöpfe groß genug', !small.length, small.join(' ')); }
+    sync.devices = { ...sync.devices, fremd1: { name: 'Testgerät', seen: Date.now() } }; renderDevices();
+    check('TC36 Neues Gerät wird gemeldet', $('devNew').textContent === tr('devJoined', 'Testgerät'), $('devNew').textContent);
+    delete sync.devices.fremd1; close('devOv', true); await tick(); sync = syncWas; renderSync();
+    const codeWas = sync?.code; $('syncNew').click(); await tick();
+    check('TC36 Neuer Sync-Code fragt vorher nach', $('linkAsk').classList.contains('open') && $('linkAskT').textContent === tr('syncNewT') && sync?.code === codeWas, $('linkAskT').textContent);
+    close('linkAsk', true); await tick();
 
     // TC34 Edit a task on the board: icon, colour, note, time and the running timer move along; an existing name is refused
     Object.assign(state, { now: ['Alt'], backlog: ['Zwei'], later: [], doneText: null });

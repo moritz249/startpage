@@ -300,7 +300,7 @@ final class MonoUITests: XCTestCase {
         app.swipeDown()
         XCTAssertTrue(app.buttons["runBar"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 1).isSelected)
-        XCTAssertTrue(app.buttons["newTask"].isHittable)
+        XCTAssertTrue(app.buttons["newTaskBoard"].isHittable)
         shot("check-run-bar")
         app.buttons["runBar"].tap()
         XCTAssertTrue(clock.waitForExistence(timeout: 5))

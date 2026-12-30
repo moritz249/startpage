@@ -4,11 +4,21 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 30.12.2026 (Board während einer laufenden Routine, Version 166)**:
+**Stand 30.12.2026 (Board während einer laufenden Routine, Version 168)**:
 - Wunsch Moritz: Ein Schritt kann „To-do-Liste schreiben“ heißen, dafür muss man ans Board kommen. Idee: nach unten wischen
 - Laufenden Schritt nach unten wischen: Board (bzw. Liste) geht auf, die Routine läuft weiter, die Leiste unten führt zurück. Web, iPhone und Android
 - iPhone und Android: Der Pfeil oben links führt jetzt direkt zum Board statt zu den Routinen. Die Tab-Leiste bleibt dort während des Ablaufs ausgeblendet
-- checks.js: TC76 neu (nur Touch). iPhone 13 1285/1285, Desktop 1260/1262 (TC2 bei taktik, ohne die Änderung genauso). Native Apps: Tests in der CI. Nicht geprüft: echte Geräte
+- checks.js: TC76 neu (nur Touch). iPhone 13 1289/1289, Desktop 1266/1266. Native Apps: Tests in der CI. Nicht geprüft: echte Geräte
+
+**Stand 30.12.2026 (Sync-Seite „Geräte zuerst“, Version 167)**:
+- Moritz wählte aus drei Entwürfen C: Die Seite zeigt Stand und Geräte. QR-Code, Code und Link stehen nur noch unter „Gerät hinzufügen“ (Web `devOv`, iPhone `AddDevice`, Android `AddDevice`)
+- „Einschalten“ und „Neuer Code“ führen direkt dorthin. Web: meldet, wenn das neue Gerät verbunden ist; Link über das Teilen-Menü, sonst kopieren
+- checks.js mit eingeschaltetem Sync: Desktop 1264/1264, iPhone 13 1286/1286. Verbinden zweier Browser gegen einen nachgebauten Server geprüft. Nicht geprüft: echte Geräte
+
+**Stand 30.12.2026 (Sync: Code kopieren, Nachfragen, Version 167)**:
+- Wunsch Moritz: Der Code muss kopierbar sein. Knopf „Code kopieren“ in Web, iPhone und Android
+- „Neuer Code“ trennt alle anderen Geräte und fragt deshalb jetzt auch in Web und Android vorher nach. Android kann die Daten vom Server löschen, wie Web und iPhone
+- checks.js: TC36 ergänzt. Nicht geprüft: echte Geräte
 
 **Stand 30.12.2026 (Link-Vorschau: wieder große Karte in WhatsApp?, Version 163)**:
 - Vom Windows-Rechner geschickt, zeigte WhatsApp die neue Karte klein und quadratisch statt groß. Maße, Dateigröße und Adresse erfüllen die Vorgaben von Meta (unter 600 KB, ab 300 px Breite)
