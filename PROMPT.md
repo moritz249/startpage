@@ -7,6 +7,7 @@ Was sie aktuell kann:
 **Stand 30.12.2026 (Link-Vorschau: wieder große Karte in WhatsApp?, Version 163)**:
 - Vom Windows-Rechner geschickt, zeigte WhatsApp die neue Karte klein und quadratisch statt groß. Maße, Dateigröße und Adresse erfüllen die Vorgaben von Meta (unter 600 KB, ab 300 px Breite)
 - Ursache nicht belegt, vermutlich das Absendegerät. Die Unterschiede zum alten Bild sind trotzdem weg: RGB statt Farbpalette, kein `?v=2`, neue Dateinamen `share-en.png` und `share-de.png` gegen gespeicherte Bilder (vorher `og.png`, `og-de.png`)
+- Bild umgebaut (Wahl Moritz: „Mittig, passt immer“): Logo und Satz oben, Handy darunter, alles in den mittleren 630 px. So schneidet auch die quadratische Karte nichts ab
 - Nicht geprüft: echte Karte in WhatsApp
 
 **Stand 30.12.2026 (Neue Link-Vorschau in zwei Sprachen, Version 161)**:
