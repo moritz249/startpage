@@ -271,22 +271,25 @@
       check('TC21 Tippflächen ≥ 44 pt (Touch)', tiny.length === 0, [...new Set(tiny)].join(', '));
     }
 
-    // TC37 Water in a run has the tone of the waves wallpaper in every theme, whatever the routine's colour; text on it stays readable
+    // TC37 Water in a run and the icons have the accent colour of the next step in every theme, also a chosen one, whatever the routine's colour; text on it stays readable
     const offTone = [], runBak = state.rrun, probe = document.createElement('i'); document.body.append(probe);
-    for (const key of Object.keys(THEMES)) {
-      useTheme(key); applyTheme();
-      state.routines = [...state.routines.filter(r => r.id !== 'zzcheck'), { id: 'zzcheck', name: 'Check', color: 'yellow', steps: [{ t: 'a', min: 1 }], at: 1 }];
+    for (const [key, own] of Object.keys(THEMES).flatMap(k => [[k, ''], [k, accentPresets(k)[0]]])) {
+      useTheme(key); const ownBak = state.accents[key]; if (own) state.accents[key] = own; else delete state.accents[key]; applyTheme();
+      state.routines = [...state.routines.filter(r => r.id !== 'zzcheck'), { id: 'zzcheck', name: 'Check', icon: 'repeat', color: 'yellow', steps: [{ t: 'a', min: 1, icon: 'sun' }], at: 1 }];
       state.rrun = { id: 'zzcheck', idx: [0], i: 0, marks: [], st: [] }; renderRun();
-      probe.style.background = 'var(--wpc)';
+      probe.style.background = 'color-mix(in srgb, var(--step) 26%, transparent)'; probe.style.color = 'var(--step)';
       const w = rgb(getComputedStyle(document.querySelector('.rwL.l3')).backgroundColor), wall = mix(rgb(getComputedStyle(probe).backgroundColor), rgb(THEMES[themeId()].vars['--bg']));
-      if ([0, 1, 2].some(i => Math.abs(w[i] - wall[i]) > 3)) offTone.push(`${key} ${w.slice(0, 3)} / ${wall}`);
+      if ([0, 1, 2].some(i => Math.abs(w[i] - wall[i]) > 3)) offTone.push(`${key} ${own} ${w.slice(0, 3)} / ${wall}`);
+      const step = getComputedStyle(probe).color; if (own && rgb(step).join() !== rgb(own).join()) offTone.push(`${key} ${own} accent ${step}`);
+      for (const q of ['#rrName svg', '#rrIco svg', '#rrMini .rmIco']) { const el = document.querySelector(q); if (el && getComputedStyle(el).color !== step) offTone.push(`${key} ${own} ${q} ${getComputedStyle(el).color}`); }
       for (const id of ['rrStep', 'rrNext', 'rrTime', 'rrSkip', 'rrEndSub', 'rrEndPlan', 'rrUndo']) {
         $(id).getAnimations().forEach(a => a.cancel());   // the step fades in
-        const st = getComputedStyle($(id)), t = rgb(st.color); t[3] *= st.opacity; const c = ratio(mix(t, w), w); if (c < 4.5) offTone.push(`${key} ${id} ${c.toFixed(1)}`);
+        const st = getComputedStyle($(id)), t = rgb(st.color); t[3] *= st.opacity; const c = ratio(mix(t, w), w); if (c < 4.5) offTone.push(`${key} ${own} ${id} ${c.toFixed(1)}`);
       }
+      if (ownBak) state.accents[key] = ownBak; else delete state.accents[key];
     }
     probe.remove(); state.rrun = runBak;
-    check('TC37 Wellen im Ablauf wie das Wellen-Wallpaper, Text darauf lesbar', !offTone.length, offTone.join(', '));
+    check('TC37 Wellen und Symbole im Ablauf in der Akzentfarbe, Text darauf lesbar', !offTone.length, offTone.join(', '));
 
     // TC29 Routines tab built like the Board: same edge, same + and section heading, list text readable in every theme
     state.routines = [...state.routines.filter(r => r.id !== 'zzcheck'), { id: 'zzcheck', name: 'Check', steps: [{ t: 'a', min: 1 }], at: 1 }];
@@ -940,13 +943,20 @@
       startRoutine('zzrun'); await tick();
       const seen = e => e.getClientRects().length > 0, big = () => [...$('routRun').querySelectorAll('.rGo')].filter(seen).map(e => e.id).join();
       const b1 = big(), btns = [...$('routRun').querySelectorAll('button')].filter(seen).map(e => e.id).join();
-      check('TC75 Ablauf: ein großer Knopf, sonst nur ⋯, Pause, Überspringen', b1 === 'rrDone' && btns === 'rrMore,rrDone,rrPlay,rrSkip', btns);
-      { const d = $('rrDone').getBoundingClientRect(), k = $('rrSkip').getBoundingClientRect(); check('TC75 Ablauf: Erledigt und Überspringen über der Tab-Leiste', d.left >= 0 && d.right <= innerWidth && d.bottom <= k.top + 1 && k.bottom <= $('tabbar').getBoundingClientRect().top, `${Math.round(d.top)}–${Math.round(k.bottom)}`); }
+      check('TC75 Ablauf: ein großer Knopf, sonst Pfeil, ⋯, Pause, zurück, überspringen', b1 === 'rrDone' && btns === 'rrLeave,rrMore,rrPlay,rrBack,rrDone,rrSkip' && $('rrBack').disabled, btns);
+      { const box = id => $(id).getBoundingClientRect(), b = box('rrBack'), d = box('rrDone'), k = box('rrSkip'), t = box('rrTimer'), n = box('rrNext'), st = box('rrStep');
+        check('TC75 Ablauf wie in der iPhone-App: Zeit unter dem Schritt, unten zurück, Erledigt, überspringen in einer Reihe, keine Tab-Leiste', getComputedStyle($('tabbar')).visibility === 'hidden' && t.top >= st.bottom - 1 && n.top >= t.bottom - 1 && n.bottom <= d.top && Math.abs(b.top - d.top) < 2 && Math.abs(k.top - d.top) < 2 && b.right < d.left && d.right < k.left && b.left >= 0 && k.right <= innerWidth && d.bottom <= innerHeight, [t.top, n.top, d.top, b.left, k.right].map(Math.round).join());
+        $('rrLeave').click(); await tick(); const there = curView() === 'board' && !$('rrMini').hidden && getComputedStyle($('tabbar')).visibility === 'visible' && !!state.rrun; $('rrMini').click(); await tick();
+        check('TC75 Pfeil führt zum Board, die Leiste dort zurück', there && curView() === 'start', curView());
+        const opt = key => { $('rrMore').click(); [...$('rowMenu').querySelectorAll('.mi')].find(e => e.textContent.endsWith(tr(key))).click(); };
+        opt('timerSwitch'); opt('routShowNext'); await tick(); const off = !seen($('rrTimer')) && !seen($('rrNext')); opt('timerSwitch'); opt('routShowNext'); await tick();
+        const fs = parseFloat(getComputedStyle($('rrStep')).fontSize); opt('routLarger'); const big1 = parseFloat(getComputedStyle($('rrStep')).fontSize); opt('routSmaller');
+        check('TC75 ⋯: Zeit und nächster Schritt aus und an, Schriftgröße', off && seen($('rrTimer')) && seen($('rrNext')) && big1 > fs, [off, fs, big1].join()); }
       $('rrMore').click(); await tick(); const m1 = [...$('rowMenu').querySelectorAll('.mi')].map(e => e.textContent); $('rowMenu').querySelector('.mi').click();
       check('TC75 ⋯: eine Minute mehr, Routine beenden', m1[0] === tr('routPlusTitle') && m1.at(-1) === tr('routStop') && !m1.includes(tr('routBackTitle')) && rrLeft() > 5.5 * 60000, m1.join(' | '));
       $('rrDone').click(); check('TC75 Zweiter Tipp direkt danach zählt nicht', rrTwice({ isTrusted: true }) && state.rrun.i === 1, String(state.rrun.i));
       await tick(); check('TC75 Schritt ohne Minuten: keine Zeit', !seen($('rrTimer')) && seen($('rrSkip')));
-      $('rrMore').click(); await tick(); [...$('rowMenu').querySelectorAll('.mi')].find(e => e.textContent === tr('routBackTitle')).click(); check('TC75 ⋯: vorheriger Schritt', state.rrun.i === 0, String(state.rrun.i));
+      $('rrBack').click(); check('TC75 Zurück: vorheriger Schritt', state.rrun.i === 0, String(state.rrun.i));
       rrAdvance('d'); rrAdvance('s'); rrAdvance('d'); await tick();
       check('TC75 Abschluss: ein großer Knopf, Zeiten zugeklappt, Schritt nachholen', big() === 'rrClose' && !$('rrTimes').open && seen($('rrRedo')) && !seen($('rrMore')), big());
       $('rrClose').click(); await tick();

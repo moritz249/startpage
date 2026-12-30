@@ -69,7 +69,6 @@ fun RunScreen(model: MonoModel, run: RoutineRun, prefs: Prefs, now: Long, onLeav
     var options by remember { mutableStateOf(false) }
     val routine = model.routine(run.routineId)
     val name = routine?.title(ctx) ?: stringResource(R.string.routine)
-    val color = routine?.color?.color()
 
     LaunchedEffect(run.endsAt, prefs.runTimer) {
         if (!prefs.runTimer || run.isFinished || run.endsAt <= model.clock.now()) return@LaunchedEffect
@@ -79,10 +78,10 @@ fun RunScreen(model: MonoModel, run: RoutineRun, prefs: Prefs, now: Long, onLeav
     /** A double tap must not take the next step along, too. */
     fun advance(done: Boolean) { if (model.clock.now() - run.stepAt > 600) model.advanceRun(done) }
 
-    // Rises with every step
+    // Rises with every step. While it runs, a routine has the accent colour chosen in Appearance, not its own
     val level by animateFloatAsState(if (run.isFinished) 1f else run.index / run.steps.size.toFloat(), tween(800), label = "water")
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(level).background((color ?: c.step).copy(alpha = .12f)))
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(level).background(c.step.copy(alpha = .12f)))
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 RoundButton(MonoIcons.Down, stringResource(R.string.run_leave), onLeave)
@@ -101,8 +100,8 @@ fun RunScreen(model: MonoModel, run: RoutineRun, prefs: Prefs, now: Long, onLeav
                     Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(vertical = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
                 ) {
-                    if (run.isFinished) Summary(run, prefs, color ?: c.fg) else {
-                        if (c.icons != IconMode.OFF && IconSet.has(run.step.icon)) TaskIcon(run.step.icon!!, color ?: c.fg, (52 * prefs.runScale / 100).dp)
+                    if (run.isFinished) Summary(run, prefs) else {
+                        if (c.icons != IconMode.OFF && IconSet.has(run.step.icon)) TaskIcon(run.step.icon!!, c.step, (52 * prefs.runScale / 100).dp)
                         TaskText(run.step.text, prefs.runScale, Modifier.testTag("runText"))
                         if (prefs.runTimer && run.stepMs > 0) {
                             val time = run.clock(now)
@@ -132,10 +131,10 @@ fun RunScreen(model: MonoModel, run: RoutineRun, prefs: Prefs, now: Long, onLeav
 }
 
 @Composable
-private fun Summary(run: RoutineRun, prefs: Prefs, tint: androidx.compose.ui.graphics.Color) {
+private fun Summary(run: RoutineRun, prefs: Prefs) {
     val c = LocalMono.current
     val ctx = LocalContext.current
-    Box(Modifier.size(48.dp).background(tint, CircleShape), contentAlignment = Alignment.Center) { Icon(MonoIcons.Check, null, tint = c.bg, modifier = Modifier.size(28.dp)) }
+    Box(Modifier.size(48.dp).background(c.step, CircleShape), contentAlignment = Alignment.Center) { Icon(MonoIcons.Check, null, tint = c.stepFg, modifier = Modifier.size(28.dp)) }
     TaskText(stringResource(R.string.all_done), prefs.runScale)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val time = Day.duration(ctx, ((run.finishedAt - run.startedAt + 30_000) / 60_000).toInt())
