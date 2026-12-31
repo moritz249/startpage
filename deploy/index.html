@@ -406,10 +406,10 @@
   #rowMenu .mi.danger { color: var(--danger, #e0705c); }
   #rowMenu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
   #rowMenu .mlabel { font-size: 12px; color: var(--muted); padding: 6px 12px 4px; }
-  :is(#rowMenu, #taskOv) .swatches { display: flex; gap: 8px; padding: 6px 12px 8px; }
-  :is(#rowMenu, #taskOv) .swatches button { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
-  :is(#rowMenu, #taskOv) .swatches button.on { box-shadow: 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
-  :is(#rowMenu, #taskOv) .swatches .none { color: var(--muted); font-size: 14px; }
+  :is(#rowMenu, #taskOv, #addOv) .swatches { display: flex; gap: 8px; padding: 6px 12px 8px; }
+  :is(#rowMenu, #taskOv, #addOv) .swatches button { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
+  :is(#rowMenu, #taskOv, #addOv) .swatches button.on { box-shadow: 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
+  :is(#rowMenu, #taskOv, #addOv) .swatches .none { color: var(--muted); font-size: 14px; }
   /* Colour dot before “Now” on the home screen */
   #taskLabel[data-color]::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); margin-right: 8px; vertical-align: 1px; }
   /* Task icon (Lucide): replaces the colour dot, drawn in the task colour */
@@ -442,10 +442,11 @@
   #addOk.show { animation: panelIn .22s ease; }
   /* Due date: today, tomorrow or the device's own date picker (the field lies invisibly over its button) */
   #addDue { display: flex; gap: 8px; margin-top: 10px; }
-  #addDue > * { position: relative; flex: 1 1 0; min-width: 0; min-height: 36px; padding: 0 8px; display: grid; place-items: center; font-size: 14px; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); cursor: pointer; }
+  #addDue > * { position: relative; flex: 1 1 auto; min-height: 36px; padding: 0 6px; white-space: nowrap; display: grid; place-items: center; font-size: 14px; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); cursor: pointer; }
   #addDue > :hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
   #addDue > :is([aria-pressed=true], .on) { background: var(--fg); color: var(--bg); font-weight: 600; }   /* neutral: colour is reserved for “Add” */
   #addDue > :focus-within { outline: 2px solid var(--fg); outline-offset: 2px; }
+  #addDue > label { min-width: 0; }
   #addDueT { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #addDate { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
   /* Date found in the text: one button instead of the three, same height, so nothing jumps while typing. A tap removes it */
@@ -457,7 +458,19 @@
   #addHitSay { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (pointer: coarse) { #addDue > *, #addHit { min-height: 44px; } }
   #addOv .row { margin-top: 12px; }
-  #addOv #addGo { flex: 1; }
+  #addOv .row .pill { flex: 1 1 auto; min-height: 44px; }
+  #addOv .panel { overflow-y: auto; }   /* low windows, or an open keyboard */
+  #addOv .panel > :not(#addSugg) { flex: none; }
+  html body #addNote { display: block; margin-top: 8px; min-height: 46px; max-height: 120px; line-height: 1.35; resize: none; }
+  #addNote::placeholder { color: color-mix(in srgb, var(--muted) 80%, var(--fg)); opacity: 1; }
+  #addRem { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 6px; padding: 0 2px; font-size: 16px; }
+  #addRem[hidden], #addRem .teIn[hidden] { display: none; }
+  #addRem .teVal { gap: 14px; }
+  #addOv .swatches { align-items: center; gap: 14px; min-height: 44px; margin-top: 6px; padding: 0 6px; }
+  #addOv .swatches button { position: relative; flex: none; }
+  #addOv .swatches button::after { content: ""; position: absolute; inset: -9px -7px; }
+  @media (max-width: 600px) { #addOv .swatches { justify-content: space-between; gap: 0; } #addOv .swatches button::after { inset: -9px; } }
+  body.simple #addFocus, body.locked #addFocus { display: none; }
   #rowMenu .isearch { display: block; width: calc(100% - 16px); margin: 2px 8px 6px; padding: 8px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 9px; outline: none; }
   #rowMenu .isearch:focus { border-color: var(--fg); }
   #rowMenu .inone { padding: 10px 12px; }
@@ -1763,10 +1776,10 @@
   .teIn input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   .teIn input::-webkit-calendar-picker-indicator { width: 18px; height: 18px; padding: 0; margin-left: 8px; cursor: pointer; background: currentColor; opacity: .7; -webkit-mask: var(--pi) center / contain no-repeat; mask: var(--pi) center / contain no-repeat; }   /* the browser's own icon is black, also in dark themes */
   #teDue { --pi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E"); }
-  #teTime { --pi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+  :is(#teTime, #addTime) { --pi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
   .teIn input::-webkit-date-and-time-value { text-align: right; margin: 0; }
   .ios .teIn input { -webkit-appearance: none; appearance: none; min-width: 120px; }
-  .ios .teIn #teTime { min-width: 64px; }
+  .ios .teIn :is(#teTime, #addTime) { min-width: 64px; }
   .teIn > span { display: none; position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; }
   .ios .teIn.empty > span { display: block; }   /* iOS shows nothing at all in an empty date field */
   .ios .teIn.empty input { color: transparent; }
@@ -2024,6 +2037,7 @@
   .col[data-col=now] .rowi .noteL { color: color-mix(in srgb, var(--muted) 40%, var(--fg)); }
   #side .sRow.cur { background: color-mix(in srgb, var(--step) 15%, transparent); }
   body.no-rowCircle .rowi .chk, body.no-rowNote .rowi .noteL, body.no-rowDue .rowi .due { display: none; }
+  html body.no-rowCircle #side .sRow .chk { display: none; } body.no-rowCircle #side .sRow { padding-left: 8px; }
   body.no-rowCircle .rowi .noteL { padding-left: 0; } body.no-rowCircle .rowi:has(> .ic) .noteL { padding-left: 28px; }
   body.no-boardDone:not(.simple) #histBtn { display: none; }
   html body #histBtn { align-self: flex-start; gap: 6px; min-height: 44px; margin: -8px 0 0; padding: 0 8px 0 2px; background: none; border: 0 !important; box-shadow: none; font-size: 16px; color: color-mix(in srgb, var(--muted) 85%, var(--fg)); }
@@ -2162,14 +2176,17 @@
         <button type="button" id="addIcon" aria-haspopup="menu" aria-expanded="false" data-t-title="addIconTitle" data-t-aria="addIconTitle"></button>
         <input type="text" id="addInput" data-t-ph="addPh" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
       </div>
+      <textarea class="reT" id="addNote" rows="1" maxlength="2000" data-t-ph="noteLbl" data-t-aria="noteLbl"></textarea>
       <div id="addDue" role="group" data-t-aria="dueLbl">
-        <button type="button" id="addToday"></button><button type="button" id="addTomorrow"></button>
+        <button type="button" id="addToday"></button><button type="button" id="addTomorrow"></button><button type="button" id="addWeek"></button>
         <label id="addDateL"><span id="addDueT" aria-hidden="true"></span><input type="date" id="addDate" max="2099-12-31" data-t-aria="dueLbl"></label>
       </div>
       <button type="button" id="addHit" hidden></button><span id="addHitSay" role="status"></span>
+      <div id="addRem" hidden><label for="addRemOn" data-t="remLbl">Erinnerung</label><span class="teVal"><span class="teIn"><input type="time" id="addTime" data-t-aria="remTime"></span><input type="checkbox" class="switch" id="addRemOn"></span></div>
+      <div class="swatches" id="addColors" role="group" data-t-aria="mColor"></div>
       <div id="addSugg" role="listbox" data-t-aria="knownTasks" hidden></div>
       <div class="row">
-        <button type="submit" class="pill" id="addGo" data-t="add" data-t-title="addTitle">Hinzufügen</button>
+        <button type="button" class="pill" id="addFocus" data-t="addFocus">Als Fokus</button><button type="submit" class="pill" id="addGo" data-t="add" data-t-title="addTitle">Hinzufügen</button>
       </div>
     </form>
   </div>
@@ -2463,6 +2480,7 @@
         <section class="sec" id="simpleOpts"><div class="card">
           <label class="line" id="simpleLaterRow"><span><span data-t="simpleLaterLbl">„Irgendwann“ zeigen</span><span class="flsub moveSub" data-t="simpleLaterSub"></span></span><input type="checkbox" class="switch" id="simpleLaterOn"></label>
           <label class="line"><span><span data-t="simpleHistLbl">Erledigte Aufgaben zeigen</span><span class="flsub moveSub" data-t="simpleHistSub"></span></span><input type="checkbox" class="switch" id="simpleHistOn"></label>
+          <label class="line"><span><span data-t="dotsCircle">Kreis zum Abhaken zeigen</span><span class="flsub moveSub" data-t="circleSub"></span></span><input type="checkbox" class="switch circleOn"></label>
           <div class="line"><span data-t="simpleNewLbl">Neue Aufgaben</span><div class="seg" id="simpleNew" role="group" data-t-aria="simpleNewLbl"><button type="button" data-v="top" data-t="simpleNewTop">Oben</button><button type="button" data-v="" data-t="simpleNewEnd">Unten</button></div></div>
           <div class="line"><span data-t="sizeSec">Größe</span><div class="seg" id="simpleSize" role="group" data-t-aria="sizeSec"><button type="button" data-v="" data-t="simpleSizeN">Normal</button><button type="button" data-v="big" data-t="simpleSizeL">Groß</button></div></div>
         </div></section>
@@ -2547,6 +2565,7 @@
         </div></section>
         <section class="sec"><div class="secT" data-t="board">Board</div><div class="card">
           <label class="line"><span><span data-t="simpleLaterLbl">„Irgendwann“ zeigen</span><span class="flsub moveSub" data-t="laterSub"></span></span><input type="checkbox" class="switch" id="laterOnSw"></label>
+          <label class="line"><span><span data-t="dotsCircle">Kreis zum Abhaken zeigen</span><span class="flsub moveSub" data-t="circleSub"></span></span><input type="checkbox" class="switch circleOn"></label>
         </div></section>
         <section class="sec"><div class="card nav aboutNav">
           <button type="button" class="nrow" data-go="layout"><span class="nl" data-t="layoutNav">Größe und Anordnung</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -3507,10 +3526,10 @@ const I18N = {
     newTask: 'Neue Aufgabe', newTaskTitle: 'Neue Aufgabe (oder einfach lostippen)', board: 'Board',
     boardTitle: 'Alle Aufgaben: Jetzt, Als Nächstes, Irgendwann (Taste B)',
     close: 'Schließen', closeTitle: 'Schließen (Esc)', info: 'Info', addPh: 'Was steht an?', knownTasks: 'Bekannte Aufgaben',
-    add: 'Hinzufügen', addTitle: 'Hinzufügen und schließen. Enter im Feld fügt hinzu und lässt das Fenster offen.', addOk: '✓ Hinzugefügt', dueDate: 'Datum', hitAt: (d, t) => `${d}, ${t} Uhr`, hitAria: x => `Erkannt: ${x}. Entfernen`, hitTitle: 'Datum entfernen, der Text bleibt',
+    add: 'Hinzufügen', addTitle: 'Hinzufügen und schließen. Enter im Feld fügt hinzu und lässt das Fenster offen.', addOk: '✓ Hinzugefügt', dueDate: 'Datum', inWeek: 'In 1 Woche', addFocus: 'Als Fokus', circleSub: 'Aus: Abhaken geht über ⋯ oder in der geöffneten Aufgabe.', hitAt: (d, t) => `${d}, ${t} Uhr`, hitAria: x => `Erkannt: ${x}. Entfernen`, hitTitle: 'Datum entfernen, der Text bleibt',
     doneList: 'Erledigt', doneListTitle: 'Erledigte Aufgaben',
     keysAria: 'Tastenkürzel',
-    keysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
+    keysTip: 'Klick  Aufgabe öffnen\n↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
     histClear: 'Liste leeren', histCleared: '„Erledigt“ geleert', tip: 'Tipp', boardTipText: 'Tipp: Aufgaben lassen sich ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben. Angeklickt geht alles auch per Taste (⋯ → Hilfe).', gotIt: 'Verstanden',
     histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Als Nächstes“.',
     appearance: 'Aussehen', theme: 'Theme', highlight: 'Akzentfarbe', hlInfoAria: 'Info zur Akzentfarbe', hlCustom: 'Eigene Farbe',
@@ -3529,7 +3548,7 @@ const I18N = {
     modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Mit Timer und Board', routOnSub: 'Feste Abläufe, zum Beispiel für morgens', introT: 'So geht Fokus', introB: (f, b) => `Antippen startet ${f} Minuten Fokus, danach ${b} Minuten Pause.`, introGo: 'Ausprobieren', pickFocus: 'Aufgabe für den Fokus wählen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Unter der Liste, für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
     simpleAdded: x => `${q(x)} hinzugefügt`, simpleDup: x => `${q(x)} steht schon in der Liste.`,
     simpleHistTip: 'Hier landen erledigte Aufgaben (die letzten 300).\n↺ holt eine Aufgabe zurück in die Liste.',
-    simpleKeysTip: 'Aufgabe anklicken oder ↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
+    simpleKeysTip: 'Klick  Aufgabe öffnen\n↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
     simpleTip: 'Tipp: Aufgaben lassen sich ziehen, um sie zu ordnen. Angeklickt geht alles auch per Taste (⋯ → Hilfe).', simpleTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen.',
     simpleHelp: m => '<ul class="hl">' +
       helpRow('add', 'Neue Aufgabe', (m ? 'Mit + anlegen.' : 'Mit + oder Taste N anlegen.') + ' „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
@@ -3547,8 +3566,8 @@ const I18N = {
       helpRow('rout', 'Routinen', 'Feste Abläufe wie morgens: Schritt für Schritt, jeder mit eigenem Timer. ' + (m ? 'Eigener Tab unten.' : 'Eigener Tab unten oder Taste R.')) +
       helpRow('zen', 'Ruhige Ansicht', m ? 'Doppelt auf eine freie Stelle tippen: nur noch die Aufgabe. Einmal daneben tippen holt alles zurück.' : 'Taste F oder ⋯ oben rechts: nur noch die Aufgabe. Doppelklick auf eine freie Stelle geht auch. Klick neben die Aufgabe holt alles zurück.') +
       helpRow('size', 'Größe', m ? 'Mit zwei Fingern zoomen. Mehr unter Optionen → Fokus.' : '⋯ oben rechts oder Strg + Mausrad.') +
-      helpRow('edit', 'Ändern', (m ? 'Aufgabe oder ihr Symbol antippen. Im Board: Aufgabe antippen.' : 'Aufgabe oder ihr Symbol anklicken. Im Board: Doppelklick.') + ' Dort stehen auch Datum und Erinnerung. ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
-      (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>Enter</kbd> (neue Aufgabe)</td><td>Hinzufügen, Feld bleibt offen; leer: schließen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td>Klick / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Doppelklick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
+      helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen, auf Start oder im Board.' : 'Aufgabe anklicken, auf Start oder im Board.') + ' Dort stehen auch Datum und Erinnerung. ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
+      (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>Enter</kbd> (neue Aufgabe)</td><td>Hinzufügen, Feld bleibt offen; leer: schließen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Klick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
     syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncPhS: 'Code eingeben', durMax: n => `Höchstens ${n} Minuten`, syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncNewT: 'Neuen Code erstellen?', syncNewB: 'Der alte Code gilt dann nicht mehr, seine Daten auf dem Server werden gelöscht. Deine anderen Geräte musst du neu verbinden.', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
     syncOkNow: '✓ Alles synchronisiert', syncOkAgo: m => `✓ Synchronisiert · vor ${m} Min.`,
@@ -3634,10 +3653,10 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     newTask: 'New task', newTaskTitle: 'New task (or just start typing)', board: 'Board',
     boardTitle: 'All tasks: Now, Next, Someday (key B)',
     close: 'Close', closeTitle: 'Close (Esc)', info: 'Info', addPh: 'What needs doing?', knownTasks: 'Known tasks',
-    add: 'Add', addTitle: 'Add and close. Enter in the field adds and keeps the window open.', addOk: '✓ Added', dueDate: 'Date', hitAt: (d, t) => `${d}, ${t}`, hitAria: x => `Found: ${x}. Remove`, hitTitle: 'Remove the date, the text stays',
+    add: 'Add', addTitle: 'Add and close. Enter in the field adds and keeps the window open.', addOk: '✓ Added', dueDate: 'Date', inWeek: 'In a week', addFocus: 'As focus', circleSub: 'Off: complete a task with ⋯ or after opening it.', hitAt: (d, t) => `${d}, ${t}`, hitAria: x => `Found: ${x}. Remove`, hitTitle: 'Remove the date, the text stays',
     doneList: 'Done', doneListTitle: 'Completed tasks',
     keysAria: 'Keyboard shortcuts',
-    keysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
+    keysTip: 'Click  open a task\n↑ ↓  select\n⇧ + ↑ ↓  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
     histClear: 'Clear list', histCleared: '“Done” cleared', tip: 'Tip', boardTipText: 'Tip: drag tasks to sort them or move them to another section. Click one and everything also works with the keyboard (⋯ → Help).', gotIt: 'Got it',
     histTip: 'Completed tasks end up here (the last 300).\nThe minutes show how long the focus timer ran for the task.\n↺ brings a task back – if “Now” is empty it becomes your focus, otherwise it goes to “Next”.',
     appearance: 'Appearance', theme: 'Theme', highlight: 'Accent color', hlInfoAria: 'About the accent color', hlCustom: 'Custom color',
@@ -3656,7 +3675,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     modeSimpleSub: 'Just one list', modeFullSub: 'With timer and board', routOnSub: 'Fixed sequences, for example for the morning', introT: 'How focus works', introB: (f, b) => `One tap starts ${f} minutes of focus, then a ${b}-minute break.`, introGo: 'Try it', pickFocus: 'Pick a task to focus on', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'Below the list, for what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
     simpleAdded: x => `${q(x)} added`, simpleDup: x => `${q(x)} is already in the list.`,
     simpleHistTip: 'Completed tasks end up here (the last 300).\n↺ brings a task back into the list.',
-    simpleKeysTip: 'Click a task or use ↑ ↓  to select\n⇧ + ↑ ↓  move\nE  done\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
+    simpleKeysTip: 'Click  open a task\n↑ ↓  select\n⇧ + ↑ ↓  move\nE  done\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
     simpleTip: 'Tip: drag tasks to sort them. Click one and everything also works with the keyboard (⋯ → Help).', simpleTipTouch: 'Tip: press, hold and drag a task to sort it.',
     simpleHelp: m => '<ul class="hl">' +
       helpRow('add', 'New task', (m ? 'Add it with +.' : 'Add it with + or the N key.') + ' “Dentist tomorrow 3pm” sets date and reminder too.') +
@@ -3674,8 +3693,8 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       helpRow('rout', 'Routines', 'Fixed sequences like a morning routine: step by step, each with its own timer. ' + (m ? 'Own tab at the bottom.' : 'Own tab at the bottom, or press R.')) +
       helpRow('zen', 'Calm view', m ? 'Double-tap an empty spot: just the task. Tap next to the task to bring everything back.' : 'Press F, or ⋯ at the top right: just the task. Double-clicking an empty spot works too. Click next to the task to bring everything back.') +
       helpRow('size', 'Size', m ? 'Pinch with two fingers. More under Settings → Focus.' : '⋯ at the top right, or Ctrl + mouse wheel.') +
-      helpRow('edit', 'Edit', (m ? 'Tap the task or its icon. On the board: tap the task.' : 'Click the task or its icon. On the board: double-click.') + ' Date and reminder are there too. ⋯ on the board: move, color, delete.') + '</ul>' +
-      (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>Enter</kbd> (new task)</td><td>Add, keep field open; empty: close</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td>Click / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Double-click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
+      helpRow('edit', 'Edit', (m ? 'Tap the task, on Home or on the board.' : 'Click the task, on Home or on the board.') + ' Date and reminder are there too. ⋯ on the board: move, color, delete.') + '</ul>' +
+      (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>Enter</kbd> (new task)</td><td>Add, keep field open; empty: close</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
     syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncPhS: 'Enter code', durMax: n => `At most ${n} minutes`, syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncNewT: 'Create a new code?', syncNewB: 'The old code stops working and its data on the server is deleted. You have to connect your other devices again.', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
     syncOkNow: '✓ Everything synced', syncOkAgo: m => `✓ Synced · ${m} min ago`,
@@ -5681,7 +5700,7 @@ function renderCol(col) {
       if (lastPointer !== 'mouse') return;
       openMenu(col, i, null, e.clientX, e.clientY);
     });
-    row.addEventListener('click', e => {   // tap = edit (holding drags, swiping deletes); a tap that only closed the menu does nothing. Mouse: click selects, double-click edits
+    row.addEventListener('click', e => {   // tap = edit (holding drags, swiping deletes); a tap that only closed the menu does nothing. Mouse: see endDrag
       if (lastPointer === 'mouse' || e.target.closest('button') || Date.now() - menuShut < 500) return;
       openEdit(text);
     });
@@ -5694,7 +5713,7 @@ function renderCol(col) {
 /* ---------- Action menu (⋯ / right-click / Enter) ---------- */
 let menuFor = null, menuShut = 0;   // menuShut: when a tap beside the menu closed it
 /* ---------- Task list beside the current task (wide screens on Start) ---------- */
-// The same three sections as the board, compact: circle = done, click or ⋯ = the board's menu (focus, move, colour, delete)
+// The same three sections as the board, compact: circle = done, click = edit, ⋯ = the board's menu (focus, move, colour, delete)
 const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.5 3.5 7.5-8"/></svg>';
 // Below only fits from 720 px height; in lower windows the list stands on the right until the window grows again
@@ -5807,7 +5826,7 @@ function renderSide() {
       more.title = tr('actions'); more.setAttribute('aria-label', tr('actionsFor', text)); more.setAttribute('aria-haspopup', 'menu');
       more.onclick = e => { e.stopPropagation(); openMenu(col, i, more); };
       row.appendChild(more);
-      row.onclick = () => openMenu(col, i, more);
+      row.onclick = () => { if (Date.now() - menuShut >= 500) openEdit(text); };   // not if it only closed the menu
       row.addEventListener('contextmenu', e => { e.preventDefault(); openMenu(col, i, null, e.clientX, e.clientY); });
       row.draggable = true;
       row.addEventListener('dragstart', e => sideDragStart(e, col, i, row));
@@ -5991,7 +6010,7 @@ const iconNorm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 function pickTaskIcon() {   // Start: the icon above the task
   if (menuFor) { closeMenu(); return; }
   const text = state.now[0]; if (!text || pausing || state.doneText) return;
-  iconMenu($('taskIcon'), state.icons[text] || '', n => { setIcon(text, n); $('taskIcon')?.focus({ preventScroll: true }); }, false,
+  iconMenu($('taskIcon'), state.icons[text] || '', n => { setIcon(text, n); $('taskIcon')?.focus({ preventScroll: true }); }, null,
     { cur: state.colors[text] || '', onPick: c => setColor(text, c || null) });
 }
 function openIconPicker(col, i, anchor, x, y) {
@@ -6023,7 +6042,11 @@ function placeMenu(anchor, x, y) {
 }
 /* ---------- ⋯ at the top right of Start and of the board: the options of the screen itself, as in the iPhone app ---------- */
 const SHOWS = ['startDone', 'startNote', 'startDue', 'rowCircle', 'rowNote', 'rowDue', 'boardDone', 'runTimer', 'runNext'];   // this device only; off = body.no-…
-function applyShows() { SHOWS.forEach(k => document.body.classList.toggle('no-' + k, state[k] === false)); }
+function applyShows() {
+  SHOWS.forEach(k => document.body.classList.toggle('no-' + k, state[k] === false));
+  document.querySelectorAll('.circleOn').forEach(b => { b.checked = state.rowCircle !== false; });   // the same choice in the settings, with and without focus
+}
+document.querySelectorAll('.circleOn').forEach(b => { b.onchange = () => { state.rowCircle = b.checked; save(); applyShows(); }; });
 applyShows();
 function dotsMenu(btn, build) {
   btn.onclick = () => {
@@ -6178,7 +6201,7 @@ function setFocus(i) {
 /* ---------- Dragging: mouse immediately, touch after a short hold (otherwise it scrolls) ---------- */
 // Smooth like a native list: the row leaves a gap of its own height, the other rows slide aside (FLIP),
 // and on release it glides into the gap instead of jumping.
-let lastPointer = 'mouse', lastClick = {};
+let lastPointer = 'mouse';
 let pd = null;   // { col, i, row, x, y, id, active, timer, ghost, slot, dx, dy, to, at }
 let settling = false;   // drop animation still running → no new drag yet
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -6291,11 +6314,11 @@ function endDrag(drop) {
   clearTimeout(pd.timer);
   const d = pd; pd = null;
   cancelAnimationFrame(d.raf);
-  if (!d.active) {   // mouse click without dragging: select the row – then everything works via keys
+  if (!d.active) {   // mouse click without dragging: opens the task; the row stays selected, so the keys go on from there
     if (drop && d.type === 'mouse') {
-      const t = state[d.col][d.i], twice = lastClick.t === t && Date.now() - lastClick.at < 400; lastClick = { t, at: Date.now() };
+      const t = state[d.col][d.i];
       sel = { col: d.col, i: d.i }; renderBoard(); dismissBoardTip();
-      if (twice) setTimeout(() => openEdit(t));   // double-click edits (no dblclick event: the first click re-renders the row); after the click, which would land on the dialog's backdrop
+      if (Date.now() - menuShut >= 500) setTimeout(() => openEdit(t));   // not if it only closed the menu; after the click event, which would land on the page
     }
     return;
   }
@@ -6548,7 +6571,7 @@ function close(id, quiet) {
   if (id === 'boardOv' && !quiet && document.body.classList.contains('simple')) return;   // simple mode: the list is the home screen, nothing lies below it
   $(id).classList.remove('open'); window.syncTabs?.();
   if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); setSimple(true); }
-  if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if (document.activeElement === $('addInput')) $('addInput').blur(); }
+  if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if ($('addForm').contains(document.activeElement)) document.activeElement.blur(); }
   const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
   if (id === 'stepOv') stepClosed();
   if (id === 'instOv') instClosed();
@@ -6613,37 +6636,54 @@ document.addEventListener('keydown', e => {
 });
 
 let kbT = null;
-// Icon for the new task, chosen in the dialog (empty again for the next one)
-let addIcon = null;
+// Icon and colour for the new task, chosen in the dialog (empty again for the next one)
+let addIcon = null, addColor = null;
 const SMILE_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.267 2.08a10 10 0 1 0 8.653 8.653"/><path d="M15 10V9"/><path d="M16 5h6"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M19 2v6"/><path d="M9 10V9"/></svg>';   // Lucide smile-plus
 function setAddIcon(name) {
   addIcon = name && TASK_ICONS[name] ? name : null;
   const b = $('addIcon');
-  b.innerHTML = addIcon ? iconSvg(addIcon) : SMILE_PLUS;
+  b.innerHTML = addIcon ? iconSvg(addIcon, TASK_COLORS[addColor]?.c) : SMILE_PLUS;
   b.classList.toggle('set', !!addIcon);
   const label = addIcon ? iconLabel(addIcon) : '';
   b.title = addIcon ? tr('mIconAria', label) : tr('addIconTitle'); b.setAttribute('aria-label', b.title);
 }
+function setAddColor(key) {
+  addColor = key || null;
+  const box = $('addColors'), had = box.contains(document.activeElement);
+  fillSwatches(box, addColor, setAddColor);
+  if (had) box.querySelector('.on').focus({ preventScroll: true });
+  setAddIcon(addIcon);   // drawn in the colour
+}
+$('addColors').onmousedown = e => e.preventDefault();   // keyboard stays open (touch)
 $('addIcon').onclick = () => {
   if (menuFor) { closeMenu(); return; }
-  iconPicker({ cur: addIcon, pick: setAddIcon, done: () => {   // back to typing; on phones only while the name is still missing, otherwise “Add” is the next step and the keyboard stays away
+  iconMenu($('addIcon'), addIcon || '', setAddIcon, null, { cur: addColor || '', onPick: setAddColor }, () => {   // back to typing; on phones only while the name is still missing, otherwise “Add” is the next step and the keyboard stays away
     if (touch && $('addInput').value.trim()) return;
     addPark(); $('addInput').focus({ preventScroll: true });
-  } }, $('addIcon'));
+  });
 };
 // Due date for the new task (empty again for the next one)
-let addDue = '';
+let addDue = '', addRem = '';   // day and time of the reminder
 const dayPlus = n => { const d = new Date(today() + 'T12:00'); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };   // sv-SE = YYYY-MM-DD, local
+const ADD_DAYS = [['addToday', 0, 'today'], ['addTomorrow', 1, 'tomorrow'], ['addWeek', 7, 'inWeek']];
 function setAddDue(d) {
-  addDue = d;
-  const cap = x => x[0].toUpperCase() + x.slice(1), t0 = today(), t1 = dayPlus(1), other = !!d && d !== t0 && d !== t1;
-  $('addToday').textContent = cap(tr('today')); $('addTomorrow').textContent = cap(tr('tomorrow'));
-  $('addToday').setAttribute('aria-pressed', d === t0); $('addTomorrow').setAttribute('aria-pressed', d === t1);
+  addDue = d; if (!d) addRem = '';
+  const cap = x => x[0].toUpperCase() + x.slice(1), other = !!d && !ADD_DAYS.some(([, n]) => d === dayPlus(n));
+  ADD_DAYS.forEach(([id, n, key]) => { $(id).textContent = cap(tr(key)); $(id).setAttribute('aria-pressed', d === dayPlus(n)); });
   $('addDateL').classList.toggle('on', other); $('addDueT').textContent = other ? cap(dueText(d)) : tr('dueDate');
   if ($('addDate').value !== d && document.activeElement !== $('addDate')) $('addDate').value = d;   // never while it is being typed in
+  $('addRem').hidden = !d; $('addRemOn').checked = !!addRem; $('addTime').parentElement.hidden = !addRem;
+  if (document.activeElement !== $('addTime')) $('addTime').value = addRem;
   addRead();
 }
-[['addToday', 0], ['addTomorrow', 1]].forEach(([id, n]) => {
+$('addRemOn').onchange = e => { addRem = e.target.checked ? dueTime(addDue) : ''; setAddDue(addDue); };
+$('addTime').addEventListener('input', () => { if ($('addTime').value) addRem = $('addTime').value; });   // emptied: the old time stays, the switch turns it off
+$('addTime').addEventListener('blur', () => setAddDue(addDue));
+const addNoteGrow = () => { const t = $('addNote'); t.style.height = 'auto'; if (t.value) t.style.height = t.scrollHeight + 2 + 'px'; };
+$('addNote').addEventListener('input', addNoteGrow);
+$('addNote').addEventListener('keydown', noteKey);
+function resetAdd() { setAddColor(null); setAddIcon(null); setAddDue(''); $('addNote').value = ''; addNoteGrow(); }
+ADD_DAYS.forEach(([id, n]) => {
   $(id).onmousedown = e => e.preventDefault();   // keyboard stays open (touch)
   $(id).onclick = () => { const d = dayPlus(n); setAddDue(addDue === d ? '' : d); };   // a second tap removes it
 });
@@ -6871,7 +6911,7 @@ $('teTime').addEventListener('input', () => { const v = dueOf(teText), r = $('te
 ['teDue', 'teTime'].forEach(id => $(id).addEventListener('blur', () => setTimeout(teSync)));
 $('teIcon').onclick = () => {
   if (menuFor) { closeMenu(); return; }
-  iconPicker({ cur: state.icons[teText], color: TASK_COLORS[state.colors[teText]]?.c, pick: name => setIcon(teText, name), done: () => $('teIcon').focus({ preventScroll: true }) }, $('teIcon'));
+  iconMenu($('teIcon'), state.icons[teText] || '', n => setIcon(teText, n), null, { cur: state.colors[teText] || '', onPick: c => setColor(teText, c) }, () => $('teIcon').focus({ preventScroll: true }));
 };
 $('teCol').onclick = () => rMenu($('teCol'), areas().map(c => [areaName(c), () => {
   const from = dupIn(teText); if (from && areaOf(from) !== c) moveTo(from, state[from].indexOf(teText), c);
@@ -6887,7 +6927,7 @@ $('teDn').onclick = () => teMove(1);
 function openAdd(first) {
   const inp = $('addInput');
   inp.value = typeof first === 'string' ? first : '';
-  setAddIcon(null); setAddDue('');
+  resetAdd();
   $('addHint').textContent = $('addOk').textContent = '';
   suggHi = -1; renderSugg();
   addPark();
@@ -6897,26 +6937,30 @@ function openAdd(first) {
 $('add').onclick = () => openAdd();
 $('notes').before($('timerWrap'));   // the time stands below the task
 // “Add”: add and close. more (Enter): add, the window stays open for the next one
-function submitAdd(v, more) {
+// focus: straight to the front of Now, as the large task on Start
+function submitAdd(v, more, focus) {
   // don't add the same task twice
   const dup = COLS.find(c => state[c].includes(v));
   if (dup) { $('addOk').textContent = ''; $('addHint').textContent = dupText(v, dup); $('addInput').focus(); return; }
-  if (addIcon) state.icons[v] = addIcon;   // saved by addTask, like the date
+  if (addIcon) state.icons[v] = addIcon;   // saved by addTask, like all the rest
+  if (addColor) state.colors[v] = addColor;
+  const note = $('addNote').value.trim().slice(0, NOTE_MAX); if (note) state.notes[v] = note;
   hideToast();   // an older “Undo” would take the new task away with it
-  const due = addHit ? { d: addHit.d, ...(addHit.r && { r: addHit.r }) } : addDue && { d: addDue };
+  const due = addHit ? { d: addHit.d, ...(addHit.r && { r: addHit.r }) } : addDue && { d: addDue, ...(addRem && { r: addRem }) };
   if (due) {
     state.due[v] = due; delete state.dueRang[v];
     if (dueAt(due) > Date.now()) askNotify(); else if (due.r) state.dueRang[v] = dueKey(due);   // already over: nothing to remind of
   }
   if (more) {
     addTask(v);
-    $('addInput').value = ''; suggHi = -1; setAddIcon(null); setAddDue(''); renderSugg(); $('addInput').focus({ preventScroll: true });
+    $('addInput').value = ''; suggHi = -1; resetAdd(); renderSugg(); $('addInput').focus({ preventScroll: true });
     const ok = $('addOk'); $('addHint').textContent = ''; ok.textContent = tr('addOk'); ok.classList.remove('show'); void ok.offsetWidth; ok.classList.add('show');
     flashRow(v);
     return;
   }
   addTask(v);
   close('addOv');
+  if (focus) { if (pausing) endPause(); moveTo('backlog', state.backlog.indexOf(v), 'now', 0); flashRow(v); return; }
   // No “Undo” for adding, deleting does that. In the list the new row lights up, elsewhere a short notice says where it went
   const said = tr(state.simple ? 'simpleAdded' : 'notedBacklog', v);
   if ($('boardOv').classList.contains('open')) $('added').textContent = said; else infoToast(said);
@@ -6936,7 +6980,8 @@ $('addForm').onsubmit = e => {
   if (!v) { close('addOv'); return; }      // nothing (more) to add = done
   submitAdd(v, false);
 };
-$('addGo').onmousedown = e => e.preventDefault();   // keyboard stays open (touch)
+$('addFocus').onclick = () => { const v = addName(); if (v) submitAdd(v, false, true); else $('addInput').focus({ preventScroll: true }); };
+$('addFocus').onmousedown = $('addGo').onmousedown = e => e.preventDefault();   // keyboard stays open (touch)
 $('boardBtn').onclick = () => openBoard();
 function openSettings() {
   if ($('boardOv').classList.contains('open')) close('boardOv', true);
@@ -7238,9 +7283,9 @@ function fillSwatches(box, cur, pick) {
     return b;
   }));
 }
-// Icon choice: the same picker as for tasks (with search); for a routine with its colour on top
-function iconMenu(anchor, cur, onPick, more, col) {
-  iconPicker({ cur, color: col?.cur ? TASK_COLORS[col.cur].c : undefined, pick: n => onPick(n || '') }, anchor);
+// Icon choice: the same picker as for tasks (with search); for a task or routine with its colour on top
+function iconMenu(anchor, cur, onPick, opts, col, done) {   // opts: search text and “all icons” of the picker; done: as in iconPicker
+  iconPicker({ cur, color: TASK_COLORS[col?.cur]?.c, pick: n => onPick(n || ''), done }, anchor, undefined, undefined, opts);
   if (!col) return;
   const m = $('rowMenu');
   const cl = document.createElement('div'); cl.className = 'mlabel'; cl.textContent = tr('mColor');
@@ -7248,7 +7293,7 @@ function iconMenu(anchor, cur, onPick, more, col) {
   fillSwatches(sw, col.cur, key => {   // the menu stays open, the icons take the new colour
     col.cur = key || ''; col.onPick(col.cur);
     if (!anchor.isConnected && anchor.id) anchor = $(anchor.id) || anchor;   // re-rendered with the new colour
-    iconMenu(anchor, cur, onPick, more, col);
+    iconMenu(anchor, cur, onPick, { q: m.querySelector('.isearch').value, more: m.querySelector('.icons').classList.contains('all') }, col, done);
     $('rowMenu').querySelector('.swatches .on')?.focus({ preventScroll: true });
   });
   const head = m.querySelector('.shHead'); if (head) head.after(cl, sw); else m.prepend(cl, sw);
@@ -7617,7 +7662,7 @@ function editRoutine(id, tpl) {
   open('routEdOv'); $('routEdForm').scrollTop = 0; reSummary(); reNameGrow();
   if (!touch && !r && !tpl) $('reName').focus();
 }
-$('reIcon').onclick = () => iconMenu($('reIcon'), $('reIcon').dataset.icon, n => { setIcoBtn($('reIcon'), n, R_ICON_EMPTY); $('reIcon').focus(); }, false,
+$('reIcon').onclick = () => iconMenu($('reIcon'), $('reIcon').dataset.icon, n => { setIcoBtn($('reIcon'), n, R_ICON_EMPTY); $('reIcon').focus(); }, null,
   { cur: rEd?.color || '', onPick: c => { if (rEd) rEd.color = c; rTint($('reIcon'), c); } });
 $('reAdd').onclick = () => { const r = reStepRow(); $('reSteps').appendChild(r); reNumber(); openStep(r, true); };
 // The comparable part of a routine (what the editor can change)
@@ -8043,7 +8088,7 @@ function fitVV() {
   // Note: keyboard swiped away → done (saving already happens while typing)
   if (kbUp && !up && note.classList.contains('open') && !note.classList.contains('kbWait')) close('noteOv');
   // keyboard swiped away without typing anything → close the dialog, unless the date picker took its place (otherwise iOS would push the page up on the next tap)
-  if (kbUp && !up && !menuFor && document.activeElement !== $('addDate') && add.classList.contains('open') && !add.classList.contains('kbWait') && !$('addInput').value.trim()) close('addOv');
+  if (kbUp && !up && !menuFor && ![$('addDate'), $('addTime')].includes(document.activeElement) && add.classList.contains('open') && !add.classList.contains('kbWait') && !$('addInput').value.trim() && !$('addNote').value.trim()) close('addOv');
   if (up && !kbUp && $('taskOv').contains(document.activeElement)) requestAnimationFrame(() => (document.activeElement.closest('.rGrp') || document.activeElement).scrollIntoView({ block: 'nearest' }));   // the page just got shorter
   kbUp = up;
   placeTour();
