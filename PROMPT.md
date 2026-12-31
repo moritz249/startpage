@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 31.12.2026 (Neue Aufgabe wie in der iPhone-App, Klick öffnet Aufgaben, Version 172)**:
+- Wunsch Moritz: Aufgaben in der Web-App anlegen wie in der iPhone-App; beim Symbol ließ sich keine Farbe wählen. „Neue Aufgabe“ hat jetzt Notiz, Farbe, „In 1 Woche“, Erinnerung und „Als Fokus“. Die Farben stehen auch oben in der Symbol-Auswahl, ebenso bei „Aufgabe bearbeiten“
+- Ein Klick auf eine Aufgabe öffnet sie, am Computer auf dem Board (vorher Doppelklick) und in der Liste neben der Aufgabe (vorher Menü, das bleibt bei ⋯ und Rechtsklick). Die Zeile bleibt für die Tasten ausgewählt
+- Kreise zum Abhaken: Schalter jetzt auch in den Optionen (Fokus → Board bzw. Liste), nicht nur unter ⋯ auf dem Board. Gilt auch für die Liste neben der Aufgabe
+- Anders als die iPhone-App fragt die Web-App beim Schließen nicht nach, ob der Text verworfen werden soll
+- checks.js: TC77 neu. iPhone 13 1295/1295, Desktop 1272/1272. Nicht geprüft: echtes iPhone
+
 **Stand 31.12.2026 (App für Fedora, Alpha 0.1)**:
 - Wunsch Moritz: eine Fedora-App, nur als Hülle um die Website, mit seriösem Ort für den Download. Neu: `linux/`, ein RPM (`mono-todo`, weil `mono` bei Fedora die .NET-Laufzeit ist) mit einem Python-Fenster um die Web-App (GTK 4, WebKitGTK)
 - Titelleiste in der Farbe des Themes, Benachrichtigungen über den Desktop (Klick holt das Fenster nach vorn), fremde Links im Browser, eigener Speicher. Keine Fokus-Sperre
