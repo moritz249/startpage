@@ -61,6 +61,15 @@ never change the meaning of an existing method.
   the normal account is not an administrator; it is allowed once via UAC. The helper only accepts domains from `Groups` and validated
   custom domains, so it cannot be made to write anything else. A new helper version → one new UAC prompt.
 
+## Fedora
+
+- `linux/mono-todo`: a single Python file, GTK 4 with WebKitGTK. No bridge, so “Lock during focus” stays hidden.
+- Own storage in `~/.local/share/mono-todo`; only `https://moritz249.github.io/startpage/` opens in the window, everything else in the browser.
+- The package is called `mono-todo`, because Fedora's `mono` is the .NET runtime.
+- New version: change `linux/version` and `linux/RELEASE.md`, run `node tests/release-links.mjs`, merge to `main`.
+  [`fedora.yml`](../.github/workflows/fedora.yml) builds the RPM on Fedora 44 and 45, installs and starts it, and publishes the
+  pre-release `fedora-<version>`. Only needed when the window itself changes; web app updates arrive by themselves.
+
 ## Chrome, Edge and Firefox: new tab and popup
 
 One codebase for all three browsers: the same folders, one manifest each, no per-browser copies, so every change applies to

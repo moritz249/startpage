@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 31.12.2026 (App für Fedora, Alpha 0.1)**:
+- Wunsch Moritz: eine Fedora-App, nur als Hülle um die Website, mit seriösem Ort für den Download. Neu: `linux/`, ein RPM (`mono-todo`, weil `mono` bei Fedora die .NET-Laufzeit ist) mit einem Python-Fenster um die Web-App (GTK 4, WebKitGTK)
+- Titelleiste in der Farbe des Themes, Benachrichtigungen über den Desktop (Klick holt das Fenster nach vorn), fremde Links im Browser, eigener Speicher. Keine Fokus-Sperre
+- `fedora.yml` baut, installiert und startet das RPM auf Fedora 44 und 45 und legt es als GitHub-Vorab-Release `fedora-<Version>` ab. Info-Seite und README haben eine Zeile dafür
+- Paket ist nicht signiert: `dnf install` klappt mit Hinweis, `rpm -i` lehnt es auf Fedora 45 ab
+- Geprüft im Fedora-45-Container: Installation, Start, zweiter Start ohne Netz, Speicher, Links, Benachrichtigungen, Zwischenablage. Nicht geprüft: echter Desktop (GNOME, KDE), Ton, Doppelklick auf das RPM
+
 **Stand 30.12.2026 (Mono teilen: leichter zu erreichen, Version 171)**:
 - Wunsch Moritz: Teilen soll einfacher zu erreichen sein, auch die Info-Seite. „Mono teilen“ steht jetzt direkt in den Optionen statt unter „Allgemein“ (iPhone: vorher „Hilfe & Feedback“)
 - Zwei Zeilen: die App (deutsch mit `de/`, für die deutsche Vorschau, jetzt auch in den nativen Apps) oder die Info-Seite. Ein Tipp öffnet das Teilen-Menü des Systems; wo es keins gibt, klappt in der Web-App das eigene Menü auf (Link kopieren, WhatsApp, Telegram, E-Mail)

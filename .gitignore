@@ -3,6 +3,7 @@
 android/build/
 windows/build/
 windows/lib/
+linux/build/
 chrome/.signed/
 .gradle/
 .kotlin/

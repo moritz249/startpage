@@ -39,6 +39,7 @@ Free, no account, works offline. In English and German.
 | iPhone / iPad | open in Safari → Share → “Add to Home Screen” | [steps in the app](https://moritz249.github.io/startpage/#install) |
 | Android (alpha) | [Mono-Preview-alpha8.apk](https://github.com/moritz249/startpage/releases/download/android-preview-8/Mono-Preview-alpha8.apk) | alpha 8, native app, blocks distracting sites · [what's new and what to test](https://github.com/moritz249/startpage/releases/tag/android-preview-8) |
 | Windows 11 | [Mono-Windows.zip](https://moritz249.github.io/startpage/download/Mono-Windows.zip) | with focus lock · [setup](windows/SETUP.md) |
+| Fedora (alpha) | [mono-todo-0.1-1.noarch.rpm](https://github.com/moritz249/startpage/releases/download/fedora-0.1/mono-todo-0.1-1.noarch.rpm) | version 0.1, own window, no focus lock · [setup](linux/SETUP.md) |
 | Chrome & Edge | [Mono-Chrome.zip](https://moritz249.github.io/startpage/download/Mono-Chrome.zip) | version 2.2, popup and new tab · [setup](chrome/SETUP.md) |
 <!-- /downloads -->
 
@@ -46,7 +47,7 @@ Free, no account, works offline. In English and German.
 
 - **Web app:** one HTML file with vanilla JavaScript, no framework, no build step: [`deploy/index.html`](deploy/index.html). Installable as a PWA with an offline cache.
 - **Sync:** the pairing code derives both the server ID and the AES-256-GCM key, so the [Cloudflare Worker](sync-worker/) only ever sees encrypted blobs. Format and merge rules: [docs/sync-format.md](docs/sync-format.md).
-- **App shells with focus lock:** Android (Java) and Windows (C#, WebView2) wrap the web app and add the lock through a shared JavaScript bridge. The [browser extension](chrome/) shows Mono in every new tab.
+- **App shells with focus lock:** Android (Java) and Windows (C#, WebView2) wrap the web app and add the lock through a shared JavaScript bridge. The [Fedora package](linux/) (Python, WebKitGTK) is a plain window without the lock. The [browser extension](chrome/) shows Mono in every new tab.
 - **Native apps:** a shared Kotlin Multiplatform core ([`shared/`](shared)) and a native Android app in Jetpack Compose ([`androidApp/`](androidApp), in alpha). The iPhone app in SwiftUI is in [`iosApp/`](iosApp), not in the App Store yet.
 
 ```
@@ -56,6 +57,7 @@ androidApp/    native Android app (Jetpack Compose)
 iosApp/        native iPhone app (SwiftUI)
 android/       Android shell with focus lock
 windows/       Windows shell with focus lock
+linux/         Fedora package: a window around the web app
 chrome/        browser extension
 sync-worker/   sync server (Cloudflare Worker)
 docs/          documentation

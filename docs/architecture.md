@@ -49,6 +49,7 @@ deploy/          published 1:1 as a GitHub Page
   manifest.webmanifest
 android/         Android shell (Java, no Gradle), build.sh
 windows/         Windows shell (C#, a single file MonoLock.cs), build.sh
+linux/           Fedora package: window around the web app (Python, WebKitGTK; a single file mono-todo), build.sh
 chrome/          extension: new tab and popup
 sync-worker/     Cloudflare Worker for sync
 shared/          native core (Kotlin Multiplatform): model, board, timer, sync, storage; built with Gradle from the root
