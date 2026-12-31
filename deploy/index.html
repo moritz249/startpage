@@ -1477,6 +1477,12 @@
   #side .sSec.over .sZone, #side .sSec.folded.over .sHead { border-color: var(--step); color: var(--fg); }
   #side .sSec.folded.over .sHead { outline: 1.5px dashed var(--step); outline-offset: 3px; border-radius: 6px; }
   #side .sDrop { height: 2px; margin: -1px 4px; border-radius: 2px; background: var(--step); }
+  /* While dragging, the big task takes a row too: it becomes the focus (placed by sideFocusZone) */
+  #focusDrop { position: fixed; z-index: 6; box-sizing: border-box; display: grid; place-items: start center; padding-top: 14px; border: 1.5px dashed var(--muted); border-radius: 20px; }
+  #focusDrop[hidden] { display: none; }
+  #focusDrop span { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font-size: 14px; font-weight: 500; pointer-events: none; }
+  #focusDrop.over { border: 2px solid var(--step); background: color-mix(in srgb, var(--step) 14%, transparent); }
+  #focusDrop.over span { border-color: var(--step); }
 
   /* ===== iPhone / narrow: Done right at the task ===== */
   @media (max-width: 600px) {
@@ -2117,6 +2123,7 @@
   <!-- Up next: next task, bottom right -->
   <button type="button" id="upNext" hidden><small data-t="upNext">Danach</small><span id="upNextT"></span></button>
   <!-- Wide screens: all tasks at a glance beside the current one (filled by renderSide) -->
+  <div id="focusDrop" aria-hidden="true" hidden><span data-t="mSetFocus"></span></div>
   <aside id="side" data-t-aria="sideAria"><div id="sideList"></div>
     <div class="sGrip" id="sGripW" role="separator" aria-orientation="vertical" tabindex="0" data-t-aria="sideGripW" data-t-title="sideGripTip"></div>
     <div class="sGrip" id="sGripH" role="separator" aria-orientation="horizontal" tabindex="0" data-t-aria="sideGripH" data-t-title="sideGripTip"></div>
@@ -5839,7 +5846,8 @@ function renderSide() {
   applySideSize();
   if (keep) box.querySelector(`[data-k="${keep}"]`)?.focus({ preventScroll: true });
 }
-// Drag and drop in the list (mouse; the list only exists on wide screens): sort within a section or move to another one.
+// Drag and drop in the list (mouse; the list only exists on wide screens): sort within a section, move to another one,
+// or drop on the big task to make it the focus.
 // Native HTML drag: the list isn't re-rendered while dragging, only a line shows where the task will land.
 let sdrag = null;   // { col, i, row, to, at }
 function sideDragStart(e, col, i, row) {
@@ -5847,8 +5855,34 @@ function sideDragStart(e, col, i, row) {
   sdrag = { col, i, row, to: null, at: 0 };
   e.dataTransfer.effectAllowed = 'move';
   e.dataTransfer.setData('text/plain', state[col][i]);
-  requestAnimationFrame(() => { row.classList.add('sDragging'); $('side').classList.add('dragOn'); });   // after the browser took its picture of the row
+  requestAnimationFrame(() => { if (sdrag?.row !== row) return; row.classList.add('sDragging'); $('side').classList.add('dragOn'); sideFocusZone(); });   // after the browser took its picture of the row
 }
+// The free area around the big task, between the list and the tabs. Not for the task that already is the focus
+function sideFocusZone() {
+  if (sdrag.col === 'now' && sdrag.i === 0 && !state.doneText) return;
+  const st = $('stage').getBoundingClientRect(), z = $('focusDrop');
+  const end = document.body.classList.contains('sideBottom') ? $('side').getBoundingClientRect().top : $('tabbar').getBoundingClientRect().top;
+  Object.assign(z.style, { left: st.left + 24 + 'px', top: '72px', width: st.width - 48 + 'px', height: end - 72 - 12 + 'px' });
+  z.hidden = false;
+}
+function sideDropClear() {
+  document.querySelectorAll('#side .sDrop').forEach(el => el.remove());
+  document.querySelectorAll('#side .sSec.over').forEach(el => el.classList.remove('over'));
+}
+$('focusDrop').addEventListener('dragover', e => {
+  if (!sdrag) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  if ($('focusDrop').classList.contains('over')) return;
+  $('focusDrop').classList.add('over'); sideDropClear(); sdrag.key = sdrag.to = null;   // back over the list, its line is drawn again
+});
+$('focusDrop').addEventListener('dragleave', () => $('focusDrop').classList.remove('over'));
+$('focusDrop').addEventListener('drop', e => {
+  if (!sdrag) return;
+  e.preventDefault();
+  const d = sdrag; sideDragEnd();
+  if (state[d.col][d.i] == null) return;
+  if (d.col === 'now') setFocus(d.i); else moveTo(d.col, d.i, 'now', 0);
+});
 function sideDropTarget(x, y) {
   const sec = document.elementFromPoint(x, y)?.closest('#side .sSec');
   if (!sec) return null;
@@ -5866,8 +5900,7 @@ $('side').addEventListener('dragover', e => {
   const key = t ? t.to + ':' + t.at : '';
   if (key === sdrag.key) return;
   sdrag.key = key; sdrag.to = t?.to ?? null; sdrag.at = t?.at ?? 0;
-  document.querySelectorAll('#side .sDrop').forEach(el => el.remove());
-  document.querySelectorAll('#side .sSec.over').forEach(el => el.classList.remove('over'));
+  sideDropClear();
   if (!t) return;
   t.sec.classList.add('over');
   if (t.sec.classList.contains('folded') || t.sec.classList.contains('empty')) return;   // the whole section lights up instead of a line
@@ -5890,9 +5923,8 @@ $('side').addEventListener('drop', e => {
 function sideDragEnd() {
   if (!sdrag) return;
   sdrag.row.classList.remove('sDragging'); sdrag = null;
-  $('side').classList.remove('dragOn');
-  document.querySelectorAll('#side .sDrop').forEach(el => el.remove());
-  document.querySelectorAll('#side .sSec.over').forEach(el => el.classList.remove('over'));
+  $('side').classList.remove('dragOn'); $('focusDrop').hidden = true; $('focusDrop').classList.remove('over');
+  sideDropClear();
 }
 $('side').addEventListener('dragend', sideDragEnd);
 function openMenu(col, i, anchor, x, y) {

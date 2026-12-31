@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 31.12.2026 (Aufgabe in den Fokus ziehen, Version 173)**:
+- Wunsch Moritz: „Als Nächstes“ soll man in der großen Ansicht in den Fokus schieben können. Bisher ging Ziehen nur innerhalb der Liste neben dem Fokus
+- Beim Ziehen einer Zeile erscheint um die große Aufgabe ein gestrichelter Rahmen „Als Fokus setzen“. Loslassen macht die Aufgabe zum Fokus, auch aus „Jetzt“ und „Irgendwann“. Ist „Jetzt“ voll (3), rückt die letzte nach „Als Nächstes“
+- checks.js: TC41 ergänzt. iPhone 13 1295/1295, Desktop 1274/1274. Dazu mit simulierter Maus in Chromium: Liste rechts und unten, hell und dunkel, Abbrechen mit Esc. Nicht geprüft: Firefox, Safari, iPad
+
 **Stand 31.12.2026 (Neue Aufgabe wie in der iPhone-App, Klick öffnet Aufgaben, Version 172)**:
 - Wunsch Moritz: Aufgaben in der Web-App anlegen wie in der iPhone-App; beim Symbol ließ sich keine Farbe wählen. „Neue Aufgabe“ hat jetzt Notiz, Farbe, „In 1 Woche“, Erinnerung und „Als Fokus“. Die Farben stehen auch oben in der Symbol-Auswahl, ebenso bei „Aufgabe bearbeiten“
 - Ein Klick auf eine Aufgabe öffnet sie, am Computer auf dem Board (vorher Doppelklick) und in der Liste neben der Aufgabe (vorher Menü, das bleibt bei ⋯ und Rechtsklick). Die Zeile bleibt für die Tasten ausgewählt
