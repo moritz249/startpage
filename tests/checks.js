@@ -456,6 +456,15 @@
       check('TC41 Grenzen: Liste bleibt im Fenster, Aufgabe behält den größeren Teil', r.bottom <= innerHeight - 80 && st.right <= r.left && st.width > r.width, `Liste ${Math.round(r.width)}, Aufgabe ${Math.round(st.width)}`);
       $('sideSizeReset').click();
       check('TC41 Zurück auf Automatisch', W() === 300 && state.sideW === null && state.sideH === null && $('sideSizeRow').hidden, `${W()} × ${H()}`);
+      // A row dropped on the big task becomes the focus; the zone only exists while dragging, and not for the focus itself
+      Object.assign(state, { now: ['Eins', 'Zwei', 'Drei'], backlog: ['Vier'], doneText: null }); render(); await tick();
+      const dt = new DataTransfer(), zone = $('focusDrop'), drag = (el, type) => el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+      const rowOf = name => [...document.querySelectorAll('#side .sRow')].find(x => x.querySelector('.t').textContent === name), frame = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok)));
+      const wasHidden = zone.hidden; drag(rowOf('Eins'), 'dragstart'); await frame(); const own = zone.hidden; drag(rowOf('Eins'), 'dragend');
+      drag(rowOf('Vier'), 'dragstart'); await frame(); const shown = !zone.hidden; drag(zone, 'dragover'); const lit = zone.classList.contains('over'); drag(zone, 'drop'); await tick();
+      check('TC41 Aus „Als Nächstes“ auf den Fokus gezogen', wasHidden && own && shown && lit && zone.hidden && state.now.join() === 'Vier,Eins,Zwei' && state.backlog.join() === 'Drei' && $('task').textContent === 'Vier', [state.now, '|', state.backlog, wasHidden, own, shown, lit].join());
+      drag(rowOf('Zwei'), 'dragstart'); await frame(); drag(zone, 'dragover'); drag(zone, 'drop'); await tick();
+      check('TC41 Innerhalb von „Jetzt“ auf den Fokus gezogen', state.now.join() === 'Zwei,Vier,Eins' && state.backlog.join() === 'Drei', state.now.join());
     }
 
     // TC42 Wallpapers: every one moves on Start, stands still behind another tab, with the switch off and with reduced motion; only transform and opacity change

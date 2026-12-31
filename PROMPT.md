@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 31.12.2026 (Aufgabe in den Fokus ziehen, Version 172)**:
+- Wunsch Moritz: „Als Nächstes“ soll man in der großen Ansicht in den Fokus schieben können. Bisher ging Ziehen nur innerhalb der Liste neben dem Fokus
+- Beim Ziehen einer Zeile erscheint um die große Aufgabe ein gestrichelter Rahmen „Als Fokus setzen“. Loslassen macht die Aufgabe zum Fokus, auch aus „Jetzt“ und „Irgendwann“. Ist „Jetzt“ voll (3), rückt die letzte nach „Als Nächstes“
+- checks.js: TC41 ergänzt. iPhone 13 1290/1290, Desktop 1269/1269. Dazu mit simulierter Maus in Chromium: Liste rechts und unten, hell und dunkel, Abbrechen mit Esc. Nicht geprüft: Firefox, Safari, iPad
+
 **Stand 31.12.2026 (App für Fedora, Alpha 0.1)**:
 - Wunsch Moritz: eine Fedora-App, nur als Hülle um die Website, mit seriösem Ort für den Download. Neu: `linux/`, ein RPM (`mono-todo`, weil `mono` bei Fedora die .NET-Laufzeit ist) mit einem Python-Fenster um die Web-App (GTK 4, WebKitGTK)
 - Titelleiste in der Farbe des Themes, Benachrichtigungen über den Desktop (Klick holt das Fenster nach vorn), fremde Links im Browser, eigener Speicher. Keine Fokus-Sperre
