@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.moritz249.mono</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Mono</name>
+  <summary>One task at a time</summary>
+  <summary xml:lang="de">Eine Aufgabe nach der anderen</summary>
+  <developer id="io.github.moritz249"><name>moritz249</name></developer>
+  <description>
+    <p>A minimal to-do app with a focus timer and a board. Free, no account, works offline after the first start.</p>
+    <p xml:lang="de">Eine schlichte Aufgaben-App mit Fokus-Timer und Board. Kostenlos, ohne Konto, nach dem ersten Start auch offline.</p>
+  </description>
+  <launchable type="desktop-id">io.github.moritz249.mono.desktop</launchable>
+  <url type="homepage">https://moritz249.github.io/startpage/info/</url>
+  <url type="bugtracker">https://github.com/moritz249/startpage/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="@VERSION@" date="@DATE@"/></releases>
+</component>

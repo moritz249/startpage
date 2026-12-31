@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Mono
+GenericName=To-do list
+GenericName[de]=Aufgabenliste
+Comment=One task at a time
+Comment[de]=Eine Aufgabe nach der anderen
+Exec=mono-todo
+Icon=io.github.moritz249.mono
+Terminal=false
+Categories=Office;ProjectManagement;
+Keywords=todo;tasks;focus;timer;pomodoro;board;
+Keywords[de]=Aufgaben;To-do;Fokus;Timer;Pomodoro;Board;
+StartupNotify=true

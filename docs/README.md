@@ -32,6 +32,7 @@ Kotlin for Java developers, where to change what.
 | [PROMPT.md](../PROMPT.md) | Change log (newest first, in German) plus a full copy of the code, used to hand work over between sessions; older entries apply only where no newer entry says otherwise |
 | [android/SETUP.md](../android/SETUP.md) | Install the Android app and set it up as device owner |
 | [windows/SETUP.md](../windows/SETUP.md) | Set up the Windows app and its helper |
+| [linux/SETUP.md](../linux/SETUP.md) | Install, update and build the Fedora package |
 | [iosApp/README.md](../iosApp/README.md) | iPhone app: open, run, layout, tests |
 | [iosApp/APP-STORE.md](../iosApp/APP-STORE.md) (German) | Steps, texts and answers for the App Store |
 | [chrome/SETUP.md](../chrome/SETUP.md) | Mono as new tab and popup in Chrome, Edge and Firefox |

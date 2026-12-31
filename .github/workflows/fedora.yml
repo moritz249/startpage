@@ -1,0 +1,60 @@
+# Builds the Fedora package (linux/), installs and starts it on both supported Fedora versions. On main it is then published
+# as the GitHub pre-release fedora-<version> (linux/version), linked from the info page. Does nothing if that release exists.
+name: Fedora package
+
+on:
+  push:
+    branches: [main]
+    paths: ['linux/**', '.github/workflows/fedora.yml']
+  pull_request:
+    paths: ['linux/**', '.github/workflows/fedora.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        fedora: [44, 45]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # privileged: WebKit starts its web process in a sandbox of its own
+      - name: Build, install, start
+        run: |
+          docker run --rm --privileged -v "$PWD:/src" -w /src fedora:${{ matrix.fedora }} bash -euc '
+            dnf -y -q install rpm-build desktop-file-utils appstream xorg-x11-server-Xvfb dbus-daemon
+            bash linux/build.sh
+            dnf -y install ./linux/build/*.rpm
+            test "$(mono-todo --version)" = "Mono $(cat linux/version)"
+            useradd -m tester
+            runuser -u tester -- bash linux/smoke.sh'
+      - if: matrix.fedora == 44   # noarch: the same package runs on both
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rpm
+          path: linux/build/*.rpm
+          if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm
+          path: rpm
+      - name: Pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(cat linux/version)
+          if gh release view "fedora-$v" > /dev/null 2>&1; then echo "fedora-$v exists already"; exit 0; fi
+          gh release create "fedora-$v" "rpm/mono-todo-$v-1.noarch.rpm" --prerelease --target "$GITHUB_SHA" \
+            --title "Mono für Fedora – Alpha $v" --notes-file linux/RELEASE.md

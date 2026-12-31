@@ -72,6 +72,7 @@ JavaScript-Funktion, z. B. „`mergeSync(remote, local)` of the web app“. Die 
 | `sync-worker/` | JavaScript | aktiv | Der Sync-Server (Cloudflare Worker), sehr klein |
 | `android/` | Java | **Altlast**, wird von `androidApp/` abgelöst | WebView-Hülle mit Fokus-Sperre, ohne Gradle gebaut |
 | `windows/` | C# | aktiv | Windows-Hülle mit Fokus-Sperre (eine Datei `MonoLock.cs`) |
+| `linux/` | Python | aktiv | Fedora-Paket: Fenster um die Web-App, ohne Sperre (eine Datei `mono-todo`) |
 | `chrome/` | JS | aktiv | Browser-Erweiterung (neuer Tab, Popup) |
 | `mockups/` | HTML | Ablage | Entwürfe |
 | `gradle/`, `*.gradle.kts`, `gradlew*` | Kotlin-Skript | Build | Gradle-Projekt für `shared/` und `androidApp/` |

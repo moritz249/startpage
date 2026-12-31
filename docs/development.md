@@ -45,6 +45,10 @@ bash android/build.sh    # → android/build/Mono.apk (needs Android SDK and Jav
 bash windows/build.sh    # → windows/build/Mono/ (needs only Windows and Node)
 ```
 
+```bash
+bash linux/build.sh      # → linux/build/mono-todo-….rpm (on Fedora; released by CI, see apps.md#fedora)
+```
+
 1. Bump the version: Android `versionCode` and `versionName` in `android/AndroidManifest.xml`; for Windows, `Helper.Version` in `MonoLock.cs` when the helper changes (triggers one new UAC prompt).
 2. Build.
 3. Copy `Mono.apk` to `deploy/download/` (the file stays reachable, but the info page and the README only offer the native alpha); zip the Windows folder there as `Mono-Windows.zip`.

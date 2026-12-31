@@ -1,0 +1,237 @@
+#!/usr/bin/python3
+"""Mono for Fedora: a small window around the web app (GTK 4, WebKitGTK).
+
+The content comes from the website, so a web app update reaches everyone without a new package.
+The app has its own storage, separate from the browser; tasks move over with Mono's sync.
+Without network, the web app's service worker shows the last loaded version.
+"""
+import json
+import os
+import sys
+
+import gi
+
+gi.require_version("Gdk", "4.0")
+gi.require_version("Gtk", "4.0")
+gi.require_version("WebKit", "6.0")
+from gi.repository import Gdk, Gio, GLib, Gtk, WebKit  # noqa: E402
+
+APP_ID = "io.github.moritz249.mono"   # also the name of the .desktop file, so the desktop finds the icon
+VERSION = "@VERSION@"                 # filled in by the package
+ORIGIN = "https://moritz249.github.io"
+URL = ORIGIN + "/startpage/"
+DATA = os.path.join(GLib.get_user_data_dir(), "mono-todo")
+CACHE = os.path.join(GLib.get_user_cache_dir(), "mono-todo")
+WINDOW = os.path.join(DATA, "window.json")   # last size and title bar colour
+GERMAN = (GLib.get_language_names() or ["C"])[0].lower().startswith("de")
+
+OFFLINE = """<!doctype html><html lang="{lang}"><meta name="viewport" content="width=device-width"><title>Mono</title>
+<style>:root{{color-scheme:light dark}}body{{font:17px/1.5 system-ui,sans-serif;display:grid;place-content:center;justify-items:center;
+min-height:90vh;margin:0;text-align:center;gap:16px}}p{{margin:0}}a{{color:#fff;background:#2f5fd0;text-decoration:none;
+padding:11px 22px;border-radius:99px}}</style><p>{text}</p><a href="{url}">{retry}</a></html>"""
+
+# Mono shows its notifications through the service worker. WebKit then talks to the desktop itself, and a click does not bring
+# the window to the front. As notifications of the page they arrive in on_note below.
+NOTES = """(() => {
+  const open = new Set(), reg = window.ServiceWorkerRegistration?.prototype;
+  if (!reg || !window.Notification) return;
+  reg.showNotification = async (title, options) => {
+    const note = new Notification(title, options);
+    open.add(note);
+    note.onclose = () => open.delete(note);
+  };
+  reg.getNotifications = async () => [...open];
+})();"""
+
+
+def is_mono(uri):
+    """Only Mono itself, not other pages on the same host."""
+    u = GLib.Uri.parse(uri, GLib.UriFlags.NONE)
+    return (u.get_scheme(), u.get_host(), u.get_port()) == ("https", "moritz249.github.io", -1) \
+        and u.get_path().startswith("/startpage/")
+
+
+class Mono(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID)
+        self.win = self.web = None
+        self.notes = {}
+
+    def do_startup(self):
+        Gtk.Application.do_startup(self)
+        for name, keys, run in (
+            ("quit", ["<Control>q"], lambda *_: self.win.close() if self.win else self.quit()),
+            ("reload", ["<Control>r", "F5"], lambda *_: self.load()),
+            ("zoom-in", ["<Control>plus", "<Control>equal", "<Control>KP_Add"], lambda *_: self.zoom(0.1)),
+            ("zoom-out", ["<Control>minus", "<Control>KP_Subtract"], lambda *_: self.zoom(-0.1)),
+            ("zoom-reset", ["<Control>0", "<Control>KP_0"], lambda *_: self.zoom(0)),
+        ):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", run)
+            self.add_action(action)
+            self.set_accels_for_action("app." + name, keys)
+        clicked = Gio.SimpleAction.new("note", GLib.VariantType("s"))
+        clicked.connect("activate", self.on_note_clicked)
+        self.add_action(clicked)
+
+    def do_activate(self):
+        if not self.win:
+            self.build()
+        self.win.present()   # a second start brings the open window to the front
+
+    # ---- Window ----
+
+    def build(self):
+        saved = {}
+        try:
+            with open(WINDOW, encoding="utf-8") as f:
+                saved = json.load(f)
+            size = int(saved["width"]), int(saved["height"])
+        except (OSError, ValueError, KeyError, TypeError):
+            saved, size = {}, (1100, 780)
+        self.win = Gtk.ApplicationWindow(application=self, title="Mono", icon_name=APP_ID)
+        self.win.set_default_size(*size)
+        self.win.set_size_request(320, 400)
+        if saved.get("maximized"):
+            self.win.maximize()
+        self.win.connect("close-request", self.on_close)
+
+        bar = Gtk.HeaderBar()
+        self.win.set_titlebar(bar)
+        self.css = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_display(self.win.get_display(), self.css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.colour = None
+        self.zoomed = saved.get("zoom")
+
+        session = WebKit.NetworkSession.new(DATA, CACHE)
+        context = WebKit.WebContext()
+        # The switch for notifications is in Mono's own settings, so there is no second question here
+        context.connect("initialize-notification-permissions", lambda c: c.initialize_notification_permissions(
+            [WebKit.SecurityOrigin.new_for_uri(ORIGIN)], []))
+        settings = WebKit.Settings(enable_back_forward_navigation_gestures=False, javascript_can_access_clipboard=True)
+        # The sound at the end of a phase must also play without a click right before it
+        policies = WebKit.WebsitePolicies(autoplay=WebKit.AutoplayPolicy.ALLOW)
+        content = WebKit.UserContentManager()
+        content.add_script(WebKit.UserScript.new(NOTES, WebKit.UserContentInjectedFrames.TOP_FRAME,
+                                                 WebKit.UserScriptInjectionTime.START, None, None))
+        self.web = WebKit.WebView(network_session=session, web_context=context, settings=settings, website_policies=policies,
+                                  user_content_manager=content)
+        self.web.set_vexpand(True)
+        self.web.connect("decide-policy", self.on_policy)
+        self.web.connect("permission-request", self.on_permission)
+        self.web.connect("show-notification", self.on_note)
+        self.web.connect("load-failed", self.on_failed)
+        self.web.connect("web-process-terminated", lambda *_: self.load())
+        if self.web.find_property("theme-color"):   # WebKitGTK 2.50 and newer
+            self.web.connect("notify::theme-color", self.on_colour)
+        colour = Gdk.RGBA()
+        if colour.parse(str(saved.get("colour"))):   # last colour, so the start doesn't flash white
+            self.paint(colour)
+        if isinstance(self.zoomed, (int, float)):
+            self.web.set_zoom_level(min(3, max(0.5, self.zoomed)))
+        self.win.set_child(self.web)
+        self.load()
+
+    def load(self):
+        if self.web:
+            self.web.load_uri(URL)
+
+    def zoom(self, step):
+        if self.web:
+            self.web.set_zoom_level(min(3, max(0.5, self.web.get_zoom_level() + step)) if step else 1)
+
+    def on_colour(self, web, _):
+        ok, colour = web.get_theme_color()
+        if ok and colour.alpha == 1 and web.get_uri() and is_mono(web.get_uri()):
+            self.paint(colour)
+
+    def paint(self, colour):
+        """Title bar and background in the colour of the current theme."""
+        self.colour = colour.to_string()
+        light = 0.299 * colour.red + 0.587 * colour.green + 0.114 * colour.blue > 0.5
+        self.css.load_from_string(
+            f"window, headerbar {{ background: {self.colour}; color: {'#1c1c1c' if light else '#f2f2f2'}; }}"
+            "headerbar { box-shadow: none; border: none; }"
+            "headerbar windowcontrols button { color: inherit; }")
+        self.web.set_background_color(colour)
+
+    def on_close(self, win):
+        try:
+            os.makedirs(DATA, exist_ok=True)
+            width, height = win.get_default_size()   # keeps the normal size while maximised
+            with open(WINDOW, "w", encoding="utf-8") as f:
+                json.dump({"width": width, "height": height, "maximized": win.is_maximized(),
+                           "colour": self.colour, "zoom": self.web.get_zoom_level()}, f)
+        except OSError:
+            pass
+        for tag in list(self.notes):
+            self.withdraw_notification(tag)
+        return False
+
+    # ---- Web page ----
+
+    def on_policy(self, web, decision, kind):
+        new = kind == WebKit.PolicyDecisionType.NEW_WINDOW_ACTION
+        if not new and kind != WebKit.PolicyDecisionType.NAVIGATION_ACTION:
+            return False
+        uri = decision.get_navigation_action().get_request().get_uri()
+        try:
+            if not new and (uri == "about:blank" or is_mono(uri)):
+                return False
+            scheme = GLib.Uri.parse(uri, GLib.UriFlags.NONE).get_scheme()
+        except GLib.Error:
+            scheme = ""
+        decision.ignore()   # never other sites in this window; they open in the browser
+        if scheme in ("https", "http", "mailto"):
+            Gtk.UriLauncher.new(uri).launch(self.win, None, None)
+        return True
+
+    def on_permission(self, web, request):
+        wanted = isinstance(request, (WebKit.NotificationPermissionRequest, WebKit.ClipboardPermissionRequest))
+        if wanted and web.get_uri() and is_mono(web.get_uri()):
+            request.allow()
+        else:
+            request.deny()
+        return True
+
+    def on_failed(self, web, event, uri, error):
+        if error.matches(WebKit.NetworkError.quark(), WebKit.NetworkError.CANCELLED) \
+                or error.matches(WebKit.PolicyError.quark(), WebKit.PolicyError.FRAME_LOAD_INTERRUPTED_BY_POLICY_CHANGE):
+            return False
+        web.load_alternate_html(OFFLINE.format(
+            url=URL, lang="de" if GERMAN else "en",
+            text="Mono braucht beim ersten Start Internet." if GERMAN else "Mono needs the internet for its first start.",
+            retry="Nochmal versuchen" if GERMAN else "Try again"), uri, None)
+        return True
+
+    # ---- Notifications: through the desktop, with Mono's name and icon; a click brings the window to the front ----
+
+    def on_note(self, web, note):
+        tag = note.get_tag() or str(note.get_id())
+        out = Gio.Notification.new(note.get_title() or "Mono")
+        out.set_body(note.get_body())
+        out.set_default_action_and_target("app.note", GLib.Variant("s", tag))
+        self.notes[tag] = note
+        note.connect("closed", self.on_note_closed, tag)
+        self.send_notification(tag, out)
+        return True
+
+    def on_note_closed(self, note, tag):
+        if self.notes.get(tag) is note:   # not if a newer one with the same tag has replaced it
+            del self.notes[tag]
+            self.withdraw_notification(tag)
+
+    def on_note_clicked(self, _, tag):
+        note = self.notes.get(tag.get_string())
+        self.activate()
+        if note:
+            note.clicked()
+
+
+if __name__ == "__main__":
+    if "--version" in sys.argv[1:]:
+        print("Mono", VERSION)
+        sys.exit(0)
+    GLib.set_prgname(APP_ID)
+    GLib.set_application_name("Mono")
+    sys.exit(Mono().run(sys.argv))
