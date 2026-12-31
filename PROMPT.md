@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 31.12.2026 (Info-Seite: Wellen und Bauhaus-Formen)**:
+- Wunsch Moritz: Demo raus, minimalistischer, Bauhaus, Wellen aus der App, animiert, kein Grün. Gewählt nach mehreren Runden: Entwurf C, Form „Modern“, Farbe „Meer“
+- Ein Knopf für das eigene Gerät („Für Windows laden“), darunter „Andere Geräte“ und „Teilen“. Die Geräteliste klappt erst auf Wunsch, nach dem Laden oder über `info/#download` auf
+- Kreis, Quadrat, Dreieck tauchen nacheinander aus den Wellen auf und werden abgehakt. Nur CSS; „Bewegung reduzieren“ zeigt ein stehendes Bild
+- Geprüft in Chromium mit den Kennungen von iPhone, Android, Windows, Mac, Fedora und Linux, hell und dunkel, 320 bis 1800 px, auch ohne JavaScript. Nicht geprüft: echte Geräte, Safari
+
 **Stand 31.12.2026 (Aufgabe in den Fokus ziehen, Version 173)**:
 - Wunsch Moritz: „Als Nächstes“ soll man in der großen Ansicht in den Fokus schieben können. Bisher ging Ziehen nur innerhalb der Liste neben dem Fokus
 - Beim Ziehen einer Zeile erscheint um die große Aufgabe ein gestrichelter Rahmen „Als Fokus setzen“. Loslassen macht die Aufgabe zum Fokus, auch aus „Jetzt“ und „Irgendwann“. Ist „Jetzt“ voll (3), rückt die letzte nach „Als Nächstes“
