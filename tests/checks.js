@@ -699,6 +699,29 @@
       } finally { askNotify = a0; close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
     }
 
+    // TC77 New task like in the iPhone app: colour (also at the icon), note, in a week, reminder, focus. A click opens a task, circles can be off
+    {
+      const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); }, a0 = askNotify; askNotify = () => {};
+      const lp0 = lastPointer, wait = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        Object.assign(state, { simple: false, now: ['Fokus'], backlog: [], later: [], history: [], doneText: null, due: {}, dueRang: {}, notes: {}, colors: {}, icons: {} }); applySimple(); showView('start'); render(); openAdd('Bunt'); await tick(); $('addOv').classList.remove('kbWait');
+        $('addColors').children[0].click(); $('addIcon').click(); await tick();
+        const sw = $('rowMenu').querySelector('.swatches'), first = !!sw?.children[0].classList.contains('on'); sw?.children[1].click(); await tick();
+        check('TC77 Beim Symbol lässt sich die Farbe wählen', first && !!menuFor && addColor === COLOR_KEYS[1] && $('addColors').children[1].classList.contains('on'), String(addColor));
+        $('rowMenu').querySelector('.icons button').click(); $('addOv').classList.remove('kbWait');
+        $('addNote').value = 'Zeile 1\nZeile 2'; $('addWeek').click(); const off = !$('addRem').hidden && !addRem; $('addRemOn').click(); $('addTime').value = '10:30'; $('addTime').dispatchEvent(new Event('input'));
+        $('addGo').click(); await tick();
+        check('TC77 Farbe, Symbol, Notiz, Datum und Erinnerung kommen mit', off && state.backlog.join() === 'Bunt' && state.colors.Bunt === COLOR_KEYS[1] && !!state.icons.Bunt && state.notes.Bunt === 'Zeile 1\nZeile 2' && state.due.Bunt?.d === day(7) && state.due.Bunt.r === '10:30', JSON.stringify([state.colors, state.icons, state.notes, state.due]));
+        openAdd('Gleich'); const clean = !addColor && !addIcon && !addDue && !addRem && !$('addNote').value && $('addRem').hidden; $('addFocus').click(); await tick(); hideToast();
+        check('TC77 Danach leer; „Als Fokus“ setzt sie auf Start', clean && state.now.join() === 'Gleich,Fokus' && state.backlog.join() === 'Bunt', [clean, state.now, state.backlog].join('|'));
+        openBoard(); await tick(); const row = boardRow('Bunt'), o = { bubbles: true, isPrimary: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: 5, clientY: 5 };
+        menuShut = 0; row.dispatchEvent(new PointerEvent('pointerdown', o)); row.dispatchEvent(new PointerEvent('pointerup', o)); await wait(30);
+        check('TC77 Ein Klick auf dem Board öffnet die Aufgabe', $('taskOv').classList.contains('open') && $('teName').value === 'Bunt'); close('taskOv', true);
+        const c = document.querySelector('.circleOn'), chk = boardRow('Bunt').querySelector('.chk'); c.click(); const gone = !chk.getClientRects().length && state.rowCircle === false && [...document.querySelectorAll('.circleOn')].every(x => !x.checked); c.click();
+        check('TC77 Kreise in den Optionen aus und an', gone && chk.getClientRects().length > 0 && state.rowCircle);
+      } finally { askNotify = a0; lastPointer = lp0; state.rowCircle = true; applyShows(); closeMenu(); close('taskOv', true); close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); showView('start'); }
+    }
+
     // TC52 New task: Enter adds and keeps the window open, “Add” closes; the date comes along; on phones a sheet down to the screen edge
     {
       const s0 = startTimer; let started = 0; startTimer = () => { started++; };

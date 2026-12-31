@@ -18,17 +18,18 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Start with the task, up next, note; Done, pause, next task, undo | ✓ | ✓ | ✓ |
 | ⋯ on Start: timer, note, date and next task on and off | ✓ | ✓ | ✓ |
 | “Done” on Start on and off; hidden, it is in ⋯. The same for the completed tasks at the end of the board | ✓ | ✓ | ✓ |
-| Note right away while adding a task | **open** | ✓ | ✓ |
+| Note right away while adding a task | ✓ | ✓ | ✓ |
 | Lists, bold, underlined and struck through text in notes | **open** (shows the marks) | ✓ | ✓ |
 | Circle to complete a task in the lists on and off; changing its icon there | circle ✓; changing the icon there: in ⋯ of the task | ✓ | ✓ |
 | ⋯ on the board and the list: icons, note and date in the rows on and off, sort by date or name, only what is due today or this week | ✓ but without the filter by due date (**open**) | ✓ | ✓ |
 | Board with three different surfaces instead of counters, + at the bottom right | ✓ | ✓ | ✓ |
-| Colour already while adding; one tap for today, tomorrow or in a week, a calendar for the rest | **open** | ✓ | ✓ |
+| Colour already while adding; one tap for today, tomorrow or in a week, a calendar for the rest | ✓ | ✓ | ✓ |
 | Running routine: only the step, back / done / skip below it, own text size, timer and next step on and off | ✓ | ✓ | ✓ |
 | Tab bar with icons only | ✓ | ✓ | ✓ |
 | Running routine: the arrow at the top or pulling it down leads to the board, the routine keeps running and the bar leads back | ✓ | ✓ | ✓ |
 | Swiping sideways between Start, board and routines | – | ✓ | ✓ |
 | Tapping the task on Start opens “Edit task” | ✓ | ✓ | ✓ |
+| “Make it my focus” while adding a task | ✓ | ✓ | ✓ |
 | Timer off at first; when on, its time as a small button below the task; at the bottom always Done and + in one row | ✓ but on at first | ✓ | ✓ |
 | Switch the timer off at its time, and on again | ✓ with ⋯ | ✓ with ⋯ | ✓ |
 | Focus timer with start, pause, skip, reset; minutes at the timer | ✓ | ✓ | ✓ |
