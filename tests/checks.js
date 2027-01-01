@@ -932,6 +932,25 @@
       hideToast(); showView('start');
     }
 
+    // TC84 Holding a row on a phone: a sync meanwhile moves the right task, a second finger leaves no card behind, a slow tap opens the task
+    if (touch && barMQ.matches) {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const fire = (type, el, x, y, id = 7) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: id === 7, button: type === 'pointermove' ? -1 : 0, clientX: x, clientY: y }));
+      const mid = t => { const r = boardRow(t).getBoundingClientRect(); return [r.left + 120, r.top + r.height / 2]; };
+      const set = () => { closeMenu(); hideToast(); Object.assign(state, { now: ['A'], backlog: ['B'], later: [], doneText: null, notes: {} }); showView('board'); render(); };
+      set(); await wait(300);
+      let [x, y] = mid('B'); const [, ya] = mid('A');
+      fire('pointerdown', boardRow('B'), x, y); await wait(200); fire('pointermove', window, x, ya + 15); await tick();
+      check('TC84 Leerer Bereich sieht beim Ziehen leer aus', $('list-backlog').classList.contains('isEmpty') && getComputedStyle(document.querySelector('#boardOv .board')).overflowY === 'hidden');
+      state.backlog = ['Neu', 'B']; state.now = ['C', 'A']; render(); fire('pointerup', window, x, ya + 15); await wait(450);
+      check('TC84 Sync beim Ziehen: richtige Aufgabe', state.now.join() === 'C,A,B' && state.backlog.join() === 'Neu', state.now + ' | ' + state.backlog);
+      set(); [x, y] = mid('A');
+      fire('pointerdown', boardRow('A'), x, y); await wait(200); fire('pointerdown', boardRow('B'), x, mid('B')[1], 8); fire('pointerup', window, x, mid('B')[1], 8); fire('pointermove', window, x, y + 20); fire('pointerup', window, x, y + 20); await wait(450);
+      check('TC84 Zweiter Finger: keine Karte bleibt hängen', !document.querySelector('.dragGhost, .dropSlot') && !document.body.classList.contains('dragActive') && !$('taskOv').classList.contains('open'));
+      set(); [x, y] = mid('A'); fire('pointerdown', boardRow('A'), x, y); await wait(200); fire('pointerup', window, x, y); await wait(450);
+      check('TC84 Langsames Antippen öffnet', $('taskOv').classList.contains('open')); close('taskOv', true); await wait(300); showView('start');
+    }
+
     // TC56 “I'll continue here”: leaving a focus that was worked on offers one line for its note; sorting, the simple mode and completing don't ask
     {
       const asks = () => $('toast').classList.contains('show') && $('undoBtn').textContent === tr('resBtn');

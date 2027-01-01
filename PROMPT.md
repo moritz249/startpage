@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Board auf dem iPhone stabil, Version 187)**:
+- Anlass: Mos Aufnahme vom iPhone. Ausgewertet wurden Standbilder
+- Ziehen: Das Board scrollte darunter mit. Während des Ziehens und Wischens ist der Scroller jetzt gesperrt (`overflow: hidden`), `autoScroll` läuft weiter. iOS lässt sich per `preventDefault` nicht mehr stoppen, wenn der Finger sich vor dem Anheben schon etwas bewegt hat
+- Kam beim Ziehen ein Sync an, konnte die falsche Aufgabe verschoben werden. Das Board zeichnet jetzt erst nach dem Loslassen neu (`boardLate`) und sucht die Aufgabe nach Namen
+- Ein zweiter Finger ließ eine Karte hängen. Langsames Antippen öffnet jetzt die Aufgabe
+- Optik: kein blauer Schatten hinter der Karte, leere Bereiche sofort gestrichelt, Überschriften gleiten mit, „Irgendwann“ mit Abstand im Rahmen, „Löschen“ reicht bis zum Rand, kein hängender grauer Knopf, Menü nie unter der Uhr
+- `body.touch` im CSS wird nirgends gesetzt, diese Regeln wirken nicht. Für Touch `@media (pointer: coarse)` nehmen
+- checks.js: TC84 neu. iPhone 13 386/386, Desktop 358/358. Dazu 40 zufällige Gesten mit Sync dazwischen: nichts verloren. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 01.01.2027 (Schlankere Tests)**:
 - Wunsch Mo: Tests verschlanken, Mono ist noch in der Alpha. Regeln: docs/development.md, „Testing“
 - Neu: `node tests/run.mjs` prüft iPhone-Größe und Desktop gleichzeitig in vier Themes und zeigt nur Fehler. `--all` prüft alle Themes, nötig nach Änderungen an Farben, Themes oder Schriften

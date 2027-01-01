@@ -394,14 +394,16 @@
   /* Check circle at the start of every row */
   .rowi .chk { flex: none; width: 22px; height: 22px; margin-left: 2px; border-radius: 50%; display: grid; place-items: center; border: 1.6px solid var(--muted); color: transparent; background: none; cursor: pointer; transition: color .12s, background .12s, border-color .12s; }
   .rowi .chk svg { width: 14px; height: 14px; }
-  .rowi .chk:hover, .rowi .chk:focus-visible { border-color: var(--fg); color: var(--muted); }
+  .rowi .chk:focus-visible { border-color: var(--fg); color: var(--muted); }
+  @media (hover: hover) { .rowi .chk:hover { border-color: var(--fg); color: var(--muted); } }
   .rowi.checked .chk { background: var(--step); border-color: var(--step); color: var(--step-fg); }
   .rowi.checked .t { text-decoration: line-through; color: var(--muted); }
   .rowi.checked { transition: opacity .2s .06s; opacity: .45; }
   @media (pointer: coarse) { .rowi .chk { width: 26px; height: 26px; } .rowi .chk::after { content: ""; position: absolute; inset: -10px; } .rowi .chk { position: relative; } }
   /* ⋯ = actions (as in iOS/macOS): the only button per row */
   .more { width: 36px; height: 36px; flex: none; border-radius: var(--brs); display: grid; place-items: center; color: var(--muted); }
-  .more:hover, .more[aria-expanded=true] { color: var(--fg); background: var(--tint2); }
+  .more[aria-expanded=true], .more:active { color: var(--fg); background: var(--tint2); }
+  @media (hover: hover) { .more:hover { color: var(--fg); background: var(--tint2); } }   /* on touch the grey would stick, also to the row that moves up after a delete */
   .more svg { width: 18px; height: 18px; pointer-events: none; }
   /* Dragged row follows the pointer */
   .dragGhost { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; margin: 0; padding-left: 16px; border-radius: 14px; border: 0; will-change: transform;
@@ -412,6 +414,9 @@
   .dropSlot { position: relative; flex: none; pointer-events: none; }
   .dropSlot::before { content: ""; position: absolute; inset: 4px 6px 4px -10px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 7%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 14%, transparent); }
   .group:has(.dropSlot) > .emptyRow { display: none; }
+  body.dragActive .group > :not(.dragging):not(:has(~ :not(.dragging))) { border-bottom: 0; }   /* the lifted row is still the last child: no line across the round corners */
+  /* iOS scrolls on by itself when the finger moved a little before the row lifted; only a locked scroller stops that. autoScroll still works */
+  @media (pointer: coarse) { body:is(.dragActive, .swActive) #boardOv .board, body.swActive #routOv #routList { overflow: hidden; } }
   body.dragActive, body.dragActive * { cursor: grabbing !important; }
   /* Done list */
   .histBtn { flex: none; display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 4px 6px 2px; padding: 0 14px 0 16px; border-radius: 14px;
@@ -541,7 +546,7 @@
   .group:has(.rowi.swiped) { overflow-x: hidden; }   /* hidden, not clip: keeps the rounded corners */
   .rowi.swiped { transition: transform .22s cubic-bezier(.2,.8,.2,1); }
   .rowi.swiping { transition: none; }
-  .rowi .swDel { position: absolute; top: 0; bottom: 0; left: 100%; min-width: 88px; padding: 0 16px; display: grid; place-items: center;
+  .rowi .swDel { position: absolute; top: 0; bottom: 0; left: 100%; width: calc(100% + 88px); padding: 0; display: grid; grid-template-columns: 88px; place-items: center;
                  background: var(--danger, #e5484d); color: #fff; font-size: 15px; font-weight: 600; border-radius: 0; }
   @media (prefers-reduced-motion: reduce) { .rowi.swiped { transition: none; } }
   .rowi .tag { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 10px; font-weight: 600; letter-spacing: .08em; padding: 2px 8px; border-radius: 5px; background: var(--fg); color: var(--bg); }
@@ -725,7 +730,8 @@
   .statNum small { font-size: 13px; font-weight: 600; margin-left: 2px; }
   .statSub { flex-basis: 100%; }
   .fold { margin-left: auto; width: 28px; height: 28px; border-radius: var(--brs); display: grid; place-items: center; color: var(--muted); }
-  .fold:hover { color: var(--fg); background: var(--tint); }
+  .fold:active { color: var(--fg); background: var(--tint); }
+  @media (hover: hover) { .fold:hover { color: var(--fg); background: var(--tint); } }
   .fold svg { width: 16px; height: 16px; transition: transform .15s; }
   .fold[aria-expanded=true] svg { transform: rotate(180deg); }
   .col.folded .group { display: none; }
@@ -895,7 +901,7 @@
 
   /* Undo toast */
   #toast:has(#undoBtn[hidden]) { padding: 14px 18px; }
-  #toast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  #toast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
            display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: calc(var(--brl) + 2px);
            background: var(--fg); color: var(--bg); font-size: 14px; z-index: 30; transition: opacity .2s, transform .2s, visibility 0s .2s; visibility: hidden; max-width: calc(100vw - 32px); }
   #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; visibility: visible; transition: opacity .2s, transform .2s; }
@@ -1372,7 +1378,7 @@
     html body .col:is(.over, .reject) .group::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 2px solid var(--step); border-radius: inherit; pointer-events: none; }
     html body .col.reject .group::after { border-color: #e0705c; }
   }
-  html body .col.folded.over .stat { outline: 2px solid var(--step); outline-offset: 0; border-radius: 8px; background: color-mix(in srgb, var(--step) 13%, transparent); }
+  html body .col.folded.over .stat { outline: 2px solid var(--step); outline-offset: -2px; padding: 0 12px; min-height: 36px; margin-block: -4px 6px; border-radius: 10px; background: color-mix(in srgb, var(--step) 13%, transparent); }
   .stat { margin: 0 2px 10px; gap: 4px 8px; min-height: 28px; }
   html body .col .statLabel { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); }
   .col .statLabel > span:first-child::before { width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; }
@@ -1726,7 +1732,7 @@
   .group:has(.rrow.swiped) { overflow-x: hidden; }
   .rrow.swiped { transition: transform .22s cubic-bezier(.2,.8,.2,1); }
   .rrow.swiping { transition: none; }
-  .rrow .swDel { position: absolute; top: 0; bottom: 0; left: 100%; min-width: 88px; padding: 0 16px; display: grid; place-items: center;
+  .rrow .swDel { position: absolute; top: 0; bottom: 0; left: 100%; width: calc(100% + 88px); padding: 0; display: grid; grid-template-columns: 88px; place-items: center;
                  background: var(--danger, #e5484d); color: #fff; font-size: 15px; font-weight: 600; border-radius: 0; }
   @media (prefers-reduced-motion: reduce) { .rrow.swiped { transition: none; } }
   /* editor */
@@ -2089,7 +2095,8 @@
   body { --page: color-mix(in srgb, var(--fg) 4%, var(--bg)); --row: color-mix(in srgb, #fff 62%, var(--bg)); --homeW: 460px; --homeH: calc(58px * var(--bs, 1)); }
   body.darkNow { --page: var(--bg); --row: color-mix(in srgb, var(--fg) 9%, var(--bg)); }
   .dots { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: var(--fg); background: var(--row); box-shadow: inset 0 0 0 1px var(--line); }
-  .dots:hover, .dots[aria-expanded=true] { background: color-mix(in srgb, var(--fg) 8%, var(--row)); }
+  @media (hover: hover) { .dots:hover { background: color-mix(in srgb, var(--fg) 8%, var(--row)); } }
+  .dots[aria-expanded=true] { background: color-mix(in srgb, var(--fg) 8%, var(--row)); }
   .dots svg { width: 20px; height: 20px; }
   #startMenu { position: fixed; z-index: 5; top: calc(18px + env(safe-area-inset-top)); right: calc(24px + env(safe-area-inset-right)); transition: opacity .4s; }
   body.simple #startMenu { visibility: hidden; }
@@ -5993,18 +6000,24 @@ let sel = null;         // { col, i } – row selected via keyboard
 const openNotes = new Set();   // notes expanded in the board (only while the app is open)
 let warnTimer = null;
 
+let boardLate = false;   // a sync arrived while a row was held: drawn after letting go, otherwise the row would vanish under the finger
 function renderBoard() {
+  if (pd?.active || settling || (sw?.on && sw.row.isConnected && sw.row.matches('.rowi'))) { boardLate = true; return; }
+  boardLate = false;
   if (sel && !state[sel.col][sel.i]) sel = state[sel.col].length ? { col: sel.col, i: state[sel.col].length - 1 } : null;
   document.body.classList.toggle('noLater', noLater());
   COLS.forEach(renderCol);
   // Simple mode: the filled sections form one card, only its first and last one have round corners. Empty: Next is the place, where new tasks go too
-  const full = COLS.filter(c => flat(c) && state[c].length);
-  COLS.forEach(c => { $('list-' + c).parentElement.classList.toggle('flat', flat(c)); $('list-' + c).classList.toggle('sTop', c === (full[0] || 'backlog')); $('list-' + c).classList.toggle('sEnd', c === (full.at(-1) || 'backlog')); });
+  flatEnds(c => state[c].length);
   $('histCount').textContent = state.history.length || '';
   $('histBtn').hidden = !state.history.length || (state.simple && state.simpleHist === false);
   if ($('histOv').classList.contains('open')) renderHistory();
   document.querySelector('.rowi.sel')?.scrollIntoView({ block: 'nearest' });
   renderBoardTip(); renderSelKeys();
+}
+function flatEnds(filled) {
+  const full = COLS.filter(c => flat(c) && filled(c));
+  COLS.forEach(c => { const l = $('list-' + c); l.parentElement.classList.toggle('flat', flat(c)); l.classList.toggle('sTop', c === (full[0] || 'backlog')); l.classList.toggle('sEnd', c === (full.at(-1) || 'backlog')); });
 }
 // Bottom of the board: the shortcuts that apply to the selected row (keyboard/mouse only)
 function renderSelKeys() {
@@ -6456,7 +6469,10 @@ function placeMenu(anchor, x, y) {
   const w = m.offsetWidth, h = m.offsetHeight;
   // right-aligned below the ⋯, but always on screen
   let left = anchor && !left0 ? x - w : x, top = y;
-  if (top + h > innerHeight - 8) top = Math.max(8, (anchor ? anchor.getBoundingClientRect().top - 6 : y) - h);
+  if (top + h > innerHeight - 8) {
+    top = (anchor ? anchor.getBoundingClientRect().top - 6 : y) - h;
+    if (top < (touch ? 60 : 8)) top = Math.max(8, innerHeight - h - (touch ? 30 : 8));   // fits neither below nor above: not under the clock
+  }
   m.style.left = Math.min(Math.max(8, left), innerWidth - w - 8) + 'px';
   m.style.top = top + 'px';
   if (!m.querySelector('.icons')) m.querySelector('button').focus({ preventScroll: true });   // the icon grid focuses itself
@@ -6629,18 +6645,23 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const DRAG_EASE = 'cubic-bezier(.2, .8, .2, 1)';
 addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
 function dragDown(e, col, i, row) {
-  if (e.button !== 0 || e.target.closest('button') || settling) return;
+  if (pd) {   // second finger: a held row stays with the first one; a primary pointer means the first one got lost
+    if (!pd.active) { clearTimeout(pd.timer); pd = null; } else if (e.isPrimary) endDrag(false);
+    if (!e.isPrimary) return;
+  }
+  if (e.button !== 0 || !e.isPrimary || e.target.closest('button') || settling) return;
   closeMenu();
-  pd = { col, i, row, x: e.clientX, y: e.clientY, id: e.pointerId, active: false, type: e.pointerType, to: null, at: 0 };
+  pd = { col, i, row, text: state[col][i], t0: Date.now(), far: false, x: e.clientX, y: e.clientY, id: e.pointerId, active: false, type: e.pointerType, to: null, at: 0 };
   if (e.pointerType !== 'mouse') pd.timer = setTimeout(() => pd && startDrag(pd.x, pd.y), 160);   // hold briefly, then it drags (longer = sluggish, shorter = scrolling accidentally starts a drag)
 }
 function startDrag(x, y) {
+  if (!pd.row.isConnected) { pd = null; return; }   // redrawn in the meantime
   const r = pd.row.getBoundingClientRect();
   const note = pd.row.nextElementSibling?.classList.contains('noteBox') ? pd.row.nextElementSibling : null;
   // the ghost has 16px padding on the left → place it 16px further left so the text doesn't jump
   pd.active = true; pd.dx = x - (r.left - 16); pd.dy = y - r.top; pd.key = null; pd.raf = 0; pd.note = note;
   sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel');
-  const g = pd.row.cloneNode(true); g.classList.add('dragGhost'); g.classList.remove('sel');
+  const g = pd.row.cloneNode(true); g.classList.add('dragGhost'); g.classList.remove('sel', 'flash', 'swiped'); g.style.transform = '';
   g.style.width = (r.width + 16) + 'px'; g.style.translate = `${r.left - 16}px ${r.top}px`;
   document.body.appendChild(g); pd.ghost = g; pd.left = r.left - 16;
   pd.oneCol = barMQ.matches; g.classList.toggle('flat', pd.oneCol);   // sections below each other: the card stays in its column and level, instead of sliding off the screen
@@ -6656,19 +6677,25 @@ function startDrag(x, y) {
 // remember the pointer, calculate at most once per frame (otherwise it stutters on the iPhone)
 function dragMove(x, y) {
   pd.cx = x; pd.cy = y;
+  if (Math.hypot(x - pd.x, y - pd.y) > 8) pd.far = true;
   if (!pd.raf) pd.raf = requestAnimationFrame(dragFrame);
 }
-// Move the gap and let every row that changes position slide there from where it is right now
+// Move the gap and let everything that changes position slide there from where it is right now: each section as a whole, rows within their section
+const slideY = el => { const t = getComputedStyle(el).transform; return t === 'none' ? 0 : new DOMMatrix(t).m42; };
 function flipRows(change) {
-  const els = [...document.querySelectorAll('#boardOv .group > :is(.rowi, .noteBox):not(.dragging)')];
-  const first = els.map(el => el.getBoundingClientRect().top);   // includes a slide that is still running
+  const els = [...document.querySelectorAll('#boardOv .board > *, #boardOv .group > :is(.rowi, .noteBox):not(.dragging)')].filter(el => el.offsetHeight);
+  const top = el => el.getBoundingClientRect().top - (el.closest('.group')?.closest('.col').getBoundingClientRect().top || 0);
+  const first = els.map(top);   // includes a slide that is still running
   els.forEach(el => el.getAnimations().forEach(a => a.cancel()));
-  change();
+  change(); markEmpty();
   if (calm.matches) return;
-  els.forEach((el, n) => {
-    const d = first[n] - el.getBoundingClientRect().top;
-    if (Math.abs(d) > .5) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 180, easing: DRAG_EASE });
-  });
+  const off = els.map((el, n) => first[n] - top(el));   // measure everything first, then move
+  els.forEach((el, n) => { if (Math.abs(off[n]) > .5) el.animate([{ transform: `translateY(${off[n]}px)` }, { transform: 'none' }], { duration: 180, easing: DRAG_EASE }); });
+}
+// A section whose only row was lifted looks empty right away, one with the gap in it looks filled
+function markEmpty() {
+  const filled = c => !!$('list-' + c).querySelector('.rowi:not(.dragging), .dropSlot');
+  COLS.forEach(c => $('list-' + c).classList.toggle('isEmpty', !filled(c))); flatEnds(filled);
 }
 function slotHome(d) { if (d.row.isConnected) d.row.before(d.slot); }
 function dragFrame() {
@@ -6677,7 +6704,7 @@ function dragFrame() {
   const x = pd.cx, y = pd.cy;
   pd.ghost.style.translate = `${pd.oneCol ? pd.left + (x - pd.dx - pd.left) * .08 : x - pd.dx}px ${y - pd.dy}px`;   // only move, no re-layout
   const cols = [...document.querySelectorAll('#boardOv .col')], inX = b => pd.oneCol || (x >= b.left && x <= b.right);
-  let colEl = cols.find(c => { const b = c.getBoundingClientRect(); return inX(b) && y >= b.top && y <= b.bottom; });
+  let colEl = cols.find(c => { const b = c.getBoundingClientRect(), s = slideY(c); return inX(b) && y >= b.top - s && y <= b.bottom - s; });
   if (!colEl) {   // just below the last section still counts: taking the row out above moves that section up, away from the pointer
     const last = cols.filter(c => c.offsetHeight).at(-1), b = last?.getBoundingClientRect();
     if (b && inX(b) && y > b.bottom && y <= b.bottom + pd.slot.offsetHeight + 8) colEl = last;
@@ -6688,7 +6715,7 @@ function dragFrame() {
     if (!canAdd(col, pd.col)) reject = true;
     else {
       // positions from the layout (offsetTop), not from the screen: a row that is still sliding must not change the target
-      const list = $('list-' + col), lb = list.getBoundingClientRect(), top0 = lb.top + list.clientTop - list.scrollTop;
+      const list = $('list-' + col), lb = list.getBoundingClientRect(), top0 = lb.top - slideY(colEl) + list.clientTop - list.scrollTop;
       const rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
       at = rows.findIndex(r => y < top0 + r.offsetTop + r.offsetHeight / 2);
       if (at === -1) at = rows.length;
@@ -6697,11 +6724,12 @@ function dragFrame() {
   }
   const key = colEl ? colEl.dataset.col + (reject ? '!' : ':' + at) : '';
   if (key === pd.key) return;   // target unchanged → don't touch anything (no flicker)
-  pd.key = key; pd.to = to; pd.at = at; pd.reject = reject;   // at: index in the data model (the dragged row doesn't count in its column)
+  pd.key = key; pd.to = to; pd.at = at; pd.reject = reject; pd.next = null;   // at: index in the data model (the dragged row doesn't count in its column)
   document.querySelectorAll('#boardOv .col').forEach(c => { c.classList.toggle('over', c === colEl && !reject); c.classList.toggle('reject', c === colEl && reject); });
   flipRows(() => {
     if (!to) return slotHome(pd);   // outside the board: the gap goes back home, that's where it lands
     const list = $('list-' + to), rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
+    pd.next = rows[at]?.querySelector('.t').textContent ?? null;   // a sync while dragging can move the positions, the name stays
     if (rows[at]) list.insertBefore(pd.slot, rows[at]); else list.appendChild(pd.slot);
   });
 }
@@ -6709,8 +6737,8 @@ function autoScroll(t) {   // scroll along at the top/bottom edge, faster the cl
   if (!pd || !pd.active) return;
   const dt = pd.t ? Math.min(50, t - pd.t) : 16.7; pd.t = t;
   const under = document.elementFromPoint(pd.cx, pd.cy);
-  const box = [under?.closest('.group'), document.querySelector('#boardOv .board'), document.querySelector('#boardOv .panel')].find(el => el && el.scrollHeight > el.clientHeight + 2);
-  if (box) {
+  const box = [under?.closest('.group'), document.querySelector('#boardOv .board'), document.querySelector('#boardOv .panel')].find(el => el && el.scrollHeight > el.clientHeight + 2 && getComputedStyle(el).overflowY !== 'visible');
+  if (box && pd.far) {   // not while the row is only held near the edge
     const b = box.getBoundingClientRect(), edge = 64;
     const d = pd.cy < b.top + edge ? pd.cy - (b.top + edge) : pd.cy > b.bottom - edge ? pd.cy - (b.bottom - edge) : 0;
     if (d) {
@@ -6743,35 +6771,40 @@ function endDrag(drop) {
     }
     return;
   }
-  const commit = drop && d.to;
+  const tap = drop && d.type !== 'mouse' && !d.far && Date.now() - d.t0 < 450;   // a slow tap, not a drag: open the task
+  const commit = drop && d.to && !tap;
   if (!commit) flipRows(() => slotHome(d));
   // the click after releasing must not count: let go over the dark backdrop would otherwise close the board
   const swallow = e => { e.stopPropagation(); e.preventDefault(); };
-  addEventListener('click', swallow, true); setTimeout(() => removeEventListener('click', swallow, true), 0);
+  const unswallow = () => { removeEventListener('click', swallow, true); removeEventListener('pointerdown', unswallow, true); };
+  addEventListener('click', swallow, true); addEventListener('pointerdown', unswallow, true); setTimeout(unswallow, d.type === 'mouse' ? 0 : 400);   // touch: the click comes later
   document.querySelectorAll('#boardOv .col').forEach(c => c.classList.remove('over', 'reject'));
   let done = false;
   const finish = () => {
     if (done) return; done = true; settling = false;
     d.row.classList.remove('dragging'); d.note?.classList.remove('dragging'); document.body.classList.remove('dragActive'); clearDrop();
-    if (commit) {
+    const i = state[d.col].indexOf(d.text);   // by name: a sync may have changed the lists meanwhile
+    if (commit && i >= 0) {
       dismissBoardTip();   // dragged – understood
+      const rest = state[d.to].filter(t => t !== d.text), n = rest.indexOf(d.next), at = d.next === null ? rest.length : n < 0 ? Math.min(d.at, rest.length) : n;
       if (d.to === d.col) {   // sort within the column
-        const list = state[d.col], [item] = list.splice(d.i, 1);
-        list.splice(d.at, 0, item);
-        if (d.col === 'now' && (d.i === 0 || d.at === 0)) state.doneText = null;
+        const list = state[d.col], [item] = list.splice(i, 1);
+        list.splice(at, 0, item);
+        if (d.col === 'now' && (i === 0 || at === 0)) state.doneText = null;
         save(); render();
-      } else moveTo(d.col, d.i, d.to, d.at);
+      } else moveTo(d.col, i, d.to, at);
     } else if (drop && d.reject) { warn(tr('full')); renderBoard(); }
     else renderBoard();
     d.ghost.remove();   // only now: the row is already drawn exactly underneath
+    if (tap && i >= 0) openEdit(d.text);
   };
   if (calm.matches || !d.slot.isConnected) return finish();
   // glide into the gap and straighten up
   settling = true;
-  let s = d.slot.getBoundingClientRect(); const folded = !s.width;   // dropped on the folded Someday: into its heading, not to the corner of the screen
+  let s = d.slot.getBoundingClientRect(); const folded = !s.width, slid = slideY(d.slot.closest('.col'));   // where it ends up, not where a sliding section is right now   // dropped on the folded Someday: into its heading, not to the corner of the screen
   if (folded) s = document.querySelector(`#boardOv .col[data-col=${d.to || d.col}] .stat`).getBoundingClientRect();
   d.ghost.classList.remove('lifted');
-  d.ghost.animate([{ translate: d.ghost.style.translate, opacity: 1 }, { translate: `${s.left - 16}px ${s.top}px`, opacity: folded ? 0 : 1 }], { duration: 170, easing: DRAG_EASE, fill: 'forwards' }).onfinish = finish;
+  d.ghost.animate([{ translate: d.ghost.style.translate, opacity: 1 }, { translate: `${s.left - 16}px ${s.top - (folded ? 0 : slid)}px`, opacity: folded ? 0 : 1 }], { duration: 170, easing: DRAG_EASE, fill: 'forwards' }).onfinish = finish;
   setTimeout(finish, 400);   // in case the animation never ends (tab in the background)
 }
 addEventListener('pointermove', e => {
@@ -6785,7 +6818,8 @@ addEventListener('pointermove', e => {
   dragMove(e.clientX, e.clientY);
 });
 addEventListener('pointerup', e => { if (pd && e.pointerId === pd.id) endDrag(true); });
-addEventListener('pointercancel', () => endDrag(false));
+addEventListener('pointercancel', e => { if (pd && e.pointerId === pd.id) endDrag(false); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) endDrag(false); });   // app switched while holding a row
 // Esc while dragging: put it back (before anything else uses Esc, e.g. closing the board)
 addEventListener('keydown', e => { if (e.key === 'Escape' && pd?.active) { e.preventDefault(); e.stopImmediatePropagation(); endDrag(false); } }, true);
 // prevent page scrolling on touch while dragging
@@ -6822,6 +6856,7 @@ function swButton(row) {
   row.appendChild(b); row.classList.add('swiped'); return b;
 }
 const swStart = e => {
+  document.body.classList.remove('swActive');
   const row = e.target.closest(SW_ROWS);
   if (swOpen && !swOpen.isConnected) swOpen = null;
   if (!row || e.touches.length !== 1 || e.target.closest('.swDel') || settling) { sw = null; return; }
@@ -6835,7 +6870,7 @@ const swMove = e => {
     if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }   // vertical → scroll normally
     if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     if (dx > 0 && !sw.base) { sw = null; return; }   // to the right on a closed row: nothing to do
-    sw.on = true; sw.x += Math.sign(dx) * 12;
+    sw.on = true; document.body.classList.add('swActive'); sw.x += Math.sign(dx) * 12;
     if (pd) { clearTimeout(pd.timer); pd = null; }   // no drag from this touch
     if (swOpen && swOpen !== sw.row) swClose();
     swButton(sw.row);
@@ -6848,7 +6883,8 @@ const swMove = e => {
   sw.dx = x; swSet(sw.row, x, false);
 };
 const swEnd = () => {
-  const g = sw; sw = null;
+  const g = sw; sw = null; document.body.classList.remove('swActive');
+  if (boardLate) setTimeout(() => { if (boardLate) renderBoard(); }, 260);   // after the row has settled
   if (!g?.on) return;
   const row = g.row, w = row.offsetWidth, v = (g.dx - g.base) / Math.max(1, Date.now() - g.t);   // px per ms, negative = to the left
   if (g.dx < -w * .6) return swDelete(row);
