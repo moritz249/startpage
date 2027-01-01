@@ -59,6 +59,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Feature | Web | iPhone | Android |
 |---|---|---|---|
 | All built-in themes, light and dark | ✓ | ✓ | ✓ |
+| Theme store: seven fixed themes, ten more to add or try out | ✓ | **open** ¹ | **open** ¹ |
 | Light / dark, style, accent colour, wallpaper and font per theme | ✓ | ✓ | ✓ |
 | Strength and speed of the wallpaper | ✓ | ✓ | ✓ |
 | Fonts to choose from, among them Inter, Nunito, Oswald, Bitter and Caveat | ✓ | ✓ | ✓ |
@@ -69,6 +70,9 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Size of the task | ✓ | ✓ | ✓ |
 | Size of buttons and timer; align left; shapes; emoji; no icons | ✓ | ✓ | ✓ |
 | Drawn extras: grain on Papier, viewfinder corners on Taktik, Bauhaus bars | ✓ | – | **open** |
+
+¹ Until then all 17 themes are in one list. The store is written for both, but held back until the native apps are worked on again:
+`git revert 38a2316` brings it in. It passed the Android tests; the iPhone part was never built.
 
 ## Devices, first start, the rest
 
