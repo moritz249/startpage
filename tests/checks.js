@@ -947,6 +947,12 @@
       check('TC59 Erledigt und + unten, Zeit unter der Aufgabe, in jeder Größe', !bad.length, bad.join('; '));
     }
 
+    // TC79 The fonts that come as files load in the weight of the task and have umlauts and digits
+    for (const f of ['Grotesk', 'Fraunces', 'Instrument', 'Syne', 'Basteleur', 'Inter', 'Nunito', 'Oswald', 'Bitter', 'Caveat']) {
+      const got = await document.fonts.load(`${FONT_W[f] || 600} 16px ${FONTS[f]}`, 'Äöüß 0123');
+      check(`TC79 Schrift lädt – ${f}`, got.length > 0 && !!document.querySelector(`#fonts button[data-f="${f}"]`), String(got.length));
+    }
+
     // TC57 Easy-to-read fonts: load, reach every text (also where a theme sets its own font), and the task loses capitals; another font undoes it
     {
       const own = state.theme, ff = (el, p) => getComputedStyle(el, p).fontFamily;

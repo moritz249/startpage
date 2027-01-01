@@ -45,6 +45,11 @@
   @font-face { font-family: "Space Mono"; src: url(fonts/space-mono.woff2) format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Space Mono"; src: url(fonts/space-mono-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
   @font-face { font-family: "Basteleur"; src: url(fonts/basteleur-bold.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: "Inter Tight"; src: url(fonts/inter-tight.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Nunito"; src: url(fonts/nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; }
+  @font-face { font-family: "Oswald"; src: url(fonts/oswald.woff2) format("woff2"); font-weight: 200 700; font-display: swap; }
+  @font-face { font-family: "Bitter"; src: url(fonts/bitter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Caveat"; src: url(fonts/caveat.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
   @font-face { font-family: "Atkinson Hyperlegible Next"; src: url(fonts/atkinson-next.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
   @font-face { font-family: "Lexend"; src: url(fonts/lexend.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
   @font-face { font-family: "OpenDyslexic"; src: url(fonts/opendyslexic.woff2) format("woff2"); size-adjust: 88%; font-weight: 400; font-display: swap; }
@@ -2795,12 +2800,17 @@ const FONTS = {
   'Instrument': '"Instrument Serif", Georgia, serif',
   'Syne':     'Syne, "Segoe UI", sans-serif',
   'Basteleur': 'Basteleur, Georgia, serif',
+  'Inter':    '"Inter Tight", "Helvetica Neue", Arial, sans-serif',   // clear and neutral, in the manner of Helvetica
+  'Nunito':   'Nunito, "Segoe UI", sans-serif',              // round
+  'Oswald':   'Oswald, "Arial Narrow", sans-serif',          // narrow, like a poster
+  'Bitter':   'Bitter, Georgia, serif',                      // slab serif
+  'Caveat':   'Caveat, cursive',                             // handwriting
   'Atkinson': '"Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif',
   'Lexend':   'Lexend, "Segoe UI", system-ui, sans-serif',
   'OpenDyslexic': 'OpenDyslexic, "Segoe UI", system-ui, sans-serif'
 };
 const FONTS_EASY = ['Atkinson', 'Lexend', 'OpenDyslexic'];   // easy to read: own row in the options, used for all text (body.easyRead)
-const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grotesk: 600, OpenDyslexic: 700 };   // task font weight per font
+const FONT_W = { Instrument: 400, Basteleur: 700, Syne: 700, Fraunces: 560, Grotesk: 600, Inter: 650, Nunito: 800, Oswald: 600, Bitter: 700, Caveat: 700, OpenDyslexic: 700 };   // task font weight per font
 const saved = load(), isNew = !Object.keys(saved).length;
 // New users: Papier – light or dark, depending on the system setting
 const defaultTheme = () => 'papier';   // Light or dark follows the device (Automatic)

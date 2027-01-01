@@ -11,6 +11,11 @@ Sie dürfen frei genutzt, eingebettet und weitergegeben werden, aber nicht einze
 | syne.woff2 | Syne | Bonjour Monde (Lucas Descroix u. a.) | Google Fonts |
 | space-mono.woff2, space-mono-bold.woff2 | Space Mono | Colophon Foundry | Google Fonts |
 | basteleur-bold.woff2 | Basteleur (Reserved Font Name) | Keussel (keussel.studio) | Velvetyne, gitlab.com/velvetyne/basteleur |
+| inter-tight.woff2 | Inter Tight | The Inter Project Authors | npm `@fontsource-variable/inter-tight` 6.0.2 |
+| nunito.woff2 | Nunito | The Nunito Project Authors | npm `@fontsource-variable/nunito` 6.0.2 |
+| oswald.woff2 | Oswald | The Oswald Project Authors | npm `@fontsource-variable/oswald` 6.0.2 |
+| bitter.woff2 | Bitter | The Bitter Project Authors | npm `@fontsource-variable/bitter` 6.0.2 |
+| caveat.woff2 | Caveat | The Caveat Project Authors | npm `@fontsource-variable/caveat` 6.0.2, um 25 % vergrößert (`unitsPerEm`), weil sie sonst viel kleiner wirkt als die anderen |
 | atkinson-next.woff2 | Atkinson Hyperlegible Next | Braille Institute of America, Google Fonts | npm `@fontsource-variable/atkinson-hyperlegible-next` 5.3.1 |
 | lexend.woff2 | Lexend | The Lexend Project Authors | npm `@fontsource-variable/lexend` 5.3.1 |
 | opendyslexic.woff2, opendyslexic-bold.woff2 | OpenDyslexic (Reserved Font Name) | Abbie Gonzalez (abbiecod.es) | npm `@fontsource/opendyslexic` 5.3.1, unverändert |
