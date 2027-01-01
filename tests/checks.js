@@ -211,8 +211,8 @@
     clearTimeout(zenTimer); zenTimer = null; renderTimer();
 
     // TC70 Your own theme from the tile: own colours, icons and name, the theme it comes from stays as it was
-    { useTheme('papier'); applyTheme(); openSettings(); setGo('themes', false); const n = state.custom.length, noBg = $('bgRow').hidden, bg0 = getComputedStyle(document.documentElement).getPropertyValue('--bg');
-      document.querySelector('#themes .newTile').click(); await tick(); const c = state.custom.at(-1), made = state.custom.length === n + 1 && state.theme === c.id && setPage === 'look' && !$('bgRow').hidden && noBg;
+    { useTheme('papier'); applyTheme(); openSettings(); setGo('look', false); const n = state.custom.length, noBg = $('bgRow').hidden, bg0 = getComputedStyle(document.documentElement).getPropertyValue('--bg');
+      document.querySelector('#themesTop .newTile').click(); await tick(); const c = state.custom.at(-1), made = state.custom.length === n + 1 && state.theme === c.id && setPage === 'look' && !$('bgRow').hidden && noBg;
       setBg('#14211a'); setIco('off', true); const dark = curMode() === 'dark' && getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#14211a' && contrastOf(themeVars()['--muted'], '#14211a') >= 4.5, off = !iconsOn() && !state.noIcons;
       const worst = ['#777777', '#7f7f7f', '#808000', '#ff0000', '#00ff00', '#0000ff'].map(x => { setBg(x); const v = themeVars(); return Math.min(contrastOf(v['--fg'], v['--bg']), contrastOf(v['--muted'], v['--bg'])); }).sort((a, b) => a - b)[0];
       state.theme = 'papier'; applyTheme(); const back = iconsOn() && getComputedStyle(document.documentElement).getPropertyValue('--bg') === bg0;
@@ -607,12 +607,29 @@
     check('TC44 Zurück: Abschnitte, Tabs und Routinen wieder da', state.backlog.join() === 'S2,S5' && state.later.join() === 'S4' && state.routines.length === 1 && state.timerOn && vis($('tabStart')) && vis($('tabRout')) && vis($('list-backlog').parentElement.querySelector('.stat')));
     showView('start');
 
-    // TC64 Appearance in short: six themes with the chosen one among them, rows show the current choice, their pages lead back to Appearance
+    // TC64 Appearance in short: the fixed themes, the added ones and the chosen one among them, rows show the current choice, their pages lead back to Appearance
     {
       const tops = () => [...document.querySelectorAll('#themesTop .themeTile')], marked = () => tops().filter(b => b.classList.contains('active')).map(b => b.dataset.tile).join();
       showView('opt'); const seen = [];
-      for (const t of Object.keys(TILES)) { state.theme = t; applyTheme(); if (tops().length !== 6 || !tops()[5].classList.contains('newTile') || marked() !== t) seen.push(t); }
-      check('TC64 Sechs Themes, das gewählte ist dabei', !seen.length, seen.join());
+      const added0 = [...state.added], own0 = state.custom.length;
+      for (const t of Object.keys(TILES)) { state.added = []; state.theme = t; applyTheme(); const n = BASE_TILES.length + own0 + (STORE_TILES.includes(t) ? 1 : 0) + 1; if (tops().length !== n || !tops().at(-1).classList.contains('newTile') || marked() !== t) seen.push(t); }
+      check('TC64 Feste Themes, das gewählte ist dabei', !seen.length, seen.join());
+      check('TC78 Jedes Theme ist fest dabei oder im Store', [...BASE_TILES, ...STORE_TILES].sort().join() === Object.keys(TILES).sort().join());
+      // TC78 Theme store: add with one tap, remove, try out without keeping it
+      { state.added = []; useTheme('papier'); applyTheme(); setGo('look', false); $('setOv').querySelector('[data-go=themes]').click(); await tick();
+        const btn = (k, t) => document.querySelector(`#store [data-${k}="${t}"]`), cards = document.querySelectorAll('#store .pv').length, r0 = btn('get', 'nord').getBoundingClientRect();
+        check('TC78 Store zeigt alle, Knöpfe groß genug', cards === STORE_TILES.length && r0.width >= 44 && r0.height >= 44, `${cards}, ${r0.width}`);
+        const low = STORE_TILES.filter(t => ['light', 'dark'].some(m => { (state.looks[t] ||= {}).mode = m; renderStore(); const pv = btn('pv', t); return contrast(pv.querySelector('b'), [255, 255, 255]) < 4.5 || contrast(pv.querySelector('i'), [255, 255, 255]) < 4.3; })); STORE_TILES.forEach(t => delete state.looks[t]); renderStore();
+        check('TC78 Vorschaubilder lesbar', !low.length, low.join());
+        btn('get', 'nord').click(); const got = state.theme === 'nord' && state.added.join() === 'nord' && btn('get', 'nord').getAttribute('aria-pressed') === 'true';
+        btn('get', 'nord').click(); check('TC78 Hinzufügen und entfernen', got && state.theme === 'papier' && !state.added.length && cards === document.querySelectorAll('#store .pv').length, state.theme);
+        btn('pv', 'flieder').click(); await tick(); const keys = () => dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        const on = document.body.dataset.style === 'flieder' && vis($('tryBar')) && !$('setOv').classList.contains('open') && !state.added.length && ownLook().theme === 'papier' && $('done').getBoundingClientRect().bottom <= $('tryBar').getBoundingClientRect().top;
+        $('tryModes').lastChild.click(); const dark = document.body.dataset.theme === 'fliederDunkel'; $('tryBack').click(); await tick();
+        check('TC78 Ausprobieren und zurück: nichts bleibt', on && dark && state.theme === 'papier' && !state.tryPrev && !state.looks.flieder && setPage === 'themes' && $('setOv').classList.contains('open') && !vis($('tryBar')), [on, dark, state.theme, setPage].join());
+        btn('pv', 'revue').click(); $('tryAdd').click(); await tick(); check('TC78 Ausprobieren und hinzufügen', state.theme === 'revue' && state.added.join() === 'revue' && !state.tryPrev && curView() === 'start', state.theme);
+        showView('opt'); }
+      state.added = added0;
       useTheme('papier'); state.emoji = false; state.shapes = false; applyTheme(); setGo('look', false);
       $('setOv').querySelector('[data-go=wall]').click(); document.querySelectorAll('#wps button')[1].click(); $('setBack').click(); const up = setPage;
       check('TC64 Wallpaper wählen, zurück zu Aussehen, Zeile zeigt es', up === 'look' && $('nvWall').textContent === tr('wpNames').verlauf, `${up} / ${$('nvWall').textContent}`);
@@ -873,9 +890,9 @@
         const nord = { at: Date.now() + 1e6, theme: 'nord', mode: 'dark', wallpaper: 'berge', font: 'Serif', accents: { nord: '#ff0000' }, neu: 1 };
         sync.extra = { look: nord }; applyLook(); applyTheme();
         check('TC49 Neueres Aussehen wird übernommen', themeId() === 'nord' && document.body.dataset.wp === 'berge' && accentFor('nord') === '#ff0000' && look().neu === 1, themeId());
-        document.querySelector('#themes [data-tile=dracula]').click();
+        state.added = ['nord']; applyTheme(); document.querySelector('#store [data-get=dracula]').click();
         check('TC49 Eigene Wahl gilt, auch wenn die Uhr nachgeht', look().theme === 'dracula' && look().at > nord.at);
-        $('lookSync').checked = true; $('lookSync').click(); document.querySelector('#themes [data-tile=nord]').click();
+        $('lookSync').checked = true; $('lookSync').click(); document.querySelector('#themesTop [data-tile=nord]').click();
         check('TC49 Aus: nur dieses Gerät ändert sich', !state.syncThemes && state.theme === 'nord' && look().theme === 'dracula', look().theme);
         $('lookSync').click();
         check('TC49 Wieder an: gemeinsames Aussehen', state.syncThemes && state.theme === 'dracula', state.theme);
