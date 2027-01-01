@@ -182,10 +182,10 @@
     // TC14 Note: field below the task, icon in the board, travels along on transfer, × deletes
     state.notes = { 'Angebot für Kunde schreiben': 'Preise prüfen\n- Mail' }; render(); await tick();
     const back2 = await unpackTasks(await packTasks());
-    const shown = !$('noteT').hidden && $('noteT').value === state.notes['Angebot für Kunde schreiben'] && !!document.querySelector('.rowi .noteI') && JSON.stringify(back2.notes) === JSON.stringify(state.notes);
-    $('noteHide').click(); await tick(); const folded = $('noteT').hidden && $('noteHide').hidden && !$('noteShow').hidden && !!state.notes['Angebot für Kunde schreiben'];
-    $('noteShow').click(); await tick(); const back3 = !$('noteT').hidden && $('noteShow').hidden && !state.noteFold;
-    delete state.notes['Angebot für Kunde schreiben']; renderNotes(); const none = $('noteT').hidden && $('noteHide').hidden && $('noteShow').hidden;
+    const shown = !$('noteV').hidden && $('noteT').value === state.notes['Angebot für Kunde schreiben'] && !!document.querySelector('.rowi .noteI') && JSON.stringify(back2.notes) === JSON.stringify(state.notes);
+    $('noteHide').click(); await tick(); const folded = $('noteV').hidden && $('noteHide').hidden && !$('noteShow').hidden && !!state.notes['Angebot für Kunde schreiben'];
+    $('noteShow').click(); await tick(); const back3 = !$('noteV').hidden && $('noteShow').hidden && !state.noteFold;
+    delete state.notes['Angebot für Kunde schreiben']; renderNotes(); const none = $('noteV').hidden && $('noteHide').hidden && $('noteShow').hidden;
     check('TC14 Notiz sichtbar, im Board markiert, verlustfrei, ausblendbar, ohne Notiz kein Knopf', shown && folded && back3 && none, [shown, folded, back3, none].join());
     hideToast();
 
@@ -232,6 +232,33 @@
     const m = mergeThemes([{ id: 'c1', base: 'nord', at: 1, name: 'alt' }], [{ id: 'c1', base: 'nord', at: 2, name: 'neu' }, { id: 'c2', base: 'glut', at: 1 }, { id: 'c3', base: 'papier', at: 1 }], ['c3']);
     const merged = m.length === 1 && m[0].name === 'neu';
     check('TC23 eigenes Theme speichern, umbenennen, löschen, abgleichen', savedOk && renamed && sepLook && backWp && gone && merged, [savedOk, renamed, sepLook, backWp, gone, merged].join());
+
+    // TC79 Markdown in notes: shown formatted, steps ticked off, Start shows only the next one, the bar formats, no HTML gets in
+    { const keep = JSON.stringify(state);
+      try {
+        const N = '# Kopf\n- [x] Eins\n- [ ] Zwei **fett**\n- [ ] Drei\n- Punkt\n<img src=x onerror=1> [x](javascript:alert(1)) [Link](https://example.com/a_(b)) snake_case_x 3*4*5 *kursiv* __unter__ ~~weg~~';
+        Object.assign(state, { simple: false, now: ['MD'], backlog: [], later: [], doneText: null, notes: { MD: N }, noteFold: false, noteAll: false, startNote: true }); applySimple(); applyShows(); showView('start'); render(); await tick();
+        const V = $('noteV'), steps = () => [...V.querySelectorAll('[data-step]')];
+        check('TC79 Start zeigt nur den nächsten Schritt', steps().length === 1 && V.textContent.includes('Zwei fett') && V.textContent.includes(tr('stepsOf', 1, 3)) && !V.textContent.includes('Drei'), V.textContent);
+        check('TC79 Kreis groß genug', !touch || parseFloat(getComputedStyle(steps()[0]).width) - 2 * parseFloat(getComputedStyle(steps()[0], '::after').top) >= 44);
+        steps()[0].click(); const ticked = state.notes.MD === N.replace('[ ] Zwei', '[x] Zwei') && V.textContent.includes('Drei'); $('undoBtn').click(); await tick();
+        check('TC79 Abhaken zeigt den nächsten, Rückgängig holt zurück', ticked && state.notes.MD === N);
+        $('noteHide').click(); await tick(); const a = V.querySelectorAll('a');
+        check('TC79 Aufgeklappt: ganze Notiz formatiert', steps().length === 3 && !!V.querySelector('.mdH') && V.querySelector('b')?.textContent === 'fett' && V.querySelector('em')?.textContent === 'kursiv' && V.querySelectorAll('em').length === 1 && V.querySelector('u')?.textContent === 'unter' && V.querySelector('s')?.textContent === 'weg' && $('noteHide').getAttribute('aria-expanded') === 'true');
+        check('TC79 Kein HTML, nur https-Links', !V.querySelector('img') && a.length === 1 && a[0].href === 'https://example.com/a_(b)' && a[0].rel.includes('noopener'), a.length);
+        state.notes.MD = '- [x] Eins'; state.noteAll = false; render(); check('TC79 Alles erledigt steht da', V.textContent === tr('stepsAll', 1), V.textContent);
+        state.notes.MD = N; render(); renderBoard(); check('TC79 Board: nächster Schritt', document.querySelector('.rowi .noteL').textContent === tr('stepsOf', 1, 3) + ' · Zwei fett');
+        openEdit('MD'); await tick(); const t = $('teNote'), bar = k => document.querySelector(`[data-for=teNote] [data-md=${k}]`).click(), view = t.hidden && !$('teNoteV').hidden;
+        $('teNoteV').click(); await tick(); const edit = !t.hidden && $('teNoteV').hidden && document.activeElement === t;
+        check('TC79 Aufgabenseite: fertige Notiz, Tipp öffnet den Text', view && edit, [view, edit].join());
+        const on = (v, x, y, k) => { t.value = v; t.setSelectionRange(x, y); bar(k); return t.value; };
+        const got = [on('ab cd', 3, 5, 'bold'), on('ab **cd**', 5, 7, 'bold'), on('ab **cd**', 5, 7, 'ital'), on('a\nb', 0, 3, 'todo'), on('- [ ] a\n- [x] b', 0, 15, 'todo'), on('- a', 1, 1, 'todo'), on('- a', 1, 1, 'head'), on('', 0, 0, 'list')];
+        check('TC79 Leiste formatiert und nimmt zurück', JSON.stringify(got) === JSON.stringify(['ab **cd**', 'ab cd', 'ab ***cd***', '- [ ] a\n- [ ] b', 'a\nb', '- [ ] a', '## a', '- ']), JSON.stringify(got));
+        const enter = v => { t.value = v; t.setSelectionRange(v.length, v.length); t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })); return t.value; };
+        const ent = [enter('- [x] a'), enter('- [ ] a\n- [ ] '), enter('2. a')]; check('TC79 Enter führt die Liste fort', JSON.stringify(ent) === JSON.stringify(['- [x] a\n- [ ] ', '- [ ] a\n', '2. a\n3. ']), JSON.stringify(ent));
+        close('taskOv', true);
+      } finally { close('taskOv', true); close('boardOv', true); hideToast(); Object.assign(state, JSON.parse(keep)); delete state.noteAll; applySimple(); applyShows(); showView('start'); render(); }
+    }
 
     // TC24 Flows: add task → note → move → complete
     state.now = []; state.backlog = []; state.notes = {}; render();
