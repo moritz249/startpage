@@ -26,8 +26,8 @@ New counterparts (Dec 2026): Kiosk dark (bg `#1b1b1b`, buttons `#333`, neon gree
 
 ## Always there or in the theme store
 
-Fixed (`BASE_TILES`): Papier, Kiosk, Bauhaus, Ultra, anksbanks, tokyonight, Desert. All others (`STORE_TILES`) are added in Appearance → Theme store; the
-same lists are in `Theme.swift` and `ui/Look.kt`. Never delete a theme's values: custom themes built on it would get lost when syncing.
+Fixed (`BASE_TILES`): Papier, Kiosk, Bauhaus, Ultra, anksbanks, tokyonight, Desert. All others (`STORE_TILES`) are added in Appearance → Theme store, so far
+only in the web app. Never delete a theme's values: custom themes built on it would get lost when syncing.
 
 ## Mono's own themes
 
