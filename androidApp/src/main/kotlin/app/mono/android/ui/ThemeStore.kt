@@ -79,7 +79,7 @@ private fun StoreCard(tile: String, prefs: Prefs, isAdded: Boolean, modifier: Mo
         val shape = RoundedCornerShape(12.dp)
         Box(
             Modifier.fillMaxWidth().clip(shape).border(1.dp, c.line, shape).clickable(role = Role.Button, onClick = onTry)
-                .clearAndSetSemantics { contentDescription = tryLabel }.testTag("try-$tile"),
+                .testTag("try-$tile").clearAndSetSemantics { contentDescription = tryLabel },   // the tag first: what follows is cleared, too
         ) { Sample(look.tokens(look.isDark()), prefs, 20, 116) }
         Row(Modifier.fillMaxWidth().padding(start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -123,7 +123,7 @@ private fun TryTheme(tile: String, prefs: Prefs, onBack: () -> Unit, onAdd: () -
     val first = look.isDark()
     var isDark by rememberSaveable(tile) { mutableStateOf(first) }
     val shape = RoundedCornerShape(16.dp)
-    Box(Modifier.fillMaxWidth().clip(shape).border(1.dp, c.line, shape).clearAndSetSemantics {}.testTag("sample")) { Sample(look.tokens(isDark), prefs, 40, 400) }
+    Box(Modifier.fillMaxWidth().clip(shape).border(1.dp, c.line, shape).clearAndSetSemantics {}) { Sample(look.tokens(isDark), prefs, 40, 400) }
     Text(tileName(tile), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 16.dp, bottom = 10.dp, start = 4.dp))
     Segments(listOf(false to stringResource(R.string.theme_light), true to stringResource(R.string.theme_dark)), isDark) { isDark = it }
     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
