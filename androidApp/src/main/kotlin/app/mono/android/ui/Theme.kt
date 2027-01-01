@@ -86,6 +86,11 @@ object MonoFonts {
     val Fraunces = FontFamily((4..7).map { variable(R.font.fraunces, it * 100) })
     val InstrumentSerif = FontFamily(Font(R.font.instrument_serif, FontWeight.Normal))
     val SpaceMono = FontFamily(Font(R.font.space_mono, FontWeight.Normal))
+    val InterTight = FontFamily((4..7).map { variable(R.font.inter_tight, it * 100) })
+    val Nunito = FontFamily((4..8).map { variable(R.font.nunito, it * 100) })
+    val Oswald = FontFamily((4..7).map { variable(R.font.oswald, it * 100) })
+    val Bitter = FontFamily((4..7).map { variable(R.font.bitter, it * 100) })
+    val Caveat = FontFamily((4..7).map { variable(R.font.caveat, it * 100) })
     val Atkinson = FontFamily((4..7).map { variable(R.font.atkinson_next, it * 100) })
     val Lexend = FontFamily((4..7).map { variable(R.font.lexend, it * 100) })
     /** The files as their makers publish them (see deploy/fonts/LICENSE.md). */
@@ -100,6 +105,11 @@ private fun fontFamily(name: String?): FontFamily? = when (name) {
     "Fraunces" -> MonoFonts.Fraunces
     "InstrumentSerif" -> MonoFonts.InstrumentSerif
     "SpaceMono" -> MonoFonts.SpaceMono
+    "InterTight" -> MonoFonts.InterTight
+    "Nunito" -> MonoFonts.Nunito
+    "Oswald" -> MonoFonts.Oswald
+    "Bitter" -> MonoFonts.Bitter
+    "Caveat" -> MonoFonts.Caveat
     "Atkinson" -> MonoFonts.Atkinson
     "Lexend" -> MonoFonts.Lexend
     "Basteleur" -> MonoFonts.Basteleur

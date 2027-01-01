@@ -59,11 +59,13 @@ nonisolated extension ThemeTokens {
     private static let fonts: [String: (family: String?, weight: Double)] = [
         "Standard": (nil, 600), "Grotesk": ("SpaceGrotesk", 600), "Instrument": ("InstrumentSerif", 400), "Syne": ("Syne", 700),
         "Fraunces": ("Fraunces", 560), "Basteleur": ("Basteleur", 700), "Serif": ("Serif", 600), "Elegant": ("Palatino", 600), "Mono": ("Mono", 600),
-        "Schmal": ("Narrow", 600), "Atkinson": ("Atkinson", 600), "Lexend": ("Lexend", 600), "OpenDyslexic": ("OpenDyslexic", 700),
+        "Schmal": ("Narrow", 600), "Inter": ("InterTight", 650), "Nunito": ("Nunito", 800), "Oswald": ("Oswald", 600), "Bitter": ("Bitter", 700), "Caveat": ("Caveat", 700),
+        "Atkinson": ("Atkinson", 600), "Lexend": ("Lexend", 600), "OpenDyslexic": ("OpenDyslexic", 700),
     ]
 
     /// To choose from, in the web app's order; the easy-to-read ones separately.
-    static let fontChoices = ["Theme", "Standard", "Schmal", "Serif", "Elegant", "Mono", "Grotesk", "Fraunces", "Instrument", "Syne", "Basteleur"]
+    static let fontChoices = ["Theme", "Standard", "Schmal", "Serif", "Elegant", "Mono", "Grotesk", "Fraunces", "Instrument", "Syne", "Basteleur",
+                              "Inter", "Nunito", "Oswald", "Bitter", "Caveat"]
     static let easyFonts = ["Atkinson", "Lexend", "OpenDyslexic"]
 
     static func fontName(_ name: String) -> String {

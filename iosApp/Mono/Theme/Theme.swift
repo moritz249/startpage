@@ -82,9 +82,10 @@ nonisolated struct ThemeTokens {
     private static let files = [
         "SpaceGrotesk": "SpaceGrotesk-Light", "InstrumentSerif": "InstrumentSerif-Regular", "Syne": "Syne-Regular", "Fraunces": "Fraunces-Regular",
         "Atkinson": "AtkinsonHyperlegibleNext-Regular", "Lexend": "Lexend-Regular", "Palatino": "Palatino-Bold",
+        "InterTight": "InterTight-Regular", "Nunito": "Nunito-ExtraLight", "Oswald": "Oswald-Regular", "Bitter": "Bitter-Thin", "Caveat": "Caveat-Regular",
         "Basteleur": "Basteleur-Bold", "OpenDyslexic": "OpenDyslexic-Bold",
     ]
-    private static let variable: Set = ["SpaceGrotesk", "Syne", "Fraunces", "Atkinson", "Lexend"]
+    private static let variable: Set = ["SpaceGrotesk", "Syne", "Fraunces", "Atkinson", "Lexend", "InterTight", "Nunito", "Oswald", "Bitter", "Caveat"]
 
     /// Basteleur and OpenDyslexic have a reserved font name and may only be passed on as they are, in the web's format woff2.
     /// iOS reads that format too, but only if the app registers the files itself. Returns the ones that are there.
