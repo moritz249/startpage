@@ -1,24 +1,27 @@
 # Mono – Logo und CI
 
-Festgelegt am 1. Januar 2027 nach dem Willkommensbild der App. Neue Seiten, Bilder und Apps halten sich daran.
+Festgelegt am 1. Januar 2027. Neue Seiten, Bilder und Apps halten sich daran.
 
 ## Logo
 
-Das Logo ist der Schriftzug **mono**: klein geschrieben, in Space Grotesk 600 mit Laufweite −0,06 em.
+Das Logo ist der Schriftzug **mono**, klein geschrieben, mit einem Haken im Kreis als letztem „o“: eine Aufgabe, erledigt. Die Buchstaben sind Space Grotesk 600.
 
 | Datei | Wofür |
 |---|---|
-| `logo/mono-black.svg` | auf hellem Grund |
-| `logo/mono-white.svg` | auf dunklem Grund und auf Mono-Blau |
-| `logo/mono-blue.svg` | auf hellem Grund, wenn sonst nichts blau ist |
+| `logo/mono-on-light.svg` | auf hellem Grund |
+| `logo/mono-on-dark.svg` | auf dunklem Grund |
+| `logo/mono-on-blue.svg` | auf Mono-Blau |
+| `logo/mono-black.svg`, `logo/mono-white.svg` | einfarbig, zum Beispiel für Druck |
 
 Die gleichen Dateien gibt es als PNG, 2400 px breit und ohne Hintergrund.
 
-- Rundherum bleibt mindestens die halbe Höhe des „o“ frei.
+- Der Kreis ist Mono-Blau mit weißem Haken, hell wie dunkel. Nur auf Mono-Blau dreht sich das um.
+- Die Buchstaben haben die Schriftfarbe der Seite, auf der Info-Seite also Meer.
+- Rundherum bleibt mindestens der halbe Kreis frei.
 - Mindestbreite 60 px, im Druck 15 mm. Darunter steht das App-Icon.
 - Nicht verzerren, drehen, umranden, mit Schatten versehen oder in einer anderen Schrift setzen.
-- Die Variante „mon✓“ mit dem Haken als letztem o ist nicht das Logo.
-- Im Fließtext heißt die App **Mono**, mit großem M.
+- „mono“ ganz ohne Haken ist nicht das Logo.
+- Für Screenreader heißt das Logo „mono“. Im Fließtext heißt die App **Mono**, mit großem M.
 
 ## App-Icon
 
@@ -36,7 +39,7 @@ Ein Stapel aus drei Karten mit Haken: oben die Aufgabe, die jetzt dran ist, dahi
 
 | Name | Hex | Wofür |
 |---|---|---|
-| Mono-Blau | `#2563eb` | Hauptknopf, vordere Welle, Logo in Blau |
+| Mono-Blau | `#2563eb` | Kreis im Logo, Hauptknopf, vordere Welle |
 | Mono-Blau, Maus darüber | `#1d4fd8` | Hauptknopf |
 | Hellblau | `#86a8f0` | Kachel des App-Icons, blaue Schrift auf dunklem Grund, Akzent der App im Dunkelmodus |
 | Haken-Blau | `#2f5fd0` | Haken im App-Icon, Akzent der App im hellen Modus |
@@ -87,8 +90,8 @@ Die Wellen dürfen langsam ziehen. Bei „Bewegung reduzieren“ stehen sie stil
 
 Diese Stellen weichen noch ab:
 
-- Info-Seite und Link-Vorschau zeigen „mon✓“ statt des Logos.
-- Die Info-Seite nutzt als Blau `#2457e6`, im Dunkelmodus `#2f5fe0` und `#8fb0f5`.
+- Das Willkommensbild der App zeigt „mono“ ohne Haken.
+- Auf der Info-Seite ist der Kreis im Logo kleiner und die Schrift fetter. Als Blau nutzt sie `#2457e6`, im Dunkelmodus `#2f5fe0` und `#8fb0f5`.
 - Die Link-Vorschau setzt den Satz in Instrument Serif.
 
 ## Dateien ändern
