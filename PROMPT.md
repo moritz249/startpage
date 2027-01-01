@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Fünf neue Schriften, Version 178)**:
+- Wunsch Moritz: mehr Schriften für die Themes, die passen und sich klar unterscheiden. Neu zur Wahl unter Optionen → Schrift, in Web, iPhone und Android: Inter (klar, wie Helvetica), Nunito (rund), Oswald (schmal, Plakat), Bitter (kräftige Serifen), Caveat (Handschrift). Kein Theme ändert dadurch seine eigene Schrift
+- Alle unter OFL, selbst ausgeliefert: [deploy/fonts/LICENSE.md](deploy/fonts/LICENSE.md). Caveat ist um 25 % vergrößert, sonst wirkt sie viel kleiner als die anderen. Die fünf Dateien machen den Offline-Speicher rund 230 KB größer
+- checks.js: TC79 neu (Schriften aus Dateien laden). iPhone 13 1312/1312, Desktop 1291/1291. Nicht geprüft: echte Geräte, Safari
+
 **Stand 01.01.2027 („Neue Aufgabe“: Farben enger beisammen, Version 177)**:
 - Rückmeldung Moritz vom iPhone: zu viel Platz zwischen den Farben. Sie stehen jetzt als Gruppe links statt über die ganze Breite, mit „Als Fokus“ etwas größer
 - iOS bot beim Feld Kontakte an, vermutlich wegen „Name“ in der Beschriftung für Screenreader. Das Wort ist dort und bei „Aufgabe bearbeiten“ weg
