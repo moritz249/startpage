@@ -19,6 +19,7 @@ icons = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(icons)
 
 BLACK, WHITE, BLUE = '#0a0a0a', '#fafaf9', '#2563eb'
+SEA = {'light': '#eaf0fe', 'dark': '#10182c'}   # background of the welcome screen and the info page
 LOGOS = {   # letters, disc, check
     'on-light': (BLACK, BLUE, '#ffffff'),
     'on-dark': (WHITE, BLUE, '#ffffff'),
@@ -160,7 +161,7 @@ if __name__ == '__main__':
         write(f'brand/logo/mono-{name}.svg', logo_svg(shape, *colors))
         logo_png(grotesk, shape, *colors).save(f'brand/logo/mono-{name}.png', optimize=True)
         print(f'brand/logo/mono-{name}.png')
-    for name, bg in (('light', WHITE), ('dark', BLACK)):
+    for name, bg in SEA.items():
         write(f'brand/waves/waves-{name}.svg', waves(bg))
     write('brand/icon/icon.svg', icon_svg())
     write('brand/icon/icon-one-color.svg', icon_svg(mono=True))
