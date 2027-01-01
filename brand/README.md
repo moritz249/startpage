@@ -30,10 +30,11 @@ Ein Stapel aus drei Karten mit Haken: oben die Aufgabe, die jetzt dran ist, dahi
 | Datei | Wofür |
 |---|---|
 | `icon/icon.svg`, `icon/icon-1024.png` | überall, wo das Icon farbig steht |
+| `icon/icon-night.svg`, `icon/icon-night-1024.png` | Web-App auf dem Home-Bildschirm, hell wie dunkel: Eine Web-App kann ihr Icon nicht mit dem Modus wechseln |
 | `icon/icon-one-color.svg` | einfarbig, zum Beispiel für Druck oder Statusleiste |
 
 - Die Icons der Apps und der Website erzeugt `tools/make-icons.py`, die liegen weiter dort, wo die Apps sie brauchen.
-- Die wählbaren Icon-Farben der iPhone-App und das Favicon in der Akzentfarbe sind eine Einstellung der Nutzer. Nach außen gilt immer das blaue Icon.
+- Die wählbaren Icon-Farben der iPhone-App und das Favicon in der Akzentfarbe sind eine Einstellung der Nutzer. Nach außen gilt immer das hellblaue Icon.
 
 ## Farben
 
