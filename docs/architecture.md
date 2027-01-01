@@ -55,10 +55,11 @@ sync-worker/     Cloudflare Worker for sync
 shared/          native core (Kotlin Multiplatform): model, board, timer, sync, storage; built with Gradle from the root
 androidApp/      native Android app (Jetpack Compose on shared/), successor of android/; not shipped yet
 iosApp/          native iPhone app (SwiftUI on shared/); not shipped yet
-tests/           checks.js (in the browser), sync-testdata.mjs (Node)
+tests/           checks.js (in the browser, started by run.mjs), sync-testdata.mjs (Node)
 docs/            this documentation
 .github/workflows/pages.yml   publishes deploy/ on every push to main
 .github/workflows/core.yml    tests the native core and the native Android app
+.github/workflows/web.yml     checks that the data generated for the native apps matches the web app
 .github/workflows/ios.yml     builds and tests the iPhone app on a Mac runner, with screenshots
 ```
 

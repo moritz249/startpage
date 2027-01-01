@@ -15,8 +15,9 @@ node tests/sync-testdata.mjs --check
 This checks the test data against the current code. After changing the sync code, regenerate it with `node tests/sync-testdata.mjs`.
 
 The test data is the contract between the web app (JavaScript) and the native core (`shared/`, Kotlin): the web app stays
-JavaScript and is not built on the core (decided 14 Dec 2026). CI ([`core.yml`](../.github/workflows/core.yml)) runs on every
-change to `deploy/index.html` or `shared/` and checks both sides: `--check` against the web app, `:shared:jvmTest` against the core.
+JavaScript and is not built on the core (decided 14 Dec 2026). CI checks both sides:
+[`web.yml`](../.github/workflows/web.yml) runs `--check` when `deploy/index.html` changes, [`core.yml`](../.github/workflows/core.yml) runs
+`:shared:jvmTest` against the core when `shared/` or the test data changes.
 
 ## 1. Code
 

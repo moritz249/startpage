@@ -108,7 +108,7 @@ auch für iOS gebaut wird. Darum gibt es z. B. eine eigene `Clock` und `kotlinx.
 - In der IDE: grüner Pfeil neben einer Testklasse oder `@Test`-Methode, z. B. in `shared/src/commonTest/kotlin/mono/BoardTest.kt`.
   Bei Multiplatform fragt IntelliJ nach dem Ziel: **jvm** wählen.
 - Im Terminal (Windows): `gradlew.bat :shared:jvmTest` und `gradlew.bat :androidApp:testDebugUnitTest`.
-- In GitHub laufen beide bei jedem Push automatisch (`.github/workflows/core.yml`).
+- In GitHub laufen beide automatisch, sobald sich `shared/` oder `androidApp/` ändert (`.github/workflows/core.yml`).
 
 **Tipp:** Die Tests sind die beste Lesehilfe. `BoardTest.kt` zeigt in kurzen Beispielen, was jede Board-Regel tut.
 Ändere eine Zeile in `Board.kt`, lass den Test laufen und schau, was rot wird.

@@ -1,11 +1,13 @@
-# Tests the native core (shared/, Kotlin) and the native Android app (androidApp/) on every push that touches them
+# Tests the native core (shared/, Kotlin) and the native Android app (androidApp/) when they change.
+# Changes to the web app alone don't start it: web.yml says when the generated data must follow, and that data starts it.
 name: Core
 
 on:
   push:
-    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'deploy/index.html', 'tests/design-tokens.mjs', 'tests/app-data.mjs', 'iosApp/Mono/Data/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
+    branches: [main]
+    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
   pull_request:
-    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'deploy/index.html', 'tests/design-tokens.mjs', 'tests/app-data.mjs', 'iosApp/Mono/Data/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
+    paths: ['shared/**', 'androidApp/**', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/core.yml']
   workflow_dispatch:
 
 permissions:
@@ -21,12 +23,6 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
-      - name: Test data still matches the web app
-        run: node tests/sync-testdata.mjs --check
-      - name: Design tokens still match the web app
-        run: node tests/design-tokens.mjs --check
-      - name: Icons and routine templates still match the web app
-        run: node tests/app-data.mjs --check
       - name: Core tests (JVM)
         run: ./gradlew :shared:jvmTest
       - name: Core compiles for iOS (klibs only; linking needs a Mac)
