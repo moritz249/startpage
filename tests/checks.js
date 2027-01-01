@@ -351,7 +351,7 @@
     check('TC33 Uhrzeit nicht doppelt', !rMeta({ steps: [{ t: 'a', min: 1 }], time: '18:00', when: '18 Uhr' }).includes('18 Uhr') && rMeta({ steps: [], when: 'Nach dem Essen' }).includes('Nach dem Essen'));
 
     // TC36 Privacy, help and licenses are linked in the settings; sync data can be deleted, after a question
-    check('TC36 Downloads in den Optionen verlinkt', $('lnkGet').href === APP_URL + 'info/#download' && !!$('lnkGet').closest('[data-page=main]'), $('lnkGet').href);
+    check('TC36 Website mit Downloads in den Optionen verlinkt', $('lnkGet').href === APP_URL + 'info/' && !!$('lnkGet').closest('[data-page=main]'), $('lnkGet').href);
     check('TC36 Teilen: Link mit Vorschau in der eigenen Sprache', shareData('app').url === APP_URL + (lang === 'de' ? 'de/' : ''), shareData('app').url);
     const shareRows = [...document.querySelectorAll('[data-page=share] [data-share]')].map(b => { shareMenu(b.dataset.share); return !$('shareMenu').hidden && b.nextElementSibling === $('shareMenu') && decodeURIComponent($('shareWa').href).endsWith(' ' + shareData(b.dataset.share).url); });
     check('TC36 Teilen: App oder Info-Seite, von der Übersicht aus', shareRows.length === 2 && shareRows.every(Boolean) && shareData('info').url === APP_URL + 'info/' && !!document.querySelector('[data-page=main] [data-go=share]'), shareRows.join());
