@@ -705,6 +705,9 @@
       const lp0 = lastPointer, wait = ms => new Promise(r => setTimeout(r, ms));
       try {
         Object.assign(state, { simple: false, now: ['Fokus'], backlog: [], later: [], history: [], doneText: null, due: {}, dueRang: {}, notes: {}, colors: {}, icons: {} }); applySimple(); showView('start'); render(); openAdd('Bunt'); await tick(); $('addOv').classList.remove('kbWait');
+        $('addColors').children[2].click(); $('addColors').children[2].click(); const none = !addColor, rdy = $('addForm').classList.contains('ready');
+        $('addInput').value = ''; $('addInput').dispatchEvent(new Event('input')); const pale = !$('addForm').classList.contains('ready'); $('addGo').click(); const stays = $('addOv').classList.contains('open'); $('addInput').value = 'Bunt'; $('addInput').dispatchEvent(new Event('input'));
+        check('TC77 Zweiter Tipp nimmt die Farbe weg; ohne Namen ist der Knopf blass und schließt nicht', none && rdy && pale && stays, [none, rdy, pale, stays].join());
         $('addColors').children[0].click(); $('addIcon').click(); await tick();
         const sw = $('rowMenu').querySelector('.swatches'), first = !!sw?.children[0].classList.contains('on'); sw?.children[1].click(); await tick();
         check('TC77 Beim Symbol lässt sich die Farbe wählen', first && !!menuFor && addColor === COLOR_KEYS[1] && $('addColors').children[1].classList.contains('on'), String(addColor));
@@ -755,7 +758,7 @@
         const low = [], wide = [];
         for (const key of Object.keys(THEMES)) { useTheme(key); applyTheme(); setAddDue(day(1)); $('addOk').textContent = tr('addOk'); await tick();
           const base = rgb(THEMES[key].vars['--bg']).slice(0, 3), inp = $('addInput'), ph = getComputedStyle(inp, '::placeholder').color, c0 = inp.style.color;
-          inp.style.color = ph; [[inp, 'Platzhalter'], [$('addToday'), 'Heute'], [$('addTomorrow'), 'Morgen an'], [$('addOk'), 'Hinzugefügt']].forEach(([el, n]) => { const c = contrast(el, base); if (c < 4.5) low.push(`${key} ${n} ${c.toFixed(1)}`); }); inp.style.color = c0;
+          inp.style.color = ph; [[inp, 'Platzhalter'], [$('addToday'), 'Heute'], [$('addTomorrow'), 'Morgen an'], [$('addOk'), 'Hinzugefügt'], [$('addGo'), 'Knopf']].forEach(([el, n]) => { const c = contrast(el, base); if (c < 4.5) low.push(`${key} ${n} ${c.toFixed(1)}`); }); inp.style.color = c0;
           if ([...$('addDue').children, $('addForm')].some(b => b.scrollWidth > b.clientWidth + 1)) wide.push(key); }
         check('TC52 Fenster in jedem Theme lesbar', !low.length, low.join(', ')); check('TC52 Nichts läuft über', !wide.length, wide.join(', '));
       } finally { startTimer = s0; close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }

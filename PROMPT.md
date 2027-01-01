@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Fenster „Neue Aufgabe“ ruhiger, Version 174)**:
+- Wunsch Moritz: das Fenster optimieren. Gewählt aus drei Entwürfen: „A: Ruhiger, alles mit einem Tipp“, dabei den Platz besser nutzen
+- Name groß und Notiz ohne Kästen, kein sichtbarer Titel mehr. Tage über die ganze Breite, Erinnerung als Glocke dahinter (an: mit Uhrzeit), Farben und Knopf in einer Zeile; mit „Als Fokus“ zwei Zeilen
+- „Hinzufügen“ trägt die Farbe für den nächsten Schritt und ist blass, bis ein Name dasteht. Ein Klick darauf ohne Namen schließt nicht mehr. Kein „×“ bei den Farben: ein zweiter Tipp nimmt die Farbe weg
+- checks.js: TC52 und TC77 ergänzt. iPhone 13 1295/1296, Desktop 1274/1275. Nicht geprüft: echtes iPhone
+
 **Stand 01.01.2027 (Logo und CI festgelegt)**:
 - Wunsch Moritz: das richtige Logo und die CI mit allen Farben einmal festhalten. Logo ist „mono“ mit dem Haken im letzten o, Form wie in der Link-Vorschau. Die erste Fassung am selben Tag war der Schriftzug ohne Haken, das war falsch gelesen
 - Neu: `brand/` mit Logo (für hell, dunkel, blau und einfarbig), Icon, Wellen, Farben und Regeln, erzeugt von `tools/make-brand.py`. Mono-Blau ist `#2563eb`
