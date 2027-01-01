@@ -2,7 +2,10 @@ package app.mono.android
 
 import app.mono.android.ui.IconMode
 import app.mono.android.ui.Look
+import app.mono.android.ui.BASE_TILES
+import app.mono.android.ui.STORE_TILES
 import app.mono.android.ui.THEMES
+import app.mono.android.ui.TILES
 import app.mono.android.ui.TourStep
 import app.mono.android.ui.Wallpaper
 import app.mono.android.ui.changed
@@ -37,6 +40,20 @@ class LogicTest {
         assertTrue(old.routinesOn)
         assertEquals(setOf(Note.FOCUS, Note.BREAK), old.notesOff)
         assertEquals(emptySet(), Prefs.fromJson("{}").notesOff)
+    }
+
+    @Test
+    fun themesFromTheStoreStayOnceTheyWereUsed() {
+        assertEquals(TILES.keys, (BASE_TILES + STORE_TILES).toSet())
+        assertEquals(TILES.size, BASE_TILES.size + STORE_TILES.size)
+        // From before the store: adjusted themes and the chosen one
+        val old = Prefs.fromJson("""{"tile":"taktik","looks":{"nord":{"mode":"dark"},"kiosk":{"mode":"dark"}},"accents":{"fliederDunkel":"#ff6b57"}}""").withChosen()
+        assertEquals(setOf("nord", "flieder", "taktik"), old.added)
+        assertEquals(setOf("revue"), Prefs.fromJson("""{"added":["revue","papier","gone"],"looks":{"nord":{}}}""").added)
+        val settings = DeviceSettings(ctx)
+        settings.update { it.copy(tile = "signal") }
+        settings.update { it.copy(tile = "papier") }
+        assertEquals(setOf("signal"), settings.prefs.value.added)
     }
 
     @Test

@@ -327,6 +327,39 @@ final class MonoUITests: XCTestCase {
         XCTAssertTrue(clock.waitForExistence(timeout: 5))
     }
 
+    /// Add a theme from the store, remove it, and look at one without choosing it.
+    func testThemeStore() {
+        launch(demo: true)
+        tab(3)
+        app.buttons["appearance"].tap()
+        scroll(to: app.buttons["themeStore"])
+        shot("check-appearance")
+        app.buttons["themeStore"].tap()
+        let revue = app.buttons["get-revue"]
+        XCTAssertTrue(revue.waitForExistence(timeout: 5))
+        if revue.isSelected { revue.tap() }   // left from an earlier run
+        shot("check-theme-store")
+        app.buttons["try-revue"].tap()
+        XCTAssertTrue(app.buttons["tryAdd"].waitForExistence(timeout: 5))
+        sleep(1)
+        shot("check-try-theme")
+        app.buttons["Dark"].tap()
+        sleep(1)
+        shot("check-try-theme-dark")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(revue.waitForExistence(timeout: 5))
+        XCTAssertFalse(revue.isSelected, "Looking at a theme doesn't add it")
+        app.buttons["try-revue"].tap()
+        XCTAssertTrue(app.buttons["tryAdd"].waitForExistence(timeout: 5))
+        app.buttons["tryAdd"].tap()
+        XCTAssertTrue(revue.waitForExistence(timeout: 5))
+        XCTAssertTrue(revue.isSelected)
+        sleep(1)
+        shot("check-theme-store-added")
+        revue.tap()
+        XCTAssertFalse(revue.isSelected)
+    }
+
     func testOwnTheme() {
         launch(demo: true, theme: "nord")
         tab(3)

@@ -14,6 +14,10 @@ import app.mono.android.themeChoice
 import mono.look.CustomTheme
 import mono.look.IconChoice
 
+/** Always there, in this order, as in the web app; all others wait in the theme store until they are added ([Prefs.added]). */
+val BASE_TILES = listOf("papier", "kiosk", "bauhaus", "ultra", "anksbanks", "tokyonight", "desert")
+val STORE_TILES = listOf("flieder", "signal", "revue", "taktik", "catppuccin", "dracula", "nord", "coolnight", "duckbones", "standard")
+
 /** How icons appear in a theme. */
 enum class IconMode { OFF, LINE, EMOJI }
 

@@ -424,6 +424,13 @@
         <item quantity="other">%d Aufgaben stehen jetzt in „Als Nächstes“</item>
     </plurals>
     <string name="theme">Theme</string>
+    <string name="theme_store">Theme-Store</string>
+    <string name="store_more">Noch %d</string>
+    <string name="store_try">%s ausprobieren</string>
+    <string name="store_get">%s hinzufügen</string>
+    <string name="store_drop">%s ist dabei, entfernen</string>
+    <string name="store_task">Konzept schreiben</string>
+    <string name="store_use">Verwenden</string>
     <string name="own_themes">Deine eigenen</string>
     <string name="own_themes_hint">Mit Sync hast du deine eigenen Themes auch auf deinen anderen Geräten.</string>
     <string name="theme_edit">„%s“ bearbeiten</string>

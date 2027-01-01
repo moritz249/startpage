@@ -88,7 +88,9 @@ fun AppearancePage(model: MonoModel, prefs: Prefs, onOpen: (Screen) -> Unit) {
     Segments(listOf(ThemeChoice.SYSTEM to R.string.theme_system, ThemeChoice.LIGHT to R.string.theme_light, ThemeChoice.DARK to R.string.theme_dark).map { it.first to stringResource(it.second) }, looks.mode()) { looks.setMode(it) }
 
     Title(R.string.theme)
-    Tiles(TILES.keys.toList()) { ThemeTile(Look.of(prefs, themes, it), tileName(it), prefs, it == prefs.tile) { model.settings.update { p -> p.copy(tile = it) } } }
+    Tiles(BASE_TILES + STORE_TILES.filter { it in prefs.added }) { ThemeTile(Look.of(prefs, themes, it), tileName(it), prefs, it == prefs.tile) { model.settings.update { p -> p.copy(tile = it) } } }
+    val more = STORE_TILES.size - prefs.added.size
+    MonoCard(Modifier.padding(top = 12.dp)) { LinkRow(stringResource(R.string.theme_store), if (more > 0) stringResource(R.string.store_more, more) else null, "themeStore") { onOpen(Screen.THEME_STORE) } }
     val styles = if (own == null) TILES[prefs.tile]?.keys?.toList().orEmpty() else emptyList()
     if (styles.size > 1) {
         Title(R.string.bauhaus_style)
@@ -390,7 +392,7 @@ private fun Title(text: Int) = SectionTitle(stringResource(text), Modifier.paddi
 
 /** A few choices next to each other. */
 @Composable
-private fun <T> Segments(options: List<Pair<T, String>>, current: T, onPick: (T) -> Unit) = SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+internal fun <T> Segments(options: List<Pair<T, String>>, current: T, onPick: (T) -> Unit) = SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
     options.forEachIndexed { i, (value, label) ->
         SegmentedButton(
             selected = value == current, onClick = { onPick(value) }, shape = SegmentedButtonDefaults.itemShape(i, options.size), colors = monoSegColors(),

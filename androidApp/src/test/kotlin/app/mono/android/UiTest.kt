@@ -389,6 +389,29 @@ class UiTest {
     }
 
     @Test
+    fun theThemeStore() {
+        show(Screen.APPEARANCE)
+        compose.onNodeWithTag("theme-flieder").assertDoesNotExist()
+        compose.onNodeWithTag("themeStore").performScrollTo().performClick()
+        full("46-theme-store")
+        compose.onNodeWithTag("try-flieder").performScrollTo().performClick()
+        full("47-try-theme")
+        compose.onNodeWithTag("tryBack").performScrollTo().performClick()
+        assertEquals("papier", model.prefs.value.tile)
+        assertTrue(model.prefs.value.added.isEmpty())
+        compose.onNodeWithTag("try-flieder").performScrollTo().performClick()
+        compose.onNodeWithTag("tryAdd").performScrollTo().performClick()
+        assertEquals("flieder", model.prefs.value.tile)
+        compose.onNodeWithTag("get-nord").performScrollTo().performClick()
+        assertEquals(setOf("flieder", "nord"), model.prefs.value.added)
+        compose.onNodeWithTag("get-nord").performScrollTo().performClick()
+        assertEquals("papier", model.prefs.value.tile)
+        compose.onNodeWithContentDescription(str(R.string.back)).performClick()
+        compose.onNodeWithTag("theme-flieder").assertExists()
+        compose.onNodeWithTag("theme-nord").assertDoesNotExist()
+    }
+
+    @Test
     fun aThemeOfOnesOwn() {
         show(Screen.APPEARANCE)
         compose.onNodeWithTag("newTheme").performScrollTo().performClick()

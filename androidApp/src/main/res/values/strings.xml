@@ -424,6 +424,13 @@
         <item quantity="other">%d tasks are now in Next</item>
     </plurals>
     <string name="theme">Theme</string>
+    <string name="theme_store">Theme store</string>
+    <string name="store_more">%d more</string>
+    <string name="store_try">Try %s</string>
+    <string name="store_get">Add %s</string>
+    <string name="store_drop">%s is added, remove</string>
+    <string name="store_task">Write the draft</string>
+    <string name="store_use">Use</string>
     <string name="own_themes">Your own</string>
     <string name="own_themes_hint">Your own themes come along to your other devices when sync is on.</string>
     <string name="theme_edit">Edit “%s”</string>
