@@ -16,7 +16,8 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Tick every second | Day change and timer display |
 | Themes, Custom themes, Font | Theme table `THEMES`, accent colours, light/dark, saving and sharing custom themes. `FONTS_EASY` (Atkinson, Lexend, OpenDyslexic): own row in the font picker; `body.easyRead` puts them on all text, also where a theme sets its own font |
 | Rendering | `render()` builds the home view from `state`; `updateStep()` marks the next step |
-| Note | Note field below the current task |
+| Note | Note below the current task: shown formatted (`#noteV`), a click turns it into its text (`#noteT`, on phones `#noteOv`) |
+| Markdown in notes | `noteLines()` reads the lines, `mdInline()` bold, italics and links (DOM nodes, never HTML), `drawNote()` draws the note on Start, on the board and on the task's page. `tickStep()` ticks a step off. With steps, Start shows only the next one (`state.noteAll` = all). `mdFormat()` serves the bar (`.mdBar`) and Ctrl/⌘ + B, I |
 | Done → pause | 5-second pause after completing a task, then the next one moves up |
 | Undo | Remember the state before deleting or completing, show a toast with “Undo”. On touch it can be swiped away (left, right or down) |
 | Done list, Suggestions | History (at most 300) and suggestions while adding |
@@ -63,7 +64,7 @@ Fields in `state` (defaults are at `let state = Object.assign(…)`):
 | Routines | `routines`, `routinesDel` (yes); `rrun` = running routine `{ id, idx, short, redo, i, t0, endsAt, left, marks, st, s0, pz, pAt, rang }`, `rvoice`, `rremind` (no) | partly |
 | Timer | `timer`, `focusMin`, `breakMin` (yes); `timerOn`, `notify`, `sound`, `noteOff`, `awake` (no) | partly |
 | Look | `theme`, `looks`, `lookBase`, `variants`, `accents`, `lookAt` (time of the choice), `syncThemes` (switch, per device) | the selected theme with its choices, unless `syncThemes` is off |
-| Sizes and layout | `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes`, `emoji`, `emojiAnks`, `noIcons`, `upNext`, `startToday`, `startOrder`, `noteFold`, `side`, `sidePos`, `sideW`, `sideH`, `sideBH`, `startDone`, `startNote`, `startDue`, `rowCircle`, `rowNote`, `rowDue`, `boardDone` | no |
+| Sizes and layout | `taskScale`, `btnScale`, `timerScale`, `grid`, `shapes`, `emoji`, `emojiAnks`, `noIcons`, `upNext`, `startToday`, `startOrder`, `noteFold`, `noteAll`, `side`, `sidePos`, `sideW`, `sideH`, `sideBH`, `startDone`, `startNote`, `startDue`, `rowCircle`, `rowNote`, `rowDue`, `boardDone` | no |
 | Custom themes | `custom`, `customDel` (own background colours in `bgs`, icon choice in `look.icons`) | yes, unless `syncThemes` is off |
 | Lock (apps) | `siteBlock`, `lockArm`, `blockOff`, `blockCustom` | no |
 | Onboarding | `tour`, `welcomed`, `boardTip`, `glowed`, `laterOpen`, `introSeen` | no |

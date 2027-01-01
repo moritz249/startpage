@@ -20,7 +20,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Arrange Start: up to three modules (date, timer, note, up next, done today) above or below the task | ✓ | – | – |
 | “Done” on Start on and off; hidden, it is in ⋯. The same for the completed tasks at the end of the board | ✓ | ✓ | ✓ |
 | Note right away while adding a task | ✓ | ✓ | ✓ |
-| Lists, bold, underlined and struck through text in notes | **open** (shows the marks) | ✓ | ✓ |
+| Lists, bold, underlined and struck through text in notes | ✓ | ✓ | ✓ |
+| Steps to tick off in a note (`- [ ]`), Start and the board show the next one; headings, italics and links in notes | ✓ | – (shows the marks) | – (shows the marks) |
 | Circle to complete a task in the lists on and off; changing its icon there | circle ✓; changing the icon there: in ⋯ of the task | ✓ | ✓ |
 | ⋯ on the board and the list: icons, note and date in the rows on and off, sort by date or name, only what is due today or this week | ✓ but without the filter by due date (**open**) | ✓ | ✓ |
 | Board with three different surfaces instead of counters, + at the bottom right | ✓ | ✓ | ✓ |
@@ -59,6 +60,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Feature | Web | iPhone | Android |
 |---|---|---|---|
 | All built-in themes, light and dark | ✓ | ✓ | ✓ |
+| Theme store: seven fixed themes, ten more to add or try out | ✓ | **open** ¹ | **open** ¹ |
 | Light / dark, style, accent colour, wallpaper and font per theme | ✓ | ✓ | ✓ |
 | Strength and speed of the wallpaper | ✓ | ✓ | ✓ |
 | Fonts to choose from, among them Inter, Nunito, Oswald, Bitter and Caveat | ✓ | ✓ | ✓ |
@@ -69,6 +71,9 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Size of the task | ✓ | ✓ | ✓ |
 | Size of buttons and timer; align left; shapes; emoji; no icons | ✓ | ✓ | ✓ |
 | Drawn extras: grain on Papier, viewfinder corners on Taktik, Bauhaus bars | ✓ | – | **open** |
+
+¹ Until then all 17 themes are in one list. The store is written for both, but held back until the native apps are worked on again:
+`git revert 38a2316` brings it in. It passed the Android tests; the iPhone part was never built.
 
 ## Devices, first start, the rest
 
@@ -103,6 +108,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 - **iPhone, updates:** Xcode, later the App Store, brings new versions; the app doesn't look for them itself.
 - **iPhone, Basteleur and OpenDyslexic:** their licence reserves the font name, so the unchanged web files are used. If an iOS version
   can't read them, Kiosk shows Fraunces and OpenDyslexic is missing from the list.
+- **iPhone, the five newer fonts** (Inter, Nunito, Oswald, Bitter, Caveat): the code is in `main` since 1 Jan 2027, but its test run was stopped, so
+  they were never built or tried on an iPhone. Check this first when the native apps are next. On Android they passed the tests, but nobody has looked at them on a phone.
 - **iPhone, “Same look on all devices” off:** own themes are still synced, only the choice stays on the device.
 - **Android, sorting the steps of a routine:** with “Move up” and “Move down” in the menu ⋯ of a step, on the iPhone by dragging.
 
