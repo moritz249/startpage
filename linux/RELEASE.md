@@ -13,7 +13,7 @@ sudo rpmkeys --import https://moritz249.github.io/startpage/download/mono-fedora
 rpmkeys -Kv ~/Downloads/mono-todo-*.noarch.rpm
 ```
 
-Echt ist es, wenn die Zeile mit der Signatur mit `OK` endet und diesen Fingerabdruck zeigt: `@FINGERPRINT@`. 
+Echt ist es, wenn die Zeile mit der Signatur mit `OK` endet und diesen Fingerabdruck zeigt: `@FINGERPRINT@`.
 
 **Ebenfalls neu:** Vollbild mit F11 oder dem Knopf in der Titelleiste. Im Vollbild führt der Mauszeiger am oberen Rand zum Knopf „Vollbild beenden“.
 

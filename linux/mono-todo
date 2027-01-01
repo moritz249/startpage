@@ -100,6 +100,7 @@ class Mono(Gtk.Application):
         bar = Gtk.HeaderBar()
         full = Gtk.Button(icon_name="view-fullscreen-symbolic", action_name="app.fullscreen",
                           tooltip_text="Vollbild (F11)" if GERMAN else "Full screen (F11)")
+        full.add_css_class("flat")   # no box of its own, which would stay light on a dark title bar
         bar.pack_end(full)
         self.win.set_titlebar(bar)
         self.css = Gtk.CssProvider()
