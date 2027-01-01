@@ -103,6 +103,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 - **iPhone, updates:** Xcode, later the App Store, brings new versions; the app doesn't look for them itself.
 - **iPhone, Basteleur and OpenDyslexic:** their licence reserves the font name, so the unchanged web files are used. If an iOS version
   can't read them, Kiosk shows Fraunces and OpenDyslexic is missing from the list.
+- **iPhone, the five newer fonts** (Inter, Nunito, Oswald, Bitter, Caveat): the code is in `main` since 1 Jan 2027, but its test run was stopped, so
+  they were never built or tried on an iPhone. Check this first when the native apps are next. On Android they passed the tests, but nobody has looked at them on a phone.
 - **iPhone, “Same look on all devices” off:** own themes are still synced, only the choice stays on the device.
 - **Android, sorting the steps of a routine:** with “Move up” and “Move down” in the menu ⋯ of a step, on the iPhone by dragging.
 
