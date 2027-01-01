@@ -481,14 +481,15 @@
   #addRem:has(:focus-visible) { outline: 2px solid var(--fg); outline-offset: 2px; }
   /* Colours and the one coloured button share the last line; where that is too narrow, the buttons get their own */
   #addOv .addEnd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 16px; }
-  #addOv .swatches { flex: 1 1 198px; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 4px; }
+  #addOv .swatches { flex: 0 0 auto; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px; }   /* one group, never spread over the width */
+  body:not(.simple) #addOv .swatches { flex-basis: 100%; gap: 16px; } body:not(.simple) #addOv .swatches button { width: 30px; height: 30px; }   /* a line of their own above the two buttons */
   #addOv .swatches button { position: relative; flex: none; }
-  #addOv .swatches button::after { content: ""; position: absolute; inset: -9px -4px; }
+  #addOv .swatches button::after { content: ""; position: absolute; inset: -9px -5px; }
   #addOv .row { flex: 1 1 auto; margin: 0; }
   #addOv .row .pill { flex: 1 1 auto; min-height: 48px; padding: 0 20px; font-size: 15px; border-radius: var(--goR); }
   html body #addOv #addGo { background: var(--step); color: var(--step-ink); border-color: transparent; }
   #addForm:not(.ready) #addGo { opacity: .5; }   /* no name yet */
-  @media (max-width: 600px) { html body #addOv #addInput { font-size: 21px; } #addOv .addLine { gap: 12px; } #addOv .addEnd { gap: 12px 16px; } }
+  @media (max-width: 600px) { html body #addOv #addInput { font-size: 21px; } #addOv .addLine { gap: 12px; } #addOv .addEnd { gap: 12px 16px; } body.simple #addOv .swatches { gap: 10px; } }
   body.simple #addFocus, body.locked #addFocus { display: none; }
   #rowMenu .isearch { display: block; width: calc(100% - 16px); margin: 2px 8px 6px; padding: 8px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 9px; outline: none; }
   #rowMenu .isearch:focus { border-color: var(--fg); }
@@ -2253,7 +2254,7 @@
       <div class="addLine">
         <button type="button" id="addIcon" aria-haspopup="menu" aria-expanded="false" data-t-title="addIconTitle" data-t-aria="addIconTitle"></button>
         <div class="addTx">
-          <input type="text" id="addInput" data-t-ph="addPh" data-t-aria="taskName" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
+          <input type="text" id="addInput" data-t-ph="addPh" data-t-aria="addPh" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
           <textarea class="reT" id="addNote" rows="1" maxlength="2000" data-t-ph="noteLbl" data-t-aria="noteLbl"></textarea>
         </div>
         <button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
@@ -3723,7 +3724,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     task1: 'Aufgabe', tasksN: 'Aufgaben',
     kDone: 'erledigen', kFocus: 'Fokus', kArrow: '⇧ + ↑↓', kMove: 'verschieben', kColor: 'Farbe', kMenu: 'Menü', kDel: 'Entf', kDelete: 'löschen',
     focusTagTitle: 'Steht auf der Startseite', actions: 'Aktionen', actionsFor: x => `Aktionen für ${q(x)}`, doneFor: x => `${q(x)} erledigen`, chkTitle: 'Erledigt',
-    mDone: '✓ Erledigt', iconChange: 'ändern', mEdit: 'Bearbeiten', editTask: 'Aufgabe bearbeiten', taskName: 'Name der Aufgabe', taskCol: 'Bereich', focusTime: 'Fokuszeit', save: 'Speichern', mSetFocus: 'Als Fokus setzen', mMoveTo: c => `Nach ${c} verschieben`, mColor: 'Farbe', mColorAria: c => `Farbe: ${c}`, mNoColor: 'Keine Farbe', mIcon: 'Symbol', mIconAria: c => `Symbol: ${c}`, mNoIcon: 'Kein Symbol', addIconTitle: 'Symbol wählen', iconSearch: 'Symbol suchen', iconNone: 'Kein Symbol gefunden', mMoreIcons: n => `Mehr Symbole (${n})`, mDelete: 'Löschen',
+    mDone: '✓ Erledigt', iconChange: 'ändern', mEdit: 'Bearbeiten', editTask: 'Aufgabe bearbeiten', taskName: 'Aufgabe', taskCol: 'Bereich', focusTime: 'Fokuszeit', save: 'Speichern', mSetFocus: 'Als Fokus setzen', mMoveTo: c => `Nach ${c} verschieben`, mColor: 'Farbe', mColorAria: c => `Farbe: ${c}`, mNoColor: 'Keine Farbe', mIcon: 'Symbol', mIconAria: c => `Symbol: ${c}`, mNoIcon: 'Kein Symbol', addIconTitle: 'Symbol wählen', iconSearch: 'Symbol suchen', iconNone: 'Kein Symbol gefunden', mMoreIcons: n => `Mehr Symbole (${n})`, mDelete: 'Löschen',
     deleted: x => `${q(x)} gelöscht`, bumped: x => `${q(x)} rückt nach ${q('Als Nächstes')}`, pauseSkip: 'Überspringen', pauseSkipTitle: 'Pause überspringen (Strg+Enter)', mUp: 'Nach oben', mDown: 'Nach unten',
     dotsT: 'Optionen dieser Seite', dotsDur: m => `Dauer: ${m} Min.`, dotsSkipF: 'Zur Pause springen', dotsSkipB: 'Pause überspringen', dotsDone: '„Erledigt“ anzeigen', dotsNote: 'Notiz zeigen', dotsDue: 'Datum zeigen', dotsList: 'Alle Aufgaben zeigen', dotsZen: 'Ruhige Ansicht', dotsCircle: 'Kreis zum Abhaken zeigen', dotsHist: '„Erledigt“ am Ende zeigen', dotsSort: 'Sortieren', dotsByDue: 'Nach Datum', dotsByName: 'Nach Name', sortedDue: 'Nach Datum sortiert', sortedName: 'Nach Name sortiert', dotsClear: 'Als Nächstes leeren', dotsCleared: '„Als Nächstes“ geleert', dotsHelp: 'Hilfe und Tastenkürzel',
     help: 'So geht’s', foldShow: 'Aufklappen', foldHide: 'Einklappen',
@@ -3851,7 +3852,7 @@ emptyLater: 'Empty – drag tasks here that can wait.',
     task1: 'task', tasksN: 'tasks',
     kDone: 'done', kFocus: 'focus', kArrow: '⇧ + ↑↓', kMove: 'move', kColor: 'color', kMenu: 'menu', kDel: 'Del', kDelete: 'delete',
     focusTagTitle: 'Shown on the start page', actions: 'Actions', actionsFor: x => `Actions for ${q(x)}`, doneFor: x => `Mark ${q(x)} as done`, chkTitle: 'Done',
-    mDone: '✓ Done', iconChange: 'change', mEdit: 'Edit', editTask: 'Edit task', taskName: 'Task name', taskCol: 'Section', focusTime: 'Focus time', save: 'Save', mSetFocus: 'Set as focus', mMoveTo: c => `Move to ${c}`, mColor: 'Color', mColorAria: c => `Color: ${c}`, mNoColor: 'No color', mIcon: 'Icon', mIconAria: c => `Icon: ${c}`, mNoIcon: 'No icon', addIconTitle: 'Choose an icon', iconSearch: 'Search icons', iconNone: 'No icon found', mMoreIcons: n => `More icons (${n})`, mDelete: 'Delete',
+    mDone: '✓ Done', iconChange: 'change', mEdit: 'Edit', editTask: 'Edit task', taskName: 'Task', taskCol: 'Section', focusTime: 'Focus time', save: 'Save', mSetFocus: 'Set as focus', mMoveTo: c => `Move to ${c}`, mColor: 'Color', mColorAria: c => `Color: ${c}`, mNoColor: 'No color', mIcon: 'Icon', mIconAria: c => `Icon: ${c}`, mNoIcon: 'No icon', addIconTitle: 'Choose an icon', iconSearch: 'Search icons', iconNone: 'No icon found', mMoreIcons: n => `More icons (${n})`, mDelete: 'Delete',
     deleted: x => `${q(x)} deleted`, bumped: x => `${q(x)} moved to ${q('Next')}`, pauseSkip: 'Skip', pauseSkipTitle: 'Skip the break (Ctrl+Enter)', mUp: 'Move up', mDown: 'Move down',
     dotsT: 'Options for this page', dotsDur: m => `Duration: ${m} min`, dotsSkipF: 'Skip to break', dotsSkipB: 'Skip break', dotsDone: 'Show “Done”', dotsNote: 'Show note', dotsDue: 'Show date', dotsList: 'Show all tasks', dotsZen: 'Calm view', dotsCircle: 'Show circle to complete', dotsHist: 'Show “Done” at the end', dotsSort: 'Sort', dotsByDue: 'By date', dotsByName: 'By name', sortedDue: 'Sorted by date', sortedName: 'Sorted by name', dotsClear: 'Clear Next', dotsCleared: 'Next cleared', dotsHelp: 'Help and shortcuts',
     help: 'How it works', foldShow: 'Show', foldHide: 'Hide',
