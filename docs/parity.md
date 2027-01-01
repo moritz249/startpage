@@ -20,7 +20,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Arrange Start: up to three modules (date, timer, note, up next, done today) above or below the task | ✓ | – | – |
 | “Done” on Start on and off; hidden, it is in ⋯. The same for the completed tasks at the end of the board | ✓ | ✓ | ✓ |
 | Note right away while adding a task | ✓ | ✓ | ✓ |
-| Lists, bold, underlined and struck through text in notes | **open** (shows the marks) | ✓ | ✓ |
+| Lists, bold, underlined and struck through text in notes | ✓ | ✓ | ✓ |
+| Steps to tick off in a note (`- [ ]`), Start and the board show the next one; headings, italics and links in notes | ✓ | – (shows the marks) | – (shows the marks) |
 | Circle to complete a task in the lists on and off; changing its icon there | circle ✓; changing the icon there: in ⋯ of the task | ✓ | ✓ |
 | ⋯ on the board and the list: icons, note and date in the rows on and off, sort by date or name, only what is due today or this week | ✓ but without the filter by due date (**open**) | ✓ | ✓ |
 | Board with three different surfaces instead of counters, + at the bottom right | ✓ | ✓ | ✓ |
