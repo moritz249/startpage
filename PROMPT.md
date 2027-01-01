@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Lesbare Versionsnummer, Version 180)**:
+- Wunsch Moritz: eine Nummer, die Nutzern etwas sagt. Unter Optionen → Allgemein steht jetzt „Alpha 0.2 (180)“, ein Tipp darauf zeigt „Was ist neu“
+- Entscheidung Moritz: 0.3, 0.4 … bei größeren Runden, sonst steigt nur die Zahl in Klammern. „Beta“, sobald andere mittesten, 1.0 ist die erste fertige Version. Wo das steht: [docs/development.md](docs/development.md#version-number)
+- Nur Web-App, iPhone und Android folgen auf Ansage
+- checks.js: TC80 neu. iPhone 13 1319/1319, Desktop 1298/1298. Nicht geprüft: echte Geräte, Safari
+
 **Stand 01.01.2027 (Theme-Store, Version 179)**:
 - Wunsch Moritz: weniger ähnliche Themes in der Auswahl, dafür ein kleiner „Store“, nur ein Klick entfernt. Gestrichen wird keins
 - Fest dabei (`BASE_TILES`): Papier, Kiosk, Bauhaus, Ultra, anksbanks, tokyonight, Desert. Die übrigen zehn (`STORE_TILES`) stehen unter Aussehen → „Theme-Store“ (vorher „Alle Themes“)
