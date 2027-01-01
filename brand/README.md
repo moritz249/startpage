@@ -88,8 +88,11 @@ Die Wellen dürfen langsam ziehen. Bei „Bewegung reduzieren“ stehen sie stil
 
 ## Stand
 
-Willkommensbild und Info-Seite folgen der CI. Eine Stelle weicht noch ab: Die Link-Vorschau setzt den Satz in Instrument Serif.
+Willkommensbild und Info-Seite folgen der CI. Zwei Stellen weichen noch ab:
+
+- Die Link-Vorschau setzt den Satz in Instrument Serif.
+- In der iPhone- und der Android-App hat das Willkommensbild das Logo, aber den Hintergrund des Themes statt „Meer“.
 
 ## Dateien ändern
 
-Quelle ist der Ordner `brand/` im Repo. Logo, Icon und Wellen schreibt `python3 tools/make-brand.py`, die Farbwerte stehen zusätzlich in `brand/tokens.json`.
+Quelle ist der Ordner `brand/` im Repo. Logo (auch für die iPhone- und Android-App), Icon und Wellen schreibt `python3 tools/make-brand.py`, die Farbwerte stehen zusätzlich in `brand/tokens.json`.
