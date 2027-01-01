@@ -634,6 +634,10 @@
       $('setOv').querySelector('[data-go=wall]').click(); document.querySelectorAll('#wps button')[1].click(); $('setBack').click(); const up = setPage;
       check('TC64 Wallpaper wählen, zurück zu Aussehen, Zeile zeigt es', up === 'look' && $('nvWall').textContent === tr('wpNames').verlauf, `${up} / ${$('nvWall').textContent}`);
       setLook('font', 'Lexend'); $('shapesOn').click(); check('TC64 Zeilen zeigen Schrift und Symbole', $('nvFont').textContent === 'Lexend' && $('nvIcons').textContent === tr('icoShapes'), `${$('nvFont').textContent} / ${$('nvIcons').textContent}`); $('shapesOn').click();
+      // TC81 Readable version: the row shows release and build, a tap shows what is new, back leads to the same page
+      setGo('general', false); swVersion(); await tick(); const verT = $('appVer').textContent, verRow = $('setOv').querySelector('[data-go=news]'), verH = verRow.getBoundingClientRect().height; verRow.click();
+      const newsN = $('newsList').children.length, newsOk = setPage === 'news' && $('newsT').textContent === RELEASE && newsN === I18N.de.newsList.length && newsN === I18N.en.newsList.length && fbDetails().startsWith('Mono ' + RELEASE); $('setBack').click();
+      check('TC81 Version lesbar, Tipp zeigt „Was ist neu“', /^Alpha \d+\.\d+ \(.+\)$/.test(verT) && verH >= 44 && newsOk && setPage === 'general', [verT, verH, newsN, setPage].join());
       const noTitle = [...document.querySelectorAll('#setOv .sPage')].map(p => p.dataset.page).filter(p => { setGo(p, false); return !$('setTitle').textContent.trim(); }); check('TC64 Jede Seite hat einen Titel', !noTitle.length, noTitle.join());
       setGo('timer', false); const wide = innerWidth >= 1000; check('TC64 „Alle Aufgaben“ nur in breiten Fenstern', !!$('sideOn').closest('.line').getClientRects().length === wide); $('setOv').querySelector('[data-go=layout]').click();
       $('gridSeg').querySelector('[data-v="1"]').click(); const left = document.body.classList.contains('grid'); $('gridSeg').querySelector('[data-v=""]').click(); check('TC64 Ausrichtung links und zurück', left && !document.body.classList.contains('grid'));

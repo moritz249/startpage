@@ -61,6 +61,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 |---|---|---|---|
 | All built-in themes, light and dark | ✓ | ✓ | ✓ |
 | Theme store: seven fixed themes, ten more to add or try out | ✓ | **open** ¹ | **open** ¹ |
+| Readable version number with “What’s new” | ✓ | **open** | **open** |
 | Light / dark, style, accent colour, wallpaper and font per theme | ✓ | ✓ | ✓ |
 | Strength and speed of the wallpaper | ✓ | ✓ | ✓ |
 | Fonts to choose from, among them Inter, Nunito, Oswald, Bitter and Caveat | ✓ | ✓ | ✓ |

@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Lesbare Versionsnummer, Version 181)**:
+- Wunsch Moritz: eine Nummer, die Nutzern etwas sagt. Unter Optionen → Allgemein steht jetzt „Alpha 0.2 (181)“, ein Tipp darauf zeigt „Was ist neu“
+- Entscheidung Moritz: 0.3, 0.4 … bei größeren Runden, sonst steigt nur die Zahl in Klammern. „Beta“, sobald andere mittesten, 1.0 ist die erste fertige Version. Wo das steht: [docs/development.md](docs/development.md#version-number)
+- Nur Web-App, iPhone und Android folgen auf Ansage
+- checks.js: TC81 neu. iPhone 13 1329/1329, Desktop 1308/1308. Nicht geprüft: echte Geräte, Safari
+
 **Stand 01.01.2027 (Markdown in Notizen, Version 180)**:
 - Wunsch Moritz: Notizen ausbauen statt eines eigenen Schritte-Features, „bisschen wie Obsidian“. Gewählt: „Kleines Markdown“, dazu eine Leiste zum Antippen
 - Notizen zeigen Überschriften, Listen, Schritte zum Abhaken (`- [ ]`), fett, kursiv, unterstrichen, durchgestrichen und Links. Beim Schreiben sieht man die Zeichen
