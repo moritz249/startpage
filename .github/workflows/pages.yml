@@ -33,7 +33,7 @@ jobs:
       # GitHub sometimes doesn't list the artifact yet right after the upload ("No artifacts named ..."), so try again twice
       - id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: ${{ env.ARTIFACT }}
       - if: steps.deployment.outcome == 'failure'
@@ -41,13 +41,13 @@ jobs:
       - id: retry
         if: steps.deployment.outcome == 'failure'
         continue-on-error: true
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: ${{ env.ARTIFACT }}
       - if: steps.retry.outcome == 'failure'
         run: sleep 60
       - id: last
         if: steps.retry.outcome == 'failure'
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: ${{ env.ARTIFACT }}
