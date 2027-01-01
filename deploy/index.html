@@ -429,21 +429,29 @@
   #rowMenu .icons button:hover, #rowMenu .icons button:focus-visible { background: var(--tint2, var(--card)); outline: none; }
   #rowMenu .icons button.on { box-shadow: inset 0 0 0 2px var(--fg); }
   #rowMenu .icons svg { width: 20px; height: 20px; }
-  /* “New task”: icon button in front of the field */
-  #addOv .addLine { display: flex; gap: 8px; align-items: stretch; }
-  #addOv .addLine input { flex: 1; min-width: 0; }
-  #addIcon { flex: none; width: 48px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); border: 1px dashed var(--line); background: none; }
-  #addIcon:hover, #addIcon[aria-expanded=true] { color: var(--fg); border-color: var(--fg); }
-  #addIcon.set { border-style: solid; background: var(--card); }
-  #addIcon svg { width: 22px; height: 22px; pointer-events: none; }
+  /* “New task”: name and note as plain text without boxes, the title is only read out. Rounded pills, except in the themes with straight corners */
+  #addOv { --chR: 999px; --goR: 12px; }
+  body:is([data-style=raster], [data-style=quadrat], [data-style=stijl], [data-style=taktik]) #addOv { --chR: var(--brs); --goR: var(--brs); }
+  #addOvTitle { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #addOv .addLine { position: relative; display: flex; gap: 14px; align-items: flex-start; }
+  #addOv .addTx { flex: 1; min-width: 0; }
+  html body #addOv :is(#addInput, #addNote) { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; caret-color: var(--step); }
+  html body #addOv #addInput { height: 48px; font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+  html body #addOv .xbtn { width: 36px; height: 36px; margin: 6px -8px 0 0; border: 0; background: none; box-shadow: none; }
+  #addOv .xbtn svg { width: 18px; height: 18px; }
+  #addIcon { --ac: var(--fg); flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: color-mix(in srgb, var(--ac) 9%, transparent); }
+  #addIcon.hasC { color: var(--ac); background: color-mix(in srgb, var(--ac) 20%, transparent); }
+  #addIcon:is(:hover, [aria-expanded=true]) { background: color-mix(in srgb, var(--ac) 26%, transparent); }
+  #addIcon svg { width: 24px; height: 24px; pointer-events: none; }
   body.locked #addIcon { display: none; }
   #addInput::placeholder { color: color-mix(in srgb, var(--muted) 80%, var(--fg)); opacity: 1; }
-  /* “✓ Added” next to the title: the field stays where it is while adding several tasks */
-  #addOk { min-width: 0; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* “✓ Added” at the right of the (then empty) note: the field stays where it is while adding several tasks */
+  #addOk { position: absolute; right: 0; top: 48px; line-height: 24px; pointer-events: none; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #addOk.show { animation: panelIn .22s ease; }
   /* Due date: today, tomorrow or the device's own date picker (the field lies invisibly over its button) */
-  #addDue { display: flex; gap: 8px; margin-top: 10px; }
-  #addDue > * { position: relative; flex: 1 1 auto; min-height: 36px; padding: 0 6px; white-space: nowrap; display: grid; place-items: center; font-size: 14px; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); cursor: pointer; }
+  #addOv .addWhen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  #addDue { display: flex; flex: 1 1 auto; min-width: 0; gap: 8px; }
+  #addDue > * { position: relative; flex: 1 1 auto; min-height: 40px; padding: 0 6px; white-space: nowrap; display: grid; place-items: center; font-size: 15px; border-radius: var(--chR); background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); cursor: pointer; }
   #addDue > :hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
   #addDue > :is([aria-pressed=true], .on) { background: var(--fg); color: var(--bg); font-weight: 600; }   /* neutral: colour is reserved for “Add” */
   #addDue > :focus-within { outline: 2px solid var(--fg); outline-offset: 2px; }
@@ -451,26 +459,37 @@
   #addDueT { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #addDate { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
   /* Date found in the text: one button instead of the three, same height, so nothing jumps while typing. A tap removes it */
-  #addHit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 36px; margin-top: 10px; padding: 0 12px; font-size: 14px; font-weight: 600; border-radius: var(--brs); background: color-mix(in srgb, var(--fg) 12%, transparent); color: var(--fg); }   /* tinted, not solid: “Add” stays the only main button */
+  #addHit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 12px; font-size: 15px; font-weight: 600; border-radius: var(--chR); background: color-mix(in srgb, var(--fg) 12%, transparent); color: var(--fg); }   /* tinted, not solid: “Add” stays the only main button */
   #addHit:hover { background: color-mix(in srgb, var(--fg) 18%, transparent); }
   :is(#addHit, #addDue)[hidden] { display: none; }
   #addHit svg { flex: none; width: 16px; height: 16px; }
   #addHit > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #addHitSay { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @media (pointer: coarse) { #addDue > *, #addHit { min-height: 44px; } }
-  #addOv .row { margin-top: 12px; }
-  #addOv .row .pill { flex: 1 1 auto; min-height: 44px; }
+  @media (pointer: coarse) { #addDue > *, #addHit, #addRem { min-height: 44px; } #addDue > * { padding: 0 5px; font-size: 14px; } }
   #addOv .panel { overflow-y: auto; }   /* low windows, or an open keyboard */
   #addOv .panel > :not(#addSugg) { flex: none; }
-  html body #addNote { display: block; margin-top: 8px; min-height: 46px; max-height: 120px; line-height: 1.35; resize: none; }
+  #addOv .panel p.hint { margin: 10px 0 0; }
+  html body #addOv #addNote { min-height: 24px; max-height: 120px; line-height: 24px; resize: none; }
   #addNote::placeholder { color: color-mix(in srgb, var(--muted) 80%, var(--fg)); opacity: 1; }
-  #addRem { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 6px; padding: 0 2px; font-size: 16px; }
-  #addRem[hidden], #addRem .teIn[hidden] { display: none; }
-  #addRem .teVal { gap: 14px; }
-  #addOv .swatches { align-items: center; gap: 14px; min-height: 44px; margin-top: 6px; padding: 0 6px; }
+  /* Reminder: a bell behind the days; switched on it shows its time */
+  #addRem { display: flex; align-items: center; min-height: 40px; border-radius: var(--chR); background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }
+  #addRem:has([aria-pressed=true]) { background: var(--fg); color: var(--bg); }
+  #addRem[hidden], #addTime[hidden] { display: none; }
+  #addRemOn { align-self: stretch; min-width: 44px; display: grid; place-items: center; border-radius: inherit; color: inherit; }
+  #addRemOn svg { width: 19px; height: 19px; }
+  #addRem input { height: 40px; margin: 0; padding: 0 14px 0 0; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; font-weight: 600; outline: none; -webkit-appearance: none; appearance: none; }
+  #addRem input::-webkit-calendar-picker-indicator { display: none; }
+  #addRem:has(:focus-visible) { outline: 2px solid var(--fg); outline-offset: 2px; }
+  /* Colours and the one coloured button share the last line; where that is too narrow, the buttons get their own */
+  #addOv .addEnd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 16px; }
+  #addOv .swatches { flex: 1 1 198px; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 4px; }
   #addOv .swatches button { position: relative; flex: none; }
-  #addOv .swatches button::after { content: ""; position: absolute; inset: -9px -7px; }
-  @media (max-width: 600px) { #addOv .swatches { justify-content: space-between; gap: 0; } #addOv .swatches button::after { inset: -9px; } }
+  #addOv .swatches button::after { content: ""; position: absolute; inset: -9px -4px; }
+  #addOv .row { flex: 1 1 auto; margin: 0; }
+  #addOv .row .pill { flex: 1 1 auto; min-height: 48px; padding: 0 20px; font-size: 15px; border-radius: var(--goR); }
+  html body #addOv #addGo { background: var(--step); color: var(--step-ink); border-color: transparent; }
+  #addForm:not(.ready) #addGo { opacity: .5; }   /* no name yet */
+  @media (max-width: 600px) { html body #addOv #addInput { font-size: 21px; } #addOv .addLine { gap: 12px; } #addOv .addEnd { gap: 12px 16px; } }
   body.simple #addFocus, body.locked #addFocus { display: none; }
   #rowMenu .isearch { display: block; width: calc(100% - 16px); margin: 2px 8px 6px; padding: 8px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 9px; outline: none; }
   #rowMenu .isearch:focus { border-color: var(--fg); }
@@ -1523,7 +1542,6 @@
     /* If iOS does push it anyway: compensate, so everything behind stays in place */
     body:has(:is(#addOv, #noteOv).open) :is(#upNext, #boardOv, #setOv) { transform: translateY(var(--vvTop, 0px)); }
     body:has(:is(#addOv, #noteOv).open) :is(#stage, #actionsHome, #tabbar) { margin-top: var(--vvTop, 0px); margin-bottom: calc(-1 * var(--vvTop, 0px)); }   /* no transform: the tab bar has its own, and Done must stay fixed to the window */
-    #addOv .panel > .phead { order: -2; }
     /* Note on the iPhone: its own field right above the keyboard; the note below the task is display only */
     #noteE { max-height: calc(var(--vvH, 100dvh) - 150px); }
     #histOv, #helpOv { z-index: 12; }
@@ -1800,10 +1818,10 @@
   .teIn input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   .teIn input::-webkit-calendar-picker-indicator { width: 18px; height: 18px; padding: 0; margin-left: 8px; cursor: pointer; background: currentColor; opacity: .7; -webkit-mask: var(--pi) center / contain no-repeat; mask: var(--pi) center / contain no-repeat; }   /* the browser's own icon is black, also in dark themes */
   #teDue { --pi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E"); }
-  :is(#teTime, #addTime) { --pi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+  #teTime { --pi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
   .teIn input::-webkit-date-and-time-value { text-align: right; margin: 0; }
   .ios .teIn input { -webkit-appearance: none; appearance: none; min-width: 120px; }
-  .ios .teIn :is(#teTime, #addTime) { min-width: 64px; }
+  .ios .teIn #teTime { min-width: 64px; }
   .teIn > span { display: none; position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; }
   .ios .teIn.empty > span { display: block; }   /* iOS shows nothing at all in an empty date field */
   .ios .teIn.empty input { color: transparent; }
@@ -2195,23 +2213,29 @@
   <!-- New task -->
   <div class="overlay" id="addOv">
     <form class="panel" id="addForm">
-      <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="addOvTitle" data-t="newTask">Neue Aufgabe</h2><span id="addOk" role="status"></span></div>
-      <p class="hint" id="addHint" role="status"></p>
+      <h2 id="addOvTitle" data-t="newTask">Neue Aufgabe</h2>
       <div class="addLine">
         <button type="button" id="addIcon" aria-haspopup="menu" aria-expanded="false" data-t-title="addIconTitle" data-t-aria="addIconTitle"></button>
-        <input type="text" id="addInput" data-t-ph="addPh" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
+        <div class="addTx">
+          <input type="text" id="addInput" data-t-ph="addPh" data-t-aria="taskName" autocomplete="off" maxlength="200" aria-autocomplete="list" aria-controls="addSugg">
+          <textarea class="reT" id="addNote" rows="1" maxlength="2000" data-t-ph="noteLbl" data-t-aria="noteLbl"></textarea>
+        </div>
+        <button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+        <span id="addOk" role="status"></span>
       </div>
-      <textarea class="reT" id="addNote" rows="1" maxlength="2000" data-t-ph="noteLbl" data-t-aria="noteLbl"></textarea>
-      <div id="addDue" role="group" data-t-aria="dueLbl">
-        <button type="button" id="addToday"></button><button type="button" id="addTomorrow"></button><button type="button" id="addWeek"></button>
-        <label id="addDateL"><span id="addDueT" aria-hidden="true"></span><input type="date" id="addDate" max="2099-12-31" data-t-aria="dueLbl"></label>
+      <p class="hint" id="addHint" role="status"></p>
+      <div class="addWhen">
+        <div id="addDue" role="group" data-t-aria="dueLbl">
+          <button type="button" id="addToday"></button><button type="button" id="addTomorrow"></button><button type="button" id="addWeek"></button>
+          <label id="addDateL"><span id="addDueT" aria-hidden="true"></span><input type="date" id="addDate" max="2099-12-31" data-t-aria="dueLbl"></label>
+        </div>
+        <button type="button" id="addHit" hidden></button><span id="addHitSay" role="status"></span>
+        <div id="addRem" hidden><button type="button" id="addRemOn" aria-pressed="false" data-t-aria="remLbl" data-t-title="remLbl"></button><input type="time" id="addTime" data-t-aria="remTime" hidden></div>
       </div>
-      <button type="button" id="addHit" hidden></button><span id="addHitSay" role="status"></span>
-      <div id="addRem" hidden><label for="addRemOn" data-t="remLbl">Erinnerung</label><span class="teVal"><span class="teIn"><input type="time" id="addTime" data-t-aria="remTime"></span><input type="checkbox" class="switch" id="addRemOn"></span></div>
-      <div class="swatches" id="addColors" role="group" data-t-aria="mColor"></div>
       <div id="addSugg" role="listbox" data-t-aria="knownTasks" hidden></div>
-      <div class="row">
-        <button type="button" class="pill" id="addFocus" data-t="addFocus">Als Fokus</button><button type="submit" class="pill" id="addGo" data-t="add" data-t-title="addTitle">Hinzufügen</button>
+      <div class="addEnd">
+        <div class="swatches" id="addColors" role="group" data-t-aria="mColor"></div>
+        <div class="row"><button type="button" class="pill" id="addFocus" data-t="addFocus">Als Fokus</button><button type="submit" class="pill" id="addGo" data-t="add" data-t-title="addTitle">Hinzufügen</button></div>
       </div>
     </form>
   </div>
@@ -6695,15 +6719,15 @@ function setAddIcon(name) {
   addIcon = name && TASK_ICONS[name] ? name : null;
   const b = $('addIcon');
   b.innerHTML = addIcon ? iconSvg(addIcon, TASK_COLORS[addColor]?.c) : SMILE_PLUS;
-  b.classList.toggle('set', !!addIcon);
+  const c = TASK_COLORS[addColor]?.c; b.classList.toggle('hasC', !!c); if (c) b.style.setProperty('--ac', c); else b.style.removeProperty('--ac');
   const label = addIcon ? iconLabel(addIcon) : '';
   b.title = addIcon ? tr('mIconAria', label) : tr('addIconTitle'); b.setAttribute('aria-label', b.title);
 }
 function setAddColor(key) {
   addColor = key || null;
-  const box = $('addColors'), had = box.contains(document.activeElement);
-  fillSwatches(box, addColor, setAddColor);
-  if (had) box.querySelector('.on').focus({ preventScroll: true });
+  const box = $('addColors'), had = [...box.children].indexOf(document.activeElement);
+  fillSwatches(box, addColor, setAddColor, true);
+  box.children[had]?.focus({ preventScroll: true });
   setAddIcon(addIcon);   // drawn in the colour
 }
 $('addColors').onmousedown = e => e.preventDefault();   // keyboard stays open (touch)
@@ -6724,15 +6748,17 @@ function setAddDue(d) {
   ADD_DAYS.forEach(([id, n, key]) => { $(id).textContent = cap(tr(key)); $(id).setAttribute('aria-pressed', d === dayPlus(n)); });
   $('addDateL').classList.toggle('on', other); $('addDueT').textContent = other ? cap(dueText(d)) : tr('dueDate');
   if ($('addDate').value !== d && document.activeElement !== $('addDate')) $('addDate').value = d;   // never while it is being typed in
-  $('addRem').hidden = !d; $('addRemOn').checked = !!addRem; $('addTime').parentElement.hidden = !addRem;
+  $('addRem').hidden = !d; $('addRemOn').setAttribute('aria-pressed', String(!!addRem)); $('addTime').hidden = !addRem;
   if (document.activeElement !== $('addTime')) $('addTime').value = addRem;
   addRead();
 }
-$('addRemOn').onchange = e => { addRem = e.target.checked ? dueTime(addDue) : ''; setAddDue(addDue); };
-$('addTime').addEventListener('input', () => { if ($('addTime').value) addRem = $('addTime').value; });   // emptied: the old time stays, the switch turns it off
+$('addRemOn').innerHTML = iconSvg('bell');
+$('addRemOn').onmousedown = e => e.preventDefault();   // keyboard stays open (touch)
+$('addRemOn').onclick = () => { addRem = addRem ? '' : dueTime(addDue); setAddDue(addDue); };
+$('addTime').addEventListener('input', () => { if ($('addTime').value) addRem = $('addTime').value; });   // emptied: the old time stays, the bell turns it off
 $('addTime').addEventListener('blur', () => setAddDue(addDue));
-const addNoteGrow = () => { const t = $('addNote'); t.style.height = 'auto'; if (t.value) t.style.height = t.scrollHeight + 2 + 'px'; };
-$('addNote').addEventListener('input', addNoteGrow);
+const addNoteGrow = () => { const t = $('addNote'); t.style.height = 'auto'; if (t.value) t.style.height = t.scrollHeight + 'px'; };
+$('addNote').addEventListener('input', () => { addNoteGrow(); $('addOk').textContent = ''; });
 $('addNote').addEventListener('keydown', noteKey);
 function resetAdd() { setAddColor(null); setAddIcon(null); setAddDue(''); $('addNote').value = ''; addNoteGrow(); }
 ADD_DAYS.forEach(([id, n]) => {
@@ -6849,6 +6875,7 @@ function hitText({ d, r }) {   // Tomorrow, 15:00 · Fri 25 Dec
 }
 function addRead() {
   const v = $('addInput').value; if (!v.trim()) addSkip = false;
+  $('addForm').classList.toggle('ready', !!v.trim());
   addHit = addSkip || addDue ? null : findDate(v);   // a date picked by hand wins
   const b = $('addHit'), x = addHit ? hitText(addHit) : '';
   b.hidden = !addHit; $('addDue').hidden = !!addHit;
@@ -7029,7 +7056,7 @@ function flashRow(text) {
 $('addForm').onsubmit = e => {
   e.preventDefault();
   const v = addName();
-  if (!v) { close('addOv'); return; }      // nothing (more) to add = done
+  if (!v) { $('addInput').focus({ preventScroll: true }); return; }
   submitAdd(v, false);
 };
 $('addFocus').onclick = () => { const v = addName(); if (v) submitAdd(v, false, true); else $('addInput').focus({ preventScroll: true }); };
@@ -7325,13 +7352,13 @@ function rMeta(r) {
 function renderRoutBtn() { $('routBtn').hidden = MINI || !state.routines.length; }
 
 // The six task colours and “none” as dots; pick(key | null)
-function fillSwatches(box, cur, pick) {
-  box.replaceChildren(...[...COLOR_KEYS, null].map(key => {
+function fillSwatches(box, cur, pick, toggle) {   // toggle: no dot for “none”, a second tap takes the colour away
+  box.replaceChildren(...[...COLOR_KEYS, ...(toggle ? [] : [null])].map(key => {
     const b = document.createElement('button'); b.type = 'button'; const title = key ? TASK_COLORS[key].name : tr('mNoColor');
     b.title = title; b.setAttribute('aria-label', tr('mColorAria', title));
     if (key) b.style.background = TASK_COLORS[key].c; else { b.className = 'none'; b.textContent = '×'; }
     if ((cur || null) === key) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
-    b.onclick = () => pick(key);
+    b.onclick = () => pick(toggle && cur === key ? null : key);
     return b;
   }));
 }
