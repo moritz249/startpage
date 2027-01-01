@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 („Neue Aufgabe“: Farben enger beisammen, Version 177)**:
+- Rückmeldung Moritz vom iPhone: zu viel Platz zwischen den Farben. Sie stehen jetzt als Gruppe links statt über die ganze Breite, mit „Als Fokus“ etwas größer
+- iOS bot beim Feld Kontakte an, vermutlich wegen „Name“ in der Beschriftung für Screenreader. Das Wort ist dort und bei „Aufgabe bearbeiten“ weg
+- checks.js: iPhone 13 1302/1302, Desktop 1281/1281. Nicht geprüft: echtes iPhone, vor allem der Kontakt-Vorschlag
+
 **Stand 01.01.2027 (Fedora-App 0.1.1: Vollbild)**:
 - Wunsch Moritz: Vollbild ein und aus, mit F11 oder Knopf in der Titelleiste. Im Vollbild erscheint der Knopf, wenn der Mauszeiger an den oberen Rand kommt
 - Signatur für das RPM ist vorbereitet, aber zurückgestellt (Entscheidung Moritz): [docs/ideas.md](docs/ideas.md), Punkt 5
