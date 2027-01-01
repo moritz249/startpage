@@ -2639,7 +2639,7 @@
       <!-- Overview like in the iPhone settings: rows with icon and arrow lead to sub-pages -->
       <div class="sPage" data-page="main">
         <div class="card nav" id="instCard" hidden>
-          <button type="button" class="nrow" id="instOpen"><i class="nic" style="--c:#2f5fd0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></i><span class="nl"><span data-t="instNav">Mono installieren</span><small class="nsub" data-t="instSub">Als App auf den Startbildschirm</small></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" id="instOpen"><i class="nic" style="--c:#2f5fd0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></i><span class="nl" data-t="instNav">Mono installieren</span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
         <!-- Simple (how everyone starts) or with focus -->
         <div class="modePick" role="group" data-t-aria="wMode">
@@ -3781,21 +3781,20 @@ const I18N = {
     lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', lockAsk2T: 'Letzte Bestätigung', lockAsk2B: n => `Ist die Sperre an, kannst du sie nicht vorzeitig beenden. Sicher für ${n} Min.?`, lockGo2: n => `Ja, ${n} Min. sperren`,
     ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', awakeLbl: 'Display anlassen, solange der Timer läuft',
     getNav: 'Website', getSub: 'Infos und Downloads',
-    instNav: 'Mono installieren', instSub: 'Als App auf den Startbildschirm', instWelcome: 'Als App installieren', instGo: 'Installieren', instOk: 'Verstanden',
-    instLead: 'Mono liegt dann als App auf deinem Startbildschirm und öffnet sich ohne Adressleiste.',
-    instIos: [['Tippe auf „Teilen“', 'Nicht zu sehen? Dann zuerst auf ••• tippen.'], ['Wähle „Zum Home-Bildschirm“', 'Steht weiter unten, manchmal erst unter „Mehr“.'], ['Tippe auf „Hinzufügen“', '„Als Web-App öffnen“ eingeschaltet lassen, falls es dasteht.']],
-    instS: { bar: 'Tippe unten auf', top: 'Tippe oben auf', share: 'Tippe auf „Teilen“', more: 'Tippe auf „Mehr anzeigen“', home: 'Tippe auf „Zum\u00a0Home\u2011Bildschirm“', add: 'Tippe auf „Hinzufügen“', done: 'Fertig! Mono ist installiert.' },
+    instNav: 'Mono installieren', instWelcome: 'Als App installieren', instGo: 'Installieren', instOk: 'Verstanden',
+    instIos: [['Tippe auf „Teilen“', 'Fehlt es? Zuerst •••.'], ['Wähle „Zum Home-Bildschirm“', 'Weiter unten oder unter „Mehr“.'], ['Tippe auf „Hinzufügen“', '']],
+    instS: { bar: 'Tippe unten auf', top: 'Tippe oben auf', share: 'Tippe auf „Teilen“', more: 'Tippe auf „Mehr anzeigen“', home: 'Tippe auf „Zum\u00a0Home\u2011Bildschirm“', add: 'Tippe auf „Hinzufügen“', done: 'Fertig!' },
     instL: { share: 'Teilen', more: 'Mehr anzeigen', home: 'Zum Home\u2011Bildschirm', add: 'Hinzufügen', menu: 'Seitenmenü', dots: 'Mehr' },
-    instMoreSub: 'Steht „Zum Home-Bildschirm“ schon da? Dann gleich darauf tippen.', instHomeSub: 'Steht weiter unten in der Liste.',
-    instHere: 'Jetzt du: hier tippen', instSee: ['Siehst du schon', 'in der Leiste? Tippe gleich darauf.'], instPause: 'Animation anhalten', instPlay: 'Animation abspielen',
-    instAnd: [['Öffne das Menü des Browsers', 'Meist ⋮ oder ≡ oben oder unten am Rand.'], ['Wähle „App installieren“', 'Heißt je nach Browser auch „Zum Startbildschirm hinzufügen“.'], ['Bestätige mit „Installieren“ oder „Hinzufügen“', '']],
-    instIn: b => `Du siehst Mono gerade innerhalb einer anderen App. Von hier aus geht das Installieren nicht. Kopiere den Link und öffne ihn in ${b}.`,
-    instDone: 'Mono ist installiert und liegt bei deinen Apps.',
-    instData: 'Browser und App speichern getrennt. Damit deine Aufgaben mitkommen, schaltet Mono Sync ein: verschlüsselt und ohne Konto.', instTake: 'Aufgaben mitnehmen',
-    instLeadSync: 'Dein Sync-Code kommt mit in die App. Tippe dort auf „Aufgaben laden“. Bleibt die App leer, hilft „Code kopieren“.', instStay: 'Lieber im Browser nutzen', instPlain: 'Ohne Aufgaben installieren',
-    conNav: 'Aufgaben holen', conWelcome: 'Aufgaben von anderem Gerät holen', conOpen: 'Code scannen statt eintippen', conPaste: 'Code einfügen', conBad: 'Da war kein Sync-Code dabei. Kopiere ihn noch einmal oder gib ihn hier ein.',
-    conSteps: [['Öffne Mono am anderen Gerät', 'Tippe dort auf Optionen → Geräte & Sync → „Gerät hinzufügen“. Sonst zuerst „Einschalten“.'], ['Scanne ihn mit der Kamera', 'Safari öffnet sich. Tippe dort auf „Code kopieren“.'], ['Komm hierher zurück', 'Tippe unten auf „Code einfügen“.']],
-    iconAskT: 'Deine Aufgaben laden?', iconAskB: 'Mono verbindet diese App mit deinem anderen Gerät und hält beide gleich. Nur laden, wenn du den Code von deinem eigenen Gerät hast.', iconAskGo: 'Aufgaben laden',
+    instMoreSub: 'Nur falls „Zum Home-Bildschirm“ fehlt.',
+    instHere: 'Hier tippen', instSee: 'schon zu sehen? Direkt antippen.', instPause: 'Animation anhalten', instPlay: 'Animation abspielen',
+    instAnd: [['Öffne das Menü des Browsers', 'Meist ⋮ oder ≡'], ['Wähle „App installieren“', 'Oder „Zum Startbildschirm hinzufügen“'], ['Bestätige', '']],
+    instIn: b => `Geht nur in ${b}. Kopiere den Link und öffne ihn dort.`,
+    instDone: 'Mono ist installiert.',
+    instData: 'Schaltet den verschlüsselten Sync ein.', instTake: 'Aufgaben mitnehmen',
+    instStay: 'Im Browser nutzen', instPlain: 'Ohne Aufgaben',
+    conNav: 'Aufgaben holen', conWelcome: 'Aufgaben von anderem Gerät holen', conOpen: 'Code scannen statt eintippen', conPaste: 'Code einfügen', conBad: 'Kein Sync-Code. Kopiere ihn noch einmal oder gib ihn ein.',
+    conSteps: [['Öffne Mono am anderen Gerät', 'Optionen → Geräte & Sync → „Gerät hinzufügen“'], ['Scanne den Code mit der Kamera', 'In Safari: „Code kopieren“'], ['Komm hierher zurück', '']],
+    iconAskT: 'Deine Aufgaben laden?', iconAskB: 'Nur, wenn der Code von deinem eigenen Gerät ist.', iconAskGo: 'Aufgaben laden',
     fbNav: 'Feedback geben', fbPh: 'Was gefällt dir, was stört dich, was fehlt?', fbMail: 'E-Mail öffnen', fbInfo: x => `Geht mit: ${x}. Keine Aufgaben.`, fbFull: 'Danke für dein Feedback! Morgen kannst du wieder schreiben.', fbCopy: 'Kein Mailprogramm? Adresse kopieren', fbSubject: 'Feedback zu Mono', fbOwn: 'Eigenes Theme', fbDark: 'dunkel', fbLight: 'hell',
     app: 'App', language: 'Sprache', version: 'Version', news: 'Was ist neu', newsList: [
       ['Schritte in Notizen', 'Große Aufgaben in der Notiz in Schritte zerlegen und einzeln abhaken.'],
@@ -3921,21 +3920,20 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', lockAsk2T: 'Last confirmation', lockAsk2B: n => `Once it is locked, you cannot end it early. Are you sure about ${n} min?`, lockGo2: n => `Yes, lock for ${n} min`,
     ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', awakeLbl: 'Keep the screen on while the timer runs',
     getNav: 'Website', getSub: 'About Mono and downloads',
-    instNav: 'Install Mono', instSub: 'As an app on your home screen', instWelcome: 'Install as an app', instGo: 'Install', instOk: 'Got it',
-    instLead: 'Mono then sits on your home screen as an app and opens without the address bar.',
-    instIos: [['Tap “Share”', 'Can’t see it? Tap ••• first.'], ['Choose “Add to Home Screen”', 'It is further down, sometimes under “More”.'], ['Tap “Add”', 'Leave “Open as Web App” switched on if it is shown.']],
-    instS: { bar: 'At the bottom, tap', top: 'At the top, tap', share: 'Tap “Share”', more: 'Tap “View More”', home: 'Tap “Add\u00a0to\u00a0Home\u00a0Screen”', add: 'Tap “Add”', done: 'Done! Mono is installed.' },
+    instNav: 'Install Mono', instWelcome: 'Install as an app', instGo: 'Install', instOk: 'Got it',
+    instIos: [['Tap “Share”', 'Missing? Tap ••• first.'], ['Choose “Add to Home Screen”', 'Further down or under “More”.'], ['Tap “Add”', '']],
+    instS: { bar: 'At the bottom, tap', top: 'At the top, tap', share: 'Tap “Share”', more: 'Tap “View More”', home: 'Tap “Add\u00a0to\u00a0Home\u00a0Screen”', add: 'Tap “Add”', done: 'Done!' },
     instL: { share: 'Share', more: 'View More', home: 'Add to Home Screen', add: 'Add', menu: 'Page Menu', dots: 'More' },
-    instMoreSub: 'Can you already see “Add to Home Screen”? Then tap it right away.', instHomeSub: 'It is further down in the list.',
-    instHere: 'Your turn: tap here', instSee: ['Can you already see', 'in the bar? Tap it right away.'], instPause: 'Pause the animation', instPlay: 'Play the animation',
-    instAnd: [['Open the browser’s menu', 'Usually ⋮ or ≡ at the top or bottom edge.'], ['Choose “Install app”', 'Some browsers call it “Add to Home screen”.'], ['Confirm with “Install” or “Add”', '']],
-    instIn: b => `You are viewing Mono inside another app, and it can’t be installed from here. Copy the link and open it in ${b}.`,
-    instDone: 'Mono is installed. You will find it with your apps.',
-    instData: 'The browser and the app store tasks separately. To bring your tasks along, Mono turns on sync: encrypted and without an account.', instTake: 'Bring my tasks along',
-    instLeadSync: 'Your sync code comes along into the app. Tap “Load tasks” there. If the app stays empty, use “Copy code”.', instStay: 'Use it in the browser instead', instPlain: 'Install without tasks',
-    conNav: 'Get your tasks', conWelcome: 'Get tasks from another device', conOpen: 'Scan the code instead of typing', conPaste: 'Paste code', conBad: 'That was not a sync code. Copy it again or enter it here.',
-    conSteps: [['Open Mono on your other device', 'Go to Settings → Devices & sync → “Add device”. If it is missing, tap “Turn on” first.'], ['Scan it with the camera', 'Safari opens. Tap “Copy code” there.'], ['Come back here', 'Tap “Paste code” below.']],
-    iconAskT: 'Load your tasks?', iconAskB: 'Mono connects this app with your other device and keeps both the same. Only load if the code comes from your own device.', iconAskGo: 'Load tasks',
+    instMoreSub: 'Only if “Add to Home Screen” is missing.',
+    instHere: 'Tap here', instSee: 'already visible? Tap it directly.', instPause: 'Pause the animation', instPlay: 'Play the animation',
+    instAnd: [['Open the browser’s menu', 'Usually ⋮ or ≡'], ['Choose “Install app”', 'Or “Add to Home screen”'], ['Confirm', '']],
+    instIn: b => `Only works in ${b}. Copy the link and open it there.`,
+    instDone: 'Mono is installed.',
+    instData: 'Turns on encrypted sync.', instTake: 'Bring my tasks along',
+    instStay: 'Use in the browser', instPlain: 'Without tasks',
+    conNav: 'Get your tasks', conWelcome: 'Get tasks from another device', conOpen: 'Scan the code instead of typing', conPaste: 'Paste code', conBad: 'Not a sync code. Copy it again or enter it.',
+    conSteps: [['Open Mono on your other device', 'Settings → Devices & sync → “Add device”'], ['Scan the code with the camera', 'In Safari: “Copy code”'], ['Come back here', '']],
+    iconAskT: 'Load your tasks?', iconAskB: 'Only if the code comes from your own device.', iconAskGo: 'Load tasks',
     fbNav: 'Give feedback', fbPh: 'What do you like, what bothers you, what is missing?', fbMail: 'Open email', fbInfo: x => `Included: ${x}. No tasks.`, fbFull: 'Thank you for your feedback! You can write again tomorrow.', fbCopy: 'No mail app? Copy the address', fbSubject: 'Feedback on Mono', fbOwn: 'Own theme', fbDark: 'dark', fbLight: 'light',
     app: 'App', language: 'Language', version: 'Version', news: 'What’s new', newsList: [
       ['Steps in notes', 'Break a large task into steps in its note and tick them off one by one.'],
@@ -8788,17 +8786,17 @@ function renderInstall() {
   // iOS keeps the storage of the home screen app apart from the browser: offer to bring the tasks along first, otherwise the app would start empty
   instAsk = ios && !inApp && !instCode && !instPlain && !!SYNC_URL && hasData();
   const path = inApp || instEvt || instAsk ? null : instPath(), moving = !!path && !matchMedia('(prefers-reduced-motion: reduce)').matches, points = !!path && instPoints();
-  const steps = inApp || instEvt || instAsk ? [] : path ? path.map(k => [instText(k), k === 'more' ? tr('instMoreSub') : k === 'home' ? tr('instHomeSub') : '', instIcon(k)]) : tr(ios ? 'instIos' : 'instAnd');
+  const steps = inApp || instEvt || instAsk ? [] : path ? path.map(k => [instText(k), k === 'more' ? tr('instMoreSub') : '', instIcon(k)]) : tr(ios ? 'instIos' : 'instAnd');
   $('instOv').classList.toggle('film', moving); $('instOv').classList.toggle('pointing', points); $('instFilm').hidden = !moving; instFilm(moving ? path : null);
   const see = path && !points && !instIpad() && instSafari() >= 26, now = $('instNow'); now.hidden = !points && !see; now.className = points ? 'arrow' : ''; now.style.paddingLeft = '';
   if (points) { now.innerHTML = ic('down'); now.append(tr('instHere')); }
-  else if (see) { const [a, b] = tr('instSee'); now.innerHTML = ic('share', tr('instL').share); now.prepend(a); now.append(b); }
-  $('instLead').textContent = inApp ? tr('instIn', ios ? 'Safari' : 'Chrome') : tr(instCode ? 'instLeadSync' : instAsk ? 'instData' : 'instLead');
+  else if (see) { now.innerHTML = ic('share', tr('instL').share); now.append(tr('instSee')); }
+  $('instLead').textContent = inApp ? tr('instIn', ios ? 'Safari' : 'Chrome') : instAsk ? tr('instData') : ''; $('instLead').hidden = !$('instLead').textContent;
   $('instSteps').hidden = !steps.length; stepList($('instSteps'), steps, ios && !path);
   $('instGo').textContent = tr(inApp ? 'copyLink' : instCode ? 'copyCode' : instAsk ? 'instTake' : instEvt ? 'instGo' : 'instOk');
   $('instGo').hidden = moving && !instCode;   // nothing to confirm here: the next tap is in Safari
-  $('instAlt').hidden = !instAsk && !instCode || inApp; $('instAlt').textContent = tr(instCode ? 'instStay' : 'instPlain');
-  $('instLead').hidden = moving && !instCode;
+  $('instAlt').hidden = !instAsk && (!instCode || instCode === sync?.code) || inApp;   // with this browser's own code there is nothing to choose, closing is enough
+  $('instAlt').textContent = tr(instCode ? 'instStay' : 'instPlain');
   if ($('instOv').classList.contains('open')) { if (film && !film.pos) instPlay(); else instFit(); }
 }
 // Reload with the code in the address, so that Safari reads the right manifest (see the head of the page)

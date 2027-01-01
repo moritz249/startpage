@@ -24,6 +24,7 @@ When this guide and [Design](design.md) disagree, Design wins (one coloured next
    with dashed borders.
 4. **One left edge.** Title, section headings and row text line up on a small number of vertical lines.
 5. **Leave things out.** If a piece of information is not needed for the next step, it moves one level deeper or goes.
+6. **Never more text than needed.** People don't read it. Leave out first, then shorten. Explain only what would otherwise go wrong, or when data leaves the device.
 
 ## 2. Navigation
 
