@@ -19,21 +19,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
   /* One screen with one thing to do, then the three steps under water. Shapes in the spirit of the Bauhaus stand for tasks:
-     one at a time comes up behind the waves, gets its tick and goes down again. The waves are those of the app's welcome screen.
+     one after the other comes up behind the waves and gets its tick, once; the last one stays. Colours and waves are those of the app's welcome
+     screen (#welcome in ../index.html), which follows on “Los geht’s”.
      Everything in Space Grotesk. Follows the device's light/dark setting; with reduced motion the picture stands still. */
   @font-face { font-family: "Space Grotesk"; src: url(../fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
 
-  :root { --bg: #eaf0fe; --fg: #14203d; --mut: #4d5873; --acc: #2457e6; --acc-fg: #ffffff; --sea: #2457e6; --card: #ffffff; --soft: #ffffff; --line: #14203d1f; --sun: #ffc83d; --coral: #ff6a55; --ink: #14203d; --ok: #2457e6; --ok-fg: #ffffff; }
+  :root { --bg: #eaf0fe; --fg: #14203d; --mut: #4d5873; --acc: #2563eb; --acc-fg: #ffffff; --sea: #2563eb; --card: #ffffff; --soft: #ffffff; --line: #14203d1f; --sun: #ffc83d; --coral: #ff6a55; --ink: #14203d; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #10182c; --fg: #eef2fc; --mut: #b4bfd8; --acc: #8fb0f5; --acc-fg: #10182c; --sea: #2f5fe0; --card: #1f2b4a; --soft: #ffffff1c; --line: #eef2fc26; --ink: #eef2fc; --ok: #8fb0f5; --ok-fg: #10182c; }
+    :root { --bg: #10182c; --fg: #eef2fc; --mut: #b4bfd8; --acc: #86a8f0; --acc-fg: #10182c; --card: #1f2b4a; --soft: #ffffff1c; --line: #eef2fc26; --ink: #eef2fc; }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; background: var(--bg); color: var(--fg); font: 17px/1.5 "Space Grotesk", "Segoe UI", system-ui, sans-serif; }
   a { color: inherit; text-decoration: none; }
   a:focus-visible, button:focus-visible, summary:focus-visible, .go:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-  .logo { display: flex; align-items: center; gap: 2px; padding: 28px 0; font-size: 27px; line-height: 1; letter-spacing: -.03em; }
-  .logo svg { width: 20px; height: 20px; margin-top: 5px; }
+  .logo { padding: 28px 0; line-height: 0; }   /* brand/logo/mono-on-light.svg, letters in the text colour */
+  .logo svg { width: 84px; height: auto; overflow: visible; }
   main { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; }
   h1 { margin: 0; max-width: 9.5em; padding: 12px 20px 0; font-size: clamp(48px, 7vw, 96px); font-weight: 700; line-height: .98; letter-spacing: -.05em; text-wrap: balance; }
   h1 i { font-style: normal; color: var(--acc); }
@@ -70,8 +71,8 @@
   .s2, .s3 { transform: translateY(330px); }
   .waves { position: absolute; inset: auto 0 0; height: 200px; }
   .waves svg { position: absolute; left: 0; bottom: -1px; width: 200%; height: 100%; display: block; }
-  .waves .w1 { fill: color-mix(in srgb, var(--sea) 26%, var(--bg)); }
-  .waves .w2 { fill: color-mix(in srgb, var(--sea) 55%, var(--bg)); }
+  .waves .w1 { fill: color-mix(in srgb, var(--sea) 16%, var(--bg)); }
+  .waves .w2 { fill: color-mix(in srgb, var(--sea) 42%, var(--bg)); }
   .waves .w3 { fill: var(--sea); }
   .waves::after { content: ""; position: absolute; inset: auto 0 0; height: 18px; background: var(--sea); }   /* no gap when the front wave rises */
 
@@ -92,6 +93,10 @@
   .fT.big { gap: 16px; padding: 0 22px; border-radius: 16px; }
   .fT.big::before { width: 34px; height: 34px; border-width: 4px; }
   .fT.big::after { height: 12px; border-radius: 6px; }
+
+  .end { display: flex; width: fit-content; align-items: center; min-height: 56px; padding: 0 40px; margin: 56px auto 0; border-radius: 28px; background: #ffffff; color: #2563eb; font-size: 18px; font-weight: 600; transition: transform .15s; }
+  .end:hover { transform: translateY(-2px); }
+  .end:focus-visible { outline-color: #ffffff; }
 
   footer { display: flex; gap: 24px; padding: 12px 0 20px; font-size: 14px; color: var(--mut); }
   footer a { padding: 12px 0; }
@@ -118,31 +123,41 @@
     .load { animation-delay: .12s; }
     .links { animation-delay: .22s; }
     @keyframes up { from { opacity: 0; transform: translateY(18px); } }
-    /* 15 s for the three shapes, 5 s each */
-    .shape { animation: sway 5s ease-in-out infinite alternate; }
-    @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
-    .shape g { animation: rise 15s infinite both; }
-    .shape .tick { animation: tick 15s infinite both; }
-    .shape .s2, .s2 .tick { animation-delay: 5s; }
-    .shape .s3, .s3 .tick { animation-delay: 10s; }
-    @keyframes rise {
+    /* Once: triangle, square, then the circle, which stays. 3 s each */
+    .shape g g { animation: pass 3.4s .5s both; }
+    .shape .tick { animation: tick .45s 1.4s ease-out both; }
+    .shape .s2 { animation-delay: 3.5s; } .s2 .tick { animation-delay: 4.4s; }
+    .shape .s1 { animation: stay .9s 6.5s cubic-bezier(.2,.8,.3,1) both; } .s1 .tick { animation-delay: 7.4s; }
+    @keyframes pass {
       0% { transform: translateY(330px); animation-timing-function: cubic-bezier(.2,.8,.3,1); }
-      10%, 25% { transform: translateY(0); animation-timing-function: cubic-bezier(.6,0,.9,.5); }
-      33.3%, 100% { transform: translateY(330px); }
+      26%, 68% { transform: translateY(0); animation-timing-function: cubic-bezier(.6,0,.9,.5); }
+      100% { transform: translateY(330px); }
     }
-    @keyframes tick { 0%, 14% { stroke-dashoffset: 1; opacity: 0; } 14.1% { stroke-dashoffset: 1; opacity: 1; } 18%, 100% { stroke-dashoffset: 0; opacity: 1; } }
-    /* Each layer drifts at its own pace, the middle one the other way, and all rise and fall a little */
-    .waves svg { animation: drift 9s linear infinite, swell 5s ease-in-out infinite alternate; }
-    .waves .w1 { animation-duration: 17s, 7s; }
-    .waves .w2 { animation-duration: 13s, 6s; animation-direction: reverse, alternate-reverse; }
+    @keyframes stay { from { transform: translateY(330px); } }
+    @keyframes tick { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
+    /* Afterwards it only moves a little under the pointer */
+    .all { transition: transform .7s cubic-bezier(.3,1.5,.5,1); }
+    .shape:hover .all { transform: translateY(-10px) rotate(-7deg); }
+    .wO { transform-box: fill-box; transform-origin: center; transition: transform .6s cubic-bezier(.3,1.5,.5,1); }
+    .logo:hover .wO { transform: rotate(-12deg) scale(1.05); }
+    /* The waves drift as slowly as in the app */
+    .waves svg { animation: drift 14s linear infinite; }
+    .waves .w1 { animation-duration: 26s; animation-direction: reverse; }
+    .waves .w2 { animation-duration: 19s; }
     @keyframes drift { to { transform: translateX(-50%); } }
-    @keyframes swell { to { translate: 0 8px; } }
+    /* To the app: the water flows over into the waves of its welcome screen, the rest fades (the same rule is in ../index.html) */
+    @view-transition { navigation: auto; }
+    ::view-transition-group(sea) { animation-duration: .6s; animation-timing-function: cubic-bezier(.3,0,.2,1); }
+    ::view-transition-old(sea) { height: 100%; animation-duration: .25s; }
+    ::view-transition-new(sea) { height: 100%; animation-duration: .35s; }
+    ::view-transition-new(sea):only-child { animation: seaUp .6s cubic-bezier(.2,.8,.3,1) both; }   /* from the end of the info page, where its waves are out of view */
+    @keyframes seaUp { from { transform: translateY(100%); } }
   }
 </style>
 <noscript><style>.devs[hidden] { display: block; }</style></noscript>
 </head>
 <body>
-<b class="logo" role="img" aria-label="Mono">mon<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--ok)"/><path d="M6.8 12.4l3.6 3.6L17.4 8.6" fill="none" stroke="var(--ok-fg)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
+<div class="logo"><svg viewBox="0 0 2510.9 594" role="img" aria-label="mono"><path fill="currentColor" d="M0 579V84.7H112.5V140.5H129.4Q142.8 115.1 173.3 95.8Q203.8 76.4 254.9 76.4Q309 76.4 341.7 98Q374.5 119.7 391.4 153.5H408.3Q425.3 120.5 457.2 98.4Q489.1 76.4 547.5 76.4Q594.2 76.4 631.6 96.1Q669 115.7 691.2 154.7Q713.5 193.7 713.5 251.8V579H599V260.3Q599 217.3 576.2 194.9Q553.3 172.5 512 172.5Q466.4 172.5 440.2 201.7Q414 231 414 285.7V579H299.5V260.3Q299.5 217.3 276.7 194.9Q253.8 172.5 212.5 172.5Q166.9 172.5 140.7 201.7Q114.5 231 114.5 285.7V579ZM1043.6 593Q969.6 593 911.2 562.7Q852.8 532.5 819.4 475.6Q786 418.7 786 339.5V324.2Q786 245.1 819.4 188.2Q852.8 131.3 911.2 101Q969.6 70.7 1043.6 70.7Q1117.6 70.7 1175.9 101Q1234.3 131.3 1267.7 188.2Q1301.1 245.1 1301.1 324.2V339.5Q1301.1 418.7 1267.7 475.6Q1234.3 532.5 1175.9 562.7Q1117.6 593 1043.6 593ZM1043.6 491.1Q1106.4 491.1 1146.5 450.7Q1186.6 410.2 1186.6 336.7V327Q1186.6 253.6 1147 213.1Q1107.3 172.6 1043.6 172.6Q980.8 172.6 940.6 213.1Q900.5 253.6 900.5 327V336.7Q900.5 410.2 940.6 450.7Q980.8 491.1 1043.6 491.1ZM1378 579V84.7H1490.5V154.1H1507.4Q1520.5 125.8 1554.9 101.1Q1589.3 76.4 1658.2 76.4Q1715.3 76.4 1758.9 102.1Q1802.5 127.8 1826.9 174Q1851.4 220.1 1851.4 283V579H1736.9V292Q1736.9 231.8 1707.2 202.5Q1677.5 173.3 1623.7 173.3Q1562.8 173.3 1527.6 213.7Q1492.5 254.2 1492.5 328.6V579Z"/><g class="wO"><circle cx="2213.9" cy="297" r="297" fill="#2563eb"/><path class="wTick" pathLength="1" d="M2085.2 311.8L2174.3 400.9L2347.5 212.8" fill="none" stroke="#ffffff" stroke-width="71.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
 <main>
   <h1>Eine Aufgabe <i>nach der anderen.</i></h1>
   <a class="load" id="load" href="../">Mono öffnen</a>
@@ -158,10 +173,10 @@
           <!-- /downloads -->
   </div>
   <div class="sea" aria-hidden="true">
-    <svg class="shape" viewBox="-110 -110 220 220">
+    <svg class="shape" viewBox="-110 -110 220 220"><g class="all">
       <g class="s1"><circle r="100" fill="var(--sun)"/><path class="tick" d="M-42 4L-12 34L44 -26" stroke="#14203d" pathLength="1"/></g>
       <g class="s2"><rect x="-92" y="-92" width="184" height="260" rx="44" fill="var(--coral)"/><path class="tick" d="M-42 -6L-12 24L44 -36" stroke="#ffffff" pathLength="1"/></g>
-      <g class="s3"><path d="M0 -84L142 170H-142Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="46" stroke-linejoin="round"/><path class="tick" d="M-38 0L-10 28L40 -26" stroke="var(--bg)" pathLength="1"/></g>
+      <g class="s3"><path d="M0 -84L142 170H-142Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="46" stroke-linejoin="round"/><path class="tick" d="M-38 0L-10 28L40 -26" stroke="var(--bg)" pathLength="1"/></g></g>
     </svg>
     <div class="waves">
       <svg class="w1" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 140 C 240 50 480 60 720 130 S 1200 230 1440 140 C 1680 50 1920 60 2160 130 S 2640 230 2880 140 V480 H0 Z"/></svg>
@@ -175,6 +190,7 @@
       <li><div class="fPic" aria-hidden="true"><span class="fT now" style="--l: 62%"></span><span class="fT pick" style="--l: 38%"></span><span class="fT pick" style="--l: 54%"></span></div><h3>Drei auswählen</h3></li>
       <li><div class="fPic" aria-hidden="true"><span class="fT now big" style="--l: 62%"></span></div><h3>Eins machen</h3></li>
     </ol>
+    <a class="end" href="../">Los geht’s</a>
   </section>
 </main>
 <footer><a href="../privacy/">Datenschutz</a><a href="../support/">Kontakt</a><a href="https://github.com/moritz249/startpage">GitHub</a></footer>
@@ -205,6 +221,10 @@
     if (!list.hidden) list.scrollIntoView({ block: 'nearest' });
   };
   other.onclick = () => { show(list.hidden); if (!list.hidden) list.scrollIntoView({ block: 'nearest' }); };
+  // On the way to the app, waves in view flow over into its own (CSS above)
+  const waves = document.querySelector('.waves');
+  addEventListener('pageswap', () => { const y = waves.getBoundingClientRect().top; waves.style.viewTransitionName = y > innerHeight * .4 && y < innerHeight ? 'sea' : ''; });
+  addEventListener('pageshow', () => { waves.style.viewTransitionName = ''; });
   const hash = () => { if (location.hash === '#download') { show(true); list.scrollIntoView({ block: 'nearest' }); } };
   addEventListener('hashchange', hash); hash();
 })();
