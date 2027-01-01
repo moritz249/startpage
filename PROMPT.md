@@ -7,6 +7,7 @@ Was sie aktuell kann:
 **Stand 01.01.2027 (Fedora-App 0.1.1: signiert)**:
 - Wunsch Moritz: Das RPM soll signiert sein, und man soll es prüfen können. `linux/sign.sh` signiert im Release-Build mit dem Secret `MONO_FEDORA_KEY` und bricht ab, wenn der öffentliche Schlüssel (`deploy/download/mono-fedora.asc`) oder der Fingerabdruck in der Anleitung nicht passt
 - Prüfen: `rpmkeys --import` und `rpmkeys -Kv`, beschrieben in `linux/SETUP.md` und in den Release-Notizen
+- Wunsch Moritz: Vollbild ein und aus, mit F11 oder Knopf in der Titelleiste. Im Vollbild erscheint der Knopf am oberen Rand
 - Geprüft auf Fedora 45 im Container mit einem Wegwerf-Schlüssel: gültig, verändert, ohne Signatur, falscher Schlüssel
 
 **Stand 01.01.2027 (Start anpassen, Version 176)**:
