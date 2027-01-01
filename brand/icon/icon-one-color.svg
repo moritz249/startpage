@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 38 108 106" role="img" aria-label="Mono">
+<mask id="a" maskUnits="userSpaceOnUse" x="0" y="0" width="180" height="180"><rect width="180" height="180" fill="#fff"/><rect x="41" y="45" width="98" height="76" rx="21" fill="#000"/></mask>
+<mask id="b" maskUnits="userSpaceOnUse" x="0" y="0" width="180" height="180"><rect width="180" height="180" fill="#fff"/><rect x="31" y="59" width="118" height="90" rx="23" fill="#000"/></mask>
+<mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="180" height="180"><rect width="180" height="180" fill="#fff"/><path d="M70 104L84 118L111 91" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke="#000"/></mask>
+<g fill="currentColor"><rect x="54" y="38" width="72" height="60" rx="14" mask="url(#a)"/><rect x="46" y="50" width="88" height="66" rx="16" mask="url(#b)"/><rect x="36" y="64" width="108" height="80" rx="18" mask="url(#c)"/></g>
+</svg>

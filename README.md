@@ -61,6 +61,7 @@ linux/         Fedora package: a window around the web app
 chrome/        browser extension
 sync-worker/   sync server (Cloudflare Worker)
 docs/          documentation
+brand/         logo, colours and type (German)
 tests/         checks for design, accessibility, sync format and download links
 ```
 
@@ -78,4 +79,4 @@ Every push to `main` publishes `deploy/` via [GitHub Actions](.github/workflows/
 
 The code is under the [MIT License](LICENSE). The fonts in [`deploy/fonts/`](deploy/fonts/LICENSE.md) keep their own license (SIL Open Font License 1.1). The task icons are from [Lucide](https://lucide.dev) (ISC License, notice in `deploy/index.html` next to `TASK_ICONS`).
 
-The name "Mono" and the Mono icon are not covered by the license. If you publish a modified version, please give it a different name and icon.
+The name "Mono", the Mono logo and the Mono icon ([`brand/`](brand/)) are not covered by the license. If you publish a modified version, please give it a different name and icon.

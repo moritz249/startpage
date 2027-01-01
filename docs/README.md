@@ -14,6 +14,7 @@ Kotlin for Java developers, where to change what.
 | [Web app](web-app.md) | `deploy/index.html` from the inside: sections, stored data, languages, updates |
 | [Design](design.md) | Rules for UI and copy, themes, accessibility |
 | [Style guide](style-guide.md) | How a screen is built: navigation, lists, buttons, type, spacing (after Apple's HIG and classic graphic design) |
+| [Logo and brand](../brand/README.md) (German) | Logo files, app icon, brand colours, type, waves, what must not change |
 | [Design tokens](design-tokens.md) | How the native apps get the web app's themes (generated, checked in CI) |
 | [Apps and focus lock](apps.md) | Android, Windows, the browser extension and the `MonoAndroid` bridge |
 | [Development and release](development.md) | Run locally, test, bump versions, build the apps, ship |
