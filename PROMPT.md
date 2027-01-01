@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Fenster „Neue Aufgabe“ ruhiger, Version 175)**:
+- Wunsch Moritz: das Fenster optimieren. Gewählt aus drei Entwürfen: „A: Ruhiger, alles mit einem Tipp“, dabei den Platz besser nutzen
+- Name groß und Notiz ohne Kästen, kein sichtbarer Titel mehr. Tage über die ganze Breite, Erinnerung als Glocke dahinter (an: mit Uhrzeit), Farben und Knopf in einer Zeile; mit „Als Fokus“ zwei Zeilen
+- „Hinzufügen“ trägt die Farbe für den nächsten Schritt und ist blass, bis ein Name dasteht. Ein Klick darauf ohne Namen schließt nicht mehr. Kein „×“ bei den Farben: ein zweiter Tipp nimmt die Farbe weg
+- checks.js: TC52 und TC77 ergänzt. iPhone 13 1296/1296, Desktop 1275/1275. Nicht geprüft: echtes iPhone
+
 **Stand 01.01.2027 (Info-Seite und App aus einem Guss, Version 174)**:
 - Wunsch Moritz: Animation nur ein Durchgang, danach Ruhe, leichte Bewegung beim Hovern; Website geht stimmig in die Landingpage der App über; aus den Einstellungen einfach zur Landingpage; Logo mit dem Haken im letzten o
 - Info-Seite: Dreieck, Quadrat, Kreis einmal (rund 8 s), der Kreis bleibt. Wellen ziehen ruhig weiter wie in der App. Unten neu: Knopf „Los geht’s“
