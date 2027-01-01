@@ -4,11 +4,19 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 01.01.2027 (Lesbare Versionsnummer, Version 180)**:
-- Wunsch Moritz: eine Nummer, die Nutzern etwas sagt. Unter Optionen → Allgemein steht jetzt „Alpha 0.2 (180)“, ein Tipp darauf zeigt „Was ist neu“
+**Stand 01.01.2027 (Lesbare Versionsnummer, Version 181)**:
+- Wunsch Moritz: eine Nummer, die Nutzern etwas sagt. Unter Optionen → Allgemein steht jetzt „Alpha 0.2 (181)“, ein Tipp darauf zeigt „Was ist neu“
 - Entscheidung Moritz: 0.3, 0.4 … bei größeren Runden, sonst steigt nur die Zahl in Klammern. „Beta“, sobald andere mittesten, 1.0 ist die erste fertige Version. Wo das steht: [docs/development.md](docs/development.md#version-number)
 - Nur Web-App, iPhone und Android folgen auf Ansage
-- checks.js: TC80 neu. iPhone 13 1319/1319, Desktop 1298/1298. Nicht geprüft: echte Geräte, Safari
+- checks.js: TC81 neu. iPhone 13 1329/1329, Desktop 1308/1308. Nicht geprüft: echte Geräte, Safari
+
+**Stand 01.01.2027 (Markdown in Notizen, Version 180)**:
+- Wunsch Moritz: Notizen ausbauen statt eines eigenen Schritte-Features, „bisschen wie Obsidian“. Gewählt: „Kleines Markdown“, dazu eine Leiste zum Antippen
+- Notizen zeigen Überschriften, Listen, Schritte zum Abhaken (`- [ ]`), fett, kursiv, unterstrichen, durchgestrichen und Links. Beim Schreiben sieht man die Zeichen
+- Mit Schritten zeigt Start nur den nächsten offenen, aufgeklappt die ganze Notiz. Das Board zeigt „1 von 3 · nächster Schritt“
+- Im leeren Notizfeld steht „Zu groß? Zerlege die Aufgabe in kleine Schritte.“
+- Der Sync bleibt gleich, Notizen sind weiter einfacher Text. iPhone- und Android-App zeigen `[ ]`, `#` und `*` als Text, bis sie dran sind (Entscheidung Moritz: erst die Web-App; docs/parity.md). Laut Code behalten beide die Zeichen beim Sync und Bearbeiten
+- checks.js: TC80 neu, TC14 angepasst. iPhone 13 1328/1328, Desktop 1307/1307. Nicht geprüft: echtes iPhone, Safari, Tastatur über der Leiste
 
 **Stand 01.01.2027 (Theme-Store, Version 179)**:
 - Wunsch Moritz: weniger ähnliche Themes in der Auswahl, dafür ein kleiner „Store“, nur ein Klick entfernt. Gestrichen wird keins
