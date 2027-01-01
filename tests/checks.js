@@ -63,7 +63,7 @@
         }
         delete state.notes['Angebot für Kunde schreiben']; close('boardOv', true); render(); updateStep(); await tick();
       }
-      check(`TC3 genau ein nächster Schritt – ${key}`, document.querySelectorAll('#stage .isStep').length === 1, String(document.querySelectorAll('#stage .isStep').length));
+      check(`TC3 genau ein nächster Schritt – ${key}`, document.querySelectorAll(':is(#stage, #actionsHome) .isStep').length === 1, String(document.querySelectorAll(':is(#stage, #actionsHome) .isStep').length));
       // TC20 Narrow (iPhone): bottom tabs and Aa button easy to read
       for (const sel of ['#tabStart', '#tabBoard', '#tabOpt', '#sizeBtn']) {
         const el = $(sel.slice(1)); if (!el?.offsetParent) continue;
@@ -72,7 +72,7 @@
       }
       // TC22 Customising: every accent colour stays readable (next step), every wallpaper and font takes effect
       const acc = accentPresets(key), badAcc = [];
-      for (const c of acc) { state.accents[key] = c; applyTheme(); updateStep(); const el = document.querySelector('#stage .isStep'); if (el && contrast(el, base) < 4.5) badAcc.push(c + ' ' + contrast(el, base).toFixed(1)); }
+      for (const c of acc) { state.accents[key] = c; applyTheme(); updateStep(); const el = document.querySelector(':is(#stage, #actionsHome) .isStep'); if (el && contrast(el, base) < 4.5) badAcc.push(c + ' ' + contrast(el, base).toFixed(1)); }
       delete state.accents[key]; applyTheme();
       check(`TC22 Akzentfarben lesbar – ${key}`, badAcc.length === 0, `${acc.length} Farben${badAcc.length ? ': ' + badAcc.join(', ') : ''}`);
       const badWp = [null, ...WALLPAPERS].filter(w => { setL('wallpaper', w); return (document.body.dataset.wp || null) !== w || document.body.dataset.theme !== key; });
@@ -173,7 +173,7 @@
     check('TC82 Hinweise bleiben kurz', !longT.length, longT.join(', '));
 
     // TC10 Touch targets on the home screen at least 24 × 24 px (WCAG 2.5.8)
-    const small = [...document.querySelectorAll('#stage button, #settingsBtn, #helpBtn, #upNext')].filter(b => b.offsetParent).filter(b => { const r = b.getBoundingClientRect(); return r.width < 24 || r.height < 24; });
+    const small = [...document.querySelectorAll('#stage button, #actionsHome button, #settingsBtn, #helpBtn, #upNext')].filter(b => b.offsetParent).filter(b => { const r = b.getBoundingClientRect(); return r.width < 24 || r.height < 24; });
     check('TC10 Tippflächen ≥ 24 px', small.length === 0, small.map(b => b.id).join(', '));
 
     // TC12 Transfer: packing and unpacking yields the same tasks
@@ -229,7 +229,7 @@
     setLook('wallpaper', 'punkte'); setLook('font', 'Schmal'); const bauhausId = themeId('bauhaus');
     const nOwn = state.custom.length; $('ownSave').click(); await tick();
     const own = state.custom.at(-1), savedOk = state.custom.length === nOwn + 1 && state.theme === own.id && own.base === 'bauhaus' && own.look.wallpaper === 'punkte' && own.look.font === 'Schmal' && document.body.dataset.theme === bauhausId && document.body.dataset.wp === 'punkte';
-    $('ownName').value = 'Test-Theme'; $('ownName').dispatchEvent(new Event('input'));
+    $('ownT').value = 'Test-Theme'; $('ownT').dispatchEvent(new Event('input'));
     const renamed = own.name === 'Test-Theme' && !$('ownRow').hidden;
     setLook('wallpaper', null); const sepLook = state.looks.bauhaus.wallpaper === 'punkte' && !own.look.wallpaper;   // change stays in the custom theme
     state.theme = 'bauhaus'; applyTheme(); const backWp = document.body.dataset.wp === 'punkte' && $('ownRow').hidden;
@@ -1016,6 +1016,21 @@
         setL('font', 'Theme'); check('TC57 Zurück zum Theme', !document.body.classList.contains('easyRead') && ff($('done')).includes('Space Mono') && getComputedStyle($('task')).textTransform === 'uppercase');
       } finally { delete state.looks[state.theme].font; state.theme = own; applyTheme(); }
     }
+
+    // TC83 Done stays reachable with a long note: fixed, and not inside the scrolling stage (iOS cuts it off there)
+    { const keep = JSON.stringify(state); Object.assign(state, { simple: false, now: ['Lang'], backlog: [], later: [], doneText: null, noteAll: true, notes: { Lang: Array.from({ length: 30 }, (_, i) => `- [ ] Schritt ${i}`).join('\n') } }); applySimple(); showView('start'); render(); await tick();
+      const d = $('done').getBoundingClientRect(), hit = document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2);
+      check('TC83 Erledigt bleibt bei langer Notiz', !$('stage').contains($('done')) && d.height >= 44 && d.bottom <= innerHeight && $('done').contains(hit), `${Math.round(d.top)}–${Math.round(d.bottom)}`);
+      // TC83 Keyboard (simulated) on a phone: a step's name, duration and Done stay above it
+      if (innerWidth <= 600) {
+        const r = document.documentElement.style, kb = Math.round(innerHeight * .42);
+        state.routOn = true; applySimple(); showView('rout'); editRoutine(null); openStep($('reSteps').lastElementChild || (() => { $('reAdd').click(); return $('reSteps').lastElementChild; })());
+        kbReady(); r.setProperty('--kb', kb + 'px'); r.setProperty('--vvH', innerHeight - kb + 'px'); document.body.classList.add('kbUp'); await tick();
+        const box = ['stText', 'stMin', 'stDone'].map(id => $(id).getBoundingClientRect()), top = $('stepOv').querySelector('.panel').getBoundingClientRect().top;
+        check('TC83 Schritt: Felder und Fertig über der Tastatur', top >= 0 && box.every(b => b.height && b.top >= top && b.bottom <= innerHeight - kb), box.map(b => Math.round(b.bottom)).join() + ` ≤ ${innerHeight - kb}`);
+        document.body.classList.remove('kbUp'); fitVV(); close('stepOv', true); close('routEdOv', true);
+      }
+      Object.assign(state, JSON.parse(keep)); save(); applySimple(); showView('start'); render(); }
 
     // TC60 iPhone: tapping the time opens a sheet with two wheels, no keyboard; saved when it closes, the switch turns the timer off
     if (innerWidth <= 600) {
