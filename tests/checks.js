@@ -1156,6 +1156,20 @@
       check('TC74 Notiz an so einer Aufgabe bleibt', state.notes.constructor === 'Notiz' && !state.notes.toString, String(state.notes.constructor));
       close('boardOv', true); Object.assign(state, JSON.parse(keep)); save(); showView('start'); }
 
+    // TC85 Newer colours: apps that only know the first six must neither break nor lose them
+    { const keep = JSON.stringify(state), wasSync = sync; sync = null; Object.assign(state, { now: [], backlog: ['Eins', 'Zwei', 'Drei'], later: [], doneText: null, colors: {}, shades: {}, routines: [] });
+      setColor('Eins', 'pink'); setColor('Zwei', 'gray'); setColor('Drei', 'teal');
+      const out = JSON.parse(syncPayload()), six = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
+      check('TC85 colors enthält nur die sechs alten Farben', COLOR_KEYS.every(k => { setColor('Eins', k); return colorOf('Eins') === k && [undefined, ...six].includes(state.colors.Eins); }), JSON.stringify(state.colors));
+      applySync({ ...out, colors: { ...out.colors, Drei: 'red' } });   // written by such an app, which chose a new colour for the third
+      check('TC85 Sync: neue Farben bleiben, neue Wahl zählt', [colorOf('Eins'), colorOf('Zwei'), colorOf('Drei')].join() === 'pink,gray,red' && !state.shades.Drei, JSON.stringify([state.colors, state.shades]));
+      renameTask('backlog', 0, 'Neu'); const m = mergeSync(out, JSON.parse(syncPayload()), out);
+      check('TC85 Umbenennen und Zusammenführen', m.shades.Neu === 'pink' && m.colors.Neu === 'red' && m.colors.Drei === 'red' && !m.shades.Drei, JSON.stringify([m.colors, m.shades]));
+      const link = await unpackTasks(await packTasks()); check('TC85 Link nimmt neue Farben mit', link.shades.Neu === 'pink', JSON.stringify(link.shades));
+      editRoutine(null, { name: 'R', color: 'blue', shade: 'indigo', steps: [{ t: 'a', min: 1 }] }); close('routEdOv'); await tick();
+      check('TC85 Routine: Farbe in zwei Feldern', state.routines[0]?.color === 'blue' && state.routines[0].shade === 'indigo', JSON.stringify(state.routines));
+      closeRoutPages(); close('routOv', true); Object.assign(state, JSON.parse(keep)); sync = wasSync; save(); hideToast(); showView('start'); }
+
     // TC11 Document language matches the UI
     check('TC11 html lang gesetzt', /^(de|en)/.test(document.documentElement.lang), document.documentElement.lang);
   } finally {
