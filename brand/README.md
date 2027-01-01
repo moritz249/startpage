@@ -43,8 +43,7 @@ Ein Stapel aus drei Karten mit Haken: oben die Aufgabe, die jetzt dran ist, dahi
 | Mono-Blau, Maus darüber | `#1d4fd8` | Hauptknopf |
 | Hellblau | `#86a8f0` | Kachel des App-Icons, blaue Schrift auf dunklem Grund, Akzent der App im Dunkelmodus |
 | Haken-Blau | `#2f5fd0` | Haken im App-Icon, Akzent der App im hellen Modus |
-| Grün | `#38ff9d` | „Erledigt“ und Erfolg auf dunklem Grund, Schrift darauf dunkel |
-| Grün, hell | `#00784a` | dasselbe auf hellem Grund, Schrift darauf weiß |
+| Grün | `#38ff9d` | „Erledigt“ und Erfolg, auf hellem und dunklem Grund. Schrift darauf immer dunkel (`#10182c`) |
 | Schwarz | `#0a0a0a` | Schrift auf Hell, dunkler Hintergrund |
 | Weiß | `#fafaf9` | Schrift auf Dunkel, heller Hintergrund |
 
@@ -59,7 +58,7 @@ Ein Stapel aus drei Karten mit Haken: oben die Aufgabe, die jetzt dran ist, dahi
 
 - Pro Bildschirm ist genau eine Sache farbig: der nächste Schritt.
 - Blau führt, Grün bestätigt: Logo und Hauptknopf sind nie grün.
-- Neongrün nicht auf hellen Grund setzen, dort ist es kaum zu sehen (1,2 : 1).
+- Auf hellem Grund ist das Grün nur Fläche, mit dunkler Schrift oder dunklem Haken darauf (13 : 1). Nie als Schrift oder dünne Linie, dort ist es kaum zu sehen (1,2 : 1).
 - Weiße Schrift auf Mono-Blau hat 5,2 : 1 Kontrast. Mono-Blau auf Schwarz hat nur 3,8 : 1 und auf dunklem Meer 3,4 : 1, für blauen Text auf Dunkel deshalb Hellblau nehmen.
 - Die Themes der App haben eigene Farben, siehe `THEMES.md`. Sie gehören nicht zur CI.
 
