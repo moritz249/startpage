@@ -37,12 +37,12 @@ Before committing, look at every changed hunk: several sessions sometimes work o
 
 ## Version number
 
-The web app shows “Alpha 0.2 (181)” under Settings → General; a tap opens “What’s new”.
+The web app shows “Alpha 0.2 (182)” under Settings → General; a tap opens “What’s new”.
 
 | Part | Where | When it changes |
 |---|---|---|
 | Alpha 0.2 | `RELEASE` in `deploy/index.html` | 0.3, 0.4 … with each larger round of new things. Rewrite `newsList` (German and English) at the same time |
-| 181 | `VERSION` in `deploy/sw.js` | every change to shipped files |
+| 182 | `VERSION` in `deploy/sw.js` | every change to shipped files |
 
 “Beta” starts when other people test, 1.0 is the first finished version.
 

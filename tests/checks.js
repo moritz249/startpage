@@ -1047,8 +1047,15 @@
         check('TC62 iPhone mit Aufgaben: erst mitnehmen anbieten', vis($('instAlt')) === instIos() && ($('instGo').textContent === tr('instTake')) === instIos(), $('instGo').textContent);
         if (instIos()) { $('instAlt').click(); await tick(); }
         const p = $('instOv').querySelector('.panel').getBoundingClientRect();
-        check('TC62 Anleitung mit drei Schritten passt auf den Bildschirm', $('instOv').classList.contains('open') && $('instSteps').children.length === 3 && p.top >= 0 && p.bottom <= innerHeight + 1, `${Math.round(p.top)}–${Math.round(p.bottom)}`);
-        $('instGo').click(); sync = had;
+        const path = instPath();
+        check('TC62 Anleitung passt auf den Bildschirm', $('instOv').classList.contains('open') && $('instSteps').children.length === (path ? path.length : 3) && p.top >= 0 && p.bottom <= innerHeight + 1, `${Math.round(p.top)}–${Math.round(p.bottom)}`);
+        if (film) {
+          const st = film.stage, t = film.t; await new Promise(r => setTimeout(r, 200)); const ran = film.t > t; st.click(); const held = film.t; await new Promise(r => setTimeout(r, 120));
+          check('TC62 Animation läuft und lässt sich anhalten', ran && film.t === held && st.getAttribute('aria-label') === tr('instPlay'), `${t} → ${film.t}`); st.click();
+          const off = film.all.slice(0, film.n).filter((k, i) => { instDraw(i * 2 + 1); const h = film.sc[i].querySelector('[data-hit]').getBoundingClientRect(), r = film.tap.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return x < h.left || x > h.right || y < h.top - 2 || y > h.bottom + 20; });
+          check('TC62 Tipp-Punkt trifft in jedem Schritt die richtige Stelle', !off.length, off.join());
+        }
+        close('instOv'); sync = had;
         let asked = 0; instEvt = { prompt: async () => { asked++; }, userChoice: Promise.resolve({ outcome: 'dismissed' }) }; $('instOpen').click(); await tick();
         check('TC62 Dialog des Browsers statt Anleitung, nur einmal', asked === 1 && !instEvt && !$('instOv').classList.contains('open'), String(asked));
       }

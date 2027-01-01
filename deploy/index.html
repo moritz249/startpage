@@ -1302,6 +1302,43 @@
   .stepList b { font-size: 17px; font-weight: 600; line-height: 30px; }
   .stepList b svg { width: 22px; height: 22px; margin-left: 8px; vertical-align: -4px; }
   .stepList small { grid-column: 2; font-size: 15px; line-height: 1.4; color: color-mix(in srgb, var(--muted) 70%, var(--fg)); }
+  /* iPhone and iPad: a small film of the taps in Safari. Only the place to tap has a name, everything else is grey. Drawn by JS (instDraw) at 330 px height, --k makes it fit */
+  #instFilm { --soft: color-mix(in srgb, var(--fg) 26%, var(--bg)); --pane: var(--bg); --stage: color-mix(in srgb, var(--fg) 9%, var(--bg)); }
+  body.darkNow #instFilm { --pane: color-mix(in srgb, var(--fg) 15%, var(--bg)); --stage: color-mix(in srgb, #000 35%, var(--bg)); }
+  #instFilm svg, #instNow svg { display: block; width: 24px; height: 24px; flex: none; }
+  #instFilm .ifCap { display: flex; align-items: center; gap: 12px; height: 56px; margin-bottom: 10px; font-size: 21px; font-weight: 600; line-height: 1.2; }
+  #instFilm .ifCap > b { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--step); color: var(--step-fg); font-size: 17px; }
+  #instFilm .ifCap > span { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+  #instFilm .ifStage { position: relative; display: block; width: 100%; height: calc(330px * var(--k, 1)); padding: 0; border: 0; border-radius: 24px; background: var(--stage); color: var(--fg); font: inherit; font-size: 17px; text-align: left; overflow: hidden; }
+  #instFilm .ifIn { position: absolute; left: 0; top: 0; width: calc(100% / var(--k, 1)); height: 330px; transform: scale(var(--k, 1)); transform-origin: 0 0; }
+  #instFilm .ifSc { position: absolute; inset: 0; opacity: 0; }
+  #instFilm .ifSc i { display: block; flex: none; background: var(--soft); border-radius: 5px; }
+  #instFilm .ifPane { position: absolute; inset: 22px 10px 10px; padding: 14px 0; border-radius: 24px; background: var(--pane); box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+  #instFilm .ifRow { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 18px; }
+  #instFilm .ifRow.hit { font-weight: 600; background: color-mix(in srgb, var(--step) 20%, transparent); }
+  #instFilm .ifFour { display: flex; justify-content: space-around; padding: 8px 4px 16px; }
+  #instFilm .ifFour > span { width: 76px; display: grid; justify-items: center; align-content: start; gap: 8px; font-size: 13px; font-weight: 600; line-height: 1.15; text-align: center; }
+  #instFilm .ifBar { position: absolute; left: 0; right: 0; display: flex; gap: 10px; justify-content: center; }
+  #instFilm .ifBar > span { display: flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; border-radius: 24px; background: var(--pane); }
+  #instFilm .ifBar > .ifAdr { width: 204px; justify-content: space-between; padding: 0 14px; }
+  #instFilm .ifGrid { display: grid; grid-template-columns: repeat(4, 62px); gap: 34px 20px; justify-content: center; padding-top: 34px; }
+  #instFilm .ifGrid > span { text-align: center; font-size: 14px; font-weight: 600; }
+  #instFilm img { display: block; border-radius: 15px; }
+  #instFilm :is(.ifTap, .ifRing) { position: absolute; left: 0; top: 0; width: 52px; height: 52px; margin: -26px; border-radius: 50%; border: 3px solid var(--step); pointer-events: none; }
+  #instFilm .ifTap { background: color-mix(in srgb, var(--step) 35%, transparent); }
+  #instFilm .ifPlay { position: absolute; inset: 0; display: none; place-items: center; background: color-mix(in srgb, var(--bg) 45%, transparent); }
+  #instFilm .paused .ifPlay { display: grid; } #instFilm .ifPlay svg { width: 64px; height: 64px; fill: currentColor; }
+  #instFilm .ifDots { display: flex; justify-content: center; gap: 7px; margin: 14px 0 4px; }
+  #instFilm .ifDots i { width: 7px; height: 7px; border-radius: 4px; background: var(--soft); } #instFilm .ifDots i.on { background: var(--step); } #instFilm .ifDots i.cur { width: 22px; }
+  #instNow { position: relative; margin: 8px 0 0; font-size: 15px; line-height: 1.4; }
+  #instNow:not(.arrow) svg { display: inline-block; width: 20px; height: 20px; margin: 0 5px; vertical-align: -3px; }
+  #instNow.arrow { display: flex; align-items: center; height: 46px; font-size: 16px; font-weight: 600; }
+  #instNow.arrow svg { position: absolute; left: 0; top: 2px; width: 28px; height: 42px; stroke-width: 3.5; color: var(--step); }
+  #instOv.pointing .panel { padding-bottom: 6px !important; }
+  #instOv.film #instSteps { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* for screen readers */
+  #instOv.film #instGo { width: auto; min-height: 44px; margin-top: 4px; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--fg) !important; font-size: 15px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }   /* the coloured next step is the arrow to Safari's button */
+  #instOv.film #instAlt { margin-top: 0; }
+  @media (prefers-reduced-motion: no-preference) { #instNow.arrow svg { animation: instPoint 1.2s ease-in-out infinite alternate; } @keyframes instPoint { from { transform: translateY(-5px); } } }
   .instAlt { min-height: 44px; margin-top: 8px; padding: 0 12px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
   #conMsg { margin: 0 0 12px; line-height: 1.45; }
   :is(#instGo, #conPaste) { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; }
@@ -2562,9 +2599,11 @@
     <div class="panel">
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="instT" data-t="instNav">Mono installieren</h2></div>
       <p id="instLead"></p>
+      <div id="instFilm" hidden></div>
       <ol id="instSteps" class="stepList"></ol>
       <button type="button" class="pill rGo" id="instGo"></button>
       <button type="button" class="instAlt" id="instAlt"></button>
+      <p id="instNow" hidden></p>
     </div>
   </div>
   <!-- Installed iPhone app without tasks: get the code from another device without typing it -->
@@ -3745,6 +3784,10 @@ const I18N = {
     instNav: 'Mono installieren', instSub: 'Als App auf den Startbildschirm', instWelcome: 'Als App installieren', instGo: 'Installieren', instOk: 'Verstanden',
     instLead: 'Mono liegt dann als App auf deinem Startbildschirm und öffnet sich ohne Adressleiste.',
     instIos: [['Tippe auf „Teilen“', 'Nicht zu sehen? Dann zuerst auf ••• tippen.'], ['Wähle „Zum Home-Bildschirm“', 'Steht weiter unten, manchmal erst unter „Mehr“.'], ['Tippe auf „Hinzufügen“', '„Als Web-App öffnen“ eingeschaltet lassen, falls es dasteht.']],
+    instS: { bar: 'Tippe unten auf', top: 'Tippe oben auf', share: 'Tippe auf „Teilen“', more: 'Tippe auf „Mehr anzeigen“', home: 'Tippe auf „Zum\u00a0Home\u2011Bildschirm“', add: 'Tippe auf „Hinzufügen“', done: 'Fertig! Mono ist installiert.' },
+    instL: { share: 'Teilen', more: 'Mehr anzeigen', home: 'Zum Home\u2011Bildschirm', add: 'Hinzufügen', menu: 'Seitenmenü', dots: 'Mehr' },
+    instMoreSub: 'Steht „Zum Home-Bildschirm“ schon da? Dann gleich darauf tippen.', instHomeSub: 'Steht weiter unten in der Liste.',
+    instHere: 'Jetzt du: hier tippen', instSee: ['Siehst du schon', 'in der Leiste? Tippe gleich darauf.'], instPause: 'Animation anhalten', instPlay: 'Animation abspielen',
     instAnd: [['Öffne das Menü des Browsers', 'Meist ⋮ oder ≡ oben oder unten am Rand.'], ['Wähle „App installieren“', 'Heißt je nach Browser auch „Zum Startbildschirm hinzufügen“.'], ['Bestätige mit „Installieren“ oder „Hinzufügen“', '']],
     instIn: b => `Du siehst Mono gerade innerhalb einer anderen App. Von hier aus geht das Installieren nicht. Kopiere den Link und öffne ihn in ${b}.`,
     instDone: 'Mono ist installiert und liegt bei deinen Apps.',
@@ -3881,6 +3924,10 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     instNav: 'Install Mono', instSub: 'As an app on your home screen', instWelcome: 'Install as an app', instGo: 'Install', instOk: 'Got it',
     instLead: 'Mono then sits on your home screen as an app and opens without the address bar.',
     instIos: [['Tap “Share”', 'Can’t see it? Tap ••• first.'], ['Choose “Add to Home Screen”', 'It is further down, sometimes under “More”.'], ['Tap “Add”', 'Leave “Open as Web App” switched on if it is shown.']],
+    instS: { bar: 'At the bottom, tap', top: 'At the top, tap', share: 'Tap “Share”', more: 'Tap “View More”', home: 'Tap “Add\u00a0to\u00a0Home\u00a0Screen”', add: 'Tap “Add”', done: 'Done! Mono is installed.' },
+    instL: { share: 'Share', more: 'View More', home: 'Add to Home Screen', add: 'Add', menu: 'Page Menu', dots: 'More' },
+    instMoreSub: 'Can you already see “Add to Home Screen”? Then tap it right away.', instHomeSub: 'It is further down in the list.',
+    instHere: 'Your turn: tap here', instSee: ['Can you already see', 'in the bar? Tap it right away.'], instPause: 'Pause the animation', instPlay: 'Play the animation',
     instAnd: [['Open the browser’s menu', 'Usually ⋮ or ≡ at the top or bottom edge.'], ['Choose “Install app”', 'Some browsers call it “Add to Home screen”.'], ['Confirm with “Install” or “Add”', '']],
     instIn: b => `You are viewing Mono inside another app, and it can’t be installed from here. Copy the link and open it in ${b}.`,
     instDone: 'Mono is installed. You will find it with your apps.',
@@ -6957,6 +7004,7 @@ function open(id) {
   window.tourHideIf?.(); window.syncTabs?.();
   const p = $(id).querySelector('.panel');
   if (p && !p.contains(document.activeElement)) p.focus({ preventScroll: true });
+  if (id === 'instOv') instPlay();
 }
 // quiet: don't return focus (switching between tabs on the phone)
 function close(id, quiet) {
@@ -8642,10 +8690,93 @@ async function copyText(text) {
 }
 let instAsk = false, instPlain = false, instCode = '';   // iPhone and iPad, page opened with #sync=…: this code goes along into the app. It stays in the address while the steps are open, because the app starts at that address
 const hasData = () => !!(state.now.length || state.backlog.length || state.later.length || state.routines.length || state.history.length);
+/* iPhone and iPad: where “Share” is depends on the version of Safari (the iOS number in the user agent is frozen, “Version/” is not).
+   iPhone: from 27 behind the page menu left of the address, 26 behind •••, before that in the bar at the bottom. iPad: in the bar at the top.
+   Whoever moved Safari's bar has “Share” in it, that can't be read from here: #instNow says so. */
+const instSafari = () => instIos() && !instInApp() ? +(navigator.userAgent.match(/Version\/(\d+)/)?.[1] || 0) : 0;   // 0 = another browser: the general steps
+const instIpad = () => !/iPhone|iPod/.test(navigator.userAgent);
+const instPath = () => { const v = instSafari(), pad = instIpad();
+  return !v ? null : [...(pad ? ['top'] : v >= 27 ? ['menu', 'share'] : v === 26 ? ['dots', 'share'] : ['bar']), ...(v >= 26 ? ['more'] : []), 'home', 'add']; };
+// The arrow only when the bar is surely where it points: Safari 27 on iPhone, upright, page reached from another one (back button shown) and the height
+// that the one-line bar leaves (about 160 px less than the screen, measured on an iPhone 18 Pro; the two-line bars take more)
+const instPoints = () => { const d = screen.height - innerHeight; return instSafari() >= 27 && !instIpad() && innerWidth < innerHeight && history.length > 1 && d >= 150 && d <= 172; };
+const IC = {
+  menu: '<path d="M3 6h18M3 12h18M3 18h12"/>', dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>', share: '<path d="M12 3v12M8 7l4-4 4 4M7 10.5H5.5V21h13V10.5H17"/>',
+  home: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>', more: '<path d="M5 9l7 7 7-7"/>', ok: '<path d="M5 12.5l5 5 9-10" stroke-width="3"/>', down: '<path d="M14 3v34M4 27l10 10 10-10"/>' };
+const ic = (n, label) => `<svg viewBox="0 0 ${n === 'down' ? '28 42' : '24 24'}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const instIcon = k => k === 'bar' || k === 'top' ? 'share' : k === 'menu' || k === 'dots' ? k : '';   // these steps name a symbol instead of a word
+const instText = k => tr('instS')[k === 'menu' || k === 'dots' ? 'bar' : k];
+function instScene(k) {
+  const L = tr('instL'), g = (w, h = 9, r = 5) => `<i style="width:${w}px;height:${h}px;border-radius:${r}px"></i>`, row = w => `<div class="ifRow">${g(22, 22, 7)}${g(w)}</div>`, hit = `<span data-hit style="display:grid">`;
+  const page = `<div style="padding:${k === 'top' ? 130 : 60}px 40px;display:grid;gap:14px">${g(210, 22, 11)}${g(150, 22, 11)}</div>`, bar = (x, pos = 'bottom:22px') => page + `<div class="ifBar" style="${pos}">${x}</div>`;
+  const small = g(18, 18, 6), adr = a => `<span class="ifAdr">${a}${g(84)}${small}</span>`;
+  const body = {
+    menu: () => bar(`<span>${small}</span>${adr(hit + ic('menu') + '</span>')}<span>${small}</span>`),
+    dots: () => bar(`<span>${small}</span>${adr(small)}${'<span data-hit>' + ic('dots')}</span>`),
+    bar: () => bar(`<span>${small}</span><span>${small}</span><span data-hit>${ic('share')}</span><span>${small}</span><span>${small}</span>`),
+    top: () => bar(`<span>${small}</span>${adr(small)}<span data-hit>${ic('share')}</span>`, 'top:26px'),
+    share: () => `<div class="ifPane" style="left:16%;right:16%">${row(110)}<div class="ifRow hit">${hit}${ic('share')}</span>${L.share}</div>${row(130)}${row(90)}${row(120)}</div>`,
+    more: () => `<div class="ifPane"><div class="ifRow" style="height:62px">${g(44, 44, 11)}${g(150)}</div><div class="ifFour">${`<span>${g(58, 58, 14)}</span>`.repeat(4)}</div><div class="ifFour">${`<span>${g(52, 52, 26)}${g(44)}</span>`.repeat(3)}<span><span data-hit style="display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--soft)">${ic('more')}</span>${L.more}</span></div></div>`,
+    home: () => `<div class="ifPane">${row(150)}${row(120)}${row(160)}${row(110)}<div class="ifRow hit">${hit}${ic('home')}</span>${L.home}</div></div>`,
+    add: () => `<div class="ifPane" style="bottom:-30px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 16px 10px">${g(44, 44, 22)}<span data-hit="below" style="padding:11px 20px;border-radius:22px;background:#2563eb;color:#fff;font-weight:600">${L.add}</span></div><div class="ifRow" style="height:84px;font-size:19px;font-weight:600"><img src="icons/icon-180.png" width="60" height="60" alt="">Mono</div><div class="ifRow" style="justify-content:space-between">${g(150)}<span style="width:52px;height:30px;padding:3px 3px 3px 25px;border-radius:15px;background:#34c759"><i style="width:24px;height:24px;border-radius:50%;background:#fff"></i></span></div></div>`,
+    done: () => { const a = `<span>${g(62, 62, 15)}</span>`; return `<div class="ifGrid">${a.repeat(5)}<span class="ifApp"><img src="icons/icon-180.png" width="62" height="62" alt="">Mono</span>${a.repeat(6)}</div>`; },
+  }[k]();
+  return `<div class="ifSc">${body}</div>`;
+}
+const FILM_STEP = 2, FILM_END = 2.4;   // seconds per tap, and for the finished icon
+let film = null;
+function instFilm(path) {
+  const box = $('instFilm'), key = path && lang + path; if (!path) { film = null; box.replaceChildren(); return; }
+  if (film?.key === key) return;
+  const all = [...path, 'done'];
+  box.innerHTML = `<div class="ifCap" aria-hidden="true"><b></b><span></span></div><button type="button" class="ifStage"><span class="ifIn" aria-hidden="true">${all.map(instScene).join('')}<span class="ifRing"></span><span class="ifTap"></span></span><span class="ifPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span></button><div class="ifDots" aria-hidden="true">${'<i></i>'.repeat(path.length)}</div>`;
+  const q = c => box.querySelector(c), stage = q('.ifStage');
+  film = { key, all, n: path.length, t: 0, at: -1, pos: null, stage, sc: [...box.querySelectorAll('.ifSc')], dots: [...q('.ifDots').children], num: q('.ifCap b'), txt: q('.ifCap span'), tap: q('.ifTap'), ring: q('.ifRing'), app: q('.ifApp') };
+  const label = () => stage.setAttribute('aria-label', tr(stage.classList.contains('paused') ? 'instPlay' : 'instPause')); label();
+  stage.onclick = () => { stage.classList.toggle('paused'); label(); };
+}
+// Opened or the window changed: make everything fit without scrolling, find the places to tap, point to Safari's button
+function instFit() {
+  if (!$('instOv').classList.contains('open')) return;
+  const panel = $('instOv').querySelector('.panel'), box = $('instFilm'), now = $('instNow');
+  if (now.classList.contains('arrow')) { now.style.paddingLeft = ''; const x = innerWidth * .2857 - now.getBoundingClientRect().left; now.firstElementChild.style.left = x - 14 + 'px'; now.style.paddingLeft = x + 24 + 'px'; }   // measured on an iPhone 18 Pro
+  if (!film) return;
+  box.style.setProperty('--k', 1);
+  const k = Math.max(.55, Math.min(1, (film.stage.offsetWidth || 350) / 340, (330 - Math.max(0, panel.scrollHeight - panel.clientHeight)) / 330));
+  box.style.setProperty('--k', k);
+  const b = film.stage.getBoundingClientRect(), z = b.width / film.stage.offsetWidth * k || 1;
+  film.pos = film.sc.slice(0, film.n).map(s => { const h = s.querySelector('[data-hit]'), r = h.getBoundingClientRect(), y = s.style.transform ? new DOMMatrix(s.style.transform).f * z : 0;
+    return [(r.left + r.width / 2 - b.left) / z, (h.dataset.hit ? r.bottom + 17 * z : r.top + r.height / 2) / z - (b.top + y) / z]; });
+}
+function instDraw(t) {
+  const f = film, c = x => Math.max(0, Math.min(1, x)), e = x => 1 - (1 - c(x)) ** 3; if (!f?.pos) return;
+  t %= f.n * FILM_STEP + FILM_END;
+  const i = Math.min(f.n, Math.floor(t / FILM_STEP)), u = t - i * FILM_STEP, end = i === f.n;
+  f.sc.forEach((s, j) => { const a = e(u / .35); s.style.opacity = j === i ? a : j === i - 1 ? 1 - c(u / .2) : 0; s.style.transform = j === i && i && !end ? `translateY(${(1 - a) * 40}px)` : ''; });
+  if (f.at !== i) { f.at = i; const k = f.all[i], sym = instIcon(k);
+    f.num.innerHTML = end ? ic('ok') : i + 1; f.txt.textContent = instText(k); if (sym) f.txt.insertAdjacentHTML('beforeend', ic(sym));
+    f.dots.forEach((d, j) => { d.className = (j <= i ? 'on' : '') + (j === i ? ' cur' : ''); }); }
+  const to = f.pos[Math.min(i, f.n - 1)], from = i && !end ? f.pos[i - 1] : to, m = e((u - .25) / .55), x = from[0] + (to[0] - from[0]) * m, y = from[1] + (to[1] - from[1]) * m;
+  const press = c(1 - Math.abs(u - 1.5) / .15), r = c((u - 1.5) / .45), z = end ? e((u - .15) / .5) : 0;
+  f.tap.style.transform = `translate(${x}px, ${y}px) scale(${1 - press * .28})`; f.tap.style.opacity = end ? 1 - c(u / .2) : i ? 1 : c(u / .3);
+  f.ring.style.transform = `translate(${x}px, ${y}px) scale(${1 + r * 1.1})`; f.ring.style.opacity = !end && r ? 1 - r : 0;
+  f.app.style.transform = `scale(${.4 + .6 * z})`; f.app.style.opacity = z;
+}
+let filmRaf = 0, filmLast = 0;
+function instPlay() {   // runs only while the steps are open
+  cancelAnimationFrame(filmRaf); instFit(); if (!film) return;
+  film.t = 0; film.at = -1; filmLast = 0; instFit(); instDraw(0);
+  const tick = n => { if (!film || !$('instOv').classList.contains('open')) return;
+    if (filmLast && !film.stage.classList.contains('paused')) { film.t += Math.min(.1, (n - filmLast) / 1000); instDraw(film.t); }
+    filmLast = n; filmRaf = requestAnimationFrame(tick); };
+  filmRaf = requestAnimationFrame(tick);
+}
+addEventListener('resize', () => { if ($('instOv').classList.contains('open')) { renderInstall(); } });
 function stepList(ol, steps, share) {
-  ol.replaceChildren(...steps.map(([t, sub], i) => {
+  ol.replaceChildren(...steps.map(([t, sub, sym], i) => {
     const li = document.createElement('li'), b = document.createElement('b'); b.textContent = t; li.append(b);
-    if (share && !i) b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M7 10.5H5.5V21h13V10.5H17"/></svg>');
+    if (sym) b.insertAdjacentHTML('beforeend', ic(sym, tr('instL')[sym]));
+    else if (share && !i) b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M7 10.5H5.5V21h13V10.5H17"/></svg>');
     if (sub) { const s = document.createElement('small'); s.textContent = sub; li.append(s); }
     return li;
   }));
@@ -8656,11 +8787,19 @@ function renderInstall() {
   const inApp = instInApp(), ios = instIos();
   // iOS keeps the storage of the home screen app apart from the browser: offer to bring the tasks along first, otherwise the app would start empty
   instAsk = ios && !inApp && !instCode && !instPlain && !!SYNC_URL && hasData();
-  const steps = inApp || instEvt || instAsk ? [] : tr(ios ? 'instIos' : 'instAnd');
+  const path = inApp || instEvt || instAsk ? null : instPath(), moving = !!path && !matchMedia('(prefers-reduced-motion: reduce)').matches, points = !!path && instPoints();
+  const steps = inApp || instEvt || instAsk ? [] : path ? path.map(k => [instText(k), k === 'more' ? tr('instMoreSub') : k === 'home' ? tr('instHomeSub') : '', instIcon(k)]) : tr(ios ? 'instIos' : 'instAnd');
+  $('instOv').classList.toggle('film', moving); $('instOv').classList.toggle('pointing', points); $('instFilm').hidden = !moving; instFilm(moving ? path : null);
+  const see = path && !points && !instIpad() && instSafari() >= 26, now = $('instNow'); now.hidden = !points && !see; now.className = points ? 'arrow' : ''; now.style.paddingLeft = '';
+  if (points) { now.innerHTML = ic('down'); now.append(tr('instHere')); }
+  else if (see) { const [a, b] = tr('instSee'); now.innerHTML = ic('share', tr('instL').share); now.prepend(a); now.append(b); }
   $('instLead').textContent = inApp ? tr('instIn', ios ? 'Safari' : 'Chrome') : tr(instCode ? 'instLeadSync' : instAsk ? 'instData' : 'instLead');
-  $('instSteps').hidden = !steps.length; stepList($('instSteps'), steps, ios);
+  $('instSteps').hidden = !steps.length; stepList($('instSteps'), steps, ios && !path);
   $('instGo').textContent = tr(inApp ? 'copyLink' : instCode ? 'copyCode' : instAsk ? 'instTake' : instEvt ? 'instGo' : 'instOk');
+  $('instGo').hidden = moving && !instCode;   // nothing to confirm here: the next tap is in Safari
   $('instAlt').hidden = !instAsk && !instCode || inApp; $('instAlt').textContent = tr(instCode ? 'instStay' : 'instPlain');
+  $('instLead').hidden = moving && !instCode;
+  if ($('instOv').classList.contains('open')) { if (film && !film.pos) instPlay(); else instFit(); }
 }
 // Reload with the code in the address, so that Safari reads the right manifest (see the head of the page)
 function installWith(code) { history.replaceState(null, '', location.pathname + location.search + '#sync=' + code); location.reload(); }
