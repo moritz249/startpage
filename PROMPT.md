@@ -4,11 +4,18 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 01.01.2027 (Nachtblaues Icon auf dem Home-Bildschirm, Version 184)**:
+**Stand 01.01.2027 (Nachtblaues Icon auf dem Home-Bildschirm, Version 185)**:
 - Anlass: Mo: das hellblaue Icon passt nicht neben die dunklen Icons im Dunkelmodus. Eine Web-App kann auf dem iPhone kein zweites Icon mitgeben, deshalb eines für beide Modi (Mos Wahl): dunkelblaue Kachel, hellblaue Karte
 - Neu: icons/home-*.png aus tools/make-icons.py, für apple-touch-icon, Manifeste, Meldungen und die Installier-Anleitung. Native Apps, Erweiterungen und Tab-Symbol bleiben hellblau
 - Wer Mono schon auf dem iPhone hat, sieht das neue Icon erst nach erneutem Hinzufügen
-- checks.js: iPhone 13 1331/1331, Desktop 1308/1308. Nicht geprüft: echtes iPhone
+- checks.js: iPhone 13 1332/1332, Desktop 1309/1309. Nicht geprüft: echtes iPhone
+
+**Stand 01.01.2027 (Weniger Text, Version 184)**:
+- Regel Mo: nie mehr Text als nötig, Nutzer lesen ihn nicht
+- Routinen: Die Anleitung ist nur noch Animation, ein Satz und „Verstanden“. Der Hinweis im ersten Lauf entfällt am Handy, am Rechner nennt er nur die Tasten
+- „So geht’s“, i-Texte, Tour, Tipps, leere Listen und Sync-Texte gekürzt, Deutsch und Englisch. Hinweise zu Sperre, fremden Codes und Datenspeicherung sind kürzer, aber noch da
+- Entfallen: i bei „Ausrichtung“, Hinweise unter den Vorlagen und im leeren Routine-Editor
+- checks.js: TC82 neu (Länge der Hinweise), TC13 angepasst. iPhone 13 1332/1332, Desktop 1309/1309. Nicht geprüft: echte Geräte, Safari
 
 **Stand 01.01.2027 (Installieren mit weniger Text, Version 183)**:
 - Regel Mo: „nie mehr Text als nötig, User lesen den Text nicht“. Steht jetzt in brand/README.md und docs/style-guide.md

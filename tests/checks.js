@@ -166,6 +166,12 @@
     const miss = [...de.filter(k => !(k in I18N.en)).map(k => 'en:' + k), ...en.filter(k => !(k in I18N.de)).map(k => 'de:' + k)];
     check('TC9 Wörterbuch vollständig (de/en)', miss.length === 0, miss.slice(0, 8).join(', '));
 
+    // TC82 Little text: hints on the screen stay one short line, i texts short too (Mo: never more text than needed)
+    const lenOf = (k, l) => { const v = I18N[l][k]; return (typeof v === 'function' ? v(25, 5) : v).replace(/<[^>]+>/g, '').length; };
+    const longT = ['de', 'en'].flatMap(l => [...['routIntro', 'routHintKeys', 'routSchedHint', 'routEmpty', 'introB', 'arrHint', 'noteHint', 'devAddHint', 'boardTipText', 'boardTipTouch', 'tour1', 'tour2', 'tour2m', 'tour3', 'tour3m'].map(k => [k, 75]),
+      ...infos.map(b => b.dataset.tTip).filter(k => k && !/^(simpleK|k)eysTip$/.test(k)).map(k => [k, k === 'lockTip' ? 230 : 180])].filter(([k, max]) => lenOf(k, l) > max).map(([k]) => `${l}:${k} ${lenOf(k, l)}`));
+    check('TC82 Hinweise bleiben kurz', !longT.length, longT.join(', '));
+
     // TC10 Touch targets on the home screen at least 24 × 24 px (WCAG 2.5.8)
     const small = [...document.querySelectorAll('#stage button, #settingsBtn, #helpBtn, #upNext')].filter(b => b.offsetParent).filter(b => { const r = b.getBoundingClientRect(); return r.width < 24 || r.height < 24; });
     check('TC10 Tippflächen ≥ 24 px', small.length === 0, small.map(b => b.id).join(', '));
@@ -175,7 +181,7 @@
     check('TC12 Übertragen per Link verlustfrei', JSON.stringify([back.now, back.backlog, back.later]) === JSON.stringify([state.now, state.backlog, state.later]), packed.length + ' Zeichen');
 
     // TC13 i text doesn't stay after a click: a second click closes it
-    const inf = $('gridRow').querySelector('.info'); inf.classList.remove('tipOpen');
+    const inf = $('hlRow').querySelector('.info'); inf.classList.remove('tipOpen');
     inf.click(); const opened = inf.classList.contains('tipOpen'); document.body.click();
     check('TC13 i-Text schließt beim Tippen daneben', opened && !inf.classList.contains('tipOpen'));
 

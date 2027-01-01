@@ -1818,8 +1818,6 @@
   body.stDragging, body.stDragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
   @media (pointer: coarse) { .reRow { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } }
   :is(.reT, .stRow) small { display: block; font-size: 13px; font-weight: 400; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); }
-  #reHint { font-size: 14px; color: var(--muted); margin: 18px 2px 0; text-align: center; }
-  #reHint[hidden] { display: none; }
   .reBar { position: sticky; bottom: 0; z-index: 2; margin: 24px -16px 0; padding: 20px 20px 0; background: linear-gradient(transparent, var(--pbg, var(--panel, var(--bg))) 28%); }
   html body .reBar { padding: 28px 28px calc(var(--tabH) + 8px); margin-inline: -28px; } #routEdOv .rrRow { margin-inline: 0 -12px; } #reEnds { padding-left: 0 !important; }   /* clear of the floating tab bar */
   #routEdOv .reBar { margin-top: auto; padding-top: 28px; }   /* few steps: Start stays at the bottom, as on Start */
@@ -1964,11 +1962,7 @@
   .rrHint kbd { font: inherit; font-size: 12px; padding: 1px 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); }
   /* First visit: what a routine is, with a small looping demo of the run view */
   .rIntro { margin: 4px 0 18px; padding: 16px; border-radius: calc(var(--brl) + 4px); background: color-mix(in srgb, var(--fg) 6%, transparent); }
-  .rIntro h3 { margin: 0 0 10px; font-size: 17px; }
-  .rIntro ol { margin: 0; padding: 0; list-style: none; counter-reset: ri; display: grid; gap: 10px; }
-  .rIntro li { counter-increment: ri; display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 14.5px; line-height: 1.45; }
-  .rIntro li::before { content: counter(ri); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--fg); color: var(--bg); }
-  .rIntro li b { font-weight: 600; }
+  .rIntro p { margin: 0; font-size: 15px; line-height: 1.45; }
   .rIntroBtns { display: flex; justify-content: flex-end; margin-top: 14px; }
   .rDemo { position: relative; height: 150px; margin: 0 0 16px; border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); text-align: center; --rwc: var(--step); }
   .rdCount { position: absolute; top: 14px; left: 0; right: 0; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -2498,10 +2492,9 @@
         <label class="fl" for="reWhen" data-t="routWhen">Wann?</label>
         <input type="text" id="reWhen" maxlength="80" autocomplete="off" data-t-ph="routWhenPh">
         <div class="reSched"><div class="reDays" id="reDays" role="group" data-t-aria="routDays"></div><label class="reTimeL"><span data-t="routTime">Uhrzeit</span><span class="reTimeW"><input type="time" id="reTime"><span class="reTimePh" aria-hidden="true" data-t="routTimePh">keine</span></span></label></div>
-        <p class="reNote" id="reSchedHint" data-t="routSchedHint">Tage und Uhrzeit: Die Routine steht an diesen Tagen oben unter „Heute“. Ist Mono offen, erinnert es dich zur Uhrzeit.</p>
+        <p class="reNote" id="reSchedHint" data-t="routSchedHint">Erinnert dich, solange Mono offen ist.</p>
       </div>
       <div id="reSteps" role="list" data-t-aria="routSteps"></div>
-      <p id="reHint" data-t="routMinHint">Minuten leer lassen = ohne Timer.</p>
       <div class="reBar"><button type="button" class="pill rGo rrBig" id="reStart"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-t="routStart">Starten</span></button><div class="rrRow"><small id="reEnds"></small><button type="button" class="rrQuiet" id="reAdd" data-t-aria="routAddStepA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="routStepPh">Schritt</span></button></div></div>
     </form>
   </div>
@@ -2719,7 +2712,7 @@
       <!-- Start: what it shows, alignment, sizes. The list of all tasks needs a wide window -->
       <div class="sPage" data-page="layout" hidden>
         <section class="sec" id="gridRow"><div class="secT" data-t="arrangeSec">Anordnung</div><div class="card">
-          <div class="line"><span><span data-t="gridLbl">Ausrichtung</span> <button type="button" class="info" data-t-aria="gridInfoAria" data-t-tip="gridTip">i</button></span><div class="seg" id="gridSeg" role="group" data-t-aria="gridLbl"><button type="button" data-v="" data-t="gridMid">Mitte</button><button type="button" data-v="1" data-t="gridLeft">Links</button></div></div>
+          <div class="line"><span><span data-t="gridLbl">Ausrichtung</span></span><div class="seg" id="gridSeg" role="group" data-t-aria="gridLbl"><button type="button" data-v="" data-t="gridMid">Mitte</button><button type="button" data-v="1" data-t="gridLeft">Links</button></div></div>
         </div></section>
         <section class="sec"><div class="secT" data-t="sizeSec">Größe</div><div class="card">
           <div class="field"><div class="fl"><span id="taskSizeL" data-t="taskSize">Größe der Aufgabe</span><output id="taskScaleOut" for="taskScale"></output></div><input type="range" id="taskScale" aria-labelledby="taskSizeL" min="60" max="250" step="5"></div>
@@ -3722,64 +3715,60 @@ const I18N = {
     newTask: 'Neue Aufgabe', newTaskTitle: 'Neue Aufgabe (oder einfach lostippen)', board: 'Board',
     boardTitle: 'Alle Aufgaben: Jetzt, Als Nächstes, Irgendwann (Taste B)',
     close: 'Schließen', closeTitle: 'Schließen (Esc)', info: 'Info', addPh: 'Was steht an?', knownTasks: 'Bekannte Aufgaben',
-    add: 'Hinzufügen', addTitle: 'Hinzufügen und schließen. Enter im Feld fügt hinzu und lässt das Fenster offen.', addOk: '✓ Hinzugefügt', dueDate: 'Datum', inWeek: 'In 1 Woche', addFocus: 'Als Fokus', circleSub: 'Aus: Abhaken geht über ⋯ oder in der geöffneten Aufgabe.', hitAt: (d, t) => `${d}, ${t} Uhr`, hitAria: x => `Erkannt: ${x}. Entfernen`, hitTitle: 'Datum entfernen, der Text bleibt',
+    add: 'Hinzufügen', addTitle: 'Hinzufügen und schließen. Enter im Feld fügt hinzu und lässt das Fenster offen.', addOk: '✓ Hinzugefügt', dueDate: 'Datum', inWeek: 'In 1 Woche', addFocus: 'Als Fokus', circleSub: 'Ohne Kreis: abhaken über ⋯', hitAt: (d, t) => `${d}, ${t} Uhr`, hitAria: x => `Erkannt: ${x}. Entfernen`, hitTitle: 'Datum entfernen, der Text bleibt',
     doneList: 'Erledigt', doneListTitle: 'Erledigte Aufgaben',
     keysAria: 'Tastenkürzel',
     keysTip: 'Klick  Aufgabe öffnen\n↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
-    histClear: 'Liste leeren', histCleared: '„Erledigt“ geleert', tip: 'Tipp', boardTipText: 'Tipp: Aufgaben lassen sich ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben. Angeklickt geht alles auch per Taste (⋯ → Hilfe).', gotIt: 'Verstanden',
-    histTip: 'Hier landen erledigte Aufgaben (die letzten 300).\nDie Minuten zeigen, wie lange der Fokus-Timer für die Aufgabe gelaufen ist.\n↺ holt eine Aufgabe zurück – ist „Jetzt“ leer, wird sie dein Fokus, sonst landet sie in „Als Nächstes“.',
+    histClear: 'Liste leeren', histCleared: '„Erledigt“ geleert', tip: 'Tipp', boardTipText: 'Tipp: Aufgaben ziehen, um sie zu ordnen.', gotIt: 'Verstanden',
+    histTip: 'Die letzten 300 Aufgaben, mit Fokuszeit.\n↺ holt eine zurück.',
     appearance: 'Aussehen', theme: 'Theme', highlight: 'Akzentfarbe', hlInfoAria: 'Info zur Akzentfarbe', hlCustom: 'Eigene Farbe',
-    hlTip: 'Färbt deinen nächsten Schritt: den Knopf, der gerade dran ist, die FOKUS-Plakette und die Fortschrittslinie. Der erste Kreis ist die Farbe des Themes, der bunte am Ende öffnet den Farbwähler. Gilt nur für dieses Theme (hell und dunkel getrennt).',
+    hlTip: 'Färbt deinen nächsten Schritt. Gilt nur für dieses Theme.',
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze', berge: 'Berge', sterne: 'Sterne', blasen: 'Blasen', nordlicht: 'Nordlicht' },
-    arrT: 'Start anpassen', arrAdd: 'Hinzufügen', arrListAria: 'Bausteine auf Start', arrTask: 'Deine Aufgabe', arrHint: 'Ziehen ändert die Reihenfolge. Höchstens drei Bausteine.', arrFull: 'Drei Bausteine sind das Maximum. Nimm erst einen weg, um einen anderen hinzuzufügen.', arrOff: n => `${n} entfernen`, arrMove: n => `${n} verschieben, mit den Pfeiltasten hoch und runter`, arrPlus: n => `${n} hinzufügen`, arrGone: n => `${n} entfernt`, arrCame: n => `${n} hinzugefügt`, arrAbove: n => `${n} steht über der Aufgabe`, arrBelow: n => `${n} steht unter der Aufgabe`, modToday: 'Heute geschafft', todayDone: (n, all) => `${n} von ${all} geschafft`,
+    arrT: 'Start anpassen', arrAdd: 'Hinzufügen', arrListAria: 'Bausteine auf Start', arrTask: 'Deine Aufgabe', arrHint: 'Ziehen ordnet. Höchstens drei.', arrFull: 'Höchstens drei. Nimm erst einen weg.', arrOff: n => `${n} entfernen`, arrMove: n => `${n} verschieben, mit den Pfeiltasten hoch und runter`, arrPlus: n => `${n} hinzufügen`, arrGone: n => `${n} entfernt`, arrCame: n => `${n} hinzugefügt`, arrAbove: n => `${n} steht über der Aufgabe`, arrBelow: n => `${n} steht unter der Aufgabe`, modToday: 'Heute geschafft', todayDone: (n, all) => `${n} von ${all} geschafft`,
     upNext: 'Danach',
     lookFor: n => `Anpassen für ${n}`, ownLbl: 'Als eigenes Theme', ownSave: 'Speichern', ownSaveCopy: 'Kopie speichern', ownName: n => n > 1 ? `Mein Theme ${n}` : 'Mein Theme', ownNameLbl: 'Name des Themes', ownDel: 'Löschen',
-    ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert Theme, Hell oder dunkel, Farben, Wallpaper, Schrift und Symbole als eigenes Theme. Es steht dann bei den Themes und lässt sich umbenennen, weiter anpassen oder löschen.',
-    lookSyncLbl: 'Auf allen Geräten gleich', lookSyncAria: 'Info zum gemeinsamen Aussehen', lookSyncTip: 'An: Theme, Hell oder dunkel, Akzentfarbe, Wallpaper, Schriftart und eigene Themes gelten auf allen deinen Geräten. Änderst du etwas, ändert es sich überall.\nAus: Dieses Gerät hat sein eigenes Aussehen. Schaltest du wieder ein, übernimmt es das gemeinsame.',
-    boardTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen oder in einen anderen Abschnitt zu schieben.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', noteBig: 'Zu groß? Zerlege die Aufgabe in kleine Schritte.', noteEdit: 'Notiz, Enter bearbeitet sie', noteMore: 'Ganze Notiz zeigen', noteLess: 'Nur den nächsten Schritt zeigen',
+    ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert dein Aussehen als neues Theme.',
+    lookSyncLbl: 'Auf allen Geräten gleich', lookSyncAria: 'Info zum gemeinsamen Aussehen', lookSyncTip: 'Aus: Dieses Gerät hat sein eigenes Aussehen.',
+    boardTipTouch: 'Tipp: Aufgaben halten und ziehen, um sie zu ordnen.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', noteBig: 'Zu groß? Zerlege die Aufgabe in kleine Schritte.', noteEdit: 'Notiz, Enter bearbeitet sie', noteMore: 'Ganze Notiz zeigen', noteLess: 'Nur den nächsten Schritt zeigen',
     mdBar: 'Formatieren', mdTodo: 'Schritte', mdList: 'Liste', mdHead: 'Überschrift', mdBold: 'Fett', mdItal: 'Kursiv', mdStrike: 'Durchgestrichen', stepsOf: (d, n) => `${d} von ${n}`, stepsAll: n => n === 1 ? 'Schritt erledigt' : `Alle ${n} Schritte erledigt`, stepDone: 'Schritt erledigt',
     resAsk: x => `${q(x)}: Wo machst du später weiter?`, resBtn: 'Notieren', resT: 'Hier mach ich weiter', resPh: 'z. B. Absatz 3 fertig schreiben', resPre: 'Weiter: ', resOk: 'Fertig',
-    syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Die verschlüsselten Daten auf dem Server werden gelöscht, und der Sync endet auf allen Geräten. Deine Aufgaben bleiben auf jedem Gerät erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung zum Server. Bitte später nochmal versuchen.', syncGone: 'Die Sync-Daten wurden vom Server gelöscht. Sync ist hier jetzt aus, deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
-    syncHow: 'Ohne Konto, verschlüsselt. Danach den QR-Code mit dem anderen Gerät scannen.',
-    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', wpPowerLbl: 'Stärke', wpSoft: 'Zart', wpStrong: 'Kräftig', wpSpeedLbl: 'Tempo', wpCalm: 'Ruhig', wpMid: 'Mittel', wpFast: 'Lebhaft', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Ausrichtung', gridInfoAria: 'Was macht Links ausrichten?', gridTip: 'Zentriert wirkt ruhig, alles liegt in der Mitte. Links ausgerichtet bringt Bewegung: der Blick läuft von links nach rechts zu den Knöpfen.', shapesLbl: 'Formen statt Symbole ● ▲ ■', sideLbl: 'Alle Aufgaben', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'In breiten Fenstern steht neben oder unter deiner Aufgabe die Liste: Jetzt, Als Nächstes und Irgendwann. Abhaken, Menü und Fokus wechseln gehen direkt dort. Unten braucht ein Fenster ab 720 px Höhe. Die Größe änderst du durch Ziehen am Rand der Liste, ein Doppelklick auf den Rand stellt sie zurück.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
-    noteShowT: 'Notiz zeigen', noteHideT: 'Notiz ausblenden', iconsLbl: 'Symbole zeigen', icoOff: 'Aus', laterSub: 'Für alles, was warten kann. Aus: Der Inhalt rückt nach „Als Nächstes“.', laterMoved: n => n === 1 ? '1 Aufgabe steht jetzt in „Als Nächstes“' : `${n} Aufgaben stehen jetzt in „Als Nächstes“`,
-    modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Mit Timer und Board', routOnSub: 'Feste Abläufe, zum Beispiel für morgens', introT: 'So geht Fokus', introB: (f, b) => `Antippen startet ${f} Minuten Fokus, danach ${b} Minuten Pause.`, introGo: 'Ausprobieren', pickFocus: 'Aufgabe für den Fokus wählen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Unter der Liste, für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe. Neue legst du mit + an.',
+    syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Der Sync endet auf allen Geräten. Deine Aufgaben bleiben dort erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung. Bitte später nochmal versuchen.', syncGone: 'Sync-Daten gelöscht, Sync ist aus. Deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
+    syncHow: 'Ohne Konto, verschlüsselt',
+    btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', wpPowerLbl: 'Stärke', wpSoft: 'Zart', wpStrong: 'Kräftig', wpSpeedLbl: 'Tempo', wpCalm: 'Ruhig', wpMid: 'Mittel', wpFast: 'Lebhaft', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Ausrichtung', shapesLbl: 'Formen statt Symbole ● ▲ ■', sideLbl: 'Alle Aufgaben', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'Am Rand der Liste ziehen ändert die Größe. Unten braucht ein hohes Fenster.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
+    noteShowT: 'Notiz zeigen', noteHideT: 'Notiz ausblenden', iconsLbl: 'Symbole zeigen', icoOff: 'Aus', laterSub: 'Aus: Aufgaben rücken nach „Als Nächstes“', laterMoved: n => n === 1 ? '1 Aufgabe steht jetzt in „Als Nächstes“' : `${n} Aufgaben stehen jetzt in „Als Nächstes“`,
+    modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Mit Timer und Board', routOnSub: 'Feste Abläufe, z. B. morgens', introT: 'So geht Fokus', introB: (f, b) => `${f} Min. Fokus, dann ${b} Min. Pause.`, introGo: 'Ausprobieren', pickFocus: 'Aufgabe für den Fokus wählen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe',
     simpleAdded: x => `${q(x)} hinzugefügt`, simpleDup: x => `${q(x)} steht schon in der Liste.`,
-    simpleHistTip: 'Hier landen erledigte Aufgaben (die letzten 300).\n↺ holt eine Aufgabe zurück in die Liste.',
+    simpleHistTip: 'Die letzten 300 Aufgaben.\n↺ holt eine zurück.',
     simpleKeysTip: 'Klick  Aufgabe öffnen\n↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
-    simpleTip: 'Tipp: Aufgaben lassen sich ziehen, um sie zu ordnen. Angeklickt geht alles auch per Taste (⋯ → Hilfe).', simpleTipTouch: 'Tipp: Aufgabe gedrückt halten und ziehen, um sie zu ordnen.',
+    simpleTip: 'Tipp: Aufgaben ziehen, um sie zu ordnen.', simpleTipTouch: 'Tipp: Aufgaben halten und ziehen, um sie zu ordnen.',
     simpleHelp: m => '<ul class="hl">' +
-      helpRow('add', 'Neue Aufgabe', (m ? 'Mit + anlegen.' : 'Mit + oder Taste N anlegen.') + ' „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
-      helpRow('done', 'Erledigt', 'Kreis vor der Aufgabe ' + (m ? 'antippen.' : 'anklicken.') + ' „Rückgängig“ holt sie zurück.') +
-      helpRow('board', 'Ordnen', (m ? 'Gedrückt halten und ziehen.' : 'Zeilen ziehen oder ⇧ + ↑ ↓.') + (state.simpleLater ? ' Was warten kann, kommt nach „Irgendwann“.' : '')) +
-      helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen.' : 'Doppelklick auf die Aufgabe.') + ' Dort stehen auch Datum und Erinnerung. ⋯: Farbe, Symbol, löschen.') +
-      helpRow('step', 'Mehr Funktionen', 'Optionen → oben: „Mit Fokus“ bringt Timer und Board, „Routinen“ schaltest du dort getrennt ein.') + '</ul>',
+      helpRow('add', 'Neue Aufgabe', '„Arzt morgen 15 Uhr“ erinnert dich auch.') +
+      helpRow('edit', 'Ändern', m ? 'Aufgabe antippen.' : 'Doppelklick auf die Aufgabe.') +
+      helpRow('board', 'Ordnen', m ? 'Halten und ziehen.' : 'Ziehen oder ⇧ + ↑ ↓.') +
+      helpRow('step', 'Mehr Funktionen', 'Optionen → „Mit Fokus“ oder „Routinen“.') + '</ul>',
     flowPic: () => helpFlow([['Alles sammeln', 'Neues landet in „Als Nächstes“.'], ['Drei auswählen', 'Zieh höchstens drei nach „Jetzt“.'], ['Eins machen', 'Start zeigt nur diese eine.']], 'Erledigt? Die nächste.'),
-    helpHtml: (m, f, b) => tr('flowPic') + '<ul class="hl">' +
-      helpRow('done', 'Erledigt', m ? 'Fertig? Antippen. Die nächste Aufgabe rückt nach.' : 'Fertig? Klicken oder Strg + Enter. Die nächste rückt nach.') +
-      helpRow('add', 'Neue Aufgabe', (m ? '' : 'Oder einfach lostippen. ') + 'Sie landet in „Als Nächstes“. „Arzt morgen 15 Uhr“ setzt gleich Datum und Erinnerung.') +
-      helpRow('play', 'Timer', `${f} Min. Fokus, dann ${b} Min. Pause. ${m ? 'Zeit antippen' : 'Klick auf die Zeit'} ändert sie.`) +
-      helpRow('step', 'Farbiger Knopf', 'Zeigt immer den nächsten Schritt.') +
-      helpRow('board', 'Board', 'Jetzt (bis zu 3, die 1 ist dein Fokus), Als Nächstes' + (noLater() ? '' : ', Irgendwann') + '. ' + (m ? 'Gedrückt halten und ziehen ordnet.' : 'Zeilen ziehen ordnet, B öffnet es.')) +
-      helpRow('rout', 'Routinen', 'Feste Abläufe wie morgens: Schritt für Schritt, jeder mit eigenem Timer. ' + (m ? 'Eigener Tab unten.' : 'Eigener Tab unten oder Taste R.')) +
-      helpRow('zen', 'Ruhige Ansicht', m ? 'Doppelt auf eine freie Stelle tippen: nur noch die Aufgabe. Einmal daneben tippen holt alles zurück.' : 'Taste F oder ⋯ oben rechts: nur noch die Aufgabe. Doppelklick auf eine freie Stelle geht auch. Klick neben die Aufgabe holt alles zurück.') +
-      helpRow('size', 'Größe', m ? 'Mit zwei Fingern zoomen. Mehr unter Optionen → Fokus.' : '⋯ oben rechts oder Strg + Mausrad.') +
-      helpRow('edit', 'Ändern', (m ? 'Aufgabe antippen, auf Start oder im Board.' : 'Aufgabe anklicken, auf Start oder im Board.') + ' Dort stehen auch Datum und Erinnerung. ⋯ im Board: verschieben, Farbe, löschen.') + '</ul>' +
+    helpHtml: m => tr('flowPic') + '<ul class="hl">' +
+      helpRow('add', 'Neue Aufgabe', (m ? '' : 'Einfach lostippen. ') + '„Arzt morgen 15 Uhr“ erinnert dich auch.') +
+      helpRow('edit', 'Ändern', m ? 'Aufgabe antippen.' : 'Aufgabe anklicken.') +
+      helpRow('board', 'Ordnen', m ? 'Im Board halten und ziehen.' : 'Im Board ziehen.') +
+      helpRow('play', 'Dauer ändern', m ? 'Zeit antippen.' : 'Zeit anklicken.') +
+      helpRow('zen', 'Ruhige Ansicht', m ? 'Doppelt auf eine freie Stelle tippen.' : 'Taste F.') +
+      helpRow('size', 'Größe', m ? 'Mit zwei Fingern zoomen.' : 'Strg + Mausrad.') + '</ul>' +
       (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>Enter</kbd> (neue Aufgabe)</td><td>Hinzufügen, Feld bleibt offen; leer: schließen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Klick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
     syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncPhS: 'Code eingeben', durMax: n => `Höchstens ${n} Minuten`, syncJoin: 'Verbinden',
-    syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncNewT: 'Neuen Code erstellen?', syncNewB: 'Der alte Code gilt dann nicht mehr, seine Daten auf dem Server werden gelöscht. Deine anderen Geräte musst du neu verbinden.', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Ein anderes Gerät hat eine neuere Mono-Version. Bitte Mono aktualisieren, bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
+    syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncNewT: 'Neuen Code erstellen?', syncNewB: 'Der alte Code und seine Daten auf dem Server werden gelöscht. Andere Geräte musst du neu verbinden.', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Bitte Mono aktualisieren. Bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
     syncOkNow: '✓ Alles synchronisiert', syncOkAgo: m => `✓ Synchronisiert · vor ${m} Min.`,
-    devSec: 'Deine Geräte', devAdd: '+ Gerät hinzufügen', devAddT: 'Gerät hinzufügen', devAddHint: 'Wer den Code hat, sieht deine Aufgaben. Gib ihn nur an deine eigenen Geräte.', devJoined: n => `✓ ${q(n)} ist verbunden`, sendLink: 'Link senden', syncSafe: 'Verschlüsselt. Nur deine Geräte können es lesen.', syncLost: 'Gerät verloren?', syncLostSub: 'Ein neuer Code sperrt alle anderen aus.', syncStopLbl: 'Sync ausschalten', syncDelSubAll: 'Beendet den Sync auf allen Geräten.', devThis: 'Dieses Gerät', devRemove: 'Entfernen', devRename: 'Umbenennen', devSave: 'OK', devNamePh: 'Name dieses Geräts', devExt: 'Erweiterung',
+    devSec: 'Deine Geräte', devAdd: '+ Gerät hinzufügen', devAddT: 'Gerät hinzufügen', devAddHint: 'Wer den Code hat, sieht deine Aufgaben.', devJoined: n => `✓ ${q(n)} ist verbunden`, sendLink: 'Link senden', syncSafe: 'Verschlüsselt. Nur deine Geräte können es lesen.', syncLost: 'Gerät verloren?', syncLostSub: 'Ein neuer Code sperrt alle anderen aus.', syncStopLbl: 'Sync ausschalten', syncDelSubAll: 'Beendet den Sync auf allen Geräten.', devThis: 'Dieses Gerät', devRemove: 'Entfernen', devRename: 'Umbenennen', devSave: 'OK', devNamePh: 'Name dieses Geräts', devExt: 'Erweiterung',
     devToday: 'heute aktiv', devAgo: n => n === 1 ? 'gestern aktiv' : `vor ${n} Tagen aktiv`, devNone: 'Noch kein anderes Gerät.',
-    devRemoved: n => `${q(n)} wird abgemeldet`, devOut: 'Dieses Gerät wurde vom Sync abgemeldet. Deine Aufgaben bleiben hier.',
-    syncTip: 'Deine Aufgaben auf allen Geräten: QR-Code mit dem Handy scannen oder den Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt – der Code bleibt auf deinen Geräten, der Server sieht nur unlesbare Daten. Kein Konto, keine E-Mail.\nWer den Code hat, sieht deine Aufgaben. „Neuer Code“ macht den alten ungültig.\nDer Timer läuft auf allen Geräten gemeinsam. Das Theme ist überall gleich, unter Aussehen kannst du das für ein Gerät ausschalten. Größen bleiben pro Gerät.',
-    fontsEasy: 'Besonders gut lesbar', fontsEasyAria: 'Info zu gut lesbaren Schriften', fontsEasyTip: 'Atkinson: Ähnliche Zeichen wie I, l und 1 sind klar verschieden. Gemacht für Menschen mit Sehschwäche.\nLexend: breite, ruhige Buchstaben mit mehr Abstand.\nOpenDyslexic: unten schwerere Buchstaben. Manche mit Legasthenie mögen sie, in Studien liest man damit im Schnitt nicht besser.\nNimm, was sich für dich am leichtesten liest. Gilt für alle Texte in diesem Theme.',
+    devRemoved: n => `${q(n)} wird abgemeldet`, devOut: 'Vom Sync abgemeldet. Deine Aufgaben bleiben hier.',
+    syncTip: 'QR-Code scannen oder Code am anderen Gerät eingeben.\nEnde-zu-Ende verschlüsselt, ohne Konto.\nWer den Code hat, sieht deine Aufgaben.',
+    fontsEasy: 'Besonders gut lesbar', fontsEasyAria: 'Info zu gut lesbaren Schriften', fontsEasyTip: 'Atkinson: I, l und 1 sind klar verschieden.\nLexend: breit und ruhig.\nOpenDyslexic: unten schwerer. In Studien liest man damit im Schnitt nicht besser.',
     font: 'Schriftart', taskSize: 'Aufgabe', sizeToast: n => `Größe der Aufgabe: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'Info zum Timer',
-    timerTip: 'Nach der Fokuszeit ertönt ein kurzes Signal (bist du in einem anderen Tab oder Fenster, kommt zusätzlich eine Benachrichtigung) und die Pause ist bereit – starten tust du sie selbst. Solange der Timer läuft, bleibt das Display an (abschaltbar). Ein Tipp neben die Aufgabe (oder F) blendet alles außer der Aufgabe aus und holt es wieder zurück. Im Fokus passiert das nach 30 Sekunden ohne Eingabe von selbst.',
+    timerTip: 'Ist die Zeit um, kommt ein Ton. Die Pause startest du selbst. Nach 30 Sekunden ohne Eingabe siehst du nur noch die Aufgabe.',
     timerShow: 'Timer auf Start', tEditTitle: 'Dauer ändern', timerSwitch: 'Timer', timerTurnOn: 'Timer einschalten', focusLen: 'Fokus in Minuten', breakLen: 'Pause in Minuten', breakLbl: 'Pause', minShort: 'Min.',
-    lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Solange die Fokuszeit läuft, sind YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X und Reddit gesperrt – in allen Browsern und Apps. Alles andere geht normal, du kannst am Gerät weiterarbeiten. Gilt für jeden Fokus. Ganzes Gerät: nur Aufgabe und Minuten, keine anderen Apps, kein Internet, kein Ausschalten. Gilt nur für den nächsten Fokus, Play fragt vorher nach. Anhalten hebt keine Sperre auf. Beim ersten Mal fragt das Gerät einmal nach der Erlaubnis. Welche Seiten gesperrt werden, wählst du darunter: hervorgehoben = gesperrt. Eigene Seiten trägst du darunter ein, × nimmt sie wieder raus.', siteChipsAria: 'Gesperrte Seiten', siteAddPh: 'Seite, z. B. spiegel.de', siteAddBtn: 'Hinzufügen', siteBad: 'Das ist keine Adresse wie spiegel.de', siteMax: 'Mehr eigene Seiten gehen nicht', siteGone: d => `${d} wird nicht mehr gesperrt`, siteDelAria: d => `${d} nicht mehr sperren`, blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht – ohne Erlaubnis geht es nicht. Beim nächsten Fokus fragt das Gerät noch mal.',
-    lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. nur Fokus. Bis die Zeit um ist, geht nichts anderes – kein Anhalten, kein Abbrechen, keine anderen Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', lockAsk2T: 'Letzte Bestätigung', lockAsk2B: n => `Ist die Sperre an, kannst du sie nicht vorzeitig beenden. Sicher für ${n} Min.?`, lockGo2: n => `Ja, ${n} Min. sperren`,
-    ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Hebt die Einrichtung als Geräteinhaber auf. Danach sperrt Mono nicht mehr ganz und lässt sich normal deinstallieren. Für die echte Sperre muss sie wieder per Kabel eingerichtet werden.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', awakeLbl: 'Display anlassen, solange der Timer läuft',
+    lockSec: 'Sperre im Fokus', lockOff: 'Aus', lockSites: 'Ablenkende Seiten', lockDevice: 'Ganzes Gerät', lockInfoAria: 'Was machen die Sperren?', lockTip: 'Ablenkende Seiten: Markierte Seiten sind im Fokus gesperrt, alles andere geht.\nGanzes Gerät: nur die Aufgabe, bis die Zeit um ist. Gilt für den nächsten Fokus.\nAnhalten hebt keine Sperre auf.', siteChipsAria: 'Gesperrte Seiten', siteAddPh: 'Seite, z. B. spiegel.de', siteAddBtn: 'Hinzufügen', siteBad: 'Das ist keine Adresse wie spiegel.de', siteMax: 'Mehr eigene Seiten gehen nicht', siteGone: d => `${d} wird nicht mehr gesperrt`, siteDelAria: d => `${d} nicht mehr sperren`, blockOk: t => `Ablenkende Seiten gesperrt bis ${t}`, blockFail: 'Seiten-Sperre läuft nicht: Erlaubnis fehlt. Der nächste Fokus fragt nochmal.',
+    lockAskT: 'Gerät wirklich sperren?', lockAskB: n => `${n} Min. geht nichts anderes: kein Anhalten, kein Abbrechen, keine Apps, kein Internet.`, lockGo: 'Sperren', lockNo: 'Abbrechen', lockAsk2T: 'Letzte Bestätigung', lockAsk2B: n => `Ist die Sperre an, kannst du sie nicht vorzeitig beenden. Sicher für ${n} Min.?`, lockGo2: n => `Ja, ${n} Min. sperren`,
+    ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Mono sperrt dann nicht mehr das ganze Gerät und lässt sich deinstallieren. Neu einrichten geht nur per Kabel.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', awakeLbl: 'Display anlassen, solange der Timer läuft',
     getNav: 'Website', getSub: 'Infos und Downloads',
     instNav: 'Mono installieren', instWelcome: 'Als App installieren', instGo: 'Installieren', instOk: 'Verstanden',
     instIos: [['Tippe auf „Teilen“', 'Fehlt es? Zuerst •••.'], ['Wähle „Zum Home-Bildschirm“', 'Weiter unten oder unter „Mehr“.'], ['Tippe auf „Hinzufügen“', '']],
@@ -3804,9 +3793,9 @@ const I18N = {
       ['Fünf neue Schriften', 'Inter, Nunito, Oswald, Bitter und Caveat.'],
       ['Neues Logo', 'Das letzte o in Mono trägt jetzt einen Haken.']
     ], checkUpdate: 'Nach Update suchen', shareApp: 'Mono teilen', shareAppT: 'Die App', shareAppSub: 'Öffnet Mono direkt im Browser', shareInfoT: 'Die Info-Seite', shareInfoSub: 'Erklärt Mono, mit Demo und Downloads', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
-    moveTip: 'So nimmst du deine Aufgaben mit, zum Beispiel vom Laptop aufs Handy:\n1. Hier auf „Übertragen“ tippen.\n2. Den QR-Code mit der Kamera des anderen Geräts scannen oder dir den Link schicken.\n3. Den Link dort öffnen. Die Aufgaben ersetzen die Liste auf dem anderen Gerät, Rückgängig ist möglich.\nDas ist eine einmalige Kopie ohne Konto. Die Aufgaben stehen nur im Link. Sollen beide Geräte dauerhaft gleich bleiben, nimm Sync.',
-    moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Für einen QR-Code sind es zu viele Aufgaben. Nimm „Link senden“.',
-    takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `Der Link enthält ${n} Aufgaben. Sie ersetzen deine offenen Aufgaben (Rückgängig ist danach möglich). Nur übernehmen, wenn du den Link selbst erstellt hast oder dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Deine Aufgaben, Notizen und Routinen werden dann mit allen geteilt, die diesen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskSwitch: 'Dieses Gerät ist schon mit einem anderen Code verbunden. Die Verbindung wird ersetzt, und deine Aufgaben, Notizen und Routinen werden mit allen geteilt, die den neuen Code kennen. Nur verbinden, wenn der Code von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    moveTip: 'Einmalige Kopie. Ersetzt die Aufgaben auf dem anderen Gerät.\nSollen beide gleich bleiben, nimm Sync.',
+    moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Zu viele Aufgaben für einen QR-Code. Nimm „Link senden“.',
+    takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `${n} Aufgaben ersetzen deine offenen. Nur übernehmen, wenn du dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Wer diesen Code kennt, sieht dann deine Aufgaben, Notizen und Routinen. Nur verbinden, wenn er von deinem eigenen Gerät stammt.', syncAskSwitch: 'Ersetzt deine bisherige Verbindung. Wer den neuen Code kennt, sieht dann deine Aufgaben, Notizen und Routinen. Nur verbinden, wenn er von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Papier', ultra: 'Ultra', flieder: 'Flieder', signal: 'Signal', revue: 'Revue', coolnight: 'coolnight', desert: 'Desert', duckbones: 'duckbones', tokyonight: 'tokyonight', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -3815,11 +3804,11 @@ const I18N = {
     colorNames: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', blue: 'Blau', purple: 'Lila' },
     pausing: 'Innehalten', taskDone: 'Aufgabe erledigt', clickToEdit: 'Klicken zum Bearbeiten',
     miniOpen: 'In Mono öffnen',
-    nothingFocus: 'Nichts im Fokus.', nothing: 'Nichts zu tun. Leg eine neue Aufgabe an.', pullNext: x => `Weiter mit ${q(x)} →`,
-    tour1: 'Hier legst du Aufgaben an. Oder tipp einfach los. Neue Aufgaben landen in „Als Nächstes“.', tour1m: 'Hier legst du Aufgaben an. Sie landen in „Als Nächstes“.',
-    tourPull: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourPullm: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourStart: 'Anfangen',
-    tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Dort ordnest du sie per Ziehen. Taste B öffnet es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Gedrückt halten und ziehen ordnet sie.',
-    tour3: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Klick auf die Zeit, um sie zu ändern.`, tour3m: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Tipp auf die Zeit, um sie zu ändern.`,
+    nothingFocus: 'Nichts im Fokus.', nothing: 'Nichts zu tun.', pullNext: x => `Weiter mit ${q(x)} →`,
+    tour1: 'Leg hier Aufgaben an. Oder tipp einfach los.', tour1m: 'Leg hier Aufgaben an.',
+    tourPull: 'Hol deine Aufgabe nach „Jetzt“.', tourPullm: 'Hol deine Aufgabe nach „Jetzt“.', tourStart: 'Anfangen',
+    tour2: 'Hier sind alle Aufgaben. Ziehen ordnet sie.', tour2m: 'Hier sind alle Aufgaben. Halten und ziehen ordnet sie.',
+    tour3: (f, b) => `${f} Min. Fokus, dann ${b} Min. Pause. Klick auf die Zeit ändert sie.`, tour3m: (f, b) => `${f} Min. Fokus, dann ${b} Min. Pause. Tipp auf die Zeit ändert sie.`,
     arrangeSec: 'Anordnung', showSec: 'Anzeigen', gridMid: 'Mitte', gridLeft: 'Links', themeStore: 'Theme-Store', storeMore: n => n ? `${n} weitere${n === 1 ? "s" : ""}` : '', storeTry: n => `${n} ausprobieren`, storeGet: n => `${n} hinzufügen`, storeDrop: n => `${n} ist dabei, entfernen`, storeTask: 'Konzept schreiben', tryBack: 'Zurück', tryAdd: 'Hinzufügen', tryUse: 'Verwenden', iconsNav: 'Symbole', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Formen', accOwn: 'Eigene', sizeSec: 'Größe', navTimer: 'Fokus', layoutNav: 'Größe und Anordnung', startSec: 'Auf Start zeigen', colorsNav: 'Farben', bgLbl: 'Hintergrundfarbe', ownNew: 'Eigenes', ownNewAria: 'Eigenes Theme erstellen', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
     tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen', tourAdd: 'Aufgabe anlegen', tourBoard: 'Board ansehen',
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
@@ -3834,14 +3823,14 @@ const I18N = {
     noteFocus: 'Fokuszeit ist um', noteBreak: 'Pause ist um', noteStep: 'Schritt einer Routine ist um', noteRout: 'Geplante Routine steht an', noteDue: 'Erinnerung an eine Aufgabe',
     dueLbl: 'Fällig am', dueNone: 'Kein Datum', dueRemove: 'Datum entfernen', remLbl: 'Erinnerung', remTime: 'Uhrzeit der Erinnerung', tomorrow: 'morgen',
     dueT: x => `Fällig ${x}`, dueOverT: x => `Überfällig: ${x}`, dueBody: 'Heute fällig', dueToast: x => `Fällig: ${q(x)}`, dueN: n => `${n} Aufgaben sind fällig`, dueShow: 'Ansehen',
-    duePast: 'Dieser Zeitpunkt ist schon vorbei, es kommt keine Erinnerung.', dueOff: 'Benachrichtigungen sind aus. Einschalten unter Optionen → Benachrichtigungen.', dueOpenOnly: 'Kommt, solange Mono auf diesem Gerät geöffnet ist.',
+    duePast: 'Schon vorbei, es kommt keine Erinnerung.', dueOff: 'Benachrichtigungen sind aus: Optionen → Benachrichtigungen', dueOpenOnly: 'Kommt nur, solange Mono offen ist.',
     notifyBlockedIos: 'Blockiert – in den Einstellungen des Geräts unter Mitteilungen → Mono erlauben.', notifyHome: 'Dafür Mono zuerst auf den Home-Bildschirm legen: Teilen → Zum Home-Bildschirm.', notifyOld: 'Dafür braucht es iOS 16.4 oder neuer.', notifyNone: 'Hier nicht verfügbar.',
-    noteHint: 'Mono meldet sich nur, solange es geöffnet ist. Ist es gerade im Blick, reicht der Ton.', noteHintIos: 'Auf iPhone und iPad ruht Mono im Hintergrund und bei gesperrtem Display. Meldungen kommen deshalb nur, solange die App offen ist.', noteHintPush: 'Meldungen kommen auch bei gesperrtem Display. Dafür merkt sich der Server Push-Adresse und Uhrzeit, der Text ist verschlüsselt.',
+    noteHint: 'Nur, solange Mono offen ist.', noteHintIos: 'Nur, solange Mono offen ist.', noteHintPush: 'Auch bei gesperrtem Display. Dafür speichert der Server Push-Adresse und Uhrzeit, der Text ist verschlüsselt.',
     breakTitle: 'Pause', breakMode: 'Pause', hold: 'Anhalten', resume: 'Weiter', startFocus: 'Fokuszeit starten', startBreak: 'Pause starten',
     skipFocus: 'Fokuszeit überspringen – zur Pause', skipBreak: 'Pause überspringen – weiter mit Fokus',
-emptyNow: 'Leer. Zieh eine Aufgabe aus „Als Nächstes“ hierher.',
-emptyBacklog: 'Leer. Neue Aufgaben legst du mit + an.',
-emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
+emptyNow: 'Zieh eine Aufgabe hierher.',
+emptyBacklog: 'Leer',
+emptyLater: 'Für alles, was warten kann',
     task1: 'Aufgabe', tasksN: 'Aufgaben',
     kDone: 'erledigen', kFocus: 'Fokus', kArrow: '⇧ + ↑↓', kMove: 'verschieben', kColor: 'Farbe', kMenu: 'Menü', kDel: 'Entf', kDelete: 'löschen',
     focusTagTitle: 'Steht auf der Startseite', actions: 'Aktionen', actionsFor: x => `Aktionen für ${q(x)}`, doneFor: x => `${q(x)} erledigen`, chkTitle: 'Erledigt',
@@ -3849,7 +3838,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     deleted: x => `${q(x)} gelöscht`, bumped: x => `${q(x)} rückt nach ${q('Als Nächstes')}`, pauseSkip: 'Überspringen', pauseSkipTitle: 'Pause überspringen (Strg+Enter)', mUp: 'Nach oben', mDown: 'Nach unten',
     dotsT: 'Optionen dieser Seite', dotsDur: m => `Dauer: ${m} Min.`, dotsSkipF: 'Zur Pause springen', dotsSkipB: 'Pause überspringen', dotsDone: '„Erledigt“ anzeigen', dotsNote: 'Notiz zeigen', dotsDue: 'Datum zeigen', dotsList: 'Alle Aufgaben zeigen', dotsZen: 'Ruhige Ansicht', dotsCircle: 'Kreis zum Abhaken zeigen', dotsHist: '„Erledigt“ am Ende zeigen', dotsSort: 'Sortieren', dotsByDue: 'Nach Datum', dotsByName: 'Nach Name', sortedDue: 'Nach Datum sortiert', sortedName: 'Nach Name sortiert', dotsClear: 'Als Nächstes leeren', dotsCleared: '„Als Nächstes“ geleert', dotsHelp: 'Hilfe und Tastenkürzel',
     help: 'So geht’s', foldShow: 'Aufklappen', foldHide: 'Einklappen',
-    newDay: 'Neuer Tag. Was bleibt, was kann weg, was kommt später?',
+    newDay: 'Neuer Tag. Was bleibt, was kann weg?',
     dup: (x, c) => `${q(x)} steht schon in ${q(c)}.`,
     notedBacklog: x => `${q(x)} in ${q('Als Nächstes')} notiert`, cleared: n => `Als Nächstes geleert (${n})`,
     local: 'lokal', onlineOnly: 'Nur in der Online-Version.', searching: 'Suche …', noConn: 'Keine Verbindung.', loadingNew: 'Neue Version wird geladen …', latest: 'Du hast die neueste Version.'
@@ -3861,64 +3850,60 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     newTask: 'New task', newTaskTitle: 'New task (or just start typing)', board: 'Board',
     boardTitle: 'All tasks: Now, Next, Someday (key B)',
     close: 'Close', closeTitle: 'Close (Esc)', info: 'Info', addPh: 'What needs doing?', knownTasks: 'Known tasks',
-    add: 'Add', addTitle: 'Add and close. Enter in the field adds and keeps the window open.', addOk: '✓ Added', dueDate: 'Date', inWeek: 'In a week', addFocus: 'As focus', circleSub: 'Off: complete a task with ⋯ or after opening it.', hitAt: (d, t) => `${d}, ${t}`, hitAria: x => `Found: ${x}. Remove`, hitTitle: 'Remove the date, the text stays',
+    add: 'Add', addTitle: 'Add and close. Enter in the field adds and keeps the window open.', addOk: '✓ Added', dueDate: 'Date', inWeek: 'In a week', addFocus: 'As focus', circleSub: 'Without it: complete with ⋯', hitAt: (d, t) => `${d}, ${t}`, hitAria: x => `Found: ${x}. Remove`, hitTitle: 'Remove the date, the text stays',
     doneList: 'Done', doneListTitle: 'Completed tasks',
     keysAria: 'Keyboard shortcuts',
     keysTip: 'Click  open a task\n↑ ↓  select\n⇧ + ↑ ↓  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
-    histClear: 'Clear list', histCleared: '“Done” cleared', tip: 'Tip', boardTipText: 'Tip: drag tasks to sort them or move them to another section. Click one and everything also works with the keyboard (⋯ → Help).', gotIt: 'Got it',
-    histTip: 'Completed tasks end up here (the last 300).\nThe minutes show how long the focus timer ran for the task.\n↺ brings a task back – if “Now” is empty it becomes your focus, otherwise it goes to “Next”.',
+    histClear: 'Clear list', histCleared: '“Done” cleared', tip: 'Tip', boardTipText: 'Tip: drag tasks to sort them.', gotIt: 'Got it',
+    histTip: 'The last 300 tasks, with focus time.\n↺ brings one back.',
     appearance: 'Appearance', theme: 'Theme', highlight: 'Accent color', hlInfoAria: 'About the accent color', hlCustom: 'Custom color',
-    hlTip: 'Colors your next step: the button that is up next, the FOCUS badge and the progress line. The first circle is the theme’s own color, the rainbow one at the end opens a color picker. Applies to this theme only (light and dark separately).',
+    hlTip: 'Colors your next step. Applies to this theme only.',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses', berge: 'Mountains', sterne: 'Stars', blasen: 'Bubbles', nordlicht: 'Northern lights' },
-    arrT: 'Arrange Start', arrAdd: 'Add', arrListAria: 'Modules on Start', arrTask: 'Your task', arrHint: 'Drag to change the order. Three modules at most.', arrFull: 'Three modules is the maximum. Remove one to add another.', arrOff: n => `Remove ${n}`, arrMove: n => `Move ${n}, up and down with the arrow keys`, arrPlus: n => `Add ${n}`, arrGone: n => `${n} removed`, arrCame: n => `${n} added`, arrAbove: n => `${n} is above the task`, arrBelow: n => `${n} is below the task`, modToday: 'Done today', todayDone: (n, all) => `${n} of ${all} done`,
+    arrT: 'Arrange Start', arrAdd: 'Add', arrListAria: 'Modules on Start', arrTask: 'Your task', arrHint: 'Drag to sort. Three at most.', arrFull: 'Three at most. Remove one first.', arrOff: n => `Remove ${n}`, arrMove: n => `Move ${n}, up and down with the arrow keys`, arrPlus: n => `Add ${n}`, arrGone: n => `${n} removed`, arrCame: n => `${n} added`, arrAbove: n => `${n} is above the task`, arrBelow: n => `${n} is below the task`, modToday: 'Done today', todayDone: (n, all) => `${n} of ${all} done`,
     upNext: 'Up next',
     lookFor: n => `Customize ${n}`, ownLbl: 'As your own theme', ownSave: 'Save', ownSaveCopy: 'Save a copy', ownName: n => n > 1 ? `My theme ${n}` : 'My theme', ownNameLbl: 'Theme name', ownDel: 'Delete',
-    ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves theme, light or dark, colors, wallpaper, font and icons as your own theme. It then appears with the themes and can be renamed, adjusted further or deleted.',
-    lookSyncLbl: 'Same on all devices', lookSyncAria: 'About the shared look', lookSyncTip: 'On: theme, light or dark, accent color, wallpaper, font and your own themes apply to all your devices. Change something and it changes everywhere.\nOff: this device has its own look. Turn it back on and it takes over the shared one.',
-    boardTipTouch: 'Tip: press and hold a task, then drag it to sort it or move it to another section.', noteShow: 'Show note', noteHide: 'Hide note', noteBig: 'Too big? Break the task into small steps.', noteEdit: 'Note, press Enter to edit', noteMore: 'Show the whole note', noteLess: 'Show only the next step',
+    ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves your look as a new theme.',
+    lookSyncLbl: 'Same on all devices', lookSyncAria: 'About the shared look', lookSyncTip: 'Off: this device has its own look.',
+    boardTipTouch: 'Tip: hold and drag tasks to sort them.', noteShow: 'Show note', noteHide: 'Hide note', noteBig: 'Too big? Break the task into small steps.', noteEdit: 'Note, press Enter to edit', noteMore: 'Show the whole note', noteLess: 'Show only the next step',
     mdBar: 'Format', mdTodo: 'Steps', mdList: 'List', mdHead: 'Heading', mdBold: 'Bold', mdItal: 'Italic', mdStrike: 'Strikethrough', stepsOf: (d, n) => `${d} of ${n}`, stepsAll: n => n === 1 ? 'Step done' : `All ${n} steps done`, stepDone: 'Step done',
     resAsk: x => `${q(x)}: where will you pick up later?`, resBtn: 'Note it', resT: 'I’ll continue here', resPh: 'e.g. finish paragraph 3', resPre: 'Continue: ', resOk: 'Done',
-    syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'The encrypted data on the server is deleted and sync ends on all devices. Your tasks stay on each device.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection to the server. Please try again later.', syncGone: 'The sync data was deleted from the server. Sync is now off here, your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
-    syncHow: 'No account, encrypted. Then scan the QR code with your other device.',
-    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', wpPowerLbl: 'Strength', wpSoft: 'Soft', wpStrong: 'Strong', wpSpeedLbl: 'Speed', wpCalm: 'Calm', wpMid: 'Medium', wpFast: 'Lively', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Alignment', gridInfoAria: 'What does align left do?', gridTip: 'Centered feels calm, everything sits in the middle. Left-aligned adds movement: the eye travels from left to right towards the buttons.', shapesLbl: 'Shapes instead of icons ● ▲ ■', sideLbl: 'All tasks', sideInfoAria: 'What does the task list show?', sideTip: 'In wide windows the list sits beside or below your task: Now, Next and Someday. Check off, open the menu and switch focus right there. Below needs a window at least 720 px tall. Drag the edge of the list to resize it, double-click the edge to reset it.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
-    noteShowT: 'Show note', noteHideT: 'Hide note', iconsLbl: 'Show icons', icoOff: 'Off', laterSub: 'For what can wait. Off: its tasks move to Next.', laterMoved: n => n === 1 ? '1 task is now in Next' : `${n} tasks are now in Next`,
-    modeSimpleSub: 'Just one list', modeFullSub: 'With timer and board', routOnSub: 'Fixed sequences, for example for the morning', introT: 'How focus works', introB: (f, b) => `One tap starts ${f} minutes of focus, then a ${b}-minute break.`, introGo: 'Try it', pickFocus: 'Pick a task to focus on', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'Below the list, for what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet. Add one with +.',
+    syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'Sync ends on all devices. Your tasks stay on them.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection. Please try again later.', syncGone: 'Sync data deleted, sync is off. Your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
+    syncHow: 'No account, encrypted',
+    btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', wpPowerLbl: 'Strength', wpSoft: 'Soft', wpStrong: 'Strong', wpSpeedLbl: 'Speed', wpCalm: 'Calm', wpMid: 'Medium', wpFast: 'Lively', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Alignment', shapesLbl: 'Shapes instead of icons ● ▲ ■', sideLbl: 'All tasks', sideInfoAria: 'What does the task list show?', sideTip: 'Drag the edge of the list to resize it. Below needs a tall window.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
+    noteShowT: 'Show note', noteHideT: 'Hide note', iconsLbl: 'Show icons', icoOff: 'Off', laterSub: 'Off: tasks move to Next', laterMoved: n => n === 1 ? '1 task is now in Next' : `${n} tasks are now in Next`,
+    modeSimpleSub: 'Just one list', modeFullSub: 'With timer and board', routOnSub: 'Fixed sequences, e.g. mornings', introT: 'How focus works', introB: (f, b) => `${f} min focus, then a ${b} min break.`, introGo: 'Try it', pickFocus: 'Pick a task to focus on', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'For what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet',
     simpleAdded: x => `${q(x)} added`, simpleDup: x => `${q(x)} is already in the list.`,
-    simpleHistTip: 'Completed tasks end up here (the last 300).\n↺ brings a task back into the list.',
+    simpleHistTip: 'The last 300 tasks.\n↺ brings one back.',
     simpleKeysTip: 'Click  open a task\n↑ ↓  select\n⇧ + ↑ ↓  move\nE  done\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
-    simpleTip: 'Tip: drag tasks to sort them. Click one and everything also works with the keyboard (⋯ → Help).', simpleTipTouch: 'Tip: press, hold and drag a task to sort it.',
+    simpleTip: 'Tip: drag tasks to sort them.', simpleTipTouch: 'Tip: hold and drag tasks to sort them.',
     simpleHelp: m => '<ul class="hl">' +
-      helpRow('add', 'New task', (m ? 'Add it with +.' : 'Add it with + or the N key.') + ' “Dentist tomorrow 3pm” sets date and reminder too.') +
-      helpRow('done', 'Done', (m ? 'Tap' : 'Click') + ' the circle in front of the task. “Undo” brings it back.') +
-      helpRow('board', 'Sort', (m ? 'Press, hold and drag.' : 'Drag rows, or ⇧ + ↑ ↓.') + (state.simpleLater ? ' What can wait goes to Someday.' : '')) +
-      helpRow('edit', 'Edit', (m ? 'Tap the task.' : 'Double-click the task.') + ' Date and reminder are there too. ⋯: color, icon, delete.') +
-      helpRow('step', 'More features', 'At the top of Settings: “With focus” brings the timer and the board, “Routines” has its own switch there.') + '</ul>',
+      helpRow('add', 'New task', '“Dentist tomorrow 3pm” reminds you too.') +
+      helpRow('edit', 'Edit', m ? 'Tap the task.' : 'Double-click the task.') +
+      helpRow('board', 'Sort', m ? 'Hold and drag.' : 'Drag, or ⇧ + ↑ ↓.') +
+      helpRow('step', 'More features', 'Settings → “With focus” or “Routines”.') + '</ul>',
     flowPic: () => helpFlow([['Collect everything', 'New tasks go to “Next”.'], ['Pick three', 'Drag up to three to “Now”.'], ['Do one', 'Home shows only this one.']], 'Done? On to the next.'),
-    helpHtml: (m, f, b) => tr('flowPic') + '<ul class="hl">' +
-      helpRow('done', 'Done', m ? 'Finished? Tap it. The next task moves up.' : 'Finished? Click or press Ctrl + Enter. The next one moves up.') +
-      helpRow('add', 'New task', (m ? '' : 'Or just start typing. ') + 'It goes to “Next”. “Dentist tomorrow 3pm” sets date and reminder too.') +
-      helpRow('play', 'Timer', `${f} min focus, then a ${b} min break. ${m ? 'Tap' : 'Click'} the time to change it.`) +
-      helpRow('step', 'Colored button', 'Always shows the next step.') +
-      helpRow('board', 'Board', 'Now (up to 3, no. 1 is your focus), Next' + (noLater() ? '' : ', Someday') + '. ' + (m ? 'Press, hold and drag to sort.' : 'Drag rows to sort, B opens it.')) +
-      helpRow('rout', 'Routines', 'Fixed sequences like a morning routine: step by step, each with its own timer. ' + (m ? 'Own tab at the bottom.' : 'Own tab at the bottom, or press R.')) +
-      helpRow('zen', 'Calm view', m ? 'Double-tap an empty spot: just the task. Tap next to the task to bring everything back.' : 'Press F, or ⋯ at the top right: just the task. Double-clicking an empty spot works too. Click next to the task to bring everything back.') +
-      helpRow('size', 'Size', m ? 'Pinch with two fingers. More under Settings → Focus.' : '⋯ at the top right, or Ctrl + mouse wheel.') +
-      helpRow('edit', 'Edit', (m ? 'Tap the task, on Home or on the board.' : 'Click the task, on Home or on the board.') + ' Date and reminder are there too. ⋯ on the board: move, color, delete.') + '</ul>' +
+    helpHtml: m => tr('flowPic') + '<ul class="hl">' +
+      helpRow('add', 'New task', (m ? '' : 'Just start typing. ') + '“Dentist tomorrow 3pm” reminds you too.') +
+      helpRow('edit', 'Edit', m ? 'Tap the task.' : 'Click the task.') +
+      helpRow('board', 'Sort', m ? 'Hold and drag on the board.' : 'Drag on the board.') +
+      helpRow('play', 'Change duration', m ? 'Tap the time.' : 'Click the time.') +
+      helpRow('zen', 'Calm view', m ? 'Double-tap an empty spot.' : 'Press F.') +
+      helpRow('size', 'Size', m ? 'Pinch with two fingers.' : 'Ctrl + mouse wheel.') + '</ul>' +
       (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>Enter</kbd> (new task)</td><td>Add, keep field open; empty: close</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
     syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncPhS: 'Enter code', durMax: n => `At most ${n} minutes`, syncJoin: 'Connect',
-    syncScan: 'Scan with your other device', syncNew: 'New code', syncNewT: 'Create a new code?', syncNewB: 'The old code stops working and its data on the server is deleted. You have to connect your other devices again.', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Another device runs a newer Mono. Please update Mono; until then it only reads.', syncConnecting: 'Connecting …',
+    syncScan: 'Scan with your other device', syncNew: 'New code', syncNewT: 'Create a new code?', syncNewB: 'The old code and its data on the server are deleted. You have to connect your other devices again.', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Please update Mono. Until then it only reads.', syncConnecting: 'Connecting …',
     syncOkNow: '✓ Everything synced', syncOkAgo: m => `✓ Synced · ${m} min ago`,
-    devSec: 'Your devices', devAdd: '+ Add device', devAddT: 'Add device', devAddHint: 'Anyone who has the code can see your tasks. Only give it to your own devices.', devJoined: n => `✓ ${q(n)} is connected`, sendLink: 'Send link', syncSafe: 'Encrypted. Only your devices can read it.', syncLost: 'Lost a device?', syncLostSub: 'A new code locks out all others.', syncStopLbl: 'Turn off sync', syncDelSubAll: 'Ends sync on all devices.', devThis: 'This device', devRemove: 'Remove', devRename: 'Rename', devSave: 'OK', devNamePh: 'Name of this device', devExt: 'Extension',
+    devSec: 'Your devices', devAdd: '+ Add device', devAddT: 'Add device', devAddHint: 'Anyone with the code can see your tasks.', devJoined: n => `✓ ${q(n)} is connected`, sendLink: 'Send link', syncSafe: 'Encrypted. Only your devices can read it.', syncLost: 'Lost a device?', syncLostSub: 'A new code locks out all others.', syncStopLbl: 'Turn off sync', syncDelSubAll: 'Ends sync on all devices.', devThis: 'This device', devRemove: 'Remove', devRename: 'Rename', devSave: 'OK', devNamePh: 'Name of this device', devExt: 'Extension',
     devToday: 'active today', devAgo: n => n === 1 ? 'active yesterday' : `active ${n} days ago`, devNone: 'No other device yet.',
-    devRemoved: n => `${q(n)} will be signed out`, devOut: 'This device was signed out of sync. Your tasks stay here.',
-    syncTip: 'Your tasks on all your devices: scan the QR code with your phone or enter the code on the other device.\nEnd-to-end encrypted – the code stays on your devices, the server only sees unreadable data. No account, no email.\nAnyone with the code can see your tasks. “New code” makes the old one invalid.\nThe timer runs on all devices together. The theme is the same everywhere; you can turn that off for a device under Appearance. Sizes stay per device.',
-    fontsEasy: 'Extra easy to read', fontsEasyAria: 'About easy-to-read fonts', fontsEasyTip: 'Atkinson: similar characters such as I, l and 1 look clearly different. Made for people with low vision.\nLexend: wide, calm letters with more space.\nOpenDyslexic: letters with a heavier bottom. Some people with dyslexia like it; in studies it does not improve reading on average.\nPick what feels easiest to read. Applies to all text in this theme.',
+    devRemoved: n => `${q(n)} will be signed out`, devOut: 'Signed out of sync. Your tasks stay here.',
+    syncTip: 'Scan the QR code or enter the code on the other device.\nEnd-to-end encrypted, no account.\nAnyone with the code can see your tasks.',
+    fontsEasy: 'Extra easy to read', fontsEasyAria: 'About easy-to-read fonts', fontsEasyTip: 'Atkinson: I, l and 1 look clearly different.\nLexend: wide and calm.\nOpenDyslexic: heavier at the bottom. In studies it does not improve reading on average.',
     font: 'Font', taskSize: 'Task', sizeToast: n => `Task size: ${n} %`, timerSec: 'Timer (Pomodoro)', timerInfoAria: 'About the timer',
-    timerTip: 'When focus time is up you hear a short signal (if you are in another tab or window, you also get a notification) and the break is ready – you start it yourself. While the timer runs, the screen stays on (can be turned off). Tap next to the task (or press F) to hide everything except the task, and again to bring it back. During focus this happens by itself after 30 seconds without input.',
+    timerTip: 'A sound tells you when time is up. You start the break yourself. After 30 seconds without input you only see the task.',
     timerShow: 'Timer on Home', tEditTitle: 'Change duration', timerSwitch: 'Timer', timerTurnOn: 'Turn timer on', focusLen: 'Focus in minutes', breakLen: 'Break in minutes', breakLbl: 'Break', minShort: 'min',
-    lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: while focus time runs, YouTube, Twitch, Netflix, Prime Video, Instagram, TikTok, X and Reddit are blocked – in every browser and app. Everything else works, you can keep working on the device. Applies to every focus. Whole device: just the task and minutes, no other apps, no internet, no power off. Applies to the next focus only, Play asks first. Pausing never lifts a lock. The first time, the device asks for permission once. Pick the sites to block below: highlighted = blocked. Add your own sites below that, × takes them out again.', siteChipsAria: 'Blocked sites', siteAddPh: 'Site, e.g. example.com', siteAddBtn: 'Add', siteBad: 'That is not an address like example.com', siteMax: 'No more own sites possible', siteGone: d => `${d} is no longer blocked`, siteDelAria: d => `Stop blocking ${d}`, blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site block is not running – it needs your permission. The device will ask again next focus.',
-    lockAskT: 'Really lock the device?', lockAskB: n => `${n} min of focus only. Until time is up nothing else works – no pause, no cancel, no other apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', lockAsk2T: 'Last confirmation', lockAsk2B: n => `Once it is locked, you cannot end it early. Are you sure about ${n} min?`, lockGo2: n => `Yes, lock for ${n} min`,
-    ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Removes the device owner setup. Mono then no longer fully locks the phone and can be uninstalled normally. For the real lock it has to be set up again via cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', awakeLbl: 'Keep the screen on while the timer runs',
+    lockSec: 'Lock during focus', lockOff: 'Off', lockSites: 'Distracting sites', lockDevice: 'Whole device', lockInfoAria: 'What do the locks do?', lockTip: 'Distracting sites: highlighted sites are blocked during focus, everything else works.\nWhole device: just the task until time is up. Applies to the next focus.\nPausing never lifts a lock.', siteChipsAria: 'Blocked sites', siteAddPh: 'Site, e.g. example.com', siteAddBtn: 'Add', siteBad: 'That is not an address like example.com', siteMax: 'No more own sites possible', siteGone: d => `${d} is no longer blocked`, siteDelAria: d => `Stop blocking ${d}`, blockOk: t => `Distracting sites blocked until ${t}`, blockFail: 'Site lock is not running: permission missing. The next focus asks again.',
+    lockAskT: 'Really lock the device?', lockAskB: n => `For ${n} min nothing else works: no pause, no cancel, no apps, no internet.`, lockGo: 'Lock', lockNo: 'Cancel', lockAsk2T: 'Last confirmation', lockAsk2B: n => `Once it is locked, you cannot end it early. Are you sure about ${n} min?`, lockGo2: n => `Yes, lock for ${n} min`,
+    ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Mono then no longer locks the whole device and can be uninstalled. Setting it up again needs a cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', awakeLbl: 'Keep the screen on while the timer runs',
     getNav: 'Website', getSub: 'About Mono and downloads',
     instNav: 'Install Mono', instWelcome: 'Install as an app', instGo: 'Install', instOk: 'Got it',
     instIos: [['Tap “Share”', 'Missing? Tap ••• first.'], ['Choose “Add to Home Screen”', 'Further down or under “More”.'], ['Tap “Add”', '']],
@@ -3943,9 +3928,9 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
       ['Five new fonts', 'Inter, Nunito, Oswald, Bitter and Caveat.'],
       ['New logo', 'The last o in Mono now carries a check mark.']
     ], checkUpdate: 'Check for updates', shareApp: 'Share Mono', shareAppT: 'The app', shareAppSub: 'Opens Mono right in the browser', shareInfoT: 'The info page', shareInfoSub: 'Explains Mono, with demo and downloads (in German)', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
-    moveTip: 'Take your tasks along, for example from your laptop to your phone:\n1. Tap “Transfer” here.\n2. Scan the QR code with the other device’s camera or send yourself the link.\n3. Open the link there. The tasks replace the list on that device, with undo.\nThis is a one-time copy without an account. The tasks live only in the link. To keep both devices in step, use Sync.',
+    moveTip: 'A one-time copy. Replaces the tasks on the other device.\nTo keep both in step, use sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
-    takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `The link contains ${n} tasks. They replace your open tasks (you can undo it afterwards). Only take them over if you made the link yourself or trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Your tasks, notes and routines will be shared with everyone who knows this code. Only connect if the code comes from your own device.', syncAskSwitch: 'This device is already connected with another code. The connection will be replaced, and your tasks, notes and routines will be shared with everyone who knows the new code. Only connect if the code comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, noteLbl: 'Note', noteHas: 'Has a note', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `${n} tasks replace your open ones. Only take them over if you trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Anyone who knows this code can then see your tasks, notes and routines. Only connect if it comes from your own device.', syncAskSwitch: 'Replaces your current connection. Anyone who knows the new code can then see your tasks, notes and routines. Only connect if it comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, noteLbl: 'Note', noteHas: 'Has a note', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', ultra: 'Ultra', flieder: 'Lilac', signal: 'Signal', revue: 'Revue', coolnight: 'coolnight', desert: 'Desert', duckbones: 'duckbones', tokyonight: 'tokyonight', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -3954,11 +3939,11 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' },
     pausing: 'Take a breath', taskDone: 'Task done', clickToEdit: 'Click to edit',
     miniOpen: 'Open in Mono',
-    nothingFocus: 'Nothing in focus.', nothing: 'Nothing to do. Add a new task.', pullNext: x => `Continue with ${q(x)} →`,
-    tour1: 'Add tasks here. Or just start typing. New tasks go to “Next”.', tour1m: 'Add tasks here. They go to “Next”.',
-    tourPull: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourPullm: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourStart: 'Start',
-    tour2: 'The board shows all your tasks: Now, Next and Someday. Drag them to sort. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.',
-    tour3: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Click the time to change it.`, tour3m: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Tap the time to change it.`,
+    nothingFocus: 'Nothing in focus.', nothing: 'Nothing to do.', pullNext: x => `Continue with ${q(x)} →`,
+    tour1: 'Add tasks here. Or just start typing.', tour1m: 'Add tasks here.',
+    tourPull: 'Bring your task to “Now”.', tourPullm: 'Bring your task to “Now”.', tourStart: 'Start',
+    tour2: 'All your tasks are here. Drag to sort.', tour2m: 'All your tasks are here. Hold and drag to sort.',
+    tour3: (f, b) => `${f} min focus, then a ${b} min break. Click the time to change it.`, tour3m: (f, b) => `${f} min focus, then a ${b} min break. Tap the time to change it.`,
     arrangeSec: 'Layout', showSec: 'Show', gridMid: 'Center', gridLeft: 'Left', themeStore: 'Theme store', storeMore: n => n ? `${n} more` : '', storeTry: n => `Try ${n}`, storeGet: n => `Add ${n}`, storeDrop: n => `${n} is added, remove`, storeTask: 'Write the draft', tryBack: 'Back', tryAdd: 'Add', tryUse: 'Use', iconsNav: 'Icons', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Shapes', accOwn: 'Custom', sizeSec: 'Size', navTimer: 'Focus', layoutNav: 'Size and layout', startSec: 'Show on Start', colorsNav: 'Colors', bgLbl: 'Background color', ownNew: 'Your own', ownNewAria: 'Create your own theme', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
     tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip', tourAdd: 'Add a task', tourBoard: 'Show board',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
@@ -3973,14 +3958,14 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     noteFocus: 'Focus time is up', noteBreak: 'Break is over', noteStep: 'Routine step is up', noteRout: 'Planned routine is due', noteDue: 'Reminder for a task',
     dueLbl: 'Due on', dueNone: 'No date', dueRemove: 'Remove date', remLbl: 'Reminder', remTime: 'Time of the reminder', tomorrow: 'tomorrow',
     dueT: x => `Due ${x}`, dueOverT: x => `Overdue: ${x}`, dueBody: 'Due today', dueToast: x => `Due: ${q(x)}`, dueN: n => `${n} tasks are due`, dueShow: 'Show',
-    duePast: 'This time is already over, there will be no reminder.', dueOff: 'Notifications are off. Turn them on under Settings → Notifications.', dueOpenOnly: 'Arrives while Mono is open on this device.',
+    duePast: 'Already past, there will be no reminder.', dueOff: 'Notifications are off: Settings → Notifications', dueOpenOnly: 'Only comes while Mono is open.',
     notifyBlockedIos: 'Blocked – allow it in the device’s settings under Notifications → Mono.', notifyHome: 'Add Mono to the Home Screen first: Share → Add to Home Screen.', notifyOld: 'This needs iOS 16.4 or newer.', notifyNone: 'Not available here.',
-    noteHint: 'Mono only notifies you while it is open. While you are looking at it, the sound is enough.', noteHintIos: 'On iPhone and iPad, Mono sleeps in the background and while the screen is locked. Notifications therefore only arrive while the app is open.', noteHintPush: 'Notifications also arrive while the screen is locked. For this, the server keeps the push address and the time; the text is encrypted.',
+    noteHint: 'Only while Mono is open.', noteHintIos: 'Only while Mono is open.', noteHintPush: 'Also with the screen locked. For this the server stores push address and time, the text is encrypted.',
     breakTitle: 'Break', breakMode: 'Break', hold: 'Pause', resume: 'Resume', startFocus: 'Start focus', startBreak: 'Start break',
     skipFocus: 'Skip focus – go to break', skipBreak: 'Skip break – back to focus',
-emptyNow: 'Empty. Drag a task here from “Next”.',
-emptyBacklog: 'Empty. Add new tasks with +.',
-emptyLater: 'Empty – drag tasks here that can wait.',
+emptyNow: 'Drag a task here.',
+emptyBacklog: 'Empty',
+emptyLater: 'For what can wait',
     task1: 'task', tasksN: 'tasks',
     kDone: 'done', kFocus: 'focus', kArrow: '⇧ + ↑↓', kMove: 'move', kColor: 'color', kMenu: 'menu', kDel: 'Del', kDelete: 'delete',
     focusTagTitle: 'Shown on the start page', actions: 'Actions', actionsFor: x => `Actions for ${q(x)}`, doneFor: x => `Mark ${q(x)} as done`, chkTitle: 'Done',
@@ -3988,7 +3973,7 @@ emptyLater: 'Empty – drag tasks here that can wait.',
     deleted: x => `${q(x)} deleted`, bumped: x => `${q(x)} moved to ${q('Next')}`, pauseSkip: 'Skip', pauseSkipTitle: 'Skip the break (Ctrl+Enter)', mUp: 'Move up', mDown: 'Move down',
     dotsT: 'Options for this page', dotsDur: m => `Duration: ${m} min`, dotsSkipF: 'Skip to break', dotsSkipB: 'Skip break', dotsDone: 'Show “Done”', dotsNote: 'Show note', dotsDue: 'Show date', dotsList: 'Show all tasks', dotsZen: 'Calm view', dotsCircle: 'Show circle to complete', dotsHist: 'Show “Done” at the end', dotsSort: 'Sort', dotsByDue: 'By date', dotsByName: 'By name', sortedDue: 'Sorted by date', sortedName: 'Sorted by name', dotsClear: 'Clear Next', dotsCleared: 'Next cleared', dotsHelp: 'Help and shortcuts',
     help: 'How it works', foldShow: 'Show', foldHide: 'Hide',
-    newDay: 'New day. What stays, what goes, what can wait?',
+    newDay: 'New day. What stays, what can go?',
     dup: (x, c) => `${q(x)} is already in ${q(c)}.`,
     notedBacklog: x => `${q(x)} added to ${q('Next')}`, cleared: n => `Next cleared (${n})`,
     local: 'local', onlineOnly: 'Only in the online version.', searching: 'Checking …', noConn: 'No connection.', loadingNew: 'Loading new version …', latest: 'You’re up to date.'
@@ -3997,33 +3982,29 @@ emptyLater: 'Empty – drag tasks here that can wait.',
 // Routines (texts kept together here)
 Object.assign(I18N.de, {
   routines: 'Routinen', routTitle: 'Routinen: wiederkehrende Abläufe Schritt für Schritt (Taste R)', routNew: '+ Neue Routine', routEdit: 'Routine', routNewT: 'Neue Routine',
-  routTip: 'Eine Routine ist ein fester Ablauf aus Schritten, zum Beispiel morgens nach dem Aufstehen. Jeder Schritt kann eine eigene Dauer haben. Beim Starten läuft sie Schritt für Schritt groß in der Mitte. Anders als Aufgaben bleibt eine Routine nach dem Abschluss erhalten.',
-  routEmpty: 'Noch keine Routinen. Mit + legst du die erste an.',
+  routEmpty: 'Noch keine Routinen',
   routName: 'Name', routNamePh: 'z. B. Morgens', routWhen: 'Wann?', routWhenPh: 'z. B. nach dem Aufstehen', routSteps: 'Schritte', routAddStepA: 'Schritt hinzufügen',
   routStepPh: 'Schritt', routTakeAll: 'Alle übernehmen', routTakeN: n => n === 1 ? '1 Schritt übernehmen' : `${n} Schritte übernehmen`, routPickStep: x => `${q(x)} auswählen`, routNoTimer: 'kein Timer', routLeave: 'Zu den Aufgaben, die Routine läuft weiter', routShowNext: 'Nächsten Schritt zeigen', routLarger: 'Schrift größer', routSmaller: 'Schrift kleiner', routMenu: 'Mehr zur Routine', routNoSched: 'Ohne Zeitplan', routEnds: t => `endet um ${t}`, routDur: 'Dauer', routOptShort: 'Optional', routOptSub: 'Fehlt in der Kurzversion', routTimes: 'Zeiten ansehen', routMinAria: 'Minuten', routUp: 'Nach oben', routDown: 'Nach unten', routStepDel: 'Entfernen',
-  routMinHint: 'Minuten leer lassen = Schritt ohne Timer.', routDel: 'Routine löschen', routBack: 'Zurück zu Routinen', routBlank: 'Leere Routine', routBlankSub: 'Eigene Schritte, ohne Vorlage', routStart: 'Starten', routSave: 'Fertig',
+  routDel: 'Routine löschen', routBack: 'Zurück zu Routinen', routBlank: 'Leere Routine', routBlankSub: 'Eigene Schritte', routStart: 'Starten', routSave: 'Fertig',
   routGone: x => `${q(x)} gelöscht`, routUnnamed: 'Routine', routStartAria: x => `${q(x)} starten`, routEditAria: x => `${q(x)} bearbeiten`,
   routStepsN: n => n === 1 ? '1 Schritt' : `${n} Schritte`, routLast: d => `zuletzt ${d}`, routNoSteps: 'noch keine Schritte',
   routStepOf: (i, n) => `Schritt ${i} von ${n}`, routStepDone: 'Erledigt', routStepDoneTitle: 'Schritt erledigt (Enter)', routSkip: 'Überspringen', routSkipTitle: 'Schritt überspringen (→)',
   routPlusTitle: 'Eine Minute mehr', routStop: 'Routine beenden', routNext: 'Danach:', routLastStep: 'Letzter Schritt',
   routNoTimer: 'ohne Timer', routDoneT: 'Geschafft', routClose: 'Fertig', routDoneSub: (n, d) => `${n} erledigt` + (d ? ` · ${d}` : ''), routMinusTitle: 'Eine Minute weniger', routRedo: n => n === 1 ? 'Schritt nachholen' : `${n} Schritte nachholen`, routSkipped: 'übersprungen', routVsPlan: (d, fast) => fast ? `${d} schneller als geplant` : `${d} länger als geplant`, routOnPlan: 'Genau im Plan',
   routStopped: x => `${q(x)} beendet`, routResume: 'Fortsetzen', routMiniAria: (r, st) => `Routine ${q(r)} läuft: ${st}. Zurück zum Start`, routNotifTitle: 'Zeit für den nächsten Schritt', routNotifBody: x => `${q(x)} ist um.`,
-  routTplsT: 'Vorlagen', routFamousT: 'Berühmte Tagesabläufe', routFamousNote: 'Aus Autobiografien und Interviews, verkürzt auf Schritte.', routSrc: 'Vorlage nach', routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
-  routMine: 'Meine Routinen', routTplIntro: 'Öffnet eine Kopie, die du anpassen kannst.', routTplAria: x => `Vorlage ${q(x)} übernehmen`,
-  routIconPick: 'Symbol und Farbe', routDays: 'Wochentage', routTime: 'Uhrzeit', routSchedHint: 'Mit Tagen und Uhrzeit steht die Routine oben unter „Heute“. Solange Mono offen ist, erinnert es dich zur Uhrzeit.',
-  routLink: 'Start-Link', routLinkDone: 'Start-Link kopiert. Öffnen startet die Routine sofort, z. B. aus dem Kalender oder einem Kurzbefehl.',
+  routTplsT: 'Vorlagen', routFamousT: 'Berühmte Tagesabläufe', routSrc: 'Vorlage nach', routPause: 'Pause', routPlay: 'Weiter', routBackTitle: 'Vorheriger Schritt', routUndoEnd: 'Zurück', routSaved: x => `${q(x)} gespeichert`,
+  routMine: 'Meine Routinen', routTplAria: x => `Vorlage ${q(x)} übernehmen`,
+  routIconPick: 'Symbol und Farbe', routDays: 'Wochentage', routTime: 'Uhrzeit', routSchedHint: 'Erinnert dich, solange Mono offen ist.',
+  routLink: 'Start-Link', routLinkDone: 'Start-Link kopiert. Öffnen startet die Routine.',
   routVoice: 'Schritte vorlesen', routVoiceUp: 'Zeit um.', routSayMin: n => n === 1 ? '1 Minute' : `${n} Minuten`, routDayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
   routDaily: 'täglich', routWeekdays: 'Mo–Fr', routWeekend: 'Sa + So', routToday: 'Heute', routOther: 'Weitere', routAll: 'Alle', routDoneToday: 'heute erledigt',
   routFull: (n, d) => `Ganz: ${n}` + (d ? ` · ${d}` : ''), routShort: (n, d) => `Kurz: ${n}` + (d ? ` · ${d}` : ''), routShortTag: 'kurz',
   routDup: 'Duplizieren', routStepIcon: 'Symbol', routStepMenu: 'Mehr zum Schritt',
   routRemind: x => `Zeit für ${q(x)}`, routRemindBody: 'Deine Routine steht jetzt an.',
-  routIntroAria: 'So funktionieren Routinen', routIntroT: 'So funktionieren Routinen', routIntroOk: 'Verstanden',
-  routIntro: ['<b>Einmal anlegen:</b> ein fester Ablauf, zum Beispiel für morgens. Jeder Schritt kann eine Dauer haben.',
-    '<b>Starten mit ▶:</b> Du siehst immer nur einen Schritt, groß und mit eigenem Timer. „Erledigt“ holt den nächsten. Die Welle steigt, je weiter du bist.',
-    '<b>Bleibt erhalten:</b> Anders als eine Aufgabe ist die Routine danach nicht weg. Am nächsten Tag startest du sie wieder.'],
+  routIntroAria: 'So funktionieren Routinen', routIntroOk: 'Verstanden',
+  routIntro: 'Schritt für Schritt, jeder mit eigenem Timer.',
   routDemo: ['Wasser trinken', 'Bett machen', 'Duschen'], routDemoDone: 'Erledigt',
-  routHintTouch: 'Mach den Schritt, dann tippe auf „Erledigt“. Ist die Zeit um, kommt ein Ton.',
-  routHintKeys: 'Mach den Schritt und drück dann <kbd>Enter</kbd> für „Erledigt“. <kbd>→</kbd> überspringt, <kbd>←</kbd> geht zurück, <kbd>Leertaste</kbd> pausiert.',
+  routHintKeys: '<kbd>Enter</kbd> Erledigt · <kbd>→</kbd> Überspringen · <kbd>Leertaste</kbd> Pause',
   routTimePh: 'keine', routStepN: n => `Schritt ${n}`, routMinN: n => `Minuten für Schritt ${n}`,
   routDayFull: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
   routTpls: [
@@ -4054,33 +4035,29 @@ Object.assign(I18N.de, {
 });
 Object.assign(I18N.en, {
   routines: 'Routines', routTitle: 'Routines: recurring sequences, step by step (key R)', routNew: '+ New routine', routEdit: 'Routine', routNewT: 'New routine',
-  routTip: 'A routine is a fixed sequence of steps, for example in the morning after getting up. Each step can have its own duration. When started, it runs step by step, large in the middle. Unlike tasks, a routine stays after you finish it.',
-  routEmpty: 'No routines yet. Create the first one with +.',
+  routEmpty: 'No routines yet',
   routName: 'Name', routNamePh: 'e.g. Morning', routWhen: 'When?', routWhenPh: 'e.g. after getting up', routSteps: 'Steps', routAddStepA: 'Add step',
   routStepPh: 'Step', routTakeAll: 'Use all', routTakeN: n => n === 1 ? 'Use 1 step' : `Use ${n} steps`, routPickStep: x => `Pick ${q(x)}`, routNoTimer: 'no timer', routLeave: 'To the tasks, the routine keeps running', routShowNext: 'Show the next step', routLarger: 'Larger text', routSmaller: 'Smaller text', routMenu: 'More for this routine', routNoSched: 'No schedule', routEnds: t => `ends at ${t}`, routDur: 'Duration', routOptShort: 'Optional', routOptSub: 'Left out in the short version', routTimes: 'Show times', routMinAria: 'Minutes', routUp: 'Move up', routDown: 'Move down', routStepDel: 'Remove',
-  routMinHint: 'Leave minutes empty = step without a timer.', routDel: 'Delete routine', routBack: 'Back to routines', routBlank: 'Empty routine', routBlankSub: 'Your own steps, no template', routStart: 'Start', routSave: 'Done',
+  routDel: 'Delete routine', routBack: 'Back to routines', routBlank: 'Empty routine', routBlankSub: 'Your own steps', routStart: 'Start', routSave: 'Done',
   routGone: x => `${q(x)} deleted`, routUnnamed: 'Routine', routStartAria: x => `Start ${q(x)}`, routEditAria: x => `Edit ${q(x)}`,
   routStepsN: n => n === 1 ? '1 step' : `${n} steps`, routLast: d => `last ${d}`, routNoSteps: 'no steps yet',
   routStepOf: (i, n) => `Step ${i} of ${n}`, routStepDone: 'Done', routStepDoneTitle: 'Step done (Enter)', routSkip: 'Skip', routSkipTitle: 'Skip step (→)',
   routPlusTitle: 'One more minute', routStop: 'End routine', routNext: 'Then:', routLastStep: 'Last step',
   routNoTimer: 'no timer', routDoneT: 'Done', routClose: 'Close', routDoneSub: (n, d) => `${n} done` + (d ? ` · ${d}` : ''), routMinusTitle: 'One minute less', routRedo: n => n === 1 ? 'Do skipped step' : `Do ${n} skipped steps`, routSkipped: 'skipped', routVsPlan: (d, fast) => fast ? `${d} faster than planned` : `${d} longer than planned`, routOnPlan: 'Right on plan',
   routStopped: x => `${q(x)} ended`, routResume: 'Resume', routMiniAria: (r, st) => `Routine ${q(r)} running: ${st}. Back to Home`, routNotifTitle: 'Time for the next step', routNotifBody: x => `${q(x)} is up.`,
-  routTplsT: 'Templates', routFamousT: 'Famous daily routines', routFamousNote: 'From autobiographies and interviews, shortened to steps.', routSrc: 'Template based on', routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
-  routMine: 'My routines', routTplIntro: 'Opens a copy you can adjust.', routTplAria: x => `Use template ${q(x)}`,
-  routIconPick: 'Icon and color', routDays: 'Weekdays', routTime: 'Time', routSchedHint: 'With days and a time, the routine shows at the top under “Today”. While Mono is open, it reminds you at that time.',
-  routLink: 'Start link', routLinkDone: 'Start link copied. Opening it starts the routine right away, e.g. from your calendar or a shortcut.',
+  routTplsT: 'Templates', routFamousT: 'Famous daily routines', routSrc: 'Template based on', routPause: 'Pause', routPlay: 'Continue', routBackTitle: 'Previous step', routUndoEnd: 'Back', routSaved: x => `${q(x)} saved`,
+  routMine: 'My routines', routTplAria: x => `Use template ${q(x)}`,
+  routIconPick: 'Icon and color', routDays: 'Weekdays', routTime: 'Time', routSchedHint: 'Reminds you while Mono is open.',
+  routLink: 'Start link', routLinkDone: 'Start link copied. Opening it starts the routine.',
   routVoice: 'Read steps aloud', routVoiceUp: 'Time is up.', routSayMin: n => n === 1 ? '1 minute' : `${n} minutes`, routDayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   routDaily: 'daily', routWeekdays: 'Mon–Fri', routWeekend: 'Sat + Sun', routToday: 'Today', routOther: 'Other', routAll: 'All', routDoneToday: 'done today',
   routFull: (n, d) => `Full: ${n}` + (d ? ` · ${d}` : ''), routShort: (n, d) => `Short: ${n}` + (d ? ` · ${d}` : ''), routShortTag: 'short',
   routDup: 'Duplicate', routStepIcon: 'Icon', routStepMenu: 'More for this step',
   routRemind: x => `Time for ${q(x)}`, routRemindBody: 'Your routine is up now.',
-  routIntroAria: 'How routines work', routIntroT: 'How routines work', routIntroOk: 'Got it',
-  routIntro: ['<b>Set it up once:</b> a fixed sequence, for example for the morning. Each step can have a duration.',
-    '<b>Start with ▶:</b> you only see one step, large and with its own timer. “Done” brings the next one. The wave rises as you go.',
-    '<b>It stays:</b> unlike a task, a routine is still there afterwards. Start it again the next day.'],
+  routIntroAria: 'How routines work', routIntroOk: 'Got it',
+  routIntro: 'Step by step, each with its own timer.',
   routDemo: ['Drink water', 'Make the bed', 'Shower'], routDemoDone: 'Done',
-  routHintTouch: 'Do the step, then tap “Done”. When the time is up, you hear a sound.',
-  routHintKeys: 'Do the step, then press <kbd>Enter</kbd> for “Done”. <kbd>→</kbd> skips, <kbd>←</kbd> goes back, <kbd>Space</kbd> pauses.',
+  routHintKeys: '<kbd>Enter</kbd> Done · <kbd>→</kbd> Skip · <kbd>Space</kbd> Pause',
   routTimePh: 'none', routStepN: n => `Step ${n}`, routMinN: n => `Minutes for step ${n}`,
   routDayFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   routTpls: [
@@ -4112,14 +4089,12 @@ Object.assign(I18N.en, {
 // get a text; functions are passed the values (e.g. task text)
 // Help “How it works”: one line per topic – icon, keyword, one short sentence
 const HELP_ICO = {
-  done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   step: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="11" rx="1.2"/><rect x="16" y="4" width="4.5" height="7" rx="1.2"/></svg>',
   zen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   size: '<span style="font-size:12px">A</span><span style="font-size:18px">A</span>',
-  rout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>'
 };
 // Workflow picture for the help. Each step: [title, text]; the shapes are decoration for screen readers
@@ -7513,7 +7488,7 @@ function arrDown(e, row) {
   addEventListener('pointermove', move); ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, end));
 }
 $('arrFromSet').onclick = openArr;
-const showHelp = () => { $('helpBody').innerHTML = state.simple ? tr('simpleHelp', touch) : tr('helpHtml', touch, state.focusMin, state.breakMin); open('helpOv'); };
+const showHelp = () => { $('helpBody').innerHTML = state.simple ? tr('simpleHelp', touch) : tr('helpHtml', touch); open('helpOv'); };
 $('helpBtn').onclick = $('boardHelp').onclick = showHelp;
 /* ---------- Settings: overview → sub-page (like on the iPhone) ---------- */
 const SET_T = { main: 'settings', look: 'appearance', themes: 'themeStore', accent: 'colorsNav', wall: 'wallpaper', font: 'font', icons: 'iconsNav', layout: 'layoutNav', list: 'simpleOptsT', timer: 'navTimer', notes: 'noteNav', sync: 'devNav', help: 'helpNav', feedback: 'fbNav', share: 'shareApp', general: 'general', news: 'news' };
@@ -7861,7 +7836,7 @@ function rRow(r) {
   row.append(ico, info, go);
   return row;
 }
-// First visit: three short points and a small looping demo of the run view. The i next to the title brings it back.
+// First visit: a small looping demo of the run view and one line. The i next to the title brings it back.
 function rIntroBox() {
   const box = document.createElement('section'); box.className = 'rIntro'; box.id = 'rIntro'; box.setAttribute('aria-labelledby', 'rIntroT'); box.tabIndex = -1;
   const demo = document.createElement('div'); demo.className = 'rDemo'; demo.setAttribute('aria-hidden', 'true');
@@ -7873,12 +7848,11 @@ function rIntroBox() {
   const btn = document.createElement('div'); btn.className = 'rdBtn'; btn.textContent = '✓ ' + tr('routDemoDone');
   const wave = document.createElement('div'); wave.className = 'rdWave';
   demo.prepend(wave); demo.append(dots, btn);
-  const h = document.createElement('h3'); h.id = 'rIntroT'; h.textContent = tr('routIntroT');
-  const ol = document.createElement('ol'); tr('routIntro').forEach(x => { const li = document.createElement('li'); li.innerHTML = `<span>${x}</span>`; ol.appendChild(li); });
+  const h = document.createElement('p'); h.id = 'rIntroT'; h.textContent = tr('routIntro');
   const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'pill rGo'; ok.id = 'rIntroOk'; ok.textContent = tr('routIntroOk');
   ok.onclick = () => { state.routIntro = 1; save(); renderRoutines(); $('routInfo').focus(); };
   const foot = document.createElement('div'); foot.className = 'rIntroBtns'; foot.appendChild(ok);
-  box.append(demo, h, ol, foot);
+  box.append(demo, h, foot);
   return box;
 }
 $('routInfo').addEventListener('click', e => {
@@ -7931,11 +7905,11 @@ function rPickRow(icon, color, name, meta, aria, fn) {
 function renderRoutNew() {
   const list = $('routNewList'); list.innerHTML = '';
   rGroup(list, '', [rPickRow('plus', '', tr('routBlank'), tr('routBlankSub'), '', () => { close('routNewOv', true); editRoutine(null); })]);
-  [[tr('routTplsT'), tr('routTpls').filter(t => !t.famous), tr('routTplIntro')], [tr('routFamousT'), tr('routTpls').filter(t => t.famous), tr('routFamousNote')]].forEach(([title, tpls, note]) => {
+  [[tr('routTplsT'), tr('routTpls').filter(t => !t.famous)], [tr('routFamousT'), tr('routTpls').filter(t => t.famous)]].forEach(([title, tpls]) => {
     rGroup(list, title, tpls.map(tp => {
       const min = tp.steps.reduce((x, s) => x + (s[1] || 0), 0);
       return rPickRow(tp.icon || 'repeat', tp.color, tp.name, [tr('routStepsN', tp.steps.length), durText(min * 60000)].filter(Boolean).join(' · '), tr('routTplAria', tp.name), () => openTpl(tp));
-    }), note);
+    }));
   });
 }
 // Template page: what it is, its steps; + picks single steps, the button takes all or the picked ones as a new routine
@@ -8023,7 +7997,6 @@ function reNumber() {
   rows.forEach((r, i) => { r.querySelector('.reRow').setAttribute('aria-label', tr('routStepN', i + 1) + ': ' + (r._s.t || tr('routStepPh')) + (r._s.min ? ', ' + r._s.min + ' ' + tr('minShort') : '') + (r._s.opt ? ', ' + tr('routOptShort') : '')); });
   const steps = rows.map(readStep).filter(s => s.t);
   $('reStart').hidden = !steps.length;
-  $('reHint').hidden = steps.length > 0;
   reSummary();
 }
 // Drag and drop to sort the steps: with the mouse right away, on touch after holding briefly (otherwise it scrolls).
@@ -8296,9 +8269,9 @@ function renderRun() {
   const s = st[run.i];
   $('rrName').innerHTML = iconsOn() && rIcon(r.icon) ? iconSvg(r.icon) : ''; $('rrName').append(rName(r) + (run.short ? ' · ' + tr('routShortTag') : ''));
   if (!s) return;
-  // first run ever: one line on what to do, gone after the first step
-  const hint = !state.rrHint && run.i === 0 && !run.marks.length;
-  $('rrHint').hidden = !hint; if (hint) $('rrHint').innerHTML = tr(touch ? 'routHintTouch' : 'routHintKeys');
+  // first run ever, with a keyboard: its keys, gone after the first step
+  const hint = !touch && !state.rrHint && run.i === 0 && !run.marks.length;
+  $('rrHint').hidden = !hint; if (hint) $('rrHint').innerHTML = tr('routHintKeys');
   $('rrMore').hidden = false; $('rrBack').disabled = !run.i; $('rrStep').style.setProperty('--rs', (state.runSize || 100) / 100);
   if ($('rrStep').textContent !== s.t) $('rrStep').textContent = s.t;
   $('rrStep').classList.toggle('long', s.t.length > 32);
