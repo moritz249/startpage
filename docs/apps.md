@@ -67,7 +67,7 @@ never change the meaning of an existing method.
 - Own storage in `~/.local/share/mono-todo`; only `https://moritz249.github.io/startpage/` opens in the window, everything else in the browser.
 - The package is called `mono-todo`, because Fedora's `mono` is the .NET runtime.
 - New version: change `linux/version` and `linux/RELEASE.md`, run `node tests/release-links.mjs`, merge to `main`.
-  [`fedora.yml`](../.github/workflows/fedora.yml) builds the RPM on Fedora 44 and 45, installs and starts it, signs it (`linux/sign.sh`), and publishes the
+  [`fedora.yml`](../.github/workflows/fedora.yml) builds the RPM on Fedora 44 and 45, installs and starts it, and publishes the
   pre-release `fedora-<version>`. Only needed when the window itself changes; web app updates arrive by themselves.
 
 ## Chrome, Edge and Firefox: new tab and popup
