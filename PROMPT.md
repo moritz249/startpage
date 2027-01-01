@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Installieren auf dem iPhone als Animation, Version 180)**:
+- Anlass: Mo: der Weg auf den Home-Bildschirm ist für viele zu schwer. Seine Aufnahme (iPhone 18 Pro) zeigte: Die Anleitung nannte •••, das es seit iOS 27 nicht mehr gibt. „Teilen“ steckt jetzt hinter den drei Strichen links in der Adressleiste
+- `#instOv` zeigt in Safari eine gezeichnete Animation, ein Tipp nach dem anderen, nur die Stelle zum Tippen ist beschriftet. Weg je nach Safari-Version (`instPath()`), Antippen hält an, bei „Bewegung reduzieren“ eine Liste. Andere Browser auf dem iPhone behalten die allgemeinen Schritte
+- Pfeil auf den echten Knopf nur, wenn die Höhe der Leiste dazu passt (`instPoints()`, aus der Aufnahme gemessen), sonst der Hinweis „Siehst du schon Teilen in der Leiste?“
+- „Code kopieren“ ist dort jetzt ein kleiner Link: Der Code kommt ja schon mit. „Verstanden“ entfällt
+- Info-Seite: Schritte für iPhone berichtigt (`tests/release-links.mjs`)
+- checks.js: TC62 erweitert. iPhone 13 1320/1320 (auch als Safari 27), Desktop 1297/1297. In Chromium gerendert: Safari 27, 26, 18, iPad, kleines iPhone, Englisch, „Bewegung reduzieren“. Nicht geprüft: echtes iPhone und iPad, Lage des Pfeils, Wortlaut in iOS 26 und auf dem iPad
+
 **Stand 01.01.2027 (Theme-Store, Version 179)**:
 - Wunsch Moritz: weniger ähnliche Themes in der Auswahl, dafür ein kleiner „Store“, nur ein Klick entfernt. Gestrichen wird keins
 - Fest dabei (`BASE_TILES`): Papier, Kiosk, Bauhaus, Ultra, anksbanks, tokyonight, Desert. Die übrigen zehn (`STORE_TILES`) stehen unter Aussehen → „Theme-Store“ (vorher „Alle Themes“)
