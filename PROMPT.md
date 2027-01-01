@@ -4,7 +4,7 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 01.01.2027 (Erledigt bei langer Notiz, Tastatur auf dem iPhone, Version 185)**:
+**Stand 01.01.2027 (Erledigt bei langer Notiz, Tastatur auf dem iPhone, Version 186)**:
 - Anlass: Mos Aufnahme vom iPhone (Version 182). Ausgewertet wurden Standbilder
 - Mit aufgeklappter Notiz verschwanden „Erledigt“ und +, sobald Start scrollte. Vermutete Ursache: iOS schneidet `position: fixed` in einem scrollenden Container ab. `#actionsHome` steht deshalb jetzt neben `#stage`, nicht darin. Nie wieder hineinlegen
 - Schritt einer Routine: Die Tastatur verdeckte Name und Dauer. Das Blatt steht jetzt darüber, ein neuer Schritt wartet wie „Neue Aufgabe“ unsichtbar oben (`kbWait`)
@@ -12,6 +12,12 @@ Was sie aktuell kann:
 - Notiz auf der Aufgabenseite: Die Leiste zum Formatieren bleibt über der Tastatur. Symbolwahl: keine Lücke mehr über der Tastatur
 - Eigenes Theme benennen: ohne „Name“ in Beschriftung und id, damit iOS keine Kontakte anbietet. Unterer Rand von Vorlage, Routine und Aufgabe hat denselben Farbton wie die Seite
 - checks.js: TC83 neu. iPhone 13 1334/1334, Desktop 1310/1310. Tastatur nur simuliert. Nicht geprüft: echtes iPhone, Safari
+
+**Stand 01.01.2027 (Nachtblaues Icon auf dem Home-Bildschirm, Version 185)**:
+- Anlass: Mo: das hellblaue Icon passt nicht neben die dunklen Icons im Dunkelmodus. Eine Web-App kann auf dem iPhone kein zweites Icon mitgeben, deshalb eines für beide Modi (Mos Wahl): dunkelblaue Kachel, hellblaue Karte
+- Neu: icons/home-*.png aus tools/make-icons.py, für apple-touch-icon, Manifeste, Meldungen und die Installier-Anleitung. Native Apps, Erweiterungen und Tab-Symbol bleiben hellblau
+- Wer Mono schon auf dem iPhone hat, sieht das neue Icon erst nach erneutem Hinzufügen
+- checks.js: iPhone 13 1332/1332, Desktop 1309/1309. Nicht geprüft: echtes iPhone
 
 **Stand 01.01.2027 (Weniger Text, Version 184)**:
 - Regel Mo: nie mehr Text als nötig, Nutzer lesen ihn nicht

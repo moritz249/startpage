@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" id="favicon">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="apple-touch-icon" href="icons/home-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -5391,7 +5391,7 @@ function notify(title, body, tag = 'jetzt-timer') {
   if (!canNotify || !state.notify || Notification.permission !== 'granted') return;
   if (window.pushReady?.()) return;   // iPhone: the server sends the same message
   if (document.visibilityState === 'visible' && document.hasFocus()) return;   // page is in view – sound and notice are enough
-  const opts = { body, tag, renotify: true, requireInteraction: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
+  const opts = { body, tag, renotify: true, requireInteraction: true, icon: 'icons/home-192.png', badge: 'icons/home-192.png' };
   // With a service worker (installed app, Android) through it, otherwise directly
   if (swReg?.showNotification) { swReg.showNotification(title, opts).catch(() => {}); return; }
   try {
@@ -8715,8 +8715,8 @@ function instScene(k) {
     share: () => `<div class="ifPane" style="left:16%;right:16%">${row(110)}<div class="ifRow hit">${hit}${ic('share')}</span>${L.share}</div>${row(130)}${row(90)}${row(120)}</div>`,
     more: () => `<div class="ifPane"><div class="ifRow" style="height:62px">${g(44, 44, 11)}${g(150)}</div><div class="ifFour">${`<span>${g(58, 58, 14)}</span>`.repeat(4)}</div><div class="ifFour">${`<span>${g(52, 52, 26)}${g(44)}</span>`.repeat(3)}<span><span data-hit style="display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--soft)">${ic('more')}</span>${L.more}</span></div></div>`,
     home: () => `<div class="ifPane">${row(150)}${row(120)}${row(160)}${row(110)}<div class="ifRow hit">${hit}${ic('home')}</span>${L.home}</div></div>`,
-    add: () => `<div class="ifPane" style="bottom:-30px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 16px 10px">${g(44, 44, 22)}<span data-hit="below" style="padding:11px 20px;border-radius:22px;background:#2563eb;color:#fff;font-weight:600">${L.add}</span></div><div class="ifRow" style="height:84px;font-size:19px;font-weight:600"><img src="icons/icon-180.png" width="60" height="60" alt="">Mono</div><div class="ifRow" style="justify-content:space-between">${g(150)}<span style="width:52px;height:30px;padding:3px 3px 3px 25px;border-radius:15px;background:#34c759"><i style="width:24px;height:24px;border-radius:50%;background:#fff"></i></span></div></div>`,
-    done: () => { const a = `<span>${g(62, 62, 15)}</span>`; return `<div class="ifGrid">${a.repeat(5)}<span class="ifApp"><img src="icons/icon-180.png" width="62" height="62" alt="">Mono</span>${a.repeat(6)}</div>`; },
+    add: () => `<div class="ifPane" style="bottom:-30px"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 16px 10px">${g(44, 44, 22)}<span data-hit="below" style="padding:11px 20px;border-radius:22px;background:#2563eb;color:#fff;font-weight:600">${L.add}</span></div><div class="ifRow" style="height:84px;font-size:19px;font-weight:600"><img src="icons/home-180.png" width="60" height="60" alt="">Mono</div><div class="ifRow" style="justify-content:space-between">${g(150)}<span style="width:52px;height:30px;padding:3px 3px 3px 25px;border-radius:15px;background:#34c759"><i style="width:24px;height:24px;border-radius:50%;background:#fff"></i></span></div></div>`,
+    done: () => { const a = `<span>${g(62, 62, 15)}</span>`; return `<div class="ifGrid">${a.repeat(5)}<span class="ifApp"><img src="icons/home-180.png" width="62" height="62" alt="">Mono</span>${a.repeat(6)}</div>`; },
   }[k]();
   return `<div class="ifSc">${body}</div>`;
 }

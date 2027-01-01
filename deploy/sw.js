@@ -1,8 +1,8 @@
 // Offline cache and updates (as in smkfree): network first, without network the last loaded version.
 // Bump VERSION on EVERY change to shipped files – that is how the app detects the update.
-const VERSION = 185;
+const VERSION = 186;
 const CACHE = 'jetzt-v' + VERSION;
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'install.webmanifest', 'de/', 'privacy/', 'support/', 'licenses/', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/favicon-32.png', 'icons/favicon-32-dark.png', 'share-en.png',
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'install.webmanifest', 'de/', 'privacy/', 'support/', 'licenses/', 'icons/home-180.png', 'icons/home-192.png', 'icons/home-512.png', 'icons/home-maskable-512.png', 'icons/icon-192.png', 'icons/favicon-32.png', 'icons/favicon-32-dark.png', 'share-en.png',
   'fonts/fraunces.woff2', 'fonts/instrument-serif.woff2', 'fonts/instrument-serif-italic.woff2', 'fonts/space-grotesk.woff2',
   'fonts/syne.woff2', 'fonts/space-mono.woff2', 'fonts/space-mono-bold.woff2', 'fonts/basteleur-bold.woff2',
   'fonts/inter-tight.woff2', 'fonts/nunito.woff2', 'fonts/oswald.woff2', 'fonts/bitter.woff2', 'fonts/caveat.woff2',
@@ -31,7 +31,7 @@ self.addEventListener('fetch', e => {
 // Notification from the server (iPhone: the app sleeps in the background). Safari demands that every push shows something.
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification(d.title || 'Mono', { body: d.body || '', tag: d.tag || 'jetzt-timer', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Mono', { body: d.body || '', tag: d.tag || 'jetzt-timer', renotify: true, icon: 'icons/home-192.png', badge: 'icons/home-192.png' }));
 });
 // Click on a notification: bring an open window to the front, otherwise open the app
 self.addEventListener('notificationclick', e => {

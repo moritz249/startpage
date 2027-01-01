@@ -151,7 +151,7 @@ def write(path, text):
     print(path)
 
 
-def icon_svg(mono=False):
+def icon_svg(mono=False, colors=icons.PASTEL):
     """The app icon as a rounded tile (180 units), or only the mark in one colour (currentColor)."""
     x, y, w, h, r = icons.TOP
     a, b, c, cw = icons.TICK
@@ -172,9 +172,9 @@ def icon_svg(mono=False):
     dx, dyc = 90 - icons.CENTER[0], 90 - icons.CENTER[1]
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Mono">\n'
             f'<filter id="s" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="{dy}" stdDeviation="{blur / 2}" flood-opacity="{op}"/></filter>\n'
-            f'<rect width="180" height="180" rx="{radius}" fill="{icons.TILE}"/>\n<g transform="translate({dx} {dyc})">\n'
-            + ''.join(rect(q, f'fill="{icons.mix(icons.TILE, icons.CARD, q[5])}"') + '\n' for q in icons.BACK)
-            + rect(icons.TOP, f'fill="{icons.CARD}" filter="url(#s)"') + f'\n<path {tick} stroke="{icons.CHECK}"/>\n</g>\n</svg>\n')
+            f'<rect width="180" height="180" rx="{radius}" fill="{colors[0]}"/>\n<g transform="translate({dx} {dyc})">\n'
+            + ''.join(rect(q, f'fill="{c}"') + '\n' for q, c in zip(icons.BACK, colors[1:3]))
+            + rect(icons.TOP, f'fill="{colors[3]}" filter="url(#s)"') + f'\n<path {tick} stroke="{colors[4]}"/>\n</g>\n</svg>\n')
 
 
 if __name__ == '__main__':
@@ -190,6 +190,8 @@ if __name__ == '__main__':
     for name, bg in SEA.items():
         write(f'brand/waves/waves-{name}.svg', waves(bg))
     write('brand/icon/icon.svg', icon_svg())
+    write('brand/icon/icon-night.svg', icon_svg(colors=icons.NIGHT))
+    icons.icon('tile', colors=icons.NIGHT).resize((1024, 1024), Image.LANCZOS).save('brand/icon/icon-night-1024.png', optimize=True)
     write('brand/icon/icon-one-color.svg', icon_svg(mono=True))
     icons.icon('tile').resize((1024, 1024), Image.LANCZOS).save('brand/icon/icon-1024.png', optimize=True)
     print('brand/icon/icon-1024.png')
