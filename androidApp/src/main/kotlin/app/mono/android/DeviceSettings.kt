@@ -15,8 +15,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import mono.routine.RoutineRun
-import app.mono.android.ui.STORE_TILES
-import app.mono.android.ui.TILES
 import java.net.IDN
 
 enum class ThemeChoice { SYSTEM, LIGHT, DARK }
@@ -44,8 +42,6 @@ data class Prefs(
     /** Light or dark, wallpaper and font per theme, and the accent colour per concrete theme (light and dark are two). See [Looks]. */
     val looks: Map<String, LookChoice> = emptyMap(),
     val accents: Map<String, String> = emptyMap(),
-    /** Themes added from the theme store. The chosen one is always among them, see [withChosen]. */
-    val added: Set<String> = emptySet(),
     val sameLook: Boolean = true,
     val wallpaperMoves: Boolean = true,
     /** In percent: how much faster than usual, and how much stronger the pattern is. */
@@ -113,9 +109,6 @@ data class Prefs(
 ) {
     val lockMode: LockMode get() = if (lockArm) LockMode.DEVICE else if (siteBlock) LockMode.SITES else LockMode.OFF
 
-    /** A theme from the store that was chosen, here or on another device, stays among one's own. */
-    fun withChosen(): Prefs = if (tile in STORE_TILES && tile !in added) copy(added = added + tile) else this
-
     fun withLockMode(m: LockMode): Prefs = when (m) {
         LockMode.OFF -> copy(siteBlock = false, lockArm = false)
         LockMode.SITES -> copy(siteBlock = true, lockArm = false)
@@ -131,7 +124,6 @@ data class Prefs(
         put("variants", texts(variants))
         put("accents", texts(accents))
         put("looks", JsonObject(looks.mapValues { (_, l) -> texts(listOfNotNull(l.mode?.let { "mode" to it.key }, l.wallpaper?.let { "wallpaper" to it }, l.font?.let { "font" to it }).toMap()) }))
-        put("added", JsonArray(added.map(::JsonPrimitive)))
         put("wallpaperSpeed", wallpaperSpeed)
         put("wallpaperStrength", wallpaperStrength)
         put("buttonScale", buttonScale)
@@ -192,18 +184,13 @@ data class Prefs(
             fun number(k: String, range: IntRange) = ((o[k] as? JsonPrimitive)?.intOrNull ?: 100).coerceIn(range)
             fun texts(e: Any?) = (e as? JsonObject).orEmpty().mapNotNull { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.let { k to it } }.toMap()
             val tile = (o["tile"] as? JsonPrimitive)?.contentOrNull ?: "papier"
-            val looks = (o["looks"] as? JsonObject).orEmpty().mapValues { (_, v) -> texts(v).let { LookChoice(themeChoice(it["mode"]), it["wallpaper"], it["font"]) } }
-            val accents = texts(o["accents"])
-            // From before the theme store: whatever was adjusted stays
-            fun adjusted() = STORE_TILES.filter { t -> t in looks || TILES[t].orEmpty().values.any { it.first in accents || it.second in accents } }
             return Prefs(
                 theme = (o["theme"] as? JsonPrimitive)?.content?.let { n -> ThemeChoice.entries.firstOrNull { it.name == n } } ?: ThemeChoice.SYSTEM,
                 tile = tile,
                 // Only the one of the chosen theme until Alpha 7
                 variants = listOfNotNull((o["style"] as? JsonPrimitive)?.contentOrNull?.let { tile to it }).toMap() + texts(o["variants"]),
-                looks = looks,
-                accents = accents,
-                added = (if ("added" in o) strings("added").filter { it in STORE_TILES } else adjusted()).toSet(),
+                looks = (o["looks"] as? JsonObject).orEmpty().mapValues { (_, v) -> texts(v).let { LookChoice(themeChoice(it["mode"]), it["wallpaper"], it["font"]) } },
+                accents = texts(o["accents"]),
                 wallpaperSpeed = number("wallpaperSpeed", 10..500),
                 wallpaperStrength = number("wallpaperStrength", 10..200),
                 buttonScale = number("buttonScale", SCALE_MIN..OTHER_MAX),
@@ -274,7 +261,7 @@ data class Prefs(
 
 class DeviceSettings(context: Context) {
     private val sp = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-    private val _prefs = MutableStateFlow(sp.getString(KEY, null)?.let(Prefs::fromJson)?.withChosen() ?: Prefs.NEW_USER)
+    private val _prefs = MutableStateFlow(sp.getString(KEY, null)?.let(Prefs::fromJson) ?: Prefs.NEW_USER)
     val prefs: StateFlow<Prefs> = _prefs.asStateFlow()
 
     private val _run = MutableStateFlow(sp.getString(RUN, null)?.let(RoutineRun::decode))
@@ -287,7 +274,7 @@ class DeviceSettings(context: Context) {
     }
 
     fun update(f: (Prefs) -> Prefs) {
-        _prefs.update { f(it).withChosen() }
+        _prefs.update(f)
         sp.edit().putString(KEY, _prefs.value.toJson()).apply()
     }
 

@@ -12,10 +12,6 @@ nonisolated struct Theme: Identifiable {
     var style: String?
 
     static func named(_ id: String) -> Theme { all.first { $0.id == id } ?? all[0] }
-
-    /// Always there, in this order, as in the web app; all others wait in the theme store until they are added.
-    static let fixed = ["papier", "kiosk", "bauhaus", "ultra", "anksbanks", "tokyonight", "desert"]
-    static let store = ["flieder", "signal", "revue", "taktik", "catppuccin", "dracula", "nord", "coolnight", "duckbones", "standard"]
 }
 
 nonisolated struct ThemeTokens {

@@ -31,9 +31,7 @@ final class DeviceSettings {
 
     // MARK: Look
 
-    var theme: String { didSet { store.set(theme, forKey: "theme"); keepTheme() } }
-    /// Themes added from the theme store. The chosen one is always among them, also when it was chosen on another device.
-    var added: [String] { didSet { store.set(added, forKey: "added") } }
+    var theme: String { didSet { store.set(theme, forKey: "theme") } }
     /// For themes without a choice of their own.
     var mode: Mode { didSet { store.set(mode.rawValue, forKey: "mode") } }
     var look: Look { didSet { store.set(try? JSONEncoder().encode(look), forKey: "look") } }
@@ -108,7 +106,7 @@ final class DeviceSettings {
 
     private let store = UserDefaults.standard
     private static let keys = [
-        "theme", "added", "mode", "look", "sameLook", "wallpaperMoves", "wallpaperSpeed", "wallpaperStrength", "iconsOff", "emoji", "emojiAnks", "shapes", "alignLeft", "taskScale", "buttonScale",
+        "theme", "mode", "look", "sameLook", "wallpaperMoves", "wallpaperSpeed", "wallpaperStrength", "iconsOff", "emoji", "emojiAnks", "shapes", "alignLeft", "taskScale", "buttonScale",
         "timerScale", "simple", "simpleLater", "simpleDone", "simpleOnTop", "simpleLarge", "timerOn", "liveTimer", "taskWhenLocked", "stayAwake", "upNext", "noteFolded",
         "somedayOn", "somedayOpen", "routinesOn", "readSteps", "notesOff", "sound", "welcomed", "focusExplained", "tour",
         "rowNotes", "rowDue", "rowCircle", "startNote", "startDue", "startDone", "boardDone", "runTimer", "runNext", "runScale",
@@ -130,7 +128,6 @@ final class DeviceSettings {
         theme = store.string(forKey: "theme") ?? "papier"
         mode = Mode(rawValue: store.string(forKey: "mode") ?? "") ?? .auto
         look = store.data(forKey: "look").flatMap { try? JSONDecoder().decode(Look.self, from: $0) } ?? Look()
-        added = []
         sameLook = store.bool(forKey: "sameLook")
         wallpaperMoves = store.bool(forKey: "wallpaperMoves")
         wallpaperSpeed = max(0.1, store.double(forKey: "wallpaperSpeed"))
@@ -173,16 +170,6 @@ final class DeviceSettings {
         runNext = store.bool(forKey: "runNext")
         runScale = store.double(forKey: "runScale")
         tour = store.integer(forKey: "tour")
-        // From before the theme store: whatever was adjusted stays
-        added = (store.stringArray(forKey: "added") ?? Theme.store.filter { id in
-            let t = Theme.named(id)
-            return look.choices[id] != nil || look.accents[t.light.id] != nil || look.accents[t.dark.id] != nil
-        }).filter { Theme.store.contains($0) }
-        keepTheme()
-    }
-
-    private func keepTheme() {
-        if Theme.store.contains(theme), !added.contains(theme) { added.append(theme) }
     }
 
     /// The web app's look for new people: Papier with waves, Space Grotesk and a blue accent.
@@ -210,7 +197,7 @@ final class DeviceSettings {
         Self.keys.forEach { store.removeObject(forKey: $0) }
         values.forEach { store.set($1, forKey: $0) }
         let new = DeviceSettings(isFirstStart: false)
-        added = new.added; theme = new.theme; mode = new.mode; look = new.look; sameLook = new.sameLook; wallpaperMoves = new.wallpaperMoves
+        theme = new.theme; mode = new.mode; look = new.look; sameLook = new.sameLook; wallpaperMoves = new.wallpaperMoves
         wallpaperSpeed = new.wallpaperSpeed; wallpaperStrength = new.wallpaperStrength
         iconsOff = new.iconsOff; emoji = new.emoji; emojiAnks = new.emojiAnks; shapes = new.shapes; alignLeft = new.alignLeft
         taskScale = new.taskScale; buttonScale = new.buttonScale; timerScale = new.timerScale

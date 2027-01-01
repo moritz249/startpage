@@ -156,7 +156,6 @@ fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState
         Screen.FONT -> R.string.font
         Screen.ICONS -> R.string.icons
         Screen.OWN_THEME -> R.string.own_theme
-        Screen.THEME_STORE -> R.string.theme_store
         Screen.NOTIFICATIONS -> R.string.notifications
         Screen.LOCK -> R.string.lock
         Screen.SHARE -> R.string.share_app
@@ -198,7 +197,6 @@ fun SettingsPage(page: Screen, model: MonoModel, host: AppHost, state: MonoState
                 Screen.FONT -> FontPage(model)
                 Screen.ICONS -> IconsPage(model)
                 Screen.OWN_THEME -> OwnThemePage(model, onBack)
-                Screen.THEME_STORE -> ThemeStorePage(model, prefs)
                 Screen.NOTIFICATIONS -> NotificationOptions(model, host, prefs)
                 Screen.LOCK -> LockOptions(model, prefs)
                 Screen.SHARE -> ShareOptions(host)

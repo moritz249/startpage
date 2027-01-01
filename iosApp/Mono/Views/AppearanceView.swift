@@ -22,10 +22,7 @@ struct AppearanceView: View {
             }
             .listRowBackground(t.panel)
             Section("Theme") {
-                tiles((Theme.fixed + Theme.store.filter(settings.added.contains)).map { model.theme($0, settings) })
-                let more = Theme.store.count - settings.added.count
-                NavigationLink { ThemeStore() } label: { LabeledContent("Theme store") { if more > 0 { Text("\(more) more") } } }
-                    .accessibilityIdentifier("themeStore")
+                tiles(Theme.all.map { model.theme($0.id, settings) })
                 let styles = selected == nil ? Theme.styleNames(settings.theme) : []
                 if !styles.isEmpty {
                     let current = settings.look.variants[settings.theme] ?? styles[0].id
@@ -144,7 +141,6 @@ struct AppearanceView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(theme.name)
-        .accessibilityIdentifier("theme-\(theme.id)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
