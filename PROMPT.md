@@ -4,13 +4,18 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 01.01.2027 (Markdown in Notizen, Version 178)**:
+**Stand 01.01.2027 (Markdown in Notizen, Version 179)**:
 - Wunsch Moritz: Notizen ausbauen statt eines eigenen Schritte-Features, „bisschen wie Obsidian“. Gewählt: „Kleines Markdown“, dazu eine Leiste zum Antippen
 - Notizen zeigen Überschriften, Listen, Schritte zum Abhaken (`- [ ]`), fett, kursiv, unterstrichen, durchgestrichen und Links. Beim Schreiben sieht man die Zeichen
 - Mit Schritten zeigt Start nur den nächsten offenen, aufgeklappt die ganze Notiz. Das Board zeigt „1 von 3 · nächster Schritt“
 - Im leeren Notizfeld steht „Zu groß? Zerlege die Aufgabe in kleine Schritte.“
-- Der Sync bleibt gleich, Notizen sind weiter einfacher Text. iPhone- und Android-App zeigen `[ ]`, `#` und `*` noch als Text (docs/parity.md)
-- checks.js: TC79 neu, TC14 angepasst. iPhone 13 1312/1312, Desktop 1291/1291. Nicht geprüft: echtes iPhone, Safari, Tastatur über der Leiste
+- Der Sync bleibt gleich, Notizen sind weiter einfacher Text. iPhone- und Android-App zeigen `[ ]`, `#` und `*` als Text, bis sie dran sind (Entscheidung Moritz: erst die Web-App; docs/parity.md). Laut Code behalten beide die Zeichen beim Sync und Bearbeiten
+- checks.js: TC80 neu, TC14 angepasst. iPhone 13 1322/1322, Desktop 1301/1301. Nicht geprüft: echtes iPhone, Safari, Tastatur über der Leiste
+
+**Stand 01.01.2027 (Fünf neue Schriften, Version 178)**:
+- Wunsch Moritz: mehr Schriften für die Themes, die passen und sich klar unterscheiden. Neu zur Wahl unter Optionen → Schrift, in Web, iPhone und Android: Inter (klar, wie Helvetica), Nunito (rund), Oswald (schmal, Plakat), Bitter (kräftige Serifen), Caveat (Handschrift). Kein Theme ändert dadurch seine eigene Schrift
+- Alle unter OFL, selbst ausgeliefert: [deploy/fonts/LICENSE.md](deploy/fonts/LICENSE.md). Caveat ist um 25 % vergrößert, sonst wirkt sie viel kleiner als die anderen. Die fünf Dateien machen den Offline-Speicher rund 230 KB größer
+- checks.js: TC79 neu (Schriften aus Dateien laden). iPhone 13 1312/1312, Desktop 1291/1291. Nicht geprüft: echte Geräte, Safari
 
 **Stand 01.01.2027 („Neue Aufgabe“: Farben enger beisammen, Version 177)**:
 - Rückmeldung Moritz vom iPhone: zu viel Platz zwischen den Farben. Sie stehen jetzt als Gruppe links statt über die ganze Breite, mit „Als Fokus“ etwas größer

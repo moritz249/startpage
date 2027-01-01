@@ -97,11 +97,12 @@ val MonoTokens.pattern: Color get() = accent2
 private val FONTS: Map<String, Pair<String?, Int>> = mapOf(
     "Standard" to (null to 600), "Schmal" to ("Narrow" to 600), "Serif" to ("Serif" to 700), "Elegant" to ("Elegant" to 400), "Mono" to ("Mono" to 600),
     "Grotesk" to ("SpaceGrotesk" to 600), "Fraunces" to ("Fraunces" to 600), "Instrument" to ("InstrumentSerif" to 400), "Syne" to ("Syne" to 700),
+    "Inter" to ("InterTight" to 600), "Nunito" to ("Nunito" to 800), "Oswald" to ("Oswald" to 600), "Bitter" to ("Bitter" to 700), "Caveat" to ("Caveat" to 700),
     "Basteleur" to ("Basteleur" to 700), "Atkinson" to ("Atkinson" to 600), "Lexend" to ("Lexend" to 600), "OpenDyslexic" to ("OpenDyslexic" to 700),
 )
 
 /** In the web app's order; the easy-to-read ones separately. */
-val FONT_CHOICES = listOf("Theme", "Standard", "Schmal", "Serif", "Elegant", "Mono", "Grotesk", "Fraunces", "Instrument", "Syne", "Basteleur")
+val FONT_CHOICES = listOf("Theme", "Standard", "Schmal", "Serif", "Elegant", "Mono", "Grotesk", "Fraunces", "Instrument", "Syne", "Basteleur", "Inter", "Nunito", "Oswald", "Bitter", "Caveat")
 val EASY_FONTS = listOf("Atkinson", "Lexend", "OpenDyslexic")
 
 /** With another lettering. A name this app doesn't know leaves the theme's own. */

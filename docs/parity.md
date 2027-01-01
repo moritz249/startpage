@@ -62,6 +62,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | All built-in themes, light and dark | ✓ | ✓ | ✓ |
 | Light / dark, style, accent colour, wallpaper and font per theme | ✓ | ✓ | ✓ |
 | Strength and speed of the wallpaper | ✓ | ✓ | ✓ |
+| Fonts to choose from, among them Inter, Nunito, Oswald, Bitter and Caveat | ✓ | ✓ | ✓ |
 | Easy-to-read fonts: Atkinson, Lexend, OpenDyslexic | ✓ | ✓ | ✓ |
 | Own themes: build, change, delete, sync | ✓ | ✓ | ✓ |
 | Same look on all devices | ✓ | ✓ | ✓ |
