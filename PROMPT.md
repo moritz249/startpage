@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Theme-Store, Version 178)**:
+- Wunsch Moritz: weniger ähnliche Themes in der Auswahl, dafür ein kleiner „Store“, nur ein Klick entfernt. Gestrichen wird keins
+- Fest dabei (`BASE_TILES`): Papier, Kiosk, Bauhaus, Ultra, anksbanks, tokyonight, Desert. Die übrigen zehn (`STORE_TILES`) stehen unter Aussehen → „Theme-Store“ (vorher „Alle Themes“)
+- + fügt ein Theme hinzu und zieht es an, ✓ entfernt es, Anpassungen bleiben gemerkt (`state.added`, nur dieses Gerät). Tippen aufs Bild probiert es in der echten App aus, hell und dunkel (`tryTheme`); „Zurück“ oder Neuladen stellt das alte wieder her
+- Wer ein Store-Theme nutzt oder angepasst hat, behält es in der Auswahl. Kommt eins per Sync, wird es automatisch hinzugefügt. Die Werte in `THEMES` nie löschen: `mergeThemes` verwirft sonst eigene Themes, die darauf aufbauen
+- iPhone und Android: gleiche Listen, gleicher Store; Ausprobieren zeigt dort eine eigene Seite mit Beispielaufgabe
+- checks.js: TC78 neu, TC49, TC64, TC70 angepasst. iPhone 13 1308/1308, Desktop 1287/1287. Native Apps: Tests in der CI. Nicht geprüft: echte Geräte
+
 **Stand 01.01.2027 („Neue Aufgabe“: Farben enger beisammen, Version 177)**:
 - Rückmeldung Moritz vom iPhone: zu viel Platz zwischen den Farben. Sie stehen jetzt als Gruppe links statt über die ganze Breite, mit „Als Fokus“ etwas größer
 - iOS bot beim Feld Kontakte an, vermutlich wegen „Name“ in der Beschriftung für Screenreader. Das Wort ist dort und bei „Aufgabe bearbeiten“ weg

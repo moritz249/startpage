@@ -863,7 +863,7 @@
         const nord = { at: Date.now() + 1e6, theme: 'nord', mode: 'dark', wallpaper: 'berge', font: 'Serif', accents: { nord: '#ff0000' }, neu: 1 };
         sync.extra = { look: nord }; applyLook(); applyTheme();
         check('TC49 Neueres Aussehen wird übernommen', themeId() === 'nord' && document.body.dataset.wp === 'berge' && accentFor('nord') === '#ff0000' && look().neu === 1, themeId());
-        document.querySelector('#store [data-get=dracula]').click();
+        state.added = ['nord']; applyTheme(); document.querySelector('#store [data-get=dracula]').click();
         check('TC49 Eigene Wahl gilt, auch wenn die Uhr nachgeht', look().theme === 'dracula' && look().at > nord.at);
         $('lookSync').checked = true; $('lookSync').click(); document.querySelector('#themesTop [data-tile=nord]').click();
         check('TC49 Aus: nur dieses Gerät ändert sich', !state.syncThemes && state.theme === 'nord' && look().theme === 'dracula', look().theme);

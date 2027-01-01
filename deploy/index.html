@@ -4505,7 +4505,8 @@ function renderStore() {
     pv.style.cssText = `background:${v['--bg']};color:${v['--fg']}`;
     const b = document.createElement('b'), i = document.createElement('i'); b.textContent = tr('storeTask'); i.textContent = tr('doneList');
     b.style.cssText = `font-family:${FONTS[th.display || 'Standard']};font-weight:${FONT_W[th.display] || 600};text-transform:${th.style === 'taktik' ? 'uppercase' : 'none'};font-size:${th.style === 'taktik' ? 17 : 21}px`;
-    i.style.cssText = `background:${ac || v[step]};color:${ac ? readableOn(ac) : v[step + '-fg']};border-radius:${th.style === 'signal' || th.style === 'taktik' ? 0 : 8}px`;
+    const col = ac || v[step], ink = ac || contrastOf(col, v[step + '-fg']) < 4.5 ? readableOn(col) : v[step + '-fg'];   // as on the real button (--step-ink)
+    i.style.cssText = `background:${col};color:${ink};border-radius:${th.style === 'signal' || th.style === 'taktik' ? 0 : 8}px`;
     pv.append(b, i); pv.onclick = () => tryTheme(tile);
     const row = document.createElement('div'), nm = document.createElement('span'), get = document.createElement('button'); row.className = 'pr'; nm.textContent = name;
     get.type = 'button'; get.className = 'get'; get.dataset.get = tile; get.innerHTML = on ? S_CHECK : S_PLUS; get.setAttribute('aria-pressed', String(on)); get.setAttribute('aria-label', tr(on ? 'storeDrop' : 'storeGet', name));

@@ -24,6 +24,11 @@ Ground rule: **only one thing is ever coloured, namely the next step.** All othe
 Every theme exists in light and dark (Settings → Appearance → “Light or dark”: Light / Dark / Automatic, per theme).
 New counterparts (Dec 2026): Kiosk dark (bg `#1b1b1b`, buttons `#333`, neon green stays), Taktik light (bg `#ecebe4`, olive accent `#6e6a3c`, viewfinder corners dark), anksbanks dark (bg `#16211e`, keys `#2a3a35`, lime and lavender stay), Standard light (bg `#eef1f2`), Nord light (Snow Storm `#eceff4`, accent `#5e81ac`), Raster/Quadrat/Stijl dark (bg almost black, red `#e2553f` or `#e0402f`, Stijl bars light `#e8e8e8`).
 
+## Always there or in the theme store
+
+Fixed (`BASE_TILES`): Papier, Kiosk, Bauhaus, Ultra, anksbanks, tokyonight, Desert. All others (`STORE_TILES`) are added in Appearance → Theme store; the
+same lists are in `Theme.swift` and `ui/Look.kt`. Never delete a theme's values: custom themes built on it would get lost when syncing.
+
 ## Mono's own themes
 
 Glut and Atelier were removed in version 64 (a saved choice → Papier). Since then, Standard uses blue as its accent (dark `#6d93ff`, light `#2457e6`).
