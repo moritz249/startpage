@@ -39,7 +39,7 @@ Free, no account, works offline. In English and German.
 | iPhone / iPad | open in Safari → Share → “Add to Home Screen” | [steps in the app](https://moritz249.github.io/startpage/#install) |
 | Android (alpha) | [Mono-Preview-alpha8.apk](https://github.com/moritz249/startpage/releases/download/android-preview-8/Mono-Preview-alpha8.apk) | alpha 8, native app, blocks distracting sites · [what's new and what to test](https://github.com/moritz249/startpage/releases/tag/android-preview-8) |
 | Windows 11 | [Mono-Windows.zip](https://moritz249.github.io/startpage/download/Mono-Windows.zip) | with focus lock · [setup](windows/SETUP.md) |
-| Fedora (alpha) | [mono-todo-0.1-1.noarch.rpm](https://github.com/moritz249/startpage/releases/download/fedora-0.1/mono-todo-0.1-1.noarch.rpm) | version 0.1, own window, no focus lock · [setup](linux/SETUP.md) |
+| Fedora (alpha) | [mono-todo-0.1.1-1.noarch.rpm](https://github.com/moritz249/startpage/releases/download/fedora-0.1.1/mono-todo-0.1.1-1.noarch.rpm) | version 0.1.1, own window, no focus lock · [setup](linux/SETUP.md) |
 | Chrome & Edge | [Mono-Chrome.zip](https://moritz249.github.io/startpage/download/Mono-Chrome.zip) | version 2.2, popup and new tab · [setup](chrome/SETUP.md) |
 <!-- /downloads -->
 

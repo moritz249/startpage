@@ -6,7 +6,14 @@
 sudo dnf install ~/Downloads/mono-todo-*.noarch.rpm
 ```
 
-Das Paket ist noch nicht signiert, `dnf` weist darauf hin („skipped OpenPGP checks“).
+**Neu in 0.1.1:** Das Paket ist signiert. So prüfst du es vor dem Installieren:
+
+```
+sudo rpmkeys --import https://moritz249.github.io/startpage/download/mono-fedora.asc
+rpmkeys -Kv ~/Downloads/mono-todo-*.noarch.rpm
+```
+
+Echt ist es, wenn die Zeile mit der Signatur mit `OK` endet und diesen Fingerabdruck zeigt: `@FINGERPRINT@`. Sonst ist 0.1.1 gleich wie 0.1.
 
 - Die Inhalte kommen von der Website und bleiben von selbst aktuell
 - Die App hat einen eigenen Speicher und startet leer. Aufgaben kommen über Optionen → Sync hinein

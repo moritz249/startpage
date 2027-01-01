@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Fedora-App 0.1.1: signiert)**:
+- Wunsch Moritz: Das RPM soll signiert sein, und man soll es prüfen können. `linux/sign.sh` signiert im Release-Build mit dem Secret `MONO_FEDORA_KEY` und bricht ab, wenn der öffentliche Schlüssel (`deploy/download/mono-fedora.asc`) oder der Fingerabdruck in der Anleitung nicht passt
+- Prüfen: `rpmkeys --import` und `rpmkeys -Kv`, beschrieben in `linux/SETUP.md` und in den Release-Notizen
+- Geprüft auf Fedora 45 im Container mit einem Wegwerf-Schlüssel: gültig, verändert, ohne Signatur, falscher Schlüssel
+
 **Stand 01.01.2027 (Start anpassen, Version 176)**:
 - Wunsch Moritz: Fokus-Screen modularer, ohne zu überladen. Aus drei Entwürfen „Bausteine stapeln“ gewählt
 - ⋯ → „Start anpassen“ (auch Optionen → Fokus): bis zu drei Bausteine (Fällig am, Timer, Notiz, Danach, neu „Heute geschafft“) wegnehmen, hinzufügen und über oder unter die Aufgabe ziehen, auch mit den Pfeiltasten. Ohne eigene Wahl bleibt die Anordnung wie vorher. Gilt für dieses Gerät. Am quer gehaltenen Handy fallen Zeilen über der Aufgabe weg, damit sie sichtbar bleibt

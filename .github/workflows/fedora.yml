@@ -1,13 +1,13 @@
 # Builds the Fedora package (linux/), installs and starts it on both supported Fedora versions. On main it is then published
-# as the GitHub pre-release fedora-<version> (linux/version), linked from the info page. Does nothing if that release exists.
+# signed (linux/sign.sh, secret MONO_FEDORA_KEY) as the GitHub pre-release fedora-<version> (linux/version), linked from the info page. Does nothing if that release exists.
 name: Fedora package
 
 on:
   push:
     branches: [main]
-    paths: ['linux/**', '.github/workflows/fedora.yml']
+    paths: ['linux/**', 'deploy/download/mono-fedora.asc', '.github/workflows/fedora.yml']
   pull_request:
-    paths: ['linux/**', '.github/workflows/fedora.yml']
+    paths: ['linux/**', 'deploy/download/mono-fedora.asc', '.github/workflows/fedora.yml']
   workflow_dispatch:
 
 permissions:
@@ -38,9 +38,33 @@ jobs:
           path: linux/build/*.rpm
           if-no-files-found: error
 
+  # Its own job, so the key never meets the build. Also in pull requests, except where the secret is withheld (forks, Dependabot)
+  sign:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm
+          path: linux/build
+      - name: Sign and check
+        env:
+          MONO_FEDORA_KEY: ${{ secrets.MONO_FEDORA_KEY }}
+        run: |
+          docker run --rm -e MONO_FEDORA_KEY -v "$PWD:/src" -w /src fedora:45 bash -euc '
+            (unset MONO_FEDORA_KEY; dnf -y -q install rpm-sign gnupg2)
+            bash linux/sign.sh'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rpm-signed
+          path: linux/build/*.rpm
+          if-no-files-found: error
+
   release:
     if: github.ref == 'refs/heads/main'
-    needs: build
+    needs: sign
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -48,7 +72,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: rpm
+          name: rpm-signed
           path: rpm
       - name: Pre-release
         env:
@@ -56,5 +80,5 @@ jobs:
         run: |
           v=$(cat linux/version)
           if gh release view "fedora-$v" > /dev/null 2>&1; then echo "fedora-$v exists already"; exit 0; fi
-          gh release create "fedora-$v" "rpm/mono-todo-$v-1.noarch.rpm" --prerelease --target "$GITHUB_SHA" \
+          gh release create "fedora-$v" "rpm/mono-todo-$v-1.noarch.rpm" deploy/download/mono-fedora.asc --prerelease --target "$GITHUB_SHA" \
             --title "Mono für Fedora – Alpha $v" --notes-file linux/RELEASE.md
