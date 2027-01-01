@@ -8,6 +8,8 @@ sudo dnf install ~/Downloads/mono-todo-*.noarch.rpm
 
 Das Paket ist noch nicht signiert, `dnf` weist darauf hin („skipped OpenPGP checks“).
 
+**Neu in 0.1.1:** Vollbild mit F11 oder dem Knopf in der Titelleiste. Im Vollbild führt der Mauszeiger am oberen Rand zum Knopf „Vollbild beenden“.
+
 - Die Inhalte kommen von der Website und bleiben von selbst aktuell
 - Die App hat einen eigenen Speicher und startet leer. Aufgaben kommen über Optionen → Sync hinein
 - Nach dem ersten Start auch offline

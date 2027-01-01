@@ -16,7 +16,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Feature | Web | iPhone | Android |
 |---|---|---|---|
 | Start with the task, up next, note; Done, pause, next task, undo | ✓ | ✓ | ✓ |
-| ⋯ on Start: timer, note, date and next task on and off | ✓ | ✓ | ✓ |
+| ⋯ on Start: timer, note, date and next task on and off | ✓ note, date and next task under “Arrange Start” | ✓ | ✓ |
+| Arrange Start: up to three modules (date, timer, note, up next, done today) above or below the task | ✓ | – | – |
 | “Done” on Start on and off; hidden, it is in ⋯. The same for the completed tasks at the end of the board | ✓ | ✓ | ✓ |
 | Note right away while adding a task | ✓ | ✓ | ✓ |
 | Lists, bold, underlined and struck through text in notes | **open** (shows the marks) | ✓ | ✓ |
@@ -60,6 +61,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | All built-in themes, light and dark | ✓ | ✓ | ✓ |
 | Light / dark, style, accent colour, wallpaper and font per theme | ✓ | ✓ | ✓ |
 | Strength and speed of the wallpaper | ✓ | ✓ | ✓ |
+| Fonts to choose from, among them Inter, Nunito, Oswald, Bitter and Caveat | ✓ | ✓ | ✓ |
 | Easy-to-read fonts: Atkinson, Lexend, OpenDyslexic | ✓ | ✓ | ✓ |
 | Own themes: build, change, delete, sync | ✓ | ✓ | ✓ |
 | Same look on all devices | ✓ | ✓ | ✓ |

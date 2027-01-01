@@ -55,3 +55,14 @@ interfaces to maintain instead of three.
 - **Windows, Mac, Linux:** the installed web app is enough, no framework needed.
 - **iPhone:** stays native.
 - **Open decision:** whether Android stays native. To be decided after the test; until then nothing changes.
+
+## 5. Signed Fedora package
+
+Put on hold on 1 Jan 2027 (Mo), not scheduled. Built and tested with a throwaway key in
+[PR #152](https://github.com/moritz249/startpage/pull/152), commit `71810cc`, then taken out again because the key is missing.
+
+- **What it does:** the release build signs the RPM, and anyone can check it with `rpmkeys -Kv`.
+- **Mo's part, about five minutes:** create the key and store it as the repository secret `MONO_FEDORA_KEY`.
+- **Then:** bring the commit back, raise `linux/version`, and add the public key (`deploy/download/mono-fedora.asc`) and its
+  fingerprint (`@FINGERPRINT@` in `linux/SETUP.md` and `linux/RELEASE.md`). The log of the `sign` job shows both.
+- **Until then:** `dnf install` works with a notice; `rpm -i` refuses the package on Fedora 45.

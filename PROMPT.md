@@ -4,6 +4,35 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Fünf neue Schriften, Version 178)**:
+- Wunsch Moritz: mehr Schriften für die Themes, die passen und sich klar unterscheiden. Neu zur Wahl unter Optionen → Schrift, in Web, iPhone und Android: Inter (klar, wie Helvetica), Nunito (rund), Oswald (schmal, Plakat), Bitter (kräftige Serifen), Caveat (Handschrift). Kein Theme ändert dadurch seine eigene Schrift
+- Alle unter OFL, selbst ausgeliefert: [deploy/fonts/LICENSE.md](deploy/fonts/LICENSE.md). Caveat ist um 25 % vergrößert, sonst wirkt sie viel kleiner als die anderen. Die fünf Dateien machen den Offline-Speicher rund 230 KB größer
+- checks.js: TC79 neu (Schriften aus Dateien laden). iPhone 13 1312/1312, Desktop 1291/1291. Nicht geprüft: echte Geräte, Safari
+
+**Stand 01.01.2027 („Neue Aufgabe“: Farben enger beisammen, Version 177)**:
+- Rückmeldung Moritz vom iPhone: zu viel Platz zwischen den Farben. Sie stehen jetzt als Gruppe links statt über die ganze Breite, mit „Als Fokus“ etwas größer
+- iOS bot beim Feld Kontakte an, vermutlich wegen „Name“ in der Beschriftung für Screenreader. Das Wort ist dort und bei „Aufgabe bearbeiten“ weg
+- checks.js: iPhone 13 1302/1302, Desktop 1281/1281. Nicht geprüft: echtes iPhone, vor allem der Kontakt-Vorschlag
+
+**Stand 01.01.2027 (Fedora-App 0.1.1: Vollbild)**:
+- Wunsch Moritz: Vollbild ein und aus, mit F11 oder Knopf in der Titelleiste. Im Vollbild erscheint der Knopf, wenn der Mauszeiger an den oberen Rand kommt
+- Signatur für das RPM ist vorbereitet, aber zurückgestellt (Entscheidung Moritz): [docs/ideas.md](docs/ideas.md), Punkt 5
+- Geprüft auf Fedora 45 im Container: Taste, beide Knöpfe, helle und dunkle Titelleiste. Nicht geprüft: GNOME, KDE, Touch
+
+**Stand 01.01.2027 (Start anpassen, Version 176)**:
+- Wunsch Moritz: Fokus-Screen modularer, ohne zu überladen. Aus drei Entwürfen „Bausteine stapeln“ gewählt
+- ⋯ → „Start anpassen“ (auch Optionen → Fokus): bis zu drei Bausteine (Fällig am, Timer, Notiz, Danach, neu „Heute geschafft“) wegnehmen, hinzufügen und über oder unter die Aufgabe ziehen, auch mit den Pfeiltasten. Ohne eigene Wahl bleibt die Anordnung wie vorher. Gilt für dieses Gerät. Am quer gehaltenen Handy fallen Zeilen über der Aufgabe weg, damit sie sichtbar bleibt
+- „Danach“ steht jetzt als Zeile bei der Aufgabe statt oben am Rand, das Datum hat ein Kalender-Symbol. Die Schalter für Notiz, Datum und „Nächste Aufgabe“ sind aus dem Menü ⋯ dorthin gezogen
+- „Heute geschafft“ zählt heute Erledigtes und was in „Jetzt“ steht, nicht „Als Nächstes“
+- iPhone- und Android-App: offen (docs/parity.md)
+- checks.js: TC78 neu, TC75 angepasst. iPhone 13 1302/1302, Desktop 1281/1281. Ziehen mit simulierter Maus und simuliertem Finger in Chromium geprüft. Nicht geprüft: echte Geräte, Safari
+
+**Stand 01.01.2027 (Fenster „Neue Aufgabe“ ruhiger, Version 175)**:
+- Wunsch Moritz: das Fenster optimieren. Gewählt aus drei Entwürfen: „A: Ruhiger, alles mit einem Tipp“, dabei den Platz besser nutzen
+- Name groß und Notiz ohne Kästen, kein sichtbarer Titel mehr. Tage über die ganze Breite, Erinnerung als Glocke dahinter (an: mit Uhrzeit), Farben und Knopf in einer Zeile; mit „Als Fokus“ zwei Zeilen
+- „Hinzufügen“ trägt die Farbe für den nächsten Schritt und ist blass, bis ein Name dasteht. Ein Klick darauf ohne Namen schließt nicht mehr. Kein „×“ bei den Farben: ein zweiter Tipp nimmt die Farbe weg
+- checks.js: TC52 und TC77 ergänzt. iPhone 13 1296/1296, Desktop 1275/1275. Nicht geprüft: echtes iPhone
+
 **Stand 01.01.2027 (Info-Seite und App aus einem Guss, Version 174)**:
 - Wunsch Moritz: Animation nur ein Durchgang, danach Ruhe, leichte Bewegung beim Hovern; Website geht stimmig in die Landingpage der App über; aus den Einstellungen einfach zur Landingpage; Logo mit dem Haken im letzten o
 - Info-Seite: Dreieck, Quadrat, Kreis einmal (rund 8 s), der Kreis bleibt. Wellen ziehen ruhig weiter wie in der App. Unten neu: Knopf „Los geht’s“

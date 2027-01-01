@@ -109,12 +109,32 @@
     {
       const pick = (btn, key) => { $(btn).click(); const b = [...document.querySelectorAll('#rowMenu .mi')].find(x => x.firstChild.textContent === tr(key)); b?.click(); return !!b; }, keep = JSON.stringify(state);
       state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick();
-      const off = pick('startMenu', 'dotsNote') && !$('notes').getClientRects().length, on = pick('startMenu', 'dotsNote') && !!$('notes').getClientRects().length;
+      const off = pick('startMenu', 'dotsDone') && !$('done').getClientRects().length, on = pick('startMenu', 'dotsDone') && !!$('done').getClientRects().length;
       state.backlog = ['C', 'A', 'B']; state.due = { B: { d: dayPlus(1) } }; openBoard(); render(); await tick();
       const now = state.now.join(), name = pick('boardMenu', 'dotsByName') && state.backlog.join() === 'A,B,C', due = pick('boardMenu', 'dotsByDue') && state.backlog.join() === 'B,A,C';
       const circle = pick('boardMenu', 'dotsCircle') && !document.querySelector('#boardOv .chk').getClientRects().length; pick('boardMenu', 'dotsCircle');
       check('TC75 ⋯-Menüs: ein- und ausblenden, sortieren', off && on && name && due && circle && state.now.join() === now && !menuFor, [off, on, name, due, circle].join());
       close('boardOv', true); Object.assign(state, JSON.parse(keep)); applyShows(); render(); hideToast(); await tick();
+    }
+
+    // TC78 Arrange Start (every width): take away, add, at most three, order with the keyboard; the date stands above the task, the timer below unless moved
+    {
+      const keep = JSON.stringify(state), text = state.now[0], seen = id => !!$(id).getClientRects().length, top = id => $(id).getBoundingClientRect().top, row = k => document.querySelector(`#arrList [data-k=${k}]`), chip = k => document.querySelector(`#arrChips [data-k=${k}]`);
+      Object.assign(state, { startOrder: undefined, timerOn: true, startNote: true, startDue: true, upNext: false, startToday: false, side: false, now: [text, 'Zwei'], history: [{ t: 'x', at: Date.now() }, { t: 'y', at: Date.now() - 2 * 864e5 }] });
+      state.due = { [text]: { d: today() } }; state.notes = { [text]: 'x' }; applyShows(); applyLayout(); applyOrder(); render(); renderSide(); await tick();
+      check('TC78 Ohne eigene Wahl: Datum über, Zeit und Notiz unter der Aufgabe', top('dueMod') < top('task') && top('timerWrap') > top('task') && top('notes') > top('timerWrap'));
+      $('startMenu').click(); [...document.querySelectorAll('#rowMenu .mi')].find(x => x.textContent === tr('arrT')).click(); await tick();
+      const full = $('arrOv').classList.contains('open') && getComputedStyle($('done')).visibility === 'hidden' && chip('next').disabled && chip('today').disabled;
+      row('note').querySelector('.arrMinus').click(); chip('today').click(); await tick();
+      check('TC78 Höchstens drei, entfernen und hinzufügen', full && !row('note') && !!row('today') && chip('next').disabled && state.startNote === false && state.startToday === true);
+      const key = k => row('timer').querySelector('.arrGrip').dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); key('ArrowUp');
+      const small = [...document.querySelectorAll('#arrOv button')].filter(b => b.getClientRects().length && b.getBoundingClientRect().height < 43.5).length, wide = $('arrOv').querySelector('.panel').scrollWidth <= innerWidth;
+      check('TC78 Große Ziele, nichts läuft über den Rand', !small && wide, [small, wide].join());
+      $('arrOk').click(); await tick();
+      check('TC78 Zeit mit den Pfeiltasten über die Aufgabe', top('timerWrap') < top('task') && modOrder().indexOf('timer') < modOrder().indexOf('task') && !seen('notes'), modOrder().join());
+      check('TC78 Heute geschafft zählt nur heute', seen('todayMod') && $('todayT').textContent === tr('todayDone', 1, 3), $('todayT').textContent);
+      state.startOrder = ['x', 'note', 'note']; check('TC78 Unbekannte Reihenfolge: Standard', modOrder().join() === 'due,task,timer,note,next,today');
+      delete state.startOrder; delete state.startToday; Object.assign(state, JSON.parse(keep)); applyShows(); applyLayout(); applyOrder(); render(); renderSide(); hideToast(); await tick();
     }
 
     // TC4 “Up next” shows the second task from Now
@@ -705,6 +725,9 @@
       const lp0 = lastPointer, wait = ms => new Promise(r => setTimeout(r, ms));
       try {
         Object.assign(state, { simple: false, now: ['Fokus'], backlog: [], later: [], history: [], doneText: null, due: {}, dueRang: {}, notes: {}, colors: {}, icons: {} }); applySimple(); showView('start'); render(); openAdd('Bunt'); await tick(); $('addOv').classList.remove('kbWait');
+        $('addColors').children[2].click(); $('addColors').children[2].click(); const none = !addColor, rdy = $('addForm').classList.contains('ready');
+        $('addInput').value = ''; $('addInput').dispatchEvent(new Event('input')); const pale = !$('addForm').classList.contains('ready'); $('addGo').click(); const stays = $('addOv').classList.contains('open'); $('addInput').value = 'Bunt'; $('addInput').dispatchEvent(new Event('input'));
+        check('TC77 Zweiter Tipp nimmt die Farbe weg; ohne Namen ist der Knopf blass und schließt nicht', none && rdy && pale && stays, [none, rdy, pale, stays].join());
         $('addColors').children[0].click(); $('addIcon').click(); await tick();
         const sw = $('rowMenu').querySelector('.swatches'), first = !!sw?.children[0].classList.contains('on'); sw?.children[1].click(); await tick();
         check('TC77 Beim Symbol lässt sich die Farbe wählen', first && !!menuFor && addColor === COLOR_KEYS[1] && $('addColors').children[1].classList.contains('on'), String(addColor));
@@ -755,7 +778,7 @@
         const low = [], wide = [];
         for (const key of Object.keys(THEMES)) { useTheme(key); applyTheme(); setAddDue(day(1)); $('addOk').textContent = tr('addOk'); await tick();
           const base = rgb(THEMES[key].vars['--bg']).slice(0, 3), inp = $('addInput'), ph = getComputedStyle(inp, '::placeholder').color, c0 = inp.style.color;
-          inp.style.color = ph; [[inp, 'Platzhalter'], [$('addToday'), 'Heute'], [$('addTomorrow'), 'Morgen an'], [$('addOk'), 'Hinzugefügt']].forEach(([el, n]) => { const c = contrast(el, base); if (c < 4.5) low.push(`${key} ${n} ${c.toFixed(1)}`); }); inp.style.color = c0;
+          inp.style.color = ph; [[inp, 'Platzhalter'], [$('addToday'), 'Heute'], [$('addTomorrow'), 'Morgen an'], [$('addOk'), 'Hinzugefügt'], [$('addGo'), 'Knopf']].forEach(([el, n]) => { const c = contrast(el, base); if (c < 4.5) low.push(`${key} ${n} ${c.toFixed(1)}`); }); inp.style.color = c0;
           if ([...$('addDue').children, $('addForm')].some(b => b.scrollWidth > b.clientWidth + 1)) wide.push(key); }
         check('TC52 Fenster in jedem Theme lesbar', !low.length, low.join(', ')); check('TC52 Nichts läuft über', !wide.length, wide.join(', '));
       } finally { startTimer = s0; close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
@@ -905,6 +928,12 @@
         resetTimer(); renderTimer();
       }
       check('TC59 Erledigt und + unten, Zeit unter der Aufgabe, in jeder Größe', !bad.length, bad.join('; '));
+    }
+
+    // TC79 The fonts that come as files load in the weight of the task and have umlauts and digits
+    for (const f of ['Grotesk', 'Fraunces', 'Instrument', 'Syne', 'Basteleur', 'Inter', 'Nunito', 'Oswald', 'Bitter', 'Caveat']) {
+      const got = await document.fonts.load(`${FONT_W[f] || 600} 16px ${FONTS[f]}`, 'Äöüß 0123');
+      check(`TC79 Schrift lädt – ${f}`, got.length > 0 && !!document.querySelector(`#fonts button[data-f="${f}"]`), String(got.length));
     }
 
     // TC57 Easy-to-read fonts: load, reach every text (also where a theme sets its own font), and the task loses capitals; another font undoes it
