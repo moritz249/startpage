@@ -19,6 +19,7 @@ Start **Mono** from the app overview, or `mono-todo` in a terminal.
 - **Tasks:** the app has its own storage and starts empty. Bring your tasks over with Options → Sync.
 - **Offline:** the first start needs the internet, after that Mono also works without.
 - **Updates:** the content updates itself. A new package is only needed when the window itself changes; install it the same way.
+- **Full screen:** F11 or the button in the title bar, on and off. In full screen, move the pointer to the top edge for the button.
 - **Keys:** Ctrl+Q quit, Ctrl+R reload, Ctrl + / − / 0 zoom.
 - **When the window is closed,** there are no reminders and no sound.
 

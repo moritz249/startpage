@@ -61,6 +61,7 @@ class Mono(Gtk.Application):
         Gtk.Application.do_startup(self)
         for name, keys, run in (
             ("quit", ["<Control>q"], lambda *_: self.win.close() if self.win else self.quit()),
+            ("fullscreen", ["F11"], lambda *_: self.toggle_fullscreen()),
             ("reload", ["<Control>r", "F5"], lambda *_: self.load()),
             ("zoom-in", ["<Control>plus", "<Control>equal", "<Control>KP_Add"], lambda *_: self.zoom(0.1)),
             ("zoom-out", ["<Control>minus", "<Control>KP_Subtract"], lambda *_: self.zoom(-0.1)),
@@ -97,6 +98,10 @@ class Mono(Gtk.Application):
         self.win.connect("close-request", self.on_close)
 
         bar = Gtk.HeaderBar()
+        full = Gtk.Button(icon_name="view-fullscreen-symbolic", action_name="app.fullscreen",
+                          tooltip_text="Vollbild (F11)" if GERMAN else "Full screen (F11)")
+        full.add_css_class("flat")   # no box of its own, which would stay light on a dark title bar
+        bar.pack_end(full)
         self.win.set_titlebar(bar)
         self.css = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_display(self.win.get_display(), self.css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
@@ -129,7 +134,20 @@ class Mono(Gtk.Application):
             self.paint(colour)
         if isinstance(self.zoomed, (int, float)):
             self.web.set_zoom_level(min(3, max(0.5, self.zoomed)))
-        self.win.set_child(self.web)
+
+        # Full screen has no title bar: a button slides in when the pointer touches the top edge, and for a moment at the start
+        leave = Gtk.Button(label="Vollbild beenden (F11)" if GERMAN else "Leave full screen (F11)", action_name="app.fullscreen",
+                           margin_top=8, focusable=False)
+        leave.add_css_class("osd")
+        self.leave = Gtk.Revealer(child=leave, halign=Gtk.Align.CENTER, valign=Gtk.Align.START, visible=False)
+        self.leave_timer = 0
+        layers = Gtk.Overlay(child=self.web)
+        layers.add_overlay(self.leave)
+        pointer = Gtk.EventControllerMotion(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        pointer.connect("motion", self.on_pointer)
+        layers.add_controller(pointer)
+        self.win.connect("notify::fullscreened", self.on_fullscreen)
+        self.win.set_child(layers)
         self.load()
 
     def load(self):
@@ -139,6 +157,42 @@ class Mono(Gtk.Application):
     def zoom(self, step):
         if self.web:
             self.web.set_zoom_level(min(3, max(0.5, self.web.get_zoom_level() + step)) if step else 1)
+
+    # ---- Full screen ----
+
+    def toggle_fullscreen(self):
+        if self.win and self.win.is_fullscreen():
+            self.win.unfullscreen()
+        elif self.win:
+            self.win.fullscreen()
+
+    def on_fullscreen(self, win, _):
+        on = win.is_fullscreen()
+        self.leave.set_visible(on)
+        self.show_leave(on)
+        if on:
+            self.leave_timer = GLib.timeout_add_seconds(3, self.on_leave_timer)
+
+    def show_leave(self, on):
+        if self.leave_timer:
+            GLib.source_remove(self.leave_timer)
+            self.leave_timer = 0
+        self.leave.set_reveal_child(on)
+
+    def on_leave_timer(self):
+        self.leave_timer = 0
+        self.leave.set_reveal_child(False)
+        return GLib.SOURCE_REMOVE
+
+    def on_pointer(self, _, x, y):
+        if not self.win.is_fullscreen():
+            return
+        if y < 4:
+            self.show_leave(True)
+        elif y > 70 and not self.leave_timer:
+            self.show_leave(False)
+
+    # ---- Colours and window state ----
 
     def on_colour(self, web, _):
         ok, colour = web.get_theme_color()
@@ -152,7 +206,7 @@ class Mono(Gtk.Application):
         self.css.load_from_string(
             f"window, headerbar {{ background: {self.colour}; color: {'#1c1c1c' if light else '#f2f2f2'}; }}"
             "headerbar { box-shadow: none; border: none; }"
-            "headerbar windowcontrols button { color: inherit; }")
+            "headerbar button { color: inherit; }")
         self.web.set_background_color(colour)
 
     def on_close(self, win):

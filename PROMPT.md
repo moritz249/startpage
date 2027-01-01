@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Fedora-App 0.1.1: Vollbild)**:
+- Wunsch Moritz: Vollbild ein und aus, mit F11 oder Knopf in der Titelleiste. Im Vollbild erscheint der Knopf, wenn der Mauszeiger an den oberen Rand kommt
+- Signatur für das RPM ist vorbereitet, aber zurückgestellt (Entscheidung Moritz): [docs/ideas.md](docs/ideas.md), Punkt 5
+- Geprüft auf Fedora 45 im Container: Taste, beide Knöpfe, helle und dunkle Titelleiste. Nicht geprüft: GNOME, KDE, Touch
+
 **Stand 01.01.2027 (Start anpassen, Version 176)**:
 - Wunsch Moritz: Fokus-Screen modularer, ohne zu überladen. Aus drei Entwürfen „Bausteine stapeln“ gewählt
 - ⋯ → „Start anpassen“ (auch Optionen → Fokus): bis zu drei Bausteine (Fällig am, Timer, Notiz, Danach, neu „Heute geschafft“) wegnehmen, hinzufügen und über oder unter die Aufgabe ziehen, auch mit den Pfeiltasten. Ohne eigene Wahl bleibt die Anordnung wie vorher. Gilt für dieses Gerät. Am quer gehaltenen Handy fallen Zeilen über der Aufgabe weg, damit sie sichtbar bleibt
