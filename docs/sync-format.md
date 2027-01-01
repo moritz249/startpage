@@ -88,6 +88,7 @@ Address: `https://mono-sync.info249.workers.dev`
 | `history` | Done list, newest first, at most 300. `t` text, `at` timestamp (ms since 1970), `ms` elapsed focus time, omitted if 0 |
 | `historyDel` | When the Done list was last cleared (ms since 1970). Since 22.12.2026 (web app version 128); missing means never. |
 | `colors` | text → `red`, `orange`, `yellow`, `green`, `blue` or `purple` |
+| `shades` | text → `pink`, `brown`, `lime`, `teal`, `indigo` or `gray`: the exact colour where it is none of the six. Since 01.01.2027 (web app version 188); missing means none. `colors` then holds the closest of the six (`red`, `orange`, `yellow`, `green`, `blue`; for `gray` no entry), so clients that only know those show that one. A shade counts only while `colors` still has its base; otherwise another client chose a new colour and the shade is dropped. Clients that don’t know the field pass it on unchanged. |
 | `icons` | text → icon name from [Lucide](https://lucide.dev/icons/) (e.g. `house`, `receipt`). Drawn in the task colour. A client that doesn't know a name keeps it and doesn't draw it. Since 18.12.2026 (web app version 82); missing means no icons. |
 | `spent` | text → elapsed focus time in ms (open tasks only; on completion it moves to `history[].ms`) |
 | `notes` | text → note (at most 2000 characters, empty ones are dropped). Plain text; the iPhone app reads and writes `- ` at the start of a line as a list, `**bold**`, `__underlined__` and `~~struck through~~` within a line. Apps that don’t know this show the marks. Since 01.01.2027 the web app (version 180) also reads and writes `- [ ] ` (open step) and `- [x] ` (done step), `# ` headings, `1. `, `*italic*` and `[text](https://…)`; the iPhone and Android app show these as text for now and keep them |
@@ -170,6 +171,7 @@ Address: `https://mono-sync.info249.workers.dev`
   `yellow`, `green`, `blue`, `purple`), `days` (weekdays as in JavaScript `getDay()`, `0` = Sunday), `time` (`"HH:MM"`),
   `steps[].icon`, `steps[].opt` (`1` = optional, left out in the short version) and `log` (last 30 completions:
   `{ "at": ms, "ms": total duration, "s": [[step text, ms actually taken], …], "short"?: 1 }`). Unknown icon/colour names are ignored when shown.
+- Since 01.01.2027 (web app version 188): `shade` next to `color`, same rule as `shades` for tasks.
 - Readers should be tolerant: a step may also be a plain string (= `{ "t": …, "min": 0 }`).
 - `routinesDel`: IDs of deleted routines, so they don't come back from another device (the web app keeps the last 200).
 - Both fields are only written once a device has used routines. A payload without them leaves the local routines alone
@@ -196,7 +198,7 @@ device last knew; it is missing only when the device has just connected:
   open on the server are not added again.
 - If `now`, `backlog` and `later` are the same on the server as in `base`, they are taken from the local state as they are. Otherwise
   tasks that changed their section only locally move to the end of the new one.
-- `colors`, `icons`, `spent`, `notes`, `due` per task, and `doneText`: a value changed only locally is carried over (`spent`: the higher one).
+- `colors`, `shades`, `icons`, `spent`, `notes`, `due` per task, and `doneText`: a value changed only locally is carried over (`spent`: the higher one).
 - Every other local task in `now`, `backlog`, `later` that is neither open on the server nor newly in its `history` is appended to its
   section (to `now` only if it has fewer than 3, otherwise to `backlog`), together with its colour, time, note and due date.
 - Without `base`, tasks the server has and the device doesn't are therefore kept.

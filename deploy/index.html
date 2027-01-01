@@ -449,7 +449,8 @@
   #rowMenu .mi.danger { color: var(--danger, #e0705c); }
   #rowMenu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
   #rowMenu .mlabel { font-size: 12px; color: var(--muted); padding: 6px 12px 4px; }
-  :is(#rowMenu, #taskOv, #addOv) .swatches { display: flex; gap: 8px; padding: 6px 12px 8px; }
+  :is(#rowMenu, #taskOv, #addOv) .swatches { display: grid; grid-template-columns: repeat(7, 26px); gap: 10px 8px; padding: 6px 12px 8px; }   /* six colours in a row, “none” at the end of the last */
+  .swatches button:nth-child(6n + 7):not(.none) { grid-column-start: 1; }
   :is(#rowMenu, #taskOv, #addOv) .swatches button { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
   :is(#rowMenu, #taskOv, #addOv) .swatches button.on { box-shadow: 0 0 0 2px var(--panel, var(--bg)), 0 0 0 4px var(--fg); }
   :is(#rowMenu, #taskOv, #addOv) .swatches .none { color: var(--muted); font-size: 14px; }
@@ -524,15 +525,15 @@
   #addRem:has(:focus-visible) { outline: 2px solid var(--fg); outline-offset: 2px; }
   /* Colours and the one coloured button share the last line; where that is too narrow, the buttons get their own */
   #addOv .addEnd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 16px; }
-  #addOv .swatches { flex: 0 0 auto; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px; }   /* one group, never spread over the width */
-  body:not(.simple) #addOv .swatches { flex-basis: 100%; gap: 16px; } body:not(.simple) #addOv .swatches button { width: 30px; height: 30px; }   /* a line of their own above the two buttons */
+  #addOv .swatches { flex: 0 0 auto; grid-template-columns: repeat(6, 26px); gap: 18px 12px; padding: 9px 4px; }   /* one group, never spread over the width */
+  body:not(.simple) #addOv .swatches { flex-basis: 100%; grid-template-columns: repeat(6, 30px); gap: 14px 16px; padding: 7px 4px; } body:not(.simple) #addOv .swatches button { width: 30px; height: 30px; }   /* a line of their own above the two buttons */
   #addOv .swatches button { position: relative; flex: none; }
-  #addOv .swatches button::after { content: ""; position: absolute; inset: -9px -5px; }
+  #addOv .swatches button::after { content: ""; position: absolute; inset: -9px -5px; } body:not(.simple) #addOv .swatches button::after { inset: -7px; }
   #addOv .row { flex: 1 1 auto; margin: 0; }
   #addOv .row .pill { flex: 1 1 auto; min-height: 48px; padding: 0 20px; font-size: 15px; border-radius: var(--goR); }
   html body #addOv #addGo { background: var(--step); color: var(--step-ink); border-color: transparent; }
   #addForm:not(.ready) #addGo { opacity: .5; }   /* no name yet */
-  @media (max-width: 600px) { html body #addOv #addInput { font-size: 21px; } #addOv .addLine { gap: 12px; } #addOv .addEnd { gap: 12px 16px; } body.simple #addOv .swatches { gap: 10px; } }
+  @media (max-width: 600px) { html body #addOv #addInput { font-size: 21px; } #addOv .addLine { gap: 12px; } #addOv .addEnd { gap: 12px 16px; } body.simple #addOv .swatches { column-gap: 10px; } }
   body.simple #addFocus, body.locked #addFocus { display: none; }
   #rowMenu .isearch { display: block; width: calc(100% - 16px); margin: 2px 8px 6px; padding: 8px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 9px; outline: none; }
   #rowMenu .isearch:focus { border-color: var(--fg); }
@@ -891,8 +892,7 @@
   body.touch #rowMenu.sheet .icons button { width: 100%; height: 46px; }
   #rowMenu.sheet .icons svg { width: 23px; height: 23px; }
   body.touch #rowMenu button.mi { min-height: 44px; }
-  body.touch #rowMenu .swatches button { position: relative; }
-  body.touch #rowMenu .swatches button::after { content: ""; position: absolute; inset: -9px -4px; }
+  @media (pointer: coarse) { #rowMenu .swatches { row-gap: 18px; } #rowMenu .swatches button { position: relative; } #rowMenu .swatches button::after { content: ""; position: absolute; inset: -9px -4px; } }
   @media (prefers-reduced-motion: reduce) { html body #rowMenu.sheet { animation: viewIn .16s ease; transition: none; } }
   @media (max-width: 600px) {   /* Bottom sheets: shadow upwards instead of sideways */
     body[data-style=papier] :is(#boardOv, #setOv, #histOv) .panel { box-shadow: 0 -4px 0 var(--hard); border-radius: 6px 6px 0 0; }
@@ -1900,10 +1900,11 @@
   #teNote::placeholder { color: var(--muted); opacity: 1; }
   .rGrp:has(> #teNote:focus, > #teNoteV:focus-visible) { box-shadow: inset 0 0 0 1px var(--fg); }
   #taskOv .rGrp { margin-top: 12px; }
+  #taskOv .stRow:has(.swatches) { padding-block: 12px; }
   #taskOv .swatches { padding: 0; gap: 10px; }
   @media (max-width: 600px) {   /* phones: the dots on their own line, far enough apart for the finger */
     #taskOv .stRow:has(.swatches) { flex-wrap: wrap; padding: 14px 16px; }
-    #taskOv .swatches { width: 100%; justify-content: space-between; padding: 6px 9px 8px; gap: 0; }
+    #taskOv .swatches { width: 100%; justify-content: space-between; padding: 6px 9px 8px; gap: 18px 0; }
     #taskOv .swatches button { position: relative; }
     #taskOv .swatches button::after { content: ""; position: absolute; inset: -9px; }
   }
@@ -3679,13 +3680,23 @@ function setIco(k, v) {
 }
 const iconsOn = () => !(ownIco() ? ownIco().off : state.noIcons);   // Options → Icons: no icons at all, neither on tasks nor on routines
 const taskIcon = text => (iconsOn() && TASK_ICONS[state.icons[text]] ? state.icons[text] : '');   // the icon to show for a task
+// Task colours beyond the first six. Other apps (iPhone, Android, older web versions) know only six and drop the rest when they write, so the colour is stored in two
+// fields: `colors` holds the closest of the six (grey: none), `shades` the exact one. A shade counts only while its base is still in `colors`.
+const SHADES = { pink: 'red', brown: 'orange', lime: 'yellow', teal: 'green', indigo: 'blue', gray: undefined };
+const shadeOk = (base, shade) => Object.hasOwn(SHADES, shade) && (SHADES[shade] || '') === (base || '');
+const colorOf = text => shadeOk(state.colors[text], state.shades[text]) ? state.shades[text] : state.colors[text];   // the colour to show for a task
+function putColor(text, key) {   // without saving
+  const shade = Object.hasOwn(SHADES, key), base = shade ? SHADES[key] : key;
+  if (base) state.colors[text] = base; else delete state.colors[text];
+  if (shade) state.shades[text] = key; else delete state.shades[text];
+}
 const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoji inside an svg takes every size the icons have
   ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ startDone: true, startNote: true, startDue: true, rowCircle: true, rowNote: true, rowDue: true, boardDone: true, runTimer: true, runNext: true, runSize: 100, colors: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, routOn: false, introSeen: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ startDone: true, startNote: true, startDue: true, rowCircle: true, rowNote: true, rowDue: true, boardDone: true, runTimer: true, runNext: true, runSize: 100, colors: {}, shades: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, routOn: false, introSeen: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 // Tables with the task's text as the key: without a prototype, otherwise a task called “constructor” finds something that isn't there
-for (const k of ['colors', 'icons', 'spent', 'notes', 'due', 'dueRang']) {
+for (const k of ['colors', 'shades', 'icons', 'spent', 'notes', 'due', 'dueRang']) {
   let v; const plain = x => x && typeof x === 'object' ? Object.assign(Object.create(null), x) : x, first = plain(state[k]);
   Object.defineProperty(state, k, { enumerable: true, configurable: true, get: () => v, set: x => { v = plain(x); } }); v = first;
 }
@@ -3707,6 +3718,8 @@ function save() {
   // Colours belong to the task text – clean up orphaned entries
   const all = new Set([...state.now, ...state.backlog, ...state.later, state.doneText]);
   Object.keys(state.colors).forEach(t => { if (!all.has(t)) delete state.colors[t]; });
+  if (!state.shades || typeof state.shades !== 'object') state.shades = {};
+  Object.keys(state.shades).forEach(t => { const x = state.shades[t]; if (!all.has(t) || (Object.hasOwn(SHADES, x) && !shadeOk(state.colors[t], x))) delete state.shades[t]; });   // also when another app chose a new colour
   if (!state.icons || typeof state.icons !== 'object') state.icons = {};
   Object.keys(state.icons).forEach(t => { if (!all.has(t)) delete state.icons[t]; });   // icons too (unknown names from a newer app stay, they just aren't drawn)
   Object.keys(state.spent).forEach(t => { if (!all.has(t)) delete state.spent[t]; });   // focus time of open tasks
@@ -3732,7 +3745,7 @@ const I18N = {
     add: 'Hinzufügen', addTitle: 'Hinzufügen und schließen. Enter im Feld fügt hinzu und lässt das Fenster offen.', addOk: '✓ Hinzugefügt', dueDate: 'Datum', inWeek: 'In 1 Woche', addFocus: 'Als Fokus', circleSub: 'Ohne Kreis: abhaken über ⋯', hitAt: (d, t) => `${d}, ${t} Uhr`, hitAria: x => `Erkannt: ${x}. Entfernen`, hitTitle: 'Datum entfernen, der Text bleibt',
     doneList: 'Erledigt', doneListTitle: 'Erledigte Aufgaben',
     keysAria: 'Tastenkürzel',
-    keysTip: 'Klick  Aufgabe öffnen\n↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen · F  als Fokus\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
+    keysTip: 'Klick  Aufgabe öffnen\n↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen · F  als Fokus\n1–9  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
     histClear: 'Liste leeren', histCleared: '„Erledigt“ geleert', tip: 'Tipp', boardTipText: 'Tipp: Aufgaben ziehen, um sie zu ordnen.', gotIt: 'Verstanden',
     histTip: 'Die letzten 300 Aufgaben, mit Fokuszeit.\n↺ holt eine zurück.',
     appearance: 'Aussehen', theme: 'Theme', highlight: 'Akzentfarbe', hlInfoAria: 'Info zur Akzentfarbe', hlCustom: 'Eigene Farbe',
@@ -3753,7 +3766,7 @@ const I18N = {
     modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Mit Timer und Board', routOnSub: 'Feste Abläufe, z. B. morgens', introT: 'So geht Fokus', introB: (f, b) => `${f} Min. Fokus, dann ${b} Min. Pause.`, introGo: 'Ausprobieren', pickFocus: 'Aufgabe für den Fokus wählen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe',
     simpleAdded: x => `${q(x)} hinzugefügt`, simpleDup: x => `${q(x)} steht schon in der Liste.`,
     simpleHistTip: 'Die letzten 300 Aufgaben.\n↺ holt eine zurück.',
-    simpleKeysTip: 'Klick  Aufgabe öffnen\n↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen\n1–6  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
+    simpleKeysTip: 'Klick  Aufgabe öffnen\n↑ ↓  auswählen\n⇧ + ↑ ↓  verschieben\nE  erledigen\n1–9  Farbe · 0  keine Farbe\nEnter  Menü · Entf  löschen\nN  neue Aufgabe\nZeilen lassen sich auch ziehen.',
     simpleTip: 'Tipp: Aufgaben ziehen, um sie zu ordnen.', simpleTipTouch: 'Tipp: Aufgaben halten und ziehen, um sie zu ordnen.',
     simpleHelp: m => '<ul class="hl">' +
       helpRow('add', 'Neue Aufgabe', '„Arzt morgen 15 Uhr“ erinnert dich auch.') +
@@ -3768,7 +3781,7 @@ const I18N = {
       helpRow('play', 'Dauer ändern', m ? 'Zeit antippen.' : 'Zeit anklicken.') +
       helpRow('zen', 'Ruhige Ansicht', m ? 'Doppelt auf eine freie Stelle tippen.' : 'Taste F.') +
       helpRow('size', 'Größe', m ? 'Mit zwei Fingern zoomen.' : 'Strg + Mausrad.') + '</ul>' +
-      (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>Enter</kbd> (neue Aufgabe)</td><td>Hinzufügen, Feld bleibt offen; leer: schließen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Klick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
+      (m ? '' : '<details><summary>Tastenkürzel</summary><table><tr><td>Tippen</td><td>Neue Aufgabe</td></tr><tr><td><kbd>Strg</kbd> + <kbd>Enter</kbd></td><td>Erledigt / Weiter</td></tr><tr><td><kbd>Leertaste</kbd></td><td>Timer starten / anhalten</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routinen</td></tr><tr><td><kbd>F</kbd></td><td>Ruhige Ansicht</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Aufgabe bearbeiten</td></tr><tr><td><kbd>Enter</kbd> (neue Aufgabe)</td><td>Hinzufügen, Feld bleibt offen; leer: schließen</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen</td></tr></table><h3>Board</h3><table><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Auswählen</td></tr><tr><td>Klick / <kbd>F2</kbd></td><td>Bearbeiten</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Verschieben</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Erledigt · Als Fokus</td></tr><tr><td><kbd>1</kbd>–<kbd>9</kbd> · <kbd>0</kbd></td><td>Farbe · keine</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Entf</kbd></td><td>Menü · Löschen</td></tr><tr><td><kbd>N</kbd></td><td>Neue Aufgabe</td></tr></table></details>'),
     syncInfoAria: 'Info zum Sync', syncLbl: 'Aufgaben auf allen Geräten', syncStart: 'Einschalten', syncPh: 'Code vom anderen Gerät', syncPhS: 'Code eingeben', durMax: n => `Höchstens ${n} Minuten`, syncJoin: 'Verbinden',
     syncScan: 'Mit dem anderen Gerät scannen', syncNew: 'Neuer Code', syncNewT: 'Neuen Code erstellen?', syncNewB: 'Der alte Code und seine Daten auf dem Server werden gelöscht. Andere Geräte musst du neu verbinden.', syncStop: 'Ausschalten', syncOffline: 'Offline – wird später synchronisiert', syncNewer: 'Bitte Mono aktualisieren. Bis dahin wird nur gelesen.', syncConnecting: 'Verbinde …',
     syncOkNow: '✓ Alles synchronisiert', syncOkAgo: m => `✓ Synchronisiert · vor ${m} Min.`,
@@ -3815,7 +3828,7 @@ const I18N = {
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Papier', ultra: 'Ultra', flieder: 'Flieder', signal: 'Signal', revue: 'Revue', coolnight: 'coolnight', desert: 'Desert', duckbones: 'duckbones', tokyonight: 'tokyonight', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     hlNames: { none: 'Farbe des Themes' },
     iconNames: {},   // German labels come from ICON_WORDS
-    colorNames: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', blue: 'Blau', purple: 'Lila' },
+    colorNames: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', blue: 'Blau', purple: 'Lila', pink: 'Rosa', brown: 'Braun', lime: 'Limette', teal: 'Türkis', indigo: 'Indigo', gray: 'Grau' },
     pausing: 'Innehalten', taskDone: 'Aufgabe erledigt', clickToEdit: 'Klicken zum Bearbeiten',
     miniOpen: 'In Mono öffnen',
     nothingFocus: 'Nichts im Fokus.', nothing: 'Nichts zu tun.', pullNext: x => `Weiter mit ${q(x)} →`,
@@ -3867,7 +3880,7 @@ emptyLater: 'Für alles, was warten kann',
     add: 'Add', addTitle: 'Add and close. Enter in the field adds and keeps the window open.', addOk: '✓ Added', dueDate: 'Date', inWeek: 'In a week', addFocus: 'As focus', circleSub: 'Without it: complete with ⋯', hitAt: (d, t) => `${d}, ${t}`, hitAria: x => `Found: ${x}. Remove`, hitTitle: 'Remove the date, the text stays',
     doneList: 'Done', doneListTitle: 'Completed tasks',
     keysAria: 'Keyboard shortcuts',
-    keysTip: 'Click  open a task\n↑ ↓  select\n⇧ + ↑ ↓  move\nE  done · F  set as focus\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
+    keysTip: 'Click  open a task\n↑ ↓  select\n⇧ + ↑ ↓  move\nE  done · F  set as focus\n1–9  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
     histClear: 'Clear list', histCleared: '“Done” cleared', tip: 'Tip', boardTipText: 'Tip: drag tasks to sort them.', gotIt: 'Got it',
     histTip: 'The last 300 tasks, with focus time.\n↺ brings one back.',
     appearance: 'Appearance', theme: 'Theme', highlight: 'Accent color', hlInfoAria: 'About the accent color', hlCustom: 'Custom color',
@@ -3888,7 +3901,7 @@ emptyLater: 'Für alles, was warten kann',
     modeSimpleSub: 'Just one list', modeFullSub: 'With timer and board', routOnSub: 'Fixed sequences, e.g. mornings', introT: 'How focus works', introB: (f, b) => `${f} min focus, then a ${b} min break.`, introGo: 'Try it', pickFocus: 'Pick a task to focus on', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'For what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet',
     simpleAdded: x => `${q(x)} added`, simpleDup: x => `${q(x)} is already in the list.`,
     simpleHistTip: 'The last 300 tasks.\n↺ brings one back.',
-    simpleKeysTip: 'Click  open a task\n↑ ↓  select\n⇧ + ↑ ↓  move\nE  done\n1–6  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
+    simpleKeysTip: 'Click  open a task\n↑ ↓  select\n⇧ + ↑ ↓  move\nE  done\n1–9  color · 0  no color\nEnter  menu · Del  delete\nN  new task\nYou can also drag rows.',
     simpleTip: 'Tip: drag tasks to sort them.', simpleTipTouch: 'Tip: hold and drag tasks to sort them.',
     simpleHelp: m => '<ul class="hl">' +
       helpRow('add', 'New task', '“Dentist tomorrow 3pm” reminds you too.') +
@@ -3903,7 +3916,7 @@ emptyLater: 'Für alles, was warten kann',
       helpRow('play', 'Change duration', m ? 'Tap the time.' : 'Click the time.') +
       helpRow('zen', 'Calm view', m ? 'Double-tap an empty spot.' : 'Press F.') +
       helpRow('size', 'Size', m ? 'Pinch with two fingers.' : 'Ctrl + mouse wheel.') + '</ul>' +
-      (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>Enter</kbd> (new task)</td><td>Add, keep field open; empty: close</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>6</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
+      (m ? '' : '<details><summary>Keyboard shortcuts</summary><table><tr><td>Type</td><td>New task</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Done / Continue</td></tr><tr><td><kbd>Space</kbd></td><td>Start / pause timer</td></tr><tr><td><kbd>B</kbd></td><td>Board</td></tr><tr><td><kbd>R</kbd></td><td>Routines</td></tr><tr><td><kbd>F</kbd></td><td>Calm view</td></tr><tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit task</td></tr><tr><td><kbd>Enter</kbd> (new task)</td><td>Add, keep field open; empty: close</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table><h3>Board</h3><table><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Select</td></tr><tr><td>Click / <kbd>F2</kbd></td><td>Edit</td></tr><tr><td><kbd>⇧</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move</td></tr><tr><td><kbd>E</kbd> · <kbd>F</kbd></td><td>Done · Set focus</td></tr><tr><td><kbd>1</kbd>–<kbd>9</kbd> · <kbd>0</kbd></td><td>Color · none</td></tr><tr><td><kbd>Enter</kbd> · <kbd>Del</kbd></td><td>Menu · Delete</td></tr><tr><td><kbd>N</kbd></td><td>New task</td></tr></table></details>'),
     syncInfoAria: 'About sync', syncLbl: 'Tasks on all your devices', syncStart: 'Turn on', syncPh: 'Code from your other device', syncPhS: 'Enter code', durMax: n => `At most ${n} minutes`, syncJoin: 'Connect',
     syncScan: 'Scan with your other device', syncNew: 'New code', syncNewT: 'Create a new code?', syncNewB: 'The old code and its data on the server are deleted. You have to connect your other devices again.', syncStop: 'Turn off', syncOffline: 'Offline – will sync later', syncNewer: 'Please update Mono. Until then it only reads.', syncConnecting: 'Connecting …',
     syncOkNow: '✓ Everything synced', syncOkAgo: m => `✓ Synced · ${m} min ago`,
@@ -3950,7 +3963,7 @@ emptyLater: 'Für alles, was warten kann',
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', ultra: 'Ultra', flieder: 'Lilac', signal: 'Signal', revue: 'Revue', coolnight: 'coolnight', desert: 'Desert', duckbones: 'duckbones', tokyonight: 'tokyonight', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     hlNames: { none: 'Theme color' },
     iconNames: { 'house': 'Home', 'briefcase': 'Work', 'message-circle': 'Message', 'book-open': 'Reading', 'graduation-cap': 'Learning', 'pencil': 'Writing', 'file-text': 'Document', 'list-checks': 'List', 'shopping-cart': 'Shopping', 'utensils': 'Food', 'dumbbell': 'Exercise', 'footprints': 'Walking', 'pill': 'Medicine', 'bed': 'Sleep', 'shirt': 'Clothes', 'washing-machine': 'Laundry', 'sparkles': 'Cleaning', 'trash-2': 'Trash', 'wrench': 'Repair', 'hammer': 'Tools', 'plane': 'Travel', 'train-front': 'Train', 'map-pin': 'Place', 'wallet': 'Money', 'piggy-bank': 'Savings', 'receipt': 'Bill', 'users': 'People', 'baby': 'Child', 'sprout': 'Plants', 'gamepad-2': 'Games', 'camera': 'Photo', 'palette': 'Creative', 'lightbulb': 'Idea', 'flag': 'Goal', 'target': 'Focus', 'brain': 'Thinking', 'accessibility': 'Accessibility', 'person-walking': 'Walk', 'person-arms-spread': 'Stretching', 'globe': 'World', 'tv': 'TV' },
-    colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' },
+    colorNames: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple', pink: 'Pink', brown: 'Brown', lime: 'Lime', teal: 'Teal', indigo: 'Indigo', gray: 'Gray' },
     pausing: 'Take a breath', taskDone: 'Task done', clickToEdit: 'Click to edit',
     miniOpen: 'Open in Mono',
     nothingFocus: 'Nothing in focus.', nothing: 'Nothing to do.', pullNext: x => `Continue with ${q(x)} →`,
@@ -4785,7 +4798,7 @@ function render() {
   }
   $('taskLabel').textContent = '';
   const due = state.now.length && dueChip(state.now[0], true); if (due) { $('dueMod').innerHTML = MOD_ICO.due; $('dueMod').append(due); $('dueMod').hidden = false; }
-  const tc = state.now.length && TASK_COLORS[state.colors[state.now[0]]];
+  const tc = state.now.length && TASK_COLORS[colorOf(state.now[0])];
   if (tc) { $('taskLabel').dataset.color = ''; $('taskLabel').style.setProperty('--tc', tc.c); }
   else delete $('taskLabel').dataset.color;
   const ti = state.now.length && TASK_ICONS[state.icons[state.now[0]]];
@@ -5073,7 +5086,7 @@ function toastWith(msg, label, fn, ms) {   // notice with its own button instead
   $('toastMsg').textContent = msg; $('undoBtn').textContent = label; $('undoBtn').hidden = false;
   $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
 }
-const undoState = () => JSON.stringify(Object.fromEntries(['now', 'backlog', 'later', 'doneText', 'history', 'historyDel', 'colors', 'icons', 'spent', 'notes', 'due', 'dueRang'].map(k => [k, state[k]])));
+const undoState = () => JSON.stringify(Object.fromEntries(['now', 'backlog', 'later', 'doneText', 'history', 'historyDel', 'colors', 'shades', 'icons', 'spent', 'notes', 'due', 'dueRang'].map(k => [k, state[k]])));
 function undoable(msg) {
   undoSnap = undoState();
   toastAct = null; $('undoBtn').textContent = tr('undo');
@@ -5955,7 +5968,7 @@ addEventListener('keydown', e => {
 const dupIn = v => COLS.find(c => state[c].includes(v));
 function renameTask(col, i, v) {
   const old = state[col][i]; if (old == null || old === v) return;
-  ['colors', 'icons', 'spent', 'notes', 'due', 'dueRang'].forEach(k => { delete state[k][v]; if (state[k][old] != null) { state[k][v] = state[k][old]; delete state[k][old]; } });
+  ['colors', 'shades', 'icons', 'spent', 'notes', 'due', 'dueRang'].forEach(k => { delete state[k][v]; if (state[k][old] != null) { state[k][v] = state[k][old]; delete state[k][old]; } });
   if (state.timer.task === old) state.timer.task = v;   // renaming doesn't reset the timer
   if (openNotes.delete(old)) openNotes.add(v);
   if (undoSnap) hideToast();   // an older “Undo” would bring the old name back
@@ -5983,10 +5996,12 @@ const COL = {
   backlog: { name: tr('backlog'), empty: tr('emptyBacklog') },
   later:   { name: tr('later'), empty: tr('emptyLater') }
 };
-// colours for tasks (keys 1–6, 0 = none)
+// colours for tasks (keys 1–9 for the first nine, 0 = none); everything after the first six also needs an entry in SHADES
 const TASK_COLORS = {
   red: { name: tr('colorNames').red, c: '#e5484d' }, orange: { name: tr('colorNames').orange, c: '#f76b15' }, yellow: { name: tr('colorNames').yellow, c: '#e8b800' },
-  green: { name: tr('colorNames').green, c: '#30a46c' }, blue: { name: tr('colorNames').blue, c: '#3e8ed0' }, purple: { name: tr('colorNames').purple, c: '#8e4ec6' }
+  green: { name: tr('colorNames').green, c: '#30a46c' }, blue: { name: tr('colorNames').blue, c: '#3e8ed0' }, purple: { name: tr('colorNames').purple, c: '#8e4ec6' },
+  pink: { name: tr('colorNames').pink, c: '#ec6cb9' }, brown: { name: tr('colorNames').brown, c: '#a06a42' }, lime: { name: tr('colorNames').lime, c: '#8fb31c' },
+  teal: { name: tr('colorNames').teal, c: '#14b8b8' }, indigo: { name: tr('colorNames').indigo, c: '#4353d9' }, gray: { name: tr('colorNames').gray, c: '#858b94' }
 };
 const COLOR_KEYS = Object.keys(TASK_COLORS);
 // More than 3 in “Now” (e.g. from a link) → the rest moves to the start of “Next”
@@ -6032,7 +6047,7 @@ function renderSelKeys() {
   box.innerHTML = [
     k('E', tr('kDone')),
     !state.simple && sel.col === 'now' && sel.i > 0 && k('F', tr('kFocus')),
-    k(tr('kArrow'), tr('kMove')), k('1–6', tr('kColor')), k('Enter', tr('kMenu')), k(tr('kDel'), tr('kDelete'))
+    k(tr('kArrow'), tr('kMove')), k('1–9', tr('kColor')), k('Enter', tr('kMenu')), k(tr('kDel'), tr('kDelete'))
   ].filter(Boolean).join(' · ');
   box.prepend(said);
 }
@@ -6077,7 +6092,7 @@ function renderCol(col) {
       setTimeout(() => { const at = state[col].indexOf(text); if (at >= 0) completeIn(col, at); }, 260);
     };
     row.appendChild(chk);
-    const color = TASK_COLORS[state.colors[text]];
+    const color = TASK_COLORS[colorOf(text)];
     const icon = taskIcon(text);
     if (icon) row.insertAdjacentHTML('beforeend', iconSvg(icon, color && color.c, 'ic'));
     if (color && (!icon || emojiOn())) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
@@ -6226,7 +6241,7 @@ function renderSide() {
         setTimeout(() => { const at = state[col].indexOf(text); if (at >= 0) completeIn(col, at); }, 260);
       };
       row.appendChild(chk);
-      const color = TASK_COLORS[state.colors[text]], icon = taskIcon(text);
+      const color = TASK_COLORS[colorOf(text)], icon = taskIcon(text);
       if (icon) row.insertAdjacentHTML('beforeend', iconSvg(icon, color && color.c, 'ic'));
       if (color && (!icon || emojiOn())) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color.c; d.title = color.name; row.appendChild(d); }
       const t = document.createElement('span'); t.className = 't'; t.textContent = text; row.appendChild(t);
@@ -6353,16 +6368,8 @@ function openMenu(col, i, anchor, x, y) {
   m.appendChild(document.createElement('hr'));
   const lbl = document.createElement('div'); lbl.className = 'mlabel'; lbl.textContent = tr('mColor'); m.appendChild(lbl);
   const sw = document.createElement('div'); sw.className = 'swatches';
-  const cur = state.colors[text];
-  const swatch = (key, title) => {
-    const b = document.createElement('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', tr('mColorAria', title));
-    if (key) b.style.background = TASK_COLORS[key].c; else { b.className = 'none'; b.textContent = '×'; }
-    if ((cur || null) === key) b.classList.add('on');
-    b.onclick = () => { closeMenu(); setColor(text, key); };
-    sw.appendChild(b);
-  };
-  COLOR_KEYS.forEach((k, n) => swatch(k, TASK_COLORS[k].name + (touch ? '' : ` (${n + 1})`)));
-  swatch(null, tr('mNoColor') + (touch ? '' : ' (0)'));
+  fillSwatches(sw, colorOf(text), key => { closeMenu(); setColor(text, key); });
+  if (!touch) [...sw.children].forEach((b, n) => { const k = b.className.includes('none') ? 0 : n + 1; if (k < 10) b.title += ` (${k})`; });
   m.appendChild(sw);
   if (iconsOn()) item(tr('mIcon') + '…', touch ? '' : 'I', () => openIconPicker(col, i, anchor, x, y));
   const curIcon = taskIcon(text);
@@ -6445,11 +6452,11 @@ function pickTaskIcon() {   // Start: the icon above the task
   if (menuFor) { closeMenu(); return; }
   const text = state.now[0]; if (!text || pausing || state.doneText) return;
   iconMenu($('taskIcon'), state.icons[text] || '', n => { setIcon(text, n); $('taskIcon')?.focus({ preventScroll: true }); }, null,
-    { cur: state.colors[text] || '', onPick: c => setColor(text, c || null) });
+    { cur: colorOf(text) || '', onPick: c => setColor(text, c || null) });
 }
 function openIconPicker(col, i, anchor, x, y) {
   const text = state[col][i]; if (text == null) return;
-  iconPicker({ cur: state.icons[text], color: TASK_COLORS[state.colors[text]]?.c, pick: name => setIcon(text, name) }, anchor, x, y);
+  iconPicker({ cur: state.icons[text], color: TASK_COLORS[colorOf(text)]?.c, pick: name => setIcon(text, name) }, anchor, x, y);
 }
 let sheetT = null;
 function placeMenu(anchor, x, y) {
@@ -6571,7 +6578,7 @@ function setIcon(text, name) {
   save(); render();
 }
 function setColor(text, key) {
-  if (key) state.colors[text] = key; else delete state.colors[text];
+  putColor(text, key);
   save(); render();
 }
 function deleteAt(col, i) {
@@ -6975,7 +6982,7 @@ function boardKey(e) {
   if (k === 'e' || k === 'E') { completeIn(col, i); renderBoard(); return true; }
   if ((k === 'f' || k === 'F') && col === 'now' && !state.simple) { setFocus(i); sel = { col, i: 0 }; renderBoard(); return true; }
   if (k === 'Delete' || k === 'Backspace') { deleteAt(col, i); return true; }
-  if (/^[0-6]$/.test(k)) { setColor(list[i], k === '0' ? null : COLOR_KEYS[+k - 1]); return true; }
+  if (/^[0-9]$/.test(k)) { setColor(list[i], k === '0' ? null : COLOR_KEYS[+k - 1]); return true; }
   if (k === 'Enter') { const row = document.querySelector('.rowi.sel'); openMenu(col, i, row?.querySelector('.more')); return true; }
   return false;
 }
@@ -7300,11 +7307,11 @@ function teSync() {
   if (teText == null) return;
   const col = dupIn(teText);
   if (!col) { teText = null; close('taskOv'); return; }   // completed, deleted or renamed on another device meanwhile
-  const i = state[col].indexOf(teText), icon = TASK_ICONS[state.icons[teText]] && state.icons[teText], color = TASK_COLORS[state.colors[teText]]?.c;
+  const i = state[col].indexOf(teText), icon = TASK_ICONS[state.icons[teText]] && state.icons[teText], color = TASK_COLORS[colorOf(teText)]?.c;
   const ib = $('teIcon'); ib.innerHTML = icon ? iconSvg(icon, color) : SMILE_PLUS; ib.classList.toggle('none', !icon);
   ib.title = icon ? tr('mIconAria', iconLabel(icon)) + ' – ' + tr('iconChange') : tr('addIconTitle'); ib.setAttribute('aria-label', ib.title);
   const hadFocus = $('teColors').contains(document.activeElement);
-  fillSwatches($('teColors'), state.colors[teText], key => setColor(teText, key));
+  fillSwatches($('teColors'), colorOf(teText), key => setColor(teText, key));
   if (hadFocus) $('teColors').querySelector('.on').focus({ preventScroll: true });
   if (document.activeElement !== $('teNote') && $('teNote').value !== (state.notes[teText] || '')) { $('teNote').value = state.notes[teText] || ''; teView(); teGrow(); }
   teDueSync();
@@ -7387,7 +7394,7 @@ $('teTime').addEventListener('input', () => { const v = dueOf(teText), r = $('te
 ['teDue', 'teTime'].forEach(id => $(id).addEventListener('blur', () => setTimeout(teSync)));
 $('teIcon').onclick = () => {
   if (menuFor) { closeMenu(); return; }
-  iconMenu($('teIcon'), state.icons[teText] || '', n => setIcon(teText, n), null, { cur: state.colors[teText] || '', onPick: c => setColor(teText, c) }, () => $('teIcon').focus({ preventScroll: true }));
+  iconMenu($('teIcon'), state.icons[teText] || '', n => setIcon(teText, n), null, { cur: colorOf(teText) || '', onPick: c => setColor(teText, c) }, () => $('teIcon').focus({ preventScroll: true }));
 };
 $('teCol').onclick = () => rMenu($('teCol'), areas().map(c => [areaName(c), () => {
   const from = dupIn(teText); if (from && areaOf(from) !== c) moveTo(from, state[from].indexOf(teText), c);
@@ -7419,7 +7426,7 @@ function submitAdd(v, more, focus) {
   const dup = COLS.find(c => state[c].includes(v));
   if (dup) { $('addOk').textContent = ''; $('addHint').textContent = dupText(v, dup); $('addInput').focus(); return; }
   if (addIcon) state.icons[v] = addIcon;   // saved by addTask, like all the rest
-  if (addColor) state.colors[v] = addColor;
+  if (addColor) putColor(v, addColor);
   const note = $('addNote').value.trim().slice(0, NOTE_MAX); if (note) state.notes[v] = note;
   hideToast();   // an older “Undo” would take the new task away with it
   const due = addHit ? { d: addHit.d, ...(addHit.r && { r: addHit.r }) } : addDue && { d: addDue, ...(addRem && { r: addRem }) };
@@ -7791,6 +7798,7 @@ const R_MAX_MIN = 720, R_LOG_MAX = 30;
 const rId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const rIcon = n => typeof n === 'string' && TASK_ICONS[n] ? n : '';
 const rColor = c => typeof c === 'string' && TASK_COLORS[c] ? c : '';
+const rShown = r => rColor(shadeOk(r?.color, r?.shade) ? r.shade : r?.color);   // colour of a routine: in two fields, as for tasks
 const rTint = (el, c) => { if (rColor(c)) el.style.setProperty('--rc', TASK_COLORS[c].c); else el.style.removeProperty('--rc'); };
 // Tolerant reading (older or other clients): steps may be plain strings, minutes may be missing
 const rSteps = r => (Array.isArray(r?.steps) ? r.steps : []).map(s => typeof s === 'string' ? { t: s, min: 0 }
@@ -7826,7 +7834,7 @@ function rMeta(r) {
 }
 function renderRoutBtn() { $('routBtn').hidden = MINI || !state.routines.length; }
 
-// The six task colours and “none” as dots; pick(key | null)
+// The task colours and “none” as dots, six in a row; pick(key | null)
 function fillSwatches(box, cur, pick, toggle) {   // toggle: no dot for “none”, a second tap takes the colour away
   box.replaceChildren(...[...COLOR_KEYS, ...(toggle ? [] : [null])].map(key => {
     const b = document.createElement('button'); b.type = 'button'; const title = key ? TASK_COLORS[key].name : tr('mNoColor');
@@ -7873,7 +7881,7 @@ function rMenu(anchor, items) {
 // Library: scheduled for today first (by time), then the rest; templates at the end
 function rRow(r) {
   const row = document.createElement('div'); row.className = 'rrow' + (rDoneToday(r) ? ' doneToday' : ''); row.dataset.id = r.id;
-  const ico = document.createElement('span'); ico.className = 'rIco'; ico.innerHTML = iconSvg(rIcon(r.icon) || 'repeat'); rTint(ico, r.color);
+  const ico = document.createElement('span'); ico.className = 'rIco'; ico.innerHTML = iconSvg(rIcon(r.icon) || 'repeat'); rTint(ico, rShown(r));
   const info = document.createElement('button'); info.type = 'button'; info.className = 'rInfo'; info.setAttribute('aria-label', tr('routEditAria', rName(r)));
   const n = document.createElement('span'); n.className = 'rName'; n.textContent = rName(r);
   const m = document.createElement('span'); m.className = 'rMeta'; m.textContent = rMeta(r);
@@ -8198,7 +8206,7 @@ function editRoutine(id, tpl) {
   const src = r || tpl || {};
   $('reTitle').textContent = r ? tr('routEdit') : tr('routNewT');
   $('reName').value = r || tpl ? String(src.name || '') : '';
-  setIcoBtn($('reIcon'), rIcon(src.icon), R_ICON_EMPTY); rEd.color = rColor(src.color); rTint($('reIcon'), rEd.color);
+  setIcoBtn($('reIcon'), rIcon(src.icon), R_ICON_EMPTY); rEd.color = rShown(src); rTint($('reIcon'), rEd.color);
   $('reWhen').value = String(src.when || '');
   renderDays(rDays(src)); $('reTime').value = rTime(src) || (tpl && !r ? whenTime(src.when) : '');   // template “4 Uhr morgens” → 04:00
   reTimeEmpty();
@@ -8220,18 +8228,18 @@ $('reIcon').onclick = () => iconMenu($('reIcon'), $('reIcon').dataset.icon, n =>
   { cur: rEd?.color || '', onPick: c => { if (rEd) rEd.color = c; rTint($('reIcon'), c); } });
 $('reAdd').onclick = () => { const r = reStepRow(); $('reSteps').appendChild(r); reNumber(); openStep(r, true); };
 // The comparable part of a routine (what the editor can change)
-const rShape = r => JSON.stringify({ name: String(r.name || '').trim(), icon: rIcon(r.icon), color: rColor(r.color), when: String(r.when || ''), days: rDays(r), time: rTime(r), steps: rSteps(r) });
+const rShape = r => JSON.stringify({ name: String(r.name || '').trim(), icon: rIcon(r.icon), color: rShown(r), when: String(r.when || ''), days: rDays(r), time: rTime(r), steps: rSteps(r) });
 // Write the editor into state. Returns the routine (or null if nothing was entered for a new one)
 function reCommit(viaDone) {
   if (!rEd) return null;
   const steps = [...$('reSteps').children].map(readStep).filter(s => s.t);
-  const name = $('reName').value.trim(), when = $('reWhen').value.trim(), icon = rIcon($('reIcon').dataset.icon), color = rColor(rEd.color), days = readDays(), time = $('reTime').value, old = rFind(rEd.id);
+  const name = $('reName').value.trim(), when = $('reWhen').value.trim(), icon = rIcon($('reIcon').dataset.icon), key = rColor(rEd.color), shade = Object.hasOwn(SHADES, key) ? key : '', color = shade ? SHADES[shade] : key, days = readDays(), time = $('reTime').value, old = rFind(rEd.id);
   const ed = rEd; rEd = null;
   if (!old && !name && !steps.length) return null;
-  const next = { name, icon, color, when, days, time, steps };
+  const next = { name, icon, color, shade, when, days, time, steps };
   if (old && rShape(old) === rShape(next)) return old;   // unchanged
-  const r = { ...(old || {}), id: ed.id, name: name || tr('routUnnamed'), icon, color, when, days, time, steps, at: Date.now() };
-  ['icon', 'color', 'when', 'time'].forEach(k => { if (!r[k]) delete r[k]; });
+  const r = { ...(old || {}), id: ed.id, name: name || tr('routUnnamed'), icon, color, shade, when, days, time, steps, at: Date.now() };
+  ['icon', 'color', 'shade', 'when', 'time'].forEach(k => { if (!r[k]) delete r[k]; });
   if (!days.length) delete r.days;
   if (!old && ed.src) r.src = ed.src;
   if (old) state.routines[state.routines.indexOf(old)] = r; else state.routines.push(r);
@@ -8919,7 +8927,7 @@ $('fbCopy').onclick = async () => {
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function packTasks() {
-  const json = JSON.stringify({ v: 1, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, colors: state.colors, icons: state.icons, notes: cleanNotes(), ...(Object.keys(state.due).length && { due: state.due }) });
+  const json = JSON.stringify({ v: 1, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, colors: state.colors, icons: state.icons, notes: cleanNotes(), ...(Object.keys(state.shades).length && { shades: state.shades }), ...(Object.keys(state.due).length && { due: state.due }) });
   const raw = new TextEncoder().encode(json);
   if (!window.CompressionStream) return 'j' + b64u(raw);
   const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
@@ -8948,7 +8956,7 @@ async function unpackTasks(code) {
   if (bytes.length > TAKE_MAX) throw new Error('too large');
   const d = JSON.parse(new TextDecoder().decode(bytes));
   const list = a => Array.isArray(a) ? a.filter(t => typeof t === 'string').map(t => t.slice(0, 200)) : [];
-  return { now: list(d.now), backlog: list(d.backlog), later: list(d.later), doneText: typeof d.doneText === 'string' ? d.doneText : null, colors: d.colors && typeof d.colors === 'object' ? d.colors : {}, icons: d.icons && typeof d.icons === 'object' ? d.icons : {}, notes: safeNotes(d.notes), due: safeDue(d.due) };
+  return { now: list(d.now), backlog: list(d.backlog), later: list(d.later), doneText: typeof d.doneText === 'string' ? d.doneText : null, colors: d.colors && typeof d.colors === 'object' ? d.colors : {}, shades: d.shades && typeof d.shades === 'object' ? d.shades : {}, icons: d.icons && typeof d.icons === 'object' ? d.icons : {}, notes: safeNotes(d.notes), due: safeDue(d.due) };
 }
 let moveLink = '';
 $('moveBtn').onclick = async () => {
@@ -9124,12 +9132,13 @@ const syncTimerOf = t => ({ mode: t.mode, running: !!t.running, endsAt: t.endsAt
 // Payload format version. A client never writes over a payload with a higher v (it would lose what it doesn't know).
 const SYNC_V = 1;
 // Fields this web app understands. Everything else (e.g. from a newer app) is kept in sync.extra and sent back unchanged.
-const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'historyDel', 'colors', 'icons', 'spent', 'notes', 'due', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel', 'devices', 'routines', 'routinesDel'];
+const SYNC_KNOWN = ['v', 'now', 'backlog', 'later', 'doneText', 'history', 'historyDel', 'colors', 'shades', 'icons', 'spent', 'notes', 'due', 'timer', 'focusMin', 'breakMin', 'themes', 'themesDel', 'devices', 'routines', 'routinesDel'];
 // `look` is kept there too (see lookPayload), and with “Same on all devices” off also the custom themes: this device only passes them on.
 const syncExtraOf = d => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !SYNC_KNOWN.includes(k) || !state.syncThemes && (k === 'themes' || k === 'themesDel')));
 const syncPayload = () => JSON.stringify({ v: SYNC_V, now: state.now, backlog: state.backlog, later: state.later, doneText: state.doneText, history: state.history, colors: state.colors, icons: state.icons, spent: state.spent, notes: cleanNotes(),
   timer: syncTimerOf(T()), focusMin: state.focusMin, breakMin: state.breakMin,
   ...(Object.keys(state.due).length && { due: state.due }),   // only once a task has a date
+  ...(Object.keys(state.shades).length && { shades: state.shades }),   // only once a task has one of the newer colours
   ...(state.historyDel && { historyDel: state.historyDel }),   // only once the Done list was ever cleared
   ...(state.syncThemes ? ownThemes() : sync?.extra?.themes && { themes: sync.extra.themes, themesDel: sync.extra.themesDel }),   // same place either way: the text is compared
   ...((state.routines.length || state.routinesDel.length) && { routines: state.routines, routinesDel: state.routinesDel }),   // only once routines were ever used
@@ -9179,6 +9188,7 @@ function mergeDevices(a, b) {
 if (sync && !sync.extra) { try { sync.extra = syncExtraOf(JSON.parse(sync.last)); } catch { sync.extra = {}; } }
 // Due dates that arrived before this version knew them: take them over, otherwise the next upload would drop them
 if (sync?.extra?.due) { if (!Object.keys(state.due).length) state.due = sync.extra.due; delete sync.extra.due; saveSync(); }
+if (sync?.extra?.shades) { if (!Object.keys(state.shades).length) state.shades = sync.extra.shades; delete sync.extra.shades; saveSync(); }   // the same for the newer colours
 // A look that arrived before this version could show it (kept as an unknown field, or with a theme that is new here)
 if (sync) { const was = state.lookAt; applyLook(); if (state.lookAt !== was) { applyingRemote = true; save(); applyTheme(); applyingRemote = false; } }
 const newSyncCode = () => [...crypto.getRandomValues(new Uint8Array(26))].map(b => B32[b & 31]).join('');
@@ -9228,9 +9238,9 @@ function mergeSync(remote, local, base = null) {
   cols.forEach(col => local[col].forEach(t => {   // new here
     if (open.has(t) || had.has(t) || done.has(t)) return;
     put(col, t); open.add(t);
-    for (const f of ['colors', 'icons', 'spent', 'notes', 'due']) if (own(local[f], t)) (r[f] ||= {})[t] = local[f][t];
+    for (const f of ['colors', 'shades', 'icons', 'spent', 'notes', 'due']) if (own(local[f], t)) (r[f] ||= {})[t] = local[f][t];
   }));
-  if (base) for (const f of ['colors', 'icons', 'spent', 'notes', 'due']) for (const t of open) {
+  if (base) for (const f of ['colors', 'shades', 'icons', 'spent', 'notes', 'due']) for (const t of open) {
     const l = own(local[f], t), b = own(base[f], t), x = own(r[f], t); if (text(l) === text(b)) continue;
     if (f === 'spent' && l && x) r.spent[t] = Math.max(l, x);
     else if (text(x) !== text(b)) continue;
@@ -9278,7 +9288,7 @@ function applySync(data) {
     if (!same) tAlert = '';
   }
   const before = undoSnap && undoState();
-  Object.assign(state, { historyDel: 0, due: {} }, data); migrateDetails();   // without historyDel: never cleared, or the clearing was undone
+  Object.assign(state, { historyDel: 0, due: {}, shades: {} }, data); migrateDetails();   // without historyDel: never cleared, or the clearing was undone
   while (state.now.length > MAX_NOW) state.backlog.unshift(state.now.pop());
   if (before) undoSnap = JSON.stringify(mergeSync(JSON.parse(undoState()), JSON.parse(undoSnap), JSON.parse(before)));   // “Undo” takes back only what was done here, not what just arrived
   save(); render(); scheduleEnd(); applyTimerSettings();

@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (12 Farben für Aufgaben, Version 188)**:
+- Wunsch Mo: mehr Farben. Neu: Rosa, Braun, Limette, Türkis, Indigo, Grau, auch für Routinen. Überall zwei Reihen zu sechs, Tasten 1–9 für die ersten neun
+- Die nativen Apps kennen nur sechs Farben und würden andere beim Schreiben löschen. Deshalb steht in `colors` die nächste alte Farbe (Grau: keine) und in `shades` die genaue, bei Routinen `color` und `shade` (docs/sync-format.md). iPhone und Android zeigen bis zu ihrer Anpassung die alte Farbe
+- Farbe lesen immer mit `colorOf(text)`, setzen mit `setColor`/`putColor`, bei Routinen `rShown(r)`
+- checks.js: TC85 neu. Nicht geprüft: echtes iPhone, Sync mit einer echten nativen App
+
 **Stand 01.01.2027 (Board auf dem iPhone stabil, Version 187)**:
 - Anlass: Mos Aufnahme vom iPhone. Ausgewertet wurden Standbilder
 - Ziehen: Das Board scrollte darunter mit. Während des Ziehens und Wischens ist der Scroller jetzt gesperrt (`overflow: hidden`), `autoScroll` läuft weiter. iOS lässt sich per `preventDefault` nicht mehr stoppen, wenn der Finger sich vor dem Anheben schon etwas bewegt hat
