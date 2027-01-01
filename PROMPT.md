@@ -5,9 +5,9 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 Was sie aktuell kann:
 
 **Stand 01.01.2027 (Logo und CI festgelegt)**:
-- Wunsch Moritz: das richtige Logo und die CI mit allen Farben einmal festhalten. Logo ist der Schriftzug „mono“ vom Willkommensbild, nicht „mon✓“
-- Neu: `brand/` mit Logo (schwarz, weiß, blau), Icon, Wellen, Farben und Regeln, erzeugt von `tools/make-brand.py`. Mono-Blau ist `#2563eb`
-- Geprüft: Schriftzug deckungsgleich mit dem Screenshot von Moritz. An App und Website ist nichts geändert; was noch abweicht, steht in `brand/README.md` unter „Stand“
+- Wunsch Moritz: das richtige Logo und die CI mit allen Farben einmal festhalten. Logo ist „mono“ mit dem Haken im letzten o, Form wie in der Link-Vorschau. Die erste Fassung am selben Tag war der Schriftzug ohne Haken, das war falsch gelesen
+- Neu: `brand/` mit Logo (für hell, dunkel, blau und einfarbig), Icon, Wellen, Farben und Regeln, erzeugt von `tools/make-brand.py`. Mono-Blau ist `#2563eb`
+- Geprüft: Logo deckungsgleich mit dem der Link-Vorschau. An App und Website ist nichts geändert; was noch abweicht, steht in `brand/README.md` unter „Stand“
 
 **Stand 31.12.2026 (Info-Seite: Wellen und Bauhaus-Formen)**:
 - Wunsch Moritz: Demo raus, minimalistischer, Bauhaus, Wellen aus der App, animiert, kein Grün. Gewählt nach mehreren Runden: Entwurf C, Form „Modern“, Farbe „Meer“
