@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Start anpassen, Version 176)**:
+- Wunsch Moritz: Fokus-Screen modularer, ohne zu überladen. Aus drei Entwürfen „Bausteine stapeln“ gewählt
+- ⋯ → „Start anpassen“ (auch Optionen → Fokus): bis zu drei Bausteine (Fällig am, Timer, Notiz, Danach, neu „Heute geschafft“) wegnehmen, hinzufügen und über oder unter die Aufgabe ziehen, auch mit den Pfeiltasten. Ohne eigene Wahl bleibt die Anordnung wie vorher. Gilt für dieses Gerät. Am quer gehaltenen Handy fallen Zeilen über der Aufgabe weg, damit sie sichtbar bleibt
+- „Danach“ steht jetzt als Zeile bei der Aufgabe statt oben am Rand, das Datum hat ein Kalender-Symbol. Die Schalter für Notiz, Datum und „Nächste Aufgabe“ sind aus dem Menü ⋯ dorthin gezogen
+- „Heute geschafft“ zählt heute Erledigtes und was in „Jetzt“ steht, nicht „Als Nächstes“
+- iPhone- und Android-App: offen (docs/parity.md)
+- checks.js: TC78 neu, TC75 angepasst. iPhone 13 1302/1302, Desktop 1281/1281. Ziehen mit simulierter Maus und simuliertem Finger in Chromium geprüft. Nicht geprüft: echte Geräte, Safari
+
 **Stand 01.01.2027 (Fenster „Neue Aufgabe“ ruhiger, Version 175)**:
 - Wunsch Moritz: das Fenster optimieren. Gewählt aus drei Entwürfen: „A: Ruhiger, alles mit einem Tipp“, dabei den Platz besser nutzen
 - Name groß und Notiz ohne Kästen, kein sichtbarer Titel mehr. Tage über die ganze Breite, Erinnerung als Glocke dahinter (an: mit Uhrzeit), Farben und Knopf in einer Zeile; mit „Als Fokus“ zwei Zeilen

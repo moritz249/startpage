@@ -2042,6 +2042,8 @@
   html body[data-style] #upNext:not([hidden]) { min-height: 44px; margin-block: 11px -11px; padding: 0 12px; border-radius: 14px; }
   html body[data-style] #upNext.above:not([hidden]) { margin-block: -11px 11px; }
   html body[data-style] #upNext:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+  body:is([data-style=raster], .grid) #current > #upNext { margin-left: -12px; }   /* the text lines up with the task, not the padding */
+  @media (max-height: 500px) { #current > :is(.mod, #notes).above { display: none !important; } }   /* phone held sideways: the task comes first */
   #upNext small { flex: none; font-size: inherit; letter-spacing: 0; text-transform: none; }
   #upNext span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); }
   #timerWrap.above #tEdit { top: calc(100% + 10px); bottom: auto; }   /* above the task there is no room upwards */

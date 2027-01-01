@@ -109,12 +109,32 @@
     {
       const pick = (btn, key) => { $(btn).click(); const b = [...document.querySelectorAll('#rowMenu .mi')].find(x => x.firstChild.textContent === tr(key)); b?.click(); return !!b; }, keep = JSON.stringify(state);
       state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick();
-      const off = pick('startMenu', 'dotsNote') && !$('notes').getClientRects().length, on = pick('startMenu', 'dotsNote') && !!$('notes').getClientRects().length;
+      const off = pick('startMenu', 'dotsDone') && !$('done').getClientRects().length, on = pick('startMenu', 'dotsDone') && !!$('done').getClientRects().length;
       state.backlog = ['C', 'A', 'B']; state.due = { B: { d: dayPlus(1) } }; openBoard(); render(); await tick();
       const now = state.now.join(), name = pick('boardMenu', 'dotsByName') && state.backlog.join() === 'A,B,C', due = pick('boardMenu', 'dotsByDue') && state.backlog.join() === 'B,A,C';
       const circle = pick('boardMenu', 'dotsCircle') && !document.querySelector('#boardOv .chk').getClientRects().length; pick('boardMenu', 'dotsCircle');
       check('TC75 ⋯-Menüs: ein- und ausblenden, sortieren', off && on && name && due && circle && state.now.join() === now && !menuFor, [off, on, name, due, circle].join());
       close('boardOv', true); Object.assign(state, JSON.parse(keep)); applyShows(); render(); hideToast(); await tick();
+    }
+
+    // TC78 Arrange Start (every width): take away, add, at most three, order with the keyboard; the date stands above the task, the timer below unless moved
+    {
+      const keep = JSON.stringify(state), text = state.now[0], seen = id => !!$(id).getClientRects().length, top = id => $(id).getBoundingClientRect().top, row = k => document.querySelector(`#arrList [data-k=${k}]`), chip = k => document.querySelector(`#arrChips [data-k=${k}]`);
+      Object.assign(state, { startOrder: undefined, timerOn: true, startNote: true, startDue: true, upNext: false, startToday: false, side: false, now: [text, 'Zwei'], history: [{ t: 'x', at: Date.now() }, { t: 'y', at: Date.now() - 2 * 864e5 }] });
+      state.due = { [text]: { d: today() } }; state.notes = { [text]: 'x' }; applyShows(); applyLayout(); applyOrder(); render(); renderSide(); await tick();
+      check('TC78 Ohne eigene Wahl: Datum über, Zeit und Notiz unter der Aufgabe', top('dueMod') < top('task') && top('timerWrap') > top('task') && top('notes') > top('timerWrap'));
+      $('startMenu').click(); [...document.querySelectorAll('#rowMenu .mi')].find(x => x.textContent === tr('arrT')).click(); await tick();
+      const full = $('arrOv').classList.contains('open') && getComputedStyle($('done')).visibility === 'hidden' && chip('next').disabled && chip('today').disabled;
+      row('note').querySelector('.arrMinus').click(); chip('today').click(); await tick();
+      check('TC78 Höchstens drei, entfernen und hinzufügen', full && !row('note') && !!row('today') && chip('next').disabled && state.startNote === false && state.startToday === true);
+      const key = k => row('timer').querySelector('.arrGrip').dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); key('ArrowUp');
+      const small = [...document.querySelectorAll('#arrOv button')].filter(b => b.getClientRects().length && b.getBoundingClientRect().height < 43.5).length, wide = $('arrOv').querySelector('.panel').scrollWidth <= innerWidth;
+      check('TC78 Große Ziele, nichts läuft über den Rand', !small && wide, [small, wide].join());
+      $('arrOk').click(); await tick();
+      check('TC78 Zeit mit den Pfeiltasten über die Aufgabe', top('timerWrap') < top('task') && modOrder().indexOf('timer') < modOrder().indexOf('task') && !seen('notes'), modOrder().join());
+      check('TC78 Heute geschafft zählt nur heute', seen('todayMod') && $('todayT').textContent === tr('todayDone', 1, 3), $('todayT').textContent);
+      state.startOrder = ['x', 'note', 'note']; check('TC78 Unbekannte Reihenfolge: Standard', modOrder().join() === 'due,task,timer,note,next,today');
+      delete state.startOrder; delete state.startToday; Object.assign(state, JSON.parse(keep)); applyShows(); applyLayout(); applyOrder(); render(); renderSide(); hideToast(); await tick();
     }
 
     // TC4 “Up next” shows the second task from Now
