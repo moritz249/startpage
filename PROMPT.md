@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Nachtblaues Icon auf dem Home-Bildschirm, Version 184)**:
+- Anlass: Mo: das hellblaue Icon passt nicht neben die dunklen Icons im Dunkelmodus. Eine Web-App kann auf dem iPhone kein zweites Icon mitgeben, deshalb eines für beide Modi (Mos Wahl): dunkelblaue Kachel, hellblaue Karte
+- Neu: icons/home-*.png aus tools/make-icons.py, für apple-touch-icon, Manifeste, Meldungen und die Installier-Anleitung. Native Apps, Erweiterungen und Tab-Symbol bleiben hellblau
+- Wer Mono schon auf dem iPhone hat, sieht das neue Icon erst nach erneutem Hinzufügen
+- checks.js: iPhone 13 1331/1331, Desktop 1308/1308. Nicht geprüft: echtes iPhone
+
 **Stand 01.01.2027 (Installieren mit weniger Text, Version 183)**:
 - Regel Mo: „nie mehr Text als nötig, User lesen den Text nicht“. Steht jetzt in brand/README.md und docs/style-guide.md
 - Installieren, „Aufgaben holen“ und die Frage in der App gekürzt, deutsch und englisch. Geblieben ist je ein kurzer Satz, wo Sync eingeschaltet wird und wo ein fremder Code schaden könnte

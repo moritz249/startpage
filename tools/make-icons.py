@@ -1,11 +1,14 @@
 # Renders Mono's app icon: a flat stack of three rounded cards (one task on top, the next ones behind),
-# white top card with a soft shadow and a check, on a pastel blue tile.
+# white top card with a soft shadow and a check, on a pastel blue tile. NIGHT is the same in dark blue, for the home screen of the web app:
+# a web app can't bring a second icon for dark mode, and this one fits both.
 # Run from the repo root: python3 tools/make-icons.py
 # Writes every PNG (web, iOS, Windows source, Chrome extensions, Android fallback) and the Android adaptive icon layers.
 # The same shape is drawn live in deploy/index.html (themeFavicon): change both together.
 from PIL import Image, ImageDraw, ImageFilter
 
 TILE, CARD, CHECK = '#86a8f0', '#ffffff', '#2f5fd0'
+# tile, the three cards from back to front, check (the dark icon of the iPhone app has the same colours, iosApp/app-icons.mjs)
+NIGHT = ('#10182c', '#24375f', '#3d5a9c', '#86a8f0', '#10182c')
 
 # The shape on a 180 × 180 square (iOS home screen size at 3x). All other sizes are scaled from it.
 # (x, y, w, h, radius, opacity of white over the tile)
@@ -22,12 +25,16 @@ def mix(a, b, t):
     return '#' + ''.join(f'{round(x + (y - x) * t):02x}' for x, y in zip(a, b))
 
 
-def draw(im, f, ox, oy):
+PASTEL = (TILE, *(mix(TILE, CARD, b[5]) for b in BACK), CARD, CHECK)
+
+
+def draw(im, f, ox, oy, colors=PASTEL):
     """Draw the mark at scale f (pixels per unit), with (ox, oy) the pixel position of unit (0, 0)."""
     d = ImageDraw.Draw(im)
     p = lambda x, y: (ox + x * f, oy + y * f)
-    for x, y, w, h, r, a in BACK:
-        d.rounded_rectangle([*p(x, y), *p(x + w, y + h)], radius=r * f, fill=mix(TILE, CARD, a))
+    _, *back, card, check = colors
+    for (x, y, w, h, r, _), c in zip(BACK, back):
+        d.rounded_rectangle([*p(x, y), *p(x + w, y + h)], radius=r * f, fill=c)
     x, y, w, h, r = TOP
     dy, blur, op = SHADOW
     sh = Image.new('L', im.size, 0)
@@ -35,19 +42,19 @@ def draw(im, f, ox, oy):
     sh = sh.filter(ImageFilter.GaussianBlur(blur * f / 2))
     im.paste(Image.new('RGBA', im.size, (0, 0, 0, 255)), (0, 0), sh)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([*p(x, y), *p(x + w, y + h)], radius=r * f, fill=CARD)
+    d.rounded_rectangle([*p(x, y), *p(x + w, y + h)], radius=r * f, fill=card)
     *pts, cw = TICK
     pts = [p(*q) for q in pts]
-    d.line(pts, fill=CHECK, width=round(cw * f), joint='curve')
+    d.line(pts, fill=check, width=round(cw * f), joint='curve')
     for cx, cy in (pts[0], pts[-1]):   # round caps
         r = cw * f / 2
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=CHECK)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=check)
 
 
-def icon(kind, S=2048):
+def icon(kind, S=2048, colors=PASTEL):
     """kind: 'ios' full square (iOS rounds it itself), 'maskable' full square with the mark in the safe zone,
     'tile' rounded tile with a transparent edge (favicons, Chrome, Android fallback)."""
-    im = Image.new('RGBA', (S, S), TILE)
+    im = Image.new('RGBA', (S, S), colors[0])
     mask = Image.new('L', (S, S), 255)
     if kind == 'tile':
         m = S * 20 / 512
@@ -57,7 +64,7 @@ def icon(kind, S=2048):
     else:
         zoom = 0.8 if kind == 'maskable' else 1.0
     f = S / 180 * zoom
-    draw(im, f, S / 2 - CENTER[0] * f, S / 2 - CENTER[1] * f)
+    draw(im, f, S / 2 - CENTER[0] * f, S / 2 - CENTER[1] * f, colors)
     im.putalpha(mask)
     return im
 
@@ -113,7 +120,10 @@ OUT = {
     'deploy/icons/icon-180.png': (180, 'ios'),
     'deploy/icons/icon-192.png': (192, 'tile'),
     'deploy/icons/icon-512.png': (512, 'tile'),
-    'deploy/icons/icon-maskable-512.png': (512, 'maskable'),
+    'deploy/icons/home-180.png': (180, 'ios', NIGHT),    # the web app on the home screen
+    'deploy/icons/home-192.png': (192, 'tile', NIGHT),
+    'deploy/icons/home-512.png': (512, 'tile', NIGHT),
+    'deploy/icons/home-maskable-512.png': (512, 'maskable', NIGHT),
     'iosApp/Mono/Assets.xcassets/AppIcon.appiconset/icon-1024.png': (1024, 'ios'),   # App Store: no transparency
     'chrome/Mono/icons/icon-16.png': (16, 'tile'),
     'chrome/Mono/icons/icon-32.png': (32, 'tile'),
@@ -127,9 +137,12 @@ OUT = {
     'android/res/drawable-xxxhdpi/icon.png': (192, 'tile'),
 }
 if __name__ == '__main__':
-    big = {k: icon(k) for k in ('tile', 'ios', 'maskable')}
-    for path, (size, kind) in OUT.items():
-        im = big[kind].resize((size, size), Image.LANCZOS)
+    big = {}
+    for path, (size, kind, *colors) in OUT.items():
+        key = (kind, *colors)
+        if key not in big:
+            big[key] = icon(kind, 2048, *colors)
+        im = big[key].resize((size, size), Image.LANCZOS)
         (im.convert('RGB') if size == 1024 else im).save(path, optimize=True)
         print(path)
     for res in ('android/res/drawable', 'androidApp/src/main/res/drawable'):
