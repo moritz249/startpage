@@ -16,7 +16,8 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Feature | Web | iPhone | Android |
 |---|---|---|---|
 | Start with the task, up next, note; Done, pause, next task, undo | ✓ | ✓ | ✓ |
-| ⋯ on Start: timer, note, date and next task on and off | ✓ | ✓ | ✓ |
+| ⋯ on Start: timer, note, date and next task on and off | ✓ note, date and next task under “Arrange Start” | ✓ | ✓ |
+| Arrange Start: up to three modules (date, timer, note, up next, done today) above or below the task | ✓ | – | – |
 | “Done” on Start on and off; hidden, it is in ⋯. The same for the completed tasks at the end of the board | ✓ | ✓ | ✓ |
 | Note right away while adding a task | ✓ | ✓ | ✓ |
 | Lists, bold, underlined and struck through text in notes | **open** (shows the marks) | ✓ | ✓ |
