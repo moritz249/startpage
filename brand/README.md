@@ -87,7 +87,8 @@ Die Wellen dürfen langsam ziehen. Bei „Bewegung reduzieren“ stehen sie stil
 ## Sprache
 
 - Satz zum Logo: „Eine Aufgabe nach der anderen.“, englisch „One task at a time.“
-- Ruhig und kurz, in Du-Form. Ein Satz, wo ein Satz reicht.
+- Nie mehr Text als nötig, denn Nutzer lesen ihn nicht (Mo, 1. Januar 2027). Erst weglassen, dann kürzen. Erklärungen nur, wenn sonst etwas schiefgeht oder Daten das Gerät verlassen.
+- Ruhig, in Du-Form.
 
 ## Stand
 

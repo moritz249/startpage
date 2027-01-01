@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Installieren mit weniger Text, Version 183)**:
+- Regel Mo: „nie mehr Text als nötig, User lesen den Text nicht“. Steht jetzt in brand/README.md und docs/style-guide.md
+- Installieren, „Aufgaben holen“ und die Frage in der App gekürzt, deutsch und englisch. Geblieben ist je ein kurzer Satz, wo Sync eingeschaltet wird und wo ein fremder Code schaden könnte
+- „Im Browser nutzen“ steht nur noch da, wenn der Code von einem anderen Gerät kommt
+- checks.js: iPhone 13 1331/1331 (auch als Safari 27), Desktop 1308/1308. Nicht geprüft: echtes iPhone
+
 **Stand 01.01.2027 (Installieren auf dem iPhone als Animation, Version 182)**:
 - Anlass: Mo: der Weg auf den Home-Bildschirm ist für viele zu schwer. Seine Aufnahme (iPhone 18 Pro) zeigte: Die Anleitung nannte •••, das es seit iOS 27 nicht mehr gibt. „Teilen“ steckt jetzt hinter den drei Strichen links in der Adressleiste
 - `#instOv` zeigt in Safari eine gezeichnete Animation, ein Tipp nach dem anderen, nur die Stelle zum Tippen ist beschriftet. Weg je nach Safari-Version (`instPath()`), Antippen hält an, bei „Bewegung reduzieren“ eine Liste. Andere Browser auf dem iPhone behalten die allgemeinen Schritte
