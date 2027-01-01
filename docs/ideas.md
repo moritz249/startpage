@@ -2,7 +2,7 @@
 
 [← Documentation](README.md)
 
-As of 29 Dec 2026. Ideas that are recorded but not scheduled. Routines, the optional “when” and the “I'll continue here” note are built.
+As of 1 Jan 2027. Ideas that are recorded but not scheduled. Routines, the optional “when” and the “I'll continue here” note are built.
 Planning for the native app is in [native-app.md](native-app.md).
 
 ## 1. Routines
@@ -66,3 +66,16 @@ Put on hold on 1 Jan 2027 (Mo), not scheduled. Built and tested with a throwaway
 - **Then:** bring the commit back, raise `linux/version`, and add the public key (`deploy/download/mono-fedora.asc`) and its
   fingerprint (`@FINGERPRINT@` in `linux/SETUP.md` and `linux/RELEASE.md`). The log of the `sign` job shows both.
 - **Until then:** `dnf install` works with a notice; `rpm -i` refuses the package on Fedora 45.
+
+## 6. Mono in the terminal
+
+Noted 1 Jan 2027 (Mo), not scheduled: the web app comes first.
+
+- **Smallest useful version:** single commands such as `mono`, `mono add "Text"`, `mono done` and `mono sync <code>`, with the same
+  tasks as in the web app. No routines, themes or notes.
+- **Already there:** the Kotlin core ([`shared/`](../shared)) runs on the JVM with board, timer, storage and encrypted sync;
+  [`SyncTool.kt`](../shared/src/jvmMain/kotlin/mono/tools/SyncTool.kt) already shows, adds and completes tasks.
+- **Effort (estimate):** about an hour of work for Claude; a full-screen view with keyboard control and a running timer three to four times that.
+- **Main risk:** upkeep, one more client that has to follow changes to the sync format. The simple version needs Java; a build
+  without it has not been looked into.
+- **Order:** commands first, then decide about the full-screen view.
