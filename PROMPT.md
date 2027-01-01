@@ -4,13 +4,19 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 01.01.2027 (Installieren auf dem iPhone als Animation, Version 181)**:
+**Stand 01.01.2027 (Installieren auf dem iPhone als Animation, Version 182)**:
 - Anlass: Mo: der Weg auf den Home-Bildschirm ist für viele zu schwer. Seine Aufnahme (iPhone 18 Pro) zeigte: Die Anleitung nannte •••, das es seit iOS 27 nicht mehr gibt. „Teilen“ steckt jetzt hinter den drei Strichen links in der Adressleiste
 - `#instOv` zeigt in Safari eine gezeichnete Animation, ein Tipp nach dem anderen, nur die Stelle zum Tippen ist beschriftet. Weg je nach Safari-Version (`instPath()`), Antippen hält an, bei „Bewegung reduzieren“ eine Liste. Andere Browser auf dem iPhone behalten die allgemeinen Schritte
 - Pfeil auf den echten Knopf nur, wenn die Höhe der Leiste dazu passt (`instPoints()`, aus der Aufnahme gemessen), sonst der Hinweis „Siehst du schon Teilen in der Leiste?“
 - „Code kopieren“ ist dort jetzt ein kleiner Link: Der Code kommt ja schon mit. „Verstanden“ entfällt
 - Info-Seite: Schritte für iPhone berichtigt (`tests/release-links.mjs`)
-- checks.js: TC62 erweitert. iPhone 13 1330/1330 (auch als Safari 27), Desktop 1307/1307. In Chromium gerendert: Safari 27, 26, 18, iPad, kleines iPhone, Englisch, „Bewegung reduzieren“. Nicht geprüft: echtes iPhone und iPad, Lage des Pfeils, Wortlaut in iOS 26 und auf dem iPad
+- checks.js: TC62 erweitert. iPhone 13 1331/1331 (auch als Safari 27), Desktop 1308/1308. In Chromium gerendert: Safari 27, 26, 18, iPad, kleines iPhone, Englisch, „Bewegung reduzieren“. Nicht geprüft: echtes iPhone und iPad, Lage des Pfeils, Wortlaut in iOS 26 und auf dem iPad
+
+**Stand 01.01.2027 (Lesbare Versionsnummer, Version 181)**:
+- Wunsch Moritz: eine Nummer, die Nutzern etwas sagt. Unter Optionen → Allgemein steht jetzt „Alpha 0.2 (181)“, ein Tipp darauf zeigt „Was ist neu“
+- Entscheidung Moritz: 0.3, 0.4 … bei größeren Runden, sonst steigt nur die Zahl in Klammern. „Beta“, sobald andere mittesten, 1.0 ist die erste fertige Version. Wo das steht: [docs/development.md](docs/development.md#version-number)
+- Nur Web-App, iPhone und Android folgen auf Ansage
+- checks.js: TC81 neu. iPhone 13 1329/1329, Desktop 1308/1308. Nicht geprüft: echte Geräte, Safari
 
 **Stand 01.01.2027 (Markdown in Notizen, Version 180)**:
 - Wunsch Moritz: Notizen ausbauen statt eines eigenen Schritte-Features, „bisschen wie Obsidian“. Gewählt: „Kleines Markdown“, dazu eine Leiste zum Antippen
