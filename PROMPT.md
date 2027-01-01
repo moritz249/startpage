@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Weniger Text, Version 184)**:
+- Regel Mo: nie mehr Text als nötig, Nutzer lesen ihn nicht
+- Routinen: Die Anleitung ist nur noch Animation, ein Satz und „Verstanden“. Der Hinweis im ersten Lauf entfällt am Handy, am Rechner nennt er nur die Tasten
+- „So geht’s“, i-Texte, Tour, Tipps, leere Listen und Sync-Texte gekürzt, Deutsch und Englisch. Hinweise zu Sperre, fremden Codes und Datenspeicherung sind kürzer, aber noch da
+- Entfallen: i bei „Ausrichtung“, Hinweise unter den Vorlagen und im leeren Routine-Editor
+- checks.js: TC82 neu (Länge der Hinweise), TC13 angepasst. iPhone 13 1332/1332, Desktop 1309/1309. Nicht geprüft: echte Geräte, Safari
+
 **Stand 01.01.2027 (Installieren mit weniger Text, Version 183)**:
 - Regel Mo: „nie mehr Text als nötig, User lesen den Text nicht“. Steht jetzt in brand/README.md und docs/style-guide.md
 - Installieren, „Aufgaben holen“ und die Frage in der App gekürzt, deutsch und englisch. Geblieben ist je ein kurzer Satz, wo Sync eingeschaltet wird und wo ein fremder Code schaden könnte
