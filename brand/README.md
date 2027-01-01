@@ -16,7 +16,7 @@ Das Logo ist der Schriftzug **mono**, klein geschrieben, mit einem Haken im Krei
 Die gleichen Dateien gibt es als PNG, 2400 px breit und ohne Hintergrund.
 
 - Der Kreis ist Mono-Blau mit weißem Haken, hell wie dunkel. Nur auf Mono-Blau dreht sich das um.
-- Die Buchstaben haben die Schriftfarbe der Seite, auf der Info-Seite also Meer.
+- Die Buchstaben haben die Schriftfarbe der Seite, auf Willkommensbild und Info-Seite also Meer.
 - Rundherum bleibt mindestens der halbe Kreis frei.
 - Mindestbreite 60 px, im Druck 15 mm. Darunter steht das App-Icon.
 - Nicht verzerren, drehen, umranden, mit Schatten versehen oder in einer anderen Schrift setzen.
@@ -46,7 +46,7 @@ Ein Stapel aus drei Karten mit Haken: oben die Aufgabe, die jetzt dran ist, dahi
 | Schwarz | `#0a0a0a` | Schrift auf Hell, dunkler Hintergrund |
 | Weiß | `#fafaf9` | Schrift auf Dunkel, heller Hintergrund |
 
-Nur auf der Info-Seite (Farbe „Meer“):
+„Meer“ gilt für das Willkommensbild der App und die Info-Seite, Sonne und Koralle nur für die Info-Seite:
 
 | Name | Hell | Dunkel | Wofür |
 |---|---|---|---|
@@ -56,7 +56,7 @@ Nur auf der Info-Seite (Farbe „Meer“):
 | Koralle | `#ff6a55` | `#ff6a55` | nur Formen |
 
 - Pro Bildschirm ist genau eine Sache farbig: der nächste Schritt.
-- Weiße Schrift auf Mono-Blau hat 5,2 : 1 Kontrast. Mono-Blau auf Schwarz hat nur 3,8 : 1, für blauen Text auf Dunkel deshalb Hellblau nehmen.
+- Weiße Schrift auf Mono-Blau hat 5,2 : 1 Kontrast. Mono-Blau auf Schwarz hat nur 3,8 : 1 und auf dunklem Meer 3,4 : 1, für blauen Text auf Dunkel deshalb Hellblau nehmen.
 - Die Themes der App haben eigene Farben, siehe `THEMES.md`. Sie gehören nicht zur CI.
 
 ## Schrift
@@ -74,10 +74,10 @@ Nur auf der Info-Seite (Farbe „Meer“):
 
 Drei Lagen Mono-Blau am unteren Rand: hinten 16 %, in der Mitte 42 %, vorne voll. Der Rest ist die Hintergrundfarbe.
 
-| Datei | Lage hinten | Lage Mitte | Lage vorne |
-|---|---|---|---|
-| `waves/waves-light.svg` | `#d8e2f7` | `#a1bbf3` | `#2563eb` |
-| `waves/waves-dark.svg` | `#0e182e` | `#152f68` | `#2563eb` |
+| Datei | Hintergrund | Lage hinten | Lage Mitte | Lage vorne |
+|---|---|---|---|---|
+| `waves/waves-light.svg` | `#eaf0fe` | `#cad9fb` | `#97b5f6` | `#2563eb` |
+| `waves/waves-dark.svg` | `#10182c` | `#13244b` | `#19387c` | `#2563eb` |
 
 Die Wellen dürfen langsam ziehen. Bei „Bewegung reduzieren“ stehen sie still. Kein Text auf der hinteren und mittleren Lage.
 
@@ -88,12 +88,11 @@ Die Wellen dürfen langsam ziehen. Bei „Bewegung reduzieren“ stehen sie stil
 
 ## Stand
 
-Diese Stellen weichen noch ab:
+Willkommensbild und Info-Seite folgen der CI. Zwei Stellen weichen noch ab:
 
-- Das Willkommensbild der App zeigt „mono“ ohne Haken.
-- Auf der Info-Seite ist der Kreis im Logo kleiner und die Schrift fetter. Als Blau nutzt sie `#2457e6`, im Dunkelmodus `#2f5fe0` und `#8fb0f5`.
 - Die Link-Vorschau setzt den Satz in Instrument Serif.
+- In der iPhone- und der Android-App hat das Willkommensbild das Logo, aber den Hintergrund des Themes statt „Meer“.
 
 ## Dateien ändern
 
-Quelle ist der Ordner `brand/` im Repo. Logo, Icon und Wellen schreibt `python3 tools/make-brand.py`, die Farbwerte stehen zusätzlich in `brand/tokens.json`.
+Quelle ist der Ordner `brand/` im Repo. Logo (auch für die iPhone- und Android-App), Icon und Wellen schreibt `python3 tools/make-brand.py`, die Farbwerte stehen zusätzlich in `brand/tokens.json`.

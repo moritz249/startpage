@@ -38,7 +38,8 @@ Was sie aktuell kann:
 **Stand 01.01.2027 (Logo und CI festgelegt)**:
 - Wunsch Moritz: das richtige Logo und die CI mit allen Farben einmal festhalten. Logo ist „mono“ mit dem Haken im letzten o, Form wie in der Link-Vorschau. Die erste Fassung am selben Tag war der Schriftzug ohne Haken, das war falsch gelesen
 - Neu: `brand/` mit Logo (für hell, dunkel, blau und einfarbig), Icon, Wellen, Farben und Regeln, erzeugt von `tools/make-brand.py`. Mono-Blau ist `#2563eb`
-- Geprüft: Logo deckungsgleich mit dem der Link-Vorschau. An App und Website ist nichts geändert; was noch abweicht, steht in `brand/README.md` unter „Stand“
+- Geprüft: Logo deckungsgleich mit dem der Link-Vorschau. Willkommensbild und Info-Seite folgen der CI, die Link-Vorschau weicht nur in der Schrift des Satzes ab
+- iPhone und Android: Logo auf dem Willkommensbild. Tests in der CI, echte Geräte nicht geprüft
 
 **Stand 31.12.2026 (Info-Seite: Wellen und Bauhaus-Formen)**:
 - Wunsch Moritz: Demo raus, minimalistischer, Bauhaus, Wellen aus der App, animiert, kein Grün. Gewählt nach mehreren Runden: Entwurf C, Form „Modern“, Farbe „Meer“
