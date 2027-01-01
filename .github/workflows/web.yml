@@ -1,0 +1,23 @@
+# Checks that the data generated for the native apps still matches the web app. Takes seconds.
+# The web app itself is checked before pushing: node tests/run.mjs
+name: Web
+
+on:
+  push:
+    branches: [main]
+    paths: ['deploy/index.html', 'tests/*.mjs', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'docs/design-tokens.md', 'shared/**', 'androidApp/**', 'iosApp/Mono/**', '.github/workflows/web.yml']
+  pull_request:
+    paths: ['deploy/index.html', 'tests/*.mjs', 'docs/sync-testdata.json', 'docs/design-tokens.json', 'docs/design-tokens.md', 'shared/**', 'androidApp/**', 'iosApp/Mono/**', '.github/workflows/web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: node tests/sync-testdata.mjs --check
+      - run: node tests/design-tokens.mjs --check
+      - run: node tests/app-data.mjs --check

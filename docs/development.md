@@ -17,19 +17,27 @@ To test sync against a different server, in the browser console:
 
 | Check | How | What it checks |
 |---|---|---|
-| [`tests/checks.js`](../tests/checks.js) | Open the app, open the browser console, paste the whole file | Contrast in every theme (light and dark), exactly one coloured next step, touch targets, flows (add, note, move, complete), custom themes. Restores everything at the end |
+| [`tests/checks.js`](../tests/checks.js) | `node tests/run.mjs` | Contrast in every theme (light and dark), exactly one coloured next step, touch targets, flows (add, note, move, complete), custom themes. Restores everything at the end |
 | [`tests/sync-testdata.mjs`](../tests/sync-testdata.mjs) | `node tests/sync-testdata.mjs --check` | Sync format and merge against [`sync-testdata.json`](sync-testdata.json) |
 | Native core ([`shared/`](../shared)) | `./gradlew :shared:jvmTest` (Windows: `gradlew.bat :shared:jvmTest`), needs JDK 17+ | Board, timer, merge, sync engine, HTTP client, storage, and every case in `sync-testdata.json`. Runs in CI ([`core.yml`](../.github/workflows/core.yml)) |
 | Native Android ([`androidApp/`](../androidApp)) | `./gradlew :androidApp:testDebugUnitTest`, needs the Android SDK | Logic, lock limits, import from the shell, and screens rendered on the JVM (screenshots in `androidApp/build/screenshots`). Runs in CI |
 
-Run `checks.js` twice: at iPhone width with touch, and on desktop. Record the result (e.g. “284/284”) in the entry in
-[PROMPT.md](../PROMPT.md).
+**While Mono is in alpha** (Mo, 1 Jan 2027: fewer tests):
+
+- **Once, before pushing:** `node tests/run.mjs` (about 20 seconds). It runs `checks.js` as a phone and as a desktop at the same time, in four
+  themes, plus the quick comparisons, and prints only errors. Don't write a runner of your own.
+- **After changes to colours, themes or fonts:** `node tests/run.mjs --all` checks every theme (about 40 seconds).
+- **After merging `main`:** run it again only if `deploy/index.html` had conflicts or both sides changed it.
+- **New checks** only for bugs that happened or for data that could get lost, not for every new feature.
+- **Native apps** are tested in CI, only when their own code or data changes.
+
+Record the result in the entry in [PROMPT.md](../PROMPT.md).
 
 ## Release
 
 1. Make the changes in `deploy/`.
 2. **Bump `VERSION` in `deploy/sw.js`**, otherwise installed apps won't notice the update.
-3. Run the tests.
+3. Run `node tests/run.mjs`.
 4. Add a new entry at the top of [PROMPT.md](../PROMPT.md): what, why, what was tested and what wasn't.
 5. Commit and push to `main`. [`pages.yml`](../.github/workflows/pages.yml) publishes `deploy/` automatically.
 

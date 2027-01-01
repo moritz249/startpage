@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Schlankere Tests)**:
+- Wunsch Mo: Tests verschlanken, Mono ist noch in der Alpha. Regeln: docs/development.md, „Testing“
+- Neu: `node tests/run.mjs` prüft iPhone-Größe und Desktop gleichzeitig in vier Themes und zeigt nur Fehler. `--all` prüft alle Themes, nötig nach Änderungen an Farben, Themes oder Schriften
+- GitHub: Änderungen nur an der Web-App starten die Android- und Kern-Tests nicht mehr (`web.yml` statt `core.yml`), und Branches werden nicht mehr doppelt geprüft
+- Keine Prüfung gelöscht. Mit `--all`: iPhone 13 1334/1334, Desktop 1310/1310. Kein neuer Stand der App
+
 **Stand 01.01.2027 (Erledigt bei langer Notiz, Tastatur auf dem iPhone, Version 186)**:
 - Anlass: Mos Aufnahme vom iPhone (Version 182). Ausgewertet wurden Standbilder
 - Mit aufgeklappter Notiz verschwanden „Erledigt“ und +, sobald Start scrollte. Vermutete Ursache: iOS schneidet `position: fixed` in einem scrollenden Container ab. `#actionsHome` steht deshalb jetzt neben `#stage`, nicht darin. Nie wieder hineinlegen

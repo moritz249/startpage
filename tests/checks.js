@@ -1,5 +1,5 @@
 // Mono – checks for design and accessibility
-// Run: open the app (local or online), open the console, paste this whole file.
+// Run: node tests/run.mjs (phone and desktop). By hand: open the app, open the console, paste this whole file.
 // Changes nothing permanently: tasks, theme and language are restored at the end.
 // Result: table with ok / FEHLER (error) per test case.
 (async () => {
@@ -20,6 +20,9 @@
     return ratio(mix(rgb(getComputedStyle(el).color), bg), bg);
   };
 
+  // tests/run.mjs checks only a few themes unless called with --all
+  const themeIds = globalThis.CHECK_THEMES || Object.keys(THEMES);
+
   // ---- Back up state, turn off transitions ----
   const backup = JSON.stringify(state);
   state.routOn = state.introSeen = true; applySimple();   // routines are a switch of their own (TC66), the picture for “With focus” comes only once
@@ -39,7 +42,7 @@
       const pair = t.styles ? Object.entries(t.styles).find(([, p]) => p.light === id || p.dark === id) : [null, t];
       if (t.styles) state.variants[tile] = pair[0]; (state.looks[tile] ||= {}).mode = pair[1].light === id ? 'light' : 'dark'; };
     const setL = (k, v) => { (state.looks[state.theme] ||= {})[k] = v; applyTheme(); };
-    for (const key of Object.keys(THEMES)) {
+    for (const key of themeIds) {
       state.upNext = true; useTheme(key); applyTheme(); updateStep(); await tick();
       check(`TC0 Theme aktiv – ${key}`, document.body.dataset.theme === key, document.body.dataset.theme);
       // actually displayed background
@@ -338,7 +341,7 @@
 
     // TC37 Water in a run and the icons have the accent colour of the next step in every theme, also a chosen one, whatever the routine's colour; text on it stays readable
     const offTone = [], runBak = state.rrun, probe = document.createElement('i'); document.body.append(probe);
-    for (const [key, own] of Object.keys(THEMES).flatMap(k => [[k, ''], [k, accentPresets(k)[0]]])) {
+    for (const [key, own] of themeIds.flatMap(k => [[k, ''], [k, accentPresets(k)[0]]])) {
       useTheme(key); const ownBak = state.accents[key]; if (own) state.accents[key] = own; else delete state.accents[key]; applyTheme();
       state.routines = [...state.routines.filter(r => r.id !== 'zzcheck'), { id: 'zzcheck', name: 'Check', icon: 'repeat', color: 'yellow', steps: [{ t: 'a', min: 1, icon: 'sun' }], at: 1 }];
       state.rrun = { id: 'zzcheck', idx: [0], i: 0, marks: [], st: [] }; renderRun();
@@ -358,7 +361,7 @@
 
     // TC29 Routines tab built like the Board: same edge, same + and section heading, list text readable in every theme
     state.routines = [...state.routines.filter(r => r.id !== 'zzcheck'), { id: 'zzcheck', name: 'Check', steps: [{ t: 'a', min: 1 }], at: 1 }];
-    for (const key of Object.keys(THEMES)) {
+    for (const key of themeIds) {
       useTheme(key); applyTheme(); await tick();
       openBoard(); await tick();
       const bBg = getComputedStyle(document.querySelector('#boardOv > .panel')).backgroundColor;
@@ -654,7 +657,7 @@
     // TC45 The pale “choose a symbol” icon above the task stays recognisable in every theme (3 : 1 for symbols, WCAG 1.4.11)
     Object.assign(state, { now: ['Ohne Symbol'], doneText: null, icons: {} }); render();
     const pale = [], icoMin = [];
-    for (const key of Object.keys(THEMES)) {
+    for (const key of themeIds) {
       useTheme(key); applyTheme(); await tick();
       const el = $('taskIcon'), bg = rgb(THEMES[key].vars['--bg']), c = rgb(getComputedStyle(el.querySelector('svg')).color);
       c[3] *= +getComputedStyle(el).opacity;
@@ -722,7 +725,7 @@
         check('TC51 Löschen und Rückgängig', gone && state.due.Drei?.d === day(-3) && !!state.dueRang.Drei);
         const link = await unpackTasks(await packTasks()); check('TC51 Link nimmt das Datum mit', link.due.Drei?.r === '09:00');
         const low = []; state.due = { Eins: { d: day(0) }, 'Zwei neu': { d: day(5) }, Drei: { d: day(-3) } };
-        for (const key of Object.keys(THEMES)) { useTheme(key); applyTheme(); render(); await tick();
+        for (const key of themeIds) { useTheme(key); applyTheme(); render(); await tick();
           document.querySelectorAll('#boardOv .rowi .due').forEach(el => { const r = contrast(el, rgb(THEMES[key].vars['--bg']).slice(0, 3)); if (r < 4.5) low.push(`${key} ${el.className} ${r.toFixed(1)}`); }); }
         check('TC51 Datum in der Liste lesbar', !low.length, low.join(', '));
       } finally { beep = b0; notify = n0; askNotify = a0; hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
@@ -733,7 +736,7 @@
       const was = JSON.stringify([state.theme, state.variants, state.looks]), round = [];
       const sheet = Object.assign(document.createElement('div'), { id: 'rowMenu', className: 'sheet' }), card = Object.assign(document.createElement('div'), { className: 'rGrp' });
       const menu = $('rowMenu'); menu.id = 'rowMenuWas'; document.body.append(sheet, card);
-      for (const id of Object.keys(THEMES)) { useTheme(id); applyTheme(); for (const el of [sheet, card]) { const r = parseFloat(getComputedStyle(el).borderTopLeftRadius); if (!(r <= 28)) round.push(`${id} ${el.className} ${r}`); } }
+      for (const id of themeIds) { useTheme(id); applyTheme(); for (const el of [sheet, card]) { const r = parseFloat(getComputedStyle(el).borderTopLeftRadius); if (!(r <= 28)) round.push(`${id} ${el.className} ${r}`); } }
       sheet.remove(); card.remove(); menu.id = 'rowMenu';
       [state.theme, state.variants, state.looks] = JSON.parse(was); applyTheme();
       check('TC53 Blätter und Karten nicht zu rund', !round.length, round.join(', '));
@@ -768,7 +771,7 @@
         check('TC54 Von Hand gewähltes Datum gilt', state.due['Brot morgen']?.d === day(0), JSON.stringify(state.due));
         openAdd(); type('Spät heute 00:00'); $('addGo').click(); check('TC54 Zeit schon vorbei: keine Erinnerung', state.due['Spät']?.r === '00:00' && state.dueRang['Spät'] === day(0) + 'T00:00' && asked === 1);
         openAdd(); await tick(); $('addOv').classList.remove('kbWait'); const low = [];
-        for (const key of Object.keys(THEMES)) { useTheme(key); applyTheme(); type('Decathlon übermorgen 15 Uhr'); await tick(); const c = contrast($('addHit'), rgb(THEMES[key].vars['--bg']).slice(0, 3)); if (c < 4.5 || $('addHit').scrollWidth > $('addHit').clientWidth + 1) low.push(`${key} ${c.toFixed(1)}`); }
+        for (const key of themeIds) { useTheme(key); applyTheme(); type('Decathlon übermorgen 15 Uhr'); await tick(); const c = contrast($('addHit'), rgb(THEMES[key].vars['--bg']).slice(0, 3)); if (c < 4.5 || $('addHit').scrollWidth > $('addHit').clientWidth + 1) low.push(`${key} ${c.toFixed(1)}`); }
         check('TC54 In jedem Theme lesbar', !low.length, low.join(', '));
       } finally { askNotify = a0; close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
     }
@@ -830,7 +833,7 @@
         if (barMQ.matches) check('TC52 Blatt bis zum unteren Rand', Math.abs(r.bottom - innerHeight) < 1 && r.left === 0 && Math.abs(r.width - innerWidth) < 1 && $('addOv').getBoundingClientRect().height === innerHeight, [r.left, r.bottom, innerHeight].join());
         check('TC52 Datumsknöpfe groß genug', [...$('addDue').children].every(b => b.getBoundingClientRect().height >= (matchMedia('(pointer: coarse)').matches ? 44 : 36)));
         const low = [], wide = [];
-        for (const key of Object.keys(THEMES)) { useTheme(key); applyTheme(); setAddDue(day(1)); $('addOk').textContent = tr('addOk'); await tick();
+        for (const key of themeIds) { useTheme(key); applyTheme(); setAddDue(day(1)); $('addOk').textContent = tr('addOk'); await tick();
           const base = rgb(THEMES[key].vars['--bg']).slice(0, 3), inp = $('addInput'), ph = getComputedStyle(inp, '::placeholder').color, c0 = inp.style.color;
           inp.style.color = ph; [[inp, 'Platzhalter'], [$('addToday'), 'Heute'], [$('addTomorrow'), 'Morgen an'], [$('addOk'), 'Hinzugefügt'], [$('addGo'), 'Knopf']].forEach(([el, n]) => { const c = contrast(el, base); if (c < 4.5) low.push(`${key} ${n} ${c.toFixed(1)}`); }); inp.style.color = c0;
           if ([...$('addDue').children, $('addForm')].some(b => b.scrollWidth > b.clientWidth + 1)) wide.push(key); }
@@ -1140,7 +1143,7 @@
     Object.assign(state, JSON.parse(backup)); applySimple();
     applyTheme(); render?.(); updateStep(); noAnim.remove(); applyingRemote = false;
   }
-  console.table(results);
+  if (!globalThis.CHECK_THEMES) console.table(results);
   const failed = results.filter(r => r.Ergebnis !== 'ok');
   return `${results.length - failed.length}/${results.length} ok` + (failed.length ? ' – Fehler: ' + failed.map(f => `${f.Test} (${f.Info})`).join('; ') : '');
 })();

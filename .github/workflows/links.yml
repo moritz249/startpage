@@ -4,6 +4,7 @@ name: Download links
 
 on:
   push:
+    branches: [main]
     paths: ['deploy/info/**', 'deploy/download/**', 'README.md', 'androidApp/preview.properties', 'chrome/*/manifest.json', 'linux/version', 'tests/release-links.mjs', '.github/workflows/links.yml']
   pull_request:
     paths: ['deploy/info/**', 'deploy/download/**', 'README.md', 'androidApp/preview.properties', 'chrome/*/manifest.json', 'linux/version', 'tests/release-links.mjs', '.github/workflows/links.yml']

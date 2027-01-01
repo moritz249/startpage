@@ -11,7 +11,7 @@ deploy/index.html ──► tests/design-tokens.mjs ──► docs/design-tokens
    FONT_W
 ```
 
-- `node tests/design-tokens.mjs` regenerates both files; `--check` fails if they are out of date (runs in CI, `core.yml`).
+- `node tests/design-tokens.mjs` regenerates both files; `--check` fails if they are out of date (runs in CI, `web.yml`).
 - Colours, tiles and task font weights come straight from the web app's code. Corners, neutral buttons, the timer's
   background and fonts per style are what the CSS does; they sit in `STYLES` and `EXTRA` in the script, measured from
   the web app at phone width. When a theme's CSS changes, update them there.
