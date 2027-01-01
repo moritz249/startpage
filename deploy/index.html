@@ -199,7 +199,8 @@
   .mdBar button:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
   .mdBar button svg { width: 19px; height: 19px; flex: none; }
   .mdBar button:first-child { font-size: 15px; margin-right: auto; }
-  .rGrp .mdBar { padding: 0 8px 6px; } #noteOv .mdBar { margin: 8px -4px -6px; }
+  .rGrp:has(> #teNote) { overflow: clip; } .rGrp .mdBar { position: sticky; bottom: 0; margin: 0 1px 1px; padding: 0 7px 5px; border-radius: 0 0 calc(var(--brl) + 1px) calc(var(--brl) + 1px); background: var(--row); }   /* stays above the keyboard while the note grows */
+  #noteOv .mdBar { margin: 8px -4px -6px; }
   .rGrp:has(> #teNote) > *::before { display: none; }
   #teNoteV { padding: 6px 16px 14px; font-size: 16px; line-height: 1.45; cursor: text; outline-offset: -2px; }
   .rowi .noteI { flex: none; width: 32px; height: 32px; margin: 0 -6px; border-radius: var(--brs); display: grid; place-items: center; color: var(--muted); }
@@ -558,7 +559,7 @@
   .themeTile .sw { position: relative; overflow: hidden; --wpc: color-mix(in srgb, var(--accent2) 26%, transparent); --wpf: color-mix(in srgb, var(--fg) 14%, transparent); }
   .themeTile .sw > :not(.wpp) { position: relative; }
   #ownRow .line { cursor: default; }
-  #ownName { flex: 1; min-width: 0; }
+  #ownT { flex: 1; min-width: 0; }
   #ownDel { color: var(--danger); flex: none; }
   .newTile .sw { align-items: center; justify-content: center; color: var(--fg); box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--fg) 40%, transparent); } .newTile .sw svg { width: 22px; height: 22px; }
   .themeTile .nm { font-size: 13px; color: var(--muted); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -868,12 +869,12 @@
   body[data-style=papier] .xbtn { background: var(--pbg); border: 1.5px solid var(--outline); border-radius: 2px; }
   body[data-style=papier] #rowMenu { border: 1.5px solid var(--outline); border-radius: 4px; box-shadow: 4px 4px 0 var(--hard); }
   /* Icon choice on phones: a sheet from the bottom instead of a popover, so it never ends up behind the keyboard.
-     --kb: height of the on-screen keyboard (fitVV), so the search in the sheet stays above it too */
+     --kb: height of the on-screen keyboard (fitVV), so the search in the sheet stays above it too; the sheet itself reaches down behind it */
   #menuScrim { position: fixed; inset: 0; z-index: 44; background: rgba(0,0,0,.5); animation: viewIn .2s ease; }
   #menuScrim[hidden] { display: none; }
   #menuScrim.out { opacity: 0; transition: opacity .2s ease; }
-  html body #rowMenu.sheet { left: 0 !important; right: 0; top: auto !important; bottom: var(--kb, 0px); box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; height: min(620px, 74dvh, calc(var(--vvH, 100dvh) - 20px));
-    padding: 18px 12px calc(8px + env(safe-area-inset-bottom)); border-width: 1px 0 0 !important; border-radius: calc(var(--brl) + 4px) calc(var(--brl) + 4px) 0 0 !important; box-shadow: none; animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1); transition: height .2s ease, bottom .2s ease; }
+  html body #rowMenu.sheet { left: 0 !important; right: 0; top: auto !important; bottom: 0; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; height: calc(min(620px, 74dvh, var(--vvH, 100dvh) - 20px) + var(--kb, 0px));
+    padding: 18px 12px calc(8px + max(var(--kb, 0px), env(safe-area-inset-bottom))); border-width: 1px 0 0 !important; border-radius: calc(var(--brl) + 4px) calc(var(--brl) + 4px) 0 0 !important; box-shadow: none; animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1); transition: height .2s ease, padding .2s ease; }
   html body #rowMenu.sheet[hidden] { display: none; }
   #rowMenu.sheet::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 22%, transparent); }
   #rowMenu .shHead { display: flex; align-items: center; justify-content: space-between; flex: none; padding: 0 4px 8px 8px; }
@@ -1495,7 +1496,7 @@
   #stage { padding-bottom: calc(var(--tabH) + 24px); }
 
   /* ===== Simple mode (Options): one list of tasks and the options, nothing else. The three sections stay in the data and are drawn as one card (.flat); Someday can stand below it on its own (Options) ===== */
-  body.simple :is(#stage, #side, #upNext, #sizeBtn, #zenBtn, #listBtn) { visibility: hidden; }
+  body.simple :is(#stage, #actionsHome, #side, #upNext, #sizeBtn, #zenBtn, #listBtn) { visibility: hidden; }
   body.simple :is(#tabStart, .startOnly) { display: none !important; }
   body:not(.routOn) :is(#tabRout, .routOnly) { display: none !important; }   /* Routines are switched on in Options, in both modes */
   .icoList { display: none; }
@@ -1618,13 +1619,19 @@
     html body #addOv .panel { border-width: 1px 0 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; box-shadow: none !important;
       max-height: calc(var(--vvH, 100dvh) + var(--kb, 0px) - 12px); padding-bottom: calc(16px + max(var(--kb, 0px), env(safe-area-inset-bottom))); }
     #addOv .panel > * { flex: none; }
+    /* A step of a routine: the same. With the keyboard up the icon is smaller, so name, duration and Done all stay in view */
+    #stepOv { top: 0; height: 100%; }
+    html body #stepOv .panel { max-height: calc(var(--vvH, 100dvh) + var(--kb, 0px) - 12px); padding-bottom: calc(16px + max(var(--kb, 0px), env(safe-area-inset-bottom))); scroll-padding-bottom: calc(96px + var(--kb, 0px)); }
+    body.kbUp #stepOv .stHead { gap: 4px; margin-bottom: 8px; }
+    body.kbUp #stepOv .stIco { width: 56px; height: 56px; } body.kbUp #stepOv .stIco svg { width: 28px; height: 28px; }
+    body.kbUp #stepOv .stDone { position: static; }
     #addOv #addSugg { order: -1; margin: 0 0 8px; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
     #addSugg button { flex: none; }
     .overlay.open > .panel { animation: sheetUp .34s cubic-bezier(.2, .8, .2, 1); }
     /* Parked invisibly at the top when opening until the keyboard is there – so iOS doesn't push the page up */
-    :is(#addOv, #noteOv).kbWait { align-items: flex-start; }
-    html body :is(#addOv, #noteOv).kbWait > .panel { opacity: 0; animation: none; margin-top: calc(8px + env(safe-area-inset-top)); }
-    :is(#addOv, #noteOv).open:not(.kbWait) > .panel { animation: kbIn .24s cubic-bezier(.2, .8, .2, 1); }
+    :is(#addOv, #noteOv, #stepOv).kbWait { align-items: flex-start; }
+    html body :is(#addOv, #noteOv, #stepOv).kbWait > .panel { opacity: 0; animation: none; margin-top: calc(8px + env(safe-area-inset-top)); }
+    :is(#addOv, #noteOv).open:not(.kbWait) > .panel, #stepOv.kbIn > .panel { animation: kbIn .24s cubic-bezier(.2, .8, .2, 1); }
     /* If iOS does push it anyway: compensate, so everything behind stays in place */
     body:has(:is(#addOv, #noteOv).open) :is(#boardOv, #setOv) { transform: translateY(var(--vvTop, 0px)); }
     body:has(:is(#addOv, #noteOv).open) :is(#stage, #actionsHome, #tabbar) { margin-top: var(--vvTop, 0px); margin-bottom: calc(-1 * var(--vvTop, 0px)); }   /* no transform: the tab bar has its own, and Done must stay fixed to the window */
@@ -2116,9 +2123,9 @@
   html body #actions > .isStep { color: var(--step-ink) !important; }
   html body #actions > #next:not([hidden]) { display: block; overflow: hidden; text-overflow: ellipsis; }
   html body #actions > #next[hidden], html body #actions > #done[hidden], body.no-startDone #actions > #done { display: none !important; }
-  html body #actions:has(> :is(#done, #next):not([hidden])) > #add, #current:has(#pause:not([hidden])) #actions > #add { flex: none; width: 58px; padding: 0 !important; border-radius: 50%; color: var(--fg) !important; background: var(--row) !important; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent) !important; }
+  html body #actions:has(> :is(#done, #next):not([hidden])) > #add, body:has(#pause:not([hidden])) #actions > #add { flex: none; width: 58px; padding: 0 !important; border-radius: 50%; color: var(--fg) !important; background: var(--row) !important; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent) !important; }
   html body #actions:has(> :is(#done, #next):not([hidden])) > #add:hover { background: color-mix(in srgb, var(--fg) 8%, var(--row)) !important; }
-  html body #actions:has(> :is(#done, #next):not([hidden])) > #add span, #current:has(#pause:not([hidden])) #actions > #add span { display: none; }
+  html body #actions:has(> :is(#done, #next):not([hidden])) > #add span, body:has(#pause:not([hidden])) #actions > #add span { display: none; }
   html body #actions > #add svg { width: 20px !important; height: 20px !important; }
   /* Modules of Start: quiet lines around the task, above it the gap is on the other side */
   #current > :is(#timerWrap, #notes, .mod) { margin: 22px auto 0; }
@@ -2137,7 +2144,7 @@
   #timerWrap.above #tEdit { top: calc(100% + 10px); bottom: auto; }   /* above the task there is no room upwards */
   html.mini .mod:is(#upNext, #todayMod) { display: none !important; }
   /* Arrange Start: a page without a ground of its own, the wallpaper stays visible */
-  body:has(#arrOv.open) :is(#stage, #stage *, #side, #side *, #startMenu, #tabbar, #tabbar *) { visibility: hidden !important; }
+  body:has(#arrOv.open) :is(#stage, #stage *, #actionsHome, #actionsHome *, #side, #side *, #startMenu, #tabbar, #tabbar *) { visibility: hidden !important; }
   html body #arrOv { background: none; padding: 0; align-items: stretch; justify-content: stretch; }
   html body #arrOv.open > .panel { width: 100%; max-width: none; height: 100%; max-height: none; box-sizing: border-box; padding: calc(12px + env(safe-area-inset-top)) 0 0; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; animation: none; overflow: hidden auto; }
   #arrOv .phead { flex: none; justify-content: space-between; margin: 0; padding: 0 20px; } #arrOv .phead h2 { font-size: 20px; }
@@ -2165,7 +2172,7 @@
   html body #tabbar .tab { flex: none; width: 78px; height: 50px; border-radius: 26px; }
   #tabbar .tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* Pages: one ground from edge to edge, the cards lie on it */
-  html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv), html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { background: var(--page) !important; }
+  html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv), html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { --pbg: var(--page) !important; background: var(--page) !important; }
   html body :is(#boardOv, #setOv, #routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv) > .panel { border-left: 0 !important; border-right: 0 !important; }
   #setOv .card, :is(#routNewOv, #routTplOv, #routEdOv, #taskOv) .rGrp { background: var(--row); }
   /* Board and routines */
@@ -2316,7 +2323,9 @@
     <button type="button" id="upNext" class="mod" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg><small data-t="upNext">Danach</small><span id="upNextT"></span></button>
     <div id="todayMod" class="mod" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.9-5.3"/></svg><span id="todayT"></span></div>
     <div id="pauseWrap"><div id="pause" hidden><span></span></div><button type="button" id="pauseSkip" hidden data-t="pauseSkip" data-t-title="pauseSkipTitle">Überspringen</button></div>
-    <!-- Button group right at the task: Done · New task · Board (on phones the board is a tab at the bottom) -->
+  </div>
+  </main>
+  <!-- Done · New task. Next to the stage, not inside it: iOS cuts off fixed elements in a container as soon as it scrolls (a long note hid Done) -->
     <div id="actionsHome"><div id="actions">
       <button id="done" hidden data-t-title="doneTitle"><span data-t="doneBtn">Erledigt</span></button><button id="next" class="ghost" hidden data-t-title="nextTitle">Nächste Aufgabe →</button><span class="brk" aria-hidden="true"></span>
       <button class="pill" id="add" data-t-title="newTaskTitle" data-t-aria="newTask">
@@ -2325,8 +2334,6 @@
       <button class="pill" id="boardBtn" data-t-title="boardTitle"><span data-t="board">Board</span></button>
       <button class="pill" id="routBtn" hidden data-t-title="routTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span data-t="routines">Routinen</span></button>
     </div></div>
-  </div>
-  </main>
 
 
 
@@ -2675,7 +2682,7 @@
       </div>
       <div class="sPage" data-page="look" hidden>
         <section class="sec"><div class="secT" data-t="theme">Theme</div><div class="card"><div class="field"><div class="themes" id="themesTop"></div></div>
-          <div id="ownRow" hidden><div class="line"><input type="text" id="ownName" maxlength="40" autocomplete="off" data-t-aria="ownNameLbl" data-t-ph="ownNameLbl"><button type="button" class="pill" id="ownDel" data-t="ownDel">Löschen</button></div></div>
+          <div id="ownRow" hidden><div class="line"><input type="text" id="ownT" maxlength="40" autocomplete="off" data-t-aria="ownNameLbl" data-t-ph="ownNameLbl"><button type="button" class="pill" id="ownDel" data-t="ownDel">Löschen</button></div></div>
           <label class="line" id="lookSyncRow" hidden><span><span data-t="lookSyncLbl">Auf allen Geräten gleich</span> <button type="button" class="info" data-t-aria="lookSyncAria" data-t-tip="lookSyncTip">i</button></span><input type="checkbox" class="switch" id="lookSync"></label>
           <button type="button" class="nrow" data-go="themes"><span class="nl" data-t="themeStore">Theme-Store</span><span class="nval" id="nvThemes"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div></section>
@@ -3726,7 +3733,7 @@ const I18N = {
     wallpaper: 'Wallpaper', wpNames: { none: 'Keins', verlauf: 'Verlauf', flecken: 'Flecken', wellen: 'Wellen', punkte: 'Punkte', ringe: 'Ringe', halbton: 'Halbton', kreuze: 'Kreuze', berge: 'Berge', sterne: 'Sterne', blasen: 'Blasen', nordlicht: 'Nordlicht' },
     arrT: 'Start anpassen', arrAdd: 'Hinzufügen', arrListAria: 'Bausteine auf Start', arrTask: 'Deine Aufgabe', arrHint: 'Ziehen ordnet. Höchstens drei.', arrFull: 'Höchstens drei. Nimm erst einen weg.', arrOff: n => `${n} entfernen`, arrMove: n => `${n} verschieben, mit den Pfeiltasten hoch und runter`, arrPlus: n => `${n} hinzufügen`, arrGone: n => `${n} entfernt`, arrCame: n => `${n} hinzugefügt`, arrAbove: n => `${n} steht über der Aufgabe`, arrBelow: n => `${n} steht unter der Aufgabe`, modToday: 'Heute geschafft', todayDone: (n, all) => `${n} von ${all} geschafft`,
     upNext: 'Danach',
-    lookFor: n => `Anpassen für ${n}`, ownLbl: 'Als eigenes Theme', ownSave: 'Speichern', ownSaveCopy: 'Kopie speichern', ownName: n => n > 1 ? `Mein Theme ${n}` : 'Mein Theme', ownNameLbl: 'Name des Themes', ownDel: 'Löschen',
+    lookFor: n => `Anpassen für ${n}`, ownLbl: 'Als eigenes Theme', ownSave: 'Speichern', ownSaveCopy: 'Kopie speichern', ownName: n => n > 1 ? `Mein Theme ${n}` : 'Mein Theme', ownNameLbl: 'Theme benennen', ownDel: 'Löschen',
     ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert dein Aussehen als neues Theme.',
     lookSyncLbl: 'Auf allen Geräten gleich', lookSyncAria: 'Info zum gemeinsamen Aussehen', lookSyncTip: 'Aus: Dieses Gerät hat sein eigenes Aussehen.',
     boardTipTouch: 'Tipp: Aufgaben halten und ziehen, um sie zu ordnen.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', noteBig: 'Zu groß? Zerlege die Aufgabe in kleine Schritte.', noteEdit: 'Notiz, Enter bearbeitet sie', noteMore: 'Ganze Notiz zeigen', noteLess: 'Nur den nächsten Schritt zeigen',
@@ -3861,7 +3868,7 @@ emptyLater: 'Für alles, was warten kann',
     wallpaper: 'Wallpaper', wpNames: { none: 'None', verlauf: 'Gradient', flecken: 'Blobs', wellen: 'Waves', punkte: 'Dots', ringe: 'Rings', halbton: 'Halftone', kreuze: 'Crosses', berge: 'Mountains', sterne: 'Stars', blasen: 'Bubbles', nordlicht: 'Northern lights' },
     arrT: 'Arrange Start', arrAdd: 'Add', arrListAria: 'Modules on Start', arrTask: 'Your task', arrHint: 'Drag to sort. Three at most.', arrFull: 'Three at most. Remove one first.', arrOff: n => `Remove ${n}`, arrMove: n => `Move ${n}, up and down with the arrow keys`, arrPlus: n => `Add ${n}`, arrGone: n => `${n} removed`, arrCame: n => `${n} added`, arrAbove: n => `${n} is above the task`, arrBelow: n => `${n} is below the task`, modToday: 'Done today', todayDone: (n, all) => `${n} of ${all} done`,
     upNext: 'Up next',
-    lookFor: n => `Customize ${n}`, ownLbl: 'As your own theme', ownSave: 'Save', ownSaveCopy: 'Save a copy', ownName: n => n > 1 ? `My theme ${n}` : 'My theme', ownNameLbl: 'Theme name', ownDel: 'Delete',
+    lookFor: n => `Customize ${n}`, ownLbl: 'As your own theme', ownSave: 'Save', ownSaveCopy: 'Save a copy', ownName: n => n > 1 ? `My theme ${n}` : 'My theme', ownNameLbl: 'Label this theme', ownDel: 'Delete',
     ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves your look as a new theme.',
     lookSyncLbl: 'Same on all devices', lookSyncAria: 'About the shared look', lookSyncTip: 'Off: this device has its own look.',
     boardTipTouch: 'Tip: hold and drag tasks to sort them.', noteShow: 'Show note', noteHide: 'Hide note', noteBig: 'Too big? Break the task into small steps.', noteEdit: 'Note, press Enter to edit', noteMore: 'Show the whole note', noteLess: 'Show only the next step',
@@ -4635,7 +4642,7 @@ const ownId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).s
 function renderCustom() {
   const c = customOf(state.theme);
   $('ownRow').hidden = !c;
-  if (c && document.activeElement !== $('ownName')) $('ownName').value = c.name;
+  if (c && document.activeElement !== $('ownT')) $('ownT').value = c.name;
   $('ownSave').textContent = tr(c ? 'ownSaveCopy' : 'ownSave');
   $('lookSync').checked = !!state.syncThemes;   // the row itself only shows with sync turned on (renderSync)
 }
@@ -4647,11 +4654,11 @@ function saveOwn() {
   const c = { id: ownId(), name: tr('ownName', n), base, variant: styleOf(state.theme), look: { ...lookOf(), icons: icoNow() }, accents: acc, ...(customOf(state.theme)?.bgs && { bgs: { ...customOf(state.theme).bgs } }), at: Date.now() };
   state.custom.push(c); state.theme = c.id; touchLook(); save(); applyTheme();
   infoToast(tr('ownSaved', c.name));
-  if (from) { if (setPage !== 'look') setGo('look'); setTimeout(() => { $('ownName').focus({ preventScroll: true }); $('ownName').select(); }, 50); }
+  if (from) { if (setPage !== 'look') setGo('look'); setTimeout(() => { $('ownT').focus({ preventScroll: true }); $('ownT').select(); }, 50); }
 }
 $('ownSave').onclick = saveOwn;
-$('ownName').oninput = () => { const c = customOf(state.theme); if (!c) return; c.name = $('ownName').value.slice(0, 40) || tr('ownName', 1); c.at = Date.now(); save(); renderThemes(); renderSetNav(); };
-$('ownName').onblur = () => renderCustom();
+$('ownT').oninput = () => { const c = customOf(state.theme); if (!c) return; c.name = $('ownT').value.slice(0, 40) || tr('ownName', 1); c.at = Date.now(); save(); renderThemes(); renderSetNav(); };
+$('ownT').onblur = () => renderCustom();
 $('ownDel').onclick = () => {
   const c = customOf(state.theme); if (!c) return;
   undoSnap = null;
@@ -5036,7 +5043,7 @@ function keepFocus() {
   setTimeout(() => {
     const a = document.activeElement;
     if (document.querySelector('.overlay.open') || (a && a !== document.body && a.offsetParent)) return;
-    (document.querySelector('#stage .isStep') || (!$('pauseSkip').hidden && $('pauseSkip')) || $('add')).focus({ preventScroll: true });
+    (document.querySelector(':is(#stage, #actionsHome) .isStep') || (!$('pauseSkip').hidden && $('pauseSkip')) || $('add')).focus({ preventScroll: true });
   }, 30);
 }
 $('pauseSkip').onclick = endPause;
@@ -7241,7 +7248,10 @@ let teText = null;   // the task on the page, under its saved name
 const teNewName = () => $('teName').value.replace(/\s+/g, ' ').trim();
 const teDup = () => { const v = teNewName(); return v !== teText && dupIn(v); };
 const dupText = (v, col) => tr(state.simple && flat(col) ? 'simpleDup' : 'dup', v, COL[col].name);
-const teGrow = () => ['teName', 'teNote'].forEach(id => { const t = $(id); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; });
+const teGrow = () => {
+  const p = $('taskOv').querySelector('.panel'), y = p.scrollTop;   // measuring makes the page shorter for a moment: stay where we were
+  ['teName', 'teNote'].forEach(id => { const t = $(id); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }); p.scrollTop = y;
+};
 function openEdit(text) {
   if (!dupIn(text) || isLocked()) return;
   teText = text; $('teName').value = text; $('teNote').value = state.notes[text] || ''; $('teHint').textContent = '';
@@ -7321,7 +7331,10 @@ $('teName').addEventListener('input', () => {
   const dup = teDup(); $('teHint').textContent = dup ? dupText(teNewName(), dup) : ''; teGrow();
 });
 $('teName').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); teSave(); } });
-$('teNote').addEventListener('input', () => { noteInput($('teNote'), teText); renderNotes(); teGrow(); });
+$('teNote').addEventListener('input', () => {
+  const t = $('teNote'); noteInput(t, teText); renderNotes(); teGrow();
+  if (kbUp && t.selectionEnd === t.value.length) t.parentElement.scrollIntoView({ block: 'end' });   // writing at the end: the last line stays above the toolbar
+});
 $('teNote').addEventListener('keydown', noteKey);
 addEventListener('resize', () => { if (teText != null) teGrow(); });
 $('teDue').addEventListener('input', () => {   // half-typed years (0002) are skipped
@@ -8089,8 +8102,10 @@ function openStep(row, isNew) {
   $('stTitle').textContent = tr('routStepN', i + 1);
   setIcoBtn($('stIcon'), s.icon, R_ICON_EMPTY);
   $('stText').value = s.t; $('stMin').value = s.min || ''; $('stOpt').checked = !!s.opt;
+  $('stepOv').classList.remove('kbIn', 'kbWait');
+  if (isNew && touch && barMQ.matches && vv && !kbUp) { $('stepOv').classList.add('kbWait'); clearTimeout(kbT); kbT = setTimeout(kbReady, 800); }   // parked at the top until the keyboard is there, like New task
   open('stepOv');
-  if (!touch || isNew) $('stText').focus();
+  if (!touch || isNew) $('stText').focus({ preventScroll: true });
 }
 function stSync() {
   if (!stRow) return;
@@ -8581,13 +8596,14 @@ SIMPLE_SEGS.forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => {
 // Keyboard on phones: remember the visible height so the input field sits right above it
 const vv = window.visualViewport;
 let kbUp = false;
-function kbReady() { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); $('noteOv').classList.remove('kbWait'); }
+function kbReady() { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); $('noteOv').classList.remove('kbWait'); if ($('stepOv').classList.contains('kbWait')) $('stepOv').classList.replace('kbWait', 'kbIn'); }
 function fitVV() {
   if (!vv) return;
   const r = document.documentElement.style; r.setProperty('--vvH', vv.height + 'px'); r.setProperty('--vvTop', vv.offsetTop + 'px');
   r.setProperty('--kb', Math.max(0, document.documentElement.clientHeight - vv.height - vv.offsetTop) + 'px');
   const up = vv.height < document.documentElement.clientHeight - 120, add = $('addOv'), note = $('noteOv');   // on-screen keyboard is open
-  if (up && (add.classList.contains('kbWait') || note.classList.contains('kbWait'))) kbReady();
+  if (up && [add, note, $('stepOv')].some(o => o.classList.contains('kbWait'))) kbReady();
+  document.body.classList.toggle('kbUp', up);
   // Note: keyboard swiped away → done (saving already happens while typing)
   if (kbUp && !up && note.classList.contains('open') && !note.classList.contains('kbWait')) close('noteOv');
   // keyboard swiped away without typing anything → close the dialog, unless the date picker took its place (otherwise iOS would push the page up on the next tap)
@@ -8597,6 +8613,16 @@ function fitVV() {
   placeTour();
 }
 vv?.addEventListener('resize', fitVV); vv?.addEventListener('scroll', fitVV); fitVV();
+// Tapping a field: focus it ourselves. Otherwise iOS pushes the whole page for a moment while the keyboard comes up
+if (touch) {
+  const own = e => { const f = e.target.closest?.('#teName, #teNote, #reName, #stText, #stMin, .isearch'); return f && document.activeElement !== f ? f : null; };
+  let tapped = null;
+  document.addEventListener('mousedown', e => { tapped = own(e); if (tapped) e.preventDefault(); });
+  document.addEventListener('click', e => {
+    const f = own(e); if (!f || f !== tapped) return;
+    f.focus({ preventScroll: true }); if (f.type !== 'number') f.setSelectionRange(f.value.length, f.value.length);
+  });
+}
 // iOS must not move the page: if it does, move it back immediately
 addEventListener('scroll', () => { if (scrollY || scrollX) scrollTo(0, 0); }, { passive: true });
 

@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Erledigt bei langer Notiz, Tastatur auf dem iPhone, Version 185)**:
+- Anlass: Mos Aufnahme vom iPhone (Version 182). Ausgewertet wurden Standbilder
+- Mit aufgeklappter Notiz verschwanden „Erledigt“ und +, sobald Start scrollte. Vermutete Ursache: iOS schneidet `position: fixed` in einem scrollenden Container ab. `#actionsHome` steht deshalb jetzt neben `#stage`, nicht darin. Nie wieder hineinlegen
+- Schritt einer Routine: Die Tastatur verdeckte Name und Dauer. Das Blatt steht jetzt darüber, ein neuer Schritt wartet wie „Neue Aufgabe“ unsichtbar oben (`kbWait`)
+- Die Seite sprang beim Antippen eines Felds kurz nach unten. Mono setzt den Fokus jetzt selbst mit `preventScroll` (in der Aufnahme sprang genau dieser Weg nicht)
+- Notiz auf der Aufgabenseite: Die Leiste zum Formatieren bleibt über der Tastatur. Symbolwahl: keine Lücke mehr über der Tastatur
+- Eigenes Theme benennen: ohne „Name“ in Beschriftung und id, damit iOS keine Kontakte anbietet. Unterer Rand von Vorlage, Routine und Aufgabe hat denselben Farbton wie die Seite
+- checks.js: TC83 neu. iPhone 13 1334/1334, Desktop 1310/1310. Tastatur nur simuliert. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 01.01.2027 (Weniger Text, Version 184)**:
 - Regel Mo: nie mehr Text als nötig, Nutzer lesen ihn nicht
 - Routinen: Die Anleitung ist nur noch Animation, ein Satz und „Verstanden“. Der Hinweis im ersten Lauf entfällt am Handy, am Rechner nennt er nur die Tasten
