@@ -935,7 +935,24 @@
   .nvDot { display: block; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 25%, transparent); }
   #setOv .sec > .card.nav { margin-top: 0; } #setOv .card:not(.nav) > .nrow { padding-right: 0; }
   #setOv .card.nav > .line { padding-right: 14px; border-top: 1px solid var(--line); }
-  @media (min-width: 601px) { #themesTop { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (min-width: 601px) { #themesTop { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* Theme store: each theme as a small Start, below it its name and + or ✓. Trying one out: the real app in that theme, with a bar in place of the tabs */
+  #store { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding: 5px; }
+  @media (min-width: 601px) { #store { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; } }
+  html body #store .pv { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; width: 100%; min-height: 112px; padding: 16px 12px 12px; border: 0; border-radius: 12px; text-align: center; box-shadow: inset 0 0 0 1px rgba(128,128,128,.25); }
+  #store .pv b { font-size: 21px; line-height: 1.08; overflow-wrap: anywhere; } #store .pv i { font-style: normal; font-size: 12px; font-weight: 600; line-height: 26px; }
+  #store .pr { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 2px; }
+  #store .pr span { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body #store .get { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin-right: -4px; border: 0; background: none; color: var(--fg); }
+  #store .get svg { box-sizing: border-box; width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 9%, transparent); }
+  #store .get[aria-pressed=true] svg { background: var(--fg); color: var(--bg); }
+  #tryBar { position: fixed; z-index: 9; left: 50%; bottom: 0; transform: translateX(-50%); box-sizing: border-box; width: min(520px, 100vw); padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 14px;
+    border-radius: 22px 22px 0 0; background: var(--panel, var(--bg)); color: var(--fg); box-shadow: 0 0 0 1px var(--line), 0 -8px 32px rgba(0,0,0,.14); }
+  #tryBar[hidden] { display: none; }
+  #tryBar > div { display: flex; align-items: center; gap: 10px; } #tryName { flex: 1; font-size: 19px; }
+  html body #tryBar .tb { flex: 1; min-height: 48px; border: 0; border-radius: 12px; font-weight: 600; background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); }
+  html body #tryBar #tryAdd { flex: 2; background: var(--step); color: var(--step-ink); }
+  html body.trying { --tabH: calc(150px + env(safe-area-inset-bottom)); } body.trying #tabbar, body.trying #rrMini, body.trying #tour { visibility: hidden; }
   .nic { width: 30px; height: 30px; border-radius: 8px; background: var(--c); color: #fff; display: grid; place-items: center; flex: none; }
   .nic svg { width: 18px; height: 18px; }
   .nl { flex: 1; min-width: 0; padding: 14px 0; }
@@ -2177,6 +2194,11 @@
   </button>
 
   <!-- Four views as tabs at the bottom on every screen, like in the apps – the bar always stays the same -->
+  <!-- Trying out a theme from the store -->
+  <div id="tryBar" role="group" aria-labelledby="tryName" hidden>
+    <div><b id="tryName"></b><div class="seg" id="tryModes"></div></div>
+    <div><button type="button" class="tb" id="tryBack" data-t="tryBack">Zurück</button><button type="button" class="tb" id="tryAdd" data-t="tryAdd">Hinzufügen</button></div>
+  </div>
   <nav id="tabbar" data-t-aria="views">
     <button type="button" class="tab" id="tabStart" data-t-title="tabStart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span data-t="tabStart">Start</span></button>
     <button type="button" class="tab" id="tabBoard" data-t-title="board"><svg class="icoBoard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="11" rx="1.2"/><rect x="16" y="4" width="4.5" height="7" rx="1.2"/></svg><svg class="icoList" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/></svg><span id="tabBoardT" data-t="board">Board</span></button>
@@ -2588,7 +2610,7 @@
         <section class="sec"><div class="secT" data-t="theme">Theme</div><div class="card"><div class="field"><div class="themes" id="themesTop"></div></div>
           <div id="ownRow" hidden><div class="line"><input type="text" id="ownName" maxlength="40" autocomplete="off" data-t-aria="ownNameLbl" data-t-ph="ownNameLbl"><button type="button" class="pill" id="ownDel" data-t="ownDel">Löschen</button></div></div>
           <label class="line" id="lookSyncRow" hidden><span><span data-t="lookSyncLbl">Auf allen Geräten gleich</span> <button type="button" class="info" data-t-aria="lookSyncAria" data-t-tip="lookSyncTip">i</button></span><input type="checkbox" class="switch" id="lookSync"></label>
-          <button type="button" class="nrow" data-go="themes"><span class="nl" data-t="allThemes">Alle Themes</span><span class="nval" id="nvThemes"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="nrow" data-go="themes"><span class="nl" data-t="themeStore">Theme-Store</span><span class="nval" id="nvThemes"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div></section>
         <section class="sec"><div class="secT" data-t="modeLbl">Hell oder dunkel</div><div class="card"><div class="field"><div class="seg" id="modes"></div></div><div class="field" id="varRow" hidden><div class="fl" data-t="styleLbl">Stil</div><div class="seg" id="variants"></div></div></div></section>
         <section class="sec aboutNav"><div class="secT" id="lookFor"></div><div class="card nav">
@@ -2601,7 +2623,7 @@
       </div>
       <!-- One level below Appearance -->
       <div class="sPage" data-page="themes" hidden>
-        <section class="sec"><div class="card"><div class="field"><div class="themes" id="themes"></div></div></div></section>
+        <section class="sec"><div class="card"><div class="field"><div id="store"></div></div></div></section>
       </div>
       <div class="sPage" data-page="accent" hidden>
         <section class="sec" id="hlRow"><div class="secT"><span data-t="highlight">Akzentfarbe</span><button type="button" class="info" data-t-aria="hlInfoAria" data-t-tip="hlTip">i</button></div><div class="card"><div class="field"><div class="hls" id="hls"></div></div></div></section>
@@ -3709,7 +3731,7 @@ const I18N = {
     tourPull: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourPullm: 'Deine Aufgabe wartet in „Als Nächstes“. Hier holst du sie nach „Jetzt“ und fängst an.', tourStart: 'Anfangen',
     tour2: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Dort ordnest du sie per Ziehen. Taste B öffnet es.', tour2m: 'Im Board siehst du alle Aufgaben: Jetzt, Als Nächstes und Irgendwann. Gedrückt halten und ziehen ordnet sie.',
     tour3: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Klick auf die Zeit, um sie zu ändern.`, tour3m: (f, b) => `Deine Aufgabe läuft. Der Timer gibt dir ${f} Minuten Fokus und danach ${b} Minuten Pause. Tipp auf die Zeit, um sie zu ändern.`,
-    arrangeSec: 'Anordnung', showSec: 'Anzeigen', gridMid: 'Mitte', gridLeft: 'Links', allThemes: 'Alle Themes', iconsNav: 'Symbole', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Formen', accOwn: 'Eigene', sizeSec: 'Größe', navTimer: 'Fokus', layoutNav: 'Größe und Anordnung', startSec: 'Auf Start zeigen', colorsNav: 'Farben', bgLbl: 'Hintergrundfarbe', ownNew: 'Eigenes', ownNewAria: 'Eigenes Theme erstellen', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
+    arrangeSec: 'Anordnung', showSec: 'Anzeigen', gridMid: 'Mitte', gridLeft: 'Links', themeStore: 'Theme-Store', storeMore: n => n ? `${n} weitere${n === 1 ? "s" : ""}` : '', storeTry: n => `${n} ausprobieren`, storeGet: n => `${n} hinzufügen`, storeDrop: n => `${n} ist dabei, entfernen`, storeTask: 'Konzept schreiben', tryBack: 'Zurück', tryAdd: 'Hinzufügen', tryUse: 'Verwenden', iconsNav: 'Symbole', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Formen', accOwn: 'Eigene', sizeSec: 'Größe', navTimer: 'Fokus', layoutNav: 'Größe und Anordnung', startSec: 'Auf Start zeigen', colorsNav: 'Farben', bgLbl: 'Hintergrundfarbe', ownNew: 'Eigenes', ownNewAria: 'Eigenes Theme erstellen', general: 'Allgemein', back: 'Zurück', valOn: 'An', valOff: 'Aus', setShort: 'Optionen', newShort: 'Neu', resetLbl: 'Alles zurücksetzen', resetBtn: 'Zurücksetzen', resetSure: 'Wirklich?', resetDone: 'Alles zurückgesetzt',
     tourNext: 'Weiter', tourDone: 'Los geht’s', tourSkip: 'Überspringen', tourAdd: 'Aufgabe anlegen', tourBoard: 'Board ansehen',
     toastDone: x => `${q(x)} erledigt`, today: 'heute', yesterday: 'gestern', locale: 'de-DE',
     lt1: '< 1 Min.', mins: m => `${m} Min.`, hours: h => `${h} Std.`,
@@ -3837,7 +3859,7 @@ emptyLater: 'Leer – zieh Aufgaben hierher, die warten können.',
     tourPull: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourPullm: 'Your task is waiting in “Next”. Move it to “Now” here and get started.', tourStart: 'Start',
     tour2: 'The board shows all your tasks: Now, Next and Someday. Drag them to sort. Press B to open it.', tour2m: 'The board shows all your tasks: Now, Next and Someday. Press, hold and drag to sort them.',
     tour3: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Click the time to change it.`, tour3m: (f, b) => `Your task is running. The timer gives you ${f} minutes of focus, then a ${b}-minute break. Tap the time to change it.`,
-    arrangeSec: 'Layout', showSec: 'Show', gridMid: 'Center', gridLeft: 'Left', allThemes: 'All themes', iconsNav: 'Icons', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Shapes', accOwn: 'Custom', sizeSec: 'Size', navTimer: 'Focus', layoutNav: 'Size and layout', startSec: 'Show on Start', colorsNav: 'Colors', bgLbl: 'Background color', ownNew: 'Your own', ownNewAria: 'Create your own theme', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
+    arrangeSec: 'Layout', showSec: 'Show', gridMid: 'Center', gridLeft: 'Left', themeStore: 'Theme store', storeMore: n => n ? `${n} more` : '', storeTry: n => `Try ${n}`, storeGet: n => `Add ${n}`, storeDrop: n => `${n} is added, remove`, storeTask: 'Write the draft', tryBack: 'Back', tryAdd: 'Add', tryUse: 'Use', iconsNav: 'Icons', icoStd: 'Standard', icoEmoji: 'Emojis', icoShapes: 'Shapes', accOwn: 'Custom', sizeSec: 'Size', navTimer: 'Focus', layoutNav: 'Size and layout', startSec: 'Show on Start', colorsNav: 'Colors', bgLbl: 'Background color', ownNew: 'Your own', ownNewAria: 'Create your own theme', general: 'General', back: 'Back', valOn: 'On', valOff: 'Off', setShort: 'Settings', newShort: 'New', resetLbl: 'Reset everything', resetBtn: 'Reset', resetSure: 'Sure?', resetDone: 'Everything was reset',
     tourNext: 'Next', tourDone: 'Let’s go', tourSkip: 'Skip', tourAdd: 'Add a task', tourBoard: 'Show board',
     toastDone: x => `${q(x)} done`, today: 'today', yesterday: 'yesterday', locale: 'en-GB',
     lt1: '< 1 min', mins: m => `${m} min`, hours: h => `${h} h`,
@@ -4172,12 +4194,18 @@ const TILES = {
   duckbones:  { light: 'duckbonesHell', dark: 'duckbones' },
   tokyonight: { light: 'tokyonightHell', dark: 'tokyonight' }
 };
+// Always there, in this order; all others wait in the theme store until they are added (state.added, this device only)
+const BASE_TILES = ['papier', 'kiosk', 'bauhaus', 'ultra', 'anksbanks', 'tokyonight', 'desert'];
+const STORE_TILES = ['flieder', 'signal', 'revue', 'taktik', 'catppuccin', 'dracula', 'nord', 'coolnight', 'duckbones', 'standard'];
 const pairsOf = tile => TILES[tile].styles ? Object.values(TILES[tile].styles) : [TILES[tile]];
 const famOf = id => Object.keys(TILES).find(t => pairsOf(t).some(p => p.light === id || p.dark === id));
 const sysDark = matchMedia('(prefers-color-scheme: dark)');
 const MODES = ['light', 'dark', 'auto'];
 if (!Array.isArray(state.custom)) state.custom = [];
 if (!Array.isArray(state.customDel)) state.customDel = [];
+// Trying out a theme: state.tryPrev is the chosen one, kept in case Mono is closed meanwhile; tryMode is light or dark as picked in the bar
+let tryMode = null;
+if (state.tryPrev) { state.theme = state.tryPrev; delete state.tryPrev; }
 const customOf = tile => state.custom.find(c => c.id === tile);
 const baseOf = tile => customOf(tile)?.base || tile;                       // tile the colours come from
 const tileOk = tile => !!TILES[baseOf(tile)];
@@ -4191,7 +4219,7 @@ function setLook(k, v) {
   touchLook(); save(); applyTheme();
 }
 const accentsOf = (tile = state.theme) => { const c = customOf(tile); return c ? (c.accents ||= {}) : state.accents; };
-const curMode = (tile = state.theme) => { const m = lookOf(tile).mode; return m === 'auto' ? (sysDark.matches ? 'dark' : 'light') : m; };
+const curMode = (tile = state.theme) => { if (tryMode && tile === state.theme) return tryMode; const m = lookOf(tile).mode; return m === 'auto' ? (sysDark.matches ? 'dark' : 'light') : m; };
 function styleOf(tile) {
   const c = customOf(tile), s = TILES[baseOf(tile)].styles, v = c ? c.variant : state.variants[tile];
   return s ? (s[v] ? v : Object.keys(s)[0]) : null;
@@ -4262,6 +4290,7 @@ function renderVariants() {
 function applyTheme() {
   document.body.classList.toggle('darkNow', isDarkTheme(themeId()));   // picks the page and card colours of wide windows
   if (!tileOk(state.theme)) state.theme = famOf(state.theme) || 'papier';
+  keepTheme();
   const id = themeId(), th = THEMES[id], s = document.documentElement.style;
   document.body.dataset.theme = id;
   document.body.dataset.style = th.style;
@@ -4448,12 +4477,9 @@ function renderBgs() {
   lab.appendChild(inp); box.appendChild(lab);
 }
 function renderThemes() {
-  // One tile per theme – variants (light/dark, style) share one. Then the custom themes.
-  // Same tiles in the settings and on the start screen (there without custom themes)
-  ['themes', 'themesTop'].forEach(boxId => {
-  const box = $(boxId), had = box.contains(document.activeElement) && document.activeElement.dataset.tile; box.innerHTML = '';
-  const all = [...Object.keys(TILES), ...state.custom.map(c => c.id)];
-  if (boxId === 'themesTop') { const i = all.indexOf(state.theme); all.length = Math.min(all.length, 5); if (i > 4) all[4] = state.theme; }   // the first five, the chosen one always among them, then “Your own”
+  // One tile per theme – variants (light/dark, style) share one: the fixed ones, those added from the store, your own
+  const box = $('themesTop'), had = box.contains(document.activeElement) && document.activeElement.dataset.tile; box.innerHTML = '';
+  const all = [...BASE_TILES, ...state.added, ...state.custom.map(c => c.id)];
   all.forEach(tile => {
     const id = themeId(tile), th = THEMES[id];
     const b = document.createElement('button'); b.type = 'button';
@@ -4471,10 +4497,64 @@ function renderThemes() {
   const add = document.createElement('button'); add.type = 'button'; add.className = 'themeTile newTile'; add.setAttribute('aria-label', tr('ownNewAria'));
   add.innerHTML = '<span class="sw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="nm"></span>';
   add.lastChild.textContent = tr('ownNew'); add.onclick = saveOwn; box.appendChild(add);
-  });
-  $('nvThemes').textContent = Object.keys(TILES).length + state.custom.length;
+  $('nvThemes').textContent = tr('storeMore', STORE_TILES.length - state.added.length);
+  renderStore();
   $('lookFor').textContent = tr('lookFor', tileName(state.theme));
 }
+/* ---------- Theme store: a fixed collection inside the app, free and offline ---------- */
+if (!Array.isArray(state.added)) state.added = STORE_TILES.filter(t => state.looks[t] || pairsOf(t).some(p => state.accents?.[p.light] || state.accents?.[p.dark]));   // from before the store: whatever was adjusted stays
+state.added = state.added.filter(t => STORE_TILES.includes(t));
+// The chosen theme is always among one's own, also when it was chosen on another device
+function keepTheme() { if (!state.tryPrev && STORE_TILES.includes(state.theme) && !state.added.includes(state.theme)) state.added.push(state.theme); }
+const S_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', S_CHECK = S_PLUS.replace('M12 5v14M5 12h14', 'M5 12.5l4.5 4.5L19 7.5');
+function renderStore() {
+  const box = $('store'), had = box.contains(document.activeElement) && document.activeElement.dataset; box.innerHTML = '';
+  STORE_TILES.forEach(tile => {
+    const id = themeId(tile), th = THEMES[id], v = themeVars(tile), on = state.added.includes(tile), name = tileName(tile), ac = accentFor(id, tile), step = accentVars(id)[0];
+    const pv = document.createElement('button'); pv.type = 'button'; pv.className = 'pv'; pv.dataset.pv = tile; pv.setAttribute('aria-label', tr('storeTry', name));
+    pv.style.cssText = `background:${v['--bg']};color:${v['--fg']}`;
+    const b = document.createElement('b'), i = document.createElement('i'); b.textContent = tr('storeTask'); i.textContent = tr('doneList');
+    b.style.cssText = `font-family:${FONTS[th.display || 'Standard']};font-weight:${FONT_W[th.display] || 600};text-transform:${th.style === 'taktik' ? 'uppercase' : 'none'};font-size:${th.style === 'taktik' ? 17 : 21}px`;
+    const col = ac || v[step], ink = ac || contrastOf(col, v[step + '-fg']) < 4.5 ? readableOn(col) : v[step + '-fg'];   // as on the real button (--step-ink)
+    i.style.cssText = `background:${col};color:${ink};border-radius:${th.style === 'signal' || th.style === 'taktik' ? 0 : 8}px`;
+    pv.append(b, i); pv.onclick = () => tryTheme(tile);
+    const row = document.createElement('div'), nm = document.createElement('span'), get = document.createElement('button'); row.className = 'pr'; nm.textContent = name;
+    get.type = 'button'; get.className = 'get'; get.dataset.get = tile; get.innerHTML = on ? S_CHECK : S_PLUS; get.setAttribute('aria-pressed', String(on)); get.setAttribute('aria-label', tr(on ? 'storeDrop' : 'storeGet', name));
+    get.onclick = () => on ? dropTheme(tile) : addTheme(tile);
+    row.append(nm, get); const card = document.createElement('div'); card.append(pv, row); box.append(card);
+    if (had && (had.pv === tile || had.get === tile)) (had.pv ? pv : get).focus({ preventScroll: true, focusVisible: !touch });
+  });
+}
+// Adding also puts it on; its adjustments are kept when it is removed again
+function addTheme(tile) { if (!state.added.includes(tile)) state.added.push(tile); state.theme = tile; touchLook(); save(); applyTheme(); }
+function dropTheme(tile) {
+  state.added = state.added.filter(t => t !== tile);
+  if (state.theme === tile) { state.theme = 'papier'; touchLook(); }
+  save(); applyTheme();
+}
+function tryTheme(tile) {
+  tryMode = curMode(tile); state.tryPrev = state.theme; state.theme = tile;
+  document.body.classList.add('trying'); $('tryBar').hidden = false;
+  showView('start'); save(); renderTry(); $('tryBack').focus({ preventScroll: true, focusVisible: false });
+}
+function renderTry() {
+  applyTheme();
+  $('tryName').textContent = tileName(state.theme); $('tryAdd').textContent = tr(state.added.includes(state.theme) ? 'tryUse' : 'tryAdd');
+  const box = $('tryModes'); box.innerHTML = '';
+  ['light', 'dark'].forEach(k => segBtn(box, tr('variantNames')[k], k === tryMode, () => { tryMode = k; renderTry(); }));
+}
+function endTry(add) {
+  if (!state.tryPrev) return;
+  const tile = state.theme; state.theme = state.tryPrev; delete state.tryPrev; tryMode = null;
+  document.body.classList.remove('trying'); $('tryBar').hidden = true;
+  if (add) return addTheme(tile);
+  applyLook(); save(); applyTheme(); setPage = 'themes'; showView('opt');   // a look chosen on another device meanwhile
+  $('store').querySelector(`[data-pv="${tile}"]`)?.focus({ preventScroll: true, focusVisible: !touch });
+}
+$('tryBack').onclick = () => endTry(false);
+$('tryAdd').onclick = () => endTry(true);
+addEventListener('keydown', e => { if (!state.tryPrev) return; if (e.key === 'Escape') { e.preventDefault(); endTry(false); } if (!e.target.closest?.('#tryBar') || e.key === 'Escape') e.stopImmediatePropagation(); }, true);
+
 /* ---------- Custom themes: save the current customisation, rename, delete, share via sync ---------- */
 const ownId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function renderCustom() {
@@ -4525,7 +4605,7 @@ const syncedLook = () => { const l = sync?.extra?.look; return l && typeof l ===
 function touchLook() { if (state.syncThemes) state.lookAt = Math.max(Date.now(), (+syncedLook()?.at || 0) + 1); }   // + 1: a device whose clock is behind can still change it
 const lookPair = tile => TILES[tile].styles ? TILES[tile].styles[styleOf(tile)] : TILES[tile];
 function ownLook() {
-  const tile = state.theme, at = state.lookAt || 1;   // 1 = from before looks were synced: loses against every real choice
+  const tile = state.tryPrev || state.theme, at = state.lookAt || 1;   // 1 = from before looks were synced: loses against every real choice
   if (customOf(tile)) return { at, theme: tile };       // the rest is in `themes`
   const { mode, wallpaper, font } = lookOf(tile), p = lookPair(tile), accents = {};
   [p.light, p.dark].forEach(id => { if (isHex(state.accents[id])) accents[id] = state.accents[id]; });
@@ -4544,7 +4624,7 @@ function lookPayload() {
 // Take over the synced look if it is newer. A theme this version doesn't know is left alone (and still passed on).
 function applyLook() {
   const l = syncedLook();
-  if (!state.syncThemes || !l || !((+l.at || 0) > state.lookAt) || typeof l.theme !== 'string' || !(customOf(l.theme) || Object.hasOwn(TILES, l.theme))) return;
+  if (state.tryPrev || !state.syncThemes || !l || !((+l.at || 0) > state.lookAt) || typeof l.theme !== 'string' || !(customOf(l.theme) || Object.hasOwn(TILES, l.theme))) return;
   state.theme = l.theme; state.lookAt = +l.at;
   if (customOf(l.theme)) return;
   if (TILES[l.theme].styles?.[l.variant]) state.variants[l.theme] = l.variant;
@@ -7218,7 +7298,7 @@ $('arrFromSet').onclick = openArr;
 const showHelp = () => { $('helpBody').innerHTML = state.simple ? tr('simpleHelp', touch) : tr('helpHtml', touch, state.focusMin, state.breakMin); open('helpOv'); };
 $('helpBtn').onclick = $('boardHelp').onclick = showHelp;
 /* ---------- Settings: overview → sub-page (like on the iPhone) ---------- */
-const SET_T = { main: 'settings', look: 'appearance', themes: 'allThemes', accent: 'colorsNav', wall: 'wallpaper', font: 'font', icons: 'iconsNav', layout: 'layoutNav', list: 'simpleOptsT', timer: 'navTimer', notes: 'noteNav', sync: 'devNav', help: 'helpNav', feedback: 'fbNav', share: 'shareApp', general: 'general' };
+const SET_T = { main: 'settings', look: 'appearance', themes: 'themeStore', accent: 'colorsNav', wall: 'wallpaper', font: 'font', icons: 'iconsNav', layout: 'layoutNav', list: 'simpleOptsT', timer: 'navTimer', notes: 'noteNav', sync: 'devNav', help: 'helpNav', feedback: 'fbNav', share: 'shareApp', general: 'general' };
 const SET_UP = { feedback: 'help', themes: 'look', accent: 'look', wall: 'look', font: 'look', icons: 'look', layout: 'timer' };   // pages two levels deep: where back leads, all others go to the overview
 let setPage = 'main';
 function setGo(pg, anim = true) {

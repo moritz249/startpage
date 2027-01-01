@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 01.01.2027 (Theme-Store, Version 179)**:
+- Wunsch Moritz: weniger ähnliche Themes in der Auswahl, dafür ein kleiner „Store“, nur ein Klick entfernt. Gestrichen wird keins
+- Fest dabei (`BASE_TILES`): Papier, Kiosk, Bauhaus, Ultra, anksbanks, tokyonight, Desert. Die übrigen zehn (`STORE_TILES`) stehen unter Aussehen → „Theme-Store“ (vorher „Alle Themes“)
+- + fügt ein Theme hinzu und zieht es an, ✓ entfernt es, Anpassungen bleiben gemerkt (`state.added`, nur dieses Gerät). Tippen aufs Bild probiert es in der echten App aus, hell und dunkel (`tryTheme`); „Zurück“ oder Neuladen stellt das alte wieder her
+- Wer ein Store-Theme nutzt oder angepasst hat, behält es in der Auswahl. Kommt eins per Sync, wird es automatisch hinzugefügt. Die Werte in `THEMES` nie löschen: `mergeThemes` verwirft sonst eigene Themes, die darauf aufbauen
+- Nur Web-App. Der Store für iPhone und Android ist fertig geschrieben, wartet aber, bis Moritz ihn freigibt: `git revert 38a2316` holt ihn zurück (Android war in der CI grün, iPhone nie gebaut)
+- checks.js: TC78 neu, TC49, TC64, TC70 angepasst. iPhone 13 1318/1318, Desktop 1297/1297. Nicht geprüft: echte Geräte, Safari
+
 **Stand 01.01.2027 (Fünf neue Schriften, Version 178)**:
 - Wunsch Moritz: mehr Schriften für die Themes, die passen und sich klar unterscheiden. Neu zur Wahl unter Optionen → Schrift, in Web, iPhone und Android: Inter (klar, wie Helvetica), Nunito (rund), Oswald (schmal, Plakat), Bitter (kräftige Serifen), Caveat (Handschrift). Kein Theme ändert dadurch seine eigene Schrift
 - Alle unter OFL, selbst ausgeliefert: [deploy/fonts/LICENSE.md](deploy/fonts/LICENSE.md). Caveat ist um 25 % vergrößert, sonst wirkt sie viel kleiner als die anderen. Die fünf Dateien machen den Offline-Speicher rund 230 KB größer
