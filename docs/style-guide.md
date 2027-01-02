@@ -30,7 +30,7 @@ When this guide and [Design](design.md) disagree, Design wins (one coloured next
 
 | Level | Example | Top bar |
 |---|---|---|
-| Tab (root) | Routines, Board, Options | Large title on the left, at most one primary action on the right (the round **+**) |
+| Tab (root) | Routines, Board, Options | Large title on the left, at most one primary action on the right (the round **+**). On Board and Options it scrolls away with the content and a small title appears in the middle (`bigTitle()`) |
 | Page (pushed) | New routine, a template, a routine | Back chevron on the left, ⋯ for rare actions on the right. The page starts with a large title; the small title in the bar appears once it has scrolled away |
 | Dialog / sheet | One step of a routine, new task, note | Short, single-object input. Close on top, **Done** at the bottom |
 

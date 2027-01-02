@@ -4,11 +4,25 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 02.01.2027 (Erster Start mit Fokus, Version 193)**:
+**Stand 02.01.2027 (Erster Start mit Fokus, Version 195)**:
 - Wunsch Mo: „Default ist mit Fokus“, „wenn man die App zum erstmal öffnet“. Ersetzt „Erster Start immer einfach“ (Version 152)
 - „Los geht’s“ öffnet Start mit dem Feld für die erste Aufgabe, danach die kurze Tour. „Einfach“ steht weiter in den Optionen. Wer Mono schon nutzt, behält seinen Modus
 - Gilt auch für die iPhone- und die Android-App, dort auch nach „Alles zurücksetzen“
-- checks.js: TC50 angepasst. iPhone 13 397/397, Desktop 363/363. Nicht geprüft: echtes iPhone, Safari
+- checks.js: TC50 angepasst. iPhone 13 407/407, Desktop 373/373. Nicht geprüft: echtes iPhone, Safari
+
+**Stand 02.01.2027 (Großer Titel wird beim Scrollen klein, Version 194)**:
+- Wunsch Mo mit Aufnahme der iPhone-Einstellungen: derselbe Effekt auf dem Board und in den Optionen. Der große Titel geht mit dem Inhalt nach oben weg, der kleine wird in der Mitte scharf (`bigTitle()`, `.navT`)
+- Gibt es kaum etwas zu scrollen, bleibt der große Titel stehen. Mit „Bewegung reduzieren“ nur ein- und ausblenden. Unterseiten der Optionen und Routinen unverändert
+- iPhone 13 407/407, Desktop 373/373. Nicht geprüft: echtes iPhone, Safari (dort auch das Nachfedern ganz oben)
+
+**Stand 02.01.2027 (Notizen Eintrag für Eintrag ändern, Version 193)**:
+- Wunsch Mo mit Aufnahme: Einträge in der Notiz ziehen, hinzufügen und entfernen („Tim“ als „Item“ gelesen). In der Aufnahme standen beim Ändern die Zeichen `- [ ]` im Feld
+- Notizen mit Schritten oder Punkten bestehen beim Ändern jetzt aus Zeilen: Tippen schreibt, Griff rechts zieht, × entfernt (mit Rückgängig), „+ Schritt“ und Enter fügen hinzu. Gilt auf der Aufgabenseite und im Fenster von Start aus. Notizen ohne Liste bleiben ein Textfeld
+- Das Fenster von Start aus öffnet Listen ohne Tastatur, damit man gleich ziehen und abhaken kann
+- Plätze werden wie auf dem Board einmal beim Anheben gemessen (`rowDrag()`), am Rand scrollt die Liste mit
+- Start: Pfeil steht auf Höhe des nächsten Schritts statt halb über „0 von 4“, kein blauer Rahmen mehr nach dem Schließen am Handy
+- Gespeichert wird weiter Markdown, der Sync bleibt gleich. iPhone- und Android-App: offen (docs/parity.md)
+- checks.js: TC88 neu, TC80 angepasst. iPhone 13 1359/1359, Desktop 1325/1325. Ziehen mit simuliertem Finger in Chromium geprüft. Nicht geprüft: echtes iPhone, Safari
 
 **Stand 02.01.2027 (Ziehen ohne Hin- und Herspringen, Version 192)**:
 - Anlass: zweite Aufnahme von Mo. Zwischen den Bereichen sprang das Ziel bei ruhigem Finger hin und her: Die Lücke verschob die Überschriften, und das änderte wieder das Ziel
