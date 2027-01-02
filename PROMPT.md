@@ -4,11 +4,16 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 02.01.2027 (Standard-Symbol, Version 189)**:
+**Stand 02.01.2027 (Standard-Symbol, Version 190)**:
 - Wunsch Mo: nicht jedes Mal ein Symbol wählen müssen. Neu: Optionen → Aussehen → Symbole → Standard-Symbol (`state.defIcon`, nur dieses Gerät, anfangs aus)
 - Neue und aus „Erledigt“ zurückgeholte Aufgaben bekommen es. Beim Anlegen ist es vorausgewählt und lässt sich ändern oder entfernen. Bestehende Aufgaben bleiben, wie sie sind
 - iPhone- und Android-App: offen (docs/parity.md)
 - iPhone 13 391/391, Desktop 363/363, dazu der ganze Weg in Chromium durchgespielt. Nicht geprüft: echtes iPhone, Safari
+
+**Stand 02.01.2027 („Erledigt“ ist immer da, Version 189)**:
+- Anlass: Mo vermisste den Knopf auf dem iPhone zweimal. Auf den Screenshots fehlt nur „Erledigt“, das runde + ist da: genau so sah Start mit ausgeschaltetem „Erledigt“ anzeigen aus
+- Der Schalter in ⋯ ist weg (Web-App). Ein gespeichertes „aus“ (`startDone`) wird gelöscht. iPhone- und Android-App haben ihn noch
+- checks.js: TC75 angepasst. Nicht geprüft: echtes iPhone
 
 **Stand 01.01.2027 (12 Farben für Aufgaben, Version 188)**:
 - Wunsch Mo: mehr Farben. Neu: Rosa, Braun, Limette, Türkis, Indigo, Grau, auch für Routinen. Überall zwei Reihen zu sechs, Tasten 1–9 für die ersten neun

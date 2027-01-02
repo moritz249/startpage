@@ -2131,7 +2131,7 @@
   html body #actions > :is(#done, #next):not([hidden]), html body #actions > #add { flex: 1 1 0; min-width: 0; height: 58px; min-height: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 20px !important; border-radius: min(calc(var(--br) + 6px), 29px); font-size: 17px !important; box-shadow: none !important; }
   html body #actions > .isStep { color: var(--step-ink) !important; }
   html body #actions > #next:not([hidden]) { display: block; overflow: hidden; text-overflow: ellipsis; }
-  html body #actions > #next[hidden], html body #actions > #done[hidden], body.no-startDone #actions > #done { display: none !important; }
+  html body #actions > #next[hidden], html body #actions > #done[hidden] { display: none !important; }
   html body #actions:has(> :is(#done, #next):not([hidden])) > #add, body:has(#pause:not([hidden])) #actions > #add { flex: none; width: 58px; padding: 0 !important; border-radius: 50%; color: var(--fg) !important; background: var(--row) !important; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent) !important; }
   html body #actions:has(> :is(#done, #next):not([hidden])) > #add:hover { background: color-mix(in srgb, var(--fg) 8%, var(--row)) !important; }
   html body #actions:has(> :is(#done, #next):not([hidden])) > #add span, body:has(#pause:not([hidden])) #actions > #add span { display: none; }
@@ -3697,7 +3697,7 @@ const iconSvg = (name, color, cls) => emojiOn() && ICON_EMOJI[name]   // an emoj
   ? `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><text class="emo" x="12" y="18.8" text-anchor="middle" font-size="19">${ICON_EMOJI[name]}</text></svg>`
   : `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${TASK_ICONS[name]}</svg>`;
 const SIDE_MIN = { sideW: 220, sideH: 120, sideBH: 110 };   // smallest size of the task list on Start (see sideSize); up here because applyTheme() already needs it
-let state = Object.assign({ startDone: true, startNote: true, startDue: true, rowCircle: true, rowNote: true, rowDue: true, boardDone: true, runTimer: true, runNext: true, runSize: 100, colors: {}, shades: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, routOn: false, introSeen: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
+let state = Object.assign({ startNote: true, startDue: true, rowCircle: true, rowNote: true, rowDue: true, boardDone: true, runTimer: true, runNext: true, runSize: 100, colors: {}, shades: {}, icons: {}, history: [], historyDel: 0, now: [], backlog: [], later: [], doneText: null, timerOn: true, simple: false, routOn: false, introSeen: false, simpleLater: false, simpleHist: true, simpleNew: '', simpleSize: '', notify: true, sound: true, noteOff: [], due: {}, dueRang: {}, awake: true, focusMin: 25, breakMin: 5, theme: defaultTheme(), lastDay: null, accents: null, taskScale: 100, spent: {}, notes: {}, routines: [], routinesDel: [], syncThemes: true, lookAt: 0, boardTip: false, laterOpen: true, btnScale: 100, timerScale: 100, grid: false, shapes: false, emoji: false, side: true, sidePos: 'right', sideW: null, sideH: null, sideBH: null, lang: null, tour: isNew ? 0 : 3 }, saved);
 // Tables with the task's text as the key: without a prototype, otherwise a task called “constructor” finds something that isn't there
 for (const k of ['colors', 'shades', 'icons', 'spent', 'notes', 'due', 'dueRang']) {
   let v; const plain = x => x && typeof x === 'object' ? Object.assign(Object.create(null), x) : x, first = plain(state[k]);
@@ -3866,7 +3866,7 @@ emptyLater: 'Für alles, was warten kann',
     focusTagTitle: 'Steht auf der Startseite', actions: 'Aktionen', actionsFor: x => `Aktionen für ${q(x)}`, doneFor: x => `${q(x)} erledigen`, chkTitle: 'Erledigt',
     mDone: '✓ Erledigt', iconChange: 'ändern', mEdit: 'Bearbeiten', editTask: 'Aufgabe bearbeiten', taskName: 'Aufgabe', taskCol: 'Bereich', focusTime: 'Fokuszeit', save: 'Speichern', mSetFocus: 'Als Fokus setzen', mMoveTo: c => `Nach ${c} verschieben`, mColor: 'Farbe', mColorAria: c => `Farbe: ${c}`, mNoColor: 'Keine Farbe', mIcon: 'Symbol', mIconAria: c => `Symbol: ${c}`, mNoIcon: 'Kein Symbol', addIconTitle: 'Symbol wählen', iconSearch: 'Symbol suchen', iconNone: 'Kein Symbol gefunden', mMoreIcons: n => `Mehr Symbole (${n})`, mDelete: 'Löschen',
     deleted: x => `${q(x)} gelöscht`, bumped: x => `${q(x)} rückt nach ${q('Als Nächstes')}`, pauseSkip: 'Überspringen', pauseSkipTitle: 'Pause überspringen (Strg+Enter)', mUp: 'Nach oben', mDown: 'Nach unten',
-    dotsT: 'Optionen dieser Seite', dotsDur: m => `Dauer: ${m} Min.`, dotsSkipF: 'Zur Pause springen', dotsSkipB: 'Pause überspringen', dotsDone: '„Erledigt“ anzeigen', dotsNote: 'Notiz zeigen', dotsDue: 'Datum zeigen', dotsList: 'Alle Aufgaben zeigen', dotsZen: 'Ruhige Ansicht', dotsCircle: 'Kreis zum Abhaken zeigen', dotsHist: '„Erledigt“ am Ende zeigen', dotsSort: 'Sortieren', dotsByDue: 'Nach Datum', dotsByName: 'Nach Name', sortedDue: 'Nach Datum sortiert', sortedName: 'Nach Name sortiert', dotsClear: 'Als Nächstes leeren', dotsCleared: '„Als Nächstes“ geleert', dotsHelp: 'Hilfe und Tastenkürzel',
+    dotsT: 'Optionen dieser Seite', dotsDur: m => `Dauer: ${m} Min.`, dotsSkipF: 'Zur Pause springen', dotsSkipB: 'Pause überspringen', dotsNote: 'Notiz zeigen', dotsDue: 'Datum zeigen', dotsList: 'Alle Aufgaben zeigen', dotsZen: 'Ruhige Ansicht', dotsCircle: 'Kreis zum Abhaken zeigen', dotsHist: '„Erledigt“ am Ende zeigen', dotsSort: 'Sortieren', dotsByDue: 'Nach Datum', dotsByName: 'Nach Name', sortedDue: 'Nach Datum sortiert', sortedName: 'Nach Name sortiert', dotsClear: 'Als Nächstes leeren', dotsCleared: '„Als Nächstes“ geleert', dotsHelp: 'Hilfe und Tastenkürzel',
     help: 'So geht’s', foldShow: 'Aufklappen', foldHide: 'Einklappen',
     newDay: 'Neuer Tag. Was bleibt, was kann weg?',
     dup: (x, c) => `${q(x)} steht schon in ${q(c)}.`,
@@ -4001,7 +4001,7 @@ emptyLater: 'For what can wait',
     focusTagTitle: 'Shown on the start page', actions: 'Actions', actionsFor: x => `Actions for ${q(x)}`, doneFor: x => `Mark ${q(x)} as done`, chkTitle: 'Done',
     mDone: '✓ Done', iconChange: 'change', mEdit: 'Edit', editTask: 'Edit task', taskName: 'Task', taskCol: 'Section', focusTime: 'Focus time', save: 'Save', mSetFocus: 'Set as focus', mMoveTo: c => `Move to ${c}`, mColor: 'Color', mColorAria: c => `Color: ${c}`, mNoColor: 'No color', mIcon: 'Icon', mIconAria: c => `Icon: ${c}`, mNoIcon: 'No icon', addIconTitle: 'Choose an icon', iconSearch: 'Search icons', iconNone: 'No icon found', mMoreIcons: n => `More icons (${n})`, mDelete: 'Delete',
     deleted: x => `${q(x)} deleted`, bumped: x => `${q(x)} moved to ${q('Next')}`, pauseSkip: 'Skip', pauseSkipTitle: 'Skip the break (Ctrl+Enter)', mUp: 'Move up', mDown: 'Move down',
-    dotsT: 'Options for this page', dotsDur: m => `Duration: ${m} min`, dotsSkipF: 'Skip to break', dotsSkipB: 'Skip break', dotsDone: 'Show “Done”', dotsNote: 'Show note', dotsDue: 'Show date', dotsList: 'Show all tasks', dotsZen: 'Calm view', dotsCircle: 'Show circle to complete', dotsHist: 'Show “Done” at the end', dotsSort: 'Sort', dotsByDue: 'By date', dotsByName: 'By name', sortedDue: 'Sorted by date', sortedName: 'Sorted by name', dotsClear: 'Clear Next', dotsCleared: 'Next cleared', dotsHelp: 'Help and shortcuts',
+    dotsT: 'Options for this page', dotsDur: m => `Duration: ${m} min`, dotsSkipF: 'Skip to break', dotsSkipB: 'Skip break', dotsNote: 'Show note', dotsDue: 'Show date', dotsList: 'Show all tasks', dotsZen: 'Calm view', dotsCircle: 'Show circle to complete', dotsHist: 'Show “Done” at the end', dotsSort: 'Sort', dotsByDue: 'By date', dotsByName: 'By name', sortedDue: 'Sorted by date', sortedName: 'Sorted by name', dotsClear: 'Clear Next', dotsCleared: 'Next cleared', dotsHelp: 'Help and shortcuts',
     help: 'How it works', foldShow: 'Show', foldHide: 'Hide',
     newDay: 'New day. What stays, what can go?',
     dup: (x, c) => `${q(x)} is already in ${q(c)}.`,
@@ -6498,12 +6498,13 @@ function placeMenu(anchor, x, y) {
   if (!m.querySelector('.icons')) m.querySelector('button').focus({ preventScroll: true });   // the icon grid focuses itself
 }
 /* ---------- ⋯ at the top right of Start and of the board: the options of the screen itself, as in the iPhone app ---------- */
-const SHOWS = ['startDone', 'startNote', 'startDue', 'rowCircle', 'rowNote', 'rowDue', 'boardDone', 'runTimer', 'runNext'];   // this device only; off = body.no-…
+const SHOWS = ['startNote', 'startDue', 'rowCircle', 'rowNote', 'rowDue', 'boardDone', 'runTimer', 'runNext'];   // this device only; off = body.no-…
 function applyShows() {
   SHOWS.forEach(k => document.body.classList.toggle('no-' + k, state[k] === false));
   document.querySelectorAll('.circleOn').forEach(b => { b.checked = state.rowCircle !== false; });   // the same choice in the settings, with and without focus
 }
 document.querySelectorAll('.circleOn').forEach(b => { b.onchange = () => { state.rowCircle = b.checked; save(); applyShows(); }; });
+delete state.startDone;   // once a switch in ⋯: Done is always there now, also where “off” was saved
 applyShows();
 function dotsMenu(btn, build) {
   btn.onclick = () => {
@@ -6529,14 +6530,12 @@ function dotsMenu(btn, build) {
 const goLook = () => { openSettings(); setGo('look', false); };
 dotsMenu($('startMenu'), ({ item, show, line }) => {
   const on = taskShown();
-  if (on && state.startDone === false) { item(tr('doneBtn'), finishTask); line(); }
   if (on && state.timerOn) {
     item(tr('dotsDur', T().mode === 'focus' ? state.focusMin : state.breakMin), () => openTEdit(true), { away: true });
     if (T().running || T().mode !== 'focus' || (T().left !== null && T().left <= phaseMs() - 1000)) { item(tr(T().mode === 'focus' ? 'dotsSkipF' : 'dotsSkipB'), () => $('tSkip').onclick()); item(tr('resetTimer'), () => $('tReset').onclick()); }
     line();
   }
   item(tr('timerSwitch'), () => setTimerOn(!state.timerOn), { on: state.timerOn });
-  show(tr('dotsDone'), 'startDone');
   if (innerWidth >= 1000 && document.body.classList.contains('sideAvail')) item(tr('dotsList'), () => setSide(state.side === false), { on: state.side !== false });
   line();
   item(tr('arrT'), openArr, { away: true });
