@@ -1,6 +1,6 @@
 // Offline cache and updates (as in smkfree): network first, without network the last loaded version.
 // Bump VERSION on EVERY change to shipped files – that is how the app detects the update.
-const VERSION = 190;
+const VERSION = 191;
 const CACHE = 'jetzt-v' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'install.webmanifest', 'de/', 'privacy/', 'support/', 'licenses/', 'icons/home-180.png', 'icons/home-192.png', 'icons/home-512.png', 'icons/home-maskable-512.png', 'icons/icon-192.png', 'icons/favicon-32.png', 'icons/favicon-32-dark.png', 'share-en.png',
   'fonts/fraunces.woff2', 'fonts/instrument-serif.woff2', 'fonts/instrument-serif-italic.woff2', 'fonts/space-grotesk.woff2',

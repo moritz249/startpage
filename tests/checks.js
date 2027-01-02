@@ -1156,6 +1156,18 @@
       check('TC74 Notiz an so einer Aufgabe bleibt', state.notes.constructor === 'Notiz' && !state.notes.toString, String(state.notes.constructor));
       close('boardOv', true); Object.assign(state, JSON.parse(keep)); save(); showView('start'); }
 
+    // TC86 Swiping a row on a phone: right = done, left = delete, a short swipe shows the button, back again does nothing
+    if (matchMedia('(pointer: coarse)').matches) { const keep = JSON.stringify(state), wait = ms => new Promise(r => setTimeout(r, ms)), row = n => document.querySelectorAll('#boardOv .rowi')[n];
+      Object.assign(state, { simple: false, now: [], backlog: ['A', 'B', 'C'], later: [], doneText: null, history: [], routines: [] }); save(); applySimple(); render(); showView('board'); await wait(50);
+      const swipe = async (el, ...xs) => { const ev = (type, x) => { const t = new Touch({ identifier: 1, target: el, clientX: 150 + x, clientY: 300 }); el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t] })); };
+        ev('touchstart', 0); for (const x of xs) { ev('touchmove', x); await wait(30); } await wait(150); ev('touchend', xs.at(-1)); await wait(300); };
+      await swipe(row(0), 20, 120, 220); check('TC86 Weit nach rechts: erledigt', state.backlog.join() === 'B,C' && state.history[0]?.t === 'A', state.backlog.join());
+      await swipe(row(0), 20, 80); const b = row(0).querySelector('.swDone'); check('TC86 Kurz nach rechts: Knopf „Erledigt“', b?.textContent === tr('doneBtn') && state.backlog.length === 2 && b.getBoundingClientRect().right > 80, b?.textContent);
+      b?.click(); await wait(300); check('TC86 Knopf erledigt', state.backlog.join() === 'C' && state.history[0]?.t === 'B', state.backlog.join());
+      await swipe(row(0), 20, 120, 10); check('TC86 Zurückgeschoben: nichts passiert', state.backlog.join() === 'C' && !row(0).querySelector('.swDel'), state.backlog.join());
+      await swipe(row(0), -20, -150, -290); check('TC86 Weit nach links: gelöscht', !state.backlog.length && state.history.length === 2, state.backlog.join());
+      hideToast(); Object.assign(state, JSON.parse(keep)); applySimple(); save(); render(); showView('start'); }
+
     // TC85 Newer colours: apps that only know the first six must neither break nor lose them
     { const keep = JSON.stringify(state), wasSync = sync; sync = null; Object.assign(state, { now: [], backlog: ['Eins', 'Zwei', 'Drei'], later: [], doneText: null, colors: {}, shades: {}, routines: [] });
       setColor('Eins', 'pink'); setColor('Zwei', 'gray'); setColor('Drei', 'teal');

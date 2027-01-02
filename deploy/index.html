@@ -543,12 +543,13 @@
   body.touch #rowMenu .icons button { width: 44px; height: 44px; }
   .rowi.focus .t { font-weight: 600; }
   :is(.rowi, .noteBox).dragging { display: none; }
-  /* Swipe left on touch: a red Delete button appears behind the row (like iOS) */
+  /* Swipe on touch: left shows a red Delete button behind the row, right a green Done button (like iOS) */
   .group:has(.rowi.swiped) { overflow-x: hidden; }   /* hidden, not clip: keeps the rounded corners */
   .rowi.swiped { transition: transform .22s cubic-bezier(.2,.8,.2,1); }
   .rowi.swiping { transition: none; }
   .rowi .swDel { position: absolute; top: 0; bottom: 0; left: 100%; width: calc(100% + 88px); padding: 0; display: grid; grid-template-columns: 88px; place-items: center;
                  background: var(--danger, #e5484d); color: #fff; font-size: 15px; font-weight: 600; border-radius: 0; }
+  .rowi .swDel.swDone { left: auto; right: 100%; justify-content: end; background: #38ff9d; color: #10182c; }
   @media (prefers-reduced-motion: reduce) { .rowi.swiped { transition: none; } }
   .rowi .tag { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 10px; font-weight: 600; letter-spacing: .08em; padding: 2px 8px; border-radius: 5px; background: var(--fg); color: var(--bg); }
   /* Theme picker */
@@ -1455,7 +1456,9 @@
   #tabbar .tab { flex: 1 1 0; max-width: 150px; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 14px;
     color: color-mix(in srgb, var(--muted) 85%, var(--fg)); font: 500 11px/1.1 system-ui, -apple-system, sans-serif; letter-spacing: 0; text-transform: none; }
   #tabbar .tab svg { width: 24px; height: 24px; flex: none; }
-  #tabbar .tab.on { color: var(--fg); font-weight: 650; background: color-mix(in srgb, var(--fg) 9%, transparent); }
+  #tabbar .tab { position: relative; }
+  #tabbar .tab.on { color: var(--fg); font-weight: 650; }
+  #tabbar .tab.on::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--fg) 9%, transparent); }   /* behind all tabs; slideTab() moves it */
   #tabbar .tab.on svg { stroke-width: 2.2; }
   #tabbar .tab.glow { animation: glow 1.1s ease-in-out 2; }
   /* Help and settings live in Options, Board and Routines are tabs */
@@ -6844,9 +6847,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && pd?.active) { e.pre
 // prevent page scrolling on touch while dragging
 addEventListener('touchmove', e => { if (pd && pd.active) e.preventDefault(); }, { passive: false });
 
-/* ---------- Swipe left on a board row or a routine in the Routines tab (touch): red Delete button, like iOS ----------
+/* ---------- Swipe on a board row (touch): left = red Delete button, right = green Done button, like iOS. Routines: left only ----------
    Horizontal swipe → the row follows the finger and the button shows behind it. Let go past half the button → it stays open,
-   past ~60 % of the row → delete right away. Tap anywhere else closes it. Vertical movement scrolls as before, hold → drag as before. */
+   past ~60 % of the row → delete right away, to the right past 40 % → done right away (undo in the notice). Tap anywhere else closes it. Vertical movement scrolls as before, hold → drag as before. */
 const SW_W = 88;
 let sw = null, swOpen = null;   // sw: gesture in progress { row, x, y, base, dx, on }; swOpen: row that shows its button
 function swSet(row, x, anim) {
@@ -6859,19 +6862,20 @@ function swClose(anim = true) {
   setTimeout(() => { if (swOpen !== r && !r.style.transform) { r.classList.remove('swiped'); r.querySelector('.swDel')?.remove(); } }, anim && !calm.matches ? 240 : 0);
 }
 const SW_ROWS = '#boardOv .rowi, #routList .rrow';
-function swDelete(row) {
+function swDelete(row, done) {
   const col = row.dataset.col, text = row.querySelector('.t')?.textContent, rid = row.matches('.rrow') && row.dataset.id;
   swOpen = null;
-  const go = rid ? () => rDelete(rid) : () => { const at = state[col]?.indexOf(text); if (at >= 0) deleteAt(col, at); };
+  const go = rid ? () => rDelete(rid) : () => { const at = state[col]?.indexOf(text); if (at >= 0) (done ? completeIn : deleteAt)(col, at); };
   if (calm.matches) return go();
-  swSet(row, -row.offsetWidth - SW_W, true); row.style.opacity = '0'; row.style.transition = 'transform .2s ease, opacity .2s ease';
+  swSet(row, (done ? 1 : -1) * (row.offsetWidth + SW_W), true); row.style.opacity = '0'; row.style.transition = 'transform .2s ease, opacity .2s ease';
   setTimeout(go, 180);
 }
-function swButton(row) {
-  let b = row.querySelector('.swDel'); if (b) return b;
-  b = document.createElement('button'); b.type = 'button'; b.className = 'swDel'; b.textContent = tr('mDelete');
-  b.setAttribute('aria-label', tr('mDelete') + ': ' + (row.querySelector('.t, .rName')?.textContent || ''));
-  b.onclick = e => { e.stopPropagation(); swDelete(row); };
+function swButton(row, done) {
+  let b = row.querySelector('.swDel'); if (b?.classList.contains('swDone') === done) return b;
+  b?.remove();   // the other side's, still sliding shut
+  b = document.createElement('button'); b.type = 'button'; b.className = 'swDel' + (done ? ' swDone' : ''); b.textContent = tr(done ? 'doneBtn' : 'mDelete');
+  b.setAttribute('aria-label', b.textContent + ': ' + (row.querySelector('.t, .rName')?.textContent || ''));
+  b.onclick = e => { e.stopPropagation(); swDelete(row, done); };
   row.appendChild(b); row.classList.add('swiped'); return b;
 }
 const swStart = e => {
@@ -6879,7 +6883,7 @@ const swStart = e => {
   const row = e.target.closest(SW_ROWS);
   if (swOpen && !swOpen.isConnected) swOpen = null;
   if (!row || e.touches.length !== 1 || e.target.closest('.swDel') || settling) { sw = null; return; }
-  sw = { row, x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), base: row === swOpen ? -SW_W : 0, dx: 0, on: false };
+  sw = { row, x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), base: row === swOpen ? (row.querySelector('.swDone') ? SW_W : -SW_W) : 0, dx: 0, on: false };
 };
 const swMove = e => {
   if (!sw) return;
@@ -6888,26 +6892,27 @@ const swMove = e => {
   if (!sw.on) {
     if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }   // vertical → scroll normally
     if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    if (dx > 0 && !sw.base) { sw = null; return; }   // to the right on a closed row: nothing to do
+    sw.done = sw.base ? sw.base > 0 : dx > 0;
+    if (sw.done && !sw.row.matches('.rowi')) { sw = null; return; }   // routines: nothing to the right
     sw.on = true; document.body.classList.add('swActive'); sw.x += Math.sign(dx) * 12;
     if (pd) { clearTimeout(pd.timer); pd = null; }   // no drag from this touch
     if (swOpen && swOpen !== sw.row) swClose();
-    swButton(sw.row);
+    swButton(sw.row, sw.done);
   }
   e.preventDefault();
   const w = sw.row.offsetWidth;
   let x = sw.base + e.touches[0].clientX - sw.x;
-  if (x > 0) x = x / 4;                       // a little give past the start
-  x = Math.max(x, -w - SW_W);
+  if (x > 0 !== sw.done) x = x / 4;           // a little give past the start
+  x = Math.max(-w - SW_W, Math.min(x, w + SW_W));
   sw.dx = x; swSet(sw.row, x, false);
 };
 const swEnd = () => {
   const g = sw; sw = null; document.body.classList.remove('swActive');
   if (boardLate) setTimeout(() => { if (boardLate) renderBoard(); }, 260);   // after the row has settled
   if (!g?.on) return;
-  const row = g.row, w = row.offsetWidth, v = (g.dx - g.base) / Math.max(1, Date.now() - g.t);   // px per ms, negative = to the left
-  if (g.dx < -w * .6) return swDelete(row);
-  if (g.dx < -SW_W / 2 && v < .5 || v < -.5) { swOpen = row; swSet(row, -SW_W, true); }
+  const row = g.row, w = row.offsetWidth, way = g.done ? 1 : -1, d = g.dx * way, v = (g.dx - g.base) * way / Math.max(1, Date.now() - g.t);   // d, v (px per ms): positive = opening
+  if (d > w * (g.done ? .4 : .6)) return swDelete(row, g.done);
+  if (d > SW_W / 2 && v > -.5 || v > .5) { swOpen = row; swSet(row, way * SW_W, true); }
   else { swOpen = row; swClose(); }
 };
 ['boardOv', 'routOv'].forEach(id => { const v = $(id);
@@ -8579,6 +8584,14 @@ function syncTabs() {
     const on = k === v; $(id).classList.toggle('on', on);
     if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
   });
+  queueMicrotask(slideTab);   // only then is it clear where a change ends: on the way Start can be active for a moment
+}
+let tabWas = null;
+function slideTab() {   // the highlight glides from the tab before to the new one
+  const was = tabWas, now = tabWas = document.querySelector('#tabbar .tab.on');
+  if (!was || !now || was === now || calm.matches) return;
+  const a = was.getBoundingClientRect(), b = now.getBoundingClientRect(); if (!a.width || !b.width) return;
+  now.animate({ transform: [`translateX(${a.left + a.width / 2 - b.left - b.width / 2}px)`, 'none'] }, { duration: 320, easing: DRAG_EASE, pseudoElement: '::before' });
 }
 function showView(v) {
   if (v === 'rout' && !state.routOn) v = 'start';

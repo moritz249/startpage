@@ -79,3 +79,13 @@ Noted 1 Jan 2027 (Mo), not scheduled: the web app comes first.
 - **Main risk:** upkeep, one more client that has to follow changes to the sync format. The simple version needs Java; a build
   without it has not been looked into.
 - **Order:** commands first, then decide about the full-screen view.
+
+## 7. Elements from Framework7
+
+Noted 2 Jan 2027 (Mo tried [Framework7](https://framework7.io) on a [test page](https://moritz249.github.io/startpage/f7/), code in
+[`deploy/f7/`](../deploy/f7)). Not scheduled. Mono does not use the framework: single elements are rebuilt in plain JavaScript.
+
+- **Done:** swipe a board row to the right = done; the highlight in the tab bar glides (both version 191).
+- **Ring around the timer:** shows at a glance how much time is left. Risk: less calm during focus, so make it optional.
+- **The view moves back when “New task” opens:** looks only. Risk: the keyboard on the iPhone.
+- **Already in Mono:** swipe left to delete, swipe back, wheels for the timer lengths.
