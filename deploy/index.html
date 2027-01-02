@@ -413,6 +413,8 @@
   /* Gap where the row will land: the other rows slide aside */
   .dropSlot { position: relative; flex: none; pointer-events: none; }
   .dropSlot::before { content: ""; position: absolute; inset: 4px 6px 4px -10px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 7%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 14%, transparent); }
+  @media (prefers-reduced-motion: no-preference) { .dropSlot::before { animation: slotIn .18s ease-out; } }
+  @keyframes slotIn { from { opacity: 0; } }
   .group:has(.dropSlot) > .emptyRow { display: none; }
   body.dragActive .group > :not(.dragging):not(:has(~ :not(.dragging))) { border-bottom: 0; }   /* the lifted row is still the last child: no line across the round corners */
   /* iOS scrolls on by itself when the finger moved a little before the row lifted; only a locked scroller stops that. autoScroll still works */
@@ -912,7 +914,8 @@
   #toast.long #toastMsg { white-space: normal; line-height: 1.35; flex: 1; }
   #undoBtn { padding: 6px 14px; border-radius: var(--brs); background: var(--bg); color: var(--fg); font-weight: 600; flex: none; }
   .group > :last-child { border-bottom: 0; }
-  body.dragActive .col { transition: none; }
+  body.dragActive .col { transition: margin-bottom .18s cubic-bezier(.2,.8,.2,1); }
+  body.dragActive .col.folded.over { margin-bottom: var(--slotH); }   /* no gap inside a folded section: the board keeps its height, so nothing below it or its scroll position moves */
   body.dragActive .board, body.dragActive #boardOv .panel { scroll-behavior: auto; }
   .emptyRow { height: 52px; }
   .group.isEmpty { background: none; border: 1.5px dashed var(--line); }
@@ -6681,7 +6684,7 @@ function startDrag(x, y) {
   const r = pd.row.getBoundingClientRect();
   const note = pd.row.nextElementSibling?.classList.contains('noteBox') ? pd.row.nextElementSibling : null;
   // the ghost has 16px padding on the left → place it 16px further left so the text doesn't jump
-  pd.active = true; pd.dx = x - (r.left - 16); pd.dy = y - r.top; pd.key = null; pd.raf = 0; pd.note = note;
+  pd.active = true; pd.dx = x - (r.left - 16); pd.dy = y - r.top; pd.raf = 0; pd.note = note;
   sel = null; document.querySelector('.rowi.sel')?.classList.remove('sel');
   const g = pd.row.cloneNode(true); g.classList.add('dragGhost'); g.classList.remove('sel', 'flash', 'swiped'); g.style.transform = '';
   g.style.width = (r.width + 16) + 'px'; g.style.translate = `${r.left - 16}px ${r.top}px`;
@@ -6689,7 +6692,7 @@ function startDrag(x, y) {
   pd.oneCol = barMQ.matches; g.classList.toggle('flat', pd.oneCol);   // sections below each other: the card stays in its column and level, instead of sliding off the screen
   requestAnimationFrame(() => g.classList.add('lifted'));   // tilt and shadow fade in instead of popping
   pd.slot = document.createElement('div'); pd.slot.className = 'dropSlot';
-  pd.slot.style.height = (r.height + (note ? note.getBoundingClientRect().height : 0)) + 'px';
+  pd.slot.style.height = (r.height + (note ? note.getBoundingClientRect().height : 0)) + 'px'; document.body.style.setProperty('--slotH', pd.slot.style.height);
   pd.row.before(pd.slot);   // same height as the row → nothing moves when it lifts off
   pd.row.classList.add('dragging'); note?.classList.add('dragging'); document.body.classList.add('dragActive');
   if (navigator.vibrate && pd.type === 'touch' && navigator.userActivation?.hasBeenActive) navigator.vibrate(10);
@@ -6702,17 +6705,17 @@ function dragMove(x, y) {
   if (Math.hypot(x - pd.x, y - pd.y) > 8) pd.far = true;
   if (!pd.raf) pd.raf = requestAnimationFrame(dragFrame);
 }
-// Move the gap and let everything that changes position slide there from where it is right now: each section as a whole, rows within their section
-const slideY = el => { const t = getComputedStyle(el).transform; return t === 'none' ? 0 : new DOMMatrix(t).m42; };
+// Move the gap: rows slide within their section, and sections grow or shrink at the same pace, so headings and cards below move along
 function flipRows(change) {
-  const els = [...document.querySelectorAll('#boardOv .board > *, #boardOv .group > :is(.rowi, .noteBox):not(.dragging)')].filter(el => el.offsetHeight);
-  const top = el => el.getBoundingClientRect().top - (el.closest('.group')?.closest('.col').getBoundingClientRect().top || 0);
-  const first = els.map(top);   // includes a slide that is still running
-  els.forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  const rows = [...document.querySelectorAll('#boardOv .group > :is(.rowi, .noteBox):not(.dragging)')].filter(el => el.offsetHeight), groups = [...document.querySelectorAll('#boardOv .board .group')];
+  const top = el => el.getBoundingClientRect().top - el.parentElement.getBoundingClientRect().top, high = el => el.getBoundingClientRect().height;
+  const t0 = rows.map(top), h0 = groups.map(high);   // includes a slide that is still running
+  [...rows, ...groups].forEach(el => el.getAnimations().forEach(a => a.cancel()));
   change(); markEmpty();
   if (calm.matches) return;
-  const off = els.map((el, n) => first[n] - top(el));   // measure everything first, then move
-  els.forEach((el, n) => { if (Math.abs(off[n]) > .5) el.animate([{ transform: `translateY(${off[n]}px)` }, { transform: 'none' }], { duration: 180, easing: DRAG_EASE }); });
+  const t1 = rows.map(top), h1 = groups.map(high), o = { duration: 180, easing: DRAG_EASE };   // measure everything first, then move
+  rows.forEach((el, n) => { const d = t0[n] - t1[n]; if (Math.abs(d) > .5) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], o); });
+  groups.forEach((el, n) => { if (h0[n] && h1[n] && Math.abs(h0[n] - h1[n]) > .5) el.animate([{ height: h0[n] + 'px' }, { height: h1[n] + 'px' }], o); });
 }
 // A section whose only row was lifted looks empty right away, one with the gap in it looks filled
 function markEmpty() {
@@ -6720,40 +6723,43 @@ function markEmpty() {
   COLS.forEach(c => $('list-' + c).classList.toggle('isEmpty', !filled(c))); flatEnds(filled);
 }
 function slotHome(d) { if (d.row.isConnected) d.row.before(d.slot); }
+// Every place the row can land, measured once without the gap. The gap itself moves things; if it counted, its own move would change
+// the target again and the board would flicker between two places while the finger stands still.
+function dropSpots() {
+  const board = document.querySelector('#boardOv .board'), y0 = board.getBoundingClientRect().top - board.scrollTop, y = el => el.getBoundingClientRect().top - y0;
+  board.querySelectorAll('.group, .group > *').forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  slotHome(pd); markEmpty();
+  const spots = [{ to: pd.col, at: pd.i, y: y(pd.slot), next: undefined }];   // first: home
+  pd.slot.remove(); markEmpty();
+  board.querySelectorAll('.col').forEach(c => {
+    const to = c.dataset.col, list = $('list-' + to), rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
+    if (c.classList.contains('folded')) { if (c.offsetHeight) spots.push({ to, at: rows.length, y: y(c.querySelector('.stat')), folded: true }); return; }
+    if (!list.offsetHeight) return;
+    rows.forEach((row, at) => spots.push({ to, at, y: y(row), row }));
+    const last = [...list.querySelectorAll(':scope > :is(.rowi, .noteBox):not(.dragging)')].at(-1);
+    spots.push({ to, at: rows.length, y: last ? y(last) + last.offsetHeight : y(list) });
+  });
+  spots[0].row = [...$('list-' + pd.col).querySelectorAll('.rowi:not(.dragging)')][pd.i];
+  slotHome(pd); markEmpty();
+  return spots;
+}
+addEventListener('resize', () => { if (pd?.active) { pd.spots = pd.spot = null; dragMove(pd.cx, pd.cy); } });
 function dragFrame() {
   if (!pd || !pd.active) return;
   pd.raf = 0;
-  const x = pd.cx, y = pd.cy;
+  const x = pd.cx, y = pd.cy, b = document.querySelector('#boardOv .board').getBoundingClientRect();
   pd.ghost.style.translate = `${pd.oneCol ? pd.left + (x - pd.dx - pd.left) * .08 : x - pd.dx}px ${y - pd.dy}px`;   // only move, no re-layout
-  const cols = [...document.querySelectorAll('#boardOv .col')], inX = b => pd.oneCol || (x >= b.left && x <= b.right);
-  let colEl = cols.find(c => { const b = c.getBoundingClientRect(), s = slideY(c); return inX(b) && y >= b.top - s && y <= b.bottom - s; });
-  if (!colEl) {   // just below the last section still counts: taking the row out above moves that section up, away from the pointer
-    const last = cols.filter(c => c.offsetHeight).at(-1), b = last?.getBoundingClientRect();
-    if (b && inX(b) && y > b.bottom && y <= b.bottom + pd.slot.offsetHeight + 8) colEl = last;
-  }
-  let to = null, at = 0, reject = false;
-  if (colEl) {
-    const col = colEl.dataset.col;
-    if (!canAdd(col, pd.col)) reject = true;
-    else {
-      // positions from the layout (offsetTop), not from the screen: a row that is still sliding must not change the target
-      const list = $('list-' + col), lb = list.getBoundingClientRect(), top0 = lb.top - slideY(colEl) + list.clientTop - list.scrollTop;
-      const rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
-      at = rows.findIndex(r => y < top0 + r.offsetTop + r.offsetHeight / 2);
-      if (at === -1) at = rows.length;
-      to = col;
-    }
-  }
-  const key = colEl ? colEl.dataset.col + (reject ? '!' : ':' + at) : '';
-  if (key === pd.key) return;   // target unchanged → don't touch anything (no flicker)
-  pd.key = key; pd.to = to; pd.at = at; pd.reject = reject; pd.next = null;   // at: index in the data model (the dragged row doesn't count in its column)
-  document.querySelectorAll('#boardOv .col').forEach(c => { c.classList.toggle('over', c === colEl && !reject); c.classList.toggle('reject', c === colEl && reject); });
-  flipRows(() => {
-    if (!to) return slotHome(pd);   // outside the board: the gap goes back home, that's where it lands
-    const list = $('list-' + to), rows = [...list.querySelectorAll('.rowi:not(.dragging)')];
-    pd.next = rows[at]?.querySelector('.t').textContent ?? null;   // a sync while dragging can move the positions, the name stays
-    if (rows[at]) list.insertBefore(pd.slot, rows[at]); else list.appendChild(pd.slot);
-  });
+  pd.spots ||= dropSpots();
+  // the place closest to the card, so there is no gap between sections where it jumps home. Wide screens: beside the board = back home
+  const out = !pd.oneCol && (x < b.left - 40 || x > b.right + 40), top = y - pd.dy - b.top + document.querySelector('#boardOv .board').scrollTop;
+  const far = s => Math.abs(top - s.y - (s.folded && s !== pd.spot ? pd.slot.offsetHeight * .6 || 0 : 0)) - (s === pd.spot ? 6 : 0);   // the current place holds a little, a trembling finger changes nothing
+  let best = pd.spots[0]; if (!out) pd.spots.forEach(s => { if (far(s) < far(best)) best = s; });
+  pd.to = out ? null : best.to;
+  if (best === pd.spot) return;   // target unchanged → don't touch anything (no flicker)
+  pd.spot = best; pd.at = best.at;   // at: index in the data model (the dragged row doesn't count in its column)
+  pd.next = best.row?.querySelector('.t').textContent ?? null;   // a sync while dragging can move the positions, the name stays
+  document.querySelectorAll('#boardOv .col').forEach(c => c.classList.toggle('over', c.dataset.col === best.to));
+  flipRows(() => { if (best === pd.spots[0]) slotHome(pd); else if (best.row) best.row.before(pd.slot); else $('list-' + best.to).appendChild(pd.slot); });
 }
 function autoScroll(t) {   // scroll along at the top/bottom edge, faster the closer to the edge – same speed at 60 and 144 Hz
   if (!pd || !pd.active) return;
@@ -6770,7 +6776,7 @@ function autoScroll(t) {   // scroll along at the top/bottom edge, faster the cl
         pd.acc -= step;
         const before = box.scrollTop;
         box.scrollTop += step;
-        if (box.scrollTop !== before) { pd.key = null; dragMove(pd.cx, pd.cy); }
+        if (box.scrollTop !== before) dragMove(pd.cx, pd.cy);
       }
     } else pd.acc = 0;
   }
@@ -6804,6 +6810,7 @@ function endDrag(drop) {
   let done = false;
   const finish = () => {
     if (done) return; done = true; settling = false;
+    document.querySelectorAll('#boardOv .group').forEach(g => g.getAnimations().forEach(a => a.cancel()));
     d.row.classList.remove('dragging'); d.note?.classList.remove('dragging'); document.body.classList.remove('dragActive'); clearDrop();
     const i = state[d.col].indexOf(d.text);   // by name: a sync may have changed the lists meanwhile
     if (commit && i >= 0) {
@@ -6815,18 +6822,17 @@ function endDrag(drop) {
         if (d.col === 'now' && (i === 0 || at === 0)) state.doneText = null;
         save(); render();
       } else moveTo(d.col, i, d.to, at);
-    } else if (drop && d.reject) { warn(tr('full')); renderBoard(); }
-    else renderBoard();
+    } else renderBoard();
     d.ghost.remove();   // only now: the row is already drawn exactly underneath
     if (tap && i >= 0) openEdit(d.text);
   };
   if (calm.matches || !d.slot.isConnected) return finish();
   // glide into the gap and straighten up
   settling = true;
-  let s = d.slot.getBoundingClientRect(); const folded = !s.width, slid = slideY(d.slot.closest('.col'));   // where it ends up, not where a sliding section is right now   // dropped on the folded Someday: into its heading, not to the corner of the screen
-  if (folded) s = document.querySelector(`#boardOv .col[data-col=${d.to || d.col}] .stat`).getBoundingClientRect();
+  // the measured place, not where the gap is right now: it may still be sliding. Folded Someday: into its heading
+  const spot = commit ? d.spot : d.spots[0], board = document.querySelector('#boardOv .board'), b = board.getBoundingClientRect();
   d.ghost.classList.remove('lifted');
-  d.ghost.animate([{ translate: d.ghost.style.translate, opacity: 1 }, { translate: `${s.left - 16}px ${s.top - (folded ? 0 : slid)}px`, opacity: folded ? 0 : 1 }], { duration: 170, easing: DRAG_EASE, fill: 'forwards' }).onfinish = finish;
+  d.ghost.animate([{ translate: d.ghost.style.translate, opacity: 1 }, { translate: `${d.left}px ${b.top - board.scrollTop + spot.y}px`, opacity: spot.folded ? 0 : 1 }], { duration: 170, easing: DRAG_EASE, fill: 'forwards' }).onfinish = finish;
   setTimeout(finish, 400);   // in case the animation never ends (tab in the background)
 }
 addEventListener('pointermove', e => {

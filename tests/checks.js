@@ -940,13 +940,21 @@
       const set = () => { closeMenu(); hideToast(); Object.assign(state, { now: ['A'], backlog: ['B'], later: [], doneText: null, notes: {} }); showView('board'); render(); };
       set(); await wait(300);
       let [x, y] = mid('B'); const [, ya] = mid('A');
-      fire('pointerdown', boardRow('B'), x, y); await wait(200); fire('pointermove', window, x, ya + 15); await tick();
+      fire('pointerdown', boardRow('B'), x, y); await wait(200); fire('pointermove', window, x, ya + 40); await tick();
       check('TC84 Leerer Bereich sieht beim Ziehen leer aus', $('list-backlog').classList.contains('isEmpty') && getComputedStyle(document.querySelector('#boardOv .board')).overflowY === 'hidden');
-      state.backlog = ['Neu', 'B']; state.now = ['C', 'A']; render(); fire('pointerup', window, x, ya + 15); await wait(450);
+      state.backlog = ['Neu', 'B']; state.now = ['C', 'A']; render(); fire('pointerup', window, x, ya + 40); await wait(450);
       check('TC84 Sync beim Ziehen: richtige Aufgabe', state.now.join() === 'C,A,B' && state.backlog.join() === 'Neu', state.now + ' | ' + state.backlog);
       set(); [x, y] = mid('A');
       fire('pointerdown', boardRow('A'), x, y); await wait(200); fire('pointerdown', boardRow('B'), x, mid('B')[1], 8); fire('pointerup', window, x, mid('B')[1], 8); fire('pointermove', window, x, y + 20); fire('pointerup', window, x, y + 20); await wait(450);
       check('TC84 Zweiter Finger: keine Karte bleibt hängen', !document.querySelector('.dragGhost, .dropSlot') && !document.body.classList.contains('dragActive') && !$('taskOv').classList.contains('open'));
+      // TC87 The gap moves the sections; that must not move the target again: at every height the finger can rest, and there is no height without a target
+      set(); Object.assign(state, { backlog: ['B', 'D', 'E'], later: ['F'], laterOpen: false }); render(); [x, y] = mid('E');
+      fire('pointerdown', boardRow('E'), x, y); await wait(200); const jumpy = [];
+      for (let to = 90; to < innerHeight - 90; to += 12) {
+        const seen = new Set(); for (let k = 0; k < 4; k++) { fire('pointermove', window, x, to + k % 2); await tick(); if (k) seen.add([...document.querySelectorAll('.col.over')].map(c => c.dataset.col) + [...document.querySelectorAll('#boardOv .rowi, .dropSlot')].map(e => e.className.includes('dropSlot') ? '|' : e.dataset.i).join('')); }
+        if (seen.size > 1 || !document.querySelector('.col.over')) jumpy.push(to);
+      }
+      check('TC87 Ziehen: das Ziel bleibt ruhig', !jumpy.length, jumpy.join()); fire('pointercancel', window, x, 300); await wait(450);
       set(); [x, y] = mid('A'); fire('pointerdown', boardRow('A'), x, y); await wait(200); fire('pointerup', window, x, y); await wait(450);
       check('TC84 Langsames Antippen öffnet', $('taskOv').classList.contains('open')); close('taskOv', true); await wait(300); showView('start');
     }

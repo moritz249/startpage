@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Ziehen ohne Hin- und Herspringen, Version 192)**:
+- Anlass: zweite Aufnahme von Mo. Zwischen den Bereichen sprang das Ziel bei ruhigem Finger hin und her: Die Lücke verschob die Überschriften, und das änderte wieder das Ziel
+- Alle möglichen Plätze werden jetzt einmal beim Anheben gemessen, ohne Lücke (`dropSpots()`). Es gilt der Platz, der der Karte am nächsten ist. Nie wieder das Ziel aus der laufenden Anzeige berechnen
+- Zwischen den Bereichen gibt es keine Stelle ohne Ziel mehr. Am Rechner gilt neben dem Board weiter: zurück an den alten Platz
+- Karten wachsen und schrumpfen im selben Tempo wie die Zeilen, Überschriften liegen nicht mehr kurz über der Karte
+- Framework7 rechnet beim Sortieren auch mit festen Plätzen, sortiert aber nur innerhalb einer Liste. Deshalb nur das Prinzip übernommen
+- checks.js: TC87 neu (schlägt bei Version 191 an), TC84 angepasst. iPhone 13 397/397, Desktop 363/363. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 02.01.2027 (Nach rechts wischen = Erledigt, gleitende Tab-Markierung, Version 191)**:
 - Wunsch Mo nach dem Versuch mit Framework7: auf dem Board nach rechts wischen erledigt, auch im einfachen Modus. Kurz zeigt den grünen Knopf, ab 40 % der Zeile sofort, mit Rückgängig. Routinen: weiter nur nach links
 - Ebenfalls Wunsch Mo: die Markierung in der Tab-Leiste gleitet zum neuen Tab (`slideTab()`), ohne Bewegung bei „Bewegung reduzieren“
