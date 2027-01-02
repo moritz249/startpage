@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Erledigt mittig, Meldung über dem Knopf, Version 197)**:
+- Rückmeldung eines Testers: „Erledigt“ saß wegen des + links der Mitte, und die Meldung „… erledigt“ rutschte nach der Pause auf den Knopf
+- Links steht jetzt ein leerer Platz so breit wie das +. „Erledigt“ und „Weiter mit …“ sind dadurch mittig und etwas schmaler
+- Die Meldung steht auf Start immer über der Knopfreihe (`--homeB`). Vorher galt das nur mit Aufgabe oder in der Pause, nicht bei „Neue Aufgabe“
+- checks.js: TC2 erweitert. iPhone 13 409/409, Desktop 375/375. iPhone- und Android-App: Knopf dort noch nicht mittig (docs/parity.md). Nicht geprüft: echtes iPhone, Safari
+
 **Stand 02.01.2027 (Erster Start mit Fokus, Version 196)**:
 - Wunsch Mo: „Default ist mit Fokus“, „wenn man die App zum erstmal öffnet“. Ersetzt „Erster Start immer einfach“ (Version 152)
 - „Los geht’s“ öffnet Start mit dem Feld für die erste Aufgabe, danach die kurze Tour. „Einfach“ steht weiter in den Optionen. Wer Mono schon nutzt, behält seinen Modus
