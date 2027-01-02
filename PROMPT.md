@@ -4,11 +4,18 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 02.01.2027 (Erster Start mit Fokus, Version 195)**:
+**Stand 02.01.2027 (Erster Start mit Fokus, Version 196)**:
 - Wunsch Mo: „Default ist mit Fokus“, „wenn man die App zum erstmal öffnet“. Ersetzt „Erster Start immer einfach“ (Version 152)
 - „Los geht’s“ öffnet Start mit dem Feld für die erste Aufgabe, danach die kurze Tour. „Einfach“ steht weiter in den Optionen. Wer Mono schon nutzt, behält seinen Modus
 - Gilt auch für die iPhone- und die Android-App, dort auch nach „Alles zurücksetzen“
-- checks.js: TC50 angepasst. iPhone 13 407/407, Desktop 373/373. Nicht geprüft: echtes iPhone, Safari
+- checks.js: TC50 angepasst. iPhone 13 408/408, Desktop 374/374. Nicht geprüft: echtes iPhone, Safari
+
+**Stand 02.01.2027 (Installieren: jeder Browser bekommt den passenden Hinweis, Version 195)**:
+- Frage Mo: „geht nur in Safari, können wir das prüfen?“ Seit iOS 16.4 können es auch Chrome, Edge und Firefox. Apple überlässt es jedem Browser, ob er „Zum Home-Bildschirm“ anbietet
+- `instKind()` erkennt den Browser. iPhone: Safari und Chrome zeigen die Animation, Edge und Firefox vier kurze Schritte, alle anderen „Öffne Mono dafür in Safari.“ mit „Link kopieren“. Vorher bekamen Edge und DuckDuckGo den Safari-Weg gezeigt
+- Android: Dialog des Browsers oder Schritte wie bisher. DuckDuckGo und Browser in anderen Apps: „Öffne Mono dafür in Chrome.“
+- Wer in so einem Browser schon Aufgaben hat, kann sie jetzt auch von dort mitnehmen
+- checks.js: TC62 erweitert. iPhone 13 1359/1360 (auch als Safari 27), Desktop 1325/1326. TC83 schlägt im leeren Testprofil fehl, auf main genauso. Chrome-Weg nach Mos Aufnahme vom iPhone gezeichnet: „Teilen“ links neben der Adresse, dann „Mehr anzeigen“. Nicht geprüft: echte Geräte mit Edge, Firefox, DuckDuckGo. Brave auf dem iPhone kann es laut Brave-Forum nicht (Dezember 2026) und wird zu Safari geschickt
 
 **Stand 02.01.2027 (Großer Titel wird beim Scrollen klein, Version 194)**:
 - Wunsch Mo mit Aufnahme der iPhone-Einstellungen: derselbe Effekt auf dem Board und in den Optionen. Der große Titel geht mit dem Inhalt nach oben weg, der kleine wird in der Mitte scharf (`bigTitle()`, `.navT`)
