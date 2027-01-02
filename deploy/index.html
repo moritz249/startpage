@@ -1489,6 +1489,11 @@
   .rNav h2 { grid-column: 2; font-size: 17px !important; font-weight: 600 !important; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50vw; }
   .rNav > .rGo { grid-column: 3; justify-self: end; }
   .bhead h2, #setOv:not(.sub) .phead h2, #routOv .phead h2 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  /* Board and Options like the iPhone settings: the large title leaves with the content (--ty, bigTitle()), the small one comes into focus in the middle */
+  .navT { position: absolute; left: 0; right: 0; align-self: center; text-align: center; font: 600 17px/1.3 var(--tf, inherit); pointer-events: none; opacity: 0; filter: blur(7px); transform: translateY(7px); transition: opacity .24s ease, filter .24s ease, transform .24s ease; }
+  :is(#boardOv, #setOv:not(.sub)).scrolled .navT { opacity: 1; filter: none; transform: none; }
+  #boardT, #setOv:not(.sub) #setTitle { transform: translateY(calc(var(--ty, 0) * -1px)); opacity: calc((28 - var(--ty, 0)) / 20); }
+  @media (prefers-reduced-motion: reduce) { .navT { filter: none; transform: none; } #boardT, #setOv:not(.sub) #setTitle { transform: none; } }
   .bhr .round { width: 40px; height: 40px; }
   .bhr .round svg { width: 18px; height: 18px; }
   #toast { bottom: calc(var(--tabH) + 20px); }
@@ -2432,7 +2437,7 @@
   <div class="overlay" id="boardOv">
     <div class="panel">
       <header class="bhead">
-        <h2 id="boardT" data-t="board">Board</h2>
+        <h2 id="boardT" data-t="board">Board</h2><span class="navT" aria-hidden="true"></span>
         <div class="bhr">
         <button type="button" class="round" id="boardHelp" data-t-title="help" data-t-aria="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.01"/></svg></button>
         <button type="button" class="pill" id="routFromBoard" data-t-title="routTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span data-t="routines">Routinen</span></button>
@@ -2650,7 +2655,7 @@
   <!-- Settings -->
   <div class="overlay" id="setOv">
     <div class="panel">
-      <div class="phead"><button type="button" class="xbtn" id="setBack" hidden data-t-aria="back" data-t-title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="setTitle">Einstellungen</h2></div>
+      <div class="phead"><button type="button" class="xbtn" id="setBack" hidden data-t-aria="back" data-t-title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="setTitle">Einstellungen</h2><span class="navT" aria-hidden="true"></span></div>
       <!-- Overview like in the iPhone settings: rows with icon and arrow lead to sub-pages -->
       <div class="sPage" data-page="main">
         <div class="card nav" id="instCard" hidden>
@@ -7050,8 +7055,21 @@ function open(id) {
   window.tourHideIf?.(); window.syncTabs?.();
   const p = $(id).querySelector('.panel');
   if (p && !p.contains(document.activeElement)) p.focus({ preventScroll: true });
+  bigTitle(id);
   if (id === 'instOv') instPlay();
 }
+// Large title of Board and Options: follows the content by --ty px, then the small one takes over
+const TITLE_BOX = { boardOv: '.board', setOv: '.panel' };
+function bigTitle(id) {
+  if (!TITLE_BOX[id]) return;
+  const ov = $(id), box = ov.querySelector(TITLE_BOX[id]), name = ov.querySelector('h2').textContent, small = ov.querySelector('.navT');
+  let y = box.scrollTop;
+  if (y > 0 && box.scrollHeight - box.clientHeight < 40) y = 0;   // hardly anything to scroll: the title would stop half faded
+  if (y < 0 && (id === 'setOv' || $('boardTip').offsetHeight || $('boardHint').offsetHeight)) y = 0;   // iOS bounce: Options moves its bar itself; on the board a tip lies in between
+  ov.style.setProperty('--ty', Math.min(y, 44)); ov.classList.toggle('scrolled', y > 26);
+  if (small.textContent !== name) small.textContent = name;
+}
+Object.entries(TITLE_BOX).forEach(([id, box]) => $(id).querySelector(box).addEventListener('scroll', () => bigTitle(id), { passive: true }));
 // quiet: don't return focus (switching between tabs on the phone)
 function close(id, quiet) {
   if (menuFor && $(id).contains(menuFor.anchor)) closeMenu();   // e.g. the icon grid of “New task”
@@ -7578,7 +7596,7 @@ function setGo(pg, anim = true) {
   document.querySelectorAll('#setOv .sPage').forEach(p => { p.hidden = p.dataset.page !== pg; p.classList.remove('in', 'inB'); });
   const main = pg === 'main', cur = document.querySelector(`#setOv .sPage[data-page="${pg}"]`);
   $('setBack').hidden = main; $('setTitle').textContent = tr(SET_T[pg]); $('setOv').classList.toggle('sub', !main);
-  $('setOv').querySelector('.panel').scrollTop = 0;
+  $('setOv').querySelector('.panel').scrollTop = 0; bigTitle('setOv');
   if (anim) { void cur.offsetWidth; cur.classList.add(main || SET_UP[from] === pg ? 'inB' : 'in'); }
   if (pg === 'feedback') renderFeedback();
   if (pg === 'look') renderLookNav(); else if (pg === 'icons') renderDefIcon();

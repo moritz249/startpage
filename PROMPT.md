@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Großer Titel wird beim Scrollen klein, Version 193)**:
+- Wunsch Mo mit Aufnahme der iPhone-Einstellungen: derselbe Effekt auf dem Board und in den Optionen. Der große Titel geht mit dem Inhalt nach oben weg, der kleine wird in der Mitte scharf (`bigTitle()`, `.navT`)
+- Gibt es kaum etwas zu scrollen, bleibt der große Titel stehen. Mit „Bewegung reduzieren“ nur ein- und ausblenden. Unterseiten der Optionen und Routinen unverändert
+- iPhone 13 397/397, Desktop 363/363. Nicht geprüft: echtes iPhone, Safari (dort auch das Nachfedern ganz oben)
+
 **Stand 02.01.2027 (Ziehen ohne Hin- und Herspringen, Version 192)**:
 - Anlass: zweite Aufnahme von Mo. Zwischen den Bereichen sprang das Ziel bei ruhigem Finger hin und her: Die Lücke verschob die Überschriften, und das änderte wieder das Ziel
 - Alle möglichen Plätze werden jetzt einmal beim Anheben gemessen, ohne Lücke (`dropSpots()`). Es gilt der Platz, der der Karte am nächsten ist. Nie wieder das Ziel aus der laufenden Anzeige berechnen
