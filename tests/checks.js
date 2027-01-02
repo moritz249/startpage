@@ -112,11 +112,11 @@
     {
       const pick = (btn, key) => { $(btn).click(); const b = [...document.querySelectorAll('#rowMenu .mi')].find(x => x.firstChild.textContent === tr(key)); b?.click(); return !!b; }, keep = JSON.stringify(state);
       state.notes = { 'Angebot für Kunde schreiben': 'x' }; render(); await tick();
-      const off = pick('startMenu', 'dotsDone') && !$('done').getClientRects().length, on = pick('startMenu', 'dotsDone') && !!$('done').getClientRects().length;
+      state.startDone = false; applyShows(); const done = !!$('done').getClientRects().length;   // “off” saved by an older version no longer hides Done
       state.backlog = ['C', 'A', 'B']; state.due = { B: { d: dayPlus(1) } }; openBoard(); render(); await tick();
       const now = state.now.join(), name = pick('boardMenu', 'dotsByName') && state.backlog.join() === 'A,B,C', due = pick('boardMenu', 'dotsByDue') && state.backlog.join() === 'B,A,C';
       const circle = pick('boardMenu', 'dotsCircle') && !document.querySelector('#boardOv .chk').getClientRects().length; pick('boardMenu', 'dotsCircle');
-      check('TC75 ⋯-Menüs: ein- und ausblenden, sortieren', off && on && name && due && circle && state.now.join() === now && !menuFor, [off, on, name, due, circle].join());
+      check('TC75 ⋯-Menüs: ein- und ausblenden, sortieren', done && name && due && circle && state.now.join() === now && !menuFor, [done, name, due, circle].join());
       close('boardOv', true); Object.assign(state, JSON.parse(keep)); applyShows(); render(); hideToast(); await tick();
     }
 

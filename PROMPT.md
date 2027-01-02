@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 („Erledigt“ ist immer da, Version 189)**:
+- Anlass: Mo vermisste den Knopf auf dem iPhone zweimal. Auf den Screenshots fehlt nur „Erledigt“, das runde + ist da: genau so sah Start mit ausgeschaltetem „Erledigt“ anzeigen aus
+- Der Schalter in ⋯ ist weg (Web-App). Ein gespeichertes „aus“ (`startDone`) wird gelöscht. iPhone- und Android-App haben ihn noch
+- checks.js: TC75 angepasst. Nicht geprüft: echtes iPhone
+
 **Stand 01.01.2027 (12 Farben für Aufgaben, Version 188)**:
 - Wunsch Mo: mehr Farben. Neu: Rosa, Braun, Limette, Türkis, Indigo, Grau, auch für Routinen. Überall zwei Reihen zu sechs, Tasten 1–9 für die ersten neun
 - Die nativen Apps kennen nur sechs Farben und würden andere beim Schreiben löschen. Deshalb steht in `colors` die nächste alte Farbe (Grau: keine) und in `shades` die genaue, bei Routinen `color` und `shade` (docs/sync-format.md). iPhone und Android zeigen bis zu ihrer Anpassung die alte Farbe
