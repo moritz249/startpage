@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Standard-Symbol, Version 189)**:
+- Wunsch Mo: nicht jedes Mal ein Symbol wählen müssen. Neu: Optionen → Aussehen → Symbole → Standard-Symbol (`state.defIcon`, nur dieses Gerät, anfangs aus)
+- Neue und aus „Erledigt“ zurückgeholte Aufgaben bekommen es. Beim Anlegen ist es vorausgewählt und lässt sich ändern oder entfernen. Bestehende Aufgaben bleiben, wie sie sind
+- iPhone- und Android-App: offen (docs/parity.md)
+- iPhone 13 391/391, Desktop 363/363, dazu der ganze Weg in Chromium durchgespielt. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 01.01.2027 (12 Farben für Aufgaben, Version 188)**:
 - Wunsch Mo: mehr Farben. Neu: Rosa, Braun, Limette, Türkis, Indigo, Grau, auch für Routinen. Überall zwei Reihen zu sechs, Tasten 1–9 für die ersten neun
 - Die nativen Apps kennen nur sechs Farben und würden andere beim Schreiben löschen. Deshalb steht in `colors` die nächste alte Farbe (Grau: keine) und in `shades` die genaue, bei Routinen `color` und `shade` (docs/sync-format.md). iPhone und Android zeigen bis zu ihrer Anpassung die alte Farbe

@@ -70,6 +70,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Same look on all devices | ✓ | ✓ | ✓ |
 | App icon: dark and tinted form, choice of colours | – | ✓ | tinted ✓ (Android 13), choice of colours **open** |
 | Size of the task | ✓ | ✓ | ✓ |
+| Default icon for new tasks | ✓ | **open** | **open** |
 | Size of buttons and timer; align left; shapes; emoji; no icons | ✓ | ✓ | ✓ |
 | Drawn extras: grain on Papier, viewfinder corners on Taktik, Bauhaus bars | ✓ | – | **open** |
 
