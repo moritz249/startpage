@@ -907,9 +907,10 @@
     {
       const list = [{ t: 'Alt 1', at: 2000, ms: 60000 }, { t: 'Alt 2', at: 1000 }]; Object.assign(state, { history: list, historyDel: 0 }); render();
       openBoard(); $('histBtn').click(); await tick();
-      const b = $('histClear').getBoundingClientRect(), p = $('histOv').querySelector('.panel').getBoundingClientRect();
-      check('TC48 Liste leeren sichtbar und groß genug', b.height >= 44 && b.bottom <= Math.min(p.bottom, innerHeight), `${b.height} / ${b.bottom}`);
-      $('histClear').click(); await tick();
+      check('TC48 Erledigt ist eine Seite mit Tagen', $('histList').querySelectorAll('.hDay').length === 1 && $('histList').querySelectorAll('.hrow').length === 2 && $('histOv').querySelector('.panel').offsetHeight === innerHeight);
+      $('histMenu').click(); const b = $('rowMenu').querySelector('.danger'), box = b.getBoundingClientRect();
+      check('TC48 Liste leeren sichtbar', b.textContent === tr('histClear') && box.height > 0 && box.bottom <= innerHeight, `${box.height} / ${box.bottom}`);
+      b.click(); await tick();
       check('TC48 Leeren leert und schließt die Liste', !state.history.length && state.historyDel > 0 && $('histBtn').hidden && !$('histOv').classList.contains('open'));
       const m = mergeSync({ ...JSON.parse(syncPayload()), historyDel: 0, history: list }, JSON.parse(syncPayload()));
       check('TC48 Sync holt Geleertes nicht zurück', !m.history.length && m.historyDel === state.historyDel, JSON.stringify(m.history));

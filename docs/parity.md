@@ -42,6 +42,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | New and restored tasks go to Next, also when Now is empty | ✓ | ✓ | ✓ |
 | Done list with restore, suggestions while adding | ✓ | ✓ | ✓ |
 | Clear the Done list | ✓ | ✓ | ✓ |
+| Done list as its own page with a timeline by day | ✓ | – | – |
 | Routines: templates, editor, run, short version, days, reminder, reading aloud | ✓ | ✓ | ✓ |
 | Start link of a routine | ✓ | ✓ own address `mono-focus:` | ✓ |
 | Simple mode: one list, without focus, and its options | ✓ | ✓ | ✓ |

@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Erledigt als Seite mit Timeline, Version 197)**:
+- Rückmeldung eines Nutzers, von Mo zum Umsetzen gegeben: Das Pop-up „Erledigt“ passt nicht bei vielen Einträgen und belohnt nicht
+- Eigene Seite wie „Aufgabe bearbeiten“ (Zurück, Wischen, Tabs bleiben). Ein Abschnitt pro Tag mit Anzahl, gefüllte Haken an einer Linie, Uhrzeit und Fokuszeit. Beim Öffnen erscheinen die Haken nacheinander, mit „Bewegung reduzieren“ nicht
+- „Liste leeren“ steht jetzt in ⋯ oben rechts, der Info-Text ist weg. Daten und Sync unverändert
+- iPhone- und Android-App: offen (docs/parity.md)
+- checks.js: TC48 angepasst. iPhone 13 409/409, Desktop 375/375. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 02.01.2027 (Erster Start mit Fokus, Version 196)**:
 - Wunsch Mo: „Default ist mit Fokus“, „wenn man die App zum erstmal öffnet“. Ersetzt „Erster Start immer einfach“ (Version 152)
 - „Los geht’s“ öffnet Start mit dem Feld für die erste Aufgabe, danach die kurze Tour. „Einfach“ steht weiter in den Optionen. Wer Mono schon nutzt, behält seinen Modus
