@@ -165,6 +165,7 @@
   #notes.tapEdit { cursor: pointer; }
   #noteHide { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 6px; color: var(--muted); font-size: 18px; line-height: 1; background: none; }
   #noteHide.down svg { transform: rotate(180deg); }
+  #notes.one #noteHide { top: 0; bottom: 0; margin: auto 0; } #notes.one #noteV { padding-inline: 20px 44px; } @media (pointer: coarse) { #noteV { outline: none; } #noteHide:hover { background: none; } }
   #noteHide:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); }
   #noteShow:not([hidden]) { display: flex; align-items: center; gap: 6px; margin: 0 auto; min-height: 28px; padding: 2px 10px; border-radius: 6px; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-size: 14px; background: none; }
   #noteShow:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
@@ -190,6 +191,7 @@
   #noteV > div { width: fit-content; max-width: 100%; margin-inline: auto; }
   #noteV.list > div { width: auto; } #noteV.list { width: fit-content; max-width: 100%; min-width: min(260px, 100%); margin: 0 auto; }
   #noteV:not(.list) { text-align: center; }
+  html body #notes.one #noteV { padding-right: 44px; }
   #noteV .mdS > span { color: var(--fg); } #noteV .mdN { white-space: nowrap; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-size: 14px; margin-left: 2px; }
   #notes.tapEdit #noteV { cursor: pointer; }
   body:is([data-style=raster], .grid) #noteV { margin-left: 0; padding-left: 0; text-align: left; } body:is([data-style=raster], .grid) #noteV > div { margin-left: 0; }
@@ -202,6 +204,32 @@
   .rGrp:has(> #teNote) { overflow: clip; } .rGrp .mdBar { position: sticky; bottom: 0; margin: 0 1px 1px; padding: 0 7px 5px; border-radius: 0 0 calc(var(--brl) + 1px) calc(var(--brl) + 1px); background: var(--row); }   /* stays above the keyboard while the note grows */
   #noteOv .mdBar { margin: 8px -4px -6px; }
   .rGrp:has(> #teNote) > *::before { display: none; }
+  /* A note with steps or points is edited entry by entry (noteRows): tap = write, handle = drag, × = remove */
+  .nRows { font-size: 16px; line-height: 1.45; color: var(--fg); }
+  .nList { position: relative; }
+  .nR { position: relative; display: flex; align-items: flex-start; min-height: 44px; box-sizing: border-box; border-radius: 10px; }
+  .nR.in { padding-left: 24px; }
+  .nR > :is(button, i) { flex: none; display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font-style: normal; }
+  .nR > button { cursor: pointer; } .nR > button svg { width: 18px; height: 18px; }
+  .nR .nC i { display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box; border: 1.6px solid var(--muted); border-radius: 50%; color: transparent; } .nR .nC svg { width: 13px; height: 13px; }
+  .nR .nC[aria-checked=true] i { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  .nR .nT { position: relative; flex: 1; min-width: 0; align-self: center; padding: 10px 0; }
+  .nR:is(.kP, .kH) .nT { padding-left: 10px; } .nR.kH .nT { font-weight: 700; font-size: 1.1em; }
+  .nR .nT > span { display: block; min-height: 1.45em; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; position: relative; z-index: 1; } .nR .nT > span a { pointer-events: auto; }
+  .nR.done .nT > span { text-decoration: line-through; opacity: .85; }
+  html body .panel .nR .nT > textarea { position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; resize: none; overflow: hidden; color: transparent; caret-color: var(--fg); font: inherit; letter-spacing: inherit; overflow-wrap: anywhere; }
+  .nR:is(.kP, .kH) .nT > textarea { left: 10px; width: calc(100% - 10px); }
+  html body .panel .nR .nT > textarea:focus { color: var(--fg); } .nR .nT:focus-within > span { visibility: hidden; }
+  .nR .nX { display: none; } .nR:focus-within .nX { display: grid; }
+  .nR .nG { cursor: grab; touch-action: none; } .nList > .nR:only-child .nG { visibility: hidden; }
+  .nList.drag > .nR { transition: translate .18s cubic-bezier(.2, .8, .2, 1); user-select: none; -webkit-user-select: none; }
+  .nList.drag > .nR.lifted { z-index: 2; transition: none; background: var(--row, var(--panel, var(--bg))); box-shadow: 0 8px 24px rgba(0,0,0,.18); cursor: grabbing; }
+  .nAdd { display: flex; align-items: center; min-height: 44px; padding: 0 12px 0 0; border-radius: 10px; background: none; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); font: inherit; cursor: pointer; }
+  .nAdd svg { width: 18px; height: 18px; margin: 0 11px; }
+  .nAdd:hover { color: var(--fg); }
+  @media (prefers-reduced-motion: reduce) { .nList.drag > .nR { transition: none; } }
+  .rGrp .nRows { padding: 2px 6px 6px; } #noteR { margin: 0 -8px; overflow-y: auto; max-height: 55vh; }
+  .nRows:not([hidden]):not(:focus-within) + .mdBar { display: none; }
   #teNoteV { padding: 6px 16px 14px; font-size: 16px; line-height: 1.45; cursor: text; outline-offset: -2px; }
   .rowi .noteI { flex: none; width: 32px; height: 32px; margin: 0 -6px; border-radius: var(--brs); display: grid; place-items: center; color: var(--muted); }
   .rowi .noteI svg { width: 16px; height: 16px; pointer-events: none; }
@@ -1654,7 +1682,7 @@
     body:has(:is(#addOv, #noteOv).open) :is(#boardOv, #setOv) { transform: translateY(var(--vvTop, 0px)); }
     body:has(:is(#addOv, #noteOv).open) :is(#stage, #actionsHome, #tabbar) { margin-top: var(--vvTop, 0px); margin-bottom: calc(-1 * var(--vvTop, 0px)); }   /* no transform: the tab bar has its own, and Done must stay fixed to the window */
     /* Note on the iPhone: its own field right above the keyboard; the note below the task is display only */
-    #noteE { max-height: calc(var(--vvH, 100dvh) - 200px); }
+    :is(#noteE, #noteR) { max-height: calc(var(--vvH, 100dvh) - 200px); }
     #histOv, #helpOv { z-index: 12; }
   }
   @keyframes viewIn { from { opacity: 0; } }
@@ -2402,7 +2430,7 @@
       <div class="phead rNav"><button type="button" class="xbtn rBack" data-close data-t-aria="routBack" data-t-title="routBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2 data-t="editTask">Aufgabe bearbeiten</h2></div>
       <div class="stHead"><button type="button" class="stIco" id="teIcon" aria-haspopup="menu" aria-expanded="false"></button><textarea id="teName" rows="1" maxlength="200" autocomplete="off" enterkeyhint="done" data-t-ph="addPh" data-t-aria="taskName"></textarea></div>
       <p id="teHint" role="status"></p>
-      <div class="rGrp"><label class="teNoteL" for="teNote" data-t="noteLbl">Notiz</label><textarea id="teNote" rows="2" maxlength="2000" data-t-ph="noteBig"></textarea><div id="teNoteV" class="md" hidden tabindex="0" role="group" data-t-aria="noteEdit"></div><div class="mdBar" role="toolbar" data-for="teNote" data-t-aria="mdBar"></div></div>
+      <div class="rGrp"><label class="teNoteL" for="teNote" data-t="noteLbl">Notiz</label><textarea id="teNote" rows="2" maxlength="2000" data-t-ph="noteBig"></textarea><div id="teNoteV" class="md" hidden tabindex="0" role="group" data-t-aria="noteEdit"></div><div id="teNoteR" class="nRows" hidden role="group" data-t-aria="noteLbl"></div><div class="mdBar" role="toolbar" data-for="teNote" data-t-aria="mdBar"></div></div>
       <div class="rGrp stGrp">
         <div class="stRow"><label for="teDue" data-t="dueLbl">Fällig am</label><span class="teVal"><span class="teIn"><input type="date" id="teDue" max="2099-12-31"><span aria-hidden="true" data-t="dueNone">Kein Datum</span></span><button type="button" id="teDueX" data-t-aria="dueRemove" data-t-title="dueRemove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span></div>
         <div class="stRow" id="teRem"><label for="teRemOn" data-t="remLbl">Erinnerung</label><span class="teVal"><span class="teIn"><input type="time" id="teTime" data-t-aria="remTime"></span><input type="checkbox" class="switch" id="teRemOn" aria-describedby="teDueHint"></span></div>
@@ -2428,7 +2456,7 @@
       <div class="phead"><button type="button" class="xbtn" data-close data-t-aria="close" data-t-title="closeTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><h2 id="noteOvT" data-t="noteLbl">Notiz</h2></div>
       <p class="hint" id="noteFor"></p>
       <textarea id="noteE" rows="6" maxlength="2000" data-t-ph="noteBig" data-t-aria="noteLbl"></textarea>
-      <div class="mdBar" role="toolbar" data-for="noteE" data-t-aria="mdBar"></div>
+      <div id="noteR" class="nRows" hidden role="group" data-t-aria="noteLbl"></div><div class="mdBar" role="toolbar" data-for="noteE" data-t-aria="mdBar"></div>
       <form id="resForm" hidden><input type="text" id="resE" maxlength="200" autocomplete="off" enterkeyhint="done" data-t-ph="resPh" aria-labelledby="noteOvT"><button type="submit" class="pill" data-t="resOk">Fertig</button></form>
     </div>
   </div>
@@ -3771,7 +3799,7 @@ const I18N = {
     ownSaved: x => `${q(x)} gespeichert`, ownGone: x => `${q(x)} gelöscht`, ownInfoAria: 'Info zu eigenen Themes', ownTip: 'Speichert dein Aussehen als neues Theme.',
     lookSyncLbl: 'Auf allen Geräten gleich', lookSyncAria: 'Info zum gemeinsamen Aussehen', lookSyncTip: 'Aus: Dieses Gerät hat sein eigenes Aussehen.',
     boardTipTouch: 'Tipp: Aufgaben halten und ziehen, um sie zu ordnen.', noteShow: 'Notiz zeigen', noteHide: 'Notiz ausblenden', noteBig: 'Zu groß? Zerlege die Aufgabe in kleine Schritte.', noteEdit: 'Notiz, Enter bearbeitet sie', noteMore: 'Ganze Notiz zeigen', noteLess: 'Nur den nächsten Schritt zeigen',
-    mdBar: 'Formatieren', mdTodo: 'Schritte', mdList: 'Liste', mdHead: 'Überschrift', mdBold: 'Fett', mdItal: 'Kursiv', mdStrike: 'Durchgestrichen', stepsOf: (d, n) => `${d} von ${n}`, stepsAll: n => n === 1 ? 'Schritt erledigt' : `Alle ${n} Schritte erledigt`, stepDone: 'Schritt erledigt',
+    mdBar: 'Formatieren', mdTodo: 'Schritte', nStep: 'Schritt', nPoint: 'Punkt', nDel: x => x ? `${q(x)} entfernen` : 'Zeile entfernen', nGone: 'Eintrag entfernt', nMove: 'Verschieben, auch mit ↑ und ↓', mdList: 'Liste', mdHead: 'Überschrift', mdBold: 'Fett', mdItal: 'Kursiv', mdStrike: 'Durchgestrichen', stepsOf: (d, n) => `${d} von ${n}`, stepsAll: n => n === 1 ? 'Schritt erledigt' : `Alle ${n} Schritte erledigt`, stepDone: 'Schritt erledigt',
     resAsk: x => `${q(x)}: Wo machst du später weiter?`, resBtn: 'Notieren', resT: 'Hier mach ich weiter', resPh: 'z. B. Absatz 3 fertig schreiben', resPre: 'Weiter: ', resOk: 'Fertig',
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Der Sync endet auf allen Geräten. Deine Aufgaben bleiben dort erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung. Bitte später nochmal versuchen.', syncGone: 'Sync-Daten gelöscht, Sync ist aus. Deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncHow: 'Ohne Konto, verschlüsselt',
@@ -3827,7 +3855,7 @@ const I18N = {
     iconAskT: 'Deine Aufgaben laden?', iconAskB: 'Nur, wenn der Code von deinem eigenen Gerät ist.', iconAskGo: 'Aufgaben laden',
     fbNav: 'Feedback geben', fbPh: 'Was gefällt dir, was stört dich, was fehlt?', fbMail: 'E-Mail öffnen', fbInfo: x => `Geht mit: ${x}. Keine Aufgaben.`, fbFull: 'Danke für dein Feedback! Morgen kannst du wieder schreiben.', fbCopy: 'Kein Mailprogramm? Adresse kopieren', fbSubject: 'Feedback zu Mono', fbOwn: 'Eigenes Theme', fbDark: 'dunkel', fbLight: 'hell',
     app: 'App', language: 'Sprache', version: 'Version', news: 'Was ist neu', newsList: [
-      ['Schritte in Notizen', 'Große Aufgaben in der Notiz in Schritte zerlegen und einzeln abhaken.'],
+      ['Schritte in Notizen', 'Große Aufgaben in Schritte zerlegen, abhaken, ziehen und mit einem Tipp ändern.'],
       ['Start anpassen', 'Mit Fokus: bis zu drei Bausteine wie Timer, Notiz oder „Heute geschafft“ rund um deine Aufgabe.'],
       ['Theme-Store', 'Zehn weitere Themes zum Ausprobieren und Hinzufügen.'],
       ['Neue Aufgabe', 'Farbe, Notiz, Datum und Erinnerung gleich beim Anlegen.'],
@@ -3906,7 +3934,7 @@ emptyLater: 'Für alles, was warten kann',
     ownSaved: x => `${q(x)} saved`, ownGone: x => `${q(x)} deleted`, ownInfoAria: 'About your own themes', ownTip: 'Saves your look as a new theme.',
     lookSyncLbl: 'Same on all devices', lookSyncAria: 'About the shared look', lookSyncTip: 'Off: this device has its own look.',
     boardTipTouch: 'Tip: hold and drag tasks to sort them.', noteShow: 'Show note', noteHide: 'Hide note', noteBig: 'Too big? Break the task into small steps.', noteEdit: 'Note, press Enter to edit', noteMore: 'Show the whole note', noteLess: 'Show only the next step',
-    mdBar: 'Format', mdTodo: 'Steps', mdList: 'List', mdHead: 'Heading', mdBold: 'Bold', mdItal: 'Italic', mdStrike: 'Strikethrough', stepsOf: (d, n) => `${d} of ${n}`, stepsAll: n => n === 1 ? 'Step done' : `All ${n} steps done`, stepDone: 'Step done',
+    mdBar: 'Format', mdTodo: 'Steps', nStep: 'Step', nPoint: 'Point', nDel: x => x ? `Remove ${q(x)}` : 'Remove line', nGone: 'Entry removed', nMove: 'Move, also with ↑ and ↓', mdList: 'List', mdHead: 'Heading', mdBold: 'Bold', mdItal: 'Italic', mdStrike: 'Strikethrough', stepsOf: (d, n) => `${d} of ${n}`, stepsAll: n => n === 1 ? 'Step done' : `All ${n} steps done`, stepDone: 'Step done',
     resAsk: x => `${q(x)}: where will you pick up later?`, resBtn: 'Note it', resT: 'I’ll continue here', resPh: 'e.g. finish paragraph 3', resPre: 'Continue: ', resOk: 'Done',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'Sync ends on all devices. Your tasks stay on them.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection. Please try again later.', syncGone: 'Sync data deleted, sync is off. Your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncHow: 'No account, encrypted',
@@ -3962,7 +3990,7 @@ emptyLater: 'Für alles, was warten kann',
     iconAskT: 'Load your tasks?', iconAskB: 'Only if the code comes from your own device.', iconAskGo: 'Load tasks',
     fbNav: 'Give feedback', fbPh: 'What do you like, what bothers you, what is missing?', fbMail: 'Open email', fbInfo: x => `Included: ${x}. No tasks.`, fbFull: 'Thank you for your feedback! You can write again tomorrow.', fbCopy: 'No mail app? Copy the address', fbSubject: 'Feedback on Mono', fbOwn: 'Own theme', fbDark: 'dark', fbLight: 'light',
     app: 'App', language: 'Language', version: 'Version', news: 'What’s new', newsList: [
-      ['Steps in notes', 'Break a large task into steps in its note and tick them off one by one.'],
+      ['Steps in notes', 'Break a large task into steps, tick them off, drag them and change them with a tap.'],
       ['Arrange Start', 'With focus: up to three modules such as timer, note or “Done today” around your task.'],
       ['Theme store', 'Ten more themes to try out and add.'],
       ['New task', 'Colour, note, date and reminder right when you add it.'],
@@ -4868,10 +4896,12 @@ function renderNotes() {
   box.hidden = !task; if (!task) return;
   const v = state.notes[task] || '', sheet = noteSheet();
   box.classList.toggle('tapEdit', sheet && !!v.trim());
+  if (!$('noteR').hidden && noteFor) noteRowsShow($('noteR'), state.notes[noteFor] || '');   // the open sheet follows too (undo, sync)
   const has = !!v.trim(), steps = noteSteps(v), one = has && steps.length > 0 && !state.noteAll, folded = has && !steps.length && !!state.noteFold;
   ta.value = v; ta.hidden = true; $('noteV').hidden = $('noteHide').hidden = !has || folded; $('noteShow').hidden = !folded;
   const hide = $('noteHide'), lbl = tr(one ? 'noteMore' : steps.length ? 'noteLess' : 'noteHideT'); hide.title = lbl; hide.setAttribute('aria-label', lbl); hide.classList.toggle('down', one);
   if (steps.length) hide.setAttribute('aria-expanded', String(!one)); else hide.removeAttribute('aria-expanded');
+  box.classList.toggle('one', one);
   drawNote($('noteV'), v, task, one);
 }
 // Fold the note away on Start and back (this device, all tasks). Written and deleted on the task's own page: tap the task.
@@ -4881,7 +4911,7 @@ $('noteHide').onclick = e => { e.stopPropagation(); if (noteSteps(state.notes[st
 $('noteShow').onclick = e => { e.stopPropagation(); foldNote(false); };
 function editNote(line) {   // phones: field above the keyboard, otherwise right here; line = where the click was
   if (!state.notes[state.now[0]]?.trim()) return;
-  if (noteSheet()) { openNote(); return; }
+  if (noteSheet() || noteIsList(state.notes[state.now[0]])) { openNote(); return; }
   const ta = $('noteT'); $('noteV').hidden = true; ta.hidden = false; growNote(); ta.focus({ preventScroll: true }); noteCaret(ta, line);
 }
 noteView($('noteV'), editNote);
@@ -5004,7 +5034,7 @@ document.querySelectorAll('.mdBar').forEach(bar => bar.replaceChildren(...MD_BTN
   const b = document.createElement('button'); b.type = 'button'; b.dataset.md = k; b.innerHTML = svg;
   if (k === 'todo') { const l = document.createElement('span'); l.dataset.t = name; l.textContent = tr(name); b.append(l); } else { b.dataset.tTitle = b.dataset.tAria = name; b.title = tr(name); b.setAttribute('aria-label', b.title); }
   b.onpointerdown = b.onmousedown = e => e.preventDefault();   // the field keeps focus and keyboard
-  b.onclick = () => mdFormat($(bar.dataset.for), k); return b;
+  b.onclick = () => noteBar(bar, k); return b;
 })));
 $('noteT').addEventListener('focus', () => { noteFor = state.now[0]; });
 $('noteT').addEventListener('input', () => { noteFor ||= state.now[0]; noteInput($('noteT')); growNote(); });   // in case no focus event came
@@ -5017,6 +5047,9 @@ $('noteT').addEventListener('keydown', e => {
 function openNote() {
   const task = state.now[0]; if (!task || pausing || state.doneText) return;
   noteFor = task; noteMode(false);
+  const list = noteIsList(state.notes[task]);
+  $('noteR').hidden = !list; $('noteE').hidden = list;
+  if (list) { $('noteFor').textContent = task; noteRowsShow($('noteR'), state.notes[task], true); open('noteOv'); return; }   // no keyboard yet: dragging and ticking don't need it
   const ta = $('noteE'); ta.value = state.notes[task] || '';
   $('noteFor').textContent = task;
   if (window.visualViewport) { $('noteOv').classList.add('kbWait'); clearTimeout(kbT); kbT = setTimeout(() => kbReady(), 800); }
@@ -5025,6 +5058,158 @@ function openNote() {
 }
 $('noteE').addEventListener('input', () => { noteInput($('noteE')); renderNotes(); });
 $('noteE').addEventListener('keydown', noteKey);
+
+/* ---------- A note with steps or points, entry by entry ----------
+   Used on the task's page (#teNoteR) and in the note sheet (#noteR). Each line of the note is a row; box.rows is the model,
+   rowsText() writes it back as Markdown. The text field of a row lies exactly over its formatted text and shows when it has the focus. */
+const rowOf = raw => {
+  const e = raw.match(/^(\s*)[-•*](?: \[([ xX])\]\s*| +)$/); if (e) return { k: e[2] ? 'S' : 'L', t: '', done: !!e[2] && e[2] !== ' ', ind: e[1] };   // a mark without text yet
+  const l = noteLines(raw)[0], list = l.k === 'S' || l.k === 'L';
+  return { k: l.k, t: l.k === 'P' ? raw : l.t, done: !!l.done, ind: list ? raw.match(/^\s*/)[0] : '', num: l.k === 'L' && parseInt(l.n) || 0, lvl: l.k === 'H' ? raw.match(/^#+/)[0] : '' };
+};
+const noteIsList = v => String(v || '').split('\n').some(x => /[SL]/.test(rowOf(x).k));
+function rowsText(rows) {
+  const keep = rows.filter(r => r.k === 'P' || r.t.trim()); let n = 0;
+  return keep.map((r, i) => {
+    if (r.k !== 'L' || !r.num) n = 0;
+    else if (n) n++; else { n = r.num; for (let j = i + 1; keep[j]?.k === 'L' && keep[j].num; j++) n = Math.min(n, keep[j].num); }
+    return r.k === 'P' ? r.t : r.k === 'H' ? (r.lvl || '##') + ' ' + r.t : r.ind + (r.k === 'S' ? r.done ? '- [x] ' : '- [ ] ' : n ? n + '. ' : '- ') + r.t;
+  }).join('\n');
+}
+const rowsTask = box => box === $('teNoteR') ? teText : noteFor;
+function rowsSave(box) {
+  const task = rowsTask(box), v = rowsText(box.rows); if (task == null) return;
+  box.text = v.trim() ? v : '';
+  if ((state.notes[task] || '') === box.text) return;
+  if (box.text) state.notes[task] = box.text; else delete state.notes[task];
+  if (box === $('teNoteR')) $('teNote').value = box.text;
+  save(); renderNotes(); renderBoard();
+}
+function noteRowsShow(box, v, force) { if (!force && box.text === v) return; box.text = v; box.rows = v.split('\n').map(rowOf); rowsDraw(box); }
+function rowsDraw(box, at, pos) {   // at, pos = the row and place for the cursor
+  const list = document.createElement('div'); list.className = 'nList';
+  let n = 0; const nums = box.rows.map((r, i) => { if (r.k !== 'L' || !r.num) return n = 0; if (n) return ++n; n = r.num; for (let j = i + 1; box.rows[j]?.k === 'L' && box.rows[j].num; j++) n = Math.min(n, box.rows[j].num); return n; });
+  box.rows.forEach((r, i) => list.append(rowEl(box, r, nums[i])));
+  const add = document.createElement('button'), last = box.rows.findLast?.(r => /[SL]/.test(r.k)) || [...box.rows].reverse().find(r => /[SL]/.test(r.k));
+  add.type = 'button'; add.className = 'nAdd'; add.innerHTML = mdI('<path d="M12 5.5v13M5.5 12h13"/>'); add.append(tr(last?.k === 'L' ? 'nPoint' : 'nStep'));
+  add.onpointerdown = add.onmousedown = e => e.preventDefault();
+  add.onclick = () => rowsAdd(box, last?.k || 'S');
+  // the row with the cursor has to keep the keyboard: the new one gets the focus before the old one goes
+  const old = [...box.children]; box.append(list, add);
+  if (at != null && list.children[at]) { const t = list.children[at].querySelector('textarea'); t.focus({ preventScroll: true }); t.setSelectionRange(pos ?? t.value.length, pos ?? t.value.length); list.children[at].scrollIntoView({ block: 'nearest' }); }
+  old.forEach(x => x.remove());
+}
+function rowsAdd(box, k) {   // after the last entry of that kind; an empty one there is used again
+  const rows = box.rows; let i = rows.length - 1; while (i >= 0 && !(k === 'H' ? true : /[SL]/.test(rows[i].k))) i--;
+  if (i >= 0 && rows[i].k === k && !rows[i].t.trim()) { rowsDraw(box, i); return; }
+  const num = k === 'L' && rows[i]?.num ? rows[i].num + 1 : 0;
+  rows.splice(i + 1, 0, { k, t: '', done: false, ind: rows[i]?.ind || '', num, lvl: '##' }); rowsDraw(box, i + 1);
+}
+function rowEl(box, r, num) {
+  const el = document.createElement('div'); el.className = `nR k${r.k}` + (r.done ? ' done' : '') + (r.ind?.length > 1 || r.ind === '\t' ? ' in' : ''); el.row = r;
+  const idx = () => box.rows.indexOf(r), btn = (c, svg, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.innerHTML = svg; b.title = label; b.setAttribute('aria-label', label); b.onmousedown = e => e.preventDefault(); return b; };
+  if (r.k === 'S') {
+    const c = btn('nC', `<i>${TICK}</i>`, mdPlain(r.t) || tr('nStep')); c.setAttribute('role', 'checkbox'); c.setAttribute('aria-checked', String(r.done)); c.removeAttribute('title');
+    c.onclick = () => { r.done = !r.done; c.setAttribute('aria-checked', String(r.done)); el.classList.toggle('done', r.done); rowsSave(box); }; el.append(c);
+  } else if (r.k === 'L') { const b = document.createElement('i'); b.textContent = num ? num + '.' : '•'; el.append(b); }
+  const w = document.createElement('div'), sp = document.createElement('span'), ta = document.createElement('textarea'); w.className = 'nT'; w.append(sp, ta); el.append(w);
+  const show = () => { sp.replaceChildren(); mdInline(sp, r.t); sp.append('\u200b'); };
+  ta.value = r.t; ta.rows = 1; ta.autocomplete = 'off'; ta.setAttribute('aria-label', tr(r.k === 'S' ? 'nStep' : r.k === 'L' ? 'nPoint' : 'noteLbl')); show();
+  ta.onfocus = () => { box.cur = r; sp.textContent = ta.value + '\u200b'; };   // as tall as the text with its marks
+  ta.onblur = () => { show(); setTimeout(() => {   // left the note: entries without text go
+    if (!box.isConnected || box.hidden || box.contains(document.activeElement) || !document.hasFocus()) return;
+    const n = box.rows.length; box.rows = box.rows.filter(x => x.k === 'P' || x.t.trim()); if (box.rows.length !== n) rowsDraw(box);
+    if (box === $('teNoteR') && !noteIsList(box.text)) teView();
+  }, 150); };
+  ta.oninput = e => {
+    if (e.isComposing && !ta.value.includes('\n')) { sp.textContent = ta.value + '\u200b'; r.t = ta.value; rowsSave(box); return; }
+    const before = r.t, parts = ta.value.split('\n');
+    if (parts.length === 1) {
+      const m = r.k === 'P' && rowOf(ta.value);   // typing a mark at the start turns the line into an entry
+      if (m && m.k !== 'P' && /\s$/.test(ta.value) && !m.t) { Object.assign(r, m); rowsDraw(box, idx(), 0); return; }
+      r.t = ta.value; if (rowsText(box.rows).length > NOTE_MAX) { r.t = ta.value = before; }
+      sp.textContent = ta.value + '\u200b'; rowsSave(box); return;
+    }
+    // Enter or several pasted lines
+    if (parts.length === 2 && !parts.join('') && r.k !== 'P') { Object.assign(r, { k: 'P', t: '', done: false, ind: '' }); rowsDraw(box, idx()); return; }   // Enter on an empty entry ends the list
+    const at = idx(), tail = ta.value.length - ta.selectionStart, more = parts.slice(1).map((t, n) => { const m = rowOf(t); return m.k !== 'P' ? m : { k: r.k === 'H' ? 'P' : r.k, t, done: false, ind: r.ind, num: r.num && r.num + n + 1, lvl: '' }; });
+    const first = rowOf(parts[0]), old = { ...r }; if (r.k === 'P' && first.k !== 'P') Object.assign(r, first); else r.t = parts[0];
+    box.rows.splice(at + 1, 0, ...more);
+    if (rowsText(box.rows).length > NOTE_MAX) { box.rows.splice(at + 1, more.length); Object.assign(r, old); rowsDraw(box, at); return; }
+    rowsSave(box); rowsDraw(box, at + more.length, Math.max(0, more.at(-1).t.length - tail));
+  };
+  ta.onkeydown = e => {
+    const i = idx(), one = ta.selectionStart === ta.selectionEnd, p = ta.selectionStart;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && /^[bi]$/i.test(e.key)) { e.preventDefault(); mdFormat(ta, e.key.toLowerCase() === 'b' ? 'bold' : 'ital'); }
+    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) e.preventDefault();
+    else if (e.altKey && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); rowsMove(box, i, i + (e.key === 'ArrowUp' ? -1 : 1), p); }
+    else if (e.key === 'Backspace' && one && p === 0 && !e.isComposing) {
+      if (r.k !== 'P' && r.t) { e.preventDefault(); Object.assign(r, { k: 'P', done: false, ind: '' }); rowsSave(box); rowsDraw(box, i, 0); return; }
+      if (!i) { if (r.k !== 'P') { e.preventDefault(); Object.assign(r, { k: 'P', done: false, ind: '' }); rowsSave(box); rowsDraw(box, i, 0); } return; }
+      e.preventDefault(); const up = box.rows[i - 1], len = up.t.length; up.t += r.t; box.rows.splice(i, 1); rowsSave(box); rowsDraw(box, i - 1, len);
+    }
+    else if (one && (e.key === 'ArrowUp' && p === 0 || e.key === 'ArrowDown' && p === ta.value.length)) {
+      const to = el.parentElement.children[i + (e.key === 'ArrowUp' ? -1 : 1)]?.querySelector('textarea'); if (to) { e.preventDefault(); to.focus(); const q0 = e.key === 'ArrowUp' ? to.value.length : 0; to.setSelectionRange(q0, q0); }
+    }
+  };
+  const x = btn('nX', mdI('<path d="M7 7l10 10M17 7L7 17"/>'), tr('nDel', mdPlain(r.t))), g = btn('nG', mdI('<path d="M5 9h14M5 15h14"/>'), tr('nMove'));
+  x.onpointerdown = e => e.preventDefault();   // otherwise the row loses the focus and × goes before the tap counts
+  x.onclick = () => { const had = !!r.t.trim(); if (had) undoable(tr('nGone')); ta.blur(); box.rows.splice(idx(), 1); rowsSave(box); rowsDraw(box); if (!box.rows.length && box === $('teNoteR')) teView(); };
+  g.onkeydown = e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!d) return; e.preventDefault(); const i = idx(); if (rowsMove(box, i, i + d)) box.querySelector('.nList').children[i + d].querySelector('.nG').focus(); };
+  g.onpointerdown = e => rowDrag(e, box, el);
+  el.append(x, g); return el;
+}
+function rowsMove(box, i, to, pos) {
+  if (to < 0 || to >= box.rows.length || to === i) return false;
+  box.rows.splice(to, 0, box.rows.splice(i, 1)[0]); rowsSave(box); rowsDraw(box, pos == null ? null : to, pos); return true;
+}
+// All places are measured once when lifting; the nearest one counts. The other rows only slide, the order changes on release
+function rowDrag(e, box, el) {
+  if (e.button !== 0 || !e.isPrimary) return;
+  e.preventDefault();
+  const list = el.parentElement, els = [...list.children], from = els.indexOf(el), h = els.map(x => x.offsetHeight), tops = els.map(x => x.offsetTop), y0 = e.clientY;
+  const others = els.filter(x => x !== el), sc = box === $('noteR') ? box : box.closest('.panel'), s0 = sc.scrollTop, max = list.offsetHeight - h[from];
+  const spots = els.map((_, k) => els.filter(x => x !== el).slice(0, k).reduce((a, x) => a + h[els.indexOf(x)], 0));
+  let to = from, y = y0, raf = 0;
+  list.classList.add('drag'); el.classList.add('lifted'); try { e.target.closest('button').setPointerCapture(e.pointerId); } catch {}
+  const place = () => {
+    const top = Math.max(-8, Math.min(max + 8, tops[from] + y - y0 + sc.scrollTop - s0)); el.style.translate = `0 ${top - tops[from]}px`;
+    to = spots.reduce((b, sp, k) => Math.abs(sp - top) < Math.abs(spots[b] - top) ? k : b, 0);
+    others.forEach((x, k) => { const own = els.indexOf(x), d = own > from && k < to ? -h[from] : own < from && k >= to ? h[from] : 0; x.style.translate = d ? `0 ${d}px` : ''; });
+  };
+  const frame = () => {   // near the edge the page scrolls along
+    const b = sc.getBoundingClientRect(), d = y < b.top + 48 ? -6 : y > Math.min(b.bottom, innerHeight) - 48 ? 6 : 0, t = tops[from] + y - y0 + sc.scrollTop - s0;
+    if (d && t > 0 && t < max) { sc.scrollTop += d; place(); }
+    raf = requestAnimationFrame(frame);
+  };
+  const move = ev => { if (ev.pointerId === e.pointerId) { y = ev.clientY; place(); } };
+  const end = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    cancelAnimationFrame(raf); removeEventListener('pointermove', move); ['pointerup', 'pointercancel'].forEach(t => removeEventListener(t, end));
+    const at = el.getBoundingClientRect().top; list.classList.remove('drag'); el.classList.remove('lifted'); els.forEach(x => { x.style.translate = ''; });
+    if (ev.type === 'pointercancel' || !el.isConnected || box.rows.indexOf(el.row) !== from) return;
+    if (to !== from) rowsMove(box, from, to);
+    const now = box.querySelector('.nList').children[to], d = at - now.getBoundingClientRect().top;
+    if (!calm.matches && Math.abs(d) > 1) now.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 180, easing: DRAG_EASE });
+  };
+  addEventListener('pointermove', move); ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, end)); raf = requestAnimationFrame(frame);
+}
+// The bar: words in the row that is being written, or the kind of that row. In a plain note, steps and points turn it into entries
+function noteBar(bar, k) {
+  const ta = $(bar.dataset.for), box = $(bar.dataset.for === 'teNote' ? 'teNoteR' : 'noteR'), kind = { todo: 'S', list: 'L', head: 'H' }[k];
+  if (!box.hidden) {
+    const el = document.activeElement?.closest?.('.nR'), r = el && box.contains(el) && el.row;
+    if (!r) { if (kind) rowsAdd(box, kind); return; }
+    if (!kind) { mdFormat(el.querySelector('textarea'), k); return; }
+    const pos = el.querySelector('textarea').selectionStart; Object.assign(r, { k: r.k === kind && !(kind === 'L' && r.num) ? 'P' : kind, done: false, num: 0, lvl: '##', ind: kind === 'H' || r.k === kind ? '' : r.ind || '' });
+    rowsSave(box); rowsDraw(box, box.rows.indexOf(r), pos); return;
+  }
+  mdFormat(ta, k);
+  if ((kind === 'S' || kind === 'L') && noteIsList(ta.value)) {
+    const before = ta.value.slice(0, ta.selectionStart).split('\n'); box.text = ta.value; box.rows = ta.value.split('\n').map(rowOf);
+    box.hidden = false; rowsDraw(box, before.length - 1); ta.hidden = true; rowsSave(box);
+  }
+}
 
 /* ---------- “I'll continue here”: leaving an unfinished focus offers one line on where to pick up (docs/forschung.md [3]) ----------
    Only an offer in the toast, never a dialog. The line becomes the first line of the task's note. */
@@ -5043,7 +5228,7 @@ function askResume(t) {   // call after the move
 }
 function noteMode(resume) {
   $('noteOvT').textContent = tr(resume ? 'resT' : 'noteLbl');
-  $('noteE').hidden = $('noteOv').querySelector('.mdBar').hidden = resume; $('resForm').hidden = !resume;
+  $('noteE').hidden = $('noteOv').querySelector('.mdBar').hidden = resume; $('noteR').hidden = true; $('resForm').hidden = !resume;
 }
 function openResume(task) {
   if (!COLS.some(c => state[c].includes(task))) return;   // completed or deleted meanwhile
@@ -7086,7 +7271,7 @@ function close(id, quiet) {
   if (id === 'routEdOv') { if ($('stepOv').classList.contains('open')) close('stepOv', true); reCommit(); }
   if (id === 'routRun') routRunClosed();
   const task = id === 'taskOv' ? taskClosed() : '';
-  if (id === 'noteOv') { clearTimeout(kbT); $('noteOv').classList.remove('kbWait'); if ([$('noteE'), $('resE')].includes(document.activeElement)) document.activeElement.blur(); noteFor = null; renderNotes(); }
+  if (id === 'noteOv') { clearTimeout(kbT); $('noteOv').classList.remove('kbWait'); if ([$('noteE'), $('resE')].includes(document.activeElement) || $('noteR').contains(document.activeElement)) document.activeElement.blur(); noteFor = null; $('noteR').hidden = true; renderNotes(); }
   window.tourCheck?.();
   let back = lastFocus[id]; delete lastFocus[id];
   if (quiet) return;
@@ -7365,9 +7550,11 @@ function teSync() {
 }
 // The note as it reads; its text and the bar only while it is empty or being written
 function teView(edit) {
-  const v = $('teNote').value, view = !edit && !!v.trim();
-  $('teNote').hidden = $('taskOv').querySelector('.mdBar').hidden = view; $('teNoteV').hidden = !view;
+  const v = $('teNote').value, list = noteIsList(v), view = !edit && !list && !!v.trim();
+  $('teNote').hidden = list || view; $('taskOv').querySelector('.mdBar').hidden = view; $('teNoteV').hidden = !view; $('teNoteR').hidden = !list;
   if (view) drawNote($('teNoteV'), v, teText);
+  if (list) noteRowsShow($('teNoteR'), v, $('teNoteR').task !== teText);
+  $('teNoteR').task = teText;
 }
 noteView($('teNoteV'), line => { teView(true); teGrow(); $('teNote').focus({ preventScroll: true }); noteCaret($('teNote'), line); });
 $('teNote').parentElement.addEventListener('focusout', e => { const g = e.currentTarget; setTimeout(() => { if (teText != null && !g.contains(document.activeElement) && !$('teNote').hidden) teView(); }); });   // not when only the window lost focus: then the field stays active
@@ -8698,7 +8885,7 @@ function fitVV() {
   if (up && [add, note, $('stepOv')].some(o => o.classList.contains('kbWait'))) kbReady();
   document.body.classList.toggle('kbUp', up);
   // Note: keyboard swiped away → done (saving already happens while typing)
-  if (kbUp && !up && note.classList.contains('open') && !note.classList.contains('kbWait')) close('noteOv');
+  if (kbUp && !up && note.classList.contains('open') && !note.classList.contains('kbWait') && $('noteR').hidden) close('noteOv');   // a list stays open without the keyboard
   // keyboard swiped away without typing anything → close the dialog, unless the date picker took its place (otherwise iOS would push the page up on the next tap)
   if (kbUp && !up && !menuFor && ![$('addDate'), $('addTime')].includes(document.activeElement) && add.classList.contains('open') && !add.classList.contains('kbWait') && !$('addInput').value.trim() && !$('addNote').value.trim()) close('addOv');
   if (up && !kbUp && $('taskOv').contains(document.activeElement)) requestAnimationFrame(() => (document.activeElement.closest('.rGrp') || document.activeElement).scrollIntoView({ block: 'nearest' }));   // the page just got shorter
