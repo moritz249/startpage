@@ -9,7 +9,7 @@ Was sie aktuell kann:
 - `instKind()` erkennt den Browser. iPhone: Safari und Chrome zeigen die Animation, Edge und Firefox vier kurze Schritte, alle anderen „Öffne Mono dafür in Safari.“ mit „Link kopieren“. Vorher bekamen Edge und DuckDuckGo den Safari-Weg gezeigt
 - Android: Dialog des Browsers oder Schritte wie bisher. DuckDuckGo und Browser in anderen Apps: „Öffne Mono dafür in Chrome.“
 - Wer in so einem Browser schon Aufgaben hat, kann sie jetzt auch von dort mitnehmen
-- checks.js: TC62 erweitert. RESULT. Nicht geprüft: echte Geräte mit Chrome, Edge, Firefox, DuckDuckGo. Brave auf dem iPhone kann es laut Brave-Forum nicht (Dezember 2026) und wird zu Safari geschickt
+- checks.js: TC62 erweitert. iPhone 13 1359/1360 (auch als Safari 27), Desktop 1325/1326. TC83 schlägt im leeren Testprofil fehl, auf main genauso. Chrome-Weg nach Mos Aufnahme vom iPhone gezeichnet: „Teilen“ links neben der Adresse, dann „Mehr anzeigen“. Nicht geprüft: echte Geräte mit Edge, Firefox, DuckDuckGo. Brave auf dem iPhone kann es laut Brave-Forum nicht (Dezember 2026) und wird zu Safari geschickt
 
 **Stand 02.01.2027 (Großer Titel wird beim Scrollen klein, Version 194)**:
 - Wunsch Mo mit Aufnahme der iPhone-Einstellungen: derselbe Effekt auf dem Board und in den Optionen. Der große Titel geht mit dem Inhalt nach oben weg, der kleine wird in der Mitte scharf (`bigTitle()`, `.navT`)
