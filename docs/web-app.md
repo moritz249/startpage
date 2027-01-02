@@ -42,7 +42,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | QR code | Encoder (byte mode, level M, versions 1–10) |
 | Sync | see [Sync format](sync-format.md) |
 | Updates | Register the service worker, “New version available” notice |
-| Tour, Startup | First launch, welcome, tour |
+| Tour, Startup | First launch, welcome, choice of five routines (`welcomeStep()`, templates with `top`), tour |
 
 ## Stored data
 

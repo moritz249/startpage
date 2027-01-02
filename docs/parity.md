@@ -87,6 +87,7 @@ Themes, icons and routine templates are generated from the web app ([design-toke
 | Sync page: devices first, the code only under “Add device”; copy the code; “New code” and deleting the data on the server, both after a question | ✓ | ✓ | ✓ |
 | Copy the tasks once by link or QR, without sync | ✓ | ✓ | ✓ |
 | Welcome on the very first start, focus explained once | ✓ | ✓ | ✓ |
+| On the very first start: choose one of five routines, or go on without | ✓ | **open** | **open** |
 | Begins with focus and the field for the first task; the simple list and routines are in the settings | ✓ | ✓ | ✓ |
 | Short tour on Start: add, start, board | ✓ | ✓ can be shown again under Help & feedback | ✓ can be shown again under General |
 | Help with a picture of the workflow | ✓ | ✓ | ✓ |
