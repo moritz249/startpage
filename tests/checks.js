@@ -257,16 +257,43 @@
         check('TC80 Kein HTML, nur https-Links', !V.querySelector('img') && a.length === 1 && a[0].href === 'https://example.com/a_(b)' && a[0].rel.includes('noopener'), a.length);
         state.notes.MD = '- [x] Eins'; state.noteAll = false; render(); check('TC80 Alles erledigt steht da', V.textContent === tr('stepsAll', 1), V.textContent);
         state.notes.MD = N; render(); renderBoard(); check('TC80 Board: nächster Schritt', document.querySelector('.rowi .noteL').textContent === tr('stepsOf', 1, 3) + ' · Zwei fett');
-        openEdit('MD'); await tick(); const t = $('teNote'), bar = k => document.querySelector(`[data-for=teNote] [data-md=${k}]`).click(), view = t.hidden && !$('teNoteV').hidden;
+        state.notes.MD = '# Kopf'; openEdit('MD'); await tick(); const t = $('teNote'), view = t.hidden && !$('teNoteV').hidden;
         $('teNoteV').click(); await tick(); const edit = !t.hidden && $('teNoteV').hidden && document.activeElement === t;
         check('TC80 Aufgabenseite: fertige Notiz, Tipp öffnet den Text', view && edit, [view, edit].join());
-        const on = (v, x, y, k) => { t.value = v; t.setSelectionRange(x, y); bar(k); return t.value; };
+        const on = (v, x, y, k) => { t.value = v; t.setSelectionRange(x, y); mdFormat(t, k); return t.value; };
         const got = [on('ab cd', 3, 5, 'bold'), on('ab **cd**', 5, 7, 'bold'), on('ab **cd**', 5, 7, 'ital'), on('a\nb', 0, 3, 'todo'), on('- [ ] a\n- [x] b', 0, 15, 'todo'), on('- a', 1, 1, 'todo'), on('- a', 1, 1, 'head'), on('', 0, 0, 'list')];
         check('TC80 Leiste formatiert und nimmt zurück', JSON.stringify(got) === JSON.stringify(['ab **cd**', 'ab cd', 'ab ***cd***', '- [ ] a\n- [ ] b', 'a\nb', '- [ ] a', '## a', '- ']), JSON.stringify(got));
         const enter = v => { t.value = v; t.setSelectionRange(v.length, v.length); t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })); return t.value; };
         const ent = [enter('- [x] a'), enter('- [ ] a\n- [ ] '), enter('2. a')]; check('TC80 Enter führt die Liste fort', JSON.stringify(ent) === JSON.stringify(['- [x] a\n- [ ] ', '- [ ] a\n', '2. a\n3. ']), JSON.stringify(ent));
         close('taskOv', true);
       } finally { close('taskOv', true); close('boardOv', true); hideToast(); Object.assign(state, JSON.parse(keep)); delete state.noteAll; applySimple(); applyShows(); showView('start'); render(); }
+    }
+
+    // TC88 A note with steps is edited entry by entry: write, Enter, remove, move, drag; never marks on the screen
+    { const keep = JSON.stringify(state);
+      try {
+        const N = '- [x] Eins\n- [ ] Zwei **fett**\n- [ ] Drei\n## Kopf', R = $('teNoteR'), ta = n => R.querySelectorAll('textarea')[n], rows = () => [...R.querySelectorAll('.nR')], note = () => state.notes.MD;
+        Object.assign(state, { simple: false, now: ['MD'], backlog: [], later: [], doneText: null, notes: { MD: N } }); applySimple(); showView('start'); render(); openEdit('MD'); await tick();
+        check('TC88 Einträge statt Zeichen', !R.hidden && $('teNote').hidden && rows().length === 4 && !/\[|\*|#/.test(R.textContent) && R.querySelector('b')?.textContent === 'fett', R.textContent);
+        check('TC88 Lesen und zurückschreiben ändert nichts', [N, '1. a\n2. b\n\nText\n  - c\n- [X] d', '# A\n---\n* x'].every(v => rowsText(v.split('\n').map(rowOf)) === v.replace('[X]', '[x]').replace('* x', '- x')));
+        const inp = (n, v, p = v.length) => { const el = ta(n); el.focus(); el.value = v; el.setSelectionRange(p, p); el.dispatchEvent(new Event('input')); };
+        inp(2, 'Drei\n'); const empty = rows().length === 5 && note() === N && document.activeElement === ta(3); inp(3, 'Vier');
+        check('TC88 Enter legt einen Schritt an, leer wird er nicht gespeichert', empty && note() === N.replace('Drei', 'Drei\n- [ ] Vier'), note());
+        rows()[3].querySelector('.nX').click(); await tick(); const gone = note() === N; $('undoBtn').click(); await tick();
+        check('TC88 Entfernen mit Rückgängig', gone && note().includes('Vier') && rows().length === 5); hideToast();
+        rows()[3].querySelector('.nX').click(); hideToast(); await tick();
+        rows()[1].querySelector('.nG').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+        check('TC88 Verschieben mit der Taste', note() === '- [ ] Zwei **fett**\n- [x] Eins\n- [ ] Drei\n## Kopf', note());
+        const g = rows()[0].querySelector('.nG'), y = g.getBoundingClientRect().top + 10, ev = (type, cy, el) => el.dispatchEvent(new PointerEvent(type, { pointerId: 7, isPrimary: true, button: 0, clientX: 5, clientY: cy, bubbles: true, cancelable: true }));
+        const to = rows()[2].getBoundingClientRect().top - rows()[0].getBoundingClientRect().top; ev('pointerdown', y, g); ev('pointermove', y + to / 2, window); ev('pointermove', y + to, window); ev('pointerup', y + to, window); await tick();
+        check('TC88 Ziehen ordnet', note() === '- [x] Eins\n- [ ] Drei\n- [ ] Zwei **fett**\n## Kopf', note());
+        R.querySelector('.nAdd').click(); inp(3, 'a\n- [x] b'); check('TC88 Hinzufügen, mehrere Zeilen auf einmal', note().includes('Zwei **fett**\n- [ ] a\n- [x] b\n## Kopf'), note());
+        check('TC88 Griff und Kreis groß genug', !touch || ['.nG', '.nC'].every(s => { const b = R.querySelector(s).getBoundingClientRect(); return b.height >= 44 && b.width >= 40; }));
+        const keepN = note(); close('taskOv', true); delete state.notes.MD; openEdit('MD'); await tick(); $('teNote').focus(); document.querySelector('[data-for=teNote] [data-md=todo]').click(); inp(0, 'Neu');
+        check('TC88 „Schritte“ macht aus der leeren Notiz Einträge', !R.hidden && note() === '- [ ] Neu' && document.activeElement === ta(0), note()); state.notes.MD = keepN;
+        document.activeElement.blur(); close('taskOv', true); await tick(); openNote(); await tick();
+        check('TC88 Von Start aus dieselben Einträge, ohne Tastatur', $('noteOv').classList.contains('open') && !$('noteR').hidden && $('noteE').hidden && document.activeElement?.tagName !== 'TEXTAREA' && $('noteR').querySelectorAll('.nR').length === 6);
+      } finally { close('noteOv', true); close('taskOv', true); hideToast(); Object.assign(state, JSON.parse(keep)); applySimple(); showView('start'); render(); }
     }
 
     // TC24 Flows: add task → note → move → complete

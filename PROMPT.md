@@ -4,6 +4,15 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Notizen Eintrag für Eintrag ändern, Version 193)**:
+- Wunsch Mo mit Aufnahme: Einträge in der Notiz ziehen, hinzufügen und entfernen („Tim“ als „Item“ gelesen). In der Aufnahme standen beim Ändern die Zeichen `- [ ]` im Feld
+- Notizen mit Schritten oder Punkten bestehen beim Ändern jetzt aus Zeilen: Tippen schreibt, Griff rechts zieht, × entfernt (mit Rückgängig), „+ Schritt“ und Enter fügen hinzu. Gilt auf der Aufgabenseite und im Fenster von Start aus. Notizen ohne Liste bleiben ein Textfeld
+- Das Fenster von Start aus öffnet Listen ohne Tastatur, damit man gleich ziehen und abhaken kann
+- Plätze werden wie auf dem Board einmal beim Anheben gemessen (`rowDrag()`), am Rand scrollt die Liste mit
+- Start: Pfeil steht auf Höhe des nächsten Schritts statt halb über „0 von 4“, kein blauer Rahmen mehr nach dem Schließen am Handy
+- Gespeichert wird weiter Markdown, der Sync bleibt gleich. iPhone- und Android-App: offen (docs/parity.md)
+- checks.js: TC88 neu, TC80 angepasst. iPhone 13 1359/1359, Desktop 1325/1325. Ziehen mit simuliertem Finger in Chromium geprüft. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 02.01.2027 (Ziehen ohne Hin- und Herspringen, Version 192)**:
 - Anlass: zweite Aufnahme von Mo. Zwischen den Bereichen sprang das Ziel bei ruhigem Finger hin und her: Die Lücke verschob die Überschriften, und das änderte wieder das Ziel
 - Alle möglichen Plätze werden jetzt einmal beim Anheben gemessen, ohne Lücke (`dropSpots()`). Es gilt der Platz, der der Karte am nächsten ist. Nie wieder das Ziel aus der laufenden Anzeige berechnen
