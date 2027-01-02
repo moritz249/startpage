@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Nach rechts wischen = Erledigt, gleitende Tab-Markierung, Version 191)**:
+- Wunsch Mo nach dem Versuch mit Framework7: auf dem Board nach rechts wischen erledigt, auch im einfachen Modus. Kurz zeigt den grünen Knopf, ab 40 % der Zeile sofort, mit Rückgängig. Routinen: weiter nur nach links
+- Ebenfalls Wunsch Mo: die Markierung in der Tab-Leiste gleitet zum neuen Tab (`slideTab()`), ohne Bewegung bei „Bewegung reduzieren“
+- Übrige Elemente aus Framework7 stehen in docs/ideas.md (7). Die Testseite `deploy/f7/` bleibt vorerst als Vorlage
+- iPhone- und Android-App: nicht geändert
+- checks.js: TC86 neu. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 02.01.2027 (Versuch mit Framework7, eigene Seite, Version bleibt 190)**:
 - Wunsch Mo: ein Framework ausprobieren, nur Fokus und Board, ohne Routinen. Liegt in `deploy/f7/`, erreichbar unter …/startpage/f7/, nirgends verlinkt. Mono selbst ist unverändert
 - Framework7 9.5.0 (MIT) liegt in `deploy/f7/lib/`. Eigener Speicher `mono-f7-v1`: Aufgaben werden beim ersten Öffnen einmal aus Mono kopiert, nie zurückgeschrieben. Kein Sync, keine Mitteilungen
