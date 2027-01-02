@@ -4,6 +4,11 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Versuch mit Framework7, eigene Seite, Version bleibt 190)**:
+- Wunsch Mo: ein Framework ausprobieren, nur Fokus und Board, ohne Routinen. Liegt in `deploy/f7/`, erreichbar unter …/startpage/f7/, nirgends verlinkt. Mono selbst ist unverändert
+- Framework7 9.5.0 (MIT) liegt in `deploy/f7/lib/`. Eigener Speicher `mono-f7-v1`: Aufgaben werden beim ersten Öffnen einmal aus Mono kopiert, nie zurückgeschrieben. Kein Sync, keine Mitteilungen
+- In Chromium in iPhone-Größe durchgespielt. Nicht geprüft: echtes iPhone, Safari, Tastatur. Verworfen: `deploy/f7/` löschen genügt
+
 **Stand 02.01.2027 (Standard-Symbol, Version 190)**:
 - Wunsch Mo: nicht jedes Mal ein Symbol wählen müssen. Neu: Optionen → Aussehen → Symbole → Standard-Symbol (`state.defIcon`, nur dieses Gerät, anfangs aus)
 - Neue und aus „Erledigt“ zurückgeholte Aufgaben bekommen es. Beim Anlegen ist es vorausgewählt und lässt sich ändern oder entfernen. Bestehende Aufgaben bleiben, wie sie sind

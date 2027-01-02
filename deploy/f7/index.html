@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- Trial: Mono's focus and board with Framework7 (lib/, MIT). Separate from the app in ../index.html, own storage. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mono F7">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Mono F7</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/home-180.png">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="stylesheet" href="lib/framework7-bundle.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <div class="views tabs">
+    <div class="toolbar tabbar tabbar-icons toolbar-bottom">
+      <div class="toolbar-inner"><div class="toolbar-pane">
+        <a href="#view-focus" class="tab-link tab-link-active"><i class="icon f7-icons">smallcircle_fill_circle</i><span class="tabbar-label">Fokus</span></a>
+        <a href="#view-board" class="tab-link"><i class="icon f7-icons">square_list</i><span class="tabbar-label">Board</span></a>
+      </div></div>
+    </div>
+
+    <div id="view-focus" class="view view-main tab tab-active">
+      <div class="page" data-name="focus">
+        <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner">
+          <div class="title">Fokus</div>
+          <div class="right"><a href="#" class="link icon-only add" aria-label="Neue Aufgabe"><i class="icon f7-icons">plus</i></a></div>
+        </div></div>
+        <div class="page-content" id="focus">
+          <div id="task"></div>
+          <div id="clock" role="button" tabindex="0" aria-label="Dauer ändern"></div>
+          <div id="acts">
+            <button type="button" class="button button-large button-round button-tonal" id="play"></button>
+            <button type="button" class="button button-large button-round button-fill" id="done"><i class="icon f7-icons">checkmark_alt</i>Erledigt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-board" class="view tab">
+      <div class="page" data-name="board">
+        <div class="navbar navbar-large"><div class="navbar-bg"></div><div class="navbar-inner">
+          <div class="title">Board</div>
+          <div class="right"><a href="#" class="link icon-only add" aria-label="Neue Aufgabe"><i class="icon f7-icons">plus</i></a></div>
+          <div class="title-large"><div class="title-large-text">Board</div></div>
+        </div></div>
+        <div class="page-content">
+          <div class="list media-list sortable sortable-tap-hold" id="board"><ul></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-modal" id="addSheet">
+    <div class="swipe-handler"></div>
+    <div class="sheet-modal-inner">
+      <form id="addForm" autocomplete="off">
+        <div class="list list-strong-ios inset-ios"><ul><li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap">
+          <input type="text" id="addText" maxlength="200" placeholder="Neue Aufgabe" aria-label="Neue Aufgabe" enterkeyhint="done"></div></div></li></ul></div>
+        <div class="block"><div class="segmented segmented-strong" id="addCol">
+          <button type="button" class="button" data-col="now">Jetzt</button>
+          <button type="button" class="button button-active" data-col="backlog">Als Nächstes</button>
+          <button type="button" class="button" data-col="later">Irgendwann</button>
+          <span class="segmented-highlight"></span></div></div>
+        <div class="block"><button type="submit" class="button button-large button-round button-fill">Hinzufügen</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="lib/framework7-bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
