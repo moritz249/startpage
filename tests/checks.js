@@ -56,7 +56,7 @@
       // TC2 Every width, built like the iPhone app: Done is the coloured button, + stands beside it in one row, the time is below the task
       {
         const box = id => $(id).getBoundingClientRect(), d = box('done'), a = box('add'), tm = box('timer');
-        check(`TC2 Erledigt und + in einer Reihe, Zeit unter der Aufgabe – ${key}`, $('done').classList.contains('isStep') && Math.abs(d.top - a.top) < 2 && a.left > d.right && d.width > 3 * a.width && (!state.timerOn || (tm.top > box('task').bottom - 2 && tm.bottom < d.top)),
+        check(`TC2 Erledigt und + in einer Reihe, Zeit unter der Aufgabe – ${key}`, $('done').classList.contains('isStep') && Math.abs(d.top - a.top) < 2 && a.left > d.right && d.width > 3 * a.width && Math.abs(d.left + d.right - 2 * $('actionsHome').getBoundingClientRect().left - $('actionsHome').offsetWidth) < 2 && (!state.timerOn || (tm.top > box('task').bottom - 2 && tm.bottom < d.top)),
           `${Math.round(d.width)} / ${Math.round(a.width)}, ${Math.round(tm.top)} / ${Math.round(box('task').bottom)}`);
         for (const id of ['tTime', 'add', 'startMenu']) { const r = contrast($(id), base); check(`TC2 Kontrast ${id} – ${key}`, r >= 4.5, r.toFixed(1)); }
         openBoard(); state.notes['Angebot für Kunde schreiben'] = 'x'; renderBoard(); await tick();
@@ -574,6 +574,14 @@
     check('TC42 Stärke und Tempo wirken', !wpOpt.length, wpOpt.join(', '));
     noAnim.disabled = false;
     check('TC42 Hintergründe bewegen sich nur, wenn sie sollen', !wpBad.length, wpBad.join(', '));
+
+    // TC2 The Undo notice stays above the buttons on Start: while a task is there, in the break and when nothing is left
+    { const keep = JSON.stringify(state), low = [];
+      Object.assign(state, { now: ['Eins'], backlog: [], later: [], rrun: null }); showView('start'); render();
+      const over = at => { const t = $('toast').getBoundingClientRect(), b = $('actionsHome').getBoundingClientRect(); if (t.bottom > b.top) low.push(`${at} ${Math.round(t.bottom)} / ${Math.round(b.top)}`); };
+      infoToast('x'); await tick(); over('Aufgabe'); finishTask(); await tick(); over('Pause'); endPause(); await tick(); over('leer');
+      check('TC2 Meldung bleibt über den Knöpfen', !low.length, low.join(', '));
+      hideToast(); Object.assign(state, JSON.parse(keep)); render(); }
 
     // TC43 iPhone: the + on Board and Routines is on the same right edge as on Start, right above the tab bar; the end of the list scrolls clear of it, the Undo toast sits above it
     if (innerWidth <= 600) {

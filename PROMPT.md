@@ -4,12 +4,18 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 02.01.2027 (Erledigt als Seite mit Timeline, Version 197)**:
+**Stand 02.01.2027 (Erledigt als Seite mit Timeline, Version 198)**:
 - Rückmeldung eines Nutzers, von Mo zum Umsetzen gegeben: Das Pop-up „Erledigt“ passt nicht bei vielen Einträgen und belohnt nicht
 - Eigene Seite wie „Aufgabe bearbeiten“ (Zurück, Wischen, Tabs bleiben). Ein Abschnitt pro Tag mit Anzahl, gefüllte Haken an einer Linie, Uhrzeit und Fokuszeit. Beim Öffnen erscheinen die Haken nacheinander, mit „Bewegung reduzieren“ nicht
 - „Liste leeren“ steht jetzt in ⋯ oben rechts, der Info-Text ist weg. Daten und Sync unverändert
 - iPhone- und Android-App: offen (docs/parity.md)
-- checks.js: TC48 angepasst. iPhone 13 409/409, Desktop 375/375. Nicht geprüft: echtes iPhone, Safari
+- checks.js: TC48 angepasst. iPhone 13 410/410, Desktop 376/376. Nicht geprüft: echtes iPhone, Safari
+
+**Stand 02.01.2027 (Erledigt mittig, Meldung über dem Knopf, Version 197)**:
+- Rückmeldung eines Testers: „Erledigt“ saß wegen des + links der Mitte, und die Meldung „… erledigt“ rutschte nach der Pause auf den Knopf
+- Links steht jetzt ein leerer Platz so breit wie das +. „Erledigt“ und „Weiter mit …“ sind dadurch mittig und etwas schmaler
+- Die Meldung steht auf Start immer über der Knopfreihe (`--homeB`). Vorher galt das nur mit Aufgabe oder in der Pause, nicht bei „Neue Aufgabe“
+- checks.js: TC2 erweitert. iPhone 13 409/409, Desktop 375/375. iPhone- und Android-App: Knopf dort noch nicht mittig (docs/parity.md). Nicht geprüft: echtes iPhone, Safari
 
 **Stand 02.01.2027 (Erster Start mit Fokus, Version 196)**:
 - Wunsch Mo: „Default ist mit Fokus“, „wenn man die App zum erstmal öffnet“. Ersetzt „Erster Start immer einfach“ (Version 152)
