@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Erster Start mit Fokus, Version 196)**:
+- Wunsch Mo: „Default ist mit Fokus“, „wenn man die App zum erstmal öffnet“. Ersetzt „Erster Start immer einfach“ (Version 152)
+- „Los geht’s“ öffnet Start mit dem Feld für die erste Aufgabe, danach die kurze Tour. „Einfach“ steht weiter in den Optionen. Wer Mono schon nutzt, behält seinen Modus
+- Gilt auch für die iPhone- und die Android-App, dort auch nach „Alles zurücksetzen“
+- checks.js: TC50 angepasst. iPhone 13 408/408, Desktop 374/374. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 02.01.2027 (Installieren: jeder Browser bekommt den passenden Hinweis, Version 195)**:
 - Frage Mo: „geht nur in Safari, können wir das prüfen?“ Seit iOS 16.4 können es auch Chrome, Edge und Firefox. Apple überlässt es jedem Browser, ob er „Zum Home-Bildschirm“ anbietet
 - `instKind()` erkennt den Browser. iPhone: Safari und Chrome zeigen die Animation, Edge und Firefox vier kurze Schritte, alle anderen „Öffne Mono dafür in Safari.“ mit „Link kopieren“. Vorher bekamen Edge und DuckDuckGo den Safari-Weg gezeigt

@@ -346,12 +346,23 @@ final class MonoUITests: XCTestCase {
         XCTAssertTrue(anyLabel(containing: "blue").waitForExistence(timeout: 5))
     }
 
-    /// The very first start: welcome, the simple list, and from there to the full Mono.
-    func testWelcomeAndSimpleList() {
-        launch(simple: true, welcomed: false)
+    /// The very first start: welcome, then Start with focus and the field for the first task.
+    func testWelcome() {
+        launch(welcomed: false, tour: 0, timer: false)
         XCTAssertTrue(app.buttons["welcomeGo"].waitForExistence(timeout: 5))
         shot("check-welcome")
         app.buttons["welcomeGo"].tap()
+        XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
+        any("newTaskText").tap()
+        any("newTaskText").typeText("Buy milk")
+        app.buttons["addAsFocus"].tap()
+        XCTAssertTrue(app.buttons["focusTask"].waitForExistence(timeout: 5))
+    }
+
+    func testSimpleList() {
+        launch(simple: true)
+        XCTAssertTrue(app.buttons["newTask"].waitForExistence(timeout: 5))
+        app.buttons["newTask"].tap()
         XCTAssertTrue(any("newTaskText").waitForExistence(timeout: 5))
         any("newTaskText").tap()
         any("newTaskText").typeText("Buy milk")

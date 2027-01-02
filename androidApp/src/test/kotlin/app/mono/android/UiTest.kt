@@ -124,7 +124,7 @@ class UiTest {
 
     @Test
     fun theSimpleList() {
-        settings.update { Prefs.NEW_USER.copy(welcomed = true, theme = ThemeChoice.LIGHT, simpleLater = true) }
+        settings.update { Prefs.NEW_USER.copy(welcomed = true, theme = ThemeChoice.LIGHT, simple = true, simpleLater = true) }
         seed()
         model.setDue("Answer Lena's email", mono.board.Due(Day.of(clock.now()), "15:00"))
         model.dispatch(Action.SetIcon("Book train tickets", "train-front"))
@@ -446,14 +446,6 @@ class UiTest {
         compose.onNodeWithTag("newTaskText").performTextInput("Water the plants")
         compose.onNodeWithText(str(R.string.add)).performClick()
         compose.waitForIdle()
-        // Changing to the full mode explains it once
-        compose.onNodeWithTag("tab-settings").performClick()
-        compose.onNodeWithText(str(R.string.mode_focus)).performClick()
-        compose.waitForIdle()
-        full("51-focus-intro")
-        compose.onNodeWithTag("introGo").performClick()
-        compose.waitForIdle()
-        assertTrue(model.prefs.value.focusExplained)
         shot("52-tour")
         compose.onNodeWithTag("tourGo").performClick()
         compose.waitForIdle()
@@ -462,6 +454,20 @@ class UiTest {
         compose.onNodeWithTag("tourGo").performClick()
         compose.waitForIdle()
         assertEquals(Prefs.TOUR_OVER, model.prefs.value.tour)
+    }
+
+    @Test
+    fun fromTheSimpleListToFocus() {
+        settings.update { Prefs.NEW_USER.copy(welcomed = true, theme = ThemeChoice.LIGHT, simple = true) }
+        show()
+        // Changing to the full mode explains it once
+        compose.onNodeWithTag("tab-settings").performClick()
+        compose.onNodeWithText(str(R.string.mode_focus)).performClick()
+        compose.waitForIdle()
+        full("51-focus-intro")
+        compose.onNodeWithTag("introGo").performClick()
+        compose.waitForIdle()
+        assertTrue(model.prefs.value.focusExplained)
     }
 
     @Test

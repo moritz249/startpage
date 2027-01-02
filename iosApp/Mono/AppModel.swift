@@ -39,7 +39,7 @@ final class AppModel {
     var filter = Filter.all
     /// The routine running on this iPhone. It is kept, so that it goes on after iOS closed the app.
     private(set) var run: RoutineRun?
-    /// The welcome ended with “Let’s go”: the list opens the field for the first task.
+    /// The welcome ended with “Let’s go”: Start opens the field for the first task.
     var wantsFirstTask = false
     /// Where a tapped notification leads; the tabs follow it.
     var goTo: Tab?

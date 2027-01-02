@@ -15,7 +15,7 @@ struct WelcomeView: View {
             Spacer()
             Button("Let’s go") {
                 settings.welcomed = true
-                model.wantsFirstTask = settings.simple
+                model.wantsFirstTask = true
             }
             .buttonStyle(PrimaryButton())
             .accessibilityIdentifier("welcomeGo")

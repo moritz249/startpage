@@ -7262,7 +7262,7 @@ function close(id, quiet) {
   if (id === 'boardOv' && !quiet && document.body.classList.contains('simple')) return;   // simple mode: the list is the home screen, nothing lies below it
   $(id).classList.remove('open'); window.syncTabs?.();
   if (id === 'welcome') applyTheme();   // the bars of the browser or phone back in the theme's colour
-  if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); setSimple(true); }
+  if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); }
   if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if ($('addForm').contains(document.activeElement)) document.activeElement.blur(); }
   const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
   if (id === 'stepOv') stepClosed();
@@ -7998,10 +7998,10 @@ addEventListener('resize', placeTour);
 // check after render and close – and align again shortly after (dialogs and keyboard are fully gone by then)
 window.tourCheck = () => { if (state.tour >= TOUR.length) return; clearTimeout(tourT); tourT = setTimeout(() => { showTour(); setTimeout(placeTour, 380); }, 30); };
 window.tourHideIf = () => { if (state.tour < TOUR.length) tourHide(); };
-// Start screen: “Let's go” → the simple list with the field for the first task open. Everything else (focus, routines, look) comes later, in Options
+// Start screen: “Let's go” → Start with the field for the first task open. Everything else (simple mode, routines, look) comes later, in Options
 $('welcomeGo').onclick = () => { if (!$('welcome').classList.contains('open')) return; close('welcome', true); openAdd(); };
 if (MINI) { /* Popup: no welcome and no tour – those come on the first opening of Mono itself */ }
-else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // first opening: brief welcome, then the simple list
+else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // first opening: brief welcome, then Start with focus
   $('welcome').classList.add('open'); applyTheme(); setTimeout(() => $('welcomeGo').focus(), 50);
 } else if (state.tour < TOUR.length) setTimeout(showTour, 600);
 
