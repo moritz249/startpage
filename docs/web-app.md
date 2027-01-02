@@ -20,7 +20,7 @@ Sections are headed `/* ---------- Name ---------- */`; searching for them is fa
 | Markdown in notes | `noteLines()` reads the lines, `mdInline()` bold, italics and links (DOM nodes, never HTML), `drawNote()` draws the note on Start, on the board and on the task's page. `tickStep()` ticks a step off. With steps, Start shows only the next one (`state.noteAll` = all). With steps or points, the task's page (`#teNoteR`) and the note sheet (`#noteR`) edit entry by entry (`noteRows…`, `rowEl()`, `rowDrag()`; `box.rows` is the model, `rowsText()` writes the Markdown). `mdFormat()` serves the bar (`.mdBar`) and Ctrl/⌘ + B, I |
 | Done → pause | 5-second pause after completing a task, then the next one moves up |
 | Undo | Remember the state before deleting or completing, show a toast with “Undo”. On touch it can be swiped away (left, right or down) |
-| Done list, Suggestions | History (at most 300) and suggestions while adding |
+| Done list, Suggestions | History (at most 300) as a page with a timeline, one section per day (`#histOv`, `renderHistory()`, `dayText()`; “Clear list” in its ⋯), and suggestions while adding |
 | Pomodoro timer | Start, pause, skip, reset, focus time per task |
 | Notifications, Keep the screen awake | `signal(kind, …)`: sound and system notification for focus end, break end, routine step, planned routine and task reminder; each can be switched off (settings page `notes`). Wake lock while the timer runs |
 | Push | iPhone and iPad only: `pushItems()` lists the coming notifications, `pushNow()` encrypts them and leaves them with the server ([sync-worker/README.md](../sync-worker/README.md)), `push` in `sw.js` shows them |

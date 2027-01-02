@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Erledigt als Seite mit Timeline, Version 199)**:
+- Rückmeldung eines Nutzers, von Mo zum Umsetzen gegeben: Das Pop-up „Erledigt“ passt nicht bei vielen Einträgen und belohnt nicht
+- Eigene Seite wie „Aufgabe bearbeiten“ (Zurück, Wischen, Tabs bleiben). Ein Abschnitt pro Tag mit Anzahl, gefüllte Haken an einer Linie, Uhrzeit und Fokuszeit. Beim Öffnen erscheinen die Haken nacheinander, mit „Bewegung reduzieren“ nicht
+- „Liste leeren“ steht jetzt in ⋯ oben rechts, der Info-Text ist weg. Daten und Sync unverändert
+- iPhone- und Android-App: offen (docs/parity.md)
+- checks.js: TC48 angepasst. iPhone 13 412/412, Desktop 378/378. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 02.01.2027 (Erster Start mit Auswahl aus 5 Routinen, Version 198)**:
 - Anlass: Rückmeldung eines Testers, von Mo zum Umsetzen gegeben: mit Routinen anfangen, Auswahl aus fünf
 - Nach „Los geht’s“ kommt „Womit fängst du an?“: Morgens, Vor dem Fokus, Bewegungsrunde, Feierabend, Abend runterfahren (Vorlagen mit `top: 1`; eigene Auswahl, keine Nutzungsdaten). Ein Tipp legt die Routine an, schaltet Routinen ein und öffnet sie dort. Sie startet nicht von selbst
