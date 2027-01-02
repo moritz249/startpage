@@ -1117,6 +1117,14 @@
       close('helpOv'); state.simple = true; showHelp();
       check('TC61 Einfacher Modus ohne Ablauf', !$('helpBody').querySelector('.flow')); close('helpOv'); state.simple = was; }
 
+    // TC62 Which browser can install: iPhone browsers known to offer it, everything else goes to Safari or Chrome
+    { const i = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ', a = 'Mozilla/5.0 (Linux; Android 16; K) AppleWebKit/537.36 (KHTML, like Gecko) ', end = ' Mobile/15E148 Safari/604.1';
+      const bad = [[i + 'Version/27.0' + end, 1, 'safari'], [i + 'CriOS/147.0.0.0' + end, 1, 'chrome'], [i + 'FxiOS/150.0' + end, 1, 'menu'], [i + 'Version/18.0 EdgiOS/147.0.0.0' + end, 1, 'menu'], [i + 'Version/27.0' + end + ' Ddg/27.0', 1, ''],
+        [i + 'Version/27.0 Brave/1' + end, 1, ''], [i + 'Version/27.0' + end + ' Brave/1', 1, ''], [i + 'GSA/400.0' + end, 1, ''], [i + 'Mobile/15E148 Instagram 400.0', 1, ''], [i.replace('18_7', '16_3') + 'CriOS/110.0' + end, 1, ''], [i.replace('18_7', '16_3') + 'Version/16.3' + end, 1, 'safari'],
+        ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15', 1, 'safari'],
+        [a + 'Chrome/147.0.0.0 Mobile Safari/537.36', 0, 'menu'], [a.replace('; K', '; K; wv') + 'Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36', 0, ''], ['Mozilla/5.0 (Android 16; Mobile; rv:150.0) Gecko/150.0 Firefox/150.0', 0, 'menu'], [a + 'Chrome/147.0.0.0 Mobile DuckDuckGo/5 Safari/537.36', 0, '']].filter(([ua, ios, want]) => instKind(ua, !!ios, false) !== want);
+      check('TC62 Browser erkannt: wer installieren kann und wer nicht', !bad.length, bad.map(b => b[0].slice(-40)).join(' | ')); }
+
     // TC62 Install from the browser: entry only on phones and tablets in the browser; steps for this device, or the browser's own dialog when it offers one
     { const can = instCan(), evt = instEvt; instEvt = null; showView('opt'); setGo('main', false); renderInstall(); await tick();
       check('TC62 Eintrag nur im Browser auf Handy und Tablet', vis($('instOpen')) === can, String(can));
@@ -1126,7 +1134,7 @@
         if (instIos()) { $('instAlt').click(); await tick(); }
         const p = $('instOv').querySelector('.panel').getBoundingClientRect();
         const path = instPath();
-        check('TC62 Anleitung passt auf den Bildschirm', $('instOv').classList.contains('open') && $('instSteps').children.length === (path ? path.length : 3) && p.top >= 0 && p.bottom <= innerHeight + 1, `${Math.round(p.top)}–${Math.round(p.bottom)}`);
+        check('TC62 Anleitung passt auf den Bildschirm', $('instOv').classList.contains('open') && $('instSteps').children.length === (path || tr(instIos() ? 'instIos' : 'instAnd')).length && p.top >= 0 && p.bottom <= innerHeight + 1, `${Math.round(p.top)}–${Math.round(p.bottom)}`);
         if (film) {
           const st = film.stage, t = film.t; await new Promise(r => setTimeout(r, 200)); const ran = film.t > t; st.click(); const held = film.t; await new Promise(r => setTimeout(r, 120));
           check('TC62 Animation läuft und lässt sich anhalten', ran && film.t === held && st.getAttribute('aria-label') === tr('instPlay'), `${t} → ${film.t}`); st.click();

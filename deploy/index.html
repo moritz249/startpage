@@ -3840,13 +3840,13 @@ const I18N = {
     ownerLbl: 'Sperre vom Gerät entfernen', ownerInfoAria: 'Was macht Sperre entfernen?', ownerTip: 'Mono sperrt dann nicht mehr das ganze Gerät und lässt sich deinstallieren. Neu einrichten geht nur per Kabel.', ownerOff: 'Entfernen', ownerDone: 'Sperre vom Gerät entfernt', awakeLbl: 'Display anlassen, solange der Timer läuft',
     getNav: 'Website', getSub: 'Infos und Downloads',
     instNav: 'Mono installieren', instWelcome: 'Als App installieren', instGo: 'Installieren', instOk: 'Verstanden',
-    instIos: [['Tippe auf „Teilen“', 'Fehlt es? Zuerst •••.'], ['Wähle „Zum Home-Bildschirm“', 'Weiter unten oder unter „Mehr“.'], ['Tippe auf „Hinzufügen“', '']],
-    instS: { bar: 'Tippe unten auf', top: 'Tippe oben auf', share: 'Tippe auf „Teilen“', more: 'Tippe auf „Mehr anzeigen“', home: 'Tippe auf „Zum\u00a0Home\u2011Bildschirm“', add: 'Tippe auf „Hinzufügen“', done: 'Fertig!' },
+    instIos: [['Öffne das Menü', '••• oder ≡'], ['Tippe auf „Teilen“', '', 'share'], ['Wähle „Zum Home-Bildschirm“', 'Weiter unten oder unter „Mehr“.'], ['Tippe auf „Hinzufügen“', '']],
+    instS: { bar: 'Tippe unten auf', top: 'Tippe oben auf', addr: 'Neben der Adresse:', share: 'Tippe auf „Teilen“', more: 'Tippe auf „Mehr anzeigen“', home: 'Tippe auf „Zum\u00a0Home\u2011Bildschirm“', add: 'Tippe auf „Hinzufügen“', done: 'Fertig!' },
     instL: { share: 'Teilen', more: 'Mehr anzeigen', home: 'Zum Home\u2011Bildschirm', add: 'Hinzufügen', menu: 'Seitenmenü', dots: 'Mehr' },
     instMoreSub: 'Nur falls „Zum Home-Bildschirm“ fehlt.',
     instHere: 'Hier tippen', instSee: 'schon zu sehen? Direkt antippen.', instPause: 'Animation anhalten', instPlay: 'Animation abspielen',
     instAnd: [['Öffne das Menü des Browsers', 'Meist ⋮ oder ≡'], ['Wähle „App installieren“', 'Oder „Zum Startbildschirm hinzufügen“'], ['Bestätige', '']],
-    instIn: b => `Geht nur in ${b}. Kopiere den Link und öffne ihn dort.`,
+    instIn: b => `Öffne Mono dafür in ${b}.`,
     instDone: 'Mono ist installiert.',
     instData: 'Schaltet den verschlüsselten Sync ein.', instTake: 'Aufgaben mitnehmen',
     instStay: 'Im Browser nutzen', instPlain: 'Ohne Aufgaben',
@@ -3975,13 +3975,13 @@ emptyLater: 'Für alles, was warten kann',
     ownerLbl: 'Remove lock from device', ownerInfoAria: 'What does remove lock do?', ownerTip: 'Mono then no longer locks the whole device and can be uninstalled. Setting it up again needs a cable.', ownerOff: 'Remove', ownerDone: 'Lock removed from device', awakeLbl: 'Keep the screen on while the timer runs',
     getNav: 'Website', getSub: 'About Mono and downloads',
     instNav: 'Install Mono', instWelcome: 'Install as an app', instGo: 'Install', instOk: 'Got it',
-    instIos: [['Tap “Share”', 'Missing? Tap ••• first.'], ['Choose “Add to Home Screen”', 'Further down or under “More”.'], ['Tap “Add”', '']],
-    instS: { bar: 'At the bottom, tap', top: 'At the top, tap', share: 'Tap “Share”', more: 'Tap “View More”', home: 'Tap “Add\u00a0to\u00a0Home\u00a0Screen”', add: 'Tap “Add”', done: 'Done!' },
+    instIos: [['Open the menu', '••• or ≡'], ['Tap “Share”', '', 'share'], ['Choose “Add to Home Screen”', 'Further down or under “More”.'], ['Tap “Add”', '']],
+    instS: { bar: 'At the bottom, tap', top: 'At the top, tap', addr: 'Next to the address:', share: 'Tap “Share”', more: 'Tap “View More”', home: 'Tap “Add\u00a0to\u00a0Home\u00a0Screen”', add: 'Tap “Add”', done: 'Done!' },
     instL: { share: 'Share', more: 'View More', home: 'Add to Home Screen', add: 'Add', menu: 'Page Menu', dots: 'More' },
     instMoreSub: 'Only if “Add to Home Screen” is missing.',
     instHere: 'Tap here', instSee: 'already visible? Tap it directly.', instPause: 'Pause the animation', instPlay: 'Play the animation',
     instAnd: [['Open the browser’s menu', 'Usually ⋮ or ≡'], ['Choose “Install app”', 'Or “Add to Home screen”'], ['Confirm', '']],
-    instIn: b => `Only works in ${b}. Copy the link and open it there.`,
+    instIn: b => `Open Mono in ${b} to install it.`,
     instDone: 'Mono is installed.',
     instData: 'Turns on encrypted sync.', instTake: 'Bring my tasks along',
     instStay: 'Use in the browser', instPlain: 'Without tasks',
@@ -8959,8 +8959,18 @@ document.querySelectorAll('.shIco, .shIcoNav').forEach(i => { i.innerHTML = shar
 let instEvt = null, instDone = false;
 const instIos = () => document.documentElement.classList.contains('ios');
 const instCan = () => !MINI && !instDone && !isApp() && !window.MonoAndroid && /^https?:$/.test(location.protocol) && (instIos() || /Android/.test(navigator.userAgent));
-// Browsers built into other apps (Instagram, mail …) can't install: on iOS they lack “Safari/”, on Android they carry “; wv)”
-const instInApp = () => /FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent) || (instIos() && !/Safari\//.test(navigator.userAgent));
+/* What this browser can do. iPhone and iPad: since iOS 16.4 other browsers may offer “Add to Home Screen” too, if their maker builds it in.
+   Known to have it: Chrome (Share next to the address), Edge and Firefox (Share in the menu). All others, and browsers built into apps
+   (Instagram, Google, mail …), are sent to Safari: it always works. Brave among them, it has no such entry (Dec 2026) and carries “Brave/1”. Safari is told by the exact end of its user agent, others add their name there.
+   Android: only browsers without a way to install are sent to Chrome; the rest hand over their dialog or get the steps for their menu. */
+function instKind(ua, ios, brave) {   // 'safari', 'chrome', 'menu' or '' = not from here
+  if (!ios) return /FBAN|FBAV|Instagram|; wv\)|GSA\/|DuckDuckGo|Ddg\//.test(ua) ? '' : 'menu';
+  if (brave || /FBAN|FBAV|Instagram/.test(ua)) return '';
+  if (/Version\/[\d.]+( Mobile\/\w+)? Safari\/[\d.]+$/.test(ua)) return 'safari';
+  const os = ua.match(/ OS (\d+)_(\d+)/); if (os && +os[1] + os[2] / 100 < 16.04) return '';
+  return /CriOS\//.test(ua) ? 'chrome' : /(EdgiOS|FxiOS)\//.test(ua) ? 'menu' : '';
+}
+const instHere = instKind(navigator.userAgent, instIos(), !!navigator.brave), instInApp = () => !instHere;
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); }
   catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
@@ -8970,9 +8980,10 @@ const hasData = () => !!(state.now.length || state.backlog.length || state.later
 /* iPhone and iPad: where “Share” is depends on the version of Safari (the iOS number in the user agent is frozen, “Version/” is not).
    iPhone: from 27 behind the page menu left of the address, 26 behind •••, before that in the bar at the bottom. iPad: in the bar at the top.
    Whoever moved Safari's bar has “Share” in it, that can't be read from here: #instNow says so. */
-const instSafari = () => instIos() && !instInApp() ? +(navigator.userAgent.match(/Version\/(\d+)/)?.[1] || 0) : 0;   // 0 = another browser: the general steps
+const instSafari = () => instIos() && instHere === 'safari' ? +(navigator.userAgent.match(/Version\/(\d+)/)?.[1] || 0) : 0;   // 0 = another browser
 const instIpad = () => !/iPhone|iPod/.test(navigator.userAgent);
 const instPath = () => { const v = instSafari(), pad = instIpad();
+  if (instIos() && instHere === 'chrome') return ['addr', 'more', 'home', 'add'];
   return !v ? null : [...(pad ? ['top'] : v >= 27 ? ['menu', 'share'] : v === 26 ? ['dots', 'share'] : ['bar']), ...(v >= 26 ? ['more'] : []), 'home', 'add']; };
 // The arrow only when the bar is surely where it points: Safari 27 on iPhone, upright, page reached from another one (back button shown) and the height
 // that the one-line bar leaves (about 160 px less than the screen, measured on an iPhone 18 Pro; the two-line bars take more)
@@ -8981,9 +8992,10 @@ const IC = {
   menu: '<path d="M3 6h18M3 12h18M3 18h12"/>', dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>', share: '<path d="M12 3v12M8 7l4-4 4 4M7 10.5H5.5V21h13V10.5H17"/>',
   home: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>', more: '<path d="M5 9l7 7 7-7"/>', ok: '<path d="M5 12.5l5 5 9-10" stroke-width="3"/>', down: '<path d="M14 3v34M4 27l10 10 10-10"/>' };
 const ic = (n, label) => `<svg viewBox="0 0 ${n === 'down' ? '28 42' : '24 24'}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
-const instIcon = k => k === 'bar' || k === 'top' ? 'share' : k === 'menu' || k === 'dots' ? k : '';   // these steps name a symbol instead of a word
+const instIcon = k => k === 'bar' || k === 'top' || k === 'addr' ? 'share' : k === 'menu' || k === 'dots' ? k : '';   // these steps name a symbol instead of a word
 const instText = k => tr('instS')[k === 'menu' || k === 'dots' ? 'bar' : k];
 function instScene(k) {
+  if (k === 'addr') k = 'top';
   const L = tr('instL'), g = (w, h = 9, r = 5) => `<i style="width:${w}px;height:${h}px;border-radius:${r}px"></i>`, row = w => `<div class="ifRow">${g(22, 22, 7)}${g(w)}</div>`, hit = `<span data-hit style="display:grid">`;
   const page = `<div style="padding:${k === 'top' ? 130 : 60}px 40px;display:grid;gap:14px">${g(210, 22, 11)}${g(150, 22, 11)}</div>`, bar = (x, pos = 'bottom:22px') => page + `<div class="ifBar" style="${pos}">${x}</div>`;
   const small = g(18, 18, 6), adr = a => `<span class="ifAdr">${a}${g(84)}${small}</span>`;
@@ -9049,11 +9061,10 @@ function instPlay() {   // runs only while the steps are open
   filmRaf = requestAnimationFrame(tick);
 }
 addEventListener('resize', () => { if ($('instOv').classList.contains('open')) { renderInstall(); } });
-function stepList(ol, steps, share) {
+function stepList(ol, steps) {
   ol.replaceChildren(...steps.map(([t, sub, sym], i) => {
     const li = document.createElement('li'), b = document.createElement('b'); b.textContent = t; li.append(b);
     if (sym) b.insertAdjacentHTML('beforeend', ic(sym, tr('instL')[sym]));
-    else if (share && !i) b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M7 10.5H5.5V21h13V10.5H17"/></svg>');
     if (sub) { const s = document.createElement('small'); s.textContent = sub; li.append(s); }
     return li;
   }));
@@ -9063,18 +9074,18 @@ function renderInstall() {
   $('welcomeCon').hidden = $('conOpen').hidden = !(instIos() && isApp() && SYNC_URL);
   const inApp = instInApp(), ios = instIos();
   // iOS keeps the storage of the home screen app apart from the browser: offer to bring the tasks along first, otherwise the app would start empty
-  instAsk = ios && !inApp && !instCode && !instPlain && !!SYNC_URL && hasData();
+  instAsk = ios && !instCode && !instPlain && !!SYNC_URL && hasData();
   const path = inApp || instEvt || instAsk ? null : instPath(), moving = !!path && !matchMedia('(prefers-reduced-motion: reduce)').matches, points = !!path && instPoints();
   const steps = inApp || instEvt || instAsk ? [] : path ? path.map(k => [instText(k), k === 'more' ? tr('instMoreSub') : '', instIcon(k)]) : tr(ios ? 'instIos' : 'instAnd');
   $('instOv').classList.toggle('film', moving); $('instOv').classList.toggle('pointing', points); $('instFilm').hidden = !moving; instFilm(moving ? path : null);
   const see = path && !points && !instIpad() && instSafari() >= 26, now = $('instNow'); now.hidden = !points && !see; now.className = points ? 'arrow' : ''; now.style.paddingLeft = '';
   if (points) { now.innerHTML = ic('down'); now.append(tr('instHere')); }
   else if (see) { now.innerHTML = ic('share', tr('instL').share); now.append(tr('instSee')); }
-  $('instLead').textContent = inApp ? tr('instIn', ios ? 'Safari' : 'Chrome') : instAsk ? tr('instData') : ''; $('instLead').hidden = !$('instLead').textContent;
-  $('instSteps').hidden = !steps.length; stepList($('instSteps'), steps, ios && !path);
-  $('instGo').textContent = tr(inApp ? 'copyLink' : instCode ? 'copyCode' : instAsk ? 'instTake' : instEvt ? 'instGo' : 'instOk');
+  $('instLead').textContent = instAsk ? tr('instData') : inApp ? tr('instIn', ios ? 'Safari' : 'Chrome') : ''; $('instLead').hidden = !$('instLead').textContent;
+  $('instSteps').hidden = !steps.length; stepList($('instSteps'), steps);
+  $('instGo').textContent = tr(instAsk ? 'instTake' : inApp ? 'copyLink' : instCode ? 'copyCode' : instEvt ? 'instGo' : 'instOk');
   $('instGo').hidden = moving && !instCode;   // nothing to confirm here: the next tap is in Safari
-  $('instAlt').hidden = !instAsk && (!instCode || instCode === sync?.code) || inApp;   // with this browser's own code there is nothing to choose, closing is enough
+  $('instAlt').hidden = !instAsk && (inApp || !instCode || instCode === sync?.code);   // with this browser's own code there is nothing to choose, closing is enough
   $('instAlt').textContent = tr(instCode ? 'instStay' : 'instPlain');
   if ($('instOv').classList.contains('open')) { if (film && !film.pos) instPlay(); else instFit(); }
 }
@@ -9091,12 +9102,12 @@ async function askInstall() {
 }
 function openInstall() {
   if (instEvt) return askInstall();
-  if (instIos() && sync && !instInApp()) return installWith(sync.code);
+  if (instIos() && sync) return installWith(sync.code);
   renderInstall(); open('instOv');
 }
 $('instOpen').onclick = $('welcomeInst').onclick = openInstall;
 $('instGo').onclick = async () => {
-  if (instInApp() || instCode) {
+  if (!instAsk && (instInApp() || instCode)) {
     const label = $('instGo').textContent;
     await copyText(instInApp() ? instCode ? syncLink(instCode) : APP_URL : fmtCode(instCode));
     $('instGo').textContent = tr('copied'); setTimeout(() => { if ($('instGo').textContent === tr('copied')) $('instGo').textContent = label; }, 2500); return;

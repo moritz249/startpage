@@ -4,6 +4,13 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Installieren: jeder Browser bekommt den passenden Hinweis, Version 195)**:
+- Frage Mo: „geht nur in Safari, können wir das prüfen?“ Seit iOS 16.4 können es auch Chrome, Edge und Firefox. Apple überlässt es jedem Browser, ob er „Zum Home-Bildschirm“ anbietet
+- `instKind()` erkennt den Browser. iPhone: Safari und Chrome zeigen die Animation, Edge und Firefox vier kurze Schritte, alle anderen „Öffne Mono dafür in Safari.“ mit „Link kopieren“. Vorher bekamen Edge und DuckDuckGo den Safari-Weg gezeigt
+- Android: Dialog des Browsers oder Schritte wie bisher. DuckDuckGo und Browser in anderen Apps: „Öffne Mono dafür in Chrome.“
+- Wer in so einem Browser schon Aufgaben hat, kann sie jetzt auch von dort mitnehmen
+- checks.js: TC62 erweitert. RESULT. Nicht geprüft: echte Geräte mit Chrome, Edge, Firefox, DuckDuckGo. Brave auf dem iPhone kann es laut Brave-Forum nicht (Dezember 2026) und wird zu Safari geschickt
+
 **Stand 02.01.2027 (Großer Titel wird beim Scrollen klein, Version 194)**:
 - Wunsch Mo mit Aufnahme der iPhone-Einstellungen: derselbe Effekt auf dem Board und in den Optionen. Der große Titel geht mit dem Inhalt nach oben weg, der kleine wird in der Mitte scharf (`bigTitle()`, `.navT`)
 - Gibt es kaum etwas zu scrollen, bleibt der große Titel stehen. Mit „Bewegung reduzieren“ nur ein- und ausblenden. Unterseiten der Optionen und Routinen unverändert
