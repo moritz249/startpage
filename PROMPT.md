@@ -4,13 +4,19 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
-**Stand 02.01.2027 (Erster Start mit Auswahl aus 5 Routinen, Version 197)**:
+**Stand 02.01.2027 (Erster Start mit Auswahl aus 5 Routinen, Version 198)**:
 - Anlass: Rückmeldung eines Testers, von Mo zum Umsetzen gegeben: mit Routinen anfangen, Auswahl aus fünf
 - Nach „Los geht’s“ kommt „Womit fängst du an?“: Morgens, Vor dem Fokus, Bewegungsrunde, Feierabend, Abend runterfahren (Vorlagen mit `top: 1`; eigene Auswahl, keine Nutzungsdaten). Ein Tipp legt die Routine an, schaltet Routinen ein und öffnet sie dort. Sie startet nicht von selbst
 - „Ohne Routine“ führt wie bisher zu Start mit dem Feld für die erste Aufgabe. Fokus bleibt in beiden Fällen an
 - Nach der Auswahl erscheint die Erklärung zu Routinen nicht von selbst (sie schob die Routine auf kleinen iPhones aus dem Bild), sie steht weiter unter ⓘ
 - iPhone- und Android-App: offen (docs/parity.md)
-- checks.js: TC50 erweitert. iPhone 13 410/410, Desktop 376/376. Dazu angesehen: iPhone SE, quer, dunkel, Englisch. Nicht geprüft: echtes iPhone, Safari
+- checks.js: TC50 erweitert. iPhone 13 411/411, Desktop 377/377. Dazu angesehen: iPhone SE, quer, dunkel, Englisch. Nicht geprüft: echtes iPhone, Safari
+
+**Stand 02.01.2027 (Erledigt mittig, Meldung über dem Knopf, Version 197)**:
+- Rückmeldung eines Testers: „Erledigt“ saß wegen des + links der Mitte, und die Meldung „… erledigt“ rutschte nach der Pause auf den Knopf
+- Links steht jetzt ein leerer Platz so breit wie das +. „Erledigt“ und „Weiter mit …“ sind dadurch mittig und etwas schmaler
+- Die Meldung steht auf Start immer über der Knopfreihe (`--homeB`). Vorher galt das nur mit Aufgabe oder in der Pause, nicht bei „Neue Aufgabe“
+- checks.js: TC2 erweitert. iPhone 13 409/409, Desktop 375/375. iPhone- und Android-App: Knopf dort noch nicht mittig (docs/parity.md). Nicht geprüft: echtes iPhone, Safari
 
 **Stand 02.01.2027 (Erster Start mit Fokus, Version 196)**:
 - Wunsch Mo: „Default ist mit Fokus“, „wenn man die App zum erstmal öffnet“. Ersetzt „Erster Start immer einfach“ (Version 152)

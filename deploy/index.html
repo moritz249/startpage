@@ -1077,7 +1077,6 @@
     #stage { padding: calc(64px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
     #current { max-width: 100%; }
     .pill { padding: 12px 20px; }
-    #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
     .mobileOnly { display: block; }
 
     /* Dialogs as bottom sheets like in iOS */
@@ -1118,7 +1117,6 @@
     .ios #stage { padding: calc(80px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom)); }
     .ios .panel { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
     .ios #boardOv .panel { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-    .ios #toast { bottom: calc(100px + env(safe-area-inset-bottom)); }
   }
   /* New version notice */
   #upd { position: fixed; z-index: 31; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
@@ -1536,7 +1534,6 @@
   @media (prefers-reduced-motion: reduce) { .navT { filter: none; transform: none; } #boardT, #setOv:not(.sub) #setTitle { transform: none; } }
   .bhr .round { width: 40px; height: 40px; }
   .bhr .round svg { width: 18px; height: 18px; }
-  #toast { bottom: calc(var(--tabH) + 20px); }
   /* The bar floats as a capsule, the views are a calm column in the middle */
   body { --tabB: max(14px, calc(env(safe-area-inset-bottom) - 8px)); --tabH: calc(74px + var(--tabB) + var(--miniH, 0px)); }
   #tabbar { left: 50%; right: auto; bottom: var(--tabB); width: min(460px, calc(100vw - 32px)); box-sizing: border-box; transform: translateX(-50%); padding: 5px; gap: 4px;
@@ -2176,9 +2173,11 @@
   body:is([data-style=raster], .grid) #noteT { padding-left: 0; }
   body.no-startNote #notes, body.no-startDue #dueMod { display: none !important; }
   /* In the middle of the room the task has: beside the list that is not the middle of the window */
-  #actionsHome { position: fixed; z-index: 5; left: 0; right: 0; bottom: calc(var(--tabH) + 12px); width: min(var(--homeW), calc(100vw - 48px)); margin: 0 auto; }
+  body { --homeB: calc(var(--tabH) + 12px); }
+  #actionsHome { position: fixed; z-index: 5; left: 0; right: 0; bottom: var(--homeB); width: min(var(--homeW), calc(100vw - 48px)); margin: 0 auto; }
   html body #actions { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 12px; width: 100%; max-width: none; }
   html body #actions .brk { display: none !important; }
+  html body #actions:has(> :is(#done, #next):not([hidden]))::before { content: ""; flex: none; width: 58px; }   /* as wide as the +: keeps Done in the middle of the screen */
   html body #actions > :is(#done, #next):not([hidden]), html body #actions > #add { flex: 1 1 0; min-width: 0; height: 58px; min-height: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 20px !important; border-radius: min(calc(var(--br) + 6px), 29px); font-size: 17px !important; box-shadow: none !important; }
   html body #actions > .isStep { color: var(--step-ink) !important; }
   html body #actions > #next:not([hidden]) { display: block; overflow: hidden; text-overflow: ellipsis; }
@@ -2225,7 +2224,7 @@
   #arrChips button:disabled { opacity: .5; cursor: default; }
   #arrHint { margin: 12px 0 0; font-size: 15px; line-height: 1.4; color: color-mix(in srgb, var(--muted) 75%, var(--fg)); }
   @media (min-width: 601px) { #arrOv .phead { padding: 6px 24px; } #arrTray { margin-bottom: 24px; padding-bottom: 20px; border-radius: 26px; } }
-  body:has(#done:not([hidden])) #toast, body:has(#next:not([hidden])) #toast, body:has(#pause:not([hidden])) #toast { bottom: calc(var(--tabH) + var(--homeH) + 24px); }
+  html body #toast { bottom: calc(var(--homeB) + var(--homeH) + 12px); }   /* always above the row with Done, also when it only holds “New task” */
   html body:has(:is(#boardOv, #routOv, #setOv, #taskOv).open) #toast { bottom: calc(var(--tabH) + 12px); }
   /* Tabs */
   html body #tabbar { width: max-content; padding: 5px; border-radius: 32px; }
@@ -2290,7 +2289,7 @@
   }
   @media (min-width: 1000px) {
     body.withSide:not(.sideBottom) #actionsHome { right: var(--sdRoom); left: clamp(0px, 100vw - 752px - var(--sdRoom), var(--sdRoom)); width: auto; max-width: var(--homeW); padding-inline: 0; }
-    body.withSide.sideBottom #actionsHome { bottom: calc(var(--sbH) + var(--tabH) + 20px); }
+    body.withSide.sideBottom { --homeB: calc(var(--sbH) + var(--tabH) + 20px); }
     body.withSide.sideBottom #stage { padding-top: 64px; bottom: calc(var(--sbH) + var(--tabH) + 28px + var(--homeH)); }
   }
   html.mini :is(#routOv, #routNewOv, #routTplOv, #routEdOv, #taskOv, #stepOv, #durOv, #routRun, #routBtn, #rrMini) { display: none !important; }
