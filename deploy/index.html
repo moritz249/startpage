@@ -1344,7 +1344,19 @@
   html body #welcomeGo { min-width: 210px; justify-content: center; padding: 15px 28px; font-size: 16px; font-weight: 600; border-radius: 999px !important; background: var(--wb) !important; color: #fff !important;
                          border-color: var(--wb) !important; box-shadow: 0 8px 24px color-mix(in srgb, var(--wb) 35%, transparent) !important; }
   html body #welcomeGo:hover { background: #1d4fd8 !important; }
-  :is(#welcomeInst, #welcomeCon) { min-height: 48px; margin-top: 12px; padding: 0 16px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+  :is(#welcomeInst, #welcomeCon, #welcomeSkip) { min-height: 48px; margin-top: 12px; padding: 0 16px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+  /* Second step: one of five routines to begin with */
+  #welcome > .panel[hidden] { display: none; }
+  #welcome:has(> #welcomePick:not([hidden])) { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  #welcomePick #welcomeSkip { background: var(--bg); border-radius: 999px; }   /* lies on the waves */
+  html body #welcome #welcomePick { max-height: 100%; overflow-y: auto; outline: 0; } #welcomePick > * { flex: none; }
+  #welcome #welcomePickT { margin: 0 0 20px; font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.035em; }
+  #welcomeTpls { align-self: stretch; display: grid; gap: 8px; }
+  html body #welcomeTpls .rTpl { border-radius: 16px; background: #fff; }
+  html body.darkNow #welcomeTpls .rTpl { background: #1d2740; }
+  html body #welcomeTpls .rTpl:is(:hover, :active) { background: color-mix(in srgb, var(--wb) 12%, #fff); }
+  html body.darkNow #welcomeTpls .rTpl:is(:hover, :active) { background: #28365a; }
+  #welcomeTpls :is(.rMeta, .rChev) { color: color-mix(in srgb, var(--fg) 72%, transparent); }
   /* Install from the browser: numbered steps */
   #setOv #instCard:not([hidden]) + .modePick { margin-top: 22px; }
   #instOv, #conOv, #linkAsk, #devOv { z-index: 12; }
@@ -2342,7 +2354,8 @@
   </nav>
   <button type="button" id="rrMini" hidden><span class="rmIco" id="rrMiniIco" aria-hidden="true"></span><span class="rmT"><b id="rrMiniName"></b><small id="rrMiniStep"></small></span><span id="rrMiniTime"></span></button>
 
-  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 140 C 240 50 480 60 720 130 S 1200 230 1440 140 C 1680 50 1920 60 2160 130 S 2640 230 2880 140 V480 H0 Z"/></svg><svg class="w2" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 240 C 240 160 480 190 720 260 S 1200 320 1440 240 C 1680 160 1920 190 2160 260 S 2640 320 2880 240 V480 H0 Z"/></svg><svg class="w3" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 345 C 240 285 480 300 720 360 S 1200 405 1440 345 C 1680 285 1920 300 2160 360 S 2640 405 2880 345 V480 H0 Z"/></svg></div><div class="panel"><h2 id="welcomeT"><svg viewBox="0 0 2510.9 594" role="img" aria-label="mono"><path fill="currentColor" d="M0 579V84.7H112.5V140.5H129.4Q142.8 115.1 173.3 95.8Q203.8 76.4 254.9 76.4Q309 76.4 341.7 98Q374.5 119.7 391.4 153.5H408.3Q425.3 120.5 457.2 98.4Q489.1 76.4 547.5 76.4Q594.2 76.4 631.6 96.1Q669 115.7 691.2 154.7Q713.5 193.7 713.5 251.8V579H599V260.3Q599 217.3 576.2 194.9Q553.3 172.5 512 172.5Q466.4 172.5 440.2 201.7Q414 231 414 285.7V579H299.5V260.3Q299.5 217.3 276.7 194.9Q253.8 172.5 212.5 172.5Q166.9 172.5 140.7 201.7Q114.5 231 114.5 285.7V579ZM1043.6 593Q969.6 593 911.2 562.7Q852.8 532.5 819.4 475.6Q786 418.7 786 339.5V324.2Q786 245.1 819.4 188.2Q852.8 131.3 911.2 101Q969.6 70.7 1043.6 70.7Q1117.6 70.7 1175.9 101Q1234.3 131.3 1267.7 188.2Q1301.1 245.1 1301.1 324.2V339.5Q1301.1 418.7 1267.7 475.6Q1234.3 532.5 1175.9 562.7Q1117.6 593 1043.6 593ZM1043.6 491.1Q1106.4 491.1 1146.5 450.7Q1186.6 410.2 1186.6 336.7V327Q1186.6 253.6 1147 213.1Q1107.3 172.6 1043.6 172.6Q980.8 172.6 940.6 213.1Q900.5 253.6 900.5 327V336.7Q900.5 410.2 940.6 450.7Q980.8 491.1 1043.6 491.1ZM1378 579V84.7H1490.5V154.1H1507.4Q1520.5 125.8 1554.9 101.1Q1589.3 76.4 1658.2 76.4Q1715.3 76.4 1758.9 102.1Q1802.5 127.8 1826.9 174Q1851.4 220.1 1851.4 283V579H1736.9V292Q1736.9 231.8 1707.2 202.5Q1677.5 173.3 1623.7 173.3Q1562.8 173.3 1527.6 213.7Q1492.5 254.2 1492.5 328.6V579Z"/><g class="wO"><circle cx="2213.9" cy="297" r="297" fill="#2563eb"/><path class="wTick" pathLength="1" d="M2085.2 311.8L2174.3 400.9L2347.5 212.8" fill="none" stroke="#ffffff" stroke-width="71.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg></h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button><button type="button" id="welcomeInst" data-t="instWelcome" hidden>Als App installieren</button><button type="button" id="welcomeCon" data-t="conWelcome" hidden>Aufgaben von anderem Gerät holen</button></div></div>
+  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeT"><div class="wWaves" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 140 C 240 50 480 60 720 130 S 1200 230 1440 140 C 1680 50 1920 60 2160 130 S 2640 230 2880 140 V480 H0 Z"/></svg><svg class="w2" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 240 C 240 160 480 190 720 260 S 1200 320 1440 240 C 1680 160 1920 190 2160 260 S 2640 320 2880 240 V480 H0 Z"/></svg><svg class="w3" viewBox="0 0 2880 480" preserveAspectRatio="none"><path d="M0 345 C 240 285 480 300 720 360 S 1200 405 1440 345 C 1680 285 1920 300 2160 360 S 2640 405 2880 345 V480 H0 Z"/></svg></div><div class="panel"><h2 id="welcomeT"><svg viewBox="0 0 2510.9 594" role="img" aria-label="mono"><path fill="currentColor" d="M0 579V84.7H112.5V140.5H129.4Q142.8 115.1 173.3 95.8Q203.8 76.4 254.9 76.4Q309 76.4 341.7 98Q374.5 119.7 391.4 153.5H408.3Q425.3 120.5 457.2 98.4Q489.1 76.4 547.5 76.4Q594.2 76.4 631.6 96.1Q669 115.7 691.2 154.7Q713.5 193.7 713.5 251.8V579H599V260.3Q599 217.3 576.2 194.9Q553.3 172.5 512 172.5Q466.4 172.5 440.2 201.7Q414 231 414 285.7V579H299.5V260.3Q299.5 217.3 276.7 194.9Q253.8 172.5 212.5 172.5Q166.9 172.5 140.7 201.7Q114.5 231 114.5 285.7V579ZM1043.6 593Q969.6 593 911.2 562.7Q852.8 532.5 819.4 475.6Q786 418.7 786 339.5V324.2Q786 245.1 819.4 188.2Q852.8 131.3 911.2 101Q969.6 70.7 1043.6 70.7Q1117.6 70.7 1175.9 101Q1234.3 131.3 1267.7 188.2Q1301.1 245.1 1301.1 324.2V339.5Q1301.1 418.7 1267.7 475.6Q1234.3 532.5 1175.9 562.7Q1117.6 593 1043.6 593ZM1043.6 491.1Q1106.4 491.1 1146.5 450.7Q1186.6 410.2 1186.6 336.7V327Q1186.6 253.6 1147 213.1Q1107.3 172.6 1043.6 172.6Q980.8 172.6 940.6 213.1Q900.5 253.6 900.5 327V336.7Q900.5 410.2 940.6 450.7Q980.8 491.1 1043.6 491.1ZM1378 579V84.7H1490.5V154.1H1507.4Q1520.5 125.8 1554.9 101.1Q1589.3 76.4 1658.2 76.4Q1715.3 76.4 1758.9 102.1Q1802.5 127.8 1826.9 174Q1851.4 220.1 1851.4 283V579H1736.9V292Q1736.9 231.8 1707.2 202.5Q1677.5 173.3 1623.7 173.3Q1562.8 173.3 1527.6 213.7Q1492.5 254.2 1492.5 328.6V579Z"/><g class="wO"><circle cx="2213.9" cy="297" r="297" fill="#2563eb"/><path class="wTick" pathLength="1" d="M2085.2 311.8L2174.3 400.9L2347.5 212.8" fill="none" stroke="#ffffff" stroke-width="71.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg></h2><p class="wLead" data-t="welcomeTxt">Eine Aufgabe nach der anderen.</p><button type="button" class="pill" id="welcomeGo" data-t="welcomeGo">Los geht’s</button><button type="button" id="welcomeInst" data-t="instWelcome" hidden>Als App installieren</button><button type="button" id="welcomeCon" data-t="conWelcome" hidden>Aufgaben von anderem Gerät holen</button></div>
+    <div class="panel" id="welcomePick" tabindex="-1" hidden><h2 id="welcomePickT" data-t="welcomePickT">Womit fängst du an?</h2><div id="welcomeTpls"></div><button type="button" id="welcomeSkip" data-t="welcomeSkip">Ohne Routine</button></div></div>
   <div class="srOnly" id="added" role="status"></div>
   <!-- Wide screens: all tasks at a glance beside the current one (filled by renderSide) -->
   <div id="focusDrop" aria-hidden="true" hidden><span data-t="mSetFocus"></span></div>
@@ -3876,7 +3889,7 @@ const I18N = {
     ], checkUpdate: 'Nach Update suchen', shareApp: 'Mono teilen', shareAppT: 'Die App', shareAppSub: 'Öffnet Mono direkt im Browser', shareInfoT: 'Die Info-Seite', shareInfoSub: 'Erklärt Mono, mit Demo und Downloads', moveLbl: 'Aufgaben auf ein anderes Gerät kopieren', moveSub: 'Einmalig per QR-Code oder Link', moveBtn: 'Übertragen', moveShare: 'Link senden',
     moveTip: 'Einmalige Kopie. Ersetzt die Aufgaben auf dem anderen Gerät.\nSollen beide gleich bleiben, nimm Sync.',
     moveScan: '1. Mit der Kamera des anderen Geräts scannen.\n2. Link öffnen. Fertig.', moveTooBig: 'Zu viele Aufgaben für einen QR-Code. Nimm „Link senden“.',
-    takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `${n} Aufgaben ersetzen deine offenen. Nur übernehmen, wenn du dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Wer diesen Code kennt, sieht dann deine Aufgaben, Notizen und Routinen. Nur verbinden, wenn er von deinem eigenen Gerät stammt.', syncAskSwitch: 'Ersetzt deine bisherige Verbindung. Wer den neuen Code kennt, sieht dann deine Aufgaben, Notizen und Routinen. Nur verbinden, wenn er von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
+    takeDone: n => `${n} Aufgaben übernommen`, takeAskT: 'Aufgaben aus dem Link übernehmen?', takeAskB: n => `${n} Aufgaben ersetzen deine offenen. Nur übernehmen, wenn du dem Absender vertraust.`, takeAskGo: 'Übernehmen', syncAskT: 'Mit diesem Sync-Code verbinden?', syncAskB: 'Wer diesen Code kennt, sieht dann deine Aufgaben, Notizen und Routinen. Nur verbinden, wenn er von deinem eigenen Gerät stammt.', syncAskSwitch: 'Ersetzt deine bisherige Verbindung. Wer den neuen Code kennt, sieht dann deine Aufgaben, Notizen und Routinen. Nur verbinden, wenn er von deinem eigenen Gerät stammt.', syncAskGo: 'Verbinden', takeBad: 'Der Link ist unvollständig – bitte nochmal senden.', welcomeTxt: 'Eine Aufgabe nach der anderen.', welcomeGo: 'Los geht’s', welcomePickT: 'Womit fängst du an?', welcomeSkip: 'Ohne Routine', share: 'Teilen', copyLink: 'Link kopieren', copyCode: 'Code kopieren', selSaid: (t, c, n, of) => `${q(t)} ausgewählt, ${c}, ${n} von ${of}.`, noteLbl: 'Notiz', noteHas: 'Hat eine Notiz', copied: '✓ Kopiert', email: 'E-Mail', shareText: 'Eine Aufgabe nach der anderen:', updAvail: 'Neue Version verfügbar', reload: 'Aktualisieren', undo: 'Rückgängig',
     fontNames: { Theme: 'Theme', Standard: 'Standard', Schmal: 'Schmal', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Hell oder dunkel', styleLbl: 'Stil', variantNames: { light: 'Hell', dark: 'Dunkel', auto: 'Automatisch', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Papier', ultra: 'Ultra', flieder: 'Flieder', signal: 'Signal', revue: 'Revue', coolnight: 'coolnight', desert: 'Desert', duckbones: 'duckbones', tokyonight: 'tokyonight', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Taktik', standard: 'Standard', raster: 'Raster', quadrat: 'Quadrat', stijl: 'Stijl' },
@@ -4009,7 +4022,7 @@ emptyLater: 'Für alles, was warten kann',
     ], checkUpdate: 'Check for updates', shareApp: 'Share Mono', shareAppT: 'The app', shareAppSub: 'Opens Mono right in the browser', shareInfoT: 'The info page', shareInfoSub: 'Explains Mono, with demo and downloads (in German)', moveLbl: 'Copy your tasks to another device', moveSub: 'One-time, via QR code or link', moveBtn: 'Transfer', moveShare: 'Send link',
     moveTip: 'A one-time copy. Replaces the tasks on the other device.\nTo keep both in step, use sync.',
     moveScan: '1. Scan with the other device’s camera.\n2. Open the link. Done.', moveTooBig: 'Too many tasks for a QR code. Use “Send link”.',
-    takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `${n} tasks replace your open ones. Only take them over if you trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Anyone who knows this code can then see your tasks, notes and routines. Only connect if it comes from your own device.', syncAskSwitch: 'Replaces your current connection. Anyone who knows the new code can then see your tasks, notes and routines. Only connect if it comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, noteLbl: 'Note', noteHas: 'Has a note', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
+    takeDone: n => `${n} tasks taken over`, takeAskT: 'Take over the tasks from this link?', takeAskB: n => `${n} tasks replace your open ones. Only take them over if you trust the sender.`, takeAskGo: 'Take over', syncAskT: 'Connect with this sync code?', syncAskB: 'Anyone who knows this code can then see your tasks, notes and routines. Only connect if it comes from your own device.', syncAskSwitch: 'Replaces your current connection. Anyone who knows the new code can then see your tasks, notes and routines. Only connect if it comes from your own device.', syncAskGo: 'Connect', takeBad: 'The link is incomplete – please send it again.', welcomeTxt: 'One task at a time.', welcomeGo: 'Let’s go', welcomePickT: 'Where do you start?', welcomeSkip: 'Without a routine', share: 'Share', copyLink: 'Copy link', copyCode: 'Copy code', selSaid: (t, c, n, of) => `${q(t)} selected, ${c}, ${n} of ${of}.`, noteLbl: 'Note', noteHas: 'Has a note', copied: '✓ Copied', email: 'Email', shareText: 'One task at a time:', updAvail: 'New version available', reload: 'Reload', undo: 'Undo',
     fontNames: { Theme: 'Theme', Standard: 'Default', Schmal: 'Narrow', Serif: 'Serif', Elegant: 'Elegant', Mono: 'Mono' },
     modeLbl: 'Light or dark', styleLbl: 'Style', variantNames: { light: 'Light', dark: 'Dark', auto: 'Auto', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
     themeNames: { anksbanks: 'anksbanks', nord: 'Nord', papier: 'Paper', ultra: 'Ultra', flieder: 'Lilac', signal: 'Signal', revue: 'Revue', coolnight: 'coolnight', desert: 'Desert', duckbones: 'duckbones', tokyonight: 'tokyonight', dracula: 'Dracula', catppuccin: 'Catppuccin', bauhaus: 'Bauhaus', kiosk: 'Kiosk', taktik: 'Tactical', standard: 'Slate', raster: 'Grid', quadrat: 'Square', stijl: 'Stijl' },
@@ -4087,20 +4100,20 @@ Object.assign(I18N.de, {
   routTimePh: 'keine', routStepN: n => `Schritt ${n}`, routMinN: n => `Minuten für Schritt ${n}`,
   routDayFull: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
   routTpls: [
-    { icon: 'sun', color: 'yellow', name: 'Morgens', when: 'Nach dem Aufstehen', steps: [['Ein Glas Wasser trinken', 1, 'glass-water'], ['Bett machen', 2, 'bed'], ['Raus ins Tageslicht, 10 Minuten gehen', 10, 'footprints'], ['Duschen', 10, 'shower-head'], ['Wichtigste Aufgabe: wann und wo?', 3, 'flag']],
+    { top: 1, icon: 'sun', color: 'yellow', name: 'Morgens', when: 'Nach dem Aufstehen', steps: [['Ein Glas Wasser trinken', 1, 'glass-water'], ['Bett machen', 2, 'bed'], ['Raus ins Tageslicht, 10 Minuten gehen', 10, 'footprints'], ['Duschen', 10, 'shower-head'], ['Wichtigste Aufgabe: wann und wo?', 3, 'flag']],
       src: ['Burns u. a. (2021): Tageslicht, Stimmung und Schlaf, UK Biobank', 'https://pubmed.ncbi.nlm.nih.gov/34488088/'] },
-    { icon: 'target', color: 'blue', name: 'Vor dem Fokus', when: 'Vor der ersten Fokus-Runde', steps: [['Handy weglegen', 1, 'smartphone'], ['Wasser holen', 2, 'glass-water'], ['Ein Ziel für heute festlegen', 3, 'flag']] },
+    { top: 1, icon: 'target', color: 'blue', name: 'Vor dem Fokus', when: 'Vor der ersten Fokus-Runde', steps: [['Handy weglegen', 1, 'smartphone'], ['Wasser holen', 2, 'glass-water'], ['Ein Ziel für heute festlegen', 3, 'flag']] },
     { icon: 'timer', color: 'green', name: 'Kurze Pause', when: 'Zwischen zwei Fokus-Runden', steps: [['Weg vom Bildschirm, aufstehen', 1, 'monitor'], ['Kurz gehen oder dehnen', 4, 'person-walking'], ['Wasser trinken', 1, 'glass-water'], ['Langsam atmen', 2, 'wind']],
       src: ['Albulescu u. a. (2022): Meta-Analyse zu kurzen Pausen', 'https://doi.org/10.1371/journal.pone.0272460'] },
-    { icon: 'footprints', color: 'red', name: 'Bewegungsrunde', when: 'Einmal am Tag, gern draußen', steps: [['Zügig gehen', 20, 'footprints'], ['Dehnen', 5, 'person-arms-spread']],
+    { top: 1, icon: 'footprints', color: 'red', name: 'Bewegungsrunde', when: 'Einmal am Tag, gern draußen', steps: [['Zügig gehen', 20, 'footprints'], ['Dehnen', 5, 'person-arms-spread']],
       src: ['Pearce u. a. (2022): Bewegung und Depressionsrisiko, Meta-Analyse', 'https://pubmed.ncbi.nlm.nih.gov/35416941/'] },
     { icon: 'wind', color: 'blue', name: 'Durchatmen', when: 'Wenn es stressig wird', steps: [['Langsam atmen, etwa 6 Atemzüge pro Minute', 5, 'wind']],
       src: ['Fincham u. a. (2023): Atemübungen und Stress, Meta-Analyse', 'https://doi.org/10.1038/s41598-022-27247-y'] },
-    { icon: 'briefcase', color: 'orange', name: 'Feierabend', when: 'Am Ende des Arbeitstags', steps: [['Neue Aufgaben ins Board übernehmen', 5, 'list-checks'], ['Kalender der nächsten zwei Wochen ansehen', 3, 'calendar'], ['Wochenplan prüfen und anpassen', 5, 'clipboard'], ['Rechner aus, laut „Feierabend“ sagen', 1, 'laptop']],
+    { top: 1, icon: 'briefcase', color: 'orange', name: 'Feierabend', when: 'Am Ende des Arbeitstags', steps: [['Neue Aufgaben ins Board übernehmen', 5, 'list-checks'], ['Kalender der nächsten zwei Wochen ansehen', 3, 'calendar'], ['Wochenplan prüfen und anpassen', 5, 'clipboard'], ['Rechner aus, laut „Feierabend“ sagen', 1, 'laptop']],
       src: ['Cal Newport: Shutdown Ritual', 'https://calnewport.com/drastically-reduce-stress-with-a-work-shutdown-ritual/'] },
     { icon: 'notebook-pen', color: 'green', name: 'Wochenrückblick', when: 'Freitagnachmittag', steps: [['Lose Zettel und Notizen einsammeln', 5, 'sticky-note'], ['Eingänge auf null bringen', 15, 'inbox'], ['Kopf leeren: alles aufschreiben', 10, 'brain'], ['Board durchgehen: Jetzt und Als Nächstes', 10, 'list-checks'], ['Kalender: letzte und nächste Woche', 10, 'calendar'], ['Irgendwann-Liste durchsehen', 5, 'moon'], ['Routinen prüfen: Was tut mir noch gut?', 3, 'repeat']],
       src: ['David Allen: GTD Weekly Review', 'https://gettingthingsdone.com/wp-content/uploads/2014/10/Weekly_Review_Checklist.pdf'] },
-    { icon: 'moon', color: 'purple', name: 'Abend runterfahren', when: 'Eine Stunde vor dem Schlafen', steps: [['Bildschirme weglegen', 1, 'smartphone'], ['To-do-Liste für morgen schreiben', 5, 'list-checks'], ['Drei gute Dinge von heute aufschreiben', 5, 'notebook-pen', 1], ['Lesen bei gedämpftem Licht', 20, 'book-open'], ['Ins Bett, jeden Tag zur gleichen Zeit', 0, 'bed']],
+    { top: 1, icon: 'moon', color: 'purple', name: 'Abend runterfahren', when: 'Eine Stunde vor dem Schlafen', steps: [['Bildschirme weglegen', 1, 'smartphone'], ['To-do-Liste für morgen schreiben', 5, 'list-checks'], ['Drei gute Dinge von heute aufschreiben', 5, 'notebook-pen', 1], ['Lesen bei gedämpftem Licht', 20, 'book-open'], ['Ins Bett, jeden Tag zur gleichen Zeit', 0, 'bed']],
       src: ['Chaput u. a. (2020): Schlafzeit und Regelmäßigkeit, systematischer Review', 'https://pubmed.ncbi.nlm.nih.gov/33054339/'] },
     { famous: 1, icon: 'moon', color: 'purple', name: 'Abend nach Benjamin Franklin', when: '18 Uhr', steps: [['Dinge an ihren Platz räumen', 15, 'archive'], ['Abendessen, Musik oder Gespräch', 60, 'music'], ['Fragen: Was habe ich heute Gutes getan?', 10, 'notebook-pen']],
       src: ['Franklin, Autobiografie (1784), Tagesplan', 'https://www.gutenberg.org/ebooks/148'] },
@@ -4140,20 +4153,20 @@ Object.assign(I18N.en, {
   routTimePh: 'none', routStepN: n => `Step ${n}`, routMinN: n => `Minutes for step ${n}`,
   routDayFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   routTpls: [
-    { icon: 'sun', color: 'yellow', name: 'Morning', when: 'After getting up', steps: [['Drink a glass of water', 1, 'glass-water'], ['Make the bed', 2, 'bed'], ['Go outside into daylight, walk 10 minutes', 10, 'footprints'], ['Shower', 10, 'shower-head'], ['Most important task: when and where?', 3, 'flag']],
+    { top: 1, icon: 'sun', color: 'yellow', name: 'Morning', when: 'After getting up', steps: [['Drink a glass of water', 1, 'glass-water'], ['Make the bed', 2, 'bed'], ['Go outside into daylight, walk 10 minutes', 10, 'footprints'], ['Shower', 10, 'shower-head'], ['Most important task: when and where?', 3, 'flag']],
       src: ['Burns et al. (2021): daylight, mood and sleep, UK Biobank', 'https://pubmed.ncbi.nlm.nih.gov/34488088/'] },
-    { icon: 'target', color: 'blue', name: 'Before focus', when: 'Before the first focus round', steps: [['Put the phone away', 1, 'smartphone'], ['Get water', 2, 'glass-water'], ['Set one goal for today', 3, 'flag']] },
+    { top: 1, icon: 'target', color: 'blue', name: 'Before focus', when: 'Before the first focus round', steps: [['Put the phone away', 1, 'smartphone'], ['Get water', 2, 'glass-water'], ['Set one goal for today', 3, 'flag']] },
     { icon: 'timer', color: 'green', name: 'Short break', when: 'Between two focus rounds', steps: [['Away from the screen, stand up', 1, 'monitor'], ['Walk a bit or stretch', 4, 'person-walking'], ['Drink water', 1, 'glass-water'], ['Breathe slowly', 2, 'wind']],
       src: ['Albulescu et al. (2022): meta-analysis on micro-breaks', 'https://doi.org/10.1371/journal.pone.0272460'] },
-    { icon: 'footprints', color: 'red', name: 'Movement round', when: 'Once a day, ideally outside', steps: [['Brisk walk', 20, 'footprints'], ['Stretch', 5, 'person-arms-spread']],
+    { top: 1, icon: 'footprints', color: 'red', name: 'Movement round', when: 'Once a day, ideally outside', steps: [['Brisk walk', 20, 'footprints'], ['Stretch', 5, 'person-arms-spread']],
       src: ['Pearce et al. (2022): physical activity and depression risk, meta-analysis', 'https://pubmed.ncbi.nlm.nih.gov/35416941/'] },
     { icon: 'wind', color: 'blue', name: 'Breathe', when: 'When things get stressful', steps: [['Breathe slowly, about 6 breaths a minute', 5, 'wind']],
       src: ['Fincham et al. (2023): breathwork and stress, meta-analysis', 'https://doi.org/10.1038/s41598-022-27247-y'] },
-    { icon: 'briefcase', color: 'orange', name: 'End of work', when: 'At the end of the workday', steps: [['Move new tasks onto the board', 5, 'list-checks'], ['Check the calendar for the next two weeks', 3, 'calendar'], ['Review and adjust the weekly plan', 5, 'clipboard'], ['Computer off, say “shutdown complete”', 1, 'laptop']],
+    { top: 1, icon: 'briefcase', color: 'orange', name: 'End of work', when: 'At the end of the workday', steps: [['Move new tasks onto the board', 5, 'list-checks'], ['Check the calendar for the next two weeks', 3, 'calendar'], ['Review and adjust the weekly plan', 5, 'clipboard'], ['Computer off, say “shutdown complete”', 1, 'laptop']],
       src: ['Cal Newport: Shutdown Ritual', 'https://calnewport.com/drastically-reduce-stress-with-a-work-shutdown-ritual/'] },
     { icon: 'notebook-pen', color: 'green', name: 'Weekly review', when: 'Friday afternoon', steps: [['Collect loose papers and notes', 5, 'sticky-note'], ['Get inboxes to zero', 15, 'inbox'], ['Empty your head: write it all down', 10, 'brain'], ['Go through the board: Now and Next', 10, 'list-checks'], ['Calendar: last and next week', 10, 'calendar'], ['Look through Someday', 5, 'moon'], ['Check routines: what still does me good?', 3, 'repeat']],
       src: ['David Allen: GTD Weekly Review', 'https://gettingthingsdone.com/wp-content/uploads/2014/10/Weekly_Review_Checklist.pdf'] },
-    { icon: 'moon', color: 'purple', name: 'Wind down', when: 'An hour before sleep', steps: [['Put screens away', 1, 'smartphone'], ['Write a to-do list for tomorrow', 5, 'list-checks'], ['Write down three good things from today', 5, 'notebook-pen', 1], ['Read in soft light', 20, 'book-open'], ['Bed, same time every day', 0, 'bed']],
+    { top: 1, icon: 'moon', color: 'purple', name: 'Wind down', when: 'An hour before sleep', steps: [['Put screens away', 1, 'smartphone'], ['Write a to-do list for tomorrow', 5, 'list-checks'], ['Write down three good things from today', 5, 'notebook-pen', 1], ['Read in soft light', 20, 'book-open'], ['Bed, same time every day', 0, 'bed']],
       src: ['Chaput et al. (2020): sleep timing and consistency, systematic review', 'https://pubmed.ncbi.nlm.nih.gov/33054339/'] },
     { famous: 1, icon: 'moon', color: 'purple', name: 'Benjamin Franklin’s evening', when: '6 p.m.', steps: [['Put things in their places', 15, 'archive'], ['Supper, music or conversation', 60, 'music'], ['Ask: What good have I done today?', 10, 'notebook-pen']],
       src: ['Franklin, Autobiography (1784), daily scheme', 'https://www.gutenberg.org/ebooks/148'] },
@@ -7283,6 +7296,7 @@ function close(id, quiet) {
   if (id === 'boardOv' && !quiet && document.body.classList.contains('simple')) return;   // simple mode: the list is the home screen, nothing lies below it
   $(id).classList.remove('open'); window.syncTabs?.();
   if (id === 'welcome') applyTheme();   // the bars of the browser or phone back in the theme's colour
+  if (id === 'welcome') welcomeStep(false);
   if (id === 'welcome' && !state.welcomed) { state.welcomed = true; save(); }
   if (id === 'addOv') { clearTimeout(kbT); $('addOv').classList.remove('kbWait'); if ($('addForm').contains(document.activeElement)) document.activeElement.blur(); }
   const edited = id === 'routEdOv' ? (rEd?.id || '') : '';
@@ -8019,8 +8033,29 @@ addEventListener('resize', placeTour);
 // check after render and close – and align again shortly after (dialogs and keyboard are fully gone by then)
 window.tourCheck = () => { if (state.tour >= TOUR.length) return; clearTimeout(tourT); tourT = setTimeout(() => { showTour(); setTimeout(placeTour, 380); }, 30); };
 window.tourHideIf = () => { if (state.tour < TOUR.length) tourHide(); };
-// Start screen: “Let's go” → Start with the field for the first task open. Everything else (simple mode, routines, look) comes later, in Options
-$('welcomeGo').onclick = () => { if (!$('welcome').classList.contains('open')) return; close('welcome', true); openAdd(); };
+// Start screen: “Let's go” → one of five routines to begin with (templates with `top`), which opens Routines with it, ready to start.
+// “Without a routine” → Start with the field for the first task open. Simple mode and look come later, in Options
+let welcomeAt = 0;
+function welcomeStep(pick) {
+  [...$('welcome').querySelectorAll('.panel')].forEach(p => { p.hidden = (p.id === 'welcomePick') !== pick; });
+  $('welcome').setAttribute('aria-labelledby', pick ? 'welcomePickT' : 'welcomeT');
+}
+const welcomeDone = fn => () => {   // a double tap on “Let's go” must not choose what appears under the finger
+  if (!$('welcome').classList.contains('open') || performance.now() - welcomeAt < 450) return;
+  close('welcome', true); fn();
+};
+$('welcomeGo').onclick = () => {
+  if (!$('welcome').classList.contains('open')) return;
+  $('welcomeTpls').replaceChildren(...tr('routTpls').filter(t => t.top).map(tp => tplRow(tp, welcomeDone(() => {
+    const r = { id: rId(), ...tplRoutine(tp), at: Date.now() };
+    state.routines = mergeRoutines([...state.routines, r], [], state.routinesDel);
+    state.routIntro = 1;   // the explanation would push the chosen routine out of view on small phones; it stays under ⓘ
+    setRoutOn(true); showView('rout');
+    $('routList').querySelector(`.rrow[data-id="${r.id}"] .rInfo`)?.focus({ preventScroll: true });
+  }))));
+  welcomeStep(true); welcomeAt = performance.now(); $('welcomePick').scrollTop = 0; $('welcomePick').focus({ preventScroll: true });
+};
+$('welcomeSkip').onclick = welcomeDone(() => openAdd());
 if (MINI) { /* Popup: no welcome and no tour – those come on the first opening of Mono itself */ }
 else if (state.tour === 0 && !state.welcomed && !location.hash.startsWith('#take=')) {   // first opening: brief welcome, then Start with focus
   $('welcome').classList.add('open'); applyTheme(); setTimeout(() => $('welcomeGo').focus(), 50);
@@ -8212,12 +8247,15 @@ function renderRoutNew() {
   const list = $('routNewList'); list.innerHTML = '';
   rGroup(list, '', [rPickRow('plus', '', tr('routBlank'), tr('routBlankSub'), '', () => { close('routNewOv', true); editRoutine(null); })]);
   [[tr('routTplsT'), tr('routTpls').filter(t => !t.famous)], [tr('routFamousT'), tr('routTpls').filter(t => t.famous)]].forEach(([title, tpls]) => {
-    rGroup(list, title, tpls.map(tp => {
-      const min = tp.steps.reduce((x, s) => x + (s[1] || 0), 0);
-      return rPickRow(tp.icon || 'repeat', tp.color, tp.name, [tr('routStepsN', tp.steps.length), durText(min * 60000)].filter(Boolean).join(' · '), tr('routTplAria', tp.name), () => openTpl(tp));
-    }));
+    rGroup(list, title, tpls.map(tp => tplRow(tp, () => openTpl(tp))));
   });
 }
+function tplRow(tp, fn) {
+  const min = tp.steps.reduce((x, s) => x + (s[1] || 0), 0);
+  return rPickRow(tp.icon || 'repeat', tp.color, tp.name, [tr('routStepsN', tp.steps.length), durText(min * 60000)].filter(Boolean).join(' · '), tr('routTplAria', tp.name), fn);
+}
+// A routine made from a template, with all steps or the given ones
+const tplRoutine = (tp, steps = tp.steps) => ({ name: tp.name, when: tp.when, ...(tp.icon && { icon: tp.icon }), ...(tp.color && { color: tp.color }), steps: steps.map(([t, min, icon, opt]) => ({ t, min, ...(icon && { icon }), ...(opt && { opt: 1 }) })), ...(tp.src && { src: { t: tp.src[0], u: tp.src[1] } }) });
 // Template page: what it is, its steps; + picks single steps, the button takes all or the picked ones as a new routine
 let tpCur = null;
 const optTag = () => { const x = document.createElement('small'); x.textContent = tr('routOptShort').toLowerCase(); return x; };
@@ -8251,7 +8289,7 @@ function tpCount() {
 $('tpAdd').onclick = () => {
   const tp = tpCur, ks = tpPicked(), steps = (ks.length ? ks.map(k => tp.steps[k]) : tp.steps);
   close('routTplOv', true); close('routNewOv', true);
-  editRoutine(null, { name: tp.name, when: tp.when, ...(tp.icon && { icon: tp.icon }), ...(tp.color && { color: tp.color }), steps: steps.map(([t, min, icon, opt]) => ({ t, min, ...(icon && { icon }), ...(opt && { opt: 1 }) })), ...(tp.src && { src: { t: tp.src[0], u: tp.src[1] } }) });
+  editRoutine(null, tplRoutine(tp, steps));
 };
 $('routTplOv').querySelector('.panel').addEventListener('scroll', e => $('routTplOv').classList.toggle('scrolled', e.target.scrollTop > 60), { passive: true });
 // The pages above the list (new routine, editor) belong to the Routines tab: other tabs close them

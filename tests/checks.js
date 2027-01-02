@@ -876,15 +876,21 @@
       } finally { startTimer = s0; close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
     }
 
-    // TC50 First start: “Let's go” leads to Start (with focus) with the field for the first task open; Esc also ends on Start
+    // TC50 First start: “Let's go” offers five routines; without one: Start (with focus) with the field for the first task open. Esc also ends on Start
     const wWas = $('welcome').classList.contains('open');
     for (const esc of [false, true]) {
       setSimple(false); state.welcomed = false; showView('start'); $('welcome').classList.add('open');
-      if (esc) close('welcome'); else $('welcomeGo').click();
+      if (esc) close('welcome');
+      else { $('welcomeGo').click(); $('welcomeTpls').firstChild.click(); check('TC50 Doppeltippen wählt keine Routine', $('welcome').classList.contains('open') && $('welcomeTpls').children.length === 5); welcomeAt = -1e9; $('welcomeSkip').click(); }
       await tick();
       const start = !$('welcome').classList.contains('open') && state.welcomed && !state.simple && curView() === 'start', add = $('addOv').classList.contains('open');
       check(`TC50 Erster Start – mit Fokus${esc ? ' (Esc)' : ', Feld für die erste Aufgabe offen'}`, start && add === !esc, [start, add].join());
       close('addOv', true); showView('start');
+    }
+    {
+      const was = [state.routines, state.routOn]; state.routines = []; state.routOn = false; $('welcome').classList.add('open'); $('welcomeGo').click(); welcomeAt = -1e9; $('welcomeTpls').firstChild.click(); await tick();
+      check('TC50 Gewählte Routine steht unter Routinen', curView() === 'rout' && state.routOn && !state.simple && state.routines.length === 1 && state.routines[0].steps.length === 5 && !!$('routList').querySelector('.rrow'));
+      [state.routines] = was; setRoutOn(was[1]); showView('start');
     }
     $('welcome').classList.toggle('open', wWas);
 
