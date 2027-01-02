@@ -40,9 +40,9 @@ class LogicTest {
     }
 
     @Test
-    fun whoeverIsNewBeginsWithTheSimpleList() {
+    fun whoeverIsNewBeginsWithFocus() {
         assertEquals(Prefs.NEW_USER, DeviceSettings(ctx).prefs.value)
-        assertTrue(Prefs.NEW_USER.simple)
+        assertFalse(Prefs.NEW_USER.simple)
     }
 
     @Test
@@ -268,7 +268,7 @@ class LogicTest {
 
     @Test
     fun theTourFollowsTheTasks() {
-        val p = Prefs.NEW_USER.copy(simple = false)
+        val p = Prefs.NEW_USER
         val empty = mono.model.MonoState()
         assertEquals(TourStep.ADD, TourStep.of(p, empty))
         assertEquals(TourStep.PULL, TourStep.of(p, empty.copy(backlog = listOf("A"))))

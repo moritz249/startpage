@@ -159,8 +159,8 @@ data class Prefs(
         /** Languages the app has texts for. */
         val LANGS = listOf("de", "en")
 
-        /** How Mono begins for new people: as a simple list; the rest is added in the settings when wanted. */
-        val NEW_USER get() = Prefs(looks = Looks.NEW, accents = Looks.NEW_ACCENTS, simple = true, routinesOn = false, upNext = false, timerOn = false, welcomed = false, focusExplained = false, tour = 0)
+        /** How Mono begins for new people: with focus; routines, timer and the simple list are in the settings. */
+        val NEW_USER get() = Prefs(looks = Looks.NEW, accents = Looks.NEW_ACCENTS, routinesOn = false, upNext = false, timerOn = false, welcomed = false, focusExplained = false, tour = 0)
 
         /** The plain switches, all kept the same way. */
         private val SWITCHES: List<Pair<String, (Prefs) -> Boolean>> = listOf(

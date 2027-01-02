@@ -272,7 +272,7 @@ fun MonoRoot(model: MonoModel, host: AppHost, startScreen: Screen? = null) {
         MonoTheme(look, prefs, forceDark = locked) {
             val c = LocalMono.current
             if (!prefs.welcomed && !locked) {
-                CompositionLocalProvider(LocalContentColor provides c.fg) { WelcomeScreen(model, host, prefs, onStart = { adding = prefs.simple }) }
+                CompositionLocalProvider(LocalContentColor provides c.fg) { WelcomeScreen(model, host, prefs, onStart = { adding = true }) }
                 return@MonoTheme
             }
             val running = run

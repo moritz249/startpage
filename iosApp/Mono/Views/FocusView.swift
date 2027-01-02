@@ -58,6 +58,11 @@ struct FocusView: View {
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
         .background { Backdrop() }
+        .onChange(of: model.wantsFirstTask, initial: true) { _, wanted in
+            guard wanted else { return }
+            model.wantsFirstTask = false
+            adding = true
+        }
         .sheet(isPresented: $adding) { AddTaskSheet() }
         .sheet(isPresented: $choosing) { MinutesSheet() }
         .sheet(item: $editing) { TaskSheet(text: $0.id) }

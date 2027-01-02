@@ -4,6 +4,12 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Erster Start mit Fokus, Version 193)**:
+- Wunsch Mo: „Default ist mit Fokus“, „wenn man die App zum erstmal öffnet“. Ersetzt „Erster Start immer einfach“ (Version 152)
+- „Los geht’s“ öffnet Start mit dem Feld für die erste Aufgabe, danach die kurze Tour. „Einfach“ steht weiter in den Optionen. Wer Mono schon nutzt, behält seinen Modus
+- Gilt auch für die iPhone- und die Android-App, dort auch nach „Alles zurücksetzen“
+- checks.js: TC50 angepasst. iPhone 13 397/397, Desktop 363/363. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 02.01.2027 (Ziehen ohne Hin- und Herspringen, Version 192)**:
 - Anlass: zweite Aufnahme von Mo. Zwischen den Bereichen sprang das Ziel bei ruhigem Finger hin und her: Die Lücke verschob die Überschriften, und das änderte wieder das Ziel
 - Alle möglichen Plätze werden jetzt einmal beim Anheben gemessen, ohne Lücke (`dropSpots()`). Es gilt der Platz, der der Karte am nächsten ist. Nie wieder das Ziel aus der laufenden Anzeige berechnen

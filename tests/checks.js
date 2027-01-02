@@ -841,15 +841,15 @@
       } finally { startTimer = s0; close('addOv', true); hideToast(); Object.assign(state, { due: {}, dueRang: {} }); useTheme('papier'); applyTheme(); showView('start'); }
     }
 
-    // TC50 First start: “Let's go” leads to the simple list with the field for the first task open; Esc also ends in the simple list
+    // TC50 First start: “Let's go” leads to Start (with focus) with the field for the first task open; Esc also ends on Start
     const wWas = $('welcome').classList.contains('open');
     for (const esc of [false, true]) {
       setSimple(false); state.welcomed = false; showView('start'); $('welcome').classList.add('open');
       if (esc) close('welcome'); else $('welcomeGo').click();
       await tick();
-      const list = !$('welcome').classList.contains('open') && state.welcomed && state.simple && curView() === 'board', add = $('addOv').classList.contains('open');
-      check(`TC50 Erster Start – einfache Liste${esc ? ' (Esc)' : ', Feld für die erste Aufgabe offen'}`, list && add === !esc, [list, add].join());
-      close('addOv', true); setSimple(false); showView('start');
+      const start = !$('welcome').classList.contains('open') && state.welcomed && !state.simple && curView() === 'start', add = $('addOv').classList.contains('open');
+      check(`TC50 Erster Start – mit Fokus${esc ? ' (Esc)' : ', Feld für die erste Aufgabe offen'}`, start && add === !esc, [start, add].join());
+      close('addOv', true); showView('start');
     }
     $('welcome').classList.toggle('open', wWas);
 

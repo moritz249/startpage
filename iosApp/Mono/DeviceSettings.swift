@@ -112,7 +112,7 @@ final class DeviceSettings {
         "rowNotes", "rowDue", "rowCircle", "startNote", "startDue", "startDone", "boardDone", "runTimer", "runNext", "runScale",
     ]
 
-    /// `isFirstStart`: Mono was never used on this iPhone. It then begins like the web app: with the welcome and the simple list.
+    /// `isFirstStart`: Mono was never used on this iPhone. It then begins like the web app: with the welcome, then Start with focus.
     /// Whoever used the app before keeps what they know.
     init(isFirstStart: Bool) {
         if store.object(forKey: "setUp") == nil {
@@ -178,7 +178,7 @@ final class DeviceSettings {
     )
 
     private static var newUser: [String: Any] {
-        ["look": (try? JSONEncoder().encode(newLook)) ?? Data(), "simple": true, "routinesOn": false, "upNext": false, "welcomed": false, "focusExplained": false, "tour": 0]
+        ["look": (try? JSONEncoder().encode(newLook)) ?? Data(), "routinesOn": false, "upNext": false, "welcomed": false, "focusExplained": false, "tour": 0]
     }
 
     // MARK: Reset
