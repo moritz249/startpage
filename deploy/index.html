@@ -972,6 +972,7 @@
   body:not(.simple) .simpleOnly { display: none; }
   @media (max-width: 999px) { .wideOnly { display: none !important; } }   /* the list beside the task needs 1000 px */
   .nvDot { display: block; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 25%, transparent); }
+  #defIconVal svg { display: block; width: 22px; height: 22px; } #defIcon[hidden] { display: none; }
   #setOv .sec > .card.nav { margin-top: 0; } #setOv .card:not(.nav) > .nrow { padding-right: 0; }
   #setOv .card.nav > .line { padding-right: 14px; border-top: 1px solid var(--line); }
   @media (min-width: 601px) { #themesTop { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -2722,6 +2723,7 @@
           <label class="line"><span data-t="iconsLbl">Symbole zeigen</span><input type="checkbox" class="switch" id="iconsOn"></label>
           <label class="line" id="emojiRow"><span><span data-t="emojiLbl">Emojis statt Symbole 🏠 ☕ 🎯</span><span class="flsub moveSub" id="emojiKiosk" data-t="emojiKiosk" hidden></span></span><input type="checkbox" class="switch" id="emojiOn"></label>
           <label class="line startOnly" id="shapesRow"><span data-t="shapesLbl">Formen statt Symbole ● ▲ ■</span><input type="checkbox" class="switch" id="shapesOn"></label>
+          <button type="button" class="nrow" id="defIcon" aria-haspopup="menu" aria-expanded="false"><span class="nl" data-t="defIconLbl">Standard-Symbol</span><span class="nval" id="defIconVal"></span><svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div></section>
       </div>
       <!-- Start: what it shows, alignment, sizes. The list of all tasks needs a wide window -->
@@ -3679,6 +3681,7 @@ function setIco(k, v) {
   save(); applyLayout(); renderLookNav();
 }
 const iconsOn = () => !(ownIco() ? ownIco().off : state.noIcons);   // Options → Icons: no icons at all, neither on tasks nor on routines
+const defIcon = () => (iconsOn() && TASK_ICONS[state.defIcon] ? state.defIcon : '');   // the icon a new task starts with (this device only)
 const taskIcon = text => (iconsOn() && TASK_ICONS[state.icons[text]] ? state.icons[text] : '');   // the icon to show for a task
 // Task colours beyond the first six. Other apps (iPhone, Android, older web versions) know only six and drop the rest when they write, so the colour is stored in two
 // fields: `colors` holds the closest of the six (grey: none), `shades` the exact one. A shade counts only while its base is still in `colors`.
@@ -3762,7 +3765,7 @@ const I18N = {
     syncDelLbl: 'Daten vom Server löschen', syncDelSub: '„Ausschalten“ trennt nur dieses Gerät.', syncDel: 'Löschen', syncDelT: 'Sync-Daten vom Server löschen?', syncDelB: 'Der Sync endet auf allen Geräten. Deine Aufgaben bleiben dort erhalten.', syncDelDone: 'Vom Server gelöscht. Sync ist aus.', syncDelFail: 'Nicht gelöscht: keine Verbindung. Bitte später nochmal versuchen.', syncGone: 'Sync-Daten gelöscht, Sync ist aus. Deine Aufgaben bleiben.', resetSync: 'Leert dieses Gerät. Sync-Daten auf dem Server vorher unter Sync löschen.', privacy: 'Datenschutz', support: 'Hilfe & Kontakt', licenses: 'Lizenzen',
     syncHow: 'Ohne Konto, verschlüsselt',
     btnSize: 'Knöpfe', wpMoveLbl: 'Hintergrund bewegen (auch in Routinen)', wpPowerLbl: 'Stärke', wpSoft: 'Zart', wpStrong: 'Kräftig', wpSpeedLbl: 'Tempo', wpCalm: 'Ruhig', wpMid: 'Mittel', wpFast: 'Lebhaft', emojiLbl: 'Emojis statt Symbole 🏠 ☕ 🎯', emojiKiosk: 'Im Theme Kiosk immer an', gridLbl: 'Ausrichtung', shapesLbl: 'Formen statt Symbole ● ▲ ■', sideLbl: 'Alle Aufgaben', sideInfoAria: 'Was zeigt die Aufgabenliste?', sideTip: 'Am Rand der Liste ziehen ändert die Größe. Unten braucht ein hohes Fenster.', sideGripW: 'Breite der Liste', sideGripH: 'Höhe der Liste', sideGripTip: 'Ziehen ändert die Größe, Doppelklick stellt sie zurück', sideSizeLbl: 'Größe der Liste', sideAria: 'Alle Aufgaben', sideFocus: 'Deine aktuelle Aufgabe', sideRow: 'Klick für Aktionen', sidePosLbl: 'Liste steht', sideRight: 'Rechts', sideBottom: 'Unten', sideToBottom: 'Liste unten anzeigen', sideToRight: 'Liste rechts anzeigen', sideDropHere: 'Hierher ziehen', listHide: 'Aufgabenliste ausblenden', listShow: 'Aufgabenliste einblenden', timerSize: 'Timer', manual: 'So geht’s', open: 'Öffnen',
-    noteShowT: 'Notiz zeigen', noteHideT: 'Notiz ausblenden', iconsLbl: 'Symbole zeigen', icoOff: 'Aus', laterSub: 'Aus: Aufgaben rücken nach „Als Nächstes“', laterMoved: n => n === 1 ? '1 Aufgabe steht jetzt in „Als Nächstes“' : `${n} Aufgaben stehen jetzt in „Als Nächstes“`,
+    noteShowT: 'Notiz zeigen', noteHideT: 'Notiz ausblenden', iconsLbl: 'Symbole zeigen', defIconLbl: 'Standard-Symbol', icoOff: 'Aus', laterSub: 'Aus: Aufgaben rücken nach „Als Nächstes“', laterMoved: n => n === 1 ? '1 Aufgabe steht jetzt in „Als Nächstes“' : `${n} Aufgaben stehen jetzt in „Als Nächstes“`,
     modeSimpleSub: 'Nur eine Liste', modeFullSub: 'Mit Timer und Board', routOnSub: 'Feste Abläufe, z. B. morgens', introT: 'So geht Fokus', introB: (f, b) => `${f} Min. Fokus, dann ${b} Min. Pause.`, introGo: 'Ausprobieren', pickFocus: 'Aufgabe für den Fokus wählen', simpleOptsT: 'Deine Liste', simpleLaterLbl: '„Irgendwann“ zeigen', simpleLaterSub: 'Für alles, was warten kann', simpleHistLbl: 'Erledigte Aufgaben zeigen', simpleHistSub: 'Knopf unter der Liste', simpleNewLbl: 'Neue Aufgaben', simpleNewTop: 'Oben', simpleNewEnd: 'Unten', simpleSizeN: 'Normal', simpleSizeL: 'Groß', devNav: 'Geräte & Sync', helpNav: 'Hilfe & Feedback', syncAlways: 'Immer gleich', moveOnce: 'Einmal kopieren', simpleT: 'Aufgaben', simpleEmpty: 'Noch keine Aufgabe',
     simpleAdded: x => `${q(x)} hinzugefügt`, simpleDup: x => `${q(x)} steht schon in der Liste.`,
     simpleHistTip: 'Die letzten 300 Aufgaben.\n↺ holt eine zurück.',
@@ -3897,7 +3900,7 @@ emptyLater: 'Für alles, was warten kann',
     syncDelLbl: 'Delete data from the server', syncDelSub: '“Turn off” only disconnects this device.', syncDel: 'Delete', syncDelT: 'Delete sync data from the server?', syncDelB: 'Sync ends on all devices. Your tasks stay on them.', syncDelDone: 'Deleted from the server. Sync is off.', syncDelFail: 'Not deleted: no connection. Please try again later.', syncGone: 'Sync data deleted, sync is off. Your tasks stay.', resetSync: 'Clears this device. Delete sync data on the server first, under Sync.', privacy: 'Privacy', support: 'Help & contact', licenses: 'Licenses',
     syncHow: 'No account, encrypted',
     btnSize: 'Buttons', wpMoveLbl: 'Move the background (also in routines)', wpPowerLbl: 'Strength', wpSoft: 'Soft', wpStrong: 'Strong', wpSpeedLbl: 'Speed', wpCalm: 'Calm', wpMid: 'Medium', wpFast: 'Lively', emojiLbl: 'Emojis instead of icons 🏠 ☕ 🎯', emojiKiosk: 'Always on in the Kiosk theme', gridLbl: 'Alignment', shapesLbl: 'Shapes instead of icons ● ▲ ■', sideLbl: 'All tasks', sideInfoAria: 'What does the task list show?', sideTip: 'Drag the edge of the list to resize it. Below needs a tall window.', sideGripW: 'Width of the list', sideGripH: 'Height of the list', sideGripTip: 'Drag to resize, double-click to reset', sideSizeLbl: 'Size of the list', sideAria: 'All tasks', sideFocus: 'Your current task', sideRow: 'Click for actions', sidePosLbl: 'List position', sideRight: 'Right', sideBottom: 'Below', sideToBottom: 'Show the list below', sideToRight: 'Show the list on the right', sideDropHere: 'Drop here', listHide: 'Hide the task list', listShow: 'Show the task list', timerSize: 'Timer', manual: 'How it works', open: 'Open',
-    noteShowT: 'Show note', noteHideT: 'Hide note', iconsLbl: 'Show icons', icoOff: 'Off', laterSub: 'Off: tasks move to Next', laterMoved: n => n === 1 ? '1 task is now in Next' : `${n} tasks are now in Next`,
+    noteShowT: 'Show note', noteHideT: 'Hide note', iconsLbl: 'Show icons', defIconLbl: 'Default icon', icoOff: 'Off', laterSub: 'Off: tasks move to Next', laterMoved: n => n === 1 ? '1 task is now in Next' : `${n} tasks are now in Next`,
     modeSimpleSub: 'Just one list', modeFullSub: 'With timer and board', routOnSub: 'Fixed sequences, e.g. mornings', introT: 'How focus works', introB: (f, b) => `${f} min focus, then a ${b} min break.`, introGo: 'Try it', pickFocus: 'Pick a task to focus on', simpleOptsT: 'Your list', simpleLaterLbl: 'Show Someday', simpleLaterSub: 'For what can wait', simpleHistLbl: 'Show completed tasks', simpleHistSub: 'Button below the list', simpleNewLbl: 'New tasks', simpleNewTop: 'Top', simpleNewEnd: 'Bottom', simpleSizeN: 'Normal', simpleSizeL: 'Large', devNav: 'Devices & sync', helpNav: 'Help & feedback', syncAlways: 'Always in step', moveOnce: 'Copy once', simpleT: 'Tasks', simpleEmpty: 'No tasks yet',
     simpleAdded: x => `${q(x)} added`, simpleDup: x => `${q(x)} is already in the list.`,
     simpleHistTip: 'The last 300 tasks.\n↺ brings one back.',
@@ -5266,6 +5269,7 @@ function renderHistory() {
     b.onclick = () => {
       undoable(tr(state.simple ? 'restored' : 'backInBacklog', h.t));
       if (h.ms) state.spent[h.t] = h.ms;   // previous focus time keeps counting
+      if (defIcon()) state.icons[h.t] = defIcon();
       addTask(h.t);
     };
     row.append(t, when, b); list.appendChild(row);
@@ -5685,7 +5689,7 @@ function applyLayout() {
   document.body.classList.toggle('emoji', emo);
   $('emojiOn').checked = emo; $('emojiOn').disabled = kiosk; $('emojiKiosk').hidden = !kiosk;   // Kiosk is the emoji theme: always on there
   const off = !iconsOn(), wasOff = document.body.classList.contains('noIcons');
-  document.body.classList.toggle('noIcons', off); $('iconsOn').checked = !off; $('emojiRow').hidden = $('shapesRow').hidden = off;
+  document.body.classList.toggle('noIcons', off); $('iconsOn').checked = !off; $('emojiRow').hidden = $('shapesRow').hidden = $('defIcon').hidden = off; renderDefIcon();
   if (emo !== was || off !== wasOff) renderIcons();
   $('sideOn').checked = state.side !== false;
   $('sidePosRow').hidden = state.side === false;
@@ -5695,6 +5699,15 @@ function applyLayout() {
 }
 $('gridSeg').querySelectorAll('button').forEach(b => { b.onclick = () => { state.grid = !!b.dataset.v; save(); applyLayout(); fitTask(); }; });
 $('iconsOn').onchange = e => setIco('off', !e.target.checked);
+function renderDefIcon() {
+  const n = defIcon(), v = $('defIconVal');
+  if (n) v.innerHTML = iconSvg(n); else v.textContent = tr('icoOff');
+  $('defIcon').setAttribute('aria-label', `${tr('defIconLbl')}: ${n ? iconLabel(n) : tr('icoOff')}`);
+}
+$('defIcon').onclick = () => {
+  if (menuFor) { closeMenu(); return; }
+  iconPicker({ cur: defIcon(), pick: n => { state.defIcon = n || ''; save(); renderDefIcon(); }, done: () => $('defIcon').focus({ preventScroll: true }) }, $('defIcon'));
+};
 $('shapesOn').onchange = e => setIco('shapes', e.target.checked);
 $('emojiOn').onchange = e => setIco('emoji', e.target.checked);
 // Everything that shows task or routine icons, after switching between icons and emoji
@@ -6564,7 +6577,7 @@ function closeMenu() {
   m.style.transition = 'transform .2s ease-in'; m.style.transform = 'translateY(100%)'; scrim.classList.add('out');   // slides out, then it is gone
   sheetT = setTimeout(() => { m.hidden = scrim.hidden = true; m.style.transform = m.style.transition = ''; }, 200);
 }
-document.addEventListener('pointerdown', e => { if (menuFor && !e.target.closest('#rowMenu, #menuScrim, .more, .dots, #addIcon, #taskIcon, #teIcon, #teCol')) { closeMenu(); menuShut = Date.now(); } }, true);
+document.addEventListener('pointerdown', e => { if (menuFor && !e.target.closest('#rowMenu, #menuScrim, .more, .dots, #addIcon, #taskIcon, #teIcon, #teCol, #defIcon')) { closeMenu(); menuShut = Date.now(); } }, true);
 $('rowMenu').addEventListener('keydown', e => {   // arrow keys in the menu
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   e.preventDefault(); e.stopPropagation();
@@ -7149,7 +7162,7 @@ $('addTime').addEventListener('blur', () => setAddDue(addDue));
 const addNoteGrow = () => { const t = $('addNote'); t.style.height = 'auto'; if (t.value) t.style.height = t.scrollHeight + 'px'; };
 $('addNote').addEventListener('input', () => { addNoteGrow(); $('addOk').textContent = ''; });
 $('addNote').addEventListener('keydown', noteKey);
-function resetAdd() { setAddColor(null); setAddIcon(null); setAddDue(''); $('addNote').value = ''; addNoteGrow(); }
+function resetAdd() { setAddColor(null); setAddIcon(defIcon()); setAddDue(''); $('addNote').value = ''; addNoteGrow(); }
 ADD_DAYS.forEach(([id, n]) => {
   $(id).onmousedown = e => e.preventDefault();   // keyboard stays open (touch)
   $(id).onclick = () => { const d = dayPlus(n); setAddDue(addDue === d ? '' : d); };   // a second tap removes it
@@ -7557,7 +7570,7 @@ function setGo(pg, anim = true) {
   $('setOv').querySelector('.panel').scrollTop = 0;
   if (anim) { void cur.offsetWidth; cur.classList.add(main || SET_UP[from] === pg ? 'inB' : 'in'); }
   if (pg === 'feedback') renderFeedback();
-  if (pg === 'look') renderLookNav();
+  if (pg === 'look') renderLookNav(); else if (pg === 'icons') renderDefIcon();
   if (pg === 'notes') applyNotifySetting();
   if (pg === 'share') shareMenu(null);
   if (pg === 'news') renderNews();
@@ -9685,6 +9698,7 @@ function miniInit() {
     if (!v) return;
     const dup = COLS.find(c => state[c].includes(v));
     if (dup) { infoToast(dupText(v, dup)); return; }
+    if (defIcon()) state.icons[v] = defIcon();
     addTask(v); $('mIn').value = '';
     infoToast(tr(state.simple ? 'simpleAdded' : 'notedBacklog', v));
   };
