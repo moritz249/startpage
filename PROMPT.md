@@ -4,6 +4,14 @@ Ich habe eine kleine Aufgaben-App „Mono“ als einzelne HTML-Datei (HTML/CSS/J
 
 Was sie aktuell kann:
 
+**Stand 02.01.2027 (Erster Start mit Auswahl aus 5 Routinen, Version 197)**:
+- Anlass: Rückmeldung eines Testers, von Mo zum Umsetzen gegeben: mit Routinen anfangen, Auswahl aus fünf
+- Nach „Los geht’s“ kommt „Womit fängst du an?“: Morgens, Vor dem Fokus, Bewegungsrunde, Feierabend, Abend runterfahren (Vorlagen mit `top: 1`; eigene Auswahl, keine Nutzungsdaten). Ein Tipp legt die Routine an, schaltet Routinen ein und öffnet sie dort. Sie startet nicht von selbst
+- „Ohne Routine“ führt wie bisher zu Start mit dem Feld für die erste Aufgabe. Fokus bleibt in beiden Fällen an
+- Nach der Auswahl erscheint die Erklärung zu Routinen nicht von selbst (sie schob die Routine auf kleinen iPhones aus dem Bild), sie steht weiter unter ⓘ
+- iPhone- und Android-App: offen (docs/parity.md)
+- checks.js: TC50 erweitert. iPhone 13 410/410, Desktop 376/376. Dazu angesehen: iPhone SE, quer, dunkel, Englisch. Nicht geprüft: echtes iPhone, Safari
+
 **Stand 02.01.2027 (Erster Start mit Fokus, Version 196)**:
 - Wunsch Mo: „Default ist mit Fokus“, „wenn man die App zum erstmal öffnet“. Ersetzt „Erster Start immer einfach“ (Version 152)
 - „Los geht’s“ öffnet Start mit dem Feld für die erste Aufgabe, danach die kurze Tour. „Einfach“ steht weiter in den Optionen. Wer Mono schon nutzt, behält seinen Modus
